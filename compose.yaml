@@ -1,0 +1,52 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: japan_start_guide
+      POSTGRES_USER: jsg_user
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes:
+      - jsg_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U jsg_user -d japan_start_guide"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    security_opt:
+      - no-new-privileges:true
+
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      APP_ORIGIN: ${APP_ORIGIN:?Set APP_ORIGIN in .env}
+      DATABASE_URL: postgresql://jsg_user:${POSTGRES_PASSWORD}@db:5432/japan_start_guide
+      DATABASE_SSL: "false"
+      TRUST_PROXY: "1"
+      SESSION_DAYS: "30"
+      BCRYPT_ROUNDS: "12"
+      VERIFICATION_HOURS: "24"
+      PASSWORD_RESET_MINUTES: "30"
+      SMTP_HOST: ${SMTP_HOST:?Set SMTP_HOST in .env}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_SECURE: ${SMTP_SECURE:-false}
+      SMTP_USER: ${SMTP_USER:?Set SMTP_USER in .env}
+      SMTP_PASS: ${SMTP_PASS:?Set SMTP_PASS in .env}
+      MAIL_FROM: ${MAIL_FROM:?Set MAIL_FROM in .env}
+    ports:
+      - "127.0.0.1:3000:3000"
+    init: true
+    read_only: true
+    tmpfs:
+      - /tmp:size=32m,noexec,nosuid,nodev
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  jsg_postgres_data:

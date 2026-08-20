@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+
+<html lang="ru">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<script src="assets/js/theme-init.js?v=production-v5"></script>
+<title>Переезд в Японию | Japan Start Guide</title>
+<meta name="description" content="Учёба и работа в Японии: учебные пути, COE, виза, документы, бюджет и первые шаги после приезда." data-i18n-content="metaDescriptionMove"/>
+<meta property="og:title" content="Переезд в Японию | Japan Start Guide" data-i18n-content="pageTitleMove"/>
+<meta property="og:description" content="Учёба, работа, COE, виза, документы и первые шаги в Японии." data-i18n-content="metaDescriptionMove"/>
+<meta property="og:type" content="website"/>
+<meta name="twitter:card" content="summary"/>
+<meta name="theme-color" content="#f7efe2"/>
+<link rel="icon" href="assets/images/ui/favicon.svg" type="image/svg+xml"/>
+<link href="assets/css/style.css?v=production-v5" rel="stylesheet"/>
+</head>
+<body>
+<header class="header">
+<div class="container header-inner">
+<a class="logo" href="index.html">Japan Start Guide</a>
+<nav class="nav">
+<a data-i18n="navHome" href="index.html">Главная</a>
+<a data-i18n="navMove" href="move.html">Переезд</a>
+<a data-i18n="navTravel" href="travel.html">Путешествие</a>
+<a data-i18n="navServices" href="services.html">Услуги</a>
+<a data-i18n="navAccount" href="account.html">Кабинет</a>
+<a data-i18n="navContacts" href="index.html#contacts">Контакты</a>
+</nav>
+<div class="header-controls">
+<div class="lang-buttons">
+<button class="lang-btn active" data-lang="ru">RU</button>
+<button class="lang-btn" data-lang="en">EN</button>
+<button class="lang-btn" data-lang="jp">JP</button>
+</div>
+<button aria-label="Переключить тему" class="theme-toggle" data-i18n-aria-label="themeToggleLabel" data-i18n-title="themeToggleLabel" title="Переключить тему" type="button">
+<span class="theme-toggle-track" aria-hidden="true">
+<img class="theme-toggle-track-image" src="assets/images/ui/theme-toggle-track.png" alt="">
+<img class="theme-toggle-knob" src="assets/images/ui/theme-toggle-knob-cat-clean.png" alt="">
+</span>
+</button>
+</div>
+</div>
+</header>
+<main>
+<section class="page-hero">
+<div class="container">
+<h1 data-i18n="moveHeroTitle">Переезд в Японию</h1>
+<p class="page-hero-text" data-i18n="moveHeroText">
+                Выбери свою цель, а сайт покажет возможные пути: учёба, подработка, работа или подготовка к жизни в Японии. Подробности открываются постепенно.
+            </p>
+</div>
+</section>
+<section class="section move-trust-section" aria-labelledby="moveTrustTitle">
+<div class="container">
+<div class="move-trust-card">
+<div class="move-trust-copy">
+<span class="move-trust-eyebrow" data-i18n="moveTrustEyebrow">Официальные источники</span>
+<h2 id="moveTrustTitle" data-i18n="moveTrustTitle">Проверяй требования и стипендии перед подачей</h2>
+<p data-i18n="moveTrustText">Правила, сроки и суммы могут меняться. Используй гид для плана, а финальные условия сверяй с государственными сайтами и учебным заведением.</p>
+<p class="move-trust-updated"><span data-i18n="moveTrustUpdatedLabel">Проверено:</span> <time datetime="2026-08-15" data-i18n="moveTrustDate">15 августа 2026</time></p>
+</div>
+<div class="move-trust-links" aria-label="Официальные ссылки" data-i18n-aria-label="moveTrustLinksAria">
+<a href="https://www.moj.go.jp/isa/applications/status/student.html" target="_blank" rel="noopener noreferrer" data-i18n="moveTrustVisaLink">Статус «Студент» и документы</a>
+<a href="https://www.jasso.go.jp/en/ryugaku/scholarship_j/kokuhi.html" target="_blank" rel="noopener noreferrer" data-i18n="moveTrustMextLink">Стипендия MEXT</a>
+<a href="https://www.jasso.go.jp/en/ryugaku/scholarship_j/" target="_blank" rel="noopener noreferrer" data-i18n="moveTrustJassoLink">Стипендии JASSO</a>
+</div>
+<p class="move-trust-disclaimer" data-i18n="moveTrustDisclaimer">Материалы сайта носят общий информационный характер и не заменяют консультацию учебного заведения, посольства или миграционной службы.</p>
+</div>
+</div>
+</section>
+<section class="section">
+<div class="container">
+<div class="move-app">
+<div class="move-start-card">
+<h2 data-i18n="moveStepTitle">Определить цель</h2>
+<p class="section-text" data-i18n="moveStepText">
+                        Сначала нужно понять, зачем ты хочешь поехать в Японию. После выбора сайт покажет только нужную ветку, чтобы не перегружать новичка.
+                    </p>
+<button class="btn btn-primary" data-i18n="moveStartBtn" id="startGoalBtn" type="button">
+                        Определить цель
+                    </button>
+</div>
+<div class="move-choice-area hidden-content" id="goalOptions">
+<h2 data-i18n="moveChooseGoalTitle">Выбери цель</h2>
+<div class="move-choice-grid">
+<button class="move-choice-card" data-goal="study" type="button">
+<div class="move-choice-card-media">
+<img alt="Учёба в Японии" data-i18n-alt="moveGoalStudyAlt" src="assets/images/move/study-goal-card.webp" loading="lazy" decoding="async"/>
+</div>
+<div class="move-choice-card-body">
+<h3 data-i18n="moveGoalStudyTitle">Учёба</h3>
+<p data-i18n="moveGoalStudyText">Языковая школа, университет или колледж / 専門学校.</p>
+</div>
+</button>
+<button class="move-choice-card" data-goal="work" type="button">
+<div class="move-choice-card-media">
+<img alt="Работа в Японии" data-i18n-alt="moveGoalWorkAlt" src="assets/images/move/work-goal-card.webp" loading="lazy" decoding="async"/>
+</div>
+<div class="move-choice-card-body">
+<h3 data-i18n="moveGoalWorkTitle">Работа</h3>
+<p data-i18n="moveGoalWorkText">Подработка, 特定技能 и работа по рабочему статусу: правила, документы и важные подводные камни.</p>
+</div>
+</button>
+</div>
+</div>
+<span class="page-anchor" id="work" aria-hidden="true"></span>
+<div class="move-empty-box work-path-area hidden-content" id="workEmptyBox">
+<div class="work-path-header">
+<h2 data-i18n="moveWorkTitle">Выбери путь работы</h2>
+<p class="section-text" data-i18n="moveWorkText">
+                            Здесь можно выбрать один из трёх вариантов: подработка для студентов, 特定技能 — рабочий статус для практических сфер, или работа в компании по рабочему статусу.
+                        </p>
+</div>
+<div class="work-path-grid">
+<button class="work-path-card work-path-card-media" data-work-path="baito" type="button">
+<div class="work-path-image-wrap">
+<img alt="Подработка в Японии" data-i18n-alt="moveWorkBaitoAlt" src="assets/images/work/baito-card.webp" loading="lazy" decoding="async"/>
+</div>
+<div class="work-path-content">
+<span class="work-path-icon">🕒</span>
+<span class="work-path-kicker">学生・生活費</span>
+<h3 data-i18n="moveWorkBaitoTitle">Подработка / アルバイト</h3>
+<p data-i18n="moveWorkBaitoText">アルバイト — это подработка на неполный день. Важно знать лимит часов, разрешение на работу и правила студенческого статуса.</p>
+</div>
+</button>
+<button class="work-path-card work-path-card-media" data-work-path="ssw" type="button">
+<div class="work-path-image-wrap">
+<img alt="特定技能 / Токутей гино и специальная квалификация" data-i18n-alt="moveWorkSswAlt" src="assets/images/work/ssw-card.webp" loading="lazy" decoding="async"/>
+</div>
+<div class="work-path-content">
+<span class="work-path-icon">🛠️</span>
+<span class="work-path-kicker">特定技能</span>
+<h3 data-i18n="moveWorkSswTitle">特定技能 / Токутей гино</h3>
+<p data-i18n="moveWorkSswText">特定技能 — рабочий статус для сфер вроде отелей, общепита, ухода, производства и строительства. Нужны экзамены и японский язык.</p>
+</div>
+</button>
+<button class="work-path-card work-path-card-media" data-work-path="career" type="button">
+<div class="work-path-image-wrap">
+<img alt="Работа по рабочей визе в Японии" data-i18n-alt="moveWorkCareerAlt" src="assets/images/work/career-card.webp" loading="lazy" decoding="async"/>
+</div>
+<div class="work-path-content">
+<span class="work-path-icon">💼</span>
+<span class="work-path-kicker">就労ビザ</span>
+<h3 data-i18n="moveWorkCareerTitle">Работа по рабочему статусу</h3>
+<p data-i18n="moveWorkCareerText">Работа в компании: IT, офис, сервис или отель. Важно понимать разницу между визой для въезда и статусом проживания в Японии.</p>
+</div>
+</button>
+</div>
+<details aria-label="Сложные слова простыми словами" class="simple-term-box move-term-box term-drawer"><summary class="simple-term-summary">
+<span class="simple-term-icon">🧩</span>
+<h3 data-i18n="moveWorkTermsTitle">Сложные слова простыми словами</h3>
+</summary><div class="term-drawer-content"><div class="simple-term-grid">
+<article class="simple-term-item">
+<span class="simple-term-word" data-i18n="moveWorkTermBaitoName">アルバイト</span>
+<p data-i18n="moveWorkTermBaitoText">Подработка на неполный день: конбини, кафе, ресторан, отель, склад и похожие места.</p>
+</article>
+<article class="simple-term-item">
+<span class="simple-term-word" data-i18n="moveWorkTermSswName">特定技能</span>
+<p data-i18n="moveWorkTermSswText">Рабочий статус для практических сфер, например отели, общепит, уход, производство или строительство.</p>
+</article>
+<article class="simple-term-item">
+<span class="simple-term-word" data-i18n="moveWorkTermWorkVisaName">就労ビザ</span>
+<p data-i18n="moveWorkTermWorkVisaText">Так часто называют рабочий статус проживания. Он нужен, чтобы легально работать в компании в Японии.</p>
+</article>
+<article class="simple-term-item">
+<span class="simple-term-word" data-i18n="moveWorkTermPermissionName">資格外活動許可</span>
+<p data-i18n="moveWorkTermPermissionText">Разрешение для студента работать вне основной цели визы. Без него нельзя начинать подработку.</p>
+</article>
+<article class="simple-term-item">
+<span class="simple-term-word" data-i18n="moveWorkTermResidenceName">在留カード</span>
+<p data-i18n="moveWorkTermResidenceText">Карта проживания иностранца в Японии. Её часто просят при работе, банке, телефоне и жилье.</p>
+</article>
+<article class="simple-term-item">
+<span class="simple-term-word" data-i18n="moveWorkTermResumeName">履歴書</span>
+<p data-i18n="moveWorkTermResumeText">Японское резюме для подработки или работы. Обычно туда пишут опыт, образование и доступные смены.</p>
+</article>
+</div></div></details>
+<div class="work-path-result hidden-content" id="workPathResult"></div>
+</div>
+<span class="page-anchor" id="study" aria-hidden="true"></span>
+<div class="move-choice-area hidden-content" id="studyOptions">
+<h2 data-i18n="moveStudyTitle">Выбери путь учёбы</h2>
+<p class="section-text" data-i18n="moveStudyText">
+                        Разные пути подходят для разных целей. Языковая школа — сначала японский, университет — высшее образование, а 専門学校 — практический колледж для профессии.
+                    </p>
+<div class="move-choice-grid">
+<button class="move-choice-card" data-study="language" type="button">
+<div class="move-choice-card-media">
+<img alt="Языковая школа в Японии" data-i18n-alt="moveStudyLanguageAlt" src="assets/images/move/language-path-card.webp" loading="lazy" decoding="async"/>
+</div>
+<div class="move-choice-card-body">
+<h3 data-i18n="moveStudyLanguageTitle">Языковая школа</h3>
+<p data-i18n="moveStudyLanguageText">Для изучения японского и подготовки к экзаменам. JLPT — экзамен по японскому, EJU — экзамен для поступления в японские вузы.</p>
+</div>
+</button>
+<button class="move-choice-card" data-study="university" type="button">
+<div class="move-choice-card-media">
+<img alt="Университет в Японии" data-i18n-alt="moveStudyUniversityAlt" src="assets/images/move/university-path-card.webp" loading="lazy" decoding="async"/>
+</div>
+<div class="move-choice-card-body">
+<h3 data-i18n="moveStudyUniversityTitle">Университет</h3>
+<p data-i18n="moveStudyUniversityText">Высшее образование: бакалавриат, японские/английские программы, исследования и более академический путь.</p>
+</div>
+</button>
+<button class="move-choice-card" data-study="college" type="button">
+<div class="move-choice-card-media">
+<img alt="Колледж или сенмонгакко в Японии" data-i18n-alt="moveStudyCollegeAlt" src="assets/images/move/college-path-card.webp" loading="lazy" decoding="async"/>
+</div>
+<div class="move-choice-card-body">
+<h3 data-i18n="moveStudyCollegeTitle">Колледж / 専門学校</h3>
+<p data-i18n="moveStudyCollegeText">専門学校 — профессиональный колледж. Там чаще учат практическим навыкам: IT, game, design, AI, tourism, business, engineering.</p>
+</div>
+</button>
+</div>
+<details aria-label="Сложные слова простыми словами" class="simple-term-box move-term-box term-drawer"><summary class="simple-term-summary">
+<span class="simple-term-icon">🧩</span>
+<h3 data-i18n="moveStudyTermsTitle">Сложные слова простыми словами</h3>
+</summary><div class="term-drawer-content"><div class="simple-term-grid">
+<article class="simple-term-item">
+<span class="simple-term-word" data-i18n="moveStudyTermJlptName">JLPT</span>
+<p data-i18n="moveStudyTermJlptText">Экзамен по японскому языку. Уровни идут от N5 до N1, где N1 — самый высокий.</p>
+</article>
+<article class="simple-term-item">
+<span class="simple-term-word" data-i18n="moveStudyTermEjuName">EJU</span>
+<p data-i18n="moveStudyTermEjuText">Экзамен для поступления иностранцев в японские университеты. Часто нужен для программ на японском.</p>
+</article>
+<article class="simple-term-item">
+<span class="simple-term-word" data-i18n="moveStudyTermSenmonName">専門学校</span>
+<p data-i18n="moveStudyTermSenmonText">Профессиональный колледж. Там учат практической профессии: IT, дизайн, бизнес, туризм и другое.</p>
+</article>
+<article class="simple-term-item">
+<span class="simple-term-word" data-i18n="moveStudyTermCoeName">COE</span>
+<p data-i18n="moveStudyTermCoeText">Certificate of Eligibility. Документ из Японии, который обычно нужен перед получением долгосрочной визы.</p>
+</article>
+<article class="simple-term-item">
+<span class="simple-term-word" data-i18n="moveStudyTermBachelorName">学士課程</span>
+<p data-i18n="moveStudyTermBachelorText">Бакалавриат. Обычно это 4 года обучения в университете после школы.</p>
+</article>
+<article class="simple-term-item">
+<span class="simple-term-word" data-i18n="moveStudyTermJapaneseSchoolName">日本語学校</span>
+<p data-i18n="moveStudyTermJapaneseSchoolText">Языковая школа, где иностранцы интенсивно учат японский перед учёбой или работой.</p>
+</article>
+</div></div></details>
+</div>
+<div class="move-result hidden-content" id="moveResult">
+<div class="move-result-header">
+<div>
+<h2 data-i18n="moveResultTitle" id="resultTitle">Название раздела</h2>
+<p class="section-text" data-i18n="moveResultText" id="resultText">Описание раздела.</p>
+</div>
+<button class="btn btn-secondary" data-i18n="moveBackBtn" id="backToStudyBtn" type="button">
+                            Назад к выбору
+                        </button>
+</div>
+<div class="institution-filters" id="institutionFilters"></div>
+<div class="institution-grid" id="institutionGrid"></div>
+<div class="requirements-box" id="requirementsBox"></div>
+</div>
+</div>
+</div>
+</section>
+<section class="section student-life-section" id="student-life">
+<div class="container">
+<div class="student-life-collapsible">
+<button aria-controls="studentLifePanel" aria-expanded="false" class="student-life-main-toggle" id="studentLifeToggle" type="button">
+<span class="student-life-toggle-left">
+<span aria-hidden="true" class="student-life-toggle-icon">🧭</span>
+<span data-i18n="studentLifeToggleTitle" id="studentLifeToggleText">Что сделать по приезду в Японию</span>
+</span>
+<span class="student-life-toggle-action" data-i18n="studentLifeToggleOpen" id="studentLifeToggleAction">Открыть</span>
+</button>
+<div class="student-life-collapsible-panel hidden-content" id="studentLifePanel">
+<div class="student-life-intro">
+<h2 data-i18n="studentLifeTitle" id="studentLifeTitle">Важно сделать!</h2>
+<p class="section-text" data-i18n="studentLifeText" id="studentLifeText">
+                            Здесь собран практический план для студента после приезда: мэрия, страховка, My Number, пенсия, разрешение на подработку, работа, доходы, квартира и полезные покупки на первое время.
+                        </p>
+</div>
+<div class="arrival-checklist-box" id="arrivalChecklistBox"></div>
+<div aria-label="Разделы студенческой жизни" class="student-life-tabs" data-i18n-aria-label="studentLifeTabsAria" id="studentLifeTabs">
+<button class="student-life-tab active" data-i18n="studentTabArrival" data-student-tab="arrival" type="button">Первые шаги</button>
+<button class="student-life-tab" data-i18n="studentTabCityhall" data-student-tab="cityhall" type="button">Мэрия и страховка</button>
+<button class="student-life-tab" data-i18n="studentTabWorkpermit" data-student-tab="workpermit" type="button">Разрешение на работу</button>
+<button class="student-life-tab" data-i18n="studentTabMynumber" data-student-tab="mynumber" type="button">My Number</button>
+<button class="student-life-tab" data-i18n="studentTabPension" data-student-tab="pension" type="button">Пенсия и льготы</button>
+<button class="student-life-tab" data-i18n="studentTabParttime" data-student-tab="parttime" type="button">Подработка и доход</button>
+<button class="student-life-tab" data-i18n="studentTabHousing" data-student-tab="housing" type="button">Квартира</button>
+<button class="student-life-tab" data-i18n="studentTabUseful" data-student-tab="useful" type="button">Полезные покупки</button>
+</div>
+<div class="student-life-content" id="studentLifeContent"></div>
+</div>
+</div>
+</div>
+</section>
+</main>
+<footer class="footer">
+<div class="container">
+<p>© 2026 Japan Start Guide</p>
+</div>
+</footer>
+<script src="assets/js/script.js?v=production-v5"></script>
+<script src="assets/js/account-sync.js?v=production-v5"></script>
+<script src="assets/js/move.js?v=production-v5"></script>
+</body>
+</html>

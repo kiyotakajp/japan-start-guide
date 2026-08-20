@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light dark">
+    <script src="assets/js/theme-init.js?v=production-v5"></script>
+    <title>Путешествие по Японии | Japan Start Guide</title>
+    <meta name="description" content="Планировщик путешествий по Японии: бюджет, готовые маршруты, города, сезоны и интерактивная карта." data-i18n-content="metaDescriptionTravel">
+    <meta property="og:title" content="Путешествие по Японии | Japan Start Guide" data-i18n-content="pageTitleTravel">
+    <meta property="og:description" content="Бюджет, маршруты, города, сезоны и карта для поездки по Японии." data-i18n-content="metaDescriptionTravel">
+    <meta property="og:type" content="website">
+    <meta name="twitter:card" content="summary">
+    <meta name="theme-color" content="#f7efe2">
+    <link rel="icon" href="assets/images/ui/favicon.svg" type="image/svg+xml">
+
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <link rel="stylesheet" href="assets/css/style.css?v=production-v5">
+</head>
+<body>
+
+<header class="header">
+    <div class="container header-inner">
+        <a href="index.html" class="logo">Japan Start Guide</a>
+
+        <nav class="nav">
+            <a href="index.html" data-i18n="navHome">Главная</a>
+            <a href="move.html" data-i18n="navMove">Переезд</a>
+            <a href="travel.html" data-i18n="navTravel">Путешествие</a>
+            <a href="services.html" data-i18n="navServices">Услуги</a>
+            <a href="account.html" data-i18n="navAccount">Кабинет</a>
+            <a href="index.html#contacts" data-i18n="navContacts">Контакты</a>
+        </nav>
+
+        <div class="header-controls">
+            <div class="lang-buttons">
+                <button class="lang-btn active" data-lang="ru">RU</button>
+                <button class="lang-btn" data-lang="en">EN</button>
+                <button class="lang-btn" data-lang="jp">JP</button>
+            </div>
+
+            <button class="theme-toggle" type="button" aria-label="Переключить тему" title="Переключить тему" data-i18n-aria-label="themeToggleLabel" data-i18n-title="themeToggleLabel">
+                <span class="theme-toggle-track" aria-hidden="true">
+                    <img class="theme-toggle-track-image" src="assets/images/ui/theme-toggle-track.png" alt="">
+                    <img class="theme-toggle-knob" src="assets/images/ui/theme-toggle-knob-cat-clean.png" alt="">
+                </span>
+            </button>
+
+        </div>
+    </div>
+</header>
+
+<main>
+    <section class="page-hero">
+        <div class="container">
+<h1 data-i18n="travelPageTitle">
+                Карта и рекомендации для путешествий
+            </h1>
+
+            <p class="page-hero-text" data-i18n="travelPageText">
+                Выбирай сезон, смотри рекомендации по городам, открывай конкретные места внутри города и собирай личный список мест по Японии.
+            </p>
+        </div>
+    </section>
+
+    <section class="section trip-budget-section" id="tripBudgetCalculator">
+        <div class="container">
+            <div class="trip-budget-layout">
+                <div class="trip-budget-card">
+                    <div class="trip-budget-head">
+<h2 data-i18n="tripBudgetTitle">Рассчитай бюджет путешествия в Японию</h2>
+                        <p class="section-text" data-i18n="tripBudgetText">
+                            Выбери откуда летишь, город прилёта, даты и маршрут. Сайт покажет общий бюджет: перелёт + маршрут + запас, с поправкой на сезон.
+                        </p>
+                    </div>
+<div class="trip-budget-form">
+                        <div class="trip-field">
+                            <label for="tripOriginCountry" data-i18n="tripOriginCountryLabel">Страна вылета</label>
+                            <select id="tripOriginCountry"></select>
+                        </div>
+                        <div class="trip-field">
+                            <label for="tripOriginCity" data-i18n="tripOriginCityLabel">Город вылета</label>
+                            <select id="tripOriginCity"></select>
+                        </div>
+                        <div class="trip-field">
+                            <label for="tripArrivalCity" data-i18n="tripArrivalCityLabel">Куда в Японии</label>
+                            <select id="tripArrivalCity"></select>
+                        </div>
+                        <div class="trip-field trip-field-small">
+                            <label for="tripStartDate" data-i18n="tripStartDateLabel">Дата туда</label>
+                            <input id="tripStartDate" type="date">
+                        </div>
+                        <div class="trip-field trip-field-small">
+                            <label for="tripEndDate" data-i18n="tripEndDateLabel">Дата обратно</label>
+                            <input id="tripEndDate" type="date">
+                        </div>
+                        <div class="trip-field trip-field-small">
+                            <label for="tripTravelers" data-i18n="tripTravelersLabel">Людей</label>
+                            <input id="tripTravelers" type="number" min="1" max="8" value="1">
+                        </div>
+                        <div class="trip-field">
+                            <label for="tripTravelStyle" data-i18n="tripStyleLabel">Стиль поездки</label>
+                            <select id="tripTravelStyle">
+                                <option value="economy" data-i18n="tripStyleEconomy">Экономно</option>
+                                <option value="standard" selected data-i18n="tripStyleStandard">Нормально</option>
+                                <option value="comfort" data-i18n="tripStyleComfort">Комфортно</option>
+                            </select>
+                        </div>
+                        <div class="trip-field">
+                            <label for="tripAccommodation" data-i18n="tripAccommodationLabel">Жильё</label>
+                            <select id="tripAccommodation">
+                                <option value="hostel" data-i18n="tripAccommodationHostel">Хостел / капсула</option>
+                                <option value="business" selected data-i18n="tripAccommodationBusiness">Бизнес-отель</option>
+                                <option value="comfort" data-i18n="tripAccommodationComfort">Отель комфорт</option>
+                                <option value="free" data-i18n="tripAccommodationFree">Есть где жить</option>
+                            </select>
+                        </div>
+                        <div class="trip-field">
+                            <label for="tripTransportMode" data-i18n="tripTransportLabel">Передвижение</label>
+                            <select id="tripTransportMode">
+                                <option value="onecity" data-i18n="tripTransportOneCity">Один город</option>
+                                <option value="regional" selected data-i18n="tripTransportRegional">2–3 города рядом</option>
+                                <option value="wide" data-i18n="tripTransportWide">Много городов / shinkansen</option>
+                            </select>
+                        </div>
+                        <div class="trip-field trip-field-wide">
+                            <label for="tripRouteSelect" data-i18n="tripRouteLabel">Маршрут</label>
+                            <select id="tripRouteSelect"></select>
+                        </div>
+                        <div class="trip-field">
+                            <label for="tripReserveSelect" data-i18n="tripReserveLabel">Запас на покупки</label>
+                            <select id="tripReserveSelect">
+                                <option value="0" data-i18n="tripReserveNone">Без запаса</option>
+                                <option value="30000" selected data-i18n="tripReserveSmall">¥30,000 — минимум</option>
+                                <option value="50000" data-i18n="tripReserveMedium">¥50,000 — комфортно</option>
+                                <option value="80000" data-i18n="tripReserveLarge">¥80,000 — шопинг</option>
+                                <option value="120000" data-i18n="tripReserveExtra">¥120,000 — большой запас</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="trip-budget-actions">
+                        <button class="btn btn-primary" id="tripOpenSelectedRouteBtn" type="button" data-i18n="tripOpenRouteBtn">Открыть выбранный маршрут</button>
+                        <button class="btn btn-secondary" id="tripBuildOwnBtn" type="button" data-i18n="tripBuildOwnBtn">Собрать маршрут самому</button>
+                    </div>
+                </div>
+
+                <aside class="trip-budget-summary" aria-live="polite">
+                    <span class="trip-summary-label" data-i18n="tripSummaryLabel">Твой примерный бюджет</span>
+                    <strong id="tripTotalRange">¥0–0</strong>
+                    <p id="tripSummaryRoute" data-i18n="tripSummaryRouteDefault">Выбери маршрут, чтобы увидеть расчёт.</p>
+
+                    <div class="trip-summary-lines trip-summary-lines-pro">
+                        <div><span data-i18n="tripSummaryFlight">Перелёт</span><b id="tripFlightRange">¥0–0</b></div>
+                        <div><span data-i18n="tripSummaryStay">Жильё</span><b id="tripStayRange">¥0–0</b></div>
+                        <div><span data-i18n="tripSummaryFood">Еда</span><b id="tripFoodRange">¥0–0</b></div>
+                        <div><span data-i18n="tripSummaryTransport">Транспорт</span><b id="tripTransportRange">¥0–0</b></div>
+                        <div><span data-i18n="tripSummaryActivities">Места / билеты</span><b id="tripActivitiesRange">¥0–0</b></div>
+                        <div><span data-i18n="tripSummaryExtras">Связь / страховка</span><b id="tripExtrasRange">¥0–0</b></div>
+                        <div><span data-i18n="tripSummaryReserve">Запас</span><b id="tripReserveRange">¥0</b></div>
+                    </div>
+
+                    <div class="trip-budget-tips" id="tripBudgetTips"></div>
+
+                    <p class="trip-summary-note" data-i18n="tripSummaryNote">
+                        Расчёт примерный: перелёт и жильё меняются по выбранным датам и сезону. Для настоящих live-цен нужно подключить сервер и API авиабилетов/отелей.
+                    </p>
+                </aside>
+            </div>
+        </div>
+    </section>
+
+    <section class="section travel-mode-section" id="travelPlanner">
+        <div class="container">
+            <div class="travel-mode-head">
+                <div>
+<h2 data-i18n="travelPlannerTitle">Как ты хочешь планировать путешествие?</h2>
+                    <p class="section-text" data-i18n="travelPlannerText">
+                        Можно собрать поездку самому по городам и сезонам или открыть готовые маршруты с бюджетом, советами и отметками на карте.
+                    </p>
+                </div>
+            </div>
+
+            <div class="travel-mode-grid" aria-label="Режим планирования путешествия" data-i18n-aria-label="travelPlannerAria">
+                <button class="travel-mode-card" type="button" data-travel-target="buildTripSection" aria-controls="buildTripSection travelMapSection" aria-expanded="false">
+                    <span class="travel-mode-image" aria-hidden="true">
+                        <img src="assets/images/travel/kyoto-card.webp" alt="" loading="lazy" decoding="async">
+                    </span>
+                    <span class="travel-mode-content">
+<strong data-i18n="buildTripCardTitle">Собрать самому</strong>
+                        <span data-i18n="buildTripCardText">Выбирай сезон, город, места внутри города и отмечай свои точки на карте.</span>
+                        <em data-i18n="buildTripCardBtn">Открыть города и сезоны</em>
+                    </span>
+                </button>
+
+                <button class="travel-mode-card" type="button" data-travel-target="readyRoutes" aria-controls="readyRoutes travelMapSection" aria-expanded="false">
+                    <span class="travel-mode-image" aria-hidden="true">
+                        <img src="assets/images/travel/tokyo-card.webp" alt="" loading="lazy" decoding="async">
+                    </span>
+                    <span class="travel-mode-content">
+<strong data-i18n="readyRoutesCardTitle">Готовые маршруты</strong>
+                        <span data-i18n="readyRoutesCardText">Культура, еда, шопинг, Fuji и классика для первой поездки с примерным бюджетом.</span>
+                        <em data-i18n="readyRoutesCardBtn">Открыть маршруты</em>
+                    </span>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <section class="section build-trip-section travel-planner-content hidden-content" id="buildTripSection">
+        <div class="container">
+            <div class="build-trip-anchor-title">
+<h2 data-i18n="seasonCityTitle">
+                Выбери сезон или город
+            </h2>
+
+                <p class="section-text" data-i18n="seasonCityText">
+                    Сначала можно выбрать время года — сайт покажет подходящие города. Потом выбери город, чтобы увидеть конкретные места.
+                </p>
+            </div>
+
+            <div class="season-buttons">
+                <button class="season-btn active" data-season="all" data-i18n="seasonAll">Все</button>
+                <button class="season-btn" data-season="spring" data-i18n="seasonSpring">Весна</button>
+                <button class="season-btn" data-season="summer" data-i18n="seasonSummer">Лето</button>
+                <button class="season-btn" data-season="autumn" data-i18n="seasonAutumn">Осень</button>
+                <button class="season-btn" data-season="winter" data-i18n="seasonWinter">Зима</button>
+            </div>
+
+            <div class="city-select-box">
+                <label for="citySelect" data-i18n="citySelectLabel">
+                    Или выбери город сразу:
+                </label>
+
+                <select id="citySelect">
+                    <option value="" data-i18n="citySelectDefault">
+                        Выбрать город
+                    </option>
+                </select>
+            </div>
+
+            <h2 data-i18n="recommendedCitiesTitle">
+                Рекомендованные города
+            </h2>
+
+            <p class="section-text" data-i18n="recommendedCitiesText">
+                Города подбираются по выбранному сезону.
+            </p>
+
+            <div id="citiesGrid" class="travel-grid"></div>
+
+            <div id="cityPlacesSection" class="city-places-section hidden-content">
+                <div class="city-places-header">
+                    <div>
+<h2 id="cityPlacesTitle" data-i18n="cityPlacesTitle">
+                            Рекомендованные места
+                        </h2>
+
+                        <p id="cityPlacesText" class="section-text" data-i18n="cityPlacesText">
+                            Выбери город, чтобы увидеть список мест.
+                        </p>
+                    </div>
+
+                    <button id="backToCitiesBtn" class="btn btn-secondary" data-i18n="backToCitiesBtn">
+                        Назад к городам
+                    </button>
+                </div>
+
+                <div id="cityPlacesGrid" class="city-places-grid"></div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section ready-routes-section travel-planner-content hidden-content" id="readyRoutes">
+        <div class="container">
+            <div class="travel-routes-head">
+                <div>
+<h2 data-i18n="readyRoutesTitle">
+                        Маршруты для первого путешествия
+                    </h2>
+
+                    <p class="section-text" data-i18n="readyRoutesText">
+                        Выбери стиль поездки: классика, культура, еда, шопинг, аниме или природа. Каждый маршрут можно открыть и посмотреть по дням.
+                    </p>
+                </div>
+
+                <div class="routes-source-note" data-i18n="readyRoutesNote">
+                    Основано на популярных маршрутах Tokyo → Kyoto → Osaka и частых советах для новичков.
+                </div>
+            </div>
+
+            <div class="route-filter-buttons" role="tablist" aria-label="Готовые маршруты" data-i18n-aria-label="readyRoutesFilterAria">
+                <button class="route-filter-btn active" type="button" data-route-filter="all" data-i18n="routeFilterAll">Все</button>
+                <button class="route-filter-btn" type="button" data-route-filter="classic" data-i18n="routeFilterClassic">Первый раз</button>
+                <button class="route-filter-btn" type="button" data-route-filter="culture" data-i18n="routeFilterCulture">Культура</button>
+                <button class="route-filter-btn" type="button" data-route-filter="food" data-i18n="routeFilterFood">Еда</button>
+                <button class="route-filter-btn" type="button" data-route-filter="shopping" data-i18n="routeFilterShopping">Шопинг</button>
+                <button class="route-filter-btn" type="button" data-route-filter="nature" data-i18n="routeFilterNature">Природа</button>
+            </div>
+
+            <div id="readyRoutesGrid" class="ready-routes-grid"></div>
+        </div>
+    </section>
+
+    <section class="section travel-map-wrapper hidden-content" id="travelMapSection">
+        <div class="container">
+            <div class="map-section">
+                <div class="map-header">
+                    <div>
+                        <h2 data-i18n="mapTitle">
+                            Интерактивная карта Японии
+                        </h2>
+
+                        <p data-i18n="mapText">
+                            Нажимай на маркер и отмечай города: “был здесь”, “хочу поехать”, “любимое место”. Также можно добавлять свои точки на карте.
+                        </p>
+                    </div>
+
+                    <div class="map-legend">
+                        <span data-i18n="legendVisited">✅ Был здесь</span>
+                        <span data-i18n="legendWant">⭐ Хочу поехать</span>
+                        <span data-i18n="legendFavorite">❤️ Любимое</span>
+                    </div>
+                </div>
+
+                <div class="map-toolbar">
+                    <button id="addMarkerBtn" class="btn btn-primary" data-i18n="addMarkerBtn">
+                        Добавить своё место
+                    </button>
+
+                    <button id="cancelAddMarkerBtn" class="btn btn-secondary hidden-button" data-i18n="cancelAddMarkerBtn">
+                        Отмена
+                    </button>
+                </div>
+
+                <div id="activeRouteMapPanel" class="active-route-map-panel hidden-content">
+                    <div>
+                        <span data-i18n="activeRouteLabel">Выбранный маршрут на карте</span>
+                        <strong id="activeRouteMapTitle"></strong>
+                        <p id="activeRouteMapText"></p>
+                    </div>
+                    <button id="clearRouteMapBtn" class="btn btn-secondary" type="button" data-i18n="routeClearMapBtn">
+                        Убрать маршрут
+                    </button>
+                </div>
+
+                <div id="customPlacesList" class="custom-places-list"></div>
+
+                <div id="japanMap"></div>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer class="footer">
+    <div class="container">
+        <p>© 2026 Japan Start Guide</p>
+    </div>
+</footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="assets/js/script.js?v=production-v5"></script>
+<script src="assets/js/account-sync.js?v=production-v5"></script>
+<script src="assets/js/travel.js?v=production-v5"></script>
+</body>
+</html>

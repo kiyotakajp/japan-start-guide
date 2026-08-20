@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light dark">
+    <script src="assets/js/theme-init.js?v=account-v1"></script>
+    <title data-i18n="accountPageTitle">Личный кабинет — Japan Start Guide</title>
+    <meta name="description" content="Защищённый личный кабинет для бюджета, сохранённых мест и чек-листа подготовки к Японии." data-i18n-content="accountMetaDescription">
+    <meta name="robots" content="noindex, nofollow">
+    <link rel="icon" href="assets/images/ui/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="assets/css/style.css?v=account-v1">
+</head>
+<body class="account-page">
+<header class="header">
+    <div class="container header-inner">
+        <a class="logo" href="index.html">Japan Start Guide</a>
+        <nav class="nav" aria-label="Основная навигация" data-i18n-aria-label="mainNavigationAria">
+            <a data-i18n="navHome" href="index.html">Главная</a>
+            <a data-i18n="navMove" href="move.html">Переезд</a>
+            <a data-i18n="navTravel" href="travel.html">Путешествие</a>
+            <a data-i18n="navServices" href="services.html">Услуги</a>
+            <a class="active" data-i18n="navAccount" href="account.html" aria-current="page">Кабинет</a>
+        </nav>
+        <div class="header-controls">
+            <div class="lang-buttons" aria-label="Язык" data-i18n-aria-label="languageAria">
+                <button class="lang-btn active" data-lang="ru" type="button">RU</button>
+                <button class="lang-btn" data-lang="en" type="button">EN</button>
+                <button class="lang-btn" data-lang="jp" type="button">JP</button>
+            </div>
+            <button class="theme-toggle" type="button" aria-label="Переключить тему" title="Переключить тему" data-i18n-aria-label="themeToggleLabel" data-i18n-title="themeToggleLabel">
+                <span class="theme-toggle-track" aria-hidden="true">
+                    <img class="theme-toggle-track-image" src="assets/images/ui/theme-toggle-track.png" alt="">
+                    <img class="theme-toggle-knob" src="assets/images/ui/theme-toggle-knob-cat-clean.png" alt="">
+                </span>
+            </button>
+        </div>
+    </div>
+</header>
+
+<main>
+    <section class="account-hero">
+        <div class="container account-hero-inner">
+            <div>
+                <span class="account-eyebrow" data-i18n="accountEyebrow">Japan Start ID</span>
+                <h1 data-i18n="accountHeroTitle">Твой план Японии в одном месте</h1>
+                <p data-i18n="accountHeroText">Считай бюджет, сохраняй школы и места, отмечай важные шаги. Данные хранятся в твоём аккаунте, а не только в одном браузере.</p>
+            </div>
+            <div class="account-hero-trust" aria-label="Безопасность кабинета" data-i18n-aria-label="accountSecurityAria">
+                <span aria-hidden="true">🔒</span>
+                <div>
+                    <strong data-i18n="accountTrustTitle">Защищённая сессия</strong>
+                    <small data-i18n="accountTrustText">Пароль хешируется, cookie недоступна JavaScript</small>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="container">
+        <div class="account-notice" id="accountNotice" role="status" aria-live="polite" hidden></div>
+    </div>
+
+    <section class="section account-auth-section" id="accountAuth">
+        <div class="container account-auth-grid" id="accountAuthGrid">
+            <form class="account-panel account-auth-card" id="loginForm">
+                <div class="account-panel-heading">
+                    <span class="account-panel-kicker" data-i18n="loginKicker">Уже есть аккаунт</span>
+                    <h2 data-i18n="loginTitle">Войти</h2>
+                    <p data-i18n="loginText">Продолжи с сохранёнными планами на любом устройстве.</p>
+                </div>
+                <label class="account-field">
+                    <span data-i18n="emailLabel">Email</span>
+                    <input name="email" type="email" autocomplete="email" maxlength="254" required placeholder="name@example.com">
+                </label>
+                <label class="account-field">
+                    <span data-i18n="passwordLabel">Пароль</span>
+                    <input name="password" type="password" autocomplete="current-password" maxlength="128" required>
+                </label>
+                <button class="btn btn-primary account-submit" type="submit" data-i18n="loginSubmit">Войти в кабинет</button>
+                <button class="account-auth-link" id="forgotPasswordBtn" type="button" data-i18n="forgotPasswordButton">Забыли пароль?</button>
+            </form>
+
+            <form class="account-panel account-auth-card account-auth-card-accent" id="registerForm">
+                <div class="account-panel-heading">
+                    <span class="account-panel-kicker" data-i18n="registerKicker">Первый раз здесь</span>
+                    <h2 data-i18n="registerTitle">Создать аккаунт</h2>
+                    <p data-i18n="registerText">Получишь личный бюджет, сохранения и чек-лист подготовки.</p>
+                </div>
+                <label class="account-field">
+                    <span data-i18n="nameLabel">Как тебя зовут</span>
+                    <input name="displayName" type="text" autocomplete="name" minlength="2" maxlength="80" required data-i18n-placeholder="namePlaceholder" placeholder="Например, Макс">
+                </label>
+                <label class="account-field">
+                    <span data-i18n="emailLabel">Email</span>
+                    <input name="email" type="email" autocomplete="email" maxlength="254" required placeholder="name@example.com">
+                </label>
+                <label class="account-field">
+                    <span data-i18n="passwordLabel">Пароль</span>
+                    <input name="password" type="password" autocomplete="new-password" minlength="12" maxlength="72" required aria-describedby="passwordHint">
+                    <small id="passwordHint" data-i18n="passwordHint">Минимум 12 символов. Используй уникальный пароль.</small>
+                </label>
+                <button class="btn btn-primary account-submit" type="submit" data-i18n="registerSubmit">Создать кабинет</button>
+            </form>
+        </div>
+        <div class="container account-auth-followups">
+            <form class="account-panel account-auth-card account-auth-followup" id="passwordResetRequestForm" hidden>
+                <div class="account-panel-heading">
+                    <span class="account-panel-kicker" data-i18n="resetRequestKicker">Восстановление доступа</span>
+                    <h2 data-i18n="resetRequestTitle">Сбросить пароль</h2>
+                    <p data-i18n="resetRequestText">Укажите email. Если аккаунт существует, мы отправим безопасную ссылку.</p>
+                </div>
+                <label class="account-field">
+                    <span data-i18n="emailLabel">Email</span>
+                    <input name="email" type="email" autocomplete="email" maxlength="254" required placeholder="name@example.com">
+                </label>
+                <div class="account-form-actions">
+                    <button class="btn btn-primary" type="submit" data-i18n="resetRequestSubmit">Отправить ссылку</button>
+                    <button class="btn btn-quiet" id="cancelPasswordResetRequestBtn" type="button" data-i18n="cancelButton">Отмена</button>
+                </div>
+            </form>
+
+            <form class="account-panel account-auth-card account-auth-followup" id="verificationResendForm" hidden>
+                <div class="account-panel-heading">
+                    <span class="account-panel-kicker" data-i18n="resendVerificationKicker">Подтверждение почты</span>
+                    <h2 data-i18n="resendVerificationTitle">Отправить письмо ещё раз</h2>
+                    <p data-i18n="resendVerificationText">Введите email и пароль от аккаунта. Мы отправим новую ссылку подтверждения.</p>
+                </div>
+                <label class="account-field">
+                    <span data-i18n="emailLabel">Email</span>
+                    <input name="email" type="email" autocomplete="email" maxlength="254" required placeholder="name@example.com">
+                </label>
+                <label class="account-field">
+                    <span data-i18n="passwordLabel">Пароль</span>
+                    <input name="password" type="password" autocomplete="current-password" maxlength="128" required>
+                </label>
+                <div class="account-form-actions">
+                    <button class="btn btn-primary" type="submit" data-i18n="resendVerificationSubmit">Отправить новое письмо</button>
+                    <button class="btn btn-quiet" id="cancelVerificationResendBtn" type="button" data-i18n="cancelButton">Отмена</button>
+                </div>
+            </form>
+
+            <form class="account-panel account-auth-card account-auth-followup" id="passwordResetForm" hidden>
+                <div class="account-panel-heading">
+                    <span class="account-panel-kicker" data-i18n="resetPasswordKicker">Новый пароль</span>
+                    <h2 data-i18n="resetPasswordTitle">Придумайте новый пароль</h2>
+                    <p data-i18n="resetPasswordText">После изменения пароля все прежние сеансы будут завершены.</p>
+                </div>
+                <label class="account-field">
+                    <span data-i18n="newPasswordLabel">Новый пароль</span>
+                    <input name="password" type="password" autocomplete="new-password" minlength="12" maxlength="72" required aria-describedby="resetPasswordHint">
+                    <small id="resetPasswordHint" data-i18n="passwordHint">Минимум 12 символов. Используйте уникальный пароль.</small>
+                </label>
+                <label class="account-field">
+                    <span data-i18n="confirmPasswordLabel">Повторите пароль</span>
+                    <input name="passwordConfirm" type="password" autocomplete="new-password" minlength="12" maxlength="72" required>
+                </label>
+                <button class="btn btn-primary account-submit" type="submit" data-i18n="resetPasswordSubmit">Сохранить новый пароль</button>
+            </form>
+        </div>
+    </section>
+
+    <section class="section account-dashboard" id="accountDashboard" hidden>
+        <div class="container">
+            <div class="account-welcome account-panel">
+                <div>
+                    <span class="account-panel-kicker" data-i18n="dashboardKicker">Личный кабинет</span>
+                    <h2><span data-i18n="welcomePrefix">Привет,</span> <span id="accountUserName"></span></h2>
+                    <p id="accountUserEmail"></p>
+                </div>
+                <div class="account-welcome-actions">
+                    <button class="btn btn-secondary" id="importBrowserDataBtn" type="button" data-i18n="importBrowserData">Перенести данные из браузера</button>
+                    <button class="btn btn-quiet" id="logoutBtn" type="button" data-i18n="logoutButton">Выйти</button>
+                </div>
+            </div>
+
+            <div class="account-plan-toolbar account-panel">
+                <label class="account-field account-plan-select">
+                    <span data-i18n="activePlanLabel">Текущий план</span>
+                    <select id="planSelect"></select>
+                </label>
+                <button class="btn btn-secondary" id="newPlanBtn" type="button" data-i18n="newPlanButton">+ Новый план</button>
+            </div>
+
+            <div class="account-summary-grid" aria-label="Финансовая сводка" data-i18n-aria-label="moneySummaryAria">
+                <article class="account-summary-card">
+                    <span data-i18n="targetSummary">Цель</span>
+                    <strong id="summaryTarget">—</strong>
+                    <small data-i18n="targetSummaryHint">Сколько хочешь накопить</small>
+                </article>
+                <article class="account-summary-card account-summary-card-green">
+                    <span data-i18n="savedSummary">Накоплено</span>
+                    <strong id="summarySaved">—</strong>
+                    <small id="summaryRemaining">—</small>
+                </article>
+                <article class="account-summary-card account-summary-card-red">
+                    <span data-i18n="expensesSummary">Расходы</span>
+                    <strong id="summaryExpenses">—</strong>
+                    <small data-i18n="expensesSummaryHint">Все записанные траты</small>
+                </article>
+                <article class="account-summary-card account-summary-card-indigo">
+                    <span data-i18n="balanceSummary">Баланс</span>
+                    <strong id="summaryBalance">—</strong>
+                    <small data-i18n="balanceSummaryHint">Доходы минус расходы</small>
+                </article>
+            </div>
+
+            <div class="account-progress-card account-panel">
+                <div class="account-progress-copy">
+                    <span data-i18n="goalProgress">Прогресс цели</span>
+                    <strong id="goalProgressValue">0%</strong>
+                </div>
+                <div class="account-progress-track" aria-hidden="true"><span id="goalProgressBar"></span></div>
+            </div>
+
+            <div class="account-content-grid">
+                <section class="account-panel account-budget-panel">
+                    <div class="account-panel-heading account-heading-row">
+                        <div>
+                            <span class="account-panel-kicker" data-i18n="planSettingsKicker">Планирование</span>
+                            <h2 id="planFormHeading" data-i18n="planSettingsTitle">Настройки бюджета</h2>
+                            <p data-i18n="planSettingsText">Укажи цель и сроки. Валюта применяется ко всем операциям этого плана.</p>
+                        </div>
+                    </div>
+                    <form class="account-form-grid" id="planForm">
+                        <label class="account-field account-field-wide">
+                            <span data-i18n="planNameLabel">Название плана</span>
+                            <input name="name" type="text" minlength="2" maxlength="100" required data-i18n-placeholder="planNamePlaceholder" placeholder="Переезд в Киото">
+                        </label>
+                        <label class="account-field">
+                            <span data-i18n="planTypeLabel">Тип</span>
+                            <select name="planType">
+                                <option value="move" data-i18n="planTypeMove">Переезд</option>
+                                <option value="study" data-i18n="planTypeStudy">Учёба</option>
+                                <option value="travel" data-i18n="planTypeTravel">Путешествие</option>
+                                <option value="custom" data-i18n="planTypeCustom">Другое</option>
+                            </select>
+                        </label>
+                        <label class="account-field">
+                            <span data-i18n="currencyLabel">Валюта</span>
+                            <select name="currency"><option>JPY</option><option>RUB</option><option>USD</option><option>EUR</option></select>
+                        </label>
+                        <label class="account-field">
+                            <span data-i18n="targetAmountLabel">Финансовая цель</span>
+                            <input name="targetAmount" type="number" min="0" max="999999999999.99" step="0.01" value="0" required>
+                        </label>
+                        <label class="account-field">
+                            <span data-i18n="startDateLabel">Дата начала</span>
+                            <input name="startDate" type="date">
+                        </label>
+                        <label class="account-field">
+                            <span data-i18n="targetDateLabel">Целевая дата</span>
+                            <input name="targetDate" type="date">
+                        </label>
+                        <div class="account-form-actions account-field-wide">
+                            <button class="btn btn-primary" type="submit" data-i18n="savePlanButton">Сохранить план</button>
+                            <button class="btn btn-danger" id="deletePlanBtn" type="button" data-i18n="deletePlanButton">Удалить план</button>
+                            <button class="btn btn-quiet" id="cancelPlanBtn" type="button" data-i18n="cancelButton" hidden>Отмена</button>
+                        </div>
+                    </form>
+                </section>
+
+                <section class="account-panel account-entry-panel">
+                    <div class="account-panel-heading">
+                        <span class="account-panel-kicker" data-i18n="entryKicker">Деньги</span>
+                        <h2 data-i18n="entryTitle">Добавить операцию</h2>
+                        <p data-i18n="entryText">Доход, расход или отдельное пополнение накоплений.</p>
+                    </div>
+                    <form class="account-form-grid" id="entryForm">
+                        <label class="account-field">
+                            <span data-i18n="entryTypeLabel">Операция</span>
+                            <select name="entryType">
+                                <option value="expense" data-i18n="entryTypeExpense">Расход</option>
+                                <option value="income" data-i18n="entryTypeIncome">Доход</option>
+                                <option value="saving" data-i18n="entryTypeSaving">В накопления</option>
+                            </select>
+                        </label>
+                        <label class="account-field">
+                            <span data-i18n="entryAmountLabel">Сумма</span>
+                            <input name="amount" type="number" min="0.01" max="999999999999.99" step="0.01" required>
+                        </label>
+                        <label class="account-field">
+                            <span data-i18n="entryCategoryLabel">Категория</span>
+                            <input name="category" type="text" maxlength="60" required list="budgetCategories" data-i18n-placeholder="entryCategoryPlaceholder" placeholder="Жильё">
+                            <datalist id="budgetCategories">
+                                <option value="Жильё"><option value="Учёба"><option value="Транспорт"><option value="Еда"><option value="Документы"><option value="Подработка"><option value="Билет">
+                            </datalist>
+                        </label>
+                        <label class="account-field">
+                            <span data-i18n="entryDateLabel">Дата</span>
+                            <input name="occurredOn" type="date" required>
+                        </label>
+                        <label class="account-field account-field-wide">
+                            <span data-i18n="entryNoteLabel">Заметка</span>
+                            <input name="note" type="text" maxlength="300" data-i18n-placeholder="entryNotePlaceholder" placeholder="Необязательно">
+                        </label>
+                        <button class="btn btn-primary account-field-wide" type="submit" data-i18n="addEntryButton">Добавить операцию</button>
+                    </form>
+                </section>
+            </div>
+
+            <section class="account-panel account-list-panel">
+                <div class="account-panel-heading account-heading-row">
+                    <div>
+                        <span class="account-panel-kicker" data-i18n="historyKicker">История</span>
+                        <h2 data-i18n="historyTitle">Операции</h2>
+                    </div>
+                    <span class="account-counter" id="entryCount">0</span>
+                </div>
+                <div class="account-empty" id="entriesEmpty" data-i18n="entriesEmpty">Пока нет операций. Добавь первую сумму выше.</div>
+                <div class="account-list" id="entriesList"></div>
+            </section>
+
+            <div class="account-content-grid account-lower-grid">
+                <section class="account-panel account-list-panel">
+                    <div class="account-panel-heading account-heading-row">
+                        <div>
+                            <span class="account-panel-kicker" data-i18n="savedKicker">Из сайта</span>
+                            <h2 data-i18n="savedTitle">Сохранённое</h2>
+                            <p data-i18n="savedText">Школы, места и выбранные варианты обучения.</p>
+                        </div>
+                        <span class="account-counter" id="savedCount">0</span>
+                    </div>
+                    <div class="account-empty" id="savedEmpty" data-i18n="savedEmpty">Сохрани школу или место, либо перенеси старые данные из браузера.</div>
+                    <div class="account-list" id="savedList"></div>
+                </section>
+
+                <section class="account-panel account-list-panel">
+                    <div class="account-panel-heading account-heading-row">
+                        <div>
+                            <span class="account-panel-kicker" data-i18n="checklistKicker">Подготовка</span>
+                            <h2 data-i18n="checklistTitle">Личный чек-лист</h2>
+                            <p id="checklistProgressText" data-i18n="checklistText">Добавляй свои задачи и отмечай готовое.</p>
+                        </div>
+                        <span class="account-counter" id="checklistCount">0/0</span>
+                    </div>
+                    <form class="account-inline-form" id="checklistForm">
+                        <input name="title" type="text" minlength="1" maxlength="200" required data-i18n-placeholder="checklistPlaceholder" placeholder="Например: запросить справку из банка">
+                        <input name="dueDate" type="date" aria-label="Срок" data-i18n-aria-label="dueDateAria">
+                        <button class="btn btn-primary" type="submit" data-i18n="addTaskButton">Добавить</button>
+                    </form>
+                    <div class="account-empty" id="checklistEmpty" data-i18n="checklistEmpty">Задач пока нет.</div>
+                    <div class="account-list account-checklist" id="checklistList"></div>
+                </section>
+            </div>
+
+            <section class="account-panel account-profile-settings">
+                <div class="account-panel-heading">
+                    <span class="account-panel-kicker" data-i18n="profileKicker">Аккаунт</span>
+                    <h2 data-i18n="profileTitle">Настройки профиля</h2>
+                </div>
+                <form class="account-inline-form" id="profileForm">
+                    <label class="account-field">
+                        <span data-i18n="nameLabel">Имя</span>
+                        <input name="displayName" type="text" minlength="2" maxlength="80" required>
+                    </label>
+                    <label class="account-field">
+                        <span data-i18n="languageLabel">Язык</span>
+                        <select name="language"><option value="ru">Русский</option><option value="en">English</option><option value="jp">日本語</option></select>
+                    </label>
+                    <button class="btn btn-secondary" type="submit" data-i18n="saveProfileButton">Сохранить профиль</button>
+                </form>
+            </section>
+        </div>
+    </section>
+</main>
+
+<footer class="footer"><div class="container"><p>© 2026 Japan Start Guide</p></div></footer>
+<script src="assets/js/script.js?v=account-v1"></script>
+<script src="assets/js/account.js?v=account-v1"></script>
+</body>
+</html>
