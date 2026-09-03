@@ -19,36 +19,31 @@
 <meta name="theme-color" content="#f7efe2"/>
 <link rel="icon" href="assets/images/ui/favicon.svg" type="image/svg+xml"/>
 <link href="assets/css/style.css?v=production-v5" rel="stylesheet"/>
+<link rel="stylesheet" href="assets/css/site-ui.css?v=design-v1">
 </head>
-<body>
+<body class="site-refresh move-page">
+<a class="site-skip-link" href="#siteMain" data-i18n="uiSkip">Перейти к содержимому</a>
 <header class="header">
 <div class="container header-inner">
-<a class="logo" href="index.html">Japan Start Guide</a>
-<nav class="nav">
-<a data-i18n="navHome" href="index.html">Главная</a>
-<a data-i18n="navMove" href="move.html">Переезд</a>
-<a data-i18n="navTravel" href="travel.html">Путешествие</a>
-<a data-i18n="navServices" href="services.html">Услуги</a>
-<a data-i18n="navAccount" href="account.html">Кабинет</a>
-<a data-i18n="navVideos" href="videos.html">Вопросы и видео</a>
-<a data-i18n="navContacts" href="index.html#contacts">Контакты</a>
+<a class="logo" href="index.html">Japan Start Guide<span class="site-brand-dot" aria-hidden="true">.</span></a>
+<button class="site-menu-toggle" type="button" aria-controls="siteNavigation" aria-expanded="false"><span data-i18n="uiMenu">Меню</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+<nav class="nav" id="siteNavigation" aria-label="Основная навигация" data-i18n-aria-label="uiNavigation">
+<a href="index.html" data-i18n="navHome">Главная</a>
+<a href="move.html" data-i18n="navMove" class="active" aria-current="page">Переезд</a>
+<a href="travel.html" data-i18n="navTravel">Путешествие</a>
+<a href="videos.html" data-i18n="navVideos">Вопросы и видео</a>
+<a href="services.html" data-i18n="navServices">Услуги</a>
+<a href="account.html" data-i18n="navAccount">Кабинет</a>
 </nav>
 <div class="header-controls">
-<div class="lang-buttons">
-<button class="lang-btn active" data-lang="ru">RU</button>
-<button class="lang-btn" data-lang="en">EN</button>
-<button class="lang-btn" data-lang="jp">JP</button>
+<div class="lang-buttons" role="group" aria-label="Язык сайта" data-i18n-aria-label="uiLanguage">
+<button class="lang-btn active" data-lang="ru" type="button" aria-label="Русский">RU</button><button class="lang-btn" data-lang="en" type="button" aria-label="English">EN</button><button class="lang-btn" data-lang="jp" type="button" aria-label="日本語">JP</button>
 </div>
-<button aria-label="Переключить тему" class="theme-toggle" data-i18n-aria-label="themeToggleLabel" data-i18n-title="themeToggleLabel" title="Переключить тему" type="button">
-<span class="theme-toggle-track" aria-hidden="true">
-<img class="theme-toggle-track-image" src="assets/images/ui/theme-toggle-track.png" alt="">
-<img class="theme-toggle-knob" src="assets/images/ui/theme-toggle-knob-cat-clean.png" alt="">
-</span>
-</button>
+<button class="theme-toggle" type="button" aria-label="Переключить тему" data-i18n-aria-label="themeToggleLabel" data-i18n-title="themeToggleLabel"><span class="site-sr-only" data-i18n="themeToggleLabel">Переключить тему</span></button>
 </div>
 </div>
 </header>
-<main>
+<main id="siteMain" tabindex="-1">
 <section class="page-hero">
 <div class="container">
 <h1 data-i18n="moveHeroTitle">Переезд в Японию</h1>
@@ -59,7 +54,7 @@
 </section>
 <section class="section move-trust-section" aria-labelledby="moveTrustTitle">
 <div class="container">
-<div class="move-trust-card">
+<details class="ui-source-note"><summary data-i18n="uiOfficialSources">Официальные источники и важные оговорки</summary><div class="move-trust-card">
 <div class="move-trust-copy">
 <span class="move-trust-eyebrow" data-i18n="moveTrustEyebrow">Официальные источники</span>
 <h2 id="moveTrustTitle" data-i18n="moveTrustTitle">Проверяй требования и стипендии перед подачей</h2>
@@ -72,22 +67,14 @@
 <a href="https://www.jasso.go.jp/en/ryugaku/scholarship_j/" target="_blank" rel="noopener noreferrer" data-i18n="moveTrustJassoLink">Стипендии JASSO</a>
 </div>
 <p class="move-trust-disclaimer" data-i18n="moveTrustDisclaimer">Материалы сайта носят общий информационный характер и не заменяют консультацию учебного заведения, посольства или миграционной службы.</p>
-</div>
+</div></details>
 </div>
 </section>
 <section class="section">
 <div class="container">
 <div class="move-app">
-<div class="move-start-card">
-<h2 data-i18n="moveStepTitle">Определить цель</h2>
-<p class="section-text" data-i18n="moveStepText">
-                        Сначала нужно понять, зачем ты хочешь поехать в Японию. После выбора сайт покажет только нужную ветку, чтобы не перегружать новичка.
-                    </p>
-<button class="btn btn-primary" data-i18n="moveStartBtn" id="startGoalBtn" type="button">
-                        Определить цель
-                    </button>
-</div>
-<div class="move-choice-area hidden-content" id="goalOptions">
+<div class="move-choice-area" id="goalOptions">
+<p class="ui-eyebrow" data-i18n="uiStepChoice">01 / Твоя цель</p>
 <h2 data-i18n="moveChooseGoalTitle">Выбери цель</h2>
 <div class="move-choice-grid">
 <button class="move-choice-card" data-goal="study" type="button">
@@ -301,13 +288,10 @@
 </section>
 <section class="section"><div class="container"><div class="card"><h2 data-i18n="videoGuideTitle">Есть вопрос? Посмотри мой видеоответ</h2><p class="section-text" data-i18n="videoGuideText">Переезд, выбор школы, расходы и жизнь в Японии — реальные выпуски Max in Japan, собранные по темам.</p><a class="btn btn-primary" href="videos.html?topic=study" data-i18n="videoStudyOpen">Видео о переезде и учёбе →</a></div></div></section>
 </main>
-<footer class="footer">
-<div class="container">
-<p>© 2026 Japan Start Guide</p>
-</div>
-</footer>
-<script src="assets/js/script.js?v=videos-v1"></script>
+<footer class="footer"><div class="container site-footer-inner"><a class="site-footer-brand" href="index.html">Japan Start Guide</a><p data-i18n="uiFooterNote">Личный опыт. Понятные шаги. Твоя Япония.</p><nav aria-label="Ссылки внизу страницы" data-i18n-aria-label="uiFooterNav"><a href="index.html#contacts" data-i18n="navContacts">Контакты</a><a href="https://www.youtube.com/@muss0n" target="_blank" rel="noopener noreferrer">YouTube ↗</a></nav><span>© 2026</span></div></footer>
+<script src="assets/js/script.js?v=design-v1"></script>
 <script src="assets/js/account-sync.js?v=production-v5"></script>
 <script src="assets/js/move.js?v=production-v5"></script>
+<script src="assets/js/site-ui.js?v=design-v1"></script>
 </body>
 </html>

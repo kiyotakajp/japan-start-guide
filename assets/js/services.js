@@ -14,6 +14,7 @@ document.addEventListener("DOMContentLoaded", function () {
         servicePanels.forEach(function (panel) {
             panel.classList.add("hidden-content");
         });
+        serviceButtons.forEach(function (button) { button.setAttribute("aria-expanded", "false"); });
 
         if (isAlreadyOpen) {
             return;
@@ -25,6 +26,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
         if (targetPanel) {
             targetPanel.classList.remove("hidden-content");
+            document.querySelector('[data-service-target="' + serviceId + '"]')?.setAttribute("aria-expanded", "true");
         }
 
         if (shouldScroll && targetPanel) {
@@ -36,6 +38,10 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     serviceButtons.forEach(function (button) {
+        const id = button.getAttribute("data-service-target");
+        const panel = document.querySelector('[data-service-panel="' + id + '"]');
+        if (panel) { panel.id = `service-details-${id}`; button.setAttribute("aria-controls", panel.id); }
+        button.setAttribute("aria-expanded", "false");
         button.addEventListener("click", function () {
             const serviceId = button.getAttribute("data-service-target");
             showService(serviceId, true);

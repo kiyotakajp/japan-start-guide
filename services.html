@@ -18,42 +18,33 @@
     <meta name="theme-color" content="#f7efe2">
     <link rel="icon" href="assets/images/ui/favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="assets/css/style.css?v=production-v5">
+<link rel="stylesheet" href="assets/css/site-ui.css?v=design-v1">
 </head>
-<body>
+<body class="site-refresh services-page">
 
+<a class="site-skip-link" href="#siteMain" data-i18n="uiSkip">Перейти к содержимому</a>
 <header class="header">
-    <div class="container header-inner">
-        <a href="index.html" class="logo">Japan Start Guide</a>
-
-        <nav class="nav">
-            <a href="index.html" data-i18n="navHome">Главная</a>
-            <a href="move.html" data-i18n="navMove">Переезд</a>
-            <a href="travel.html" data-i18n="navTravel">Путешествие</a>
-            <a href="services.html" data-i18n="navServices">Услуги</a>
-            <a href="account.html" data-i18n="navAccount">Кабинет</a>
-            <a href="videos.html" data-i18n="navVideos">Вопросы и видео</a>
-            <a href="index.html#contacts" data-i18n="navContacts">Контакты</a>
-        </nav>
-
-        <div class="header-controls">
-            <div class="lang-buttons">
-                <button class="lang-btn active" data-lang="ru">RU</button>
-                <button class="lang-btn" data-lang="en">EN</button>
-                <button class="lang-btn" data-lang="jp">JP</button>
-            </div>
-
-            <button class="theme-toggle" type="button" aria-label="Переключить тему" title="Переключить тему" data-i18n-aria-label="themeToggleLabel" data-i18n-title="themeToggleLabel">
-                <span class="theme-toggle-track" aria-hidden="true">
-                    <img class="theme-toggle-track-image" src="assets/images/ui/theme-toggle-track.png" alt="">
-                    <img class="theme-toggle-knob" src="assets/images/ui/theme-toggle-knob-cat-clean.png" alt="">
-                </span>
-            </button>
-
-        </div>
-    </div>
+<div class="container header-inner">
+<a class="logo" href="index.html">Japan Start Guide<span class="site-brand-dot" aria-hidden="true">.</span></a>
+<button class="site-menu-toggle" type="button" aria-controls="siteNavigation" aria-expanded="false"><span data-i18n="uiMenu">Меню</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+<nav class="nav" id="siteNavigation" aria-label="Основная навигация" data-i18n-aria-label="uiNavigation">
+<a href="index.html" data-i18n="navHome">Главная</a>
+<a href="move.html" data-i18n="navMove">Переезд</a>
+<a href="travel.html" data-i18n="navTravel">Путешествие</a>
+<a href="videos.html" data-i18n="navVideos">Вопросы и видео</a>
+<a href="services.html" data-i18n="navServices" class="active" aria-current="page">Услуги</a>
+<a href="account.html" data-i18n="navAccount">Кабинет</a>
+</nav>
+<div class="header-controls">
+<div class="lang-buttons" role="group" aria-label="Язык сайта" data-i18n-aria-label="uiLanguage">
+<button class="lang-btn active" data-lang="ru" type="button" aria-label="Русский">RU</button><button class="lang-btn" data-lang="en" type="button" aria-label="English">EN</button><button class="lang-btn" data-lang="jp" type="button" aria-label="日本語">JP</button>
+</div>
+<button class="theme-toggle" type="button" aria-label="Переключить тему" data-i18n-aria-label="themeToggleLabel" data-i18n-title="themeToggleLabel"><span class="site-sr-only" data-i18n="themeToggleLabel">Переключить тему</span></button>
+</div>
+</div>
 </header>
 
-<main>
+<main id="siteMain" tabindex="-1">
     <section class="page-hero services-hero">
         <div class="container services-hero-grid">
             <div>
@@ -299,13 +290,10 @@
     </section>
 </main>
 
-<footer class="footer">
-    <div class="container">
-        <p>© 2026 Japan Start Guide</p>
-    </div>
-</footer>
+<footer class="footer"><div class="container site-footer-inner"><a class="site-footer-brand" href="index.html">Japan Start Guide</a><p data-i18n="uiFooterNote">Личный опыт. Понятные шаги. Твоя Япония.</p><nav aria-label="Ссылки внизу страницы" data-i18n-aria-label="uiFooterNav"><a href="index.html#contacts" data-i18n="navContacts">Контакты</a><a href="https://www.youtube.com/@muss0n" target="_blank" rel="noopener noreferrer">YouTube ↗</a></nav><span>© 2026</span></div></footer>
 
-<script src="assets/js/script.js?v=videos-v1"></script>
-<script src="assets/js/services.js?v=production-v5"></script>
+<script src="assets/js/script.js?v=design-v1"></script>
+<script src="assets/js/services.js?v=design-v1"></script>
+<script src="assets/js/site-ui.js?v=design-v1"></script>
 </body>
 </html>

@@ -3634,7 +3634,7 @@ function renderReadyRoutes() {
         const mapBadge = isMapActive ? `<span class="route-map-active-badge">${t("routeMapActiveBadge")}</span>` : "";
 
         return `
-            <article class="ready-route-card route-${route.category} route-bg-${route.id}${isFlipped ? " is-flipped" : ""}${isMapActive ? " is-map-active" : ""}" data-route-card="${route.id}" tabindex="0" aria-pressed="${isFlipped ? "true" : "false"}">
+            <article class="ready-route-card route-${route.category} route-bg-${route.id}${isFlipped ? " is-flipped" : ""}${isMapActive ? " is-map-active" : ""}" data-route-card="${route.id}">
                 <div class="route-flip-inner">
                     <div class="route-face route-face-front">
                         <div class="route-card-glow" aria-hidden="true"></div>
@@ -3664,6 +3664,7 @@ function renderReadyRoutes() {
                             </div>
 
                             <div class="route-actions">
+                                <button class="btn btn-secondary" type="button" data-route-details="${route.id}" aria-controls="route-details-${route.id}" aria-expanded="${isFlipped ? "true" : "false"}">${t(isFlipped ? "uiHideRouteDetails" : "uiShowRouteDetails")}</button>
                                 <button class="btn btn-secondary route-map-btn" type="button" data-route-map="${route.id}">
                                     ${mapButtonText}
                                 </button>
@@ -3671,7 +3672,7 @@ function renderReadyRoutes() {
                         </div>
                     </div>
 
-                    <div class="route-face route-face-back" aria-live="polite">
+                    <div class="route-face route-face-back" id="route-details-${route.id}"${isFlipped ? "" : " hidden"}>
                         <div class="route-card-glow" aria-hidden="true"></div>
 
                         <div class="route-card-top">
@@ -3731,27 +3732,16 @@ function renderReadyRoutes() {
         }
 
         card.classList.toggle("is-flipped", shouldFlip);
-        card.setAttribute("aria-pressed", shouldFlip ? "true" : "false");
+        const details = card.querySelector(".route-face-back");
+        const button = card.querySelector("[data-route-details]");
+        details.hidden = !shouldFlip;
+        button.setAttribute("aria-expanded", String(shouldFlip));
+        button.textContent = t(shouldFlip ? "uiHideRouteDetails" : "uiShowRouteDetails");
     }
 
-    grid.querySelectorAll("[data-route-card]").forEach(function (card) {
-        card.addEventListener("click", function (event) {
-            if (event.target.closest("button, a, input, select, textarea")) {
-                return;
-            }
-
-            flipRouteCard(card);
-        });
-
-        card.addEventListener("keydown", function (event) {
-            if (event.target !== card) {
-                return;
-            }
-
-            if (event.key === "Enter" || event.key === " ") {
-                event.preventDefault();
-                flipRouteCard(card);
-            }
+    grid.querySelectorAll("[data-route-details]").forEach(function (button) {
+        button.addEventListener("click", function () {
+            flipRouteCard(button.closest("[data-route-card]"));
         });
     });
 

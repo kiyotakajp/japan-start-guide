@@ -20,161 +20,67 @@
 <meta name="theme-color" content="#f7efe2"/>
 <link rel="icon" href="assets/images/ui/favicon.svg" type="image/svg+xml"/>
 <link href="assets/css/style.css?v=production-v5" rel="stylesheet"/>
+<link rel="stylesheet" href="assets/css/site-ui.css?v=design-v1">
 </head>
-<body>
+<body class="site-refresh index-page">
+<a class="site-skip-link" href="#siteMain" data-i18n="uiSkip">Перейти к содержимому</a>
 <header class="header">
 <div class="container header-inner">
-<a class="logo" href="index.html">Japan Start Guide</a>
-<nav class="nav">
-<a data-i18n="navHome" href="index.html">Главная</a>
-<a data-i18n="navMove" href="move.html">Переезд</a>
-<a data-i18n="navTravel" href="travel.html">Путешествие</a>
-<a data-i18n="navServices" href="services.html">Услуги</a>
-<a data-i18n="navAccount" href="account.html">Кабинет</a>
-<a data-i18n="navVideos" href="videos.html">Вопросы и видео</a>
-<a data-i18n="navContacts" href="#contacts">Контакты</a>
+<a class="logo" href="index.html">Japan Start Guide<span class="site-brand-dot" aria-hidden="true">.</span></a>
+<button class="site-menu-toggle" type="button" aria-controls="siteNavigation" aria-expanded="false"><span data-i18n="uiMenu">Меню</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+<nav class="nav" id="siteNavigation" aria-label="Основная навигация" data-i18n-aria-label="uiNavigation">
+<a href="index.html" data-i18n="navHome" class="active" aria-current="page">Главная</a>
+<a href="move.html" data-i18n="navMove">Переезд</a>
+<a href="travel.html" data-i18n="navTravel">Путешествие</a>
+<a href="videos.html" data-i18n="navVideos">Вопросы и видео</a>
+<a href="services.html" data-i18n="navServices">Услуги</a>
+<a href="account.html" data-i18n="navAccount">Кабинет</a>
 </nav>
 <div class="header-controls">
-<div class="lang-buttons">
-<button class="lang-btn active" data-lang="ru">RU</button>
-<button class="lang-btn" data-lang="en">EN</button>
-<button class="lang-btn" data-lang="jp">JP</button>
+<div class="lang-buttons" role="group" aria-label="Язык сайта" data-i18n-aria-label="uiLanguage">
+<button class="lang-btn active" data-lang="ru" type="button" aria-label="Русский">RU</button><button class="lang-btn" data-lang="en" type="button" aria-label="English">EN</button><button class="lang-btn" data-lang="jp" type="button" aria-label="日本語">JP</button>
 </div>
-<button aria-label="Переключить тему" class="theme-toggle" data-i18n-aria-label="themeToggleLabel" data-i18n-title="themeToggleLabel" title="Переключить тему" type="button">
-<span class="theme-toggle-track" aria-hidden="true">
-<img class="theme-toggle-track-image" src="assets/images/ui/theme-toggle-track.png" alt="">
-<img class="theme-toggle-knob" src="assets/images/ui/theme-toggle-knob-cat-clean.png" alt="">
-</span>
-</button>
+<button class="theme-toggle" type="button" aria-label="Переключить тему" data-i18n-aria-label="themeToggleLabel" data-i18n-title="themeToggleLabel"><span class="site-sr-only" data-i18n="themeToggleLabel">Переключить тему</span></button>
 </div>
 </div>
 </header>
-<main>
-<section class="hero">
-<div class="container hero-main">
-<h1 data-i18n="heroTitle">
-                Начни путь в Японию без перегруза
-            </h1>
-<p class="hero-text" data-i18n="heroText">
-                Выбери цель — учёба, работа или путешествие. Сайт покажет понятный маршрут и будет открывать подробности постепенно.
-            </p>
-<div class="hero-buttons">
-<a class="btn btn-primary" data-i18n="heroBtnStart" href="#paths">
-                    Выбрать мой путь
-                </a>
-<a class="btn btn-secondary" data-i18n="heroBtnVideo" href="#project">
-                    О проекте
-                </a>
+<main id="siteMain" tabindex="-1">
+<section class="hero ui-home-hero">
+<div class="container ui-hero-grid">
+<div class="ui-hero-copy">
+<p class="ui-eyebrow" data-i18n="uiHomeKicker">Твой гид по Японии</p>
+<h1 data-i18n="heroTitle">Япония начинается с понятного плана.</h1>
+<p class="hero-text" data-i18n="heroText">Учёба, переезд или первая поездка — выбери свою цель. Здесь есть маршруты, расчёты и мой личный опыт жизни в Японии.</p>
+<div class="hero-buttons"><a class="btn btn-primary" href="#paths" data-i18n="heroBtnStart">Выбрать свой путь</a><a class="btn btn-secondary" href="videos.html" data-i18n="heroBtnVideo">Смотреть видеоответы</a></div>
 </div>
+<figure class="ui-hero-image"><img src="assets/images/travel/kyoto-card.webp" width="1200" height="800" alt="Улица Киото с видом на пагоду на закате" data-i18n-alt="uiHeroAlt" fetchpriority="high" decoding="async"><figcaption data-i18n="uiHeroCaption">Киото, Япония</figcaption></figure>
 </div>
 </section>
-
 <section class="section starter-path-section" id="paths">
 <div class="container">
-<h2 data-i18n="pathsTitle">С чего ты хочешь начать?</h2>
-<p class="section-text starter-path-lead" data-i18n="pathsText">
-                Выбери свою цель. Сайт покажет не всю информацию сразу, а понятный маршрут: первый шаг, простое объяснение и подробности только когда они нужны.
-            </p>
-<div aria-label="Основные пути Japan Start Guide" class="journey-grid">
-<a class="journey-card journey-card-study" href="move.html#study">
-<span class="journey-step" data-i18n="pathStudyStep">Путь 01</span>
-<h3 data-i18n="pathStudyTitle">Хочу учиться в Японии</h3>
-<p data-i18n="pathStudyText">Языковая школа, колледж / 専門学校 или университет. Начни с выбора учебного пути.</p>
-<ul class="journey-list">
-<li data-i18n="pathStudyPoint1">понять варианты учёбы;</li>
-<li data-i18n="pathStudyPoint2">посмотреть требования;</li>
-<li data-i18n="pathStudyPoint3">собрать документы и бюджет.</li>
-</ul>
-<span class="journey-link" data-i18n="pathStudyBtn">Открыть путь учёбы</span>
-</a>
-<a class="journey-card journey-card-work" href="move.html#work">
-<span class="journey-step" data-i18n="pathWorkStep">Путь 02</span>
-<h3 data-i18n="pathWorkTitle">Хочу работать в Японии</h3>
-<p data-i18n="pathWorkText">Подработка, 特定技能 или работа в компании. Сначала разберись, какой статус тебе подходит.</p>
-<ul class="journey-list">
-<li data-i18n="pathWorkPoint1">разобраться в статусах;</li>
-<li data-i18n="pathWorkPoint2">понять ограничения;</li>
-<li data-i18n="pathWorkPoint3">подготовить резюме и план.</li>
-</ul>
-<span class="journey-link" data-i18n="pathWorkBtn">Открыть путь работы</span>
-</a>
-<a class="journey-card journey-card-travel" href="travel.html">
-<span class="journey-step" data-i18n="pathTravelStep">Путь 03</span>
-<h3 data-i18n="pathTravelTitle">Хочу путешествовать по Японии</h3>
-<p data-i18n="pathTravelText">Выбери сезон или город, смотри места на карте и сохраняй то, куда хочешь поехать.</p>
-<ul class="journey-list">
-<li data-i18n="pathTravelPoint1">выбрать сезон;</li>
-<li data-i18n="pathTravelPoint2">найти города и места;</li>
-<li data-i18n="pathTravelPoint3">сохранить свой список.</li>
-</ul>
-<span class="journey-link" data-i18n="pathTravelBtn">Открыть карту</span>
-</a>
-</div>
+<div class="ui-section-heading"><h2 data-i18n="pathsTitle">С чего начнём?</h2><p class="section-text" data-i18n="pathsText">Три отправные точки. Выбери ту, что ближе тебе.</p></div>
+<div class="journey-grid">
+<a class="journey-card journey-card-study" href="move.html#study"><span class="journey-step" data-i18n="pathStudyStep">Путь 01</span><h3 data-i18n="pathStudyTitle">Учиться в Японии</h3><p data-i18n="pathStudyText">Языковая школа, колледж / 専門学校 или университет. Начни с выбора учебного пути.</p><span class="journey-link" data-i18n="pathStudyBtn">Выбрать учебный путь →</span></a>
+<a class="journey-card journey-card-work" href="move.html#work"><span class="journey-step" data-i18n="pathWorkStep">Путь 02</span><h3 data-i18n="pathWorkTitle">Работать в Японии</h3><p data-i18n="pathWorkText">Подработка, 特定技能 или работа в компании. Сначала разберись, какой статус тебе подходит.</p><span class="journey-link" data-i18n="pathWorkBtn">Разобраться с работой →</span></a>
+<a class="journey-card journey-card-travel" href="travel.html"><span class="journey-step" data-i18n="pathTravelStep">Путь 03</span><h3 data-i18n="pathTravelTitle">Поехать в путешествие</h3><p data-i18n="pathTravelText">Выбери сезон или город, смотри места на карте и сохраняй то, куда хочешь поехать.</p><span class="journey-link" data-i18n="pathTravelBtn">Спланировать поездку →</span></a>
+</div></div></section>
+<section class="section ui-video-feature">
+<div class="container ui-feature-grid">
+<a href="videos.html#student-budget" class="ui-video-preview" aria-label="Видео о расходах студента" data-i18n-aria-label="uiVideoImage"><img src="https://i.ytimg.com/vi/PptECX9lbSs/hqdefault.jpg" width="480" height="360" alt="Превью видео Макса о расходах студента в Японии" data-i18n-alt="uiVideoImage" loading="lazy" decoding="async"><span class="ui-preview-play" aria-hidden="true">▶</span><span class="ui-preview-caption" data-i18n="uiVideoCaption">Max in Japan · реальные расходы студента</span></a>
+<div class="ui-feature-copy"><p class="ui-eyebrow">MAX IN JAPAN</p><h2 data-i18n="uiVideoTitle">Живой опыт — в ответ на твой вопрос</h2><p class="section-text" data-i18n="uiVideoText">Как выбрать школу? Сколько стоит жизнь? Что взять с собой? Собрал свои выпуски в удобную подборку с главами.</p><a class="btn btn-primary" href="videos.html" data-i18n="uiVideoLink">Вопросы и видео →</a></div>
 </div>
 </section>
-<section class="section"><div class="container"><div class="card"><h2 data-i18n="videoGuideTitle">Есть вопрос? Посмотри мой видеоответ</h2><p class="section-text" data-i18n="videoGuideText">Переезд, выбор школы, расходы и жизнь в Японии — реальные выпуски Max in Japan, собранные по темам.</p><a class="btn btn-primary" href="videos.html" data-i18n="videoGuideOpen">Найти свой вопрос →</a></div></div></section>
-<section class="section soft-project-section" id="project">
-<div class="container grid-2">
-<div>
-<h2 data-i18n="videoTitle">Обо мне и зачем этот проект</h2>
-<p class="section-text" data-i18n="videoText">
-                    Меня зовут Макс. Я живу в Японии, учусь в IT-колледже в Киото и на своём опыте разбираюсь с переездом, учёбой, документами, подработкой и жизнью за границей.
-                </p>
-</div>
-<div aria-label="Показать подробнее о проекте" aria-pressed="false" class="project-flip-card" data-i18n-aria-label="projectFlipAria" id="projectFlipCard" role="button" tabindex="0">
-<div class="project-flip-inner">
-<div class="card project-card project-face project-face-front">
-<div class="project-card-media">
-<img alt="Аниме-иллюстрация о планировании учёбы и переезда в Японию" data-i18n-alt="projectImageAlt" src="assets/images/index/project-anime-banner.webp" loading="lazy" decoding="async"/>
-<div class="project-card-media-overlay">
-<span class="project-tap-hint" data-i18n="projectTapHint">тык на меня</span>
-</div>
-</div>
-</div>
-<div class="card project-card project-face project-face-back">
-<h3 data-i18n="projectCardTitle">Зачем я создаю этот сайт</h3>
-<p data-i18n="videoPlaceholder">
-                            Я хочу собрать в одном месте понятный путь для тех, кто планирует Японию: от выбора школы и расчёта бюджета до первых действий после приезда.
-                        </p>
-<ul class="project-list">
-<li data-i18n="projectPoint1">помочь новичкам не потеряться в документах и сроках;</li>
-<li data-i18n="projectPoint2">показать реальные расходы на учёбу и жизнь;</li>
-<li data-i18n="projectPoint3">объяснить важные шаги после приезда простым языком;</li>
-<li data-i18n="projectPoint4">собрать личный опыт, полезные ссылки и инструменты в одном сервисе.</li>
-</ul>
-</div>
-</div>
-</div>
-</div>
-</section>
-<section class="section" id="contacts">
-<div class="container">
-<h2 data-i18n="contactsTitle">Контакты</h2>
-<p class="section-text" data-i18n="contactsText">
-                Нажми на иконку, чтобы открыть YouTube, Telegram, GitHub или написать на Email.
-            </p>
-<div class="contact-links" aria-label="Social links">
-<a class="social-link social-link-youtube" href="https://www.youtube.com/@muss0n" target="_blank" rel="noopener noreferrer" aria-label="YouTube">
-<img src="assets/images/ui/social/youtube.svg" alt="" loading="lazy" decoding="async"/>
-</a>
-<a class="social-link social-link-telegram" href="https://t.me/Russiatojapan" target="_blank" rel="noopener noreferrer" aria-label="Telegram">
-<img src="assets/images/ui/social/telegram.svg" alt="" loading="lazy" decoding="async"/>
-</a>
-<a class="social-link social-link-github" href="https://github.com/kiyotakajp" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
-<img src="assets/images/ui/social/github.svg" alt="" loading="lazy" decoding="async"/>
-</a>
-<a class="social-link social-link-email" href="mailto:khek.khek123@gmail.com" aria-label="Email">
-<img src="assets/images/ui/social/email.svg" alt="" loading="lazy" decoding="async"/>
-</a>
-</div>
-</div>
-</section>
+<section class="section ui-account-section"><div class="container"><div class="ui-account-banner"><div><h2 data-i18n="uiAccountTitle">Планы не должны теряться</h2><p class="section-text" data-i18n="uiAccountText">Сохраняй полезные материалы, считай расходы и отмечай шаги подготовки в личном кабинете.</p></div><a class="btn btn-primary" href="account.html" data-i18n="uiAccountButton">Открыть мой кабинет →</a></div></div></section>
+<section class="section ui-about-section" id="project"><div class="container ui-about-grid"><div><p class="ui-eyebrow" data-i18n="uiAboutKicker">Привет, я Макс</p><h2 data-i18n="videoTitle">Обо мне и зачем этот проект</h2></div><div><p class="section-text" data-i18n="videoText">Меня зовут Макс. Я живу в Японии, учусь в IT-колледже в Киото и на своём опыте разбираюсь с переездом, учёбой, документами, подработкой и жизнью за границей.</p><details class="ui-about-details"><summary data-i18n="uiAboutMore">Зачем я делаю этот сайт</summary><p data-i18n="videoPlaceholder">Я хочу собрать в одном месте понятный путь для тех, кто планирует Японию: от выбора школы и расчёта бюджета до первых действий после приезда.</p><ul class="project-list"><li data-i18n="projectPoint1">помочь новичкам не потеряться в документах и сроках;</li><li data-i18n="projectPoint2">показать реальные расходы на учёбу и жизнь;</li><li data-i18n="projectPoint3">объяснить важные шаги после приезда простым языком;</li><li data-i18n="projectPoint4">собрать личный опыт, полезные ссылки и инструменты в одном сервисе.</li></ul></details></div></div></section>
+<section class="section ui-contact-section" id="contacts"><div class="container"><div class="ui-section-heading"><h2 data-i18n="contactsTitle">Контакты</h2><p class="section-text" data-i18n="contactsText">Видео, новости проекта и связь со мной — выбирай удобный способ.</p></div><div class="contact-links">
+<a class="social-link" href="https://www.youtube.com/@muss0n" target="_blank" rel="noopener noreferrer"><img src="assets/images/ui/social/youtube.svg" alt="" width="24" height="24" loading="lazy"><span>YouTube ↗</span></a>
+<a class="social-link" href="https://t.me/Russiatojapan" target="_blank" rel="noopener noreferrer"><img src="assets/images/ui/social/telegram.svg" alt="" width="24" height="24" loading="lazy"><span>Telegram ↗</span></a>
+<a class="social-link" href="https://github.com/kiyotakajp" target="_blank" rel="noopener noreferrer"><img src="assets/images/ui/social/github.svg" alt="" width="24" height="24" loading="lazy"><span>GitHub ↗</span></a>
+<a class="social-link" href="mailto:khek.khek123@gmail.com"><img src="assets/images/ui/social/email.svg" alt="" width="24" height="24" loading="lazy"><span>Email ↗</span></a>
+</div></div></section>
 </main>
-<footer class="footer">
-<div class="container">
-<p>© 2026 Japan Start Guide</p>
-</div>
-</footer>
-<script src="assets/js/script.js?v=videos-v1"></script>
+<footer class="footer"><div class="container site-footer-inner"><a class="site-footer-brand" href="index.html">Japan Start Guide</a><p data-i18n="uiFooterNote">Личный опыт. Понятные шаги. Твоя Япония.</p><nav aria-label="Ссылки внизу страницы" data-i18n-aria-label="uiFooterNav"><a href="index.html#contacts" data-i18n="navContacts">Контакты</a><a href="https://www.youtube.com/@muss0n" target="_blank" rel="noopener noreferrer">YouTube ↗</a></nav><span>© 2026</span></div></footer>
+<script src="assets/js/script.js?v=design-v1"></script>
+<script src="assets/js/site-ui.js?v=design-v1"></script>
 </body>
 </html>
