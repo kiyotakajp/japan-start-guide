@@ -10,8 +10,10 @@
     <meta name="robots" content="noindex, nofollow">
     <link rel="icon" href="assets/images/ui/favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="assets/css/style.css?v=account-v1">
+    <link rel="stylesheet" href="assets/css/account.css?v=planner-v2">
 </head>
 <body class="account-page">
+<a href="#accountMain" class="planner-skip" data-i18n="skipToContent">К содержимому</a>
 <header class="header">
     <div class="container header-inner">
         <a class="logo" href="index.html">Japan Start Guide</a>
@@ -38,31 +40,31 @@
     </div>
 </header>
 
-<main>
-    <section class="account-hero">
+<main id="accountMain">
+    <div class="planner-status" id="accountLoading" role="status" data-i18n="loadingAccount">Загружаем твой кабинет…</div>
+    <div class="planner-status" id="accountLoadError" hidden><p data-i18n="loadFailed">Не удалось загрузить данные. Они не потеряны — попробуй ещё раз.</p><button class="btn btn-secondary" id="retryAccountBtn" type="button" data-i18n="retryButton">Попробовать снова</button></div>
+    <noscript><p class="planner-status">Для работы кабинета включи JavaScript в браузере.</p></noscript>
+    <section class="account-hero" id="accountGuestIntro" hidden>
         <div class="container account-hero-inner">
             <div>
                 <span class="account-eyebrow" data-i18n="accountEyebrow">Japan Start ID</span>
                 <h1 data-i18n="accountHeroTitle">Твой план Японии в одном месте</h1>
                 <p data-i18n="accountHeroText">Считай бюджет, сохраняй школы и места, отмечай важные шаги. Данные хранятся в твоём аккаунте, а не только в одном браузере.</p>
             </div>
-            <div class="account-hero-trust" aria-label="Безопасность кабинета" data-i18n-aria-label="accountSecurityAria">
-                <span aria-hidden="true">🔒</span>
-                <div>
-                    <strong data-i18n="accountTrustTitle">Защищённая сессия</strong>
-                    <small data-i18n="accountTrustText">Пароль хешируется, cookie недоступна JavaScript</small>
-                </div>
-            </div>
         </div>
     </section>
 
-    <div class="container">
+    <div class="container" id="accountNoticeHost">
         <div class="account-notice" id="accountNotice" role="status" aria-live="polite" hidden></div>
     </div>
 
-    <section class="section account-auth-section" id="accountAuth">
+    <section class="section account-auth-section" id="accountAuth" hidden>
         <div class="container account-auth-grid" id="accountAuthGrid">
-            <form class="account-panel account-auth-card" id="loginForm">
+            <div class="auth-tabs" role="tablist" data-i18n-aria-label="authTabsLabel" aria-label="Вход или регистрация">
+                <button type="button" id="loginTab" role="tab" aria-controls="loginForm" aria-selected="true" data-auth-tab="login" data-i18n="loginTitle">Войти</button>
+                <button type="button" id="registerTab" role="tab" aria-controls="registerForm" aria-selected="false" tabindex="-1" data-auth-tab="register" data-i18n="registerTitle">Создать аккаунт</button>
+            </div>
+            <form class="account-panel account-auth-card" id="loginForm" role="tabpanel" aria-labelledby="loginTab">
                 <div class="account-panel-heading">
                     <span class="account-panel-kicker" data-i18n="loginKicker">Уже есть аккаунт</span>
                     <h2 data-i18n="loginTitle">Войти</h2>
@@ -80,7 +82,7 @@
                 <button class="account-auth-link" id="forgotPasswordBtn" type="button" data-i18n="forgotPasswordButton">Забыли пароль?</button>
             </form>
 
-            <form class="account-panel account-auth-card account-auth-card-accent" id="registerForm">
+            <form class="account-panel account-auth-card account-auth-card-accent" id="registerForm" role="tabpanel" aria-labelledby="registerTab" hidden>
                 <div class="account-panel-heading">
                     <span class="account-panel-kicker" data-i18n="registerKicker">Первый раз здесь</span>
                     <h2 data-i18n="registerTitle">Создать аккаунт</h2>
@@ -159,213 +161,146 @@
         </div>
     </section>
 
-    <section class="section account-dashboard" id="accountDashboard" hidden>
-        <div class="container">
-            <div class="account-welcome account-panel">
-                <div>
-                    <span class="account-panel-kicker" data-i18n="dashboardKicker">Личный кабинет</span>
-                    <h2><span data-i18n="welcomePrefix">Привет,</span> <span id="accountUserName"></span></h2>
-                    <p id="accountUserEmail"></p>
+    <section class="account-dashboard" id="accountDashboard" hidden>
+        <div class="planner-shell">
+            <aside class="planner-sidebar">
+                <div class="planner-brand"><span class="planner-mark" aria-hidden="true">日</span><div>Japan Start<small data-i18n="plannerSubtitle">Мой путь в Японию</small></div></div>
+                <nav class="planner-nav" data-i18n-aria-label="plannerNavigation" aria-label="Разделы кабинета">
+                    <button type="button" data-view="overview" aria-current="page" aria-controls="view-overview"><span aria-hidden="true">▦</span><span data-i18n="viewOverview">Обзор</span></button>
+                    <button type="button" data-view="budget" aria-controls="view-budget"><span aria-hidden="true">¥</span><span data-i18n="viewBudget">Бюджет</span></button>
+                    <button type="button" data-view="tasks" aria-controls="view-tasks"><span aria-hidden="true">☑</span><span data-i18n="viewTasks">Подготовка</span></button>
+                    <button type="button" data-view="saved" aria-controls="view-saved"><span aria-hidden="true">☆</span><span data-i18n="viewSaved">Сохранённое</span></button>
+                    <button type="button" data-view="profile" aria-controls="view-profile"><span aria-hidden="true">⚙</span><span data-i18n="viewProfile">Профиль</span></button>
+                </nav>
+                <div class="planner-sidebar-plan">
+                    <label class="account-field"><span data-i18n="activePlanLabel">Текущий план</span><select id="planSelect"></select></label>
+                    <button class="btn btn-secondary" id="newPlanBtn" type="button" data-i18n="newPlanButton">+ Новый план</button>
+                    <p class="planner-sidebar-note" data-i18n="planScope">У каждого плана свой бюджет. Задачи и сохранения общие для аккаунта.</p>
                 </div>
-                <div class="account-welcome-actions">
-                    <button class="btn btn-secondary" id="importBrowserDataBtn" type="button" data-i18n="importBrowserData">Перенести данные из браузера</button>
-                    <button class="btn btn-quiet" id="logoutBtn" type="button" data-i18n="logoutButton">Выйти</button>
+                <div class="planner-sidebar-bottom"><p class="planner-sidebar-note" data-i18n="cloudStorageNote">Твои планы сохраняются в аккаунте и доступны на других устройствах.</p><a href="index.html" class="planner-link" data-i18n="backToGuide">← К путеводителю</a></div>
+            </aside>
+            <div class="planner-content">
+                <div class="planner-page-heading">
+                    <div><span class="account-panel-kicker" data-i18n="plannerSubtitle">Мой путь в Японию</span><h1 id="plannerViewTitle" tabindex="-1" data-i18n="viewOverview">Обзор</h1><p id="plannerViewDescription"></p></div>
+                    <div class="planner-avatar" id="plannerAvatar" aria-hidden="true">日</div>
                 </div>
-            </div>
 
-            <div class="account-plan-toolbar account-panel">
-                <label class="account-field account-plan-select">
-                    <span data-i18n="activePlanLabel">Текущий план</span>
-                    <select id="planSelect"></select>
-                </label>
-                <button class="btn btn-secondary" id="newPlanBtn" type="button" data-i18n="newPlanButton">+ Новый план</button>
-            </div>
-
-            <div class="account-summary-grid" aria-label="Финансовая сводка" data-i18n-aria-label="moneySummaryAria">
-                <article class="account-summary-card">
-                    <span data-i18n="targetSummary">Цель</span>
-                    <strong id="summaryTarget">—</strong>
-                    <small data-i18n="targetSummaryHint">Сколько хочешь накопить</small>
-                </article>
-                <article class="account-summary-card account-summary-card-green">
-                    <span data-i18n="savedSummary">Накоплено</span>
-                    <strong id="summarySaved">—</strong>
-                    <small id="summaryRemaining">—</small>
-                </article>
-                <article class="account-summary-card account-summary-card-red">
-                    <span data-i18n="expensesSummary">Расходы</span>
-                    <strong id="summaryExpenses">—</strong>
-                    <small data-i18n="expensesSummaryHint">Все записанные траты</small>
-                </article>
-                <article class="account-summary-card account-summary-card-indigo">
-                    <span data-i18n="balanceSummary">Баланс</span>
-                    <strong id="summaryBalance">—</strong>
-                    <small data-i18n="balanceSummaryHint">Доходы минус расходы</small>
-                </article>
-            </div>
-
-            <div class="account-progress-card account-panel">
-                <div class="account-progress-copy">
-                    <span data-i18n="goalProgress">Прогресс цели</span>
-                    <strong id="goalProgressValue">0%</strong>
-                </div>
-                <div class="account-progress-track" aria-hidden="true"><span id="goalProgressBar"></span></div>
-            </div>
-
-            <div class="account-content-grid">
-                <section class="account-panel account-budget-panel">
-                    <div class="account-panel-heading account-heading-row">
+                <section class="planner-view" id="view-overview" aria-labelledby="plannerViewTitle">
+                    <div class="planner-onboarding" id="plannerOnboarding" hidden><h2 data-i18n="onboardingTitle">Начнём с твоей цели</h2><p data-i18n="onboardingText">Укажи, сколько хочешь накопить и к какой дате. Здесь появится твой план накоплений.</p><button type="button" class="btn btn-primary" data-edit-plan data-i18n="setupGoal">Настроить цель</button></div>
+                    <div class="planner-grid">
                         <div>
-                            <span class="account-panel-kicker" data-i18n="planSettingsKicker">Планирование</span>
-                            <h2 id="planFormHeading" data-i18n="planSettingsTitle">Настройки бюджета</h2>
-                            <p data-i18n="planSettingsText">Укажи цель и сроки. Валюта применяется ко всем операциям этого плана.</p>
+                            <article class="account-panel planner-card planner-goal-card">
+                                <div class="planner-card-head"><div><p id="overviewPlanType"></p><h2 id="overviewPlanName"></h2></div><button class="planner-link" type="button" data-edit-plan data-i18n="editButton">Изменить</button></div>
+                                <span class="planner-muted" data-i18n="savedSummary">Накоплено</span><strong class="planner-goal-number" id="summarySaved">—</strong>
+                                <p class="planner-muted"><span data-i18n="targetSummary">Цель</span>: <strong id="summaryTarget">—</strong></p>
+                                <progress class="planner-progress" id="goalProgressBar" max="100" value="0" data-i18n-aria-label="goalProgress" aria-label="Прогресс цели"></progress>
+                                <div class="planner-line"><span id="summaryRemaining">—</span><strong id="goalProgressValue">0%</strong></div>
+                                <div class="planner-insights">
+                                    <div><span data-i18n="monthlySaving">Откладывать в месяц</span><strong id="monthlySavingValue">—</strong><span id="monthlySavingHint"></span></div>
+                                    <div><span data-i18n="untilGoal">До целевой даты</span><strong id="goalCountdown">—</strong><span id="goalDateHint"></span></div>
+                                </div>
+                                <div class="planner-quick-actions"><button type="button" class="btn btn-primary" data-add-entry="saving" data-i18n="quickSaving">+ Пополнить накопления</button><button type="button" class="btn btn-secondary" data-go-view="budget" data-i18n="openBudget">Открыть бюджет</button></div>
+                            </article>
+                            <div class="planner-stats">
+                                <article class="account-panel planner-stat"><span data-i18n="expensesSummary">Расходы</span><strong id="summaryExpenses">—</strong><small data-i18n="expensesSummaryHint">Все записанные траты</small></article>
+                                <article class="account-panel planner-stat"><span data-i18n="balanceSummary">Баланс</span><strong id="summaryBalance">—</strong><small data-i18n="balanceSummaryHint">Доходы минус расходы</small></article>
+                            </div>
+                            <p class="planner-muted" data-i18n="savingsAccounting">Накопления — отдельный счётчик цели. Они не вычитаются из баланса и не учитываются как доход повторно.</p>
+                        </div>
+                        <div>
+                            <article class="account-panel planner-card"><div class="planner-card-head"><div><h2 data-i18n="nextSteps">Ближайшие шаги</h2><p id="overviewTaskProgress"></p></div><button type="button" class="planner-link" data-go-view="tasks" data-i18n="allTasks">Все задачи</button></div><div id="overviewTasks"></div><button type="button" class="planner-link" data-go-view="tasks" data-focus="checklistTitleInput" data-i18n="quickTask">+ Добавить задачу</button></article>
+                            <article class="account-panel planner-card"><h2 data-i18n="usefulFromGuide">Полезное на сайте</h2><div class="planner-guide-links">
+                                <a href="move.html#study"><div><strong data-i18n="guideSchools">Учёба и школы</strong><small data-i18n="guideSchoolsHint">Выбрать направление и сохранить варианты</small></div><span aria-hidden="true">↗</span></a>
+                                <a href="travel.html#tripBudgetCalculator"><div><strong data-i18n="guideCalculator">Калькулятор поездки</strong><small data-i18n="guideCalculatorHint">Оценить расходы перед поездкой</small></div><span aria-hidden="true">↗</span></a>
+                                <a href="travel.html#travelPlanner"><div><strong data-i18n="guideRoutes">Города и маршруты</strong><small data-i18n="guideRoutesHint">Выбрать места для своего путешествия</small></div><span aria-hidden="true">↗</span></a>
+                                <a href="move.html#student-life"><div><strong data-i18n="guideArrival">Первые дни в Японии</strong><small data-i18n="guideArrivalHint">Быт и подготовка к переезду</small></div><span aria-hidden="true">↗</span></a>
+                            </div></article>
                         </div>
                     </div>
-                    <form class="account-form-grid" id="planForm">
-                        <label class="account-field account-field-wide">
-                            <span data-i18n="planNameLabel">Название плана</span>
-                            <input name="name" type="text" minlength="2" maxlength="100" required data-i18n-placeholder="planNamePlaceholder" placeholder="Переезд в Киото">
-                        </label>
-                        <label class="account-field">
-                            <span data-i18n="planTypeLabel">Тип</span>
-                            <select name="planType">
-                                <option value="move" data-i18n="planTypeMove">Переезд</option>
-                                <option value="study" data-i18n="planTypeStudy">Учёба</option>
-                                <option value="travel" data-i18n="planTypeTravel">Путешествие</option>
-                                <option value="custom" data-i18n="planTypeCustom">Другое</option>
-                            </select>
-                        </label>
-                        <label class="account-field">
-                            <span data-i18n="currencyLabel">Валюта</span>
-                            <select name="currency"><option>JPY</option><option>RUB</option><option>USD</option><option>EUR</option></select>
-                        </label>
-                        <label class="account-field">
-                            <span data-i18n="targetAmountLabel">Финансовая цель</span>
-                            <input name="targetAmount" type="number" min="0" max="999999999999.99" step="0.01" value="0" required>
-                        </label>
-                        <label class="account-field">
-                            <span data-i18n="startDateLabel">Дата начала</span>
-                            <input name="startDate" type="date">
-                        </label>
-                        <label class="account-field">
-                            <span data-i18n="targetDateLabel">Целевая дата</span>
-                            <input name="targetDate" type="date">
-                        </label>
-                        <div class="account-form-actions account-field-wide">
-                            <button class="btn btn-primary" type="submit" data-i18n="savePlanButton">Сохранить план</button>
-                            <button class="btn btn-danger" id="deletePlanBtn" type="button" data-i18n="deletePlanButton">Удалить план</button>
-                            <button class="btn btn-quiet" id="cancelPlanBtn" type="button" data-i18n="cancelButton" hidden>Отмена</button>
-                        </div>
-                    </form>
                 </section>
 
-                <section class="account-panel account-entry-panel">
-                    <div class="account-panel-heading">
-                        <span class="account-panel-kicker" data-i18n="entryKicker">Деньги</span>
-                        <h2 data-i18n="entryTitle">Добавить операцию</h2>
-                        <p data-i18n="entryText">Доход, расход или отдельное пополнение накоплений.</p>
+                <section class="planner-view" id="view-budget" aria-labelledby="plannerViewTitle" hidden>
+                    <div class="planner-card-head"><p class="planner-muted" id="budgetPlanCaption"></p><button type="button" class="planner-link" data-edit-plan data-i18n="planSettingsTitle">Настройки бюджета</button></div>
+                    <div class="planner-grid">
+                        <article class="account-panel planner-card">
+                            <div class="account-panel-heading"><h2 data-i18n="entryTitle">Добавить операцию</h2><p data-i18n="entryText">Доход, расход или отдельное пополнение накоплений.</p></div>
+                            <p class="planner-balance-note" id="entryNoPlan" hidden data-i18n="entryNeedsPlan">Сначала создай план — нажми «+ Новый план».</p>
+                            <form class="account-form-grid" id="entryForm">
+                                <label class="account-field"><span data-i18n="entryTypeLabel">Операция</span><select name="entryType"><option value="expense" data-i18n="entryTypeExpense">Расход</option><option value="income" data-i18n="entryTypeIncome">Доход</option><option value="saving" data-i18n="entryTypeSaving">В накопления</option></select></label>
+                                <label class="account-field"><span data-i18n="entryAmountLabel">Сумма</span><input id="entryAmountInput" name="amount" type="number" min="0.01" max="999999999999.99" step="0.01" inputmode="decimal" required></label>
+                                <label class="account-field"><span data-i18n="entryCategoryLabel">Категория</span><input name="category" type="text" maxlength="60" required list="budgetCategories" data-i18n-placeholder="entryCategoryPlaceholder" placeholder="Жильё"><datalist id="budgetCategories"></datalist></label>
+                                <label class="account-field"><span data-i18n="entryDateLabel">Дата</span><input name="occurredOn" type="date" required></label>
+                                <label class="account-field account-field-wide"><span data-i18n="entryNoteLabel">Заметка</span><input name="note" type="text" maxlength="300" data-i18n-placeholder="entryNotePlaceholder" placeholder="Необязательно"></label>
+                                <button class="btn btn-primary account-field-wide" type="submit" data-i18n="addEntryButton">Добавить операцию</button>
+                            </form>
+                        </article>
+                        <article class="account-panel planner-card"><h2 data-i18n="spendingTitle">На что уходят деньги</h2><p class="planner-scope" data-i18n="historyScope">Показаны последние 250 операций плана. Разбивка и поиск работают по этой выборке; сводка учитывает все операции.</p><div class="planner-chart" id="expenseBreakdown"></div><p class="planner-muted" id="spendingEmpty" data-i18n="spendingEmpty">Запиши первый расход, чтобы увидеть разбивку по категориям.</p><div class="planner-balance-note" data-i18n="savingsAccounting">Накопления — отдельный счётчик цели. Они не вычитаются из баланса и не учитываются как доход повторно.</div></article>
                     </div>
-                    <form class="account-form-grid" id="entryForm">
-                        <label class="account-field">
-                            <span data-i18n="entryTypeLabel">Операция</span>
-                            <select name="entryType">
-                                <option value="expense" data-i18n="entryTypeExpense">Расход</option>
-                                <option value="income" data-i18n="entryTypeIncome">Доход</option>
-                                <option value="saving" data-i18n="entryTypeSaving">В накопления</option>
-                            </select>
-                        </label>
-                        <label class="account-field">
-                            <span data-i18n="entryAmountLabel">Сумма</span>
-                            <input name="amount" type="number" min="0.01" max="999999999999.99" step="0.01" required>
-                        </label>
-                        <label class="account-field">
-                            <span data-i18n="entryCategoryLabel">Категория</span>
-                            <input name="category" type="text" maxlength="60" required list="budgetCategories" data-i18n-placeholder="entryCategoryPlaceholder" placeholder="Жильё">
-                            <datalist id="budgetCategories">
-                                <option value="Жильё"><option value="Учёба"><option value="Транспорт"><option value="Еда"><option value="Документы"><option value="Подработка"><option value="Билет">
-                            </datalist>
-                        </label>
-                        <label class="account-field">
-                            <span data-i18n="entryDateLabel">Дата</span>
-                            <input name="occurredOn" type="date" required>
-                        </label>
-                        <label class="account-field account-field-wide">
-                            <span data-i18n="entryNoteLabel">Заметка</span>
-                            <input name="note" type="text" maxlength="300" data-i18n-placeholder="entryNotePlaceholder" placeholder="Необязательно">
-                        </label>
-                        <button class="btn btn-primary account-field-wide" type="submit" data-i18n="addEntryButton">Добавить операцию</button>
-                    </form>
+                    <article class="account-panel planner-card">
+                        <div class="planner-card-head"><h2><span data-i18n="historyTitle">Операции</span> <span class="account-counter" id="entryCount">0</span></h2><button type="button" class="planner-link" id="exportEntriesBtn" data-i18n="exportCsv">Скачать выборку CSV</button></div>
+                        <div class="planner-toolbar"><label class="account-field planner-search"><span data-i18n="searchEntries">Поиск по категории или заметке</span><input id="entrySearch" type="search" maxlength="100" data-i18n-placeholder="searchPlaceholder" placeholder="Найти…"></label><label class="account-field"><span data-i18n="entryTypeLabel">Операция</span><select id="entryFilter"><option value="all" data-i18n="filterAll">Все</option><option value="expense" data-i18n="entryTypeExpense">Расход</option><option value="income" data-i18n="entryTypeIncome">Доход</option><option value="saving" data-i18n="entryTypeSaving">В накопления</option></select></label></div>
+                        <div class="account-empty" id="entriesEmpty"></div><div class="account-list" id="entriesList"></div>
+                    </article>
+                </section>
+
+                <section class="planner-view" id="view-tasks" aria-labelledby="plannerViewTitle" hidden>
+                    <article class="account-panel planner-card">
+                        <div class="planner-card-head"><div><h2 data-i18n="checklistTitle">Личный чек-лист</h2><p id="checklistProgressText"></p></div><span class="account-counter" id="checklistCount">0/0</span></div>
+                        <progress id="checklistProgress" class="planner-progress" value="0" max="100" data-i18n-aria-label="checklistTitle" aria-label="Личный чек-лист"></progress>
+                        <form class="account-inline-form" id="checklistForm">
+                            <label class="account-field"><span data-i18n="taskTitleLabel">Что нужно сделать</span><input id="checklistTitleInput" name="title" type="text" minlength="1" maxlength="200" required data-i18n-placeholder="checklistPlaceholder" placeholder="Например: запросить справку из банка"></label>
+                            <label class="account-field"><span data-i18n="dueDateAria">Срок</span><input name="dueDate" type="date"></label>
+                            <button class="btn btn-primary" type="submit" data-i18n="addTaskButton">Добавить</button>
+                        </form>
+                        <div class="planner-toolbar"><label class="account-field"><span data-i18n="taskFilterLabel">Показать задачи</span><select id="taskFilter"><option value="open" data-i18n="filterOpen">Предстоит</option><option value="all" data-i18n="filterAll">Все</option><option value="overdue" data-i18n="filterOverdue">Срок прошёл</option><option value="done" data-i18n="filterDone">Готово</option></select></label></div>
+                        <div class="account-empty" id="checklistEmpty"></div><div class="account-list account-checklist" id="checklistList"></div>
+                    </article>
+                    <article class="account-panel planner-card"><h2 data-i18n="starterTitle">Не знаешь, с чего начать?</h2><p class="planner-scope" data-i18n="starterText">Добавь базовые шаги и подстрой их под себя. Это ориентир для подготовки, не официальный список документов. Уже добавленные задачи не изменятся.</p><div class="planner-template"><label class="account-field"><span data-i18n="starterType">Я планирую</span><select id="starterType"><option value="study" data-i18n="planTypeStudy">Учёба</option><option value="move" data-i18n="planTypeMove">Переезд</option><option value="travel" data-i18n="planTypeTravel">Путешествие</option></select></label><button type="button" class="btn btn-secondary" id="addStarterBtn" data-i18n="addStarter">Добавить базовые шаги</button></div><p class="planner-scope" data-i18n="taskScope">Задачи общие для всех твоих планов. В кабинете отображаются до 500 задач.</p></article>
+                </section>
+
+                <section class="planner-view" id="view-saved" aria-labelledby="plannerViewTitle" hidden>
+                    <article class="account-panel planner-card">
+                        <div class="planner-card-head"><div><h2 data-i18n="savedTitle">Сохранённое</h2><p data-i18n="savedHelp">Сохраняй школы и места на сайте, пока ты в аккаунте. Здесь можно открыть их и добавить следующий шаг в подготовку.</p></div><span class="account-counter" id="savedCount">0</span></div>
+                        <div class="planner-toolbar"><label class="account-field planner-search"><span data-i18n="searchSaved">Поиск по названию или городу</span><input id="savedSearch" type="search" maxlength="100" data-i18n-placeholder="searchPlaceholder" placeholder="Найти…"></label><label class="account-field"><span data-i18n="savedFilterLabel">Раздел</span><select id="savedFilter"><option value="all" data-i18n="filterAll">Все</option><option value="schools" data-i18n="savedSchools">Школы и учёба</option><option value="places" data-i18n="savedPlaces">Места и маршруты</option><option value="services" data-i18n="savedServices">Услуги</option></select></label></div>
+                        <div class="account-empty" id="savedEmpty"></div><div class="account-list" id="savedList"></div>
+                        <div class="planner-quick-actions"><a href="move.html#study" class="btn btn-secondary" data-i18n="findSchool">Найти школу</a><a href="travel.html#travelPlanner" class="btn btn-secondary" data-i18n="findPlaces">Выбрать места</a></div>
+                        <p class="planner-scope" data-i18n="savedScope">Общая коллекция аккаунта, до 500 последних сохранений.</p>
+                    </article>
+                </section>
+
+                <section class="planner-view planner-settings" id="view-profile" aria-labelledby="plannerViewTitle" hidden>
+                    <article class="account-panel planner-card"><div class="planner-card-head"><div><h2 id="accountUserName"></h2><p id="accountUserEmail"></p></div><span class="account-counter" data-i18n="emailConfirmed">Email подтверждён</span></div><form class="account-inline-form" id="profileForm"><label class="account-field"><span data-i18n="nameLabel">Имя</span><input name="displayName" type="text" minlength="2" maxlength="80" required autocomplete="name"></label><label class="account-field"><span data-i18n="languageLabel">Язык</span><select name="language"><option value="ru">Русский</option><option value="en">English</option><option value="jp">日本語</option></select></label><button class="btn btn-primary" type="submit" data-i18n="saveProfileButton">Сохранить профиль</button></form></article>
+                    <article class="account-panel planner-card"><h2 data-i18n="browserImportTitle">Старые сохранения</h2><p class="planner-scope" data-i18n="browserImportText">Если сохранял школы и места до входа в аккаунт, перенеси их из этого браузера. Уже существующие задачи не перезапишутся.</p><div class="planner-quick-actions"><button class="btn btn-secondary" id="importBrowserDataBtn" type="button" data-i18n="importBrowserData">Перенести данные из браузера</button></div></article>
+                    <article class="account-panel planner-card"><h2 data-i18n="accountAccessTitle">Доступ к аккаунту</h2><p class="planner-scope" data-i18n="accountAccessText">Чтобы сменить пароль, выйди и нажми «Забыли пароль?». Ссылка придёт на твою почту.</p><div class="planner-quick-actions"><button class="btn btn-secondary" id="logoutBtn" type="button" data-i18n="logoutButton">Выйти</button></div></article>
                 </section>
             </div>
-
-            <section class="account-panel account-list-panel">
-                <div class="account-panel-heading account-heading-row">
-                    <div>
-                        <span class="account-panel-kicker" data-i18n="historyKicker">История</span>
-                        <h2 data-i18n="historyTitle">Операции</h2>
-                    </div>
-                    <span class="account-counter" id="entryCount">0</span>
-                </div>
-                <div class="account-empty" id="entriesEmpty" data-i18n="entriesEmpty">Пока нет операций. Добавь первую сумму выше.</div>
-                <div class="account-list" id="entriesList"></div>
-            </section>
-
-            <div class="account-content-grid account-lower-grid">
-                <section class="account-panel account-list-panel">
-                    <div class="account-panel-heading account-heading-row">
-                        <div>
-                            <span class="account-panel-kicker" data-i18n="savedKicker">Из сайта</span>
-                            <h2 data-i18n="savedTitle">Сохранённое</h2>
-                            <p data-i18n="savedText">Школы, места и выбранные варианты обучения.</p>
-                        </div>
-                        <span class="account-counter" id="savedCount">0</span>
-                    </div>
-                    <div class="account-empty" id="savedEmpty" data-i18n="savedEmpty">Сохрани школу или место, либо перенеси старые данные из браузера.</div>
-                    <div class="account-list" id="savedList"></div>
-                </section>
-
-                <section class="account-panel account-list-panel">
-                    <div class="account-panel-heading account-heading-row">
-                        <div>
-                            <span class="account-panel-kicker" data-i18n="checklistKicker">Подготовка</span>
-                            <h2 data-i18n="checklistTitle">Личный чек-лист</h2>
-                            <p id="checklistProgressText" data-i18n="checklistText">Добавляй свои задачи и отмечай готовое.</p>
-                        </div>
-                        <span class="account-counter" id="checklistCount">0/0</span>
-                    </div>
-                    <form class="account-inline-form" id="checklistForm">
-                        <input name="title" type="text" minlength="1" maxlength="200" required data-i18n-placeholder="checklistPlaceholder" placeholder="Например: запросить справку из банка">
-                        <input name="dueDate" type="date" aria-label="Срок" data-i18n-aria-label="dueDateAria">
-                        <button class="btn btn-primary" type="submit" data-i18n="addTaskButton">Добавить</button>
-                    </form>
-                    <div class="account-empty" id="checklistEmpty" data-i18n="checklistEmpty">Задач пока нет.</div>
-                    <div class="account-list account-checklist" id="checklistList"></div>
-                </section>
-            </div>
-
-            <section class="account-panel account-profile-settings">
-                <div class="account-panel-heading">
-                    <span class="account-panel-kicker" data-i18n="profileKicker">Аккаунт</span>
-                    <h2 data-i18n="profileTitle">Настройки профиля</h2>
-                </div>
-                <form class="account-inline-form" id="profileForm">
-                    <label class="account-field">
-                        <span data-i18n="nameLabel">Имя</span>
-                        <input name="displayName" type="text" minlength="2" maxlength="80" required>
-                    </label>
-                    <label class="account-field">
-                        <span data-i18n="languageLabel">Язык</span>
-                        <select name="language"><option value="ru">Русский</option><option value="en">English</option><option value="jp">日本語</option></select>
-                    </label>
-                    <button class="btn btn-secondary" type="submit" data-i18n="saveProfileButton">Сохранить профиль</button>
-                </form>
-            </section>
         </div>
     </section>
+
+    <dialog class="planner-dialog" id="planDialog" aria-labelledby="planFormHeading">
+        <div class="planner-card-head"><h2 id="planFormHeading">Настройки бюджета</h2><button type="button" class="account-icon-button" data-close-dialog="planDialog" data-i18n-aria-label="closeButton" aria-label="Закрыть">×</button></div>
+        <p data-i18n="planSettingsText">Укажи цель и сроки. Валюта применяется ко всем операциям этого плана.</p>
+        <form class="account-form-grid" id="planForm">
+            <label class="account-field account-field-wide"><span data-i18n="planNameLabel">Название плана</span><input name="name" type="text" minlength="2" maxlength="100" required data-i18n-placeholder="planNamePlaceholder" placeholder="Переезд в Киото"></label>
+            <label class="account-field"><span data-i18n="planTypeLabel">Тип</span><select name="planType"><option value="move" data-i18n="planTypeMove">Переезд</option><option value="study" data-i18n="planTypeStudy">Учёба</option><option value="travel" data-i18n="planTypeTravel">Путешествие</option><option value="custom" data-i18n="planTypeCustom">Другое</option></select></label>
+            <label class="account-field"><span data-i18n="currencyLabel">Валюта</span><select name="currency" aria-describedby="currencyLockHint"><option>JPY</option><option>RUB</option><option>USD</option><option>EUR</option></select></label>
+            <small class="planner-muted account-field-wide" id="currencyLockHint" hidden data-i18n="currencyLockHint">В плане с операциями валюту менять нельзя: создай отдельный план. Конвертация валют не выполняется.</small>
+            <label class="account-field account-field-wide"><span data-i18n="targetAmountLabel">Финансовая цель</span><input name="targetAmount" type="number" min="0" max="999999999999.99" step="0.01" inputmode="decimal" value="0" required></label>
+            <label class="account-field"><span data-i18n="startDateLabel">Дата начала</span><input name="startDate" type="date"></label>
+            <label class="account-field"><span data-i18n="targetDateLabel">Целевая дата</span><input name="targetDate" type="date"></label>
+            <div class="account-form-actions account-field-wide"><button class="btn btn-danger" id="deletePlanBtn" type="button" data-i18n="deletePlanButton">Удалить план</button><button class="btn btn-quiet" id="cancelPlanBtn" type="button" data-i18n="cancelButton">Отмена</button><button class="btn btn-primary" type="submit" data-i18n="savePlanButton">Сохранить план</button></div>
+        </form>
+    </dialog>
+    <dialog class="planner-dialog" id="taskDialog" aria-labelledby="taskDialogTitle">
+        <div class="planner-card-head"><h2 id="taskDialogTitle" data-i18n="editTask">Изменить задачу</h2><button type="button" class="account-icon-button" data-close-dialog="taskDialog" data-i18n-aria-label="closeButton" aria-label="Закрыть">×</button></div>
+        <form class="account-form-grid" id="taskEditForm"><label class="account-field account-field-wide"><span data-i18n="taskTitleLabel">Что нужно сделать</span><input name="title" type="text" minlength="1" maxlength="200" required></label><label class="account-field account-field-wide"><span data-i18n="dueDateAria">Срок</span><input name="dueDate" type="date"></label><div class="account-form-actions account-field-wide"><button type="button" class="btn btn-quiet" data-close-dialog="taskDialog" data-i18n="cancelButton">Отмена</button><button class="btn btn-primary" type="submit" data-i18n="saveTask">Сохранить задачу</button></div></form>
+    </dialog>
 </main>
 
 <footer class="footer"><div class="container"><p>© 2026 Japan Start Guide</p></div></footer>
 <script src="assets/js/script.js?v=account-v1"></script>
-<script src="assets/js/account.js?v=account-v1"></script>
+<script src="assets/js/planner-model.js?v=planner-v2"></script>
+<script src="assets/js/account-planner.js?v=planner-v2"></script>
+<script src="assets/js/account.js?v=planner-v2"></script>
 </body>
 </html>

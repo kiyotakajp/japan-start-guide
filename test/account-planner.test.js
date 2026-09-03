@@ -1,0 +1,219 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { JSDOM } from "jsdom";
+
+const html = await readFile(new URL("../account.html", import.meta.url), "utf8");
+const sources = await Promise.all(["script", "planner-model", "account-planner", "account"].map((name) => readFile(new URL(`../assets/js/${name}.js`, import.meta.url), "utf8")));
+const tick = async () => { for (let i = 0; i < 4; i++) await new Promise(setImmediate); };
+
+async function fixture(t, { signedIn = true, empty = false, failLoad = false, url = "https://guide.example/account.html" } = {}) {
+    const dom = new JSDOM(html, { url, runScripts: "outside-only", pretendToBeVisual: true });
+    const w = dom.window;
+    t.after(() => w.close());
+    w.HTMLElement.prototype.scrollIntoView = function () {};
+    w.HTMLDialogElement.prototype.showModal = function () { this.setAttribute("open", ""); };
+    w.HTMLDialogElement.prototype.close = function () { this.removeAttribute("open"); };
+    w.confirm = () => true;
+    const calls = [];
+    const errors = [];
+    w.addEventListener("error", (event) => errors.push(event.error));
+    const user = { id: "user-1", displayName: "Аня", email: "anya@example.com", language: "ru", emailVerified: true };
+    const data = {
+        plans: empty ? [] : [{ id: "plan-1", name: "Учёба в Киото", planType: "study", currency: "JPY", targetAmount: 800000, savedTotal: 200000, expenseTotal: 35000, incomeTotal: 90000, targetDate: "2027-09-03", startDate: null }, { id: "plan-2", name: "Поездка", planType: "travel", currency: "USD", targetAmount: 2000, savedTotal: 0, expenseTotal: 0, incomeTotal: 0 }],
+        entries: { "plan-1": [{ id: "entry-1", entryType: "expense", amount: 35000, category: "Жильё", note: "Киото", occurredOn: "2026-09-02" }, { id: "entry-2", entryType: "saving", amount: 200000, category: "Накопления", note: "", occurredOn: "2026-09-01" }], "plan-2": [] },
+        savedItems: empty ? [] : [{ id: "saved-1", itemType: "school", title: "Kyoto School", metadata: { city: "Kyoto", url: "https://school.example/" } }, { id: "saved-2", itemType: "place", title: "<img src=x onerror=alert(1)>", metadata: { url: "javascript:alert(1)", note: "<script>alert(1)</script>" } }],
+        checklistItems: empty ? [] : [{ id: "task-1", title: "Уточнить сроки школы", completed: false, dueDate: "2026-01-01" }, { id: "task-2", title: "Выбрать город", completed: true, dueDate: null }]
+    };
+    let nextId = 3;
+    let failure = failLoad;
+    w.fetch = async (path, options = {}) => {
+        const body = options.body ? JSON.parse(options.body) : undefined;
+        const method = options.method || "GET";
+        calls.push({ path, ...options, body });
+        let status = 200;
+        let result = {};
+        if (path === "/api/auth/me") { status = signedIn ? 200 : 401; result = signedIn ? { user, csrfToken: "csrf-test" } : { error: { code: "AUTH_REQUIRED" } }; }
+        else if (path === "/api/auth/login") { signedIn = true; result = { user, csrfToken: "csrf-test" }; }
+        else if (path === "/api/auth/register") result = { verificationRequired: true, email: body.email };
+        else if (path === "/api/auth/logout") { signedIn = false; status = 204; }
+        else if (path === "/api/budget-plans" && method === "GET") { if (failure) { status = 503; } else result = { plans: data.plans }; }
+        else if (path === "/api/saved-items" && method === "GET") result = { savedItems: data.savedItems };
+        else if (path === "/api/checklist-items" && method === "GET") result = { checklistItems: data.checklistItems };
+        else if (path === "/api/checklist-items/import") {
+            let imported = 0;
+            for (const item of body.items) if (!data.checklistItems.some((task) => task.category === item.category && task.itemKey === item.itemKey)) { data.checklistItems.push({ ...item, id: `task-${nextId++}` }); imported++; }
+            result = { imported };
+        } else if (path === "/api/checklist-items" && method === "POST") { data.checklistItems.push({ ...body, id: `task-${nextId++}` }); }
+        else if (path.startsWith("/api/checklist-items/") && method === "PATCH") { Object.assign(data.checklistItems.find((task) => path.endsWith(task.id)), body); }
+        else if (path.startsWith("/api/checklist-items/") && method === "DELETE") data.checklistItems = data.checklistItems.filter((task) => !path.endsWith(task.id));
+        else if (path.startsWith("/api/saved-items/") && method === "DELETE") data.savedItems = data.savedItems.filter((item) => !path.endsWith(item.id));
+        else if (/\/api\/budget-plans\/[^/]+\/entries/.test(path)) {
+            const planId = path.split("/")[3];
+            if (method === "GET") result = { entries: data.entries[planId] || [] };
+            else { (data.entries[planId] ||= []).unshift({ ...body, id: `entry-${nextId++}` }); result = { entry: data.entries[planId][0] }; }
+        } else if (path.startsWith("/api/budget-plans") && ["POST", "PATCH"].includes(method)) {
+            const plan = method === "POST" ? { id: `plan-${nextId++}`, ...body } : Object.assign(data.plans.find((p) => path.endsWith(p.id)), body);
+            if (method === "POST") data.plans.push(plan);
+            result = { plan };
+        } else if (path === "/api/profile") { Object.assign(user, body); result = { user }; }
+        else if (!path.startsWith("/api/auth/")) throw new Error(`Unexpected API request: ${method} ${path}`);
+        return { ok: status < 400, status, json: async () => structuredClone(result) };
+    };
+    w.eval(sources.join("\n;\n") + "\nwindow.testAccount = { get state() { return accountState; }, get translations() { return translations; }, changeLanguage, renderAccount, setPlannerView, exportPlannerEntries };\n");
+    await tick();
+    assert.deepEqual(errors, []);
+    return { w, document: w.document, calls, data, user, errors, retry: () => { failure = false; }, submit: async (id) => { w.document.getElementById(id).dispatchEvent(new w.Event("submit", { bubbles: true, cancelable: true })); await tick(); } };
+}
+
+test("account markup has unique IDs, labelled controls and valid assets", async (t) => {
+    const { document: d, w } = await fixture(t);
+    const ids = [...d.querySelectorAll("[id]")].map((node) => node.id);
+    assert.equal(ids.length, new Set(ids).size);
+    for (const input of d.querySelectorAll("input,select")) assert.ok(input.closest("label") || input.getAttribute("aria-label") || input.name === "email" || input.name === "password", `Unlabelled ${input.id || input.name}`);
+    for (const node of d.querySelectorAll("[data-i18n]")) for (const language of ["ru", "en", "jp"]) assert.ok(w.testAccount.translations[language][node.dataset.i18n], `${language}: ${node.dataset.i18n}`);
+    for (const script of d.querySelectorAll("script[src]")) await readFile(new URL(`../${script.getAttribute("src").split("?")[0]}`, import.meta.url));
+});
+test("authenticated account shows overview and switches accessible sections", async (t) => {
+    const { document: d } = await fixture(t);
+    assert.equal(d.getElementById("accountAuth").hidden, true);
+    assert.equal(d.getElementById("accountGuestIntro").hidden, true);
+    assert.equal(d.getElementById("accountDashboard").hidden, false);
+    assert.equal(d.getElementById("goalProgressBar").value, 25);
+    assert.match(d.getElementById("plannerViewDescription").textContent, /Аня/);
+    d.querySelector('[data-view="budget"]').click();
+    assert.equal(d.getElementById("view-overview").hidden, true);
+    assert.equal(d.getElementById("view-budget").hidden, false);
+    assert.equal(d.querySelector('[aria-current="page"][data-view]').dataset.view, "budget");
+});
+test("guest can switch auth tabs, request recovery and register", async (t) => {
+    const { document: d, submit, calls } = await fixture(t, { signedIn: false });
+    assert.equal(d.getElementById("accountAuth").hidden, false);
+    assert.equal(d.getElementById("registerForm").hidden, true);
+    d.getElementById("registerTab").click();
+    assert.equal(d.getElementById("loginForm").hidden, true);
+    const form = d.getElementById("registerForm");
+    form.elements.displayName.value = "Новый студент";
+    form.elements.email.value = "new@example.com";
+    form.elements.password.value = "a-long-unique-password";
+    await submit("registerForm");
+    assert.equal(d.getElementById("verificationResendForm").hidden, false);
+    assert.ok(calls.some((call) => call.path === "/api/auth/register" && call.body.language === "ru"));
+    d.getElementById("cancelVerificationResendBtn").click();
+    d.getElementById("loginTab").click();
+    d.getElementById("forgotPasswordBtn").click();
+    assert.equal(d.getElementById("passwordResetRequestForm").hidden, false);
+    await submit("passwordResetRequestForm");
+    assert.equal(d.getElementById("accountAuthGrid").hidden, false);
+});
+test("password reset link still opens the reset flow", async (t) => {
+    const { document: d, submit, calls } = await fixture(t, { signedIn: false, url: "https://guide.example/account.html?reset=1" });
+    assert.equal(d.getElementById("passwordResetForm").hidden, false);
+    const form = d.getElementById("passwordResetForm");
+    form.elements.password.value = form.elements.passwordConfirm.value = "a-new-long-password";
+    await submit("passwordResetForm");
+    assert.ok(calls.some((call) => call.path === "/api/auth/password-reset/complete"));
+    assert.equal(d.getElementById("accountAuthGrid").hidden, false);
+});
+test("new accounts have useful empty states and can create a plan", async (t) => {
+    const { document: d, submit, data } = await fixture(t, { empty: true });
+    assert.equal(d.getElementById("plannerOnboarding").hidden, false);
+    assert.equal(d.getElementById("entryForm").elements.amount.disabled, true);
+    d.getElementById("newPlanBtn").click();
+    assert.equal(d.getElementById("planDialog").open, true);
+    const form = d.getElementById("planForm");
+    form.elements.name.value = "Моя Япония";
+    form.elements.targetAmount.value = "100000";
+    await submit("planForm");
+    assert.equal(data.plans.length, 1);
+    assert.equal(d.getElementById("planDialog").open, false);
+    assert.equal(d.getElementById("entryForm").elements.amount.disabled, false);
+});
+test("quick saving, filters, CSV selection and currency locking work", async (t) => {
+    const { document: d, w, calls, submit } = await fixture(t);
+    d.querySelector("[data-add-entry]").click();
+    assert.equal(d.getElementById("entryForm").elements.entryType.value, "saving");
+    d.getElementById("entryForm").elements.amount.value = "500";
+    await submit("entryForm");
+    const write = calls.find((call) => call.path.endsWith("/entries") && call.method === "POST");
+    assert.equal(write.body.entryType, "saving");
+    assert.equal(write.headers["X-CSRF-Token"], "csrf-test");
+    d.getElementById("entryFilter").value = "expense";
+    d.getElementById("entryFilter").dispatchEvent(new w.Event("change"));
+    assert.equal(d.querySelectorAll("#entriesList article").length, 1);
+    d.querySelector("[data-edit-plan]").click();
+    assert.equal(d.getElementById("planForm").elements.currency.disabled, true);
+    d.getElementById("cancelPlanBtn").click();
+    const select = d.getElementById("planSelect");
+    select.value = "plan-2";
+    select.dispatchEvent(new w.Event("change"));
+    await tick();
+    assert.equal(d.querySelectorAll("#entriesList article").length, 0);
+    assert.equal(d.getElementById("exportEntriesBtn").disabled, true);
+    assert.match(d.getElementById("budgetPlanCaption").textContent, /USD/);
+});
+test("starter tasks are additive and keep completed or edited steps", async (t) => {
+    const { document: d, data, w, submit } = await fixture(t, { empty: true });
+    d.getElementById("addStarterBtn").click();
+    await tick();
+    assert.equal(data.checklistItems.length, 5);
+    d.querySelector("#checklistList .account-check-toggle").click();
+    await tick();
+    assert.equal(data.checklistItems.filter((task) => task.completed).length, 1);
+    d.getElementById("addStarterBtn").click();
+    await tick();
+    assert.equal(data.checklistItems.length, 5);
+    d.querySelector("#checklistList .planner-task-actions button").click();
+    const form = d.getElementById("taskEditForm");
+    form.elements.title.value = "Моя задача";
+    form.elements.dueDate.value = "2027-04-01";
+    await submit("taskEditForm");
+    assert.ok(data.checklistItems.some((task) => task.title === "Моя задача" && task.dueDate === "2027-04-01"));
+    assert.equal(d.getElementById("taskDialog").open, false);
+    d.getElementById("taskFilter").value = "done";
+    d.getElementById("taskFilter").dispatchEvent(new w.Event("change"));
+    assert.equal(d.querySelectorAll("#checklistList article").length, 1);
+});
+test("saved items render as safe text, filter, open and become tasks", async (t) => {
+    const { document: d, w, data } = await fixture(t);
+    assert.equal(d.querySelectorAll("#savedList img, #savedList script").length, 0);
+    assert.equal(d.querySelectorAll('#savedList a[href^="javascript:"]').length, 0);
+    assert.equal(d.querySelector('#savedList a[href="https://school.example/"]').rel, "noopener noreferrer");
+    d.getElementById("savedFilter").value = "schools";
+    d.getElementById("savedFilter").dispatchEvent(new w.Event("change"));
+    assert.equal(d.querySelectorAll("#savedList article").length, 1);
+    d.querySelector("#savedList .planner-saved-actions button").click();
+    await tick();
+    assert.ok(data.checklistItems.some((task) => task.itemKey === "saved-saved-1"));
+    d.querySelector("#savedList .planner-saved-actions button").click();
+    await tick();
+    assert.equal(data.checklistItems.filter((task) => task.itemKey === "saved-saved-1").length, 1);
+});
+test("load failure offers retry without showing fake empty data", async (t) => {
+    const { document: d, retry } = await fixture(t, { failLoad: true });
+    assert.equal(d.getElementById("accountDashboard").hidden, true);
+    assert.equal(d.getElementById("accountLoadError").hidden, false);
+    retry();
+    d.getElementById("retryAccountBtn").click();
+    await tick();
+    assert.equal(d.getElementById("accountDashboard").hidden, false);
+});
+test("language, theme, profile saving and logout preserve the account flow", async (t) => {
+    const { document: d, w, user, submit } = await fixture(t);
+    d.querySelector('[data-lang="en"]').click();
+    await new Promise((resolve) => setTimeout(resolve, 10));
+    assert.equal(d.getElementById("plannerViewTitle").textContent, "Overview");
+    d.querySelector(".theme-toggle").click();
+    assert.equal(d.documentElement.dataset.theme, "dark");
+    const form = d.getElementById("profileForm");
+    form.elements.displayName.value = "Анна";
+    await submit("profileForm");
+    assert.equal(user.displayName, "Анна");
+    assert.equal(d.getElementById("accountUserName").textContent, "Анна");
+    d.getElementById("logoutBtn").click();
+    await tick();
+    assert.equal(d.getElementById("accountDashboard").hidden, true);
+    assert.equal(d.getElementById("accountAuth").hidden, false);
+    assert.equal(w.testAccount.state.csrfToken, "");
+    assert.equal(w.testAccount.state.entries.length, 0);
+});

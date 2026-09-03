@@ -220,7 +220,7 @@ async function loadSession(req, database) {
 
     const result = await database.query(
         `SELECT s.id AS session_id, s.csrf_token_hash, s.last_seen_at,
-                u.id AS user_id, u.email, u.display_name, u.language, u.created_at
+                u.id AS user_id, u.email, u.display_name, u.language, u.email_verified_at, u.created_at
          FROM sessions s
          JOIN users u ON u.id = s.user_id
          WHERE s.token_hash = $1 AND s.expires_at > now() AND u.email_verified_at IS NOT NULL`,
@@ -632,13 +632,21 @@ export function createApp({ database, config, mailer = null }) {
     app.patch("/api/budget-plans/:planId", ...protectWrite, asyncRoute(async (req, res) => {
         const planId = parseBody(uuidSchema, req.params.planId);
         const data = parseBody(planSchema, req.body);
-        const result = await database.query(
-            `UPDATE budget_plans SET name = $1, plan_type = $2, currency = $3, target_amount = $4,
-                start_date = $5, target_date = $6
-             WHERE id = $7 AND user_id = $8 RETURNING *`,
-            [data.name, data.planType, data.currency, data.targetAmount, data.startDate, data.targetDate, planId, req.auth.user_id]
-        );
-        if (!result.rowCount) throw new HttpError(404, "NOT_FOUND", "Plan not found");
+        const result = await withTransaction(database, async (client) => {
+            // Entry creation takes the same lock, so currency changes cannot race with it.
+            const current = await client.query("SELECT currency FROM budget_plans WHERE id = $1 AND user_id = $2 FOR UPDATE", [planId, req.auth.user_id]);
+            if (!current.rowCount) throw new HttpError(404, "NOT_FOUND", "Plan not found");
+            if (current.rows[0].currency !== data.currency) {
+                const entries = await client.query("SELECT 1 FROM budget_entries WHERE plan_id = $1 AND user_id = $2 LIMIT 1", [planId, req.auth.user_id]);
+                if (entries.rowCount) throw new HttpError(409, "CURRENCY_LOCKED", "Create a separate plan for another currency");
+            }
+            return client.query(
+                `UPDATE budget_plans SET name = $1, plan_type = $2, currency = $3, target_amount = $4,
+                    start_date = $5, target_date = $6
+                 WHERE id = $7 AND user_id = $8 RETURNING *`,
+                [data.name, data.planType, data.currency, data.targetAmount, data.startDate, data.targetDate, planId, req.auth.user_id]
+            );
+        });
         res.json({ plan: mapPlan(result.rows[0]) });
     }));
 
@@ -664,14 +672,15 @@ export function createApp({ database, config, mailer = null }) {
     app.post("/api/budget-plans/:planId/entries", ...protectWrite, asyncRoute(async (req, res) => {
         const planId = parseBody(uuidSchema, req.params.planId);
         const data = parseBody(entrySchema, req.body);
-        const result = await database.query(
-            `INSERT INTO budget_entries(plan_id, user_id, entry_type, category, amount, occurred_on, note)
-             SELECT p.id, p.user_id, $3, $4, $5, $6, $7
-             FROM budget_plans p WHERE p.id = $1 AND p.user_id = $2
-             RETURNING *`,
-            [planId, req.auth.user_id, data.entryType, data.category, data.amount, data.occurredOn, data.note]
-        );
-        if (!result.rowCount) throw new HttpError(404, "NOT_FOUND", "Plan not found");
+        const result = await withTransaction(database, async (client) => {
+            const plan = await client.query("SELECT id FROM budget_plans WHERE id = $1 AND user_id = $2 FOR UPDATE", [planId, req.auth.user_id]);
+            if (!plan.rowCount) throw new HttpError(404, "NOT_FOUND", "Plan not found");
+            return client.query(
+                `INSERT INTO budget_entries(plan_id, user_id, entry_type, category, amount, occurred_on, note)
+                 VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING *`,
+                [planId, req.auth.user_id, data.entryType, data.category, data.amount, data.occurredOn, data.note]
+            );
+        });
         res.status(201).json({ entry: mapEntry(result.rows[0]) });
     }));
 
@@ -713,18 +722,20 @@ export function createApp({ database, config, mailer = null }) {
 
     app.post("/api/saved-items/import", ...protectWrite, asyncRoute(async (req, res) => {
         const items = parseBody(z.array(savedItemSchema).max(250), req.body?.items);
+        let imported = 0;
         await withTransaction(database, async (client) => {
             for (const item of items) {
-                await client.query(
+                const result = await client.query(
                     `INSERT INTO saved_items(user_id, item_type, item_key, title, metadata)
                      VALUES ($1, $2, $3, $4, $5)
                      ON CONFLICT (user_id, item_type, item_key)
-                     DO UPDATE SET title = EXCLUDED.title, metadata = EXCLUDED.metadata`,
+                     DO NOTHING`,
                     [req.auth.user_id, item.itemType, item.itemKey, item.title, item.metadata]
                 );
+                imported += result.rowCount;
             }
         });
-        res.json({ imported: items.length });
+        res.json({ imported });
     }));
 
     app.delete("/api/saved-items", ...protectWrite, asyncRoute(async (req, res) => {
@@ -780,18 +791,20 @@ export function createApp({ database, config, mailer = null }) {
 
     app.post("/api/checklist-items/import", ...protectWrite, asyncRoute(async (req, res) => {
         const items = parseBody(z.array(checklistCreateSchema).max(250), req.body?.items);
+        let imported = 0;
         await withTransaction(database, async (client) => {
             for (const item of items) {
-                await client.query(
+                const result = await client.query(
                     `INSERT INTO checklist_items(user_id, category, item_key, title, completed, due_date)
                      VALUES ($1, $2, $3, $4, $5, $6)
                      ON CONFLICT (user_id, category, item_key) WHERE item_key IS NOT NULL
-                     DO UPDATE SET title = EXCLUDED.title, completed = EXCLUDED.completed, due_date = EXCLUDED.due_date`,
+                     DO NOTHING`,
                     [req.auth.user_id, item.category, item.itemKey || null, item.title, item.completed, item.dueDate]
                 );
+                imported += result.rowCount;
             }
         });
-        res.json({ imported: items.length });
+        res.json({ imported });
     }));
 
     app.patch("/api/checklist-items/:itemId", ...protectWrite, asyncRoute(async (req, res) => {

@@ -462,7 +462,10 @@ function accountLocale() {
 
 function showAccountNotice(message, isError = false) {
     clearTimeout(noticeTimer);
+    const dialog = document.querySelector(".planner-dialog[open]");
+    (dialog || plannerEl("accountNoticeHost")).prepend(accountElements.notice);
     accountElements.notice.textContent = message;
+    accountElements.notice.setAttribute("role", isError ? "alert" : "status");
     accountElements.notice.classList.toggle("is-error", isError);
     accountElements.notice.hidden = false;
     noticeTimer = setTimeout(() => {
@@ -481,7 +484,8 @@ function localizedError(error) {
         RATE_LIMITED: "authRateError",
         WRITE_RATE_LIMITED: "authRateError",
         VALIDATION_ERROR: "validationError",
-        AUTH_REQUIRED: "sessionExpiredError"
+        AUTH_REQUIRED: "sessionExpiredError",
+        CURRENCY_LOCKED: "currencyLockedError"
     };
     return accountT(errors[error.code] || "genericError");
 }
@@ -522,6 +526,15 @@ function setFormBusy(form, busy) {
 function showLoggedOut() {
     accountState.user = null;
     accountState.csrfToken = "";
+    accountState.plans = [];
+    accountState.entries = [];
+    accountState.savedItems = [];
+    accountState.checklistItems = [];
+    accountState.selectedPlanId = null;
+    document.querySelectorAll(".planner-dialog[open]").forEach((dialog) => dialog.close());
+    plannerEl("accountLoading").hidden = true;
+    plannerEl("accountLoadError").hidden = true;
+    plannerEl("accountGuestIntro").hidden = false;
     accountElements.auth.hidden = false;
     accountElements.dashboard.hidden = true;
     accountElements.authGrid.hidden = false;
@@ -529,6 +542,7 @@ function showLoggedOut() {
 }
 
 function hideAuthFollowups() {
+    accountElements.authGrid.hidden = false;
     [accountElements.resetRequestForm, accountElements.resendForm, accountElements.resetForm]
         .filter(Boolean)
         .forEach((form) => { form.hidden = true; });
@@ -538,7 +552,7 @@ function showAuthFollowup(form, options = {}) {
     hideAuthFollowups();
     accountElements.auth.hidden = false;
     accountElements.dashboard.hidden = true;
-    accountElements.authGrid.hidden = Boolean(options.hidePrimary);
+    accountElements.authGrid.hidden = options.hidePrimary !== false;
     form.hidden = false;
     form.scrollIntoView({ behavior: "smooth", block: "center" });
 }
@@ -553,12 +567,24 @@ async function showLoggedIn(payload, noticeKey) {
     accountState.user = payload.user;
     accountState.csrfToken = payload.csrfToken;
     accountElements.auth.hidden = true;
-    accountElements.dashboard.hidden = false;
+    plannerEl("accountGuestIntro").hidden = true;
+    plannerEl("accountLoading").hidden = false;
+    plannerEl("accountLoadError").hidden = true;
+    accountElements.dashboard.hidden = true;
     accountElements.userName.textContent = payload.user.displayName;
     accountElements.userEmail.textContent = payload.user.email;
     accountElements.profileForm.elements.displayName.value = payload.user.displayName;
     accountElements.profileForm.elements.language.value = payload.user.language;
-    await loadAccountData();
+    try {
+        await loadAccountData();
+        if (!accountState.user) return;
+        accountElements.dashboard.hidden = false;
+    } catch (error) {
+        if (accountState.user) plannerEl("accountLoadError").hidden = false;
+        throw error;
+    } finally {
+        plannerEl("accountLoading").hidden = true;
+    }
     if (noticeKey) showAccountNotice(accountT(noticeKey));
 }
 
@@ -588,11 +614,13 @@ function todayLocal() {
 }
 
 async function loadAccountData() {
+    const userId = accountState.user?.id;
     const [plansPayload, savedPayload, checklistPayload] = await Promise.all([
         accountApi("/api/budget-plans"),
         accountApi("/api/saved-items"),
         accountApi("/api/checklist-items")
     ]);
+    if (!userId || accountState.user?.id !== userId) return;
     accountState.plans = plansPayload.plans;
     accountState.savedItems = savedPayload.savedItems;
     accountState.checklistItems = checklistPayload.checklistItems;
@@ -612,8 +640,9 @@ async function loadEntries() {
         accountState.entries = [];
         return;
     }
-    const payload = await accountApi(`/api/budget-plans/${accountState.selectedPlanId}/entries`);
-    accountState.entries = payload.entries;
+    const planId = accountState.selectedPlanId;
+    const payload = await accountApi(`/api/budget-plans/${planId}/entries`);
+    if (accountState.user && accountState.selectedPlanId === planId) accountState.entries = payload.entries;
 }
 
 function renderPlanSelector() {
@@ -645,7 +674,7 @@ function renderSummary() {
     const expenses = plan?.expenseTotal || 0;
     const balance = (plan?.incomeTotal || 0) - expenses;
     const remaining = Math.max(0, target - saved);
-    const progress = target > 0 ? Math.min(100, Math.round((saved / target) * 100)) : 0;
+    const progress = JSGPlanner.goal(plan, todayLocal()).progress;
 
     accountElements.summaryTarget.textContent = formatMoney(target, currency);
     accountElements.summarySaved.textContent = formatMoney(saved, currency);
@@ -655,7 +684,7 @@ function renderSummary() {
         ? accountT("goalReached")
         : `${accountT("remainingPrefix")}: ${formatMoney(remaining, currency)}`;
     accountElements.goalProgressValue.textContent = `${progress}%`;
-    accountElements.goalProgressBar.style.width = `${progress}%`;
+    accountElements.goalProgressBar.value = progress;
 }
 
 function fillPlanForm() {
@@ -664,7 +693,10 @@ function fillPlanForm() {
     const isNew = accountState.planFormMode === "new" || !plan;
     document.getElementById("planFormHeading").textContent = accountT(isNew ? "newPlanTitle" : "planSettingsTitle");
     accountElements.deletePlan.hidden = isNew;
-    accountElements.cancelPlan.hidden = !isNew || !accountState.plans.length;
+    accountElements.cancelPlan.hidden = false;
+    const locked = !isNew && (Number(plan?.incomeTotal) > 0 || Number(plan?.expenseTotal) > 0 || Number(plan?.savedTotal) > 0);
+    form.elements.currency.disabled = locked;
+    plannerEl("currencyLockHint").hidden = !locked;
 
     if (isNew) {
         form.reset();
@@ -694,13 +726,16 @@ function createIconButton(label, handler) {
 
 function renderEntries() {
     const plan = selectedPlan();
+    const entries = filteredPlannerEntries();
     accountElements.entriesList.replaceChildren();
-    accountElements.entryCount.textContent = String(accountState.entries.length);
-    accountElements.entriesEmpty.hidden = accountState.entries.length > 0;
+    accountElements.entryCount.textContent = `${entries.length} / ${accountState.entries.length}`;
+    accountElements.entriesEmpty.hidden = entries.length > 0;
+    accountElements.entriesEmpty.textContent = accountT(accountState.entries.length ? "noMatches" : "entriesEmpty");
+    plannerEl("exportEntriesBtn").disabled = entries.length === 0;
     const typeKeys = { income: "entryTypeIncome", expense: "entryTypeExpense", saving: "entryTypeSaving" };
     const signs = { income: "+", expense: "−", saving: "+" };
 
-    accountState.entries.forEach((entry) => {
+    entries.forEach((entry) => {
         const item = document.createElement("article");
         item.className = "account-list-item";
         const icon = document.createElement("span");
@@ -717,17 +752,19 @@ function renderEntries() {
         value.className = "account-list-value";
         const amount = document.createElement("strong");
         amount.textContent = `${signs[entry.entryType]}${formatMoney(entry.amount, plan?.currency)}`;
-        value.append(amount, createIconButton(accountT("deleteLabel"), () => deleteEntry(entry.id)));
+        value.append(amount, createIconButton(accountT("deleteNamed", { title: entry.category }), () => deleteEntry(entry.id)));
         item.append(icon, copy, value);
         accountElements.entriesList.append(item);
     });
 }
 
 function renderSavedItems() {
+    const items = JSGPlanner.saved(accountState.savedItems, plannerEl("savedFilter").value, plannerEl("savedSearch").value);
     accountElements.savedList.replaceChildren();
-    accountElements.savedCount.textContent = String(accountState.savedItems.length);
-    accountElements.savedEmpty.hidden = accountState.savedItems.length > 0;
-    accountState.savedItems.forEach((saved) => {
+    accountElements.savedCount.textContent = `${items.length} / ${accountState.savedItems.length}`;
+    accountElements.savedEmpty.hidden = items.length > 0;
+    accountElements.savedEmpty.textContent = accountT(accountState.savedItems.length ? "noMatches" : "savedEmpty");
+    items.forEach((saved) => {
         const item = document.createElement("article");
         item.className = "account-list-item";
         const icon = document.createElement("span");
@@ -739,9 +776,30 @@ function renderSavedItems() {
         title.textContent = saved.title;
         const meta = document.createElement("small");
         const typeLabel = accountT(`savedType${saved.itemType[0].toUpperCase()}${saved.itemType.slice(1)}`);
-        meta.textContent = [typeLabel, saved.metadata?.city, saved.metadata?.status].filter(Boolean).join(" · ");
+        meta.textContent = [typeLabel, saved.metadata?.city].filter((value) => typeof value === "string" && value).join(" · ");
         copy.append(title, meta);
-        item.append(icon, copy, createIconButton(accountT("deleteLabel"), () => deleteSavedItem(saved.id)));
+        if (typeof saved.metadata?.note === "string" && saved.metadata.note) {
+            const note = document.createElement("p");
+            note.className = "planner-saved-note";
+            note.textContent = saved.metadata.note.slice(0, 1000);
+            copy.append(note);
+        }
+        const actions = document.createElement("div");
+        actions.className = "planner-saved-actions";
+        const link = document.createElement("a");
+        const externalUrl = JSGPlanner.safeLink(saved.metadata?.url);
+        link.href = externalUrl || (["study", "school"].includes(saved.itemType) ? "move.html#study" : saved.itemType === "service" ? "services.html#servicesList" : "travel.html#travelPlanner");
+        link.textContent = accountT(externalUrl ? "openSaved" : "openGuide");
+        link.className = "planner-link";
+        if (externalUrl) { link.target = "_blank"; link.rel = "noopener noreferrer"; }
+        const task = document.createElement("button");
+        task.type = "button";
+        task.className = "planner-link";
+        task.textContent = accountT("savedToTask");
+        task.addEventListener("click", () => savedItemToTask(saved, task));
+        actions.append(link, task);
+        copy.append(actions);
+        item.append(icon, copy, createIconButton(accountT("deleteNamed", { title: saved.title }), () => deleteSavedItem(saved.id)));
         accountElements.savedList.append(item);
     });
 }
@@ -750,43 +808,24 @@ function renderChecklist() {
     const total = accountState.checklistItems.length;
     const done = accountState.checklistItems.filter((item) => item.completed).length;
     accountElements.checklistCount.textContent = `${done}/${total}`;
-    accountElements.checklistProgressText.textContent = total
-        ? accountT("checklistProgress", { done, total })
-        : accountT("checklistText");
-    accountElements.checklistEmpty.hidden = total > 0;
+    accountElements.checklistProgressText.textContent = total ? accountT("checklistProgress", { done, total }) : accountT("checklistText");
+    const filter = plannerEl("taskFilter").value;
+    const tasks = JSGPlanner.tasks(accountState.checklistItems, filter, todayLocal());
+    accountElements.checklistEmpty.hidden = tasks.length > 0;
+    accountElements.checklistEmpty.textContent = accountT(!total ? "checklistEmpty" : filter === "open" ? "noOpenTasks" : "noMatches");
     accountElements.checklistList.replaceChildren();
-
-    accountState.checklistItems.forEach((task) => {
-        const item = document.createElement("article");
-        item.className = `account-list-item${task.completed ? " is-complete" : ""}`;
-        const checkbox = document.createElement("input");
-        checkbox.type = "checkbox";
-        checkbox.className = "account-check-toggle";
-        checkbox.checked = task.completed;
-        checkbox.setAttribute("aria-label", task.title);
-        checkbox.addEventListener("change", () => updateChecklistItem(task.id, { completed: checkbox.checked }));
-        const copy = document.createElement("div");
-        copy.className = "account-list-copy";
-        const title = document.createElement("strong");
-        title.textContent = task.title;
-        copy.append(title);
-        if (task.dueDate) {
-            const due = document.createElement("small");
-            due.textContent = `${accountT("duePrefix")} ${formatDate(task.dueDate)}`;
-            copy.append(due);
-        }
-        item.append(checkbox, copy, createIconButton(accountT("deleteLabel"), () => deleteChecklistItem(task.id)));
-        accountElements.checklistList.append(item);
-    });
+    tasks.forEach((task) => accountElements.checklistList.append(createPlannerTask(task)));
+    renderPlannerOverview();
 }
 
 function renderAccount() {
     renderPlanSelector();
     renderSummary();
-    fillPlanForm();
+    if (!plannerEl("planDialog").open) fillPlanForm();
     renderEntries();
     renderSavedItems();
     renderChecklist();
+    renderPlanner();
     const noPlan = !selectedPlan();
     accountElements.entryForm.querySelectorAll("input, select, button").forEach((control) => {
         control.disabled = noPlan;
@@ -879,9 +918,13 @@ async function savePlan(event) {
     event.preventDefault();
     const form = event.currentTarget;
     const values = Object.fromEntries(new FormData(form));
-    const body = { ...values, targetAmount: Number(values.targetAmount) };
     const current = selectedPlan();
     const isNew = accountState.planFormMode === "new" || !current;
+    const body = { ...values, currency: values.currency || current?.currency, targetAmount: Number(values.targetAmount) };
+    if (body.startDate && body.targetDate && body.targetDate < body.startDate) {
+        showAccountNotice(accountT("dateOrderError"), true);
+        return;
+    }
     setFormBusy(form, true);
     try {
         const payload = await accountApi(isNew ? "/api/budget-plans" : `/api/budget-plans/${current.id}`, {
@@ -891,12 +934,14 @@ async function savePlan(event) {
         accountState.selectedPlanId = payload.plan.id;
         accountState.planFormMode = "edit";
         localStorage.setItem("jsgSelectedServerPlan", payload.plan.id);
+        plannerEl("planDialog").close();
         await loadAccountData();
         showAccountNotice(accountT("planSavedNotice"));
     } catch (error) {
         showAccountNotice(localizedError(error), true);
     } finally {
         setFormBusy(form, false);
+        if (!isNew) form.elements.currency.disabled = Number(current.incomeTotal) > 0 || Number(current.expenseTotal) > 0 || Number(current.savedTotal) > 0;
     }
 }
 
@@ -907,6 +952,7 @@ async function deletePlan() {
         await accountApi(`/api/budget-plans/${plan.id}`, { method: "DELETE" });
         accountState.selectedPlanId = null;
         accountState.planFormMode = "edit";
+        plannerEl("planDialog").close();
         await loadAccountData();
         showAccountNotice(accountT("planDeletedNotice"));
     } catch (error) {
@@ -948,6 +994,7 @@ async function deleteEntry(entryId) {
 }
 
 async function deleteSavedItem(itemId) {
+    if (!window.confirm(accountT("confirmDeleteSaved"))) return;
     try {
         await accountApi(`/api/saved-items/${itemId}`, { method: "DELETE" });
         accountState.savedItems = accountState.savedItems.filter((item) => item.id !== itemId);
@@ -970,6 +1017,7 @@ async function addChecklistItem(event) {
         form.reset();
         const payload = await accountApi("/api/checklist-items");
         accountState.checklistItems = payload.checklistItems;
+        plannerEl("taskFilter").value = "open";
         renderChecklist();
     } catch (error) {
         showAccountNotice(localizedError(error), true);
@@ -985,15 +1033,17 @@ async function updateChecklistItem(itemId, changes) {
         if (task) Object.assign(task, changes);
         accountState.checklistItems.sort((left, right) => Number(left.completed) - Number(right.completed));
         renderChecklist();
+        return true;
     } catch (error) {
         showAccountNotice(localizedError(error), true);
-        const payload = await accountApi("/api/checklist-items").catch(() => null);
-        if (payload) accountState.checklistItems = payload.checklistItems;
+        // Restore controls from the last confirmed server state.
         renderChecklist();
+        return false;
     }
 }
 
 async function deleteChecklistItem(itemId) {
+    if (!window.confirm(accountT("confirmDeleteTask"))) return;
     try {
         await accountApi(`/api/checklist-items/${itemId}`, { method: "DELETE" });
         accountState.checklistItems = accountState.checklistItems.filter((item) => item.id !== itemId);
@@ -1106,15 +1156,17 @@ async function importBrowserData() {
     }
     accountElements.importButton.disabled = true;
     try {
+        let saved = 0;
+        let tasks = 0;
         for (let index = 0; index < data.saved.length; index += 30) {
-            await accountApi("/api/saved-items/import", { method: "POST", body: { items: data.saved.slice(index, index + 30) } });
+            saved += (await accountApi("/api/saved-items/import", { method: "POST", body: { items: data.saved.slice(index, index + 30) } })).imported;
         }
         for (let index = 0; index < data.tasks.length; index += 30) {
-            await accountApi("/api/checklist-items/import", { method: "POST", body: { items: data.tasks.slice(index, index + 30) } });
+            tasks += (await accountApi("/api/checklist-items/import", { method: "POST", body: { items: data.tasks.slice(index, index + 30) } })).imported;
         }
         localStorage.setItem("jsgServerImportCompleted", new Date().toISOString());
         await loadAccountData();
-        showAccountNotice(accountT("importSuccessNotice", { saved: data.saved.length, tasks: data.tasks.length }));
+        showAccountNotice(accountT("importSuccessNotice", { saved, tasks }));
     } catch (error) {
         showAccountNotice(localizedError(error), true);
     } finally {
@@ -1178,6 +1230,7 @@ async function initializeAccount() {
         goalProgressValue: document.getElementById("goalProgressValue"),
         goalProgressBar: document.getElementById("goalProgressBar")
     });
+    initializePlanner();
 
     document.getElementById("loginForm").addEventListener("submit", (event) => {
         event.preventDefault();
@@ -1207,14 +1260,10 @@ async function initializeAccount() {
             showAccountNotice(localizedError(error), true);
         }
     });
-    document.getElementById("newPlanBtn").addEventListener("click", () => {
-        accountState.planFormMode = "new";
-        fillPlanForm();
-        accountElements.planForm.elements.name.focus();
-    });
+    document.getElementById("newPlanBtn").addEventListener("click", () => openPlanDialog(true));
     accountElements.cancelPlan.addEventListener("click", () => {
         accountState.planFormMode = "edit";
-        fillPlanForm();
+        plannerEl("planDialog").close();
     });
     accountElements.deletePlan.addEventListener("click", deletePlan);
     accountElements.planForm.addEventListener("submit", savePlan);
@@ -1223,13 +1272,19 @@ async function initializeAccount() {
     accountElements.profileForm.addEventListener("submit", saveProfile);
     accountElements.importButton.addEventListener("click", importBrowserData);
     accountElements.planSelect.addEventListener("change", async () => {
+        const previousPlanId = accountState.selectedPlanId;
         accountState.selectedPlanId = accountElements.planSelect.value || null;
         accountState.planFormMode = "edit";
-        if (accountState.selectedPlanId) localStorage.setItem("jsgSelectedServerPlan", accountState.selectedPlanId);
+        accountElements.planSelect.disabled = true;
+        setFormBusy(accountElements.entryForm, true);
         try {
             await loadEntries();
+            if (accountState.selectedPlanId) localStorage.setItem("jsgSelectedServerPlan", accountState.selectedPlanId);
+            accountElements.entryForm.reset();
+            accountElements.entryForm.elements.occurredOn.value = todayLocal();
             renderAccount();
         } catch (error) {
+            if (accountState.user) { accountState.selectedPlanId = previousPlanId; renderAccount(); }
             showAccountNotice(localizedError(error), true);
         }
     });
@@ -1260,7 +1315,7 @@ async function initializeAccount() {
         await showLoggedIn(payload);
     } catch (error) {
         if (error.status !== 401) showAccountNotice(localizedError(error), true);
-        showLoggedOut();
+        if (!accountState.user) showLoggedOut();
     }
 
     if (authParams.get("verified") === "1") {
