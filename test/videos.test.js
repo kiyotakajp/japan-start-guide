@@ -105,8 +105,19 @@ test("video page, Docker assets and CSP include only narrow player origins", asy
     for (const page of ["index", "move", "travel", "services", "account"]) assert.match(await readFile(new URL(`../${page}.html`, import.meta.url), "utf8"), /href="videos\.html"/);
     for (const page of ["index", "videos"]) {
         const html = await readFile(new URL(`../${page}.html`, import.meta.url), "utf8");
-        assert.match(html, /property="og:image" content="https:\/\/japan-start-guide-ru\.onrender\.com\/og\.png"/);
+        assert.match(html, /property="og:image" content="https:\/\/japan-start-guide-ru\.onrender\.com\/og-glass\.png"/);
     }
+});
+
+test("new sharing card is served without exposing other public files and keeps the previous card", async () => {
+    const { app } = apiFixture();
+    for (const path of ["/og-glass.png", "/og.png"]) {
+        const response = await request(app).get(path);
+        assert.equal(response.status, 200);
+        assert.match(response.headers["content-type"], /^image\/png/);
+        assert.equal(response.body.subarray(1, 4).toString(), "PNG");
+    }
+    assert.equal((await request(app).get("/public/og-glass.png")).status, 404);
 });
 
 const html = await readFile(new URL("../videos.html", import.meta.url), "utf8");

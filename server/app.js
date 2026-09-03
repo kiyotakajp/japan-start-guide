@@ -905,6 +905,7 @@ export function createApp({ database, config, mailer = null }) {
         dotfiles: "deny"
     }));
     app.get("/og.png", (_req, res) => res.sendFile(join(projectRoot, "public", "og.png")));
+    app.get("/og-glass.png", (_req, res) => res.sendFile(join(projectRoot, "public", "og-glass.png")));
 
     const pages = new Map([
         ["/", "index.html"],

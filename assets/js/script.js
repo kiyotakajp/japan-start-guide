@@ -2689,6 +2689,7 @@ function applyTheme(theme) {
     currentTheme = theme === "dark" ? "dark" : "light";
 
     document.documentElement.setAttribute("data-theme", currentTheme);
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", currentTheme === "dark" ? "#101320" : "#f4f6fc");
     localStorage.setItem(themeStorageKey, currentTheme);
 
     document.querySelectorAll(".theme-toggle").forEach(function (button) {

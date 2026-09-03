@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { runInContext } from "node:vm";
-import { JSDOM } from "jsdom";
+import { JSDOM, VirtualConsole } from "jsdom";
 
 const pages = ["index", "move", "travel", "videos", "services", "account"];
 const read = (path) => readFile(new URL(`../${path}`, import.meta.url), "utf8");
@@ -89,6 +89,9 @@ test("language and theme controls keep preferences and accessible labels", async
     d.querySelector(".theme-toggle").click();
     assert.equal(d.documentElement.dataset.theme, "dark");
     assert.equal(w.localStorage.getItem("siteTheme"), "dark");
+    assert.equal(d.querySelector('meta[name="theme-color"]').content, "#101320");
+    d.querySelector(".theme-toggle").click();
+    assert.equal(d.querySelector('meta[name="theme-color"]').content, "#f4f6fc");
     assert.ok(d.querySelector(".theme-toggle").getAttribute("aria-label"));
 });
 
@@ -156,17 +159,55 @@ test("service detail controls expose expanded state and keep the request form av
 
 test("shared text and button color pairs meet normal-text contrast in both themes", async () => {
     const css = await read("assets/css/site-ui.css");
-    const luminance = (hex) => {
-        const rgb = hex.match(/[a-f\d]{2}/gi).map((part) => parseInt(part, 16) / 255).map((value) => value <= .04045 ? value / 12.92 : ((value + .055) / 1.055) ** 2.4);
+    const channels = (hex) => hex.match(/[a-f\d]{2}/gi).map((part) => parseInt(part, 16));
+    const luminance = (color) => {
+        const rgb = (Array.isArray(color) ? color : channels(color)).map((channel) => channel / 255).map((value) => value <= .04045 ? value / 12.92 : ((value + .055) / 1.055) ** 2.4);
         return rgb[0] * .2126 + rgb[1] * .7152 + rgb[2] * .0722;
     };
+    const checkContrast = (foreground, background, label) => {
+        const pair = [luminance(foreground), luminance(background)].sort((a, b) => b - a);
+        assert.ok((pair[0] + .05) / (pair[1] + .05) >= 4.5, label);
+    };
+    const alphaColors = (block) => Object.fromEntries([...block.matchAll(/--ui-([a-z-]+):\s*rgb\((\d+) (\d+) (\d+) \/ (\d+)%\)/g)].map((m) => [m[1], { rgb: m.slice(2, 5).map(Number), alpha: Number(m[5]) / 100 }]));
+    const over = (surface, background) => surface.rgb.map((value, index) => value * surface.alpha + background[index] * (1 - surface.alpha));
+    const glassBlocks = [css.match(/@supports[\s\S]*?:root\s*\{([^}]+)\}/)[1], css.match(/@supports[\s\S]*?html\[data-theme="dark"\]\s*\{([^}]+)\}/)[1]];
+    let themeIndex = 0;
     for (const block of css.matchAll(/(?:^:root|^html\[data-theme="dark"\])\s*\{([^}]+)\}/gm)) {
         const colors = Object.fromEntries([...block[1].matchAll(/--ui-([a-z-]+):\s*(#[a-f\d]{6})/gi)].map((match) => [match[1], match[2]]));
-        for (const [fg, bg] of [["ink", "bg"], ["muted", "surface"], ["muted", "soft"], ["surface", "accent"]]) {
-            const pair = [luminance(colors[fg]), luminance(colors[bg])].sort((a, b) => b - a);
-            assert.ok((pair[0] + .05) / (pair[1] + .05) >= 4.5, `${fg}/${bg}: ${colors[fg]}/${colors[bg]}`);
+        for (const [fg, bg] of [["ink", "bg"], ["muted", "surface"], ["muted", "soft"], ["surface", "accent"], ["surface", "accent-end"]]) {
+            checkContrast(colors[fg], colors[bg], `${fg}/${bg}: ${colors[fg]}/${colors[bg]}`);
         }
+        const glass = alphaColors(glassBlocks[themeIndex++]);
+        const glows = Object.values(alphaColors(block[1]));
+        // All extreme combinations of the page's bounded gradient layers, not
+        // just the opaque fallback swatches; CSS paints the first layer last.
+        for (let mask = 0; mask < 8; mask++) {
+            let background = channels(colors.bg);
+            for (let index = glows.length - 1; index >= 0; index--) if (mask & (1 << index)) background = over(glows[index], background);
+            for (const foreground of [colors.ink, colors.muted]) {
+                checkContrast(foreground, background, "text over page glow");
+                for (const surface of [glass.glass, glass["glass-soft"]]) checkContrast(foreground, over(surface, background), "text over frosted panel");
+            }
+        }
+        for (const background of [[0, 0, 0], [255, 255, 255]]) checkContrast(colors.muted, over(glass["glass-strong"], background), "sticky header over arbitrary scrolling content");
     }
     assert.match(css, /prefers-reduced-motion:reduce/);
     assert.match(css, /\.theme-toggle::before\s*\{[^}]*content:\s*"☼" !important/);
+});
+
+test("glass stylesheet parses and preserves reduced-transparency and high-contrast fallbacks", async (t) => {
+    const css = await read("assets/css/site-ui.css");
+    const errors = [];
+    const virtualConsole = new VirtualConsole();
+    virtualConsole.on("jsdomError", (error) => errors.push(error.message));
+    const dom = new JSDOM(`<!doctype html><style>${css}</style>`, { virtualConsole });
+    t.after(() => dom.window.close());
+    assert.deepEqual(errors, []);
+    assert.ok(dom.window.document.styleSheets[0].cssRules.length > 100);
+    assert.match(css, /@supports \(\(backdrop-filter:/);
+    assert.match(css, /@media\(prefers-reduced-transparency:reduce\)/);
+    assert.match(css, /@media\(forced-colors:active\)/);
+    assert.match(css, /--ui-glass: var\(--ui-surface\)/);
+    assert.doesNotMatch(css, /#(?:2c5542|24392f|b4d6ad|171e1a)\b/i);
+    for (const page of pages) assert.match(markup[page], /site-ui\.css\?v=glass-v1/);
 });
