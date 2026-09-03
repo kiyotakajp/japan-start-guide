@@ -2531,6 +2531,10 @@ Object.assign(translations.jp, {
     routeEmptyText: "別のカテゴリーを選ぶか、すべてのルートを表示してください。"
 });
 
+Object.assign(translations.ru, { navVideos: "Вопросы и видео", videoGuideTitle: "Есть вопрос? Посмотри мой видеоответ", videoGuideText: "Переезд, выбор школы, расходы и жизнь в Японии — реальные выпуски Max in Japan, собранные по темам.", videoGuideOpen: "Найти свой вопрос →", videoStudyOpen: "Видео о переезде и учёбе →", videoTravelOpen: "Видео перед поездкой →", videoBudgetOpen: "Мои реальные расходы: смотреть видео →", savedVideos: "Видео", findVideos: "Найти видео", openVideo: "Открыть видео →" });
+Object.assign(translations.en, { navVideos: "Questions & videos", videoGuideTitle: "Have a question? Watch my video answer", videoGuideText: "Moving, schools, expenses and life in Japan — Max in Japan episodes organised by topic. Videos are in Russian.", videoGuideOpen: "Find your question →", videoStudyOpen: "Moving and study videos →", videoTravelOpen: "Videos before your trip →", videoBudgetOpen: "My actual expenses: watch the video →", savedVideos: "Videos", findVideos: "Find videos", openVideo: "Open video →" });
+Object.assign(translations.jp, { navVideos: "質問と動画", videoGuideTitle: "疑問に動画で答えます", videoGuideText: "移住、学校、費用、日本での生活。Max in Japanの動画をテーマ別にまとめました。動画はロシア語です。", videoGuideOpen: "質問を探す →", videoStudyOpen: "移住・留学の動画 →", videoTravelOpen: "旅行前に見る動画 →", videoBudgetOpen: "実際の生活費を動画で見る →", savedVideos: "動画", findVideos: "動画を探す", openVideo: "動画を開く →" });
+
 let currentLanguage = localStorage.getItem("siteLanguage") || "ru";
 
 function t(key) {

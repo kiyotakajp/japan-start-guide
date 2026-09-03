@@ -1,0 +1,207 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { createHash } from "node:crypto";
+import { JSDOM } from "jsdom";
+import request from "supertest";
+import { createApp } from "../server/app.js";
+import { seedVideos, mergeVideos } from "../server/video-catalog.js";
+import { loadConfig } from "../server/config.js";
+
+const owner = "11111111-1111-4111-8111-111111111111";
+const csrf = "test-editor-csrf";
+const config = { isProduction: false, trustProxy: 0, appOrigin: "http://localhost:3000", sessionDays: 30, bcryptRounds: 10, videoEditorEmails: ["owner@example.com"] };
+function apiFixture({ email = "owner@example.com", verified = true, overrides = [] } = {}) {
+    const calls = [];
+    const rows = new Map(overrides.map((item) => [item.id, item]));
+    const database = {
+        async query(sql, params = []) {
+            calls.push({ sql, params });
+            if (sql.includes("FROM sessions s")) {
+                assert.match(sql, /u.email_verified_at IS NOT NULL/);
+                return verified ? { rowCount: 1, rows: [{ user_id: owner, session_id: "session", email, email_verified_at: new Date().toISOString(), last_seen_at: new Date().toISOString(), csrf_token_hash: createHash("sha256").update(csrf).digest("hex") }] } : { rowCount: 0, rows: [] };
+            }
+            if (["BEGIN", "COMMIT", "ROLLBACK"].includes(sql) || sql.includes("pg_advisory_xact_lock")) return { rows: [], rowCount: 0 };
+            if (sql.includes("count(*)")) return { rows: [{ total: rows.size }], rowCount: 1 };
+            if (sql.includes("INSERT INTO video_answers")) { rows.set(params[0], { id: params[0], content: params[1], published: params[2] }); return { rowCount: 1, rows: [] }; }
+            if (sql.includes("FROM video_answers")) return { rows: [...rows.values()], rowCount: rows.size };
+            if (sql.includes("INSERT INTO saved_items")) { assert.equal(params[0], owner); return { rows: [{ id: "save", item_type: params[1], item_key: params[2], title: params[3], metadata: params[4] }], rowCount: 1 }; }
+            throw new Error(`Unexpected SQL: ${sql}`);
+        },
+        async connect() { return { query: (sql, params) => database.query(sql, params), release() {} }; }
+    };
+    const app = createApp({ database, config });
+    const write = (id) => request(app).put(`/api/video-editor/${id}`).set("Origin", config.appOrigin).set("Cookie", "jsg_session=test").set("X-CSRF-Token", csrf);
+    return { app, calls, write, rows };
+}
+const { id: seedId, ...seedContent } = seedVideos[0];
+const validWrite = { ...seedContent, published: true };
+
+test("public video catalogue needs no session, excludes drafts and shares a bounded server cache", async () => {
+    const { app, calls } = apiFixture({ overrides: [{ id: seedId, content: seedContent, published: false }, { id: "secret", content: { question: "private draft" }, published: false }] });
+    const response = await request(app).get("/api/videos");
+    assert.equal(response.status, 200);
+    assert.equal(response.body.items.length, seedVideos.length - 1);
+    assert.doesNotMatch(response.text, /private draft|"secret"|"start-school"/);
+    await request(app).get("/api/videos");
+    assert.equal(calls.filter(({ sql }) => sql.includes("FROM video_answers")).length, 1);
+    assert.match(calls[0].sql, /CASE WHEN published THEN content ELSE NULL/);
+});
+test("video editing requires a session, verified owner email, same-origin request and CSRF", async () => {
+    const { app } = apiFixture();
+    assert.equal((await request(app).get("/api/video-editor")).status, 401);
+    assert.equal((await request(app).put("/api/video-editor/new").set("Origin", config.appOrigin).send(validWrite)).status, 401);
+    assert.equal((await request(app).put("/api/video-editor/new").set("Origin", config.appOrigin).set("Cookie", "jsg_session=test").send(validWrite)).status, 403);
+    assert.equal((await request(app).put("/api/video-editor/new").set("Origin", "https://attacker.example").set("Cookie", "jsg_session=test").set("X-CSRF-Token", csrf).send(validWrite)).status, 403);
+    const ordinary = apiFixture({ email: "student@example.com" });
+    assert.equal((await request(ordinary.app).get("/api/video-editor").set("Cookie", "jsg_session=test")).status, 403);
+    assert.equal((await ordinary.write("new").send(validWrite)).status, 403);
+    const unverified = apiFixture({ verified: false });
+    assert.equal((await unverified.write("new").send(validWrite)).status, 401);
+    assert.ok(!ordinary.calls.some(({ sql }) => sql.includes("INSERT")));
+});
+test("owner edits survive reload, invalidate public cache and can hide a seeded question", async () => {
+    const { app, write, calls } = apiFixture();
+    await request(app).get("/api/videos");
+    const edited = { ...validWrite, question: "Изменённый вопрос о переезде?" };
+    assert.equal((await write(seedId).send(edited)).status, 200);
+    assert.equal((await request(app).get("/api/videos")).body.items[0].question, edited.question);
+    assert.equal((await write(seedId).send({ ...edited, published: false })).status, 200);
+    assert.ok(!(await request(app).get("/api/videos")).body.items.some((item) => item.id === seedId));
+    const editor = await request(app).get("/api/video-editor").set("Cookie", "jsg_session=test");
+    assert.equal(editor.headers["cache-control"], "no-store");
+    assert.equal(editor.body.items.find((item) => item.id === seedId).question, edited.question);
+    const writeCall = calls.find(({ sql }) => sql.includes("INSERT INTO video_answers"));
+    assert.equal(writeCall.params[3], owner);
+    assert.match(writeCall.sql, /ON CONFLICT/);
+});
+test("editor validates IDs, topic, lengths, chapters, links and rejects extra fields before writes", async () => {
+    for (const patch of [{ videoId: "https://evil.example" }, { videoId: "x\"><script>" }, { question: "" }, { topic: "arbitrary" }, { nextStep: "https://evil.example" }, { publishedOn: "2026-02-31" }, { chapters: [{ seconds: -1, title: "bad" }] }, { chapters: [{ seconds: 1.5, title: "bad" }] }, { extra: "unexpected" }]) {
+        const { write, calls } = apiFixture();
+        assert.equal((await write("valid-key").send({ ...validWrite, ...patch })).status, 400);
+        assert.ok(!calls.some(({ sql }) => sql.includes("INSERT")));
+    }
+    assert.equal((await apiFixture().write("bad%3Ckey").send(validWrite)).status, 400);
+});
+test("authenticated saved videos use the existing owned collection", async () => {
+    const { app } = apiFixture();
+    const response = await request(app).post("/api/saved-items").set("Origin", config.appOrigin).set("Cookie", "jsg_session=test").set("X-CSRF-Token", csrf)
+        .send({ itemType: "video", itemKey: seedId, title: seedContent.question, metadata: { videoId: seedContent.videoId } });
+    assert.equal(response.status, 201);
+    assert.equal(response.body.savedItem.item_type, "video");
+});
+test("owner configuration is explicit and can be disabled", () => {
+    assert.deepEqual(loadConfig({ DATABASE_URL: "postgres://example.invalid/db" }).videoEditorEmails, ["khek.khek123@gmail.com"]);
+    assert.deepEqual(loadConfig({ DATABASE_URL: "postgres://example.invalid/db", VIDEO_EDITOR_EMAILS: "" }).videoEditorEmails, []);
+    assert.deepEqual(loadConfig({ DATABASE_URL: "postgres://example.invalid/db", VIDEO_EDITOR_EMAILS: " OWNER@example.com " }).videoEditorEmails, ["owner@example.com"]);
+});
+test("video page, Docker assets and CSP include only narrow player origins", async () => {
+    const response = await request(apiFixture().app).get("/videos.html");
+    assert.equal(response.status, 200);
+    assert.match(response.headers["content-security-policy"], /frame-src https:\/\/www\.youtube-nocookie\.com;/);
+    assert.doesNotMatch(response.text, /\bon(?:click|error|submit)\s*=/i);
+    assert.doesNotMatch(response.text, /<script(?![^>]*\bsrc=)[^>]*>/i);
+    assert.match(await readFile(new URL("../Dockerfile", import.meta.url), "utf8"), /account\.html videos\.html/);
+    for (const page of ["index", "move", "travel", "services", "account"]) assert.match(await readFile(new URL(`../${page}.html`, import.meta.url), "utf8"), /href="videos\.html"/);
+    for (const page of ["index", "videos"]) {
+        const html = await readFile(new URL(`../${page}.html`, import.meta.url), "utf8");
+        assert.match(html, /property="og:image" content="https:\/\/japan-start-guide-ru\.onrender\.com\/og\.png"/);
+    }
+});
+
+const html = await readFile(new URL("../videos.html", import.meta.url), "utf8");
+const scripts = await Promise.all(["script", "videos"].map((name) => readFile(new URL(`../assets/js/${name}.js`, import.meta.url), "utf8")));
+const tick = async () => { for (let i = 0; i < 6; i++) await new Promise(setImmediate); };
+async function domFixture(t, { signedIn = false, editor = false, failLoad = false, failSave = false, url = "https://guide.example/videos.html", items = mergeVideos([]) } = {}) {
+    const dom = new JSDOM(html, { url, runScripts: "outside-only", pretendToBeVisual: true });
+    const w = dom.window; t.after(() => w.close());
+    w.confirm = () => true;
+    const calls = []; const errors = [];
+    w.addEventListener("error", (event) => errors.push(event.error));
+    const savedItems = [];
+    w.fetch = async (path, options = {}) => {
+        const body = options.body ? JSON.parse(options.body) : null;
+        calls.push({ path, options, body }); let status = 200; let payload = {};
+        if (path === "/api/videos") { if (failLoad) status = 503; else payload = { items }; }
+        else if (path === "/api/auth/me") { if (!signedIn) status = 401; else payload = { user: { email: "owner@example.com" }, csrfToken: csrf }; }
+        else if (path === "/api/saved-items") { if (options.method === "POST") { if (failSave) status = 503; else savedItems.push(body); } payload = { savedItems }; }
+        else if (path === "/api/video-editor") { if (!editor) status = 403; else payload = { items }; }
+        else if (path.startsWith("/api/video-editor/") && options.method === "PUT") { const id = path.split("/").at(-1); const index = items.findIndex((item) => item.id === id); const entry = { ...body, id }; if (index < 0) items.push(entry); else items[index] = entry; payload = { item: entry }; }
+        else throw new Error(`Unexpected fetch ${path}`);
+        return { ok: status < 400, status, json: async () => structuredClone(payload) };
+    };
+    w.eval(scripts.join("\n;\n") + "\nwindow.changeVideoLanguage = changeLanguage;");
+    await tick(); assert.deepEqual(errors, []);
+    return { w, d: w.document, calls, errors, retry: () => { failLoad = false; failSave = false; } };
+}
+test("FAQ filters, searches and empty states work without loading a third-party player", async (t) => {
+    const { w, d } = await domFixture(t);
+    assert.equal(d.querySelectorAll("[data-question]").length, 10);
+    assert.equal(d.querySelector("iframe"), null);
+    d.querySelector('[data-topic="housing"]').click(); assert.equal(d.querySelectorAll("[data-question]").length, 2);
+    const search = d.getElementById("videoSearch"); search.value = "невозможныйзапрос"; search.dispatchEvent(new w.Event("input"));
+    assert.equal(d.getElementById("videoEmpty").hidden, false); assert.equal(d.getElementById("videoAnswer").hidden, true);
+    d.getElementById("videoReset").click(); assert.equal(d.querySelectorAll("[data-question]").length, 10);
+    d.querySelector('[data-question="student-budget"]').click();
+    assert.match(d.getElementById("videoNext").href, /account\.html#budget$/);
+    assert.equal(w.location.hash, "#student-budget");
+    w.changeVideoLanguage("en"); assert.equal(d.getElementById("videoSave").textContent, "Save to my account");
+    w.changeVideoLanguage("jp"); assert.equal(d.getElementById("videoSave").textContent, "アカウントに保存");
+});
+test("question deep links and chapter selection create one privacy-enhanced player without autoplay", async (t) => {
+    const { d } = await domFixture(t, { url: "https://guide.example/videos.html#student-budget" });
+    assert.match(d.getElementById("videoQuestionTitle").textContent, /студента/);
+    d.querySelector('[data-seconds="219"]').click();
+    assert.equal(d.querySelectorAll("iframe").length, 1);
+    assert.match(d.querySelector("iframe").src, /youtube-nocookie\.com\/embed\/PptECX9lbSs\?start=219&autoplay=0$/);
+    assert.equal(d.querySelector("iframe").referrerPolicy, "strict-origin-when-cross-origin");
+    assert.match(d.getElementById("videoWatch").href, /t=219s$/);
+    d.querySelector('[data-question="choose-school"]').click(); assert.equal(d.querySelector("iframe"), null);
+});
+test("guests get a login path, signed-in users save once with CSRF and failures remain retryable", async (t) => {
+    const guest = await domFixture(t); guest.d.getElementById("videoSave").click(); await tick();
+    assert.equal(guest.d.getElementById("videoLogin").hidden, false);
+    assert.ok(!guest.calls.some((call) => call.options.method === "POST"));
+    const member = await domFixture(t, { signedIn: true, failSave: true }); member.d.getElementById("videoSave").click(); await tick();
+    assert.equal(member.d.getElementById("videoSave").disabled, false); assert.match(member.d.getElementById("videoNotice").textContent, /Не удалось/);
+    member.retry(); member.d.getElementById("videoSave").click(); await tick();
+    assert.equal(member.d.getElementById("videoSave").textContent, "Сохранено ✓");
+    const save = member.calls.filter((call) => call.options.method === "POST").at(-1);
+    assert.equal(save.options.headers["X-CSRF-Token"], csrf); assert.equal(save.body.itemType, "video");
+    assert.equal(save.body.metadata.url, "https://guide.example/videos.html#start-school");
+    assert.equal(member.d.getElementById("videoEditor").hidden, true);
+});
+test("failed catalogue loads offer retry and never pretend to be an empty successful result", async (t) => {
+    const { d, retry } = await domFixture(t, { failLoad: true });
+    assert.equal(d.getElementById("videoLoadError").hidden, false);
+    retry(); d.querySelector("#videoLoadError button").click(); await tick();
+    assert.equal(d.querySelectorAll("[data-question]").length, 10);
+    assert.equal(d.getElementById("videoLoadError").hidden, true);
+});
+test("owner form handles real YouTube URL parsing, draft edits and strict chapter formats", async (t) => {
+    const { w, d, calls } = await domFixture(t, { signedIn: true, editor: true });
+    const parse = w.JSGVideos.parseVideoUrl;
+    assert.equal(parse("https://youtu.be/dP34Q06F7BM?t=10"), "dP34Q06F7BM");
+    assert.equal(parse("https://www.youtube.com/watch?v=dP34Q06F7BM&list=test"), "dP34Q06F7BM");
+    for (const url of ["javascript:alert(1)", "https://youtube.com.attacker.example/watch?v=dP34Q06F7BM", "https://user@youtube.com/watch?v=dP34Q06F7BM", "https://youtu.be/not-valid", "http://youtube.com/watch?v=dP34Q06F7BM"]) assert.equal(parse(url), null);
+    assert.equal(w.JSGVideos.parseChapters("03:20 Проверка")[0].seconds, 200);
+    assert.throws(() => w.JSGVideos.parseChapters("03:99 Ошибка"));
+    d.querySelector("#videoEditor > button").click();
+    const form = d.getElementById("videoEditorForm");
+    assert.equal(form.elements.published.checked, false);
+    form.elements.question.value = "Новый вопрос об учёбе в Японии?";
+    form.elements.url.value = "https://youtu.be/dP34Q06F7BM";
+    form.elements.title.value = "Выпуск про учёбу";
+    form.elements.summary.value = "Подробное описание нового выпуска про учёбу.";
+    form.elements.chapters.value = "00:00 Начало\n03:20 Подготовка";
+    form.dispatchEvent(new w.Event("submit", { bubbles: true, cancelable: true })); await tick();
+    const put = calls.find((call) => call.options.method === "PUT");
+    assert.ok(put); assert.equal(put.body.published, false); assert.equal(put.body.chapters[1].seconds, 200);
+    assert.ok(d.getElementById("videoEditorList").textContent.includes("Новый вопрос"));
+});
+test("question and summary text cannot inject executable HTML", async (t) => {
+    const { d } = await domFixture(t, { items: [{ ...seedVideos[0], question: '<img src=x onerror="alert(1)">', summary: "<script>alert(1)</script>" }] });
+    assert.equal(d.getElementById("videoQuestionTitle").querySelector("img"), null);
+    assert.equal(d.getElementById("videoSummary").querySelector("script"), null);
+    assert.match(d.getElementById("videoQuestionTitle").textContent, /onerror/);
+});

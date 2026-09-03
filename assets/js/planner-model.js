@@ -40,7 +40,7 @@
     }
 
     function saved(items, type = "all", search = "") {
-        const groups = { schools: ["school", "study"], places: ["city", "place", "route"], services: ["service"] };
+        const groups = { schools: ["school", "study"], places: ["city", "place", "route"], services: ["service"], videos: ["video"] };
         const term = search.trim().toLocaleLowerCase();
         return items.filter((item) => (type === "all" || groups[type]?.includes(item.itemType))
             && `${item.title} ${typeof item.metadata?.city === "string" ? item.metadata.city : ""}`.toLocaleLowerCase().includes(term));

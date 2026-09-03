@@ -23,6 +23,7 @@
             <a data-i18n="navTravel" href="travel.html">Путешествие</a>
             <a data-i18n="navServices" href="services.html">Услуги</a>
             <a class="active" data-i18n="navAccount" href="account.html" aria-current="page">Кабинет</a>
+            <a data-i18n="navVideos" href="videos.html">Вопросы и видео</a>
         </nav>
         <div class="header-controls">
             <div class="lang-buttons" aria-label="Язык" data-i18n-aria-label="languageAria">
@@ -221,6 +222,7 @@
 
                 <section class="planner-view" id="view-budget" aria-labelledby="plannerViewTitle" hidden>
                     <div class="planner-card-head"><p class="planner-muted" id="budgetPlanCaption"></p><button type="button" class="planner-link" data-edit-plan data-i18n="planSettingsTitle">Настройки бюджета</button></div>
+                    <a class="planner-link" href="videos.html#student-budget" data-i18n="videoBudgetOpen">Мои реальные расходы: смотреть видео →</a>
                     <div class="planner-grid">
                         <article class="account-panel planner-card">
                             <div class="account-panel-heading"><h2 data-i18n="entryTitle">Добавить операцию</h2><p data-i18n="entryText">Доход, расход или отдельное пополнение накоплений.</p></div>
@@ -261,9 +263,10 @@
                 <section class="planner-view" id="view-saved" aria-labelledby="plannerViewTitle" hidden>
                     <article class="account-panel planner-card">
                         <div class="planner-card-head"><div><h2 data-i18n="savedTitle">Сохранённое</h2><p data-i18n="savedHelp">Сохраняй школы и места на сайте, пока ты в аккаунте. Здесь можно открыть их и добавить следующий шаг в подготовку.</p></div><span class="account-counter" id="savedCount">0</span></div>
-                        <div class="planner-toolbar"><label class="account-field planner-search"><span data-i18n="searchSaved">Поиск по названию или городу</span><input id="savedSearch" type="search" maxlength="100" data-i18n-placeholder="searchPlaceholder" placeholder="Найти…"></label><label class="account-field"><span data-i18n="savedFilterLabel">Раздел</span><select id="savedFilter"><option value="all" data-i18n="filterAll">Все</option><option value="schools" data-i18n="savedSchools">Школы и учёба</option><option value="places" data-i18n="savedPlaces">Места и маршруты</option><option value="services" data-i18n="savedServices">Услуги</option></select></label></div>
+                        <div class="planner-toolbar"><label class="account-field planner-search"><span data-i18n="searchSaved">Поиск по названию или городу</span><input id="savedSearch" type="search" maxlength="100" data-i18n-placeholder="searchPlaceholder" placeholder="Найти…"></label><label class="account-field"><span data-i18n="savedFilterLabel">Раздел</span><select id="savedFilter"><option value="all" data-i18n="filterAll">Все</option><option value="schools" data-i18n="savedSchools">Школы и учёба</option><option value="places" data-i18n="savedPlaces">Места и маршруты</option><option value="services" data-i18n="savedServices">Услуги</option><option value="videos" data-i18n="savedVideos">Видео</option></select></label></div>
                         <div class="account-empty" id="savedEmpty"></div><div class="account-list" id="savedList"></div>
                         <div class="planner-quick-actions"><a href="move.html#study" class="btn btn-secondary" data-i18n="findSchool">Найти школу</a><a href="travel.html#travelPlanner" class="btn btn-secondary" data-i18n="findPlaces">Выбрать места</a></div>
+                        <a href="videos.html" class="planner-link" data-i18n="findVideos">Найти видео</a>
                         <p class="planner-scope" data-i18n="savedScope">Общая коллекция аккаунта, до 500 последних сохранений.</p>
                     </article>
                 </section>
@@ -298,9 +301,9 @@
 </main>
 
 <footer class="footer"><div class="container"><p>© 2026 Japan Start Guide</p></div></footer>
-<script src="assets/js/script.js?v=account-v1"></script>
-<script src="assets/js/planner-model.js?v=planner-v2"></script>
+<script src="assets/js/script.js?v=videos-v1"></script>
+<script src="assets/js/planner-model.js?v=videos-v1"></script>
 <script src="assets/js/account-planner.js?v=planner-v2"></script>
-<script src="assets/js/account.js?v=planner-v2"></script>
+<script src="assets/js/account.js?v=videos-v1"></script>
 </body>
 </html>

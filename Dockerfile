@@ -13,7 +13,8 @@ COPY --chown=app:app package.json ./
 COPY --chown=app:app server ./server
 COPY --chown=app:app db ./db
 COPY --chown=app:app assets ./assets
-COPY --chown=app:app index.html move.html travel.html services.html account.html ./
+COPY --chown=app:app public ./public
+COPY --chown=app:app index.html move.html travel.html services.html account.html videos.html ./
 USER app
 EXPOSE 3000
 CMD ["node", "server/index.js"]

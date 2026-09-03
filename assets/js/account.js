@@ -140,7 +140,7 @@ Object.assign(translations.ru, {
     savedTypePlace: "Место",
     savedTypeRoute: "Маршрут",
     savedTypeService: "Услуга",
-    savedTypeStudy: "Учёба"
+    savedTypeStudy: "Учёба", savedTypeVideo: "Видео"
 });
 
 Object.assign(translations.en, {
@@ -285,7 +285,7 @@ Object.assign(translations.en, {
     savedTypePlace: "Place",
     savedTypeRoute: "Route",
     savedTypeService: "Service",
-    savedTypeStudy: "Study"
+    savedTypeStudy: "Study", savedTypeVideo: "Video"
 });
 
 Object.assign(translations.jp, {
@@ -430,7 +430,7 @@ Object.assign(translations.jp, {
     savedTypePlace: "場所",
     savedTypeRoute: "ルート",
     savedTypeService: "サービス",
-    savedTypeStudy: "進学"
+    savedTypeStudy: "進学", savedTypeVideo: "動画"
 });
 
 const accountState = {
@@ -769,7 +769,7 @@ function renderSavedItems() {
         item.className = "account-list-item";
         const icon = document.createElement("span");
         icon.className = "account-list-icon";
-        icon.textContent = saved.itemType === "school" || saved.itemType === "study" ? "学" : "★";
+        icon.textContent = saved.itemType === "video" ? "▶" : saved.itemType === "school" || saved.itemType === "study" ? "学" : "★";
         const copy = document.createElement("div");
         copy.className = "account-list-copy";
         const title = document.createElement("strong");
@@ -792,6 +792,11 @@ function renderSavedItems() {
         link.textContent = accountT(externalUrl ? "openSaved" : "openGuide");
         link.className = "planner-link";
         if (externalUrl) { link.target = "_blank"; link.rel = "noopener noreferrer"; }
+        if (saved.itemType === "video") {
+            link.href = `videos.html#${encodeURIComponent(saved.itemKey)}`;
+            link.textContent = accountT("openVideo");
+            link.removeAttribute("target");
+        }
         const task = document.createElement("button");
         task.type = "button";
         task.className = "planner-link";

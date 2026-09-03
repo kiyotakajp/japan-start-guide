@@ -86,6 +86,18 @@ test("authenticated account shows overview and switches accessible sections", as
     assert.equal(d.getElementById("view-budget").hidden, false);
     assert.equal(d.querySelector('[aria-current="page"][data-view]').dataset.view, "budget");
 });
+
+test("saved videos have a dedicated filter and reopen the right FAQ safely", async (t) => {
+    const { w, document: d, data } = await fixture(t);
+    data.savedItems.push({ id: "video-save", itemType: "video", itemKey: "student-budget", title: "Расходы студента", metadata: { url: "javascript:alert(1)", note: "Видео Max in Japan" } });
+    w.testAccount.state.savedItems = data.savedItems;
+    w.testAccount.renderAccount();
+    d.getElementById("savedFilter").value = "videos";
+    d.getElementById("savedFilter").dispatchEvent(new w.Event("change"));
+    assert.equal(d.querySelectorAll("#savedList article").length, 1);
+    assert.match(d.querySelector("#savedList a").href, /videos\.html#student-budget$/);
+    assert.equal(d.querySelector("#savedList a").textContent, "Открыть видео →");
+});
 test("guest can switch auth tabs, request recovery and register", async (t) => {
     const { document: d, submit, calls } = await fixture(t, { signedIn: false });
     assert.equal(d.getElementById("accountAuth").hidden, false);

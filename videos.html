@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<script src="assets/js/theme-init.js?v=production-v5"></script>
+<title>Вопросы и видео — Japan Start Guide</title>
+<meta name="description" content="Ответы на вопросы о переезде, учёбе, бюджете и путешествиях по Японии в видео Макса с канала Max in Japan.">
+<meta property="og:title" content="Вопросы и видео — Japan Start Guide">
+<meta property="og:description" content="Выбери свой вопрос о Японии и посмотри ответ Макса. Видео, полезные главы и следующий шаг в подготовке.">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:image" content="https://japan-start-guide-ru.onrender.com/og.png">
+<meta property="og:image:alt" content="Japan Start Guide — Учёба · Переезд · Путешествия">
+<meta name="twitter:title" content="Вопросы и видео — Japan Start Guide">
+<meta name="twitter:description" content="Выбери вопрос о Японии и посмотри ответ Макса с канала Max in Japan.">
+<meta name="twitter:image" content="https://japan-start-guide-ru.onrender.com/og.png">
+<link rel="canonical" href="https://japan-start-guide-ru.onrender.com/videos.html">
+<link rel="icon" href="assets/images/ui/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/css/style.css?v=production-v5">
+<link rel="stylesheet" href="assets/css/videos.css?v=videos-v1">
+</head>
+<body class="videos-page">
+<header class="header"><div class="container header-inner">
+<a class="logo" href="index.html">Japan Start Guide</a>
+<nav class="nav" aria-label="Основная навигация">
+<a data-i18n="navHome" href="index.html">Главная</a>
+<a data-i18n="navMove" href="move.html">Переезд</a>
+<a data-i18n="navTravel" href="travel.html">Путешествие</a>
+<a data-i18n="navServices" href="services.html">Услуги</a>
+<a data-i18n="navVideos" href="videos.html" class="active" aria-current="page">Вопросы и видео</a>
+<a data-i18n="navAccount" href="account.html">Кабинет</a>
+</nav>
+<div class="header-controls"><div class="lang-buttons">
+<button class="lang-btn active" data-lang="ru" type="button">RU</button><button class="lang-btn" data-lang="en" type="button">EN</button><button class="lang-btn" data-lang="jp" type="button">JP</button>
+</div><button class="theme-toggle" type="button" aria-label="Переключить тему" data-i18n-aria-label="themeToggleLabel"><span class="theme-toggle-track" aria-hidden="true"><img class="theme-toggle-track-image" src="assets/images/ui/theme-toggle-track.png" alt=""><img class="theme-toggle-knob" src="assets/images/ui/theme-toggle-knob-cat-clean.png" alt=""></span></button></div>
+</div></header>
+<main class="container video-hub">
+<div class="video-heading"><div><p class="video-eyebrow">MAX IN JAPAN · <span data-video-text="eyebrow">ЛИЧНЫЙ ОПЫТ</span></p><h1 data-video-text="heading">Твой вопрос о Японии.<br>Мой ответ в видео.</h1><p data-video-text="intro">От первых планов до жизни на месте. Выбери вопрос — начнём с нужного момента.</p></div><a class="video-channel" href="https://www.youtube.com/@muss0n" target="_blank" rel="noopener noreferrer" data-video-text="channel">Мой YouTube-канал ↗</a></div>
+<div class="video-controls"><label for="videoSearch" data-video-text="searchLabel">Что хочешь узнать?</label><input id="videoSearch" type="search" maxlength="100" placeholder="Например: школа, квартира, расходы" autocomplete="off"><div id="videoTopics" class="video-topics" role="group" aria-label="Темы"></div></div>
+<p id="videoCount" class="video-count" role="status" aria-live="polite"></p>
+<div class="video-layout">
+<aside class="video-questions" aria-label="Вопросы"><div id="videoQuestions"><a class="video-question" href="https://www.youtube.com/@muss0n/videos">Все выпуски Max in Japan на YouTube ↗</a></div><div id="videoEmpty" hidden><h2 data-video-text="emptyTitle">Пока нет такого вопроса</h2><p data-video-text="emptyText">Попробуй другое слово или предложи тему Максу.</p><button type="button" id="videoReset" data-video-text="reset">Показать всё</button></div><p id="videoLoadError" hidden role="alert"></p></aside>
+<article class="video-answer" id="videoAnswer" aria-labelledby="videoQuestionTitle" hidden>
+<p id="videoCategory" class="video-eyebrow"></p><h2 id="videoQuestionTitle" tabindex="-1"></h2>
+<p id="videoSummary"></p>
+<div id="videoPlayer" class="video-player"></div>
+<p class="video-privacy" data-video-text="privacy">Плеер YouTube загрузится только после нажатия. Если видео недоступно здесь, открой его на YouTube.</p>
+<div class="video-meta"><span id="videoPublished"></span><span data-video-text="language">Видео на русском</span></div><p id="videoOriginalTitle" class="video-original"></p>
+<div id="videoChapters" class="video-chapters" aria-label="Главы видео"></div>
+<div class="video-actions"><a id="videoWatch" class="btn btn-primary" href="https://www.youtube.com/@muss0n/videos" target="_blank" rel="noopener noreferrer" data-video-text="watch">Смотреть на YouTube ↗</a><button id="videoSave" class="btn btn-secondary" type="button" data-video-text="save" disabled>Сохранить в кабинет</button><button id="videoShare" class="video-text-button" type="button" data-video-text="share" disabled>Поделиться вопросом</button></div>
+<p id="videoNotice" class="video-notice" role="status" aria-live="polite"></p><a id="videoLogin" href="account.html#saved" hidden data-video-text="login">Войти или зарегистрироваться →</a>
+<a id="videoNext" class="video-next" href="move.html#study"><span data-video-text="next">Следующий шаг на сайте</span><strong id="videoNextTitle">Сравнить варианты учёбы →</strong></a>
+<p class="video-disclaimer" data-video-text="disclaimer">Это личный опыт на дату выпуска, а не индивидуальная консультация. Цены и правила меняются: перед решениями проверяй актуальные условия в официальных источниках.</p>
+</article></div>
+<section class="video-suggest"><div><h2 data-video-text="suggestTitle">Не нашёл свой вопрос?</h2><p data-video-text="suggestText">Предложи тему для следующего выпуска или расскажи, что осталось непонятным.</p></div><a class="btn btn-secondary" href="https://t.me/Russiatojapan" target="_blank" rel="noopener noreferrer" data-video-text="suggest">Предложить тему в Telegram ↗</a></section>
+<section id="videoEditor" class="video-editor" hidden></section>
+<noscript><p>Для поиска и просмотра видео на сайте включи JavaScript. Все выпуски доступны на <a href="https://www.youtube.com/@muss0n/videos">канале Max in Japan</a>.</p></noscript>
+</main><footer class="footer"><div class="container"><p>Japan Start Guide · Max in Japan</p></div></footer>
+<script src="assets/js/script.js?v=videos-v1"></script>
+<script src="assets/js/videos.js?v=videos-v1"></script>
+</body></html>

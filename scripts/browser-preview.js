@@ -4,6 +4,7 @@ import { randomUUID } from "node:crypto";
 const state = { user: null, sessions: new Map(), plans: [], entries: [], savedItems: [], checklistItems: [] };
 
 const executeQuery = async (sql, parameters = []) => {
+    if (sql.includes("FROM video_answers")) return { rows: [], rowCount: 0 };
     if (["BEGIN", "COMMIT", "ROLLBACK"].includes(sql)) return { rows: [], rowCount: 0 };
     if (sql.includes("INSERT INTO users")) {
         state.user = {

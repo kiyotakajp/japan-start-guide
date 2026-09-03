@@ -9,6 +9,7 @@ import { rateLimit } from "express-rate-limit";
 import bcrypt from "bcryptjs";
 import { z } from "zod";
 import { withTransaction } from "./db.js";
+import { videoChannel, videoTopics, videoNextSteps, mergeVideos } from "./video-catalog.js";
 
 const projectRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
 const sessionCookieName = "jsg_session";
@@ -83,13 +84,13 @@ const entrySchema = z.object({
 }).strict();
 
 const savedItemSchema = z.object({
-    itemType: z.enum(["school", "city", "place", "route", "service", "study"]),
+    itemType: z.enum(["school", "city", "place", "route", "service", "study", "video"]),
     itemKey: z.string().trim().min(1).max(160).transform(cleanText),
     title: z.string().trim().min(1).max(180).transform(cleanText),
     metadata: z.record(z.string(), z.unknown()).default({})
 }).strict();
 const savedItemIdentitySchema = z.object({
-    itemType: z.enum(["school", "city", "place", "route", "service", "study"]),
+    itemType: z.enum(["school", "city", "place", "route", "service", "study", "video"]),
     itemKey: z.string().trim().min(1).max(160).transform(cleanText)
 }).strict();
 
@@ -100,6 +101,19 @@ const checklistCreateSchema = z.object({
     completed: z.boolean().default(false),
     dueDate: optionalDateSchema.optional().default(null)
 }).strict();
+
+const videoAnswerSchema = z.object({
+    question: z.string().trim().min(8).max(180).transform(cleanText),
+    topic: z.enum(videoTopics),
+    videoId: z.string().regex(/^[A-Za-z0-9_-]{11}$/),
+    title: z.string().trim().min(3).max(180).transform(cleanText),
+    publishedOn: z.iso.date(),
+    summary: z.string().trim().min(15).max(700).transform(cleanText),
+    nextStep: z.enum(Object.keys(videoNextSteps)),
+    chapters: z.array(z.object({ seconds: z.number().int().min(0).max(86400), title: z.string().trim().min(1).max(80).transform(cleanText) }).strict()).max(12),
+    published: z.boolean()
+}).strict();
+const videoKeySchema = z.string().regex(/^[a-z0-9][a-z0-9-]{0,79}$/);
 
 const checklistPatchSchema = z.object({
     title: z.string().trim().min(1).max(200).transform(cleanText).optional(),
@@ -293,7 +307,8 @@ export function createApp({ database, config, mailer = null }) {
                 defaultSrc: ["'self'"],
                 scriptSrc: ["'self'", "https://unpkg.com"],
                 styleSrc: ["'self'", "'unsafe-inline'", "https://unpkg.com"],
-                imgSrc: ["'self'", "data:", "https://unpkg.com", "https://*.tile.openstreetmap.org"],
+                imgSrc: ["'self'", "data:", "https://unpkg.com", "https://*.tile.openstreetmap.org", "https://i.ytimg.com"],
+                frameSrc: ["https://www.youtube-nocookie.com"],
                 connectSrc: ["'self'"],
                 fontSrc: ["'self'"],
                 objectSrc: ["'none'"],
@@ -370,6 +385,57 @@ export function createApp({ database, config, mailer = null }) {
         next();
     };
     const protectWrite = [writeLimiter, requireAuth, requireCsrf];
+
+    const canEditVideos = (auth) => (config.videoEditorEmails || []).includes(String(auth?.email || "").toLowerCase());
+    const requireVideoEditor = (req, _res, next) => canEditVideos(req.auth)
+        ? next() : next(new HttpError(403, "EDITOR_REQUIRED", "Video editor access required"));
+    let videoCache = null;
+    let videoCacheUntil = 0;
+    let videoPending = null;
+    let videoVersion = 0;
+    async function publicVideos() {
+        if (videoCache && Date.now() < videoCacheUntil) return videoCache;
+        if (videoPending) return videoPending;
+        const version = videoVersion;
+        const pending = database.query("SELECT id, published, CASE WHEN published THEN content ELSE NULL END AS content FROM video_answers ORDER BY updated_at DESC LIMIT 500")
+            .then((result) => {
+                const items = mergeVideos(result.rows);
+                if (version === videoVersion) { videoCache = items; videoCacheUntil = Date.now() + 30000; }
+                return items;
+            }).finally(() => { if (videoPending === pending) videoPending = null; });
+        videoPending = pending;
+        return pending;
+    }
+    app.get("/api/videos", asyncRoute(async (_req, res) => {
+        // Draft text is never selected or exposed through the public endpoint.
+        const items = await publicVideos();
+        res.setHeader("Cache-Control", "no-cache");
+        res.json({ channel: videoChannel, items });
+    }));
+    app.get("/api/video-editor", requireAuth, requireVideoEditor, asyncRoute(async (_req, res) => {
+        res.setHeader("Cache-Control", "no-store");
+        const result = await database.query("SELECT id, content, published FROM video_answers ORDER BY updated_at DESC LIMIT 500");
+        res.json({ items: mergeVideos(result.rows, true) });
+    }));
+    app.put("/api/video-editor/:videoKey", ...protectWrite, requireVideoEditor, asyncRoute(async (req, res) => {
+        const id = parseBody(videoKeySchema, req.params.videoKey);
+        const { published, ...content } = parseBody(videoAnswerSchema, req.body);
+        await withTransaction(database, async (client) => {
+            // Serialize edits and enforce a bounded catalogue without races.
+            await client.query("SELECT pg_advisory_xact_lock(82736492)");
+            const count = await client.query("SELECT count(*)::int AS total FROM video_answers");
+            if (count.rows[0].total >= 500) {
+                const existing = await client.query("SELECT id FROM video_answers WHERE id = $1", [id]);
+                if (!existing.rowCount) throw new HttpError(409, "CATALOG_FULL", "Video catalogue limit reached");
+            }
+            await client.query(`INSERT INTO video_answers(id, content, published, updated_by) VALUES ($1, $2, $3, $4)
+                ON CONFLICT (id) DO UPDATE SET content = EXCLUDED.content, published = EXCLUDED.published, updated_by = EXCLUDED.updated_by, updated_at = now()`,
+            [id, content, published, req.auth.user_id]);
+        });
+        videoVersion++; videoCache = null; videoPending = null;
+        res.setHeader("Cache-Control", "no-store");
+        res.json({ item: { ...content, id, published } });
+    }));
 
     app.get("/api/health", asyncRoute(async (_req, res) => {
         await database.query("SELECT 1");
@@ -838,6 +904,7 @@ export function createApp({ database, config, mailer = null }) {
         index: false,
         dotfiles: "deny"
     }));
+    app.get("/og.png", (_req, res) => res.sendFile(join(projectRoot, "public", "og.png")));
 
     const pages = new Map([
         ["/", "index.html"],
@@ -845,7 +912,8 @@ export function createApp({ database, config, mailer = null }) {
         ["/move.html", "move.html"],
         ["/travel.html", "travel.html"],
         ["/services.html", "services.html"],
-        ["/account.html", "account.html"]
+        ["/account.html", "account.html"],
+        ["/videos.html", "videos.html"]
     ]);
     app.get([...pages.keys()], (req, res) => {
         res.setHeader("Cache-Control", "no-cache");

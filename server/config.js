@@ -55,6 +55,9 @@ export function loadConfig(environment = process.env) {
         bcryptRounds: asInteger(environment.BCRYPT_ROUNDS, 12, 10, 14),
         verificationHours: asInteger(environment.VERIFICATION_HOURS, 24, 1, 168),
         passwordResetMinutes: asInteger(environment.PASSWORD_RESET_MINUTES, 30, 10, 120),
+        // Owner explicitly approved this verified account for editorial access.
+        // An explicitly empty variable disables all video editors.
+        videoEditorEmails: (environment.VIDEO_EDITOR_EMAILS ?? "khek.khek123@gmail.com").split(",").map((email) => email.trim().toLowerCase()).filter(Boolean),
         mailEnabled,
         smtp
     };
