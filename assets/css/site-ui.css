@@ -491,6 +491,34 @@ html[lang="ja"] body.site-refresh :is(h1,h2,h3,h4) { letter-spacing: normal !imp
     html body.site-refresh .planner-nav { flex-wrap: wrap; overflow: visible; }
     html body.site-refresh .planner-nav button { flex: 1 1 110px; font-size: .875rem; min-height: 44px; }
 }
+/* Japan panorama: the cool veil keeps the shared violet/blue system intact
+   while allowing Fuji, the pagoda and sakura to appear between surfaces. */
+html body.site-refresh {
+    background-color: var(--ui-bg);
+    background-image:
+        radial-gradient(ellipse 760px 560px at 8% 3%, var(--ui-glow-blue), transparent 75%),
+        radial-gradient(ellipse 720px 620px at 96% 10%, var(--ui-glow-violet), transparent 75%),
+        linear-gradient(rgb(244 246 252 / 70%), rgb(244 246 252 / 78%)),
+        url("../images/ui/site-background.webp");
+    background-size: auto, auto, auto, cover;
+    background-position: center, center, center, center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+}
+html[data-theme="dark"] body.site-refresh {
+    background-image:
+        radial-gradient(ellipse 760px 560px at 8% 3%, var(--ui-glow-blue), transparent 75%),
+        radial-gradient(ellipse 720px 620px at 96% 10%, var(--ui-glow-violet), transparent 75%),
+        linear-gradient(rgb(16 19 32 / 72%), rgb(16 19 32 / 82%)),
+        url("../images/ui/site-background.webp");
+}
+@media(max-width:900px) {
+    html body.site-refresh,
+    html[data-theme="dark"] body.site-refresh {
+        background-position: center, center, center, 63% center;
+        background-attachment: scroll;
+    }
+}
 /* Honor readability and operating-system accessibility preferences. */
 @media(prefers-reduced-transparency:reduce) {
     :root, html[data-theme="dark"] {

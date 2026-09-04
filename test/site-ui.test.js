@@ -635,5 +635,12 @@ test("glass stylesheet parses and preserves reduced-transparency and high-contra
     assert.match(css, /@media\(forced-colors:active\)/);
     assert.match(css, /--ui-glass: var\(--ui-surface\)/);
     assert.doesNotMatch(css, /#(?:2c5542|24392f|b4d6ad|171e1a)\b/i);
-    for (const page of pages) assert.match(markup[page], /site-ui\.css\?v=mobile-v2/);
+    for (const page of pages) assert.match(markup[page], /site-ui\.css\?v=background-v1/);
+    assert.match(css, /url\("\.\.\/images\/ui\/site-background\.webp"\)/);
+    assert.match(css, /linear-gradient\(rgb\(244 246 252 \/ 70%\), rgb\(244 246 252 \/ 78%\)\)/);
+    assert.match(css, /html\[data-theme="dark"\] body\.site-refresh\s*\{[\s\S]*?rgb\(16 19 32 \/ 72%\)/);
+    assert.match(css, /@media\(max-width:900px\)[\s\S]*?background-attachment: scroll/);
+    const background = await readFile(new URL("../assets/images/ui/site-background.webp", import.meta.url));
+    assert.equal(background.toString("ascii", 0, 4), "RIFF");
+    assert.equal(background.toString("ascii", 8, 12), "WEBP");
 });
