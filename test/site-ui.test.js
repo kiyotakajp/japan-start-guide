@@ -635,7 +635,7 @@ test("glass stylesheet parses and preserves reduced-transparency and high-contra
     assert.match(css, /@media\(forced-colors:active\)/);
     assert.match(css, /--ui-glass: var\(--ui-surface\)/);
     assert.doesNotMatch(css, /#(?:2c5542|24392f|b4d6ad|171e1a)\b/i);
-    for (const page of pages) assert.match(markup[page], /site-ui\.css\?v=background-v1/);
+    for (const page of pages) assert.match(markup[page], page === "travel" ? /site-ui\.css\?v=city-v1/ : /site-ui\.css\?v=background-v1/);
     assert.match(css, /url\("\.\.\/images\/ui\/site-background\.webp"\)/);
     assert.match(css, /linear-gradient\(rgb\(244 246 252 \/ 70%\), rgb\(244 246 252 \/ 78%\)\)/);
     assert.match(css, /html\[data-theme="dark"\] body\.site-refresh\s*\{[\s\S]*?rgb\(16 19 32 \/ 72%\)/);
@@ -643,4 +643,29 @@ test("glass stylesheet parses and preserves reduced-transparency and high-contra
     const background = await readFile(new URL("../assets/images/ui/site-background.webp", import.meta.url));
     assert.equal(background.toString("ascii", 0, 4), "RIFF");
     assert.equal(background.toString("ascii", 8, 12), "WEBP");
+});
+
+test("city picker label and select stay inside their own padded surface in every language", async (t) => {
+    const { w, d } = await fixture(t, "travel", { feature: true });
+    const style = d.createElement("style");
+    style.textContent = await read("assets/css/style.css") + "\n" + await read("assets/css/site-ui.css");
+    d.head.append(style);
+    const box = d.querySelector(".city-select-box");
+    const label = box.querySelector("label");
+    const select = box.querySelector("select");
+    for (const language of ["ru", "en", "jp"]) {
+        w.appI18n.changeLanguage(language);
+        assert.ok(label.textContent.trim());
+        assert.ok(select.options[0].textContent.trim());
+        assert.equal(label.getAttribute("for"), select.id);
+        assert.equal(w.getComputedStyle(box).padding, "20px");
+        assert.equal(w.getComputedStyle(box).gap, "10px");
+        assert.equal(w.getComputedStyle(label).display, "block");
+        assert.equal(w.getComputedStyle(label).margin, "0px");
+        assert.equal(w.getComputedStyle(label).lineHeight, "1.5");
+        assert.equal(w.getComputedStyle(select).display, "block");
+        assert.equal(w.getComputedStyle(select).width, "100%");
+        assert.equal(w.getComputedStyle(select).minHeight, "52px");
+        assert.equal(w.getComputedStyle(select).boxSizing, "border-box");
+    }
 });

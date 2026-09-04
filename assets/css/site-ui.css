@@ -477,6 +477,36 @@ html body.site-refresh :is(input,select,textarea) { min-width: 0; max-width: 100
 html body.site-refresh :is(.video-chapters button,.video-editor button,.video-channel,.site-footer-inner a) { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
 html body.site-refresh :is(.video-controls label,.video-topics button,.video-chapters button,.trip-field label,.trip-summary-lines div,.institution-filter-field label) { font-size: .875rem; }
 html body.site-refresh :is(.section-text,.video-heading p:not(.video-eyebrow),.video-question strong) { font-size: 1rem; }
+html body.site-refresh .city-select-box {
+    box-sizing: border-box;
+    gap: 10px;
+    width: min(100%, 430px);
+    max-width: 430px;
+    padding: 20px;
+}
+html body.site-refresh .city-select-box label {
+    display: block;
+    margin: 0;
+    color: var(--ui-ink);
+    font-size: 1rem;
+    font-weight: 650;
+    line-height: 1.5;
+}
+html body.site-refresh .city-select-box select#citySelect {
+    box-sizing: border-box;
+    display: block;
+    width: 100%;
+    min-height: 52px;
+    margin: 0;
+    padding: 12px 44px 12px 14px;
+    border: 1px solid var(--ui-line);
+    border-radius: 12px;
+    background-color: var(--ui-surface);
+    color: var(--ui-ink);
+    font: inherit;
+    font-size: 1rem;
+    line-height: 1.5;
+}
 html body.site-refresh :is(h1,h2,h3,h4,p,label,.nav a) { overflow-wrap: anywhere; }
 html body.site-refresh :is(.institution-info,.institution-summary-info,.requirement-detail-card,.service-card,.video-summary) p { font-size: 1rem; line-height: 1.65; }
 html[lang="ja"] body.site-refresh :is(h1,h2,h3,h4) { letter-spacing: normal !important; line-height: 1.5 !important; word-break: normal; line-break: strict; }
@@ -486,6 +516,7 @@ html[lang="ja"] body.site-refresh :is(h1,h2,h3,h4) { letter-spacing: normal !imp
     html body.site-refresh :is(.institution-actions .btn,.video-actions .btn) { flex: 1 1 100%; }
     html body.site-refresh .header .nav a { font-size: .875rem !important; }
     html body.site-refresh .header .logo { font-size: 1.125rem !important; white-space: normal; overflow-wrap: anywhere; }
+    html body.site-refresh .city-select-box { padding: 18px; }
 }
 @media(max-width:740px) {
     html body.site-refresh .planner-nav { flex-wrap: wrap; overflow: visible; }
