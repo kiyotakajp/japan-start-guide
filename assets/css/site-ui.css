@@ -456,6 +456,22 @@ html body.site-refresh :is(.institution-actions,.video-meta,.planner-card-head) 
 html body.site-refresh .planner-card-head > div { min-width: 0; overflow-wrap: anywhere; }
 html body.site-refresh .account-counter { height: auto; min-height: 34px; max-width: 100%; padding-block: 6px; white-space: normal; text-align: center; overflow-wrap: anywhere; }
 html body.site-refresh .video-play-label { max-width: calc(100% - 24px); white-space: normal; text-align: center; }
+/* A minimum height transfers through aspect-ratio into an oversized width on
+   narrow screens. Keep the player width-driven and its media out of sizing. */
+html body.site-refresh .video-player { width: 100%; max-width: 100%; min-width: 0; min-height: 0; aspect-ratio: 16 / 9; }
+html body.site-refresh .video-player :is(.video-poster,iframe) { position: absolute; inset: 0; width: 100%; max-width: 100%; height: 100%; min-width: 0; min-height: 0; }
+html body.site-refresh .video-poster img { width: 100%; max-width: 100%; height: 100%; min-width: 0; object-fit: cover; }
+html body.site-refresh .video-play-label { width: max-content; max-width: calc(100% - 24px); padding: 12px 16px; font-size: .875rem; line-height: 1.5; overflow-wrap: anywhere; }
+html body.site-refresh :is(.video-layout,.video-answer,.video-questions,.video-meta,.video-chapters,.video-actions,.video-editor,.editor-row) > * { min-width: 0; max-width: 100%; }
+html body.site-refresh .video-editor .editor-row { flex-wrap: wrap; }
+html body.site-refresh .video-editor .editor-row > span:first-child { flex: 1 1 180px; overflow-wrap: anywhere; }
+html body.site-refresh .video-translation-fields { min-width: 0; padding: 14px; border: 1px solid var(--ui-line); border-radius: 12px; }
+html body.site-refresh .video-translation-fields summary { cursor: pointer; overflow-wrap: anywhere; }
+html body.site-refresh .video-translation-fields label { min-width: 0; margin-top: 12px; }
+html body.site-refresh .video-translation-fields p { margin-top: 12px; font-size: .875rem; color: var(--ui-muted); }
+html body.site-refresh .planner-nav button > span:first-child { flex: 0 0 20px; }
+html body.site-refresh .planner-nav button > span:last-child { min-width: 0; overflow-wrap: anywhere; line-height: 1.5; }
+html body.site-refresh .video-chapters button { min-height: 44px; height: auto; line-height: 1.5; white-space: normal; overflow-wrap: anywhere; }
 html body.site-refresh :is(.btn,.requirement-button,.option-btn,.video-topics button,.video-question,.planner-nav button) { min-width: 0; max-width: 100%; height: auto; white-space: normal !important; overflow-wrap: anywhere; }
 html body.site-refresh :is(input,select,textarea) { min-width: 0; max-width: 100%; box-sizing: border-box; }
 html body.site-refresh :is(.video-chapters button,.video-editor button,.video-channel,.site-footer-inner a) { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
@@ -470,6 +486,10 @@ html[lang="ja"] body.site-refresh :is(h1,h2,h3,h4) { letter-spacing: normal !imp
     html body.site-refresh :is(.institution-actions .btn,.video-actions .btn) { flex: 1 1 100%; }
     html body.site-refresh .header .nav a { font-size: .875rem !important; }
     html body.site-refresh .header .logo { font-size: 1.125rem !important; white-space: normal; overflow-wrap: anywhere; }
+}
+@media(max-width:740px) {
+    html body.site-refresh .planner-nav { flex-wrap: wrap; overflow: visible; }
+    html body.site-refresh .planner-nav button { flex: 1 1 110px; font-size: .875rem; min-height: 44px; }
 }
 /* Honor readability and operating-system accessibility preferences. */
 @media(prefers-reduced-transparency:reduce) {

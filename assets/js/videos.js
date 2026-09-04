@@ -22,10 +22,23 @@
         invalidVideo: "youtube.com/watch、youtube.com/shorts、youtu.beの有効なリンクを入力してください。", invalidChapters: "「03:20 タイトル」の形式で入力してください。最大12件、時刻は24時間以内です。",
         editorSaved: "質問を保存し、一覧を更新しました。", editorError: "保存できませんでした。入力内容を確認して再試行してください。", confirmLeave: "未保存の変更を破棄しますか？"
     });
+    Object.assign(copy.ru, { language: "Видео и обложка — на русском", translationMissing: "Перевод этого описания пока не добавлен. Ниже — русский оригинал.", translationEn: "Английский перевод", translationJp: "Японский перевод", translationHelp: "Необязательно. Заполни все поля выбранного языка. Названия глав — по одному на строку, в том же порядке, без времени.", translatedChapters: "Перевод названий глав", invalidTranslation: "Заполни вопрос, название и описание перевода, а также название каждой главы в исходном порядке." });
+    Object.assign(copy.en, { language: "Audio and thumbnail are in Russian", search: "For example: school, apartment, costs", translationMissing: "This description has not been translated yet. The Russian original is shown below.", translationEn: "English translation", translationJp: "Japanese translation", translationHelp: "Optional. Complete all fields for a language. Enter one translated chapter title per line, in the original order, without timestamps.", translatedChapters: "Translated chapter titles", invalidTranslation: "Complete the translated question, title and summary, and translate every chapter in its original order." });
+    Object.assign(copy.jp, { language: "音声とサムネイルはロシア語です", search: "例：学校、住まい、生活費", translationMissing: "この説明の翻訳はまだありません。以下にロシア語の原文を表示しています。", translationEn: "英語の翻訳", translationJp: "日本語の翻訳", translationHelp: "任意です。翻訳する言語の全項目を入力してください。チャプター名は元の順番で1行ずつ入力し、時刻は付けないでください。", translatedChapters: "チャプター名の翻訳", invalidTranslation: "質問・タイトル・説明を翻訳し、すべてのチャプター名を元の順番で入力してください。" });
+    copy.ru.editorHelp = "Видно только владельцу. Добавь ролик и русский оригинал вопроса. Ниже можно заполнить английский и японский переводы. После правки оригинала обнови переводы. Черновики не видны посетителям.";
+    copy.en.editorHelp = "Owner only. Add a video and the Russian original. English and Japanese translations can be added below; update them whenever the original changes. Drafts are hidden from visitors.";
+    copy.jp.editorHelp = "管理者にのみ表示されます。動画とロシア語の原文を入力し、必要に応じて下の欄に英語・日本語の翻訳を追加してください。原文を変更したら翻訳も更新してください。下書きは公開されません。";
     const topics = ["all", "move", "study", "money", "housing", "work", "travel", "life"];
     const nextSteps = { study: "move.html#study", move: "move.html", work: "move.html#work", travel: "travel.html", budget: "account.html#budget", preparation: "account.html#preparation" };
     const el = (id) => document.getElementById(id);
     const t = (key) => (copy[window.appI18n?.getLanguage()] || copy.ru)[key] || copy.ru[key] || key;
+    function localizedItem(item) {
+        const language = window.appI18n?.getLanguage() || "ru";
+        const translated = language !== "ru" && item.translations?.[language];
+        if (!translated) return { ...item, contentLanguage: "ru" };
+        return { ...item, ...translated, contentLanguage: language === "jp" ? "ja" : language,
+            chapters: item.chapters.map((chapter, index) => ({ ...chapter, title: translated.chapterTitles[index] || chapter.title })) };
+    }
     const node = (tag, text, className) => { const item = document.createElement(tag); if (text) item.textContent = text; if (className) item.className = className; return item; };
     const translatedNode = (tag, key) => { const item = node(tag, t(key)); item.dataset.videoText = key; return item; };
     const state = { items: [], selected: null, topic: new URLSearchParams(location.search).get("topic") || "all", search: "", start: 0, csrf: "", signedIn: false, saved: new Set(), saving: new Set(), editorItems: [], editorId: null, editorDirty: false };
@@ -59,7 +72,7 @@
     function filtered() {
         const terms = state.search.toLocaleLowerCase().trim().split(/\s+/).filter(Boolean);
         return state.items.filter((item) => (state.topic === "all" || state.topic === item.topic)
-            && terms.every((term) => `${item.question} ${item.title} ${item.summary} ${t(item.topic)}`.toLocaleLowerCase().includes(term)));
+            && terms.every((term) => [item, ...Object.values(item.translations || {})].some((view) => `${view.question} ${view.title} ${view.summary} ${t(item.topic)}`.toLocaleLowerCase().includes(term))));
     }
     function renderResults() {
         const items = filtered();
@@ -70,7 +83,8 @@
         if (!state.selected) el("videoPlayer").replaceChildren();
         el("videoQuestions").replaceChildren(...items.map((item) => {
             const button = node("button", "", "video-question"); button.type = "button"; button.dataset.question = item.id;
-            button.append(node("small", `${t(item.topic)} · MAX IN JAPAN`), node("strong", item.question));
+            const view = localizedItem(item); const question = node("strong", view.question); question.lang = view.contentLanguage;
+            button.append(node("small", `${t(item.topic)} · MAX IN JAPAN`), question);
             button.setAttribute("aria-controls", "videoAnswer");
             button.addEventListener("click", () => { state.selected = item; state.start = 0; renderSelection(); if (window.matchMedia?.("(max-width: 820px)").matches) el("videoQuestionTitle").focus(); });
             return button;
@@ -79,23 +93,29 @@
     }
     function renderSelection() {
         const item = state.selected;
+        const view = localizedItem(item);
         document.querySelectorAll("[data-question]").forEach((button) => { const active = button.dataset.question === item.id; button.classList.toggle("is-selected", active); button.setAttribute("aria-pressed", String(active)); });
-        el("videoQuestionTitle").textContent = item.question;
-        el("videoSummary").textContent = item.summary;
+        el("videoQuestionTitle").textContent = view.question;
+        el("videoSummary").textContent = view.summary;
+        ["videoQuestionTitle", "videoSummary", "videoOriginalTitle", "videoChapters"].forEach((id) => { el(id).lang = view.contentLanguage; });
+        const untranslated = view.contentLanguage === "ru" && (window.appI18n?.getLanguage() || "ru") !== "ru";
+        el("videoTranslationNote").hidden = !untranslated;
+        el("videoTranslationNote").textContent = untranslated ? t("translationMissing") : "";
         el("videoCategory").textContent = t(item.topic);
-        el("videoPublished").textContent = `${t("published")}${item.publishedOn.split("-").reverse().join(".")}`;
-        el("videoOriginalTitle").textContent = item.title;
+        const locale = { ru: "ru-RU", en: "en-GB", jp: "ja-JP" }[window.appI18n?.getLanguage()] || "ru-RU";
+        el("videoPublished").textContent = `${t("published")}${new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: "UTC" }).format(new Date(`${item.publishedOn}T12:00:00Z`))}`;
+        el("videoOriginalTitle").textContent = view.title;
         el("videoNext").href = nextSteps[item.nextStep];
         el("videoNextTitle").textContent = t(`next_${item.nextStep}`);
         el("videoWatch").href = videoUrl(item);
-        el("videoChapters").replaceChildren(...item.chapters.map((chapter) => {
+        el("videoChapters").replaceChildren(...view.chapters.map((chapter) => {
             const button = node("button", `${timestamp(chapter.seconds)} · ${chapter.title}`); button.type = "button";
             button.dataset.seconds = chapter.seconds; button.setAttribute("aria-pressed", "false");
             button.addEventListener("click", () => openPlayer(chapter.seconds));
             return button;
         }));
-        const poster = node("button", "", "video-poster"); poster.type = "button"; poster.setAttribute("aria-label", `${t("play")}: ${item.question}`);
-        const thumbnail = node("img"); thumbnail.src = `https://i.ytimg.com/vi/${item.videoId}/hqdefault.jpg`; thumbnail.alt = item.title; thumbnail.referrerPolicy = "no-referrer";
+        const poster = node("button", "", "video-poster"); poster.type = "button"; poster.setAttribute("aria-label", `${t("play")}: ${view.question}`);
+        const thumbnail = node("img"); thumbnail.src = `https://i.ytimg.com/vi/${item.videoId}/hqdefault.jpg`; thumbnail.alt = view.title; thumbnail.referrerPolicy = "no-referrer";
         poster.append(thumbnail, node("span", t("play"), "video-play-label"));
         poster.addEventListener("click", () => openPlayer(0)); el("videoPlayer").replaceChildren(poster);
         notice(""); el("videoLogin").hidden = true; el("videoShare").disabled = false;
@@ -108,7 +128,7 @@
         state.start = start;
         const frame = node("iframe");
         frame.src = `https://www.youtube-nocookie.com/embed/${item.videoId}?start=${start}&autoplay=0`;
-        frame.title = `${item.title} — ${timestamp(start)}`;
+        frame.title = `${localizedItem(item).title} — ${timestamp(start)}`;
         frame.allow = "encrypted-media; picture-in-picture; fullscreen";
         frame.allowFullscreen = true; frame.referrerPolicy = "strict-origin-when-cross-origin";
         el("videoPlayer").replaceChildren(frame);
@@ -134,7 +154,8 @@
             if (!state.signedIn) await session();
             if (!state.signedIn) { if (state.selected?.id === item.id) { notice(t("needLogin")); el("videoLogin").hidden = false; } return; }
             const url = new URL("videos.html", location.href); url.hash = item.id;
-            await api("/api/saved-items", { method: "POST", body: JSON.stringify({ itemType: "video", itemKey: item.id, title: item.question, metadata: { url: url.href, videoId: item.videoId, note: item.title } }) });
+            const view = localizedItem(item);
+            await api("/api/saved-items", { method: "POST", body: JSON.stringify({ itemType: "video", itemKey: item.id, title: view.question, metadata: { url: url.href, videoId: item.videoId, note: view.title } }) });
             state.saved.add(item.id); if (state.selected?.id === item.id) notice(t("saveDone"));
         } catch (error) {
             if (error.status === 401 || error.status === 403) { state.signedIn = false; state.csrf = ""; }
@@ -177,8 +198,8 @@
     }
     // Narrow, pure helpers also used by non-browser tests.
     window.JSGVideos = Object.freeze({ parseVideoUrl, parseChapters });
-    function editorField(form, name, label, tag = "input", options = {}) {
-        const key = { publishedOn: "date", published: "publish" }[name] || name;
+    function editorField(form, name, label, tag = "input", options = {}, translationKey) {
+        const key = translationKey || { publishedOn: "date", published: "publish" }[name] || name;
         const wrapper = node("label"); wrapper.append(translatedNode("span", key)); const input = node(tag); input.name = name;
         if (["question", "title", "summary", "chapters"].includes(name)) input.lang = "ru";
         Object.assign(input, options); wrapper.append(input); form.append(wrapper); return input;
@@ -196,6 +217,17 @@
         const summary = editorField(form, "summary", t("summary"), "textarea", { required: true, minLength: 15, maxLength: 700, value: item?.summary || "" }); summary.parentElement.className = "editor-wide";
         const chapters = editorField(form, "chapters", t("chapters"), "textarea", { maxLength: 1400, value: (item?.chapters || []).map((chapter) => `${timestamp(chapter.seconds)} ${chapter.title}`).join("\n"), placeholder: t("chaptersExample") }); chapters.dataset.videoPlaceholder = "chaptersExample"; chapters.parentElement.className = "editor-wide";
         const published = editorField(form, "published", t("publish"), "input", { type: "checkbox", checked: item?.published || false });
+        const translationFields = {};
+        for (const language of ["en", "jp"]) {
+            const details = node("details", "", "editor-wide video-translation-fields");
+            details.append(translatedNode("summary", language === "en" ? "translationEn" : "translationJp"), translatedNode("p", "translationHelp"));
+            const pack = item?.translations?.[language]; const fields = {};
+            for (const key of ["question", "title", "summary", "chapterTitles"]) {
+                const value = key === "chapterTitles" ? (pack?.chapterTitles || []).join("\n") : pack?.[key] || "";
+                fields[key] = editorField(details, `${language}_${key}`, "", ["summary", "chapterTitles"].includes(key) ? "textarea" : "input", { value, maxLength: key === "summary" ? 700 : key === "chapterTitles" ? 1100 : 180, lang: language === "jp" ? "ja" : language }, key === "chapterTitles" ? "translatedChapters" : key);
+            }
+            translationFields[language] = fields; form.append(details);
+        }
         const actions = node("div", "", "editor-wide"); const submit = translatedNode("button", "submit"); submit.type = "submit"; const cancel = translatedNode("button", "cancel"); cancel.type = "button"; const feedback = node("p"); feedback.setAttribute("role", "status");
         cancel.addEventListener("click", () => { if (!state.editorDirty || window.confirm(t("confirmLeave"))) { form.remove(); state.editorDirty = false; } });
         actions.append(submit, cancel, feedback); form.append(actions);
@@ -206,7 +238,17 @@
             let chapterData; try { chapterData = parseChapters(chapters.value); if (chapterData.length > 12) throw new Error(t("invalidChapters")); } catch (error) { feedback.textContent = error.message; chapters.focus(); return; }
             submit.disabled = true; cancel.disabled = true;
             try {
-                const data = { question: question.value, videoId, title: fields.title.value, publishedOn: fields.publishedOn.value, topic: topic.value, nextStep: next.value, summary: summary.value, chapters: chapterData, published: published.checked };
+                const translations = {};
+                for (const [language, inputs] of Object.entries(translationFields)) {
+                    const values = Object.fromEntries(Object.entries(inputs).map(([key, input]) => [key, input.value.trim()]));
+                    if (!Object.values(values).some(Boolean)) continue;
+                    const chapterTitles = values.chapterTitles ? values.chapterTitles.split(/\r?\n/).map((line) => line.trim()) : [];
+                    if (values.question.length < 3 || values.title.length < 3 || values.summary.length < 10 || chapterTitles.length !== chapterData.length || chapterTitles.some((title) => !title || title.length > 80)) {
+                        feedback.textContent = t("invalidTranslation"); inputs.question.closest("details").open = true; inputs.question.focus(); return;
+                    }
+                    translations[language] = { ...values, chapterTitles };
+                }
+                const data = { question: question.value, videoId, title: fields.title.value, publishedOn: fields.publishedOn.value, topic: topic.value, nextStep: next.value, summary: summary.value, chapters: chapterData, published: published.checked, translations };
                 await api(`/api/video-editor/${state.editorId}`, { method: "PUT", body: JSON.stringify(data) });
                 state.editorDirty = false; feedback.textContent = t("editorSaved");
                 await loadEditor(false); await load();
@@ -240,8 +282,6 @@
     window.addEventListener("languageChanged", translate);
     window.addEventListener("hashchange", () => { const item = state.items.find((entry) => entry.id === location.hash.slice(1)); if (item) { state.selected = item; state.topic = "all"; state.search = ""; el("videoSearch").value = ""; renderTopics(); renderResults(); } });
     window.addEventListener("beforeunload", (event) => { if (state.editorDirty) { event.preventDefault(); event.returnValue = ""; } });
-    el("videoQuestions").lang = "ru";
-    ["videoQuestionTitle", "videoSummary", "videoOriginalTitle", "videoChapters"].forEach((id) => { el(id).lang = "ru"; });
     translate();
     load();
     session().then(() => { if (state.signedIn) loadEditor(); });

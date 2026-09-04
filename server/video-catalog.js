@@ -1,5 +1,6 @@
 // Curated from the author's public YouTube feed and chapter descriptions, 2026-09-03.
 // These are episode summaries, not current legal or financial advice.
+import { videoTranslations } from "./video-translations.js";
 export const videoChannel = { name: "Max in Japan", url: "https://www.youtube.com/@muss0n" };
 export const videoTopics = ["move", "study", "money", "housing", "work", "travel", "life"];
 export const videoNextSteps = { study: "move.html#study", move: "move.html", work: "move.html#work", travel: "travel.html", budget: "account.html#budget", preparation: "account.html#preparation" };
@@ -17,9 +18,14 @@ export const seedVideos = [
 ];
 
 export function mergeVideos(overrides, includeDrafts = false) {
-    const entries = new Map(seedVideos.map((item) => [item.id, { ...item, published: true }]));
+    const entries = new Map(seedVideos.map((item) => [item.id, { ...item, translations: videoTranslations[item.id], published: true }]));
     for (const row of overrides) {
-        entries.set(row.id, { ...(row.content || {}), id: row.id, published: row.published });
+        const source = seedVideos.find((item) => item.id === row.id);
+        const content = row.content || {};
+        // Never pair an edited Russian answer with an outdated seed translation.
+        const unchanged = source && ["question", "title", "summary", "videoId", "chapters"].every((key) => JSON.stringify(content[key]) === JSON.stringify(source[key]));
+        const translations = content.translations ?? (unchanged ? videoTranslations[row.id] : {});
+        entries.set(row.id, { ...content, translations, id: row.id, published: row.published });
     }
     return [...entries.values()].filter((item) => includeDrafts || item.published);
 }

@@ -83,6 +83,30 @@ test("editor validates IDs, topic, lengths, chapters, links and rejects extra fi
     }
     assert.equal((await apiFixture().write("bad%3Ckey").send(validWrite)).status, 400);
 });
+test("all published seed answers have complete English and Japanese editorial translations", () => {
+    for (const video of mergeVideos([])) for (const language of ["en", "jp"]) {
+        const pack = video.translations[language];
+        assert.ok(pack.question && pack.title && pack.summary, `${video.id}/${language}`);
+        assert.equal(pack.chapterTitles.length, video.chapters.length);
+        assert.doesNotMatch(JSON.stringify(pack), /[А-Яа-яЁё]/);
+    }
+    const changed = mergeVideos([{ id: seedId, content: { ...seedContent, summary: "Изменённый ответ с другим содержанием" }, published: true }]);
+    assert.deepEqual(changed.find((item) => item.id === seedId).translations, {});
+    const unchanged = mergeVideos([{ id: seedId, content: seedContent, published: true }]);
+    assert.ok(unchanged.find((item) => item.id === seedId).translations.jp);
+});
+
+test("video translations persist with strict locale, length and chapter validation", async () => {
+    const translations = mergeVideos([])[0].translations;
+    const { write, app } = apiFixture();
+    assert.equal((await write(seedId).send({ ...validWrite, translations })).status, 200);
+    const response = await request(app).get("/api/videos");
+    assert.deepEqual(response.body.items.find((item) => item.id === seedId).translations, translations);
+    for (const invalid of [{ fr: translations.en }, { en: { ...translations.en, question: "" } }, { en: { ...translations.en, chapterTitles: [] } }, { jp: { ...translations.jp, summary: "x".repeat(701) } }]) {
+        assert.equal((await apiFixture().write(seedId).send({ ...validWrite, translations: invalid })).status, 400);
+    }
+});
+
 test("authenticated saved videos use the existing owned collection", async () => {
     const { app } = apiFixture();
     const response = await request(app).post("/api/saved-items").set("Origin", config.appOrigin).set("Cookie", "jsg_session=test").set("X-CSRF-Token", csrf)
@@ -228,6 +252,64 @@ test("owner editor translates labels live without losing an unsaved Russian draf
         assert.equal(form.elements.question.lang, "ru");
     }
     assert.ok(!calls.some((call) => call.options.method === "PUT"));
+});
+
+test("owner translation fields preserve drafts, validate chapter counts and save both locales", async (t) => {
+    const { w, d, calls } = await domFixture(t, { signedIn: true, editor: true });
+    d.querySelector("#videoEditorList button").click();
+    const form = d.getElementById("videoEditorForm");
+    const original = mergeVideos([])[0];
+    assert.equal(form.elements.en_question.value, original.translations.en.question);
+    assert.equal(form.elements.jp_question.lang, "ja");
+    form.elements.en_question.value = "My edited English question?";
+    form.elements.en_question.dispatchEvent(new w.Event("input", { bubbles: true }));
+    w.changeVideoLanguage("jp");
+    assert.equal(form.elements.en_question.value, "My edited English question?");
+    form.elements.jp_chapterTitles.value = "数が合わないチャプター";
+    form.dispatchEvent(new w.Event("submit", { bubbles: true, cancelable: true })); await tick();
+    assert.ok(!calls.some((call) => call.options.method === "PUT"));
+    assert.equal(form.elements.jp_question.closest("details").open, true);
+    assert.equal(form.querySelector('[type="submit"]').disabled, false);
+    form.elements.jp_chapterTitles.value = original.translations.jp.chapterTitles.join("\n");
+    form.dispatchEvent(new w.Event("submit", { bubbles: true, cancelable: true })); await tick();
+    const saved = calls.find((call) => call.options.method === "PUT").body;
+    assert.equal(saved.translations.en.question, "My edited English question?");
+    assert.deepEqual(saved.translations.jp.chapterTitles, original.translations.jp.chapterTitles);
+    assert.equal(saved.chapters[0].seconds, original.chapters[0].seconds);
+    for (const language of ["en", "jp"]) for (const key of ["question", "title", "summary", "chapterTitles"]) form.elements[`${language}_${key}`].value = "";
+    form.dispatchEvent(new w.Event("submit", { bubbles: true, cancelable: true })); await tick();
+    assert.deepEqual(calls.filter((call) => call.options.method === "PUT").at(-1).body.translations, {});
+});
+
+test("video question, description, chapters, title and search follow the selected language", async (t) => {
+    const { w, d } = await domFixture(t);
+    for (const language of ["en", "jp", "ru"]) {
+        w.changeVideoLanguage(language);
+        for (const button of d.querySelectorAll("[data-question]")) {
+            button.click();
+            for (const id of ["videoQuestionTitle", "videoSummary", "videoOriginalTitle", "videoChapters"]) {
+                const el = d.getElementById(id);
+                if (language !== "ru") assert.doesNotMatch(el.textContent, /[А-Яа-яЁё]/);
+                assert.equal(el.lang, language === "jp" ? "ja" : language);
+            }
+            assert.equal(d.getElementById("videoTranslationNote").hidden, true);
+        }
+    }
+    w.changeVideoLanguage("jp");
+    d.getElementById("videoSearch").value = "日本語学校";
+    d.getElementById("videoSearch").dispatchEvent(new w.Event("input"));
+    assert.ok(d.querySelectorAll("[data-question]").length > 0);
+    assert.doesNotMatch(d.getElementById("videoSearch").placeholder, /[А-Яа-яЁё]/);
+});
+
+test("new untranslated answers have an explicit fallback and localized text stays safe", async (t) => {
+    const { w, d } = await domFixture(t, { items: [{ ...seedVideos[0], id: "untranslated" }] });
+    w.changeVideoLanguage("en");
+    assert.equal(d.getElementById("videoTranslationNote").hidden, false);
+    assert.equal(d.getElementById("videoSummary").lang, "ru");
+    const attack = { ...mergeVideos([])[0], translations: { en: { question: "<img src=x onerror=alert(1)>", title: "<script>alert(1)</script>", summary: "<svg onload=alert(1)>", chapterTitles: ["<b>unsafe</b>"] } } };
+    const other = await domFixture(t, { items: [attack] }); other.w.changeVideoLanguage("en");
+    assert.equal(other.d.querySelector("#videoQuestionTitle img,#videoSummary svg,#videoOriginalTitle script,#videoChapters b"), null);
 });
 
 test("question and summary text cannot inject executable HTML", async (t) => {

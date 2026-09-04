@@ -259,6 +259,30 @@ test("school layout guardrails override legacy clipping, fixed heights and flip 
     assert.equal(w.getComputedStyle(d.querySelector("h1")).letterSpacing, "normal");
 });
 
+test("video media stays width-driven and long labels can wrap without legacy minimum sizes", async (t) => {
+    const { w, d } = await fixture(t, "videos");
+    const style = d.createElement("style");
+    style.textContent = await read("assets/css/style.css") + "\n" + await read("assets/css/videos.css") + "\n" + await read("assets/css/site-ui.css");
+    d.head.append(style);
+    const player = d.querySelector(".video-player");
+    for (const tag of ["button", "iframe"]) {
+        const media = d.createElement(tag); media.className = tag === "button" ? "video-poster" : "";
+        player.replaceChildren(media);
+        assert.equal(w.getComputedStyle(player).minHeight, "0px");
+        assert.equal(w.getComputedStyle(player).width, "100%");
+        assert.equal(w.getComputedStyle(player).aspectRatio, "16 / 9");
+        assert.equal(w.getComputedStyle(media).position, "absolute");
+        assert.equal(w.getComputedStyle(media).minHeight, "0px");
+        assert.equal(w.getComputedStyle(media).maxWidth, "100%");
+    }
+    const chapter = d.createElement("button"); d.querySelector("#videoChapters").append(chapter);
+    assert.equal(w.getComputedStyle(chapter).whiteSpace, "normal");
+    assert.equal(w.getComputedStyle(chapter).overflowWrap, "anywhere");
+    const css = await read("assets/css/site-ui.css");
+    assert.match(css, /@media\(max-width:740px\)\s*\{\s*html body.site-refresh .planner-nav \{ flex-wrap: wrap; overflow: visible;/);
+    assert.doesNotMatch(css, /TEMPORARY LOCAL QA|font-size: 200% !important/);
+});
+
 test("shared text and button color pairs meet normal-text contrast in both themes", async () => {
     const css = await read("assets/css/site-ui.css");
     const channels = (hex) => hex.match(/[a-f\d]{2}/gi).map((part) => parseInt(part, 16));
@@ -311,5 +335,5 @@ test("glass stylesheet parses and preserves reduced-transparency and high-contra
     assert.match(css, /@media\(forced-colors:active\)/);
     assert.match(css, /--ui-glass: var\(--ui-surface\)/);
     assert.doesNotMatch(css, /#(?:2c5542|24392f|b4d6ad|171e1a)\b/i);
-    for (const page of pages) assert.match(markup[page], /site-ui\.css\?v=polish-v1/);
+    for (const page of pages) assert.match(markup[page], /site-ui\.css\?v=mobile-v2/);
 });

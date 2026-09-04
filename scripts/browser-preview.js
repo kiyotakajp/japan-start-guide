@@ -1,7 +1,16 @@
 import { createApp } from "../server/app.js";
 import { randomUUID } from "node:crypto";
+import bcrypt from "bcryptjs";
 
 const state = { user: null, sessions: new Map(), plans: [], entries: [], savedItems: [], checklistItems: [] };
+// Explicit local QA mode only; this script is not copied into the Docker image.
+if (process.argv.includes("--account-fixture")) {
+    state.user = { id: "11111111-1111-4111-8111-111111111111", email: "layout@example.test", password_hash: await bcrypt.hash("Local-preview-only-2026", 10), display_name: "ОченьДлинноеИмяДляПроверкиКарточек", language: "ru", email_verified_at: new Date().toISOString(), created_at: new Date().toISOString() };
+    state.plans = [{ id: "22222222-2222-4222-8222-222222222222", user_id: state.user.id, name: "Учёба и переезд в Японию — проверка длинного названия", plan_type: "study", currency: "JPY", target_amount: 1250000, target_date: "2027-09-01", start_date: null, created_at: new Date().toISOString() }];
+    state.entries = [{ id: "33333333-3333-4333-8333-333333333333", plan_id: "22222222-2222-4222-8222-222222222222", user_id: state.user.id, entry_type: "saving", amount: 150000, category: "Накопления", note: "Тестовая запись", occurred_on: "2026-09-01" }];
+    state.checklistItems = [{ id: "44444444-4444-4444-8444-444444444444", user_id: state.user.id, title: "Подготовить документы для поступления в японскую языковую школу", completed: false, due_date: "2027-01-01" }];
+    state.savedItems = [{ id: "55555555-5555-4555-8555-555555555555", user_id: state.user.id, item_type: "school", item_key: "55555555-5555-4555-8555-555555555555", title: "Очень длинное название сохранённой школы для проверки переноса", metadata: { city: "Kyoto" } }];
+}
 
 const executeQuery = async (sql, parameters = []) => {
     if (sql.includes("FROM video_answers")) return { rows: [], rowCount: 0 };
@@ -125,7 +134,8 @@ const config = {
     trustProxy: 0,
     appOrigin: "http://127.0.0.1:4173",
     sessionDays: 30,
-    bcryptRounds: 10
+    bcryptRounds: 10,
+    videoEditorEmails: process.argv.includes("--account-fixture") ? ["layout@example.test"] : []
 };
 
 createApp({ database, config }).listen(4173, "127.0.0.1", () => {

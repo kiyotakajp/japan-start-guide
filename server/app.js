@@ -102,6 +102,12 @@ const checklistCreateSchema = z.object({
     dueDate: optionalDateSchema.optional().default(null)
 }).strict();
 
+const videoTranslationSchema = z.object({
+    question: z.string().trim().min(3).max(180).transform(cleanText),
+    title: z.string().trim().min(3).max(180).transform(cleanText),
+    summary: z.string().trim().min(10).max(700).transform(cleanText),
+    chapterTitles: z.array(z.string().trim().min(1).max(80).transform(cleanText)).max(12)
+}).strict();
 const videoAnswerSchema = z.object({
     question: z.string().trim().min(8).max(180).transform(cleanText),
     topic: z.enum(videoTopics),
@@ -111,8 +117,13 @@ const videoAnswerSchema = z.object({
     summary: z.string().trim().min(15).max(700).transform(cleanText),
     nextStep: z.enum(Object.keys(videoNextSteps)),
     chapters: z.array(z.object({ seconds: z.number().int().min(0).max(86400), title: z.string().trim().min(1).max(80).transform(cleanText) }).strict()).max(12),
-    published: z.boolean()
-}).strict();
+    published: z.boolean(),
+    translations: z.object({ en: videoTranslationSchema.optional(), jp: videoTranslationSchema.optional() }).strict().optional()
+}).strict().superRefine((value, ctx) => {
+    for (const [language, translation] of Object.entries(value.translations || {})) {
+        if (translation.chapterTitles.length !== value.chapters.length) ctx.addIssue({ code: "custom", path: ["translations", language, "chapterTitles"], message: "Translate every chapter in the same order" });
+    }
+});
 const videoKeySchema = z.string().regex(/^[a-z0-9][a-z0-9-]{0,79}$/);
 
 const checklistPatchSchema = z.object({
