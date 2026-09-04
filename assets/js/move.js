@@ -800,8 +800,8 @@ function setFavoriteButtonState(button, isFavorite) {
     }
 }
 
-function activateSelectedStudyButtons(type) {
-    document.querySelectorAll("[data-select-study-index]").forEach(function (button) {
+function activateSelectedStudyButtons(type, scope = document) {
+    scope.querySelectorAll("[data-select-study-index]").forEach(function (button) {
         const index = Number(button.getAttribute("data-select-study-index"));
         const data = moveData[type];
 
@@ -838,8 +838,8 @@ function activateSelectedStudyButtons(type) {
     setSelectedStudyButtonState();
 }
 
-function activateFavoriteButtons(type) {
-    const favoriteButtons = document.querySelectorAll("[data-favorite-index]");
+function activateFavoriteButtons(type, scope = document) {
+    const favoriteButtons = scope.querySelectorAll("[data-favorite-index]");
     let favorites = loadFavoriteInstitutions();
 
     favoriteButtons.forEach(function (button) {
@@ -3268,6 +3268,7 @@ const institutionI18n = {
             ]
         },
         "O-HARA Gakuen": {
+            "city": "Tokyo / Yokohama / Osaka / other cities",
             "level": "Japanese-taught; N2 is a good target for business, accounting, IT, and service fields.",
             "cost": "Approx.: varies greatly by campus and course; check current information.",
             "direction": "Business, accounting, public service, IT, hotel, tourism, sports, medical office",
@@ -3837,6 +3838,7 @@ const institutionI18n = {
             ]
         },
         "O-HARA Gakuen": {
+            "city": "東京 / 横浜 / 大阪 / その他の都市",
             "level": "日本語授業。ビジネス、会計、IT、サービス分野ではN2が目安です。",
             "cost": "目安：キャンパスとコースで大きく異なるため最新確認。",
             "direction": "ビジネス、会計、公務員、IT、ホテル、観光、スポーツ、医療事務",
@@ -4077,6 +4079,7 @@ function getLocalizedInstitution(school) {
 
     return {
         ...school,
+        city: pack.city || school.city,
         level: pack.level || school.level,
         cost: pack.cost || school.cost,
         direction: pack.direction || school.direction,
@@ -4373,61 +4376,86 @@ function renderInstitutionDetails(type, school) {
     `;
 }
 
-function closeInstitutionCards(exceptCard) {
-    document.querySelectorAll(".institution-card.expanded").forEach(function (card) {
-        if (exceptCard && card === exceptCard) {
-            return;
-        }
+let activeInstitutionDetails = null;
 
-        const details = card.querySelector(".institution-details-wrap");
-        const button = card.querySelector(".institution-summary-btn");
-
-        card.classList.remove("expanded");
-
-        if (details) {
-            details.innerHTML = "";
-            details.classList.add("hidden-content");
-        }
-
-        if (button) {
-            button.textContent = t("institutionDetailsBtn");
+function getInstitutionDialog() {
+    const dialog = document.getElementById("institutionDialog");
+    if (!dialog || dialog.dataset.ready) return dialog;
+    dialog.dataset.ready = "true";
+    dialog.addEventListener("close", function () {
+        // A queued close event must not reset a subsequently reopened dialog.
+        if (dialog.open) return;
+        const openerId = activeInstitutionDetails?.id;
+        activeInstitutionDetails = null;
+        document.querySelectorAll("[data-institution-toggle]").forEach(function (button) {
             button.setAttribute("aria-expanded", "false");
-        }
-    });
-}
-
-const expandedInstitutions = new Set();
-
-function activateInstitutionCardToggles(type, institutions) {
-    document.querySelectorAll("[data-institution-card-index]").forEach(function (card) {
-        const visibleIndex = Number(card.getAttribute("data-institution-card-index"));
-        const school = institutions[visibleIndex];
-
-        if (!school) {
-            return;
-        }
-
-        const button = card.querySelector("[data-institution-toggle]");
-        const panel = card.querySelector(".institution-card-back");
-        function syncDetails() {
-            const expanded = expandedInstitutions.has(school.name);
-            panel.hidden = !expanded;
-            button.setAttribute("aria-expanded", String(expanded));
-            button.textContent = t(expanded ? "institutionHideBtn" : "institutionDetailsBtn");
-        }
-        syncDetails();
-        button.addEventListener("click", function () {
-            if (expandedInstitutions.has(school.name)) expandedInstitutions.delete(school.name);
-            else expandedInstitutions.add(school.name);
-            syncDetails();
+            if (button.dataset.institutionId === openerId) button.focus({ preventScroll: true });
         });
     });
+    let backdropPress = false;
+    function isBackdrop(event) {
+        const rect = dialog.getBoundingClientRect();
+        return event.target === dialog && (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom);
+    }
+    dialog.addEventListener("pointerdown", function (event) { backdropPress = isBackdrop(event); });
+    dialog.addEventListener("click", function (event) {
+        if (backdropPress && isBackdrop(event)) dialog.close();
+        backdropPress = false;
+    });
+    return dialog;
+}
+
+function openInstitutionDetails(type, school) {
+    const dialog = getInstitutionDialog();
+    if (!dialog) return;
+    const view = getLocalizedInstitution(school);
+    const id = `${type}-${school.originalIndex}`;
+    const wasOpen = dialog.open;
+    const focusKey = dialog.contains(document.activeElement)
+        ? document.activeElement.dataset.institutionFocus : null;
+    const scrollTop = dialog.scrollTop;
+    activeInstitutionDetails = { type, id, name: school.name };
+    dialog.innerHTML = `
+        <header class="institution-dialog-header">
+            <div>
+                <span class="institution-tile-type">${getInstitutionTypeLabel(type)}</span>
+                <h2 id="institutionDialogTitle" tabindex="-1" data-institution-focus="title">${escapeInstitutionHtml(view.name)}</h2>
+                <p class="institution-tile-city">${escapeInstitutionHtml(view.city)}</p>
+            </div>
+            <button class="institution-dialog-close" type="button" aria-label="${workText("closeAction")}" data-institution-close data-institution-focus="close">×</button>
+        </header>
+        <div class="institution-dialog-content">
+            <p class="institution-dialog-direction"><strong>${t("labelDirection")}</strong> ${escapeInstitutionHtml(view.direction)}</p>
+            ${renderInstitutionDetails(type, school)}
+        </div>
+    `;
+    dialog.querySelector("[data-institution-close]").addEventListener("click", function () { dialog.close(); });
+    for (const [selector, key] of [["[data-select-study-index]", "select"], ["[data-favorite-index]", "favorite"], [".institution-link", "website"]]) {
+        dialog.querySelector(selector).dataset.institutionFocus = key;
+    }
+    activateSelectedStudyButtons(type, dialog);
+    activateFavoriteButtons(type, dialog);
+    document.querySelectorAll("[data-institution-toggle]").forEach(function (button) {
+        button.setAttribute("aria-expanded", String(button.dataset.institutionId === id));
+    });
+    if (!wasOpen) dialog.showModal();
+    const focusTarget = [...dialog.querySelectorAll("[data-institution-focus]")].find(function (node) {
+        return node.dataset.institutionFocus === (focusKey || "title");
+    });
+    focusTarget.focus({ preventScroll: true });
+    dialog.scrollTop = wasOpen ? scrollTop : 0;
 }
 
 function renderInstitutionCards(type, institutions) {
     if (!institutionGrid) {
         return;
     }
+
+    const dialog = getInstitutionDialog();
+    const openSchool = activeInstitutionDetails?.type === type && institutions.find(function (school) {
+        return school.name === activeInstitutionDetails.name;
+    });
+    if (!openSchool && dialog?.open) dialog.close();
 
     if (institutions.length === 0) {
         institutionGrid.innerHTML = `
@@ -4443,51 +4471,36 @@ function renderInstitutionCards(type, institutions) {
 
     institutions.forEach(function (school, visibleIndex) {
         const view = getLocalizedInstitution(school);
-        const themeClass = type === "language"
-            ? "institution-theme-language"
-            : type === "university"
-                ? "institution-theme-university"
-                : "institution-theme-college";
+        const cover = { language: "language-school-bg", university: "university-bg", college: "senmon-bg" }[type];
 
         cardsHtml += `
-            <article class="institution-card institution-card-flip ${themeClass}" data-institution-card-index="${visibleIndex}">
-                <div class="institution-card-flip-inner">
-                    <div class="institution-card-face institution-card-front">
-                        <div class="institution-card-top">
-                            <div>
-                                <h3>${escapeInstitutionHtml(view.name)}</h3>
-                                <p class="institution-city">${escapeInstitutionHtml(view.city)}</p>
-                            </div>
-
-                            <span class="institution-type">${getInstitutionTypeLabel(type)}</span>
-                        </div>
-
-                        <div class="institution-summary-info institution-summary-info-front">
-                            <p><strong>${t("labelDirection")}</strong> ${escapeInstitutionHtml(view.direction)}</p>
-                        </div>
-
-                        <div class="institution-summary-footer institution-summary-footer-front">
-                            <button class="btn btn-secondary" type="button" data-institution-toggle aria-expanded="false" aria-controls="institution-details-${type}-${visibleIndex}">${t("institutionDetailsBtn")}</button>
-                        </div>
-                    </div>
-
-                    <div class="institution-card-face institution-card-back" id="institution-details-${type}-${visibleIndex}" hidden>
-                        <div class="institution-card-top institution-card-top-back institution-card-meta-back">
-                            <p class="institution-city">${escapeInstitutionHtml(view.city)}</p>
-                            <span class="institution-type">${getInstitutionTypeLabel(type)}</span>
-                        </div>
-
-                        ${renderInstitutionDetails(type, school)}
-                    </div>
+            <article class="institution-card institution-tile" data-institution-card-index="${visibleIndex}">
+                <div class="institution-tile-cover" aria-hidden="true">
+                    <img src="assets/images/institutions/${cover}.webp" alt="" width="1200" height="675" loading="lazy" decoding="async">
+                </div>
+                <div class="institution-tile-body">
+                    <span class="institution-tile-type">${getInstitutionTypeLabel(type)}</span>
+                    <h3>${escapeInstitutionHtml(view.name)}</h3>
+                    <p class="institution-tile-city">${escapeInstitutionHtml(view.city)}</p>
+                    <p class="institution-tile-direction"><strong>${t("labelDirection")}</strong> ${escapeInstitutionHtml(view.direction)}</p>
+                    <footer class="institution-tile-footer">
+                        <button class="btn btn-secondary" type="button" data-institution-toggle data-institution-id="${type}-${school.originalIndex}" aria-haspopup="dialog" aria-expanded="false" aria-controls="institutionDialog">
+                            <span>${t("institutionDetailsBtn")}</span><span aria-hidden="true">↗</span>
+                        </button>
+                    </footer>
                 </div>
             </article>
         `;
     });
 
     institutionGrid.innerHTML = cardsHtml;
-    activateInstitutionCardToggles(type, institutions);
-    activateSelectedStudyButtons(type);
-    activateFavoriteButtons(type);
+    institutionGrid.querySelectorAll("[data-institution-card-index]").forEach(function (card) {
+        const school = institutions[Number(card.dataset.institutionCardIndex)];
+        card.querySelector("[data-institution-toggle]").addEventListener("click", function () {
+            openInstitutionDetails(type, school);
+        });
+    });
+    if (openSchool && dialog?.open) openInstitutionDetails(type, openSchool);
 }
 
 function updateInstitutionResults(type) {

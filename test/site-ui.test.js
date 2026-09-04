@@ -15,6 +15,14 @@ async function fixture(t, page = "index", { feature = false, hash = "" } = {}) {
     const w = dom.window;
     t.after(() => w.close());
     w.HTMLElement.prototype.scrollIntoView = function () {};
+    // jsdom has no native dialog interaction/layout implementation. Model its
+    // open/close lifecycle only; this does not claim browser focus-trap QA.
+    w.HTMLDialogElement.prototype.showModal = function () { this.open = true; };
+    w.HTMLDialogElement.prototype.close = function () {
+        if (!this.open) return;
+        this.open = false;
+        this.dispatchEvent(new w.Event("close"));
+    };
     const media = new w.EventTarget();
     media.matches = true;
     w.matchMedia = () => media;
@@ -44,7 +52,7 @@ test("all six pages share navigation, one main target, unique IDs and valid loca
         assert.equal(d.querySelector('.header a[aria-current="page"]').getAttribute("href"), `${page}.html`);
         const styles = [...d.querySelectorAll('link[rel="stylesheet"]')].map((link) => link.getAttribute("href"));
         assert.ok(styles.some((path) => path.includes("site-ui.css")));
-        assert.match(styles.at(-1), page === "travel" ? /route-cards.css/ : /site-ui.css/);
+        assert.match(styles.at(-1), page === "travel" ? /route-cards.css/ : page === "move" ? /institution-cards.css/ : /site-ui.css/);
         for (const asset of d.querySelectorAll('script[src],link[rel="stylesheet"],img[src]')) {
             const path = asset.getAttribute("src") || asset.getAttribute("href");
             if (!/^(https?:|data:)/.test(path)) await read(path.split("?")[0]);
@@ -375,7 +383,7 @@ test("all school admissions and document details retain specific translations wi
     assert.equal(qa.getRequirementInfo("Для сильных японских программ: EJU по японскому часто важнее самого JLPT").title, "EJU / BJT");
 });
 
-test("school details open explicitly, survive translation and do not intercept child controls", async (t) => {
+test("school details open outside the grid, survive translation and return focus on close", async (t) => {
     const { w, d, errors } = await fixture(t, "move", { feature: true });
     d.querySelector('[data-goal="study"]').click();
     for (const type of ["language", "university", "college"]) {
@@ -386,47 +394,169 @@ test("school details open explicitly, survive translation and do not intercept c
         assert.equal(card.hasAttribute("tabindex"), false);
         const button = card.querySelector("[data-institution-toggle]");
         const panel = d.getElementById(button.getAttribute("aria-controls"));
-        assert.equal(panel.hidden, true);
-        card.click(); assert.equal(panel.hidden, true);
-        button.click(); assert.equal(panel.hidden, false);
-        const child = panel.querySelector("button");
+        assert.equal(panel.tagName, "DIALOG");
+        assert.equal(d.querySelector(".institution-grid").contains(panel), false);
+        assert.equal(button.getAttribute("aria-haspopup"), "dialog");
+        assert.equal(panel.open, false);
+        card.click(); assert.equal(panel.open, false);
+        button.click(); assert.equal(panel.open, true);
+        assert.equal(d.activeElement.id, "institutionDialogTitle");
+        assert.equal(d.getElementById(panel.getAttribute("aria-labelledby")).textContent, card.querySelector("h3").textContent);
+        const child = panel.querySelector("[data-favorite-index]");
         const event = new w.KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true });
         child.dispatchEvent(event); assert.equal(event.defaultPrevented, false);
+        child.focus();
         for (const language of ["en", "jp", "ru"]) {
             w.appI18n.changeLanguage(language);
             const currentButton = d.querySelector("[data-institution-toggle]");
             assert.equal(currentButton.getAttribute("aria-expanded"), "true");
-            assert.equal(d.getElementById(currentButton.getAttribute("aria-controls")).hidden, false);
+            assert.equal(d.getElementById(currentButton.getAttribute("aria-controls")).open, true);
+            assert.equal(d.activeElement.dataset.institutionFocus, "favorite");
+            if (language !== "ru") assert.doesNotMatch(panel.textContent, /[А-Яа-яЁё]/);
         }
-        d.querySelector("[data-institution-toggle]").click();
-        assert.equal(d.querySelector(".institution-card-back").hidden, true);
+        panel.querySelector("[data-institution-close]").click();
+        assert.equal(panel.open, false);
+        assert.equal(d.querySelector("[data-institution-toggle]").getAttribute("aria-expanded"), "false");
+        assert.equal(d.activeElement, d.querySelector("[data-institution-toggle]"));
         const ids = [...d.querySelectorAll("[id]")].map((node) => node.id);
         assert.equal(ids.length, new Set(ids).size);
     }
     assert.deepEqual(errors, []);
 });
 
-test("school layout guardrails override legacy clipping, fixed heights and flip styles", async (t) => {
+test("school cards share stretch sizing and bottom actions without legacy flip faces or clipping", async (t) => {
     const { w, d } = await fixture(t, "move", { feature: true });
     const style = d.createElement("style");
-    style.textContent = await read("assets/css/style.css") + "\n" + await read("assets/css/site-ui.css");
+    style.textContent = await read("assets/css/style.css") + "\n" + await read("assets/css/site-ui.css") + "\n" + await read("assets/css/institution-cards.css");
     d.head.append(style);
     d.querySelector('[data-goal="study"]').click();
     d.querySelector('[data-study="college"]').click();
     d.querySelector("[data-institution-toggle]").click();
-    for (const face of d.querySelectorAll(".institution-card-face")) {
-        const computed = w.getComputedStyle(face);
-        assert.equal(computed.position, "relative");
-        assert.equal(computed.minHeight, "0px");
-        assert.equal(computed.height, "auto");
-        assert.equal(computed.overflow, "visible");
-        assert.equal(computed.transform, "none");
+    assert.equal(d.querySelectorAll(".institution-card-face,.institution-card-flip").length, 0);
+    for (const theme of ["light", "dark"]) {
+        d.documentElement.dataset.theme = theme;
+        const grid = w.getComputedStyle(d.querySelector(".institution-grid"));
+        assert.equal(grid.alignItems, "stretch");
+        assert.equal(grid.gridAutoRows, "1fr");
+        for (const card of d.querySelectorAll(".institution-tile")) {
+            const computed = w.getComputedStyle(card);
+            assert.equal(computed.display, "flex");
+            assert.equal(computed.alignSelf, "stretch");
+            assert.equal(computed.minHeight, "0px");
+            assert.equal(computed.height, "auto");
+            assert.equal(computed.padding, "0px");
+            assert.equal(computed.borderRadius, "22px");
+            assert.equal(w.getComputedStyle(card.querySelector(".institution-tile-body")).flexGrow, "1");
+            assert.equal(w.getComputedStyle(card.querySelector(".institution-tile-footer")).marginTop, "auto");
+            assert.equal(w.getComputedStyle(card.querySelector("h3")).overflowWrap, "anywhere");
+            assert.equal(w.getComputedStyle(card.querySelector("[data-institution-toggle]")).whiteSpace, "normal");
+        }
     }
     assert.equal(w.getComputedStyle(d.querySelector(".institution-actions")).display, "grid");
-    assert.equal(w.getComputedStyle(d.querySelector(".institution-summary-info-front p")).display, "block");
     assert.equal(w.getComputedStyle(d.querySelector(".institution-select-study-btn")).whiteSpace, "normal");
+    assert.equal(w.getComputedStyle(d.querySelector(".institution-dialog")).position, "fixed");
+    assert.equal(w.getComputedStyle(d.querySelector(".institution-dialog")).overflow, "auto");
     w.appI18n.changeLanguage("jp");
     assert.equal(w.getComputedStyle(d.querySelector("h1")).letterSpacing, "normal");
+    assert.equal(w.getComputedStyle(d.querySelector(".institution-tile h3")).letterSpacing, "normal");
+});
+
+test("all institution covers exist and all RU/EN/JP details remain accessible", async (t) => {
+    const { w, d, errors } = await fixture(t, "move", { feature: true });
+    d.querySelector('[data-goal="study"]').click();
+    const assets = new Set();
+    for (const language of ["ru", "en", "jp"]) {
+        w.appI18n.changeLanguage(language);
+        for (const type of ["language", "university", "college"]) {
+            d.querySelector(`[data-study="${type}"]`).click();
+            const cards = [...d.querySelectorAll(".institution-tile")];
+            assert.equal(cards.length, w.moveQA.data[type].institutions.length);
+            for (const card of cards) {
+                const cover = card.querySelector(".institution-tile-cover img");
+                assets.add(cover.getAttribute("src"));
+                assert.equal(cover.alt, ""); // Thematic illustrations, not photos of each school.
+                assert.equal(cover.getAttribute("width"), "1200");
+                assert.equal(card.querySelectorAll("button").length, 1);
+                card.querySelector("button").click();
+                const dialog = d.getElementById("institutionDialog");
+                assert.equal(dialog.querySelector("h2").textContent, card.querySelector("h3").textContent);
+                if (language !== "ru") assert.doesNotMatch(card.textContent + dialog.textContent, /[А-Яа-яЁё]/);
+                assert.equal(dialog.querySelector(".institution-link").getAttribute("rel"), "noopener noreferrer");
+                dialog.querySelector("[data-institution-close]").click();
+                assert.equal(d.activeElement, card.querySelector("button"));
+            }
+        }
+    }
+    assert.equal(assets.size, 3);
+    for (const path of assets) {
+        const bytes = await readFile(new URL("../" + path, import.meta.url));
+        assert.equal(bytes.toString("ascii", 0, 4), "RIFF");
+        assert.equal(bytes.toString("ascii", 8, 12), "WEBP");
+    }
+    assert.deepEqual(errors, []);
+});
+
+test("institution details preserve selection, favorites and filtered identity without duplicate handlers", async (t) => {
+    const { w, d, errors } = await fixture(t, "move", { feature: true });
+    const saved = [];
+    const removed = [];
+    w.JapanStartAccount = { saveItem: (...args) => saved.push(args), removeItem: (...args) => removed.push(args) };
+    d.querySelector('[data-goal="study"]').click();
+    d.querySelector('[data-study="college"]').click();
+    const sort = d.getElementById("institutionSortSelect");
+    sort.value = "priceDesc";
+    sort.dispatchEvent(new w.Event("change"));
+    const opener = d.querySelector("[data-institution-toggle]");
+    const schoolId = opener.dataset.institutionId;
+    const school = w.moveQA.data.college.institutions[Number(schoolId.split("-")[1])];
+    opener.click();
+    const dialog = d.getElementById("institutionDialog");
+    assert.equal(dialog.querySelector("h2").textContent, school.name);
+    const favorite = () => dialog.querySelector("[data-favorite-index]");
+    favorite().click();
+    assert.equal(favorite().classList.contains("saved"), true);
+    assert.equal(saved.length, 1);
+    const select = dialog.querySelector("[data-select-study-index]");
+    select.click();
+    assert.equal(select.classList.contains("selected"), true);
+    assert.equal(JSON.parse(w.localStorage.getItem("jsgSelectedStudyOption")).id, schoolId);
+    for (const language of ["en", "jp", "ru"]) w.appI18n.changeLanguage(language);
+    assert.equal(dialog.querySelector("[data-select-study-index]").classList.contains("selected"), true);
+    assert.equal(favorite().classList.contains("saved"), true);
+    favorite().click();
+    assert.equal(favorite().classList.contains("saved"), false);
+    assert.equal(removed.length, 1);
+    dialog.close(); // Native Escape follows this same close lifecycle.
+    assert.equal(d.activeElement.dataset.institutionId, schoolId);
+    d.activeElement.click();
+    d.querySelector('[data-study="university"]').click();
+    assert.equal(dialog.open, false);
+    assert.deepEqual(errors, []);
+});
+
+test("institution modal dismisses only a deliberate backdrop click and closes when filtered out", async (t) => {
+    const { w, d } = await fixture(t, "move", { feature: true });
+    d.querySelector('[data-goal="study"]').click();
+    d.querySelector('[data-study="college"]').click();
+    const opener = d.querySelector("[data-institution-toggle]");
+    opener.click();
+    const dialog = d.getElementById("institutionDialog");
+    dialog.getBoundingClientRect = () => ({ left: 10, top: 10, right: 100, bottom: 100 });
+    const pointer = (target, name, x, y) => target.dispatchEvent(new w.MouseEvent(name, { bubbles: true, clientX: x, clientY: y }));
+    pointer(dialog, "pointerdown", 50, 50);
+    pointer(dialog, "click", 0, 0);
+    assert.equal(dialog.open, true, "dragging from inside must not dismiss details");
+    pointer(dialog, "pointerdown", 0, 0);
+    pointer(dialog, "click", 0, 0);
+    assert.equal(dialog.open, false);
+    assert.equal(d.activeElement, opener);
+    opener.click();
+    const city = d.getElementById("institutionCitySelect");
+    city.value = "osaka";
+    city.dispatchEvent(new w.Event("change"));
+    assert.equal(dialog.open, false, "KCG in Kyoto is no longer in the filtered result");
+    assert.ok(d.querySelectorAll(".institution-tile").length > 0);
+    assert.ok([...d.querySelectorAll("[data-institution-toggle]")].every((button) => button.getAttribute("aria-expanded") === "false"));
 });
 
 test("video media stays width-driven and long labels can wrap without legacy minimum sizes", async (t) => {
