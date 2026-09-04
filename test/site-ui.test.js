@@ -42,7 +42,9 @@ test("all six pages share navigation, one main target, unique IDs and valid loca
         assert.equal(d.querySelector("main").getAttribute("tabindex"), "-1");
         assert.deepEqual([...d.querySelectorAll(".header .nav a")].map((a) => a.getAttribute("href")), pages.map((p) => `${p}.html`));
         assert.equal(d.querySelector('.header a[aria-current="page"]').getAttribute("href"), `${page}.html`);
-        assert.match([...d.querySelectorAll('link[rel="stylesheet"]')].at(-1).getAttribute("href"), /site-ui.css/);
+        const styles = [...d.querySelectorAll('link[rel="stylesheet"]')].map((link) => link.getAttribute("href"));
+        assert.ok(styles.some((path) => path.includes("site-ui.css")));
+        assert.match(styles.at(-1), page === "travel" ? /route-cards.css/ : /site-ui.css/);
         for (const asset of d.querySelectorAll('script[src],link[rel="stylesheet"],img[src]')) {
             const path = asset.getAttribute("src") || asset.getAttribute("href");
             if (!/^(https?:|data:)/.test(path)) await read(path.split("?")[0]);
@@ -128,6 +130,114 @@ test("route details use explicit buttons, preserve state on translation and do n
     assert.match(translated.textContent, /Hide details/);
     translated.click();
     assert.equal(d.getElementById(id).hidden, true);
+});
+
+test("all fourteen itineraries have local illustrated covers, readable source content and complete actions", async (t) => {
+    const { d } = await fixture(t, "travel", { feature: true, hash: "#readyRoutes" });
+    assert.equal(d.getElementById("readyRoutes").classList.contains("hidden-content"), false);
+    const cards = [...d.querySelectorAll("[data-route-card]")];
+    assert.equal(cards.length, 14);
+    const imageSources = new Set();
+    for (const card of cards) {
+        const img = card.querySelector(".route-cover-image");
+        const src = img.getAttribute("src"); imageSources.add(src);
+        assert.match(src, /^assets\/images\/travel\/[a-z0-9/-]+\.webp$/);
+        const bytes = await readFile(new URL("../" + src, import.meta.url));
+        assert.equal(bytes.toString("ascii", 0, 4), "RIFF");
+        assert.equal(bytes.toString("ascii", 8, 12), "WEBP");
+        assert.equal(img.getAttribute("loading"), "lazy"); assert.equal(img.alt, "");
+        assert.ok(d.getElementById(card.getAttribute("aria-labelledby")));
+        assert.ok(card.querySelector(".route-card-description").textContent.trim());
+        assert.ok(card.querySelector(".route-itinerary-list li"));
+        assert.equal(card.querySelector("[data-route-plan]").open, false);
+        for (const action of ["budget", "map", "details"]) assert.ok(card.querySelector("[data-route-" + action + "]"));
+        assert.equal(card.querySelector(".route-practical-panel").hidden, true);
+        assert.equal(card.querySelector(".route-face,.route-flip-inner"), null);
+    }
+    assert.ok(imageSources.size >= 12, "route covers should vary with the destination");
+});
+
+test("itinerary disclosure, filters and selected map route survive language changes", async (t) => {
+    const { w, d, errors } = await fixture(t, "travel", { feature: true });
+    const id = "culture-kyoto-nara";
+    const plan = () => d.querySelector('[data-route-plan="' + id + '"]');
+    plan().open = true;
+    for (const language of ["en", "jp", "ru"]) {
+        w.appI18n.changeLanguage(language);
+        assert.equal(plan().open, true);
+        const card = plan().closest("article");
+        for (const selector of [".route-cover h3", ".route-city-trail", ".route-card-actions", ".route-itinerary summary"]) {
+            if (language !== "ru") assert.doesNotMatch(card.querySelector(selector).textContent, /[А-Яа-яЁё]/);
+        }
+    }
+    d.querySelector('[data-route-filter="food"]').click();
+    assert.equal(plan(), null);
+    assert.equal(d.querySelector('[data-route-filter="food"]').getAttribute("aria-pressed"), "true");
+    assert.equal(d.querySelector('[data-route-filter="all"]').getAttribute("aria-pressed"), "false");
+    d.querySelector('[data-route-filter="all"]').click();
+    assert.equal(plan().open, true);
+    d.querySelector('[data-route-map="' + id + '"]').click();
+    assert.equal(d.querySelector('[data-route-map="' + id + '"]').getAttribute("aria-pressed"), "true");
+    assert.ok(d.querySelector('[data-route-card="' + id + '"]').classList.contains("is-map-active"));
+    assert.equal(plan().open, true);
+    w.appI18n.changeLanguage("jp");
+    assert.equal(plan().open, true);
+    assert.equal(d.querySelector('[data-route-map="' + id + '"]').getAttribute("aria-pressed"), "true");
+    d.querySelector('[data-route-map="' + id + '"]').click();
+    assert.equal(d.querySelector('[data-route-map="' + id + '"]').getAttribute("aria-pressed"), "false");
+    plan().open = false;
+    w.appI18n.changeLanguage("en");
+    assert.equal(plan().open, false);
+    assert.deepEqual(errors, []);
+});
+
+test("every itinerary can open its calculator without overwriting personal dates or traveler count", async (t) => {
+    const { w, d, errors } = await fixture(t, "travel", { feature: true });
+    const start = d.getElementById("tripStartDate"); const end = d.getElementById("tripEndDate");
+    start.value = "2027-10-01"; end.value = "2027-10-14";
+    d.getElementById("tripTravelers").value = "3";
+    for (const language of ["ru", "en", "jp"]) {
+        w.appI18n.changeLanguage(language);
+        for (const button of d.querySelectorAll("[data-route-budget]")) {
+            d.getElementById("tripBudgetDetails").open = false;
+            button.click();
+            assert.equal(d.getElementById("tripRouteSelect").value, button.dataset.routeBudget);
+            assert.equal(d.getElementById("tripBudgetDetails").open, true);
+            assert.equal(d.activeElement, d.getElementById("tripRouteSelect"));
+            assert.equal(start.value, "2027-10-01"); assert.equal(end.value, "2027-10-14");
+            assert.equal(d.getElementById("tripTravelers").value, "3");
+            assert.notEqual(d.getElementById("tripTotalRange").textContent, "¥0–0");
+        }
+    }
+    assert.deepEqual(errors, []);
+});
+
+test("route styling isolates artwork, preserves natural height and supports accessible fallbacks", async (t) => {
+    const { w, d } = await fixture(t, "travel", { feature: true });
+    const css = await read("assets/css/route-cards.css");
+    const style = d.createElement("style");
+    style.textContent = await read("assets/css/style.css") + "\n" + await read("assets/css/site-ui.css") + "\n" + css;
+    d.head.append(style);
+    const card = d.querySelector(".route-visual-card");
+    assert.equal(w.getComputedStyle(card).height, "auto");
+    assert.equal(w.getComputedStyle(card).minHeight, "0px");
+    assert.equal(w.getComputedStyle(card.querySelector(".route-cover")).position, "relative");
+    assert.equal(w.getComputedStyle(card.querySelector(".route-cover-image")).position, "absolute");
+    assert.equal(w.getComputedStyle(card.querySelector(".route-cover-image")).objectFit, "cover");
+    assert.equal(w.getComputedStyle(card.querySelector(".route-cover h3")).color, "rgb(255, 255, 255)");
+    assert.equal(w.getComputedStyle(card.querySelector(".route-action")).whiteSpace, "normal");
+    assert.equal(w.getComputedStyle(card.querySelector(".route-action")).overflowWrap, "anywhere");
+    assert.equal(w.getComputedStyle(card.querySelector(".route-plan-open")).display, "none");
+    card.querySelector("details").open = true;
+    assert.equal(w.getComputedStyle(card.querySelector(".route-plan-closed")).display, "none");
+    assert.equal(w.getComputedStyle(card.querySelector(".route-plan-open")).display, "inline");
+    for (const preference of ["prefers-reduced-motion", "prefers-reduced-transparency", "forced-colors"]) assert.ok(css.includes(preference));
+    assert.match(css, /max-width: 380px/);
+    // Worst case: pure-white image beneath the 78% navy text backing.
+    const luminance = [8, 17, 32].map(c => (c * .78 + 255 * .22) / 255).map(c => c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4);
+    const contrast = 1.05 / (luminance[0] * .2126 + luminance[1] * .7152 + luminance[2] * .0722 + .05);
+    assert.ok(contrast >= 4.5);
+    assert.match(css, /background: rgb\(8 17 32 \/ 78%\)/);
 });
 
 test("move goal is immediately available and both study and work choices remain interactive", async (t) => {
