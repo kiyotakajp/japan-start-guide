@@ -111,7 +111,7 @@ test("travel starts with mode choice and budget opens from a link or a direct an
     assert.equal(direct.d.getElementById("tripBudgetDetails").open, true);
 });
 
-test("route details use explicit buttons, preserve state on translation and do not flip whole cards", async (t) => {
+test("route flips use explicit buttons and preserve the visible side on translation", async (t) => {
     const { d, w } = await fixture(t, "travel", { feature: true });
     const button = d.querySelector("[data-route-details]");
     assert.ok(button);
@@ -127,7 +127,8 @@ test("route details use explicit buttons, preserve state on translation and do n
     w.appI18n.changeLanguage("en");
     const translated = d.querySelector(`[aria-controls="${id}"]`);
     assert.equal(translated.getAttribute("aria-expanded"), "true");
-    assert.match(translated.textContent, /Hide details/);
+    assert.match(translated.textContent, /Back to cover/);
+    assert.equal(translated.closest("article").querySelector(".route-side-front").hidden, true);
     translated.click();
     assert.equal(d.getElementById(id).hidden, true);
 });
@@ -149,9 +150,10 @@ test("all fourteen itineraries have local illustrated covers, readable source co
         assert.ok(d.getElementById(card.getAttribute("aria-labelledby")));
         assert.ok(card.querySelector(".route-card-description").textContent.trim());
         assert.ok(card.querySelector(".route-itinerary-list li"));
-        assert.equal(card.querySelector("[data-route-plan]").open, false);
+        assert.equal(card.querySelector("[data-route-plan]").open, true);
         for (const action of ["budget", "map", "details"]) assert.ok(card.querySelector("[data-route-" + action + "]"));
-        assert.equal(card.querySelector(".route-practical-panel").hidden, true);
+        assert.equal(card.querySelector(".route-side-back").hidden, true);
+        assert.equal(card.querySelector(".route-side-front").hidden, false);
         assert.equal(card.querySelector(".route-face,.route-flip-inner"), null);
     }
     assert.ok(imageSources.size >= 12, "route covers should vary with the destination");
@@ -219,6 +221,10 @@ test("route styling isolates artwork, preserves natural height and supports acce
     style.textContent = await read("assets/css/style.css") + "\n" + await read("assets/css/site-ui.css") + "\n" + css;
     d.head.append(style);
     const card = d.querySelector(".route-visual-card");
+    const gridStyle = w.getComputedStyle(d.getElementById("readyRoutesGrid"));
+    assert.equal(gridStyle.gridAutoRows, "auto", "legacy 1fr rows must not equalize the whole catalogue");
+    assert.equal(gridStyle.alignItems, "start", "legacy !important stretch must be overridden");
+    assert.equal(w.getComputedStyle(card).alignSelf, "start");
     assert.equal(w.getComputedStyle(card).height, "auto");
     assert.equal(w.getComputedStyle(card).minHeight, "0px");
     assert.equal(w.getComputedStyle(card.querySelector(".route-cover")).position, "relative");
@@ -227,10 +233,11 @@ test("route styling isolates artwork, preserves natural height and supports acce
     assert.equal(w.getComputedStyle(card.querySelector(".route-cover h3")).color, "rgb(255, 255, 255)");
     assert.equal(w.getComputedStyle(card.querySelector(".route-action")).whiteSpace, "normal");
     assert.equal(w.getComputedStyle(card.querySelector(".route-action")).overflowWrap, "anywhere");
-    assert.equal(w.getComputedStyle(card.querySelector(".route-plan-open")).display, "none");
-    card.querySelector("details").open = true;
-    assert.equal(w.getComputedStyle(card.querySelector(".route-plan-closed")).display, "none");
-    assert.equal(w.getComputedStyle(card.querySelector(".route-plan-open")).display, "inline");
+    assert.equal(w.getComputedStyle(card.querySelector(".route-side-back")).display, "none");
+    card.querySelector("[data-route-details]").click();
+    assert.equal(w.getComputedStyle(card.querySelector(".route-side-front")).display, "none");
+    assert.notEqual(w.getComputedStyle(card.querySelector(".route-side-back")).display, "none");
+    assert.equal(w.getComputedStyle(card.querySelector(".route-side-back")).height, "auto");
     for (const preference of ["prefers-reduced-motion", "prefers-reduced-transparency", "forced-colors"]) assert.ok(css.includes(preference));
     assert.match(css, /max-width: 380px/);
     // Worst case: pure-white image beneath the 78% navy text backing.
@@ -238,6 +245,59 @@ test("route styling isolates artwork, preserves natural height and supports acce
     const contrast = 1.05 / (luminance[0] * .2126 + luminance[1] * .7152 + luminance[2] * .0722 + .05);
     assert.ok(contrast >= 4.5);
     assert.match(css, /background: rgb\(8 17 32 \/ 78%\)/);
+});
+
+test("every card has one visible side with return and Escape focus management in all languages", async (t) => {
+    const { w, d, errors } = await fixture(t, "travel", { feature: true });
+    for (const language of ["ru", "en", "jp"]) {
+        w.appI18n.changeLanguage(language);
+        for (const card of d.querySelectorAll("[data-route-card]")) {
+            const front = card.querySelector(".route-side-front");
+            const back = card.querySelector(".route-side-back");
+            const trigger = card.querySelector("[data-route-details]");
+            const backButton = card.querySelector("[data-route-return]");
+            trigger.click();
+            assert.equal(card.dataset.routeSide, "back");
+            assert.equal(front.hidden, true); assert.equal(back.hidden, false);
+            assert.equal(d.activeElement, backButton);
+            assert.ok(back.contains(d.getElementById(card.getAttribute("aria-labelledby"))));
+            backButton.click();
+            assert.equal(front.hidden, false); assert.equal(back.hidden, true);
+            assert.equal(d.activeElement, trigger);
+            trigger.click();
+            backButton.dispatchEvent(new w.KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+            assert.equal(front.hidden, false); assert.equal(back.hidden, true);
+            assert.equal(d.activeElement, trigger);
+            assert.equal(trigger.getAttribute("aria-expanded"), "false");
+        }
+    }
+    const card = d.querySelector("[data-route-card]");
+    card.querySelector("[data-route-details]").click();
+    card.querySelector('[data-route-section$=":transport"]').open = true;
+    w.appI18n.changeLanguage("en");
+    assert.equal(d.querySelector("[data-route-card]").dataset.routeSide, "back");
+    assert.equal(d.querySelector('[data-route-section$=":transport"]').open, true);
+    assert.deepEqual(errors, []);
+});
+
+test("card turn animation is optional and respects reduced motion", async (t) => {
+    const { w, d } = await fixture(t, "travel", { feature: true });
+    const animations = [];
+    w.HTMLElement.prototype.animate = function (frames, options) { animations.push({ frames, options }); };
+    w.matchMedia = () => ({ matches: false });
+    const trigger = d.querySelector("[data-route-details]");
+    trigger.click(); trigger.click();
+    assert.equal(animations.length, 2);
+    assert.match(animations[0].frames[0].transform, /rotateY\(-75deg\)/);
+    assert.equal(animations[0].options.duration, 280);
+    w.matchMedia = () => ({ matches: true });
+    trigger.click();
+    assert.equal(animations.length, 2);
+    assert.equal(trigger.closest("article").dataset.routeSide, "back");
+    delete w.HTMLElement.prototype.animate;
+    w.matchMedia = () => ({ matches: false });
+    trigger.click();
+    assert.equal(trigger.closest("article").dataset.routeSide, "front");
 });
 
 test("move goal is immediately available and both study and work choices remain interactive", async (t) => {
