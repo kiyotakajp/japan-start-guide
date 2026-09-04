@@ -210,6 +210,26 @@ test("load failure offers retry without showing fake empty data", async (t) => {
     await tick();
     assert.equal(d.getElementById("accountDashboard").hidden, false);
 });
+test("long profile text and all planner views survive language changes without losing records", async (t) => {
+    const { document: d, w, user, data, errors } = await fixture(t);
+    user.displayName = "ОченьДлинноеИмя".repeat(4);
+    user.email = "long-address-for-layout-checking@example.com";
+    w.testAccount.state.user = user;
+    w.testAccount.renderAccount();
+    for (const language of ["ru", "en", "jp"]) {
+        w.testAccount.changeLanguage(language);
+        for (const button of d.querySelectorAll("[data-view]")) {
+            button.click();
+            assert.equal(d.getElementById(`view-${button.dataset.view}`).hidden, false);
+            assert.ok(d.getElementById("plannerViewTitle").textContent.trim());
+        }
+        assert.equal(d.getElementById("accountUserName").textContent, user.displayName);
+        assert.equal(w.testAccount.state.plans.length, data.plans.length);
+        assert.equal(w.testAccount.state.savedItems.length, data.savedItems.length);
+    }
+    assert.deepEqual(errors, []);
+});
+
 test("language, theme, profile saving and logout preserve the account flow", async (t) => {
     const { document: d, w, user, submit } = await fixture(t);
     d.querySelector('[data-lang="en"]').click();

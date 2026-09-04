@@ -64,7 +64,7 @@ html body.site-refresh {
     --soft-shadow: none; --shadow: none;
     background: radial-gradient(ellipse 780px 580px at 8% 3%, var(--ui-glow-blue), transparent 75%), radial-gradient(ellipse 740px 650px at 96% 10%, var(--ui-glow-violet), transparent 75%), radial-gradient(ellipse 900px 700px at 50% 65%, var(--ui-glow-pink), transparent 75%), var(--ui-bg); color: var(--ui-ink);
     font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, "Noto Sans", sans-serif;
-    font-size: 16px; line-height: 1.6; -webkit-font-smoothing: antialiased;
+    font-size: 1rem; line-height: 1.6; -webkit-font-smoothing: antialiased;
 }
 html body.site-refresh::before, html body.site-refresh::after { display: none; }
 html body.site-refresh .container { width: min(var(--ui-width), calc(100% - 64px)); }
@@ -311,7 +311,7 @@ html body.site-refresh .ready-route-card .route-face-back > :is(.route-card-top,
 html body.site-refresh .ready-route-card .route-back-scroll { max-height: none !important; overflow: visible !important; }
 html body.site-refresh .ready-route-card .route-front-footer .route-actions { position: static !important; display: flex !important; flex-wrap: wrap; justify-content: flex-start !important; align-items: center !important; gap: 8px !important; }
 html body.site-refresh .ready-route-card :is(.route-day-item p,.route-mini-list li,.route-back-section p,.route-price-note) { font-size: 13px !important; line-height: 1.6 !important; }
-html body.site-refresh .ready-route-card .route-actions .btn { min-height: 44px !important; height: auto !important; padding: 10px 14px !important; font-size: 13px !important; white-space: normal; border: 1px solid var(--ui-line) !important; border-radius: 8px !important; background: var(--ui-surface) !important; color: var(--ui-ink) !important; box-shadow: none !important; }
+html body.site-refresh .ready-route-card .route-actions .btn { min-height: 44px !important; height: auto !important; padding: 10px 14px !important; font-size: 14px !important; white-space: normal !important; min-width: 0; max-width: 100%; overflow-wrap: anywhere; text-align: center; border: 1px solid var(--ui-line) !important; border-radius: 8px !important; background: var(--ui-surface) !important; color: var(--ui-ink) !important; box-shadow: none !important; }
 
 /* Services and the private planner share the same surfaces and controls. */
 html body.site-refresh .services-hero-grid { grid-template-columns: 1.25fr .75fr; gap: 42px; align-items: center; }
@@ -435,6 +435,42 @@ html body.site-refresh :is(.move-choice-card,.work-path-card,.service-card,.trav
     html body.site-refresh .ui-hero-image figcaption { bottom: 21px; left: 21px; right: 21px; }
 }
 @media(min-width:601px) and (max-width:740px) { html body.site-refresh .planner-content { padding-left: 0; } }
+/* Content, not a fixed face height, determines a school's card height. */
+html body.site-refresh .institution-grid { grid-template-columns: repeat(auto-fit,minmax(min(100%,320px),1fr)); align-items: start; }
+html body.site-refresh :is(.institution-card-flip,.institution-card-flip-inner,.institution-card-face) { min-width: 0; min-height: 0 !important; height: auto !important; max-height: none !important; }
+html body.site-refresh .institution-card-flip { perspective: none !important; cursor: auto; background: var(--ui-glass); border: 1px solid var(--ui-glass-edge); border-radius: var(--ui-radius); }
+html body.site-refresh .institution-card-flip-inner { display: block; transform: none !important; transform-style: flat !important; transition: none !important; }
+html body.site-refresh .institution-card-face { position: relative !important; inset: auto !important; transform: none !important; overflow: visible !important; background: transparent; border: 0; box-shadow: none !important; }
+html body.site-refresh .institution-card-back { border-top: 1px solid var(--ui-line); border-radius: 0; }
+html body.site-refresh .institution-summary-footer-front { margin-top: 20px; }
+html body.site-refresh .institution-card-front .institution-summary-info-front p { display: block; overflow: visible; -webkit-line-clamp: unset; }
+html body.site-refresh .institution-card-top { flex-wrap: wrap; }
+html body.site-refresh .institution-card-top > div { min-width: 0; }
+html body.site-refresh .institution-actions { display: grid; grid-template-columns: minmax(0,1fr) 48px; align-items: stretch; }
+html body.site-refresh .institution-actions :is(.institution-select-study-btn,.institution-link) { min-width: 0; max-width: 100%; height: auto; min-height: 44px; white-space: normal; overflow-wrap: anywhere; font-family: inherit; font-size: .875rem; line-height: 1.5; font-weight: 600; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--ui-line); background: var(--ui-surface); color: var(--ui-ink); box-shadow: none; text-align: center; }
+html body.site-refresh .institution-actions .institution-select-study-btn.selected { background: var(--ui-accent); color: var(--ui-surface); }
+html body.site-refresh .institution-actions .institution-link { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; }
+html body.site-refresh :is(.ui-hero-grid,.ui-feature-grid,.ui-about-grid,.services-hero-grid,.planner-grid,.planner-stats,.trip-budget-form,.trip-budget-layout,.video-heading,.planner-dialog) > * { min-width: 0; }
+html body.site-refresh :is(.institution-card,.planner-card,.video-answer,.service-card,.ready-route-card,.move-result) { overflow-wrap: anywhere; }
+html body.site-refresh :is(.institution-actions,.video-meta,.planner-card-head) { flex-wrap: wrap; }
+html body.site-refresh .planner-card-head > div { min-width: 0; overflow-wrap: anywhere; }
+html body.site-refresh .account-counter { height: auto; min-height: 34px; max-width: 100%; padding-block: 6px; white-space: normal; text-align: center; overflow-wrap: anywhere; }
+html body.site-refresh .video-play-label { max-width: calc(100% - 24px); white-space: normal; text-align: center; }
+html body.site-refresh :is(.btn,.requirement-button,.option-btn,.video-topics button,.video-question,.planner-nav button) { min-width: 0; max-width: 100%; height: auto; white-space: normal !important; overflow-wrap: anywhere; }
+html body.site-refresh :is(input,select,textarea) { min-width: 0; max-width: 100%; box-sizing: border-box; }
+html body.site-refresh :is(.video-chapters button,.video-editor button,.video-channel,.site-footer-inner a) { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+html body.site-refresh :is(.video-controls label,.video-topics button,.video-chapters button,.trip-field label,.trip-summary-lines div,.institution-filter-field label) { font-size: .875rem; }
+html body.site-refresh :is(.section-text,.video-heading p:not(.video-eyebrow),.video-question strong) { font-size: 1rem; }
+html body.site-refresh :is(h1,h2,h3,h4,p,label,.nav a) { overflow-wrap: anywhere; }
+html body.site-refresh :is(.institution-info,.institution-summary-info,.requirement-detail-card,.service-card,.video-summary) p { font-size: 1rem; line-height: 1.65; }
+html[lang="ja"] body.site-refresh :is(h1,h2,h3,h4) { letter-spacing: normal !important; line-height: 1.5 !important; word-break: normal; line-break: strict; }
+@media(max-width:600px) {
+    html body.site-refresh .container { width: calc(100% - 32px); }
+    html body.site-refresh .institution-card-face { padding: 18px; }
+    html body.site-refresh :is(.institution-actions .btn,.video-actions .btn) { flex: 1 1 100%; }
+    html body.site-refresh .header .nav a { font-size: .875rem !important; }
+    html body.site-refresh .header .logo { font-size: 1.125rem !important; white-space: normal; overflow-wrap: anywhere; }
+}
 /* Honor readability and operating-system accessibility preferences. */
 @media(prefers-reduced-transparency:reduce) {
     :root, html[data-theme="dark"] {

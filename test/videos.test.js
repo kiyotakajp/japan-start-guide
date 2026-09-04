@@ -210,6 +210,26 @@ test("owner form handles real YouTube URL parsing, draft edits and strict chapte
     assert.ok(put); assert.equal(put.body.published, false); assert.equal(put.body.chapters[1].seconds, 200);
     assert.ok(d.getElementById("videoEditorList").textContent.includes("Новый вопрос"));
 });
+test("owner editor translates labels live without losing an unsaved Russian draft", async (t) => {
+    const { w, d, calls } = await domFixture(t, { signedIn: true, editor: true });
+    d.querySelector('#videoEditor > button').click();
+    const form = d.getElementById("videoEditorForm");
+    form.elements.question.value = "Мой ещё не сохранённый вопрос";
+    form.elements.summary.value = "Моё описание видео, которое нельзя потерять.";
+    form.elements.question.dispatchEvent(new w.Event("input", { bubbles: true }));
+    for (const language of ["en", "jp"]) {
+        w.changeVideoLanguage(language);
+        assert.equal(d.getElementById("videoEditorForm"), form);
+        assert.equal(form.elements.question.value, "Мой ещё не сохранённый вопрос");
+        assert.equal(form.elements.summary.value, "Моё описание видео, которое нельзя потерять.");
+        for (const label of d.querySelectorAll("#videoEditor [data-video-text]")) assert.doesNotMatch(label.textContent, /[А-Яа-яЁё]/);
+        for (const element of d.querySelectorAll("[data-video-aria]")) assert.doesNotMatch(element.getAttribute("aria-label"), /[А-Яа-яЁё]/);
+        assert.doesNotMatch(form.elements.chapters.placeholder, /[А-Яа-яЁё]/);
+        assert.equal(form.elements.question.lang, "ru");
+    }
+    assert.ok(!calls.some((call) => call.options.method === "PUT"));
+});
+
 test("question and summary text cannot inject executable HTML", async (t) => {
     const { d } = await domFixture(t, { items: [{ ...seedVideos[0], question: '<img src=x onerror="alert(1)">', summary: "<script>alert(1)</script>" }] });
     assert.equal(d.getElementById("videoQuestionTitle").querySelector("img"), null);

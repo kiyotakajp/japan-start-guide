@@ -7,7 +7,7 @@ import { JSDOM, VirtualConsole } from "jsdom";
 const pages = ["index", "move", "travel", "videos", "services", "account"];
 const read = (path) => readFile(new URL(`../${path}`, import.meta.url), "utf8");
 const markup = Object.fromEntries(await Promise.all(pages.map(async (page) => [page, await read(`${page}.html`)])));
-const scripts = Object.fromEntries(await Promise.all(["script", "site-ui", "travel", "move", "services"].map(async (name) => [name, await read(`assets/js/${name}.js`)])));
+const scripts = Object.fromEntries(await Promise.all(["script", "site-ui", "travel", "move-detail-copy", "move", "services"].map(async (name) => [name, await read(`assets/js/${name}.js`)])));
 const tick = async () => { for (let i = 0; i < 3; i++) await new Promise(setImmediate); };
 
 async function fixture(t, page = "index", { feature = false, hash = "" } = {}) {
@@ -23,8 +23,9 @@ async function fixture(t, page = "index", { feature = false, hash = "" } = {}) {
     w.fetch = () => { throw new Error("Presentation tests must not access external services"); };
     // Separate classic script evaluations preserve browser load order and avoid
     // hoisting a feature's t() wrapper into the shared script's initialization.
-    for (const source of [scripts.script, feature && scripts[page], scripts["site-ui"]].filter(Boolean)) runInContext(source, dom.getInternalVMContext());
+    for (const source of [scripts.script, feature && page === "move" && scripts["move-detail-copy"], feature && scripts[page], scripts["site-ui"]].filter(Boolean)) runInContext(source, dom.getInternalVMContext());
     runInContext("window.uiTranslations = translations;", dom.getInternalVMContext());
+    if (feature && page === "move") runInContext("window.moveQA = { data: moveData, getRequirementInfo, getLocalizedRequirements, getLocalizedInstitution };", dom.getInternalVMContext());
     await tick();
     assert.deepEqual(errors, []);
     return { w, d: w.document, media, errors };
@@ -157,6 +158,107 @@ test("service detail controls expose expanded state and keep the request form av
     assert.equal(d.getElementById("serviceRequestForm").classList.contains("hidden-content"), false);
 });
 
+test("all shared translation keys and accessibility labels are present in all three languages", async (t) => {
+    for (const page of pages.filter((name) => name !== "account")) {
+        const { d, w } = await fixture(t, page);
+        const keys = Object.keys(w.uiTranslations.ru).sort();
+        for (const language of ["ru", "en", "jp"]) {
+            assert.deepEqual(Object.keys(w.uiTranslations[language]).sort(), keys);
+            w.appI18n.changeLanguage(language);
+            for (const attribute of ["data-i18n", "data-i18n-placeholder", "data-i18n-title", "data-i18n-aria-label"]) {
+                for (const element of d.querySelectorAll(`[${attribute}]`)) {
+                    const key = element.getAttribute(attribute);
+                    assert.ok(w.uiTranslations[language][key]?.trim(), `${page}/${language}/${key}`);
+                    if (attribute === "data-i18n-aria-label") assert.equal(element.getAttribute("aria-label"), w.uiTranslations[language][key]);
+                }
+            }
+        }
+    }
+});
+
+test("all school admissions and document details retain specific translations without Russian fallbacks", async (t) => {
+    const { w } = await fixture(t, "move", { feature: true });
+    const qa = w.moveQA;
+    assert.equal(Object.keys(w.moveDetailTranslations.entrance).length, 33);
+    assert.equal(Object.keys(w.moveDetailTranslations.requirements).length, 20);
+    for (const language of ["en", "jp"]) {
+        w.appI18n.changeLanguage(language);
+        for (const [type, data] of Object.entries(qa.data)) {
+            if (!data.requirements) continue;
+            const translated = qa.getLocalizedRequirements(type);
+            assert.equal(translated.items.length, data.requirements.items.length);
+            translated.items.forEach((item, index) => {
+                const original = qa.getRequirementInfo(data.requirements.items[index]);
+                assert.ok(w.moveDetailTranslations.requirements[original.title], original.title);
+                assert.equal(item.bullets.length, original.bullets.length);
+                assert.doesNotMatch(JSON.stringify(item), /[А-Яа-яЁё]/, `${type}/${language}/${index}`);
+                assert.doesNotMatch(item.description, /important item to check|重要な項目です/);
+            });
+            for (const school of data.institutions) {
+                const view = qa.getLocalizedInstitution(school);
+                for (const key of ["level", "cost", "direction", "audience", "review", "entrance"]) if (view[key]) assert.doesNotMatch(view[key], /[А-Яа-яЁё]/, `${school.name}/${language}/${key}`);
+                if (school.entrance) assert.equal(view.entrance, w.moveDetailTranslations.entrance[school.name][language === "jp" ? 1 : 0]);
+            }
+        }
+    }
+    assert.equal(qa.getRequirementInfo("Справка об окончании японской языковой школы").title, "Справка из японской языковой школы");
+    assert.equal(qa.getRequirementInfo("Для сильных японских программ: EJU по японскому часто важнее самого JLPT").title, "EJU / BJT");
+});
+
+test("school details open explicitly, survive translation and do not intercept child controls", async (t) => {
+    const { w, d, errors } = await fixture(t, "move", { feature: true });
+    d.querySelector('[data-goal="study"]').click();
+    for (const type of ["language", "university", "college"]) {
+        d.querySelector(`[data-study="${type}"]`).click();
+        const card = d.querySelector("[data-institution-card-index]");
+        assert.ok(card);
+        assert.equal(card.hasAttribute("role"), false);
+        assert.equal(card.hasAttribute("tabindex"), false);
+        const button = card.querySelector("[data-institution-toggle]");
+        const panel = d.getElementById(button.getAttribute("aria-controls"));
+        assert.equal(panel.hidden, true);
+        card.click(); assert.equal(panel.hidden, true);
+        button.click(); assert.equal(panel.hidden, false);
+        const child = panel.querySelector("button");
+        const event = new w.KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true });
+        child.dispatchEvent(event); assert.equal(event.defaultPrevented, false);
+        for (const language of ["en", "jp", "ru"]) {
+            w.appI18n.changeLanguage(language);
+            const currentButton = d.querySelector("[data-institution-toggle]");
+            assert.equal(currentButton.getAttribute("aria-expanded"), "true");
+            assert.equal(d.getElementById(currentButton.getAttribute("aria-controls")).hidden, false);
+        }
+        d.querySelector("[data-institution-toggle]").click();
+        assert.equal(d.querySelector(".institution-card-back").hidden, true);
+        const ids = [...d.querySelectorAll("[id]")].map((node) => node.id);
+        assert.equal(ids.length, new Set(ids).size);
+    }
+    assert.deepEqual(errors, []);
+});
+
+test("school layout guardrails override legacy clipping, fixed heights and flip styles", async (t) => {
+    const { w, d } = await fixture(t, "move", { feature: true });
+    const style = d.createElement("style");
+    style.textContent = await read("assets/css/style.css") + "\n" + await read("assets/css/site-ui.css");
+    d.head.append(style);
+    d.querySelector('[data-goal="study"]').click();
+    d.querySelector('[data-study="college"]').click();
+    d.querySelector("[data-institution-toggle]").click();
+    for (const face of d.querySelectorAll(".institution-card-face")) {
+        const computed = w.getComputedStyle(face);
+        assert.equal(computed.position, "relative");
+        assert.equal(computed.minHeight, "0px");
+        assert.equal(computed.height, "auto");
+        assert.equal(computed.overflow, "visible");
+        assert.equal(computed.transform, "none");
+    }
+    assert.equal(w.getComputedStyle(d.querySelector(".institution-actions")).display, "grid");
+    assert.equal(w.getComputedStyle(d.querySelector(".institution-summary-info-front p")).display, "block");
+    assert.equal(w.getComputedStyle(d.querySelector(".institution-select-study-btn")).whiteSpace, "normal");
+    w.appI18n.changeLanguage("jp");
+    assert.equal(w.getComputedStyle(d.querySelector("h1")).letterSpacing, "normal");
+});
+
 test("shared text and button color pairs meet normal-text contrast in both themes", async () => {
     const css = await read("assets/css/site-ui.css");
     const channels = (hex) => hex.match(/[a-f\d]{2}/gi).map((part) => parseInt(part, 16));
@@ -209,5 +311,5 @@ test("glass stylesheet parses and preserves reduced-transparency and high-contra
     assert.match(css, /@media\(forced-colors:active\)/);
     assert.match(css, /--ui-glass: var\(--ui-surface\)/);
     assert.doesNotMatch(css, /#(?:2c5542|24392f|b4d6ad|171e1a)\b/i);
-    for (const page of pages) assert.match(markup[page], /site-ui\.css\?v=glass-v1/);
+    for (const page of pages) assert.match(markup[page], /site-ui\.css\?v=polish-v1/);
 });

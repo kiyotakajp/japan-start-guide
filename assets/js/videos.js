@@ -5,11 +5,29 @@
         en: { eyebrow: "PERSONAL EXPERIENCE", heading: "Your question about Japan. My answer on video.", intro: "From your first plans to daily life. Choose a question and find the relevant chapter.", channel: "My YouTube channel ↗", searchLabel: "What would you like to know?", search: "Search questions in Russian: школа, квартира…", all: "All questions", move: "Moving", study: "Study", money: "Money", housing: "Housing", work: "Work", travel: "Travel", life: "Daily life", count: "Questions found: ", emptyTitle: "No matching questions yet", emptyText: "Try another word or suggest a topic to Max.", reset: "Show all", privacy: "The YouTube player loads only after a click. If playback is unavailable here, open the video on YouTube.", language: "Videos and questions in Russian", watch: "Watch on YouTube ↗", save: "Save to my account", saved: "Saved ✓", saving: "Saving…", share: "Share question", copied: "Question link copied.", copyFallback: "Question link: ", login: "Sign in or register →", needLogin: "Sign in to save this video. Then return here and click Save.", next: "Next step on this site", disclaimer: "Personal experience as of the episode date, not individual advice. Prices and rules change: check current official information before making decisions.", suggestTitle: "Didn't find your question?", suggestText: "Suggest a future episode or tell Max what needs more explanation.", suggest: "Suggest a topic on Telegram ↗", play: "▶ Open video", published: "Published: ", loadError: "Could not load the collection. Try again or visit the YouTube channel.", retry: "Try again", saveError: "Could not save. Check your connection and try again.", saveDone: "Added to your account → Saved → Videos.", next_study: "Compare study options →", next_move: "Plan your move →", next_work: "Explore work options →", next_travel: "Choose cities and places →", next_budget: "Plan your own budget →", next_preparation: "Add preparation tasks →", invalidLink: "Question not found. Choose another question from the list." },
         jp: { eyebrow: "実体験から", heading: "日本についての疑問に、動画で答えます。", intro: "最初の計画から日常生活まで。質問を選んで、知りたい内容を見つけましょう。", channel: "YouTubeチャンネル ↗", searchLabel: "何を知りたいですか？", search: "ロシア語で検索：школа、квартира…", all: "すべて", move: "移住", study: "留学", money: "お金", housing: "住まい", work: "仕事", travel: "旅行", life: "日本での生活", count: "質問数：", emptyTitle: "該当する質問がありません", emptyText: "別の言葉で検索するか、テーマを提案してください。", reset: "すべて表示", privacy: "クリックした後にYouTubeプレーヤーを読み込みます。再生できない場合はYouTubeで開いてください。", language: "動画・質問はロシア語です", watch: "YouTubeで見る ↗", save: "アカウントに保存", saved: "保存済み ✓", saving: "保存中…", share: "質問を共有", copied: "リンクをコピーしました。", copyFallback: "質問のリンク：", login: "ログイン・新規登録 →", needLogin: "保存するにはログインしてください。その後ここに戻って保存を押してください。", next: "サイトでの次のステップ", disclaimer: "公開時点の個人的な経験であり、個別の助言ではありません。料金や規則は変わるため、判断する前に最新の公式情報を確認してください。", suggestTitle: "知りたい質問がありませんか？", suggestText: "次回のテーマや、もっと説明してほしいことを教えてください。", suggest: "Telegramでテーマを提案 ↗", play: "▶ 動画を開く", published: "公開日：", loadError: "動画一覧を読み込めませんでした。再試行するかYouTubeで開いてください。", retry: "再試行", saveError: "保存できませんでした。接続を確認して再試行してください。", saveDone: "アカウント → 保存済み → 動画に追加しました。", next_study: "留学先を比較する →", next_move: "移住計画を立てる →", next_work: "就職の選択肢を見る →", next_travel: "都市・場所を選ぶ →", next_budget: "自分の予算を立てる →", next_preparation: "準備タスクを追加する →", invalidLink: "質問が見つかりません。一覧から選択してください。" }
     };
+    Object.assign(copy.ru, { topicsLabel: "Темы", questionsLabel: "Вопросы", chaptersLabel: "Главы видео", chaptersExample: "00:00 Вступление\n03:20 Главный вопрос" });
+    Object.assign(copy.en, {
+        topicsLabel: "Topics", questionsLabel: "Questions", chaptersLabel: "Video chapters", chaptersExample: "00:00 Introduction\n03:20 Main question",
+        editor: "Manage videos", editorHelp: "Owner only. Add a video link, write a question and choose a topic. Drafts are hidden from visitors. Questions and descriptions are in Russian.",
+        add: "+ Add a question", edit: "Edit", draft: "Draft", public: "Published", question: "Visitor question", url: "YouTube link", title: "Episode title", summary: "Answer summary", date: "Publication date", topic: "Topic", nextStep: "Next step",
+        chapters: "Chapters: timestamp and title, one per line (optional)", publish: "Show to visitors", submit: "Save question", cancel: "Cancel",
+        invalidVideo: "Enter a valid youtube.com/watch, youtube.com/shorts or youtu.be link.", invalidChapters: "Use 03:20 Chapter title. Up to 12 chapters; timestamps cannot exceed 24 hours.",
+        editorSaved: "Question saved. The collection has been updated.", editorError: "Could not save the question. Check the fields and try again.", confirmLeave: "Discard unsaved changes?"
+    });
+    Object.assign(copy.jp, {
+        topicsLabel: "テーマ", questionsLabel: "質問", chaptersLabel: "動画のチャプター", chaptersExample: "00:00 はじめに\n03:20 メインの質問",
+        editor: "動画を管理", editorHelp: "管理者にのみ表示されます。動画リンクと質問を入力し、テーマを選んでください。下書きは公開されません。質問と説明文はロシア語で入力してください。",
+        add: "+ 質問を追加", edit: "編集", draft: "下書き", public: "公開済み", question: "視聴者の質問", url: "YouTubeリンク", title: "動画タイトル", summary: "回答の要約", date: "公開日", topic: "テーマ", nextStep: "次のステップ",
+        chapters: "チャプター：時刻とタイトルを1行ずつ入力（任意）", publish: "公開する", submit: "質問を保存", cancel: "キャンセル",
+        invalidVideo: "youtube.com/watch、youtube.com/shorts、youtu.beの有効なリンクを入力してください。", invalidChapters: "「03:20 タイトル」の形式で入力してください。最大12件、時刻は24時間以内です。",
+        editorSaved: "質問を保存し、一覧を更新しました。", editorError: "保存できませんでした。入力内容を確認して再試行してください。", confirmLeave: "未保存の変更を破棄しますか？"
+    });
     const topics = ["all", "move", "study", "money", "housing", "work", "travel", "life"];
     const nextSteps = { study: "move.html#study", move: "move.html", work: "move.html#work", travel: "travel.html", budget: "account.html#budget", preparation: "account.html#preparation" };
     const el = (id) => document.getElementById(id);
     const t = (key) => (copy[window.appI18n?.getLanguage()] || copy.ru)[key] || copy.ru[key] || key;
     const node = (tag, text, className) => { const item = document.createElement(tag); if (text) item.textContent = text; if (className) item.className = className; return item; };
+    const translatedNode = (tag, key) => { const item = node(tag, t(key)); item.dataset.videoText = key; return item; };
     const state = { items: [], selected: null, topic: new URLSearchParams(location.search).get("topic") || "all", search: "", start: 0, csrf: "", signedIn: false, saved: new Set(), saving: new Set(), editorItems: [], editorId: null, editorDirty: false };
     if (!topics.includes(state.topic)) state.topic = "all";
     const timestamp = (seconds) => seconds >= 3600 ? `${Math.floor(seconds / 3600)}:${String(Math.floor(seconds / 60) % 60).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}` : `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
@@ -23,6 +41,8 @@
     }
     function translate() {
         document.querySelectorAll("[data-video-text]").forEach((item) => { item.textContent = t(item.dataset.videoText); });
+        document.querySelectorAll("[data-video-aria]").forEach((item) => { item.setAttribute("aria-label", t(item.dataset.videoAria)); });
+        document.querySelectorAll("[data-video-placeholder]").forEach((item) => { item.placeholder = t(item.dataset.videoPlaceholder); });
         el("videoSearch").placeholder = t("search");
         document.title = `${t("all")} · Max in Japan — Japan Start Guide`;
         renderTopics();
@@ -158,7 +178,9 @@
     // Narrow, pure helpers also used by non-browser tests.
     window.JSGVideos = Object.freeze({ parseVideoUrl, parseChapters });
     function editorField(form, name, label, tag = "input", options = {}) {
-        const wrapper = node("label", label); const input = node(tag); input.name = name;
+        const key = { publishedOn: "date", published: "publish" }[name] || name;
+        const wrapper = node("label"); wrapper.append(translatedNode("span", key)); const input = node(tag); input.name = name;
+        if (["question", "title", "summary", "chapters"].includes(name)) input.lang = "ru";
         Object.assign(input, options); wrapper.append(input); form.append(wrapper); return input;
     }
     function editorForm(item) {
@@ -169,12 +191,12 @@
         editorField(form, "url", t("url"), "input", { type: "url", required: true, value: item ? videoUrl(item) : "", placeholder: "https://www.youtube.com/watch?v=…" });
         editorField(form, "title", t("title"), "input", { required: true, minLength: 3, maxLength: 180, value: item?.title || "" });
         editorField(form, "publishedOn", t("date"), "input", { type: "date", required: true, value: item?.publishedOn || new Date().toISOString().slice(0, 10) });
-        const topic = editorField(form, "topic", t("topic"), "select"); topics.slice(1).forEach((value) => { const option = node("option", t(value)); option.value = value; topic.append(option); }); topic.value = item?.topic || "move";
-        const next = editorField(form, "nextStep", t("nextStep"), "select"); Object.keys(nextSteps).forEach((value) => { const option = node("option", t(`next_${value}`)); option.value = value; next.append(option); }); next.value = item?.nextStep || "move";
+        const topic = editorField(form, "topic", t("topic"), "select"); topics.slice(1).forEach((value) => { const option = translatedNode("option", value); option.value = value; topic.append(option); }); topic.value = item?.topic || "move";
+        const next = editorField(form, "nextStep", t("nextStep"), "select"); Object.keys(nextSteps).forEach((value) => { const option = translatedNode("option", `next_${value}`); option.value = value; next.append(option); }); next.value = item?.nextStep || "move";
         const summary = editorField(form, "summary", t("summary"), "textarea", { required: true, minLength: 15, maxLength: 700, value: item?.summary || "" }); summary.parentElement.className = "editor-wide";
-        const chapters = editorField(form, "chapters", t("chapters"), "textarea", { maxLength: 1400, value: (item?.chapters || []).map((chapter) => `${timestamp(chapter.seconds)} ${chapter.title}`).join("\n"), placeholder: "00:00 Вступление\n03:20 Главный вопрос" }); chapters.parentElement.className = "editor-wide";
+        const chapters = editorField(form, "chapters", t("chapters"), "textarea", { maxLength: 1400, value: (item?.chapters || []).map((chapter) => `${timestamp(chapter.seconds)} ${chapter.title}`).join("\n"), placeholder: t("chaptersExample") }); chapters.dataset.videoPlaceholder = "chaptersExample"; chapters.parentElement.className = "editor-wide";
         const published = editorField(form, "published", t("publish"), "input", { type: "checkbox", checked: item?.published || false });
-        const actions = node("div", "", "editor-wide"); const submit = node("button", t("submit")); submit.type = "submit"; const cancel = node("button", t("cancel")); cancel.type = "button"; const feedback = node("p"); feedback.setAttribute("role", "status");
+        const actions = node("div", "", "editor-wide"); const submit = translatedNode("button", "submit"); submit.type = "submit"; const cancel = translatedNode("button", "cancel"); cancel.type = "button"; const feedback = node("p"); feedback.setAttribute("role", "status");
         cancel.addEventListener("click", () => { if (!state.editorDirty || window.confirm(t("confirmLeave"))) { form.remove(); state.editorDirty = false; } });
         actions.append(submit, cancel, feedback); form.append(actions);
         form.addEventListener("input", () => { state.editorDirty = true; });
@@ -196,15 +218,15 @@
     async function loadEditor(initial = true) {
         try {
             const payload = await api("/api/video-editor"); state.editorItems = payload.items;
-            const editor = el("videoEditor"); editor.hidden = false; editor.lang = "ru";
+            const editor = el("videoEditor"); editor.hidden = false; editor.removeAttribute("lang");
             if (initial) {
-                editor.replaceChildren(node("h2", t("editor")), node("p", t("editorHelp")));
-                const add = node("button", t("add")); add.type = "button"; add.addEventListener("click", () => editorForm());
+                editor.replaceChildren(translatedNode("h2", "editor"), translatedNode("p", "editorHelp"));
+                const add = translatedNode("button", "add"); add.type = "button"; add.addEventListener("click", () => editorForm());
                 const list = node("div"); list.id = "videoEditorList"; editor.append(add, list);
             }
             el("videoEditorList").replaceChildren(...state.editorItems.map((item) => {
-                const row = node("div", "", "editor-row"); row.append(node("span", `${item.question} · ${t(item.published ? "public" : "draft")}`));
-                const edit = node("button", t("edit")); edit.type = "button"; edit.addEventListener("click", () => editorForm(item)); row.append(edit); return row;
+                const row = node("div", "", "editor-row"); const question = node("span", item.question); question.lang = "ru"; row.append(question, translatedNode("span", item.published ? "public" : "draft"));
+                const edit = translatedNode("button", "edit"); edit.type = "button"; edit.addEventListener("click", () => editorForm(item)); row.append(edit); return row;
             }));
         } catch { /* No editor UI or draft data for guests and non-owners. */ }
     }

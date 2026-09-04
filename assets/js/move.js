@@ -2324,7 +2324,7 @@ function getRequirementInfo(item) {
         };
     }
 
-    if (text.includes("окончании") || text.includes("12 лет") || text.includes("аттестат") || text.includes("диплом")) {
+    if (!text.includes("японской языковой школы") && (text.includes("окончании") || text.includes("12 лет") || text.includes("аттестат") || text.includes("диплом"))) {
         return {
             title: "Документ об образовании",
             description: "Нужно подтвердить, что у человека есть достаточное образование для поступления.",
@@ -2422,7 +2422,7 @@ function getRequirementInfo(item) {
         };
     }
 
-    if (text.includes("jlpt") || text.includes("n5") || text.includes("n4") || text.includes("n3") || text.includes("n2") || text.includes("n1")) {
+    if (!text.includes("eju") && !text.includes("bjt") && (text.includes("jlpt") || text.includes("n5") || text.includes("n4") || text.includes("n3") || text.includes("n2") || text.includes("n1"))) {
         return {
             title: "Японский язык / JLPT",
             description: "Требования к японскому зависят от пути: языковая школа, университет или 専門学校.",
@@ -2608,6 +2608,9 @@ function getLocalizedRequirements(type) {
         money: summary.money || data.money,
         items: data.items.map(function (item) {
             const title = titles[item] || item;
+            const detail = window.moveDetailTranslations?.requirements[getRequirementInfo(item).title]?.[language];
+
+            if (detail) return { title, description: detail[0], bullets: detail.slice(1) };
 
             return {
                 title: title,
@@ -4079,7 +4082,7 @@ function getLocalizedInstitution(school) {
         direction: pack.direction || school.direction,
         audience: pack.audience || school.audience,
         review: pack.review || school.review,
-        entrance: pack.entrance || (school.entrance ? getGenericInstitutionEntrance(language) : school.entrance),
+        entrance: pack.entrance || window.moveDetailTranslations?.entrance[school.name]?.[language === "jp" ? 1 : 0] || (school.entrance ? getGenericInstitutionEntrance(language) : school.entrance),
         tags: Array.isArray(pack.tags) ? pack.tags : school.tags
     };
 }
@@ -4393,6 +4396,8 @@ function closeInstitutionCards(exceptCard) {
     });
 }
 
+const expandedInstitutions = new Set();
+
 function activateInstitutionCardToggles(type, institutions) {
     document.querySelectorAll("[data-institution-card-index]").forEach(function (card) {
         const visibleIndex = Number(card.getAttribute("data-institution-card-index"));
@@ -4402,24 +4407,19 @@ function activateInstitutionCardToggles(type, institutions) {
             return;
         }
 
-        function toggleCard() {
-            const isFlipped = card.classList.toggle("is-flipped");
-            card.setAttribute("aria-pressed", isFlipped ? "true" : "false");
+        const button = card.querySelector("[data-institution-toggle]");
+        const panel = card.querySelector(".institution-card-back");
+        function syncDetails() {
+            const expanded = expandedInstitutions.has(school.name);
+            panel.hidden = !expanded;
+            button.setAttribute("aria-expanded", String(expanded));
+            button.textContent = t(expanded ? "institutionHideBtn" : "institutionDetailsBtn");
         }
-
-        card.addEventListener("click", function (event) {
-            if (event.target.closest("a") || event.target.closest("button")) {
-                return;
-            }
-
-            toggleCard();
-        });
-
-        card.addEventListener("keydown", function (event) {
-            if (event.key === "Enter" || event.key === " ") {
-                event.preventDefault();
-                toggleCard();
-            }
+        syncDetails();
+        button.addEventListener("click", function () {
+            if (expandedInstitutions.has(school.name)) expandedInstitutions.delete(school.name);
+            else expandedInstitutions.add(school.name);
+            syncDetails();
         });
     });
 }
@@ -4450,7 +4450,7 @@ function renderInstitutionCards(type, institutions) {
                 : "institution-theme-college";
 
         cardsHtml += `
-            <article class="institution-card institution-card-flip ${themeClass}" data-institution-card-index="${visibleIndex}" tabindex="0" role="button" aria-pressed="false">
+            <article class="institution-card institution-card-flip ${themeClass}" data-institution-card-index="${visibleIndex}">
                 <div class="institution-card-flip-inner">
                     <div class="institution-card-face institution-card-front">
                         <div class="institution-card-top">
@@ -4467,11 +4467,11 @@ function renderInstitutionCards(type, institutions) {
                         </div>
 
                         <div class="institution-summary-footer institution-summary-footer-front">
-                            <span>${t("institutionClickHint")}</span>
+                            <button class="btn btn-secondary" type="button" data-institution-toggle aria-expanded="false" aria-controls="institution-details-${type}-${visibleIndex}">${t("institutionDetailsBtn")}</button>
                         </div>
                     </div>
 
-                    <div class="institution-card-face institution-card-back">
+                    <div class="institution-card-face institution-card-back" id="institution-details-${type}-${visibleIndex}" hidden>
                         <div class="institution-card-top institution-card-top-back institution-card-meta-back">
                             <p class="institution-city">${escapeInstitutionHtml(view.city)}</p>
                             <span class="institution-type">${getInstitutionTypeLabel(type)}</span>
