@@ -102,6 +102,7 @@
     let currentStep = 1;
     let currentAnswers = null;
     let saving = false;
+    let studyController = null;
 
     function validAnswers(data) {
         if (!data || typeof data !== "object" || !["study", "work", "move", "travel"].includes(data.goal)) return false;
@@ -287,7 +288,8 @@
             const cost = item.range ? `${formatBudget(item.range[0])}–${formatBudget(item.range[1])}` : unknownPrice;
             const costNote = item.range ? (item.kind === "route" ? c.travelCost : c.schoolCost) : c.unknown;
             const meta = item.type ? `${c[item.type]} · ${item.cityText}` : duration;
-            return `<article class="route-catalog-card"><h4>${escapeHtml(title)}</h4><p class="route-catalog-meta">${escapeHtml(meta)}</p><div class="route-catalog-price"><strong>${escapeHtml(cost)}</strong><p>${escapeHtml(costNote)}</p></div><ul>${reasons.map(reason => `<li>${escapeHtml(reason)}</li>`).join("")}</ul><a class="btn btn-secondary" href="${escapeHtml(item.href)}">${escapeHtml(c.open)}</a></article>`;
+            const choose = data.goal === "study" && window.JSGStudyPlan ? `<button type="button" class="btn btn-primary study-select" data-study-school="${escapeHtml(item.id)}">${escapeHtml({ ru: "Выбрать для расчёта", en: "Use in my budget", jp: "費用計算に選ぶ" }[language()])}</button>` : "";
+            return `<article class="route-catalog-card"><h4>${escapeHtml(title)}</h4><p class="route-catalog-meta">${escapeHtml(meta)}</p><div class="route-catalog-price"><strong>${escapeHtml(cost)}</strong><p>${escapeHtml(costNote)}</p></div><ul>${reasons.map(reason => `<li>${escapeHtml(reason)}</li>`).join("")}</ul><div class="route-catalog-actions"><a class="btn btn-secondary" href="${escapeHtml(item.href)}">${escapeHtml(c.open)}</a>${choose}</div></article>`;
         }).join("");
         section.innerHTML = `<h3>${escapeHtml(selection.alternatives ? c.alternative : c.title)}</h3><p>${escapeHtml(!selection.items.length ? c[selection.mode] : selection.alternatives ? c.none : c.note)}</p><div class="route-catalog-grid">${cards}</div>`;
         if (selection.mode === "work") section.querySelector("h3").textContent = copy().goalWork;
@@ -305,6 +307,18 @@
         result.innerHTML = `<div class="route-result-head"><div><span class="route-result-kicker">${escapeHtml(c.resultKicker)}</span><h2>${escapeHtml(rec.title)}</h2><p class="route-result-summary">${escapeHtml(rec.summary)}</p></div><div class="route-score"><span>${escapeHtml(c.scoreLabel)}</span><strong>3 / 3</strong><progress class="route-score-progress" max="100" value="${readiness}"></progress><small>${escapeHtml(c.scoreHint)}</small></div></div><div class="route-facts">${facts.map(([label, value]) => `<div class="route-fact"><span>${escapeHtml(label)}</span><strong>${escapeHtml(value)}</strong></div>`).join("")}</div><div class="route-result-grid"><section class="route-reasons"><h3>${escapeHtml(c.why)}</h3><ul>${rec.reasons.map((reason) => `<li>${escapeHtml(reason)}</li>`).join("")}</ul></section><section class="route-next"><h3>${escapeHtml(c.nextActions)}</h3><ol>${rec.actions.map(([title, href]) => `<li><a href="${escapeHtml(href)}"><span>${escapeHtml(title)}</span><b aria-hidden="true">→</b></a></li>`).join("")}</ol></section></div><p class="route-source-note">${escapeHtml(c.source)} <a href="${escapeHtml(source[1])}" target="_blank" rel="noopener noreferrer">${escapeHtml(source[0])} ↗</a></p><div class="route-result-actions"><button class="btn btn-primary" type="button" data-save-route>${escapeHtml(c.saveAccount)}</button><button class="btn btn-secondary" type="button" data-restart-route>${escapeHtml(c.restart)}</button><a class="route-login-link" href="account.html#saved" hidden>${escapeHtml(c.login)}</a><p class="route-save-status" role="status">${escapeHtml(c.localSaved)}</p></div>`;
         form.hidden = true;
         renderCatalog(data);
+        studyController = window.JSGStudyPlan?.mount(result, data, language(), (state, message, storageError) => {
+            currentAnswers = { ...currentAnswers, studyPlan: state };
+            const stored = storeLocally(resultKey, currentAnswers);
+            storeLocally(draftKey, currentAnswers);
+            result.querySelector(".route-save-status").textContent = stored ? message : storageError;
+            result.querySelector("[data-save-route]").disabled = saving;
+        }) || null;
+        if (studyController) {
+            currentAnswers = { ...data, studyPlan: studyController.state() };
+            result.querySelectorAll("[data-study-school]").forEach(button => button.addEventListener("click", () => studyController.selectSchool(button.dataset.studySchool)));
+            result.querySelectorAll(".study-config fieldset, [data-study-school]").forEach(field => { field.disabled = saving; });
+        }
         document.querySelector(".route-progress-wrap").hidden = true;
         result.hidden = false;
         result.querySelector("[data-save-route]").addEventListener("click", saveToAccount);
@@ -313,8 +327,8 @@
         result.querySelector("[data-restart-route]").disabled = saving;
         result.querySelector(".route-score-progress").setAttribute("aria-label", c.scoreLabel);
         if (persist) {
-            storeLocally(resultKey, data);
-            storeLocally(draftKey, data);
+            storeLocally(resultKey, currentAnswers);
+            storeLocally(draftKey, currentAnswers);
             history.replaceState(null, "", "#result");
         }
     }
@@ -327,6 +341,7 @@
         const loginLink = result.querySelector(".route-login-link");
         const account = window.JapanStartAccount;
         button.disabled = true;
+        result.querySelectorAll(".study-config fieldset, [data-study-school]").forEach(field => { field.disabled = true; });
         status.textContent = copy().saving;
         try {
         const signedIn = account && await account.ready;
@@ -336,13 +351,17 @@
             button.disabled = false;
             return;
         }
-        const rec = recommendation(currentAnswers);
-        const metadata = { url: `personal-route.html?saved=${currentAnswers.goal}#result`, goal: currentAnswers.goal, planKey: rec.planKey, answers: currentAnswers, generatedAt: new Date().toISOString() };
+        const snapshot = JSON.parse(JSON.stringify(currentAnswers));
+        const rec = recommendation(snapshot);
+        const metadata = { url: `personal-route.html?saved=${snapshot.goal}#result`, goal: snapshot.goal, planKey: rec.planKey, answers: snapshot, generatedAt: new Date().toISOString() };
+        if (studyController) metadata.studyBudget = JSGStudyPlan.calculate(snapshot.studyPlan);
         if (window.JSGRouteMatcher && window.JSGGuideCatalog) metadata.recommendations = JSGRouteMatcher.match(currentAnswers, JSGGuideCatalog).items.map(item => ({ id: item.id, kind: item.kind }));
-        const routeSaved = await account.saveItem({ itemType: "route", itemKey: `personal:${currentAnswers.goal}`, title: rec.title, metadata });
-        const tasksSaved = routeSaved && await account.saveChecklistItems(rec.actions.map(([title], index) => ({ category: "personal-route", itemKey: `personal-route:${currentAnswers.goal}:${rec.planKey}:${index + 1}`, title, completed: false, dueDate: null })));
+        if (studyController) metadata.recommendations = [{ id: snapshot.studyPlan.school, kind: "school" }];
+        const routeSaved = await account.saveItem({ itemType: "route", itemKey: `personal:${currentAnswers.goal}`, title: studyController ? studyController.title() : rec.title, metadata });
+        const tasks = studyController ? studyController.tasks() : rec.actions.map(([title]) => title);
+        const tasksSaved = routeSaved && await account.saveChecklistItems(tasks.map((title, index) => ({ category: "personal-route", itemKey: studyController ? `personal-route:study:${snapshot.studyPlan.school}:stage:${index + 1}` : `personal-route:${snapshot.goal}:${rec.planKey}:${index + 1}`, title, completed: false, dueDate: null })));
         if (routeSaved && tasksSaved) {
-            status.textContent = copy().accountSaved;
+            status.textContent = studyController ? { ru: "Учебный план, расчёт и шесть этапов добавлены в кабинет.", en: "Study plan, budget and six stages saved to your account.", jp: "留学プラン、費用計算、6つのステップを保存しました。" }[language()] : copy().accountSaved;
             button.disabled = true;
         } else {
             status.textContent = copy().saveFailed;
@@ -353,6 +372,7 @@
             result.querySelector("[data-save-route]").disabled = false;
         } finally {
             saving = false;
+            result.querySelectorAll(".study-config fieldset, [data-study-school]").forEach(field => { field.disabled = false; });
             const activeStatus = result.querySelector(".route-save-status");
             if (activeStatus !== status && activeStatus) {
                 activeStatus.textContent = status.textContent;

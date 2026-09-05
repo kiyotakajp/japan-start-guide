@@ -11,6 +11,7 @@ const [html, sharedSource, routeSource, accountSyncSource, css] = await Promise.
 const tick = async () => { for (let index = 0; index < 4; index += 1) await new Promise(setImmediate); };
 const catalogSource = await read("assets/js/guide-catalog.js");
 const matcherSource = await read("assets/js/route-matcher.js");
+const studySource = await read("assets/js/study-plan.js");
 
 async function fixture(language = "ru", { url = "https://guide.example/personal-route.html", account } = {}) {
     const dom = new JSDOM(html, { url, runScripts: "outside-only", pretendToBeVisual: true });
@@ -24,6 +25,7 @@ async function fixture(language = "ru", { url = "https://guide.example/personal-
     runInContext(sharedSource, dom.getInternalVMContext());
     runInContext(catalogSource, dom.getInternalVMContext());
     runInContext(matcherSource, dom.getInternalVMContext());
+    runInContext(studySource, dom.getInternalVMContext());
     runInContext(routeSource, dom.getInternalVMContext());
     await tick();
     assert.deepEqual(errors, []);
@@ -205,6 +207,99 @@ test("route layout has responsive wrapping and accessibility fallbacks", () => {
     assert.match(css, /overflow-wrap: anywhere/);
     for (const preference of ["prefers-reduced-motion", "prefers-reduced-transparency", "forced-colors"]) assert.ok(css.includes(preference));
     assert.doesNotMatch(css, /\.route-app[^}]*height:\s*\d/);
+});
+
+test("study budget updates, resets stale quotes and localizes without losing the selected course", async () => {
+    const context = await fixture();
+    await completeRoute(context);
+    const { document, window } = context;
+    const set = (key, value) => setValue(window, document.querySelector(`#study-${key}`), String(value));
+    assert.match(document.querySelector(".study-budget").textContent, /Промежуточный итог/);
+    set("school", "language-0");
+    set("months", 24);
+    set("tuition", 1600000);
+    set("flight", 100000);
+    set("setup", 200000);
+    const plan = JSON.parse(window.localStorage.getItem("jsgPersonalRouteResultV1")).studyPlan;
+    assert.equal(plan.months, 24);
+    assert.equal(plan.tuition, 1600000);
+    assert.equal(window.JSGStudyPlan.calculate(plan).total, 5524600);
+    assert.doesNotMatch(document.querySelector(".study-budget").textContent, /Промежуточный итог/);
+    window.appI18n.changeLanguage("en");
+    assert.equal(document.querySelector("#study-tuition").value, "1600000");
+    assert.doesNotMatch(document.querySelector(".study-plan").textContent, /[А-Яа-яЁё]/);
+    window.appI18n.changeLanguage("jp");
+    assert.doesNotMatch(document.querySelector(".study-plan").textContent, /[А-Яа-яЁё]/);
+    assert.equal(document.querySelector("#study-months").value, "24");
+    set("city", "Kyoto");
+    assert.equal(document.querySelector("#study-tuition").value, "");
+    assert.equal(document.querySelector("#study-rent").value, "41000");
+    set("tuition", 1500000);
+    set("months", 12);
+    assert.equal(document.querySelector("#study-tuition").value, "");
+    set("tuition", 900000);
+    document.querySelector("[data-study-school]").click();
+    assert.equal(document.querySelector("#study-school").value, document.querySelector("[data-study-school]").dataset.studySchool);
+    assert.equal(document.querySelector("#study-tuition").value, "");
+    assert.deepEqual(context.errors, []);
+    context.dom.window.close();
+});
+
+test("study settings, chosen school and six idempotent stages save and restore from an account", async () => {
+    const saved = [];
+    const tasks = [];
+    const context = await fixture("ru", { account: {
+        ready: Promise.resolve(true), async saveItem(item) { saved.push(item); return true; }, async saveChecklistItems(items) { tasks.push(items); return true; }
+    } });
+    await completeRoute(context);
+    setValue(context.window, context.document.querySelector("#study-school"), "language-0");
+    setValue(context.window, context.document.querySelector("#study-tuition"), "800000");
+    setValue(context.window, context.document.querySelector("#study-flight"), "100000");
+    setValue(context.window, context.document.querySelector("#study-setup"), "200000");
+    context.document.querySelector("[data-save-route]").click();
+    assert.ok(context.document.querySelector(".study-config fieldset").disabled);
+    await tick();
+    assert.equal(saved.length, 1);
+    assert.equal(saved[0].metadata.studyBudget.complete, true);
+    assert.match(saved[0].title, /ISI/);
+    assert.equal(saved[0].metadata.recommendations[0].id, "language-0");
+    assert.equal(tasks[0].length, 6);
+    assert.equal(new Set(tasks[0].map(x => x.itemKey)).size, 6);
+    assert.ok(tasks[0].every(x => x.title.length <= 200));
+    assert.equal(context.document.querySelector(".study-config fieldset").disabled, false);
+    setValue(context.window, context.document.querySelector("#study-rent"), "60000");
+    assert.equal(context.document.querySelector("[data-save-route]").disabled, false);
+    context.document.querySelector("[data-save-route]").click();
+    await tick();
+    assert.deepEqual(Array.from(tasks[0], x => x.itemKey), Array.from(tasks[1], x => x.itemKey));
+    const fresh = await fixture("en", { url: "https://guide.example/personal-route.html?saved=study#result", account: { async loadPersonalRoute() { return saved[1].metadata.answers; } } });
+    assert.equal(fresh.document.querySelector("#study-tuition").value, "800000");
+    assert.equal(fresh.document.querySelector("#study-rent").value, "60000");
+    assert.equal(fresh.document.querySelector("#study-school").value, "language-0");
+    fresh.dom.window.close();
+    context.dom.window.close();
+});
+
+test("study budget is absent for work, relocation and travel; missing or invalid costs never show a full total", async () => {
+    for (const goal of ["work", "move", "travel"]) {
+        const context = await fixture();
+        await completeRoute(context, { goal });
+        assert.equal(context.document.querySelector(".study-plan"), null);
+        context.dom.window.close();
+    }
+    const context = await fixture();
+    await completeRoute(context);
+    setValue(context.window, context.document.querySelector("#study-rent"), "-1");
+    assert.equal(context.document.querySelector("#study-rent").getAttribute("aria-invalid"), "true");
+    assert.match(context.document.querySelector(".study-budget").textContent, /Исправь/);
+    setValue(context.window, context.document.querySelector("#study-rent"), "57000");
+    assert.match(context.document.querySelector(".study-budget").textContent, /Промежуточный итог/);
+    assert.equal(context.document.querySelector(".study-stats").children.length, 1);
+    let printed = false;
+    context.window.print = () => { printed = true; };
+    context.document.querySelector("[data-print-plan]").click();
+    assert.equal(printed, true);
+    context.dom.window.close();
 });
 
 test("catalogue matching uses actual days, city, budget and school type", async () => {
