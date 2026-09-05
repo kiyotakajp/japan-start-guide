@@ -9,6 +9,8 @@ const [html, sharedSource, routeSource, accountSyncSource, css] = await Promise.
     read("personal-route.html"), read("assets/js/script.js"), read("assets/js/personal-route.js"), read("assets/js/account-sync.js"), read("assets/css/personal-route.css")
 ]);
 const tick = async () => { for (let index = 0; index < 4; index += 1) await new Promise(setImmediate); };
+const catalogSource = await read("assets/js/guide-catalog.js");
+const matcherSource = await read("assets/js/route-matcher.js");
 
 async function fixture(language = "ru", { url = "https://guide.example/personal-route.html", account } = {}) {
     const dom = new JSDOM(html, { url, runScripts: "outside-only", pretendToBeVisual: true });
@@ -20,6 +22,8 @@ async function fixture(language = "ru", { url = "https://guide.example/personal-
     const errors = [];
     window.addEventListener("error", (event) => errors.push(event.error));
     runInContext(sharedSource, dom.getInternalVMContext());
+    runInContext(catalogSource, dom.getInternalVMContext());
+    runInContext(matcherSource, dom.getInternalVMContext());
     runInContext(routeSource, dom.getInternalVMContext());
     await tick();
     assert.deepEqual(errors, []);
@@ -201,4 +205,35 @@ test("route layout has responsive wrapping and accessibility fallbacks", () => {
     assert.match(css, /overflow-wrap: anywhere/);
     for (const preference of ["prefers-reduced-motion", "prefers-reduced-transparency", "forced-colors"]) assert.ok(css.includes(preference));
     assert.doesNotMatch(css, /\.route-app[^}]*height:\s*\d/);
+});
+
+test("catalogue matching uses actual days, city, budget and school type", async () => {
+    const context = await fixture();
+    const { JSGRouteMatcher: matcher, JSGGuideCatalog: catalog } = context.window;
+    const answers = { goal: "travel", city: "okinawa", tripDays: 5, travelStyle: "nature", budget: 200000 };
+    const match = matcher.match(answers, catalog);
+    assert.equal(match.alternatives, false);
+    assert.ok(match.items.every(item => item.cityIds.includes("okinawa") && item.days <= 5));
+    assert.equal(matcher.match({ ...answers, budget: 1000 }, catalog).alternatives, true);
+    assert.equal(matcher.match({ ...answers, tripDays: 1 }, catalog).alternatives, true);
+    const study = matcher.match({ goal: "study", japanese: "none", city: "kyoto", budget: 1500000 }, catalog);
+    assert.ok(study.items.every(item => item.type === "language" && item.cityText.includes("Kyoto")));
+    assert.ok(study.items.every(item => catalog.study.language.institutions.some(school => school.name === item.title)));
+    const academic = matcher.match({ goal: "study", japanese: "n2", education: "bachelor", city: "any", budget: 2000000 }, catalog);
+    assert.ok(academic.items.every(item => item.type === "university"));
+    assert.deepEqual(matcher.match({ goal: "work", japanese: "n2", experience: "3plus" }, catalog).items.length, 0);
+    context.dom.window.close();
+});
+
+test("catalogue recommendations keep localized reasons and exact destination links", async () => {
+    const context = await fixture();
+    await completeRoute(context, { goal: "travel", city: "okinawa", travelStyle: "nature", tripDays: 5 });
+    for (const lang of ["ru", "en", "jp"]) {
+        context.window.appI18n.changeLanguage(lang);
+        const section = context.document.querySelector('.route-catalog');
+        assert.ok(section.querySelector('.route-catalog-card'));
+        assert.match(section.querySelector('a').getAttribute('href'), /travel.html\?route=.+#readyRoutes/);
+        if (lang !== "ru") assert.doesNotMatch(section.textContent, /[А-Яа-яЁё]/);
+    }
+    context.dom.window.close();
 });

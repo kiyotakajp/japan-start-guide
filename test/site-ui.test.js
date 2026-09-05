@@ -10,6 +10,8 @@ const read = (path) => readFile(new URL(`../${path}`, import.meta.url), "utf8");
 const markup = Object.fromEntries(await Promise.all(pages.map(async (page) => [page, await read(`${page}.html`)])));
 const scripts = Object.fromEntries(await Promise.all(["script", "site-ui", "travel", "move-detail-copy", "move", "services", "personal-route"].map(async (name) => [name, await read(`assets/js/${name}.js`)])));
 const tick = async () => { for (let i = 0; i < 3; i++) await new Promise(setImmediate); };
+const catalogSource = await read("assets/js/guide-catalog.js");
+const matcherSource = await read("assets/js/route-matcher.js");
 
 async function fixture(t, page = "index", { feature = false, hash = "" } = {}) {
     const dom = new JSDOM(markup[page], { url: `https://guide.example/${page}.html${hash}`, runScripts: "outside-only", pretendToBeVisual: true });
@@ -32,7 +34,7 @@ async function fixture(t, page = "index", { feature = false, hash = "" } = {}) {
     w.fetch = () => { throw new Error("Presentation tests must not access external services"); };
     // Separate classic script evaluations preserve browser load order and avoid
     // hoisting a feature's t() wrapper into the shared script's initialization.
-    for (const source of [scripts.script, feature && page === "move" && scripts["move-detail-copy"], feature && scripts[page], scripts["site-ui"]].filter(Boolean)) runInContext(source, dom.getInternalVMContext());
+    for (const source of [scripts.script, catalogSource, matcherSource, feature && page === "move" && scripts["move-detail-copy"], feature && scripts[page], scripts["site-ui"]].filter(Boolean)) runInContext(source, dom.getInternalVMContext());
     runInContext("window.uiTranslations = translations;", dom.getInternalVMContext());
     if (feature && page === "move") runInContext("window.moveQA = { data: moveData, getRequirementInfo, getLocalizedRequirements, getLocalizedInstitution };", dom.getInternalVMContext());
     await tick();
@@ -64,6 +66,26 @@ test("all seven pages share navigation, one main target, unique IDs and valid lo
             for (const language of ["ru", "en", "jp"]) assert.ok(w.uiTranslations[language][node.dataset.i18n], `${page}: ${language}: ${node.dataset.i18n}`);
         }
     }
+});
+
+test("recommendation links open the exact itinerary and institution", async (t) => {
+    const travel = await fixture(t, "travel", { feature: true, hash: "?route=culture-kyoto-nara#readyRoutes" });
+    const card = travel.d.querySelector('[data-route-card="culture-kyoto-nara"]');
+    assert.equal(card.querySelector('.route-side-back').hidden, false);
+    const move = await fixture(t, "move", { feature: true, hash: "?school=language-0#study" });
+    assert.equal(move.d.getElementById('institutionDialog').open, true);
+    assert.match(move.d.getElementById('institutionDialogTitle').textContent, /ISI/);
+});
+
+test("short pages grow their main area so the footer follows content at the viewport bottom", async (t) => {
+    const { d, w } = await fixture(t, "personal-route");
+    const style = d.createElement('style');
+    style.textContent = await read('assets/css/site-ui.css');
+    d.head.append(style);
+    assert.equal(w.getComputedStyle(d.body).display, 'flex');
+    assert.equal(w.getComputedStyle(d.body).flexDirection, 'column');
+    assert.equal(w.getComputedStyle(d.querySelector('main')).flexGrow, '1');
+    assert.equal(w.getComputedStyle(d.querySelector('body > .footer')).flexShrink, '0');
 });
 
 test("menu supports explicit state, Escape focus return, outside clicks and viewport changes", async (t) => {
@@ -638,7 +660,7 @@ test("glass stylesheet parses and preserves reduced-transparency and high-contra
     assert.match(css, /@media\(forced-colors:active\)/);
     assert.match(css, /--ui-glass: var\(--ui-surface\)/);
     assert.doesNotMatch(css, /#(?:2c5542|24392f|b4d6ad|171e1a)\b/i);
-    for (const page of pages) assert.match(markup[page], page === "travel" ? /site-ui\.css\?v=city-v1/ : /site-ui\.css\?v=background-v1/);
+    for (const page of pages) assert.match(markup[page], /site-ui\.css\?v=catalog-v2/);
     assert.match(css, /url\("\.\.\/images\/ui\/site-background\.webp"\)/);
     assert.match(css, /linear-gradient\(rgb\(244 246 252 \/ 70%\), rgb\(244 246 252 \/ 78%\)\)/);
     assert.match(css, /html\[data-theme="dark"\] body\.site-refresh\s*\{[\s\S]*?rgb\(16 19 32 \/ 72%\)/);

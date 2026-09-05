@@ -140,6 +140,8 @@
         });
         document.querySelectorAll("[data-route-options]").forEach(populateSelect);
         document.title = `${copy().title} — Japan Start Guide`;
+        document.querySelector('[data-route-copy="budgetLabel"]').textContent = catalogCopy[language()].budgetLabel;
+        document.querySelector('[data-route-copy="planText"]').textContent = catalogCopy[language()].budgetNote;
         updateStep();
         if (currentAnswers) renderResult(currentAnswers, false);
     }
@@ -248,7 +250,44 @@
         const companionKey = data.companions;
         const reasons = [...plan[2], monthsUntil(data.targetDate) < 6 ? copy().paceSoon : copy().paceNormal, copy().budgetOk];
         if (companionKey !== "solo") reasons.push(interpolate(copy().companionsReason, { companions: copy()[companionKey] }));
-        return { planKey, title: plan[0], summary: plan[1], baseReasons: plan[2], reasons, actions: plan[3], context };
+        const actions = plan[3].map(action => [...action]);
+        if (window.JSGRouteMatcher && window.JSGGuideCatalog) {
+            const selection = JSGRouteMatcher.match(data, JSGGuideCatalog);
+            const first = selection.items[0];
+            if (first && !selection.alternatives) {
+                const title = typeof first.title === "string" ? first.title : first.title[language()];
+                actions[0] = [title, first.href];
+            }
+        }
+        return { planKey, title: plan[0], summary: plan[1], baseReasons: plan[2], reasons, actions, context };
+    }
+
+    const catalogCopy = {
+        ru: { title: "Варианты из каталога для тебя", alternative: "Ближайшие альтернативы", note: "Сначала — совпадение города и условий, затем интересы. Это подбор из каталога сайта, без гарантии поступления или наличия мест.", none: "Точного совпадения по всем условиям нет. Ниже — варианты с ограничениями: можно изменить бюджет, город или длительность.", work: "В каталоге нет актуальных вакансий. Следующие шаги помогут подготовиться к поиску работодателя; школа не предлагается как обязательный путь.", move: "Сначала выбери основание — учёба или работа. После этого мастер сможет подобрать конкретные варианты из учебного каталога.", open: "Открыть этот вариант →", city: "Нужный город есть в маршруте / кампусах", otherCity: "Другой город — потребуется изменить предпочтение", interest: "Совпадает с твоими интересами", days: "Длительность", long: "Длиннее выбранного срока", fitsBudget: "Введённый бюджет покрывает верхнюю границу указанного ориентира", overBudget: "Бюджет ниже верхней границы ориентира", unknown: "Нет сопоставимой годовой цены — уточни стоимость у школы", travelCost: "На человека, без перелёта. Ориентир каталога; проверь цены на свои даты.", schoolCost: "Только первый год учёбы, без жилья и жизни. Ориентир каталога; проверь стоимость у школы.", language: "Языковая школа", university: "Университет", college: "Профессиональный колледж", budgetLabel: "Бюджет на одного человека, ¥", budgetNote: "Для путешествия — на всю поездку; для учёбы — средства на первый год. Расходы семьи нужно считать отдельно." },
+        en: { title: "Catalogue options for you", alternative: "Closest alternatives", note: "City and practical constraints come first, followed by interests. These are catalogue suggestions, not a guarantee of admission or availability.", none: "No option matches all conditions. These alternatives need a change of budget, city or duration.", work: "The catalogue has no live job vacancies. The next steps help prepare your employer search; language school is not a required route.", move: "Choose a basis first: study or work. The guide can then suggest specific study options.", open: "Open this option →", city: "Your city is included in the route or campuses", otherCity: "Different city — a preference change is needed", interest: "Matches your interests", days: "Duration", long: "Longer than your available time", fitsBudget: "Your budget covers the upper end of this estimate", overBudget: "Your budget is below the upper end of the estimate", unknown: "No comparable annual price — ask the school", travelCost: "Per person, excluding flights. Catalogue estimate; check prices for your dates.", schoolCost: "First-year tuition only, excluding housing and living costs. Catalogue estimate; confirm with the school.", language: "Language school", university: "University", college: "Vocational college", budgetLabel: "Budget per person, ¥", budgetNote: "For travel: the whole trip. For study: funds for the first year. Calculate family costs separately." },
+        jp: { title: "カタログから選んだ候補", alternative: "条件に近い別の候補", note: "都市と日数・予算を優先し、次に興味を比較します。カタログからの提案であり、入学や空き状況の保証ではありません。", none: "すべての条件に合う候補はありません。予算・都市・日数の調整が必要な候補を表示しています。", work: "このカタログには最新の求人はありません。次の行動で企業探しを準備しましょう。日本語学校は必須ではありません。", move: "まず留学か就職かを選びましょう。その後、具体的な学校を提案できます。", open: "この候補を見る →", city: "希望都市がルート・キャンパスに含まれます", otherCity: "別の都市です。希望条件の変更が必要です", interest: "興味に合うテーマです", days: "日数", long: "希望の日数より長いルートです", fitsBudget: "入力予算は概算の上限を満たしています", overBudget: "入力予算は概算の上限を下回っています", unknown: "比較できる年間学費がありません。学校に確認してください", travelCost: "1人分・航空券を除くカタログの概算です。旅行日の料金を確認してください。", schoolCost: "初年度の学費のみ。住居・生活費を含みません。学校に最新の金額を確認してください。", language: "日本語学校", university: "大学", college: "専門学校", budgetLabel: "1人分の予算・円", budgetNote: "旅行は全日程、留学は初年度の資金です。家族分の費用は別に計算してください。" }
+    };
+
+    function renderCatalog(data) {
+        if (!window.JSGRouteMatcher || !window.JSGGuideCatalog) return;
+        const selection = JSGRouteMatcher.match(data, JSGGuideCatalog);
+        const c = catalogCopy[language()];
+        const section = document.createElement("section");
+        section.className = "route-catalog";
+        const cards = selection.items.map(item => {
+            const title = typeof item.title === "string" ? item.title : item.title[language()];
+            const reasons = [data.city === "any" ? copy().anyCity : item.city ? c.city : c.otherCity];
+            if (item.kind === "route") {
+                reasons.push(`${c.days}: ${item.days} ${language() === "jp" ? "日" : language() === "en" ? "days" : "дн."}`);
+                if (!item.duration) reasons.push(c.long);
+                if (item.interest) reasons.push(c.interest);
+            }
+            reasons.push(item.budget === null ? c.unknown : item.budget ? c.fitsBudget : c.overBudget);
+            const cost = item.range ? `${formatBudget(item.range[0])}–${formatBudget(item.range[1])}` : c.unknown;
+            return `<article class="route-catalog-card"><h4>${escapeHtml(title)}</h4>${item.type ? `<p>${escapeHtml(c[item.type])} · ${escapeHtml(item.cityText)}</p>` : ""}<strong>${escapeHtml(cost)}</strong><p>${escapeHtml(item.kind === "route" ? c.travelCost : c.schoolCost)}</p><ul>${reasons.map(reason => `<li>${escapeHtml(reason)}</li>`).join("")}</ul><a class="btn btn-secondary" href="${escapeHtml(item.href)}">${escapeHtml(c.open)}</a></article>`;
+        }).join("");
+        section.innerHTML = `<h3>${escapeHtml(selection.alternatives ? c.alternative : c.title)}</h3><p>${escapeHtml(!selection.items.length ? c[selection.mode] : selection.alternatives ? c.none : c.note)}</p><div class="route-catalog-grid">${cards}</div>`;
+        result.querySelector(".route-result-grid").before(section);
     }
 
     function renderResult(data, persist = true) {
@@ -261,6 +300,7 @@
         const facts = [[c.factDate, dateLabel(data.targetDate)], [c.factCity, data.city === "any" ? c.anyCity : selectedLabel("city", data.city)], [c.factBudget, formatBudget(data.budget)], [c.factContext, rec.context]];
         result.innerHTML = `<div class="route-result-head"><div><span class="route-result-kicker">${escapeHtml(c.resultKicker)}</span><h2>${escapeHtml(rec.title)}</h2><p class="route-result-summary">${escapeHtml(rec.summary)}</p></div><div class="route-score"><span>${escapeHtml(c.scoreLabel)}</span><strong>3 / 3</strong><progress class="route-score-progress" max="100" value="${readiness}"></progress><small>${escapeHtml(c.scoreHint)}</small></div></div><div class="route-facts">${facts.map(([label, value]) => `<div class="route-fact"><span>${escapeHtml(label)}</span><strong>${escapeHtml(value)}</strong></div>`).join("")}</div><div class="route-result-grid"><section class="route-reasons"><h3>${escapeHtml(c.why)}</h3><ul>${rec.reasons.map((reason) => `<li>${escapeHtml(reason)}</li>`).join("")}</ul></section><section class="route-next"><h3>${escapeHtml(c.nextActions)}</h3><ol>${rec.actions.map(([title, href]) => `<li><a href="${escapeHtml(href)}"><span>${escapeHtml(title)}</span><b aria-hidden="true">→</b></a></li>`).join("")}</ol></section></div><p class="route-source-note">${escapeHtml(c.source)} <a href="${escapeHtml(source[1])}" target="_blank" rel="noopener noreferrer">${escapeHtml(source[0])} ↗</a></p><div class="route-result-actions"><button class="btn btn-primary" type="button" data-save-route>${escapeHtml(c.saveAccount)}</button><button class="btn btn-secondary" type="button" data-restart-route>${escapeHtml(c.restart)}</button><a class="route-login-link" href="account.html#saved" hidden>${escapeHtml(c.login)}</a><p class="route-save-status" role="status">${escapeHtml(c.localSaved)}</p></div>`;
         form.hidden = true;
+        renderCatalog(data);
         document.querySelector(".route-progress-wrap").hidden = true;
         result.hidden = false;
         result.querySelector("[data-save-route]").addEventListener("click", saveToAccount);
@@ -294,6 +334,7 @@
         }
         const rec = recommendation(currentAnswers);
         const metadata = { url: `personal-route.html?saved=${currentAnswers.goal}#result`, goal: currentAnswers.goal, planKey: rec.planKey, answers: currentAnswers, generatedAt: new Date().toISOString() };
+        if (window.JSGRouteMatcher && window.JSGGuideCatalog) metadata.recommendations = JSGRouteMatcher.match(currentAnswers, JSGGuideCatalog).items.map(item => ({ id: item.id, kind: item.kind }));
         const routeSaved = await account.saveItem({ itemType: "route", itemKey: `personal:${currentAnswers.goal}`, title: rec.title, metadata });
         const tasksSaved = routeSaved && await account.saveChecklistItems(rec.actions.map(([title], index) => ({ category: "personal-route", itemKey: `personal-route:${currentAnswers.goal}:${rec.planKey}:${index + 1}`, title, completed: false, dueDate: null })));
         if (routeSaved && tasksSaved) {
