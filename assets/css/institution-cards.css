@@ -1,3 +1,120 @@
+/* Quiet filter toolbar, visually separated from the surrounding catalogue. */
+html body.site-refresh .institution-filters {
+    display: grid;
+    gap: 24px;
+    margin: 28px 0 32px;
+    padding: 24px;
+    min-width: 0;
+    border: 0;
+    border-radius: 18px;
+    background: var(--ui-soft);
+    box-shadow: none;
+    backdrop-filter: none;
+}
+html body.site-refresh .institution-filter-head {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+html body.site-refresh .institution-filter-count {
+    flex-shrink: 1;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    color: var(--ui-muted);
+    font-size: .9375rem;
+    font-weight: 400;
+}
+html body.site-refresh .institution-filter-count strong { color: var(--ui-ink); font-weight: 650; }
+html body.site-refresh .institution-filter-grid {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 20px;
+    min-width: 0;
+}
+html body.site-refresh .institution-filter-field { min-width: 0; gap: 8px; }
+html body.site-refresh .institution-filter-field > span,
+html body.site-refresh .institution-chip-group > span {
+    color: var(--ui-muted);
+    font-size: .875rem;
+    font-weight: 600;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+html body.site-refresh .institution-filter-field select {
+    min-width: 0;
+    width: 100%;
+    min-height: 48px;
+    padding: 12px 40px 12px 14px;
+    margin: 0;
+    border: 1px solid var(--ui-line);
+    border-radius: 10px;
+    background: var(--ui-surface);
+    color: var(--ui-ink);
+    font: inherit;
+    font-size: .9375rem;
+    box-shadow: none;
+}
+html body.site-refresh .institution-chip-group { grid-template-columns: 110px minmax(0,1fr); align-items: start; gap: 14px; }
+html body.site-refresh .institution-chip-group > span { padding-top: 10px; }
+html body.site-refresh .institution-chip-group > div { min-width: 0; gap: 8px; }
+html body.site-refresh .institution-filter-chip {
+    max-width: 100%;
+    min-height: 42px;
+    height: auto;
+    padding: 9px 14px;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    background: var(--ui-surface);
+    color: var(--ui-ink);
+    font-size: .875rem;
+    font-weight: 550;
+    line-height: 1.5;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    box-shadow: none;
+    transform: none;
+}
+html body.site-refresh .institution-filter-chip.active {
+    border-color: var(--ui-accent);
+    background: var(--ui-accent);
+    color: var(--ui-surface);
+    box-shadow: none;
+}
+html body.site-refresh .institution-reset-btn {
+    min-height: 42px;
+    max-width: 100%;
+    padding: 8px 0;
+    border: 0;
+    border-radius: 4px;
+    background: none;
+    color: var(--ui-accent);
+    font-size: .875rem;
+    font-weight: 600;
+    line-height: 1.5;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    box-shadow: none;
+    transform: none;
+}
+@media(hover:hover) and (pointer:fine) {
+    html body.site-refresh .institution-filter-chip:hover { border-color: var(--ui-accent); }
+    html body.site-refresh .institution-reset-btn:hover { text-decoration: underline; text-underline-offset: 4px; }
+}
+@media(max-width:640px) {
+    html body.site-refresh .institution-filters { padding: 18px; gap: 22px; margin: 24px 0; }
+    html body.site-refresh .institution-filter-grid { grid-template-columns: 1fr; gap: 16px; }
+    html body.site-refresh .institution-chip-group { grid-template-columns: 1fr; gap: 10px; }
+    html body.site-refresh .institution-chip-group > span { padding: 0; }
+}
+@media(forced-colors:active) {
+    html body.site-refresh .institution-filter-chip { border-color: ButtonText; }
+    html body.site-refresh .institution-filter-chip.active { outline: 2px solid Highlight; outline-offset: -3px; }
+}
+
 /* Summary cards only: admission details live in the native dialog outside the
    grid, so their length can never stretch a row or cover another card. */
 html body.site-refresh .institution-grid {

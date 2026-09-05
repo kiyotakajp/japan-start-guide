@@ -3635,7 +3635,7 @@ function renderFilterChip(option, currentValue, groupName) {
     const activeClass = option.value === currentValue ? "active" : "";
 
     return `
-        <button class="institution-filter-chip ${activeClass}" type="button" data-filter-group="${groupName}" data-filter-value="${option.value}">
+        <button class="institution-filter-chip ${activeClass}" type="button" aria-pressed="${option.value === currentValue}" data-filter-group="${groupName}" data-filter-value="${option.value}">
             ${filterText(option.labelKey)}
         </button>
     `;
@@ -3651,12 +3651,12 @@ function renderInstitutionFilters(type, resultCount) {
 
     institutionFilters.innerHTML = `
         <div class="institution-filter-head">
-            <div>
-            </div>
-
-            <div class="institution-filter-count">
+            <div class="institution-filter-count" role="status">
                 ${filterText("results")} <strong>${resultCount}</strong>
             </div>
+            <button class="institution-reset-btn" type="button" id="institutionResetFilters">
+                ${filterText("reset")}
+            </button>
         </div>
 
         <div class="institution-filter-grid">
@@ -3683,8 +3683,8 @@ function renderInstitutionFilters(type, resultCount) {
 
         <div class="institution-chip-group">
             <span>${filterText("fieldLabel")}</span>
-            <div>
-                <button class="institution-filter-chip ${institutionFilterState.field === "all" ? "active" : ""}" type="button" data-filter-group="field" data-filter-value="all">
+            <div role="group" aria-label="${filterText("fieldLabel")}">
+                <button class="institution-filter-chip ${institutionFilterState.field === "all" ? "active" : ""}" type="button" aria-pressed="${institutionFilterState.field === "all"}" data-filter-group="field" data-filter-value="all">
                     ${filterText("all")}
                 </button>
                 ${fieldOptions.map(function (option) {
@@ -3695,8 +3695,8 @@ function renderInstitutionFilters(type, resultCount) {
 
         <div class="institution-chip-group">
             <span>${filterText("levelLabel")}</span>
-            <div>
-                <button class="institution-filter-chip ${institutionFilterState.level === "all" ? "active" : ""}" type="button" data-filter-group="level" data-filter-value="all">
+            <div role="group" aria-label="${filterText("levelLabel")}">
+                <button class="institution-filter-chip ${institutionFilterState.level === "all" ? "active" : ""}" type="button" aria-pressed="${institutionFilterState.level === "all"}" data-filter-group="level" data-filter-value="all">
                     ${filterText("all")}
                 </button>
                 ${institutionLevelFilters.map(function (option) {
@@ -3705,9 +3705,6 @@ function renderInstitutionFilters(type, resultCount) {
             </div>
         </div>
 
-        <button class="institution-reset-btn" type="button" id="institutionResetFilters">
-            ${filterText("reset")}
-        </button>
     `;
 
     activateInstitutionFilterControls(type);
