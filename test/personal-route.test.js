@@ -237,3 +237,39 @@ test("catalogue recommendations keep localized reasons and exact destination lin
     }
     context.dom.window.close();
 });
+
+test("work never falls through to education for any language, experience or degree", async () => {
+    const context = await fixture();
+    for (const japanese of ["none", "n5", "n3", "n2"]) {
+        for (const experience of ["none", "up2", "3plus"]) {
+            for (const education of ["school", "college", "bachelor", "master"]) {
+                const result = context.window.JSGRouteMatcher.match({ goal: "work", japanese, experience, education, city: "kyoto", budget: 1000000 }, context.window.JSGGuideCatalog);
+                assert.equal(result.mode, "work", `${japanese}/${experience}/${education}`);
+                assert.equal(result.items.length, 0, "No vacancies are present in the catalogue; do not substitute schools");
+            }
+        }
+    }
+    context.dom.window.close();
+});
+
+test("N2 and no experience gives employment actions in all languages, including saved recommendations", async () => {
+    const context = await fixture();
+    await completeRoute(context, { goal: "work", japanese: "n2", experience: "none", education: "bachelor", city: "kyoto", budget: 1000000 });
+    for (const lang of ["ru", "en", "jp"]) {
+        context.window.appI18n.changeLanguage(lang);
+        const result = context.document.getElementById("routeResult");
+        assert.equal(result.querySelectorAll(".route-catalog-card").length, 0);
+        const links = [...result.querySelectorAll(".route-next a")].map(link => link.getAttribute("href"));
+        assert.ok(links.includes("move.html#work"));
+        assert.ok(links.includes("account.html#tasks"));
+        assert.ok(links.every(link => !link.includes("#study") && !link.includes("?school=")));
+        if (lang !== "ru") assert.doesNotMatch(result.textContent, /[А-Яа-яЁё]/);
+    }
+    let saved;
+    context.window.JapanStartAccount = { ready: Promise.resolve(true), async saveItem(item) { saved = item; return true; }, async saveChecklistItems() { return true; } };
+    context.document.querySelector("[data-save-route]").click();
+    await tick();
+    assert.equal(saved.metadata.recommendations.length, 0);
+    assert.equal(saved.metadata.answers.goal, "work");
+    context.dom.window.close();
+});

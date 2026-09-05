@@ -23,8 +23,10 @@
             const fitting = ranked.filter(item => item.fits);
             return { mode: "travel", alternatives: !fitting.length, items: (fitting.length ? fitting : ranked).slice(0, 3) };
         }
-        if (answers.goal === "work" && ["n2", "n3"].includes(answers.japanese) && answers.experience !== "none") return { mode: "work", items: [] };
+        // Keep the selected goal authoritative, even without work experience.
+        if (answers.goal === "work") return { mode: "work", items: [] };
         if (answers.goal === "move") return { mode: "move", items: [] };
+        if (answers.goal !== "study") return { mode: "unknown", items: [] };
         const type = answers.japanese !== "n2" ? "language" : ["bachelor", "master"].includes(answers.education) ? "university" : "college";
         const ranked = (catalog.study[type]?.institutions || []).map((school, index) => {
             const city = answers.city === "any" || school.city.toLowerCase().includes(answers.city);
