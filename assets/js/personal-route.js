@@ -277,16 +277,17 @@
         section.className = "route-catalog";
         const cards = selection.items.map(item => {
             const title = typeof item.title === "string" ? item.title : item.title[language()];
+            const hasFees = item.kind === "school" && window.JSGSchoolFees?.list(title).length;
             const reasons = [data.city === "any" ? copy().anyCity : item.city ? c.city : c.otherCity];
             const duration = `${c.days}: ${item.days} ${language() === "jp" ? "日" : language() === "en" ? "days" : "дн."}`;
             if (item.kind === "route") {
                 if (!item.duration) reasons.push(c.long);
                 if (item.interest) reasons.push(c.interest);
             }
-            if (item.budget !== null) reasons.push(item.budget ? c.fitsBudget : c.overBudget);
+            if (item.budget !== null && !hasFees) reasons.push(item.budget ? c.fitsBudget : c.overBudget);
             const unknownPrice = { ru: "Стоимость уточняется", en: "Price to be confirmed", jp: "費用は要確認" }[language()];
-            const cost = item.range ? `${formatBudget(item.range[0])}–${formatBudget(item.range[1])}` : unknownPrice;
-            const costNote = item.range ? (item.kind === "route" ? c.travelCost : c.schoolCost) : c.unknown;
+            const cost = hasFees ? { ru: "Есть официальные тарифы", en: "Official fees available", jp: "公式料金データあり" }[language()] : item.range ? `${formatBudget(item.range[0])}–${formatBudget(item.range[1])}` : unknownPrice;
+            const costNote = hasFees ? { ru: "Выбери кампус, программу, срок и дату начала в расчёте ниже.", en: "Choose campus, programme, duration and start date in the calculator below.", jp: "下の計算欄でキャンパス・コース・期間・開始月を選んでください。" }[language()] : item.range ? (item.kind === "route" ? c.travelCost : c.schoolCost) : c.unknown;
             const meta = item.type ? `${c[item.type]} · ${item.cityText}` : duration;
             const choose = data.goal === "study" && window.JSGStudyPlan ? `<button type="button" class="btn btn-primary study-select" data-study-school="${escapeHtml(item.id)}">${escapeHtml({ ru: "Выбрать для расчёта", en: "Use in my budget", jp: "費用計算に選ぶ" }[language()])}</button>` : "";
             return `<article class="route-catalog-card"><h4>${escapeHtml(title)}</h4><p class="route-catalog-meta">${escapeHtml(meta)}</p><div class="route-catalog-price"><strong>${escapeHtml(cost)}</strong><p>${escapeHtml(costNote)}</p></div><ul>${reasons.map(reason => `<li>${escapeHtml(reason)}</li>`).join("")}</ul><div class="route-catalog-actions"><a class="btn btn-secondary" href="${escapeHtml(item.href)}">${escapeHtml(c.open)}</a>${choose}</div></article>`;
@@ -355,6 +356,11 @@
         const rec = recommendation(snapshot);
         const metadata = { url: `personal-route.html?saved=${snapshot.goal}#result`, goal: snapshot.goal, planKey: rec.planKey, answers: snapshot, generatedAt: new Date().toISOString() };
         if (studyController) metadata.studyBudget = JSGStudyPlan.calculate(snapshot.studyPlan);
+        if (studyController && window.JSGSchoolFees) {
+            const school = JSGStudyPlan.schools(JSGGuideCatalog).find(item => item.id === snapshot.studyPlan.school);
+            const fees = JSGSchoolFees.quote(school.name, snapshot.studyPlan);
+            if (snapshot.studyPlan.feeMode === "official" && fees.status === "available") metadata.studyFees = { source: fees.option.source, version: fees.version, parts: fees.parts, total: fees.total, low: fees.low };
+        }
         if (window.JSGRouteMatcher && window.JSGGuideCatalog) metadata.recommendations = JSGRouteMatcher.match(currentAnswers, JSGGuideCatalog).items.map(item => ({ id: item.id, kind: item.kind }));
         if (studyController) metadata.recommendations = [{ id: snapshot.studyPlan.school, kind: "school" }];
         const routeSaved = await account.saveItem({ itemType: "route", itemKey: `personal:${currentAnswers.goal}`, title: studyController ? studyController.title() : rec.title, metadata });

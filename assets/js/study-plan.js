@@ -17,7 +17,7 @@
             title: "学校選びから来日までの留学プラン", intro: "学校を選び、費用を調整しましょう。金額は1人分・日本円です。将来のアルバイト収入や未確定の奨学金は含めません。", school: "学校・教育機関", city: "キャンパスの都市・地域", duration: "滞在期間", month: "か月", start: "来日予定月", schoolLink: "学校の学費・条件を確認 ↗", courseNote: "所在地はカタログの情報です。キャンパス、入学時期、希望期間のコースを学校に確認してください。滞在予定期間は在留期間を保証しません。", tuition: "コース全期間の学費・諸費用（円）", tuitionNote: "授業料、入学金、教材、必須費用を含む学校の見積総額を入力。年間・週間料金は全期間の料金ではありません。学校や期間を変えると金額はクリアされます。", housing: "住居", housingOptions: ["学生寮", "シェアハウス", "アパート", "その他"], rent: "月額家賃（円）", living: "家賃以外の月額生活費（円）", flight: "航空券（円）", setup: "渡航・入居時の一時費用（円）", setupNote: "書類、翻訳、試験、査証、敷金・仲介料、家具、一時宿泊など。計上済みの学費と月額家賃は含めないでください。", funds: "プラン全体に使える資金（円）", reserve: "予備費（%）", unknown: "見積額を入力", basic: "留学の設定", expenses: "費用と貯蓄", estimate: "初期値は家賃の見積ではなく、東京57,000円・その他41,000円（全国平均）。その他生活費64,000円＝105,000円−41,000円。JASSOの2023年調査で、渡航時の価格ではありません。実際の金額に変更してください。住居の種類だけでは料金は確定しません。", summary: "全期間の予算", partial: "一部の費用が未入力です", total: "予備費を含む計画総額", missing: "入力が必要な項目：", invalid: "強調された入力欄を確認してください。金額は0以上の整数、期間と日付は有効な範囲で入力してください。", rentRow: "全期間の家賃", livingRow: "全期間の家賃以外の生活費", reserveRow: "予備費", monthly: "月額生活費", gap: "追加で必要な貯蓄", enough: "入力した資金はこの概算を満たしています", savings: "渡航までの毎月の貯蓄目標", savingsNote: "来日前に全予算を用意する場合の目標です。学校の支払日程や査証の資金要件ではありません。", past: "来日予定月になっています。残額は今用意する必要があります。", period: "日本での滞在期間", disclaimer: "編集可能な資金計画であり、料金の確約や入学・査証の保証ではありません。物価上昇や家族の費用は別途考慮してください。確定した奨学金は資金に含められますが、将来の収入は計上しません。", timeline: "準備のステップ", timelineNote: "準備の順序であり、審査期間は固定ではありません。学校と領事館に締切を確認してください。", stages: ["学校・コースを選ぶ", "書類の準備・出願", "学校の審査結果・支払い", "入国手続き", "来日・入居", "留学生活と次の進路"], stageNotes: ["キャンパス、入学時期、総費用、返金条件、住居条件を確認しましょう。", "学歴、日本語、翻訳、資金証明など、自分に必要な書類と出願締切を確認しましょう。", "学校の指示に従い、支払日程と必要に応じてCOEの手続きを確認。入学は保証されません。", "必要書類が揃ったら、自分の領事館で査証申請を確認。返金不可の航空券は不許可のリスクも考慮しましょう。", "住所、住居、当初の資金を準備。在留資格と居住地に応じて登録や保険を確認しましょう。", "毎月の支出を記録。進学、就職、帰国などの次の進路と必要書類を早めに準備しましょう。"], print: "印刷・PDF保存", saveNote: "下のアカウント保存ボタンで設定とステップを保存できます。それまではこのブラウザだけに保存されます。", changed: "プランを変更しました。アカウントに更新を保存してください。", source: "生活費の出典：Study in Japan / JASSO ↗", feesSource: "学費に含まれる費用 ↗", choose: "費用計算に選ぶ", selected: "選択した学校", storage: "ブラウザに保存できませんでした。アカウントにプランを保存してください。"
         }
     };
-    const durations = [6, 12, 18, 24, 36, 48, 60, 72];
+    const durations = [6, 12, 15, 18, 21, 24, 36, 48, 60, 72];
     const moneyKeys = ["tuition", "rent", "living", "flight", "setup", "funds"];
     const limit = 100000000;
     const escape = value => String(value).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -42,6 +42,8 @@
         if (!value) { state.rent = city === "Tokyo" ? 57000 : 41000; state.living = 64000; state.funds = answers.budget; }
         // Unknown or stale school identifiers must not reuse another school's quote.
         if (value && value.school !== school.id) state.tuition = null;
+        state.feeOption = root.JSGSchoolFees?.list(school.name, city).some(x => x.id === value?.feeOption) ? value.feeOption : "";
+        state.feeMode = ["manual", "official"].includes(value?.feeMode) ? value.feeMode : "";
         return state;
     }
     function calculate(state, now = new Date()) {
@@ -78,6 +80,10 @@
         const form = section.querySelector("form");
         const currency = n => new Intl.NumberFormat(lang === "jp" ? "ja-JP" : lang === "en" ? "en-US" : "ru-RU", { style: "currency", currency: "JPY", maximumFractionDigits: 0 }).format(n);
         const date = value => { const [y, m] = value.split("-").map(Number); return new Intl.DateTimeFormat(lang === "jp" ? "ja-JP" : lang === "en" ? "en-US" : "ru-RU", { year: "numeric", month: "short" }).format(new Date(y, m - 1, 1)); };
+        const tariff = root.JSGSchoolFeesUI?.mount(form, state, () => list.find(x => x.id === state.school).name, lang, () => {
+            update();
+            onChange({ ...state }, c.changed, c.storage);
+        });
         function schoolLink() {
             const school = list.find(x => x.id === state.school);
             const link = section.querySelector(".study-school-link");
@@ -109,6 +115,7 @@
             }
             if (key === "city") state.rent = state.city === "Tokyo" ? 57000 : 41000;
             if (["school", "months", "city"].includes(key)) { state.tuition = null; form.elements.tuition.value = ""; form.elements.rent.value = state.rent ?? ""; }
+            tariff?.change(key);
             update();
             onChange({ ...state }, c.changed, c.storage);
         }

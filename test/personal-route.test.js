@@ -12,6 +12,8 @@ const tick = async () => { for (let index = 0; index < 4; index += 1) await new 
 const catalogSource = await read("assets/js/guide-catalog.js");
 const matcherSource = await read("assets/js/route-matcher.js");
 const studySource = await read("assets/js/study-plan.js");
+const feesSource = await read("assets/js/school-fees.js");
+const feesUISource = await read("assets/js/school-fees-ui.js");
 
 async function fixture(language = "ru", { url = "https://guide.example/personal-route.html", account } = {}) {
     const dom = new JSDOM(html, { url, runScripts: "outside-only", pretendToBeVisual: true });
@@ -25,6 +27,8 @@ async function fixture(language = "ru", { url = "https://guide.example/personal-
     runInContext(sharedSource, dom.getInternalVMContext());
     runInContext(catalogSource, dom.getInternalVMContext());
     runInContext(matcherSource, dom.getInternalVMContext());
+    runInContext(feesSource, dom.getInternalVMContext());
+    runInContext(feesUISource, dom.getInternalVMContext());
     runInContext(studySource, dom.getInternalVMContext());
     runInContext(routeSource, dom.getInternalVMContext());
     await tick();
@@ -299,6 +303,67 @@ test("study budget is absent for work, relocation and travel; missing or invalid
     context.window.print = () => { printed = true; };
     context.document.querySelector("[data-print-plan]").click();
     assert.equal(printed, true);
+    context.dom.window.close();
+});
+
+test("official fees autofill, retain manual overrides and clear when intake or programme stops matching", async () => {
+    const context = await fixture();
+    await completeRoute(context, { city: "kyoto", targetDate: "2027-04" });
+    const { document, window } = context;
+    const set = (name, value) => setValue(window, document.getElementById(`study-${name}`), String(value));
+    set("school", "language-0");
+    set("months", 24);
+    assert.equal(document.getElementById("study-tuition").value, "1890000");
+    assert.match(document.querySelector(".study-tariff").textContent, /2026-09-05/);
+    assert.equal(document.querySelector(".study-tariff a").href, "https://sm.isi-education.com/en/long/");
+    const saved = JSON.parse(window.localStorage.getItem("jsgPersonalRouteResultV1"));
+    assert.equal(saved.studyPlan.feeMode, "official");
+    assert.equal(saved.studyPlan.feeOption, "isi-kyoto");
+    window.appI18n.changeLanguage("en");
+    assert.equal(document.getElementById("study-tuition").value, "1890000");
+    assert.doesNotMatch(document.querySelector(".study-tariff").textContent, /[А-Яа-яЁё]/);
+    set("tuition", 1750000);
+    window.appI18n.changeLanguage("jp");
+    assert.equal(document.getElementById("study-tuition").value, "1750000");
+    assert.doesNotMatch(document.querySelector(".study-tariff").textContent, /[А-Яа-яЁё]/);
+    document.querySelector("[data-apply-tariff]").click();
+    assert.equal(document.getElementById("study-tuition").value, "1890000");
+    set("start", "2027-10");
+    assert.equal(document.getElementById("study-tuition").value, "");
+    set("months", 18);
+    assert.equal(document.getElementById("study-tuition").value, "1452500");
+    set("start", "2030-10");
+    assert.equal(document.getElementById("study-tuition").value, "");
+    set("school", "language-5"); // Kyoto Minsai: no confirmed full-course tariff.
+    assert.equal(document.getElementById("study-tuition").value, "");
+    assert.equal(document.getElementById("study-feeOption").disabled, true);
+    assert.equal(document.getElementById("study-feeOption").closest("label").hidden, true);
+    assert.deepEqual(context.errors, []);
+    context.dom.window.close();
+});
+
+test("official tariff identity and source survive account round-trip without trusting saved prices", async () => {
+    let saved;
+    const context = await fixture("en", { account: { ready: Promise.resolve(true), async saveItem(item) { saved = item; return true; }, async saveChecklistItems() { return true; } } });
+    await completeRoute(context, { city: "tokyo", targetDate: "2027-04" });
+    const { document, window } = context;
+    const set = (name, value) => setValue(window, document.getElementById(`study-${name}`), String(value));
+    set("school", "language-10");
+    set("months", 24);
+    set("feeOption", "arc-shinjuku");
+    assert.equal(document.getElementById("study-tuition").value, "1785515");
+    document.querySelector("[data-save-route]").click();
+    await tick();
+    assert.equal(saved.metadata.studyFees.total, 1785515);
+    assert.equal(saved.metadata.studyFees.low, 1775010);
+    assert.equal(saved.metadata.studyFees.source.checked, "2026-09-05");
+    // A saved official price is recalculated from the curated record, not trusted.
+    saved.metadata.answers.studyPlan.tuition = 1;
+    const fresh = await fixture("jp", { url: "https://guide.example/personal-route.html?saved=study#result", account: { async loadPersonalRoute() { return saved.metadata.answers; } } });
+    assert.equal(fresh.document.getElementById("study-tuition").value, "1785515");
+    assert.equal(fresh.document.getElementById("study-feeOption").value, "arc-shinjuku");
+    assert.doesNotMatch(fresh.document.querySelector(".study-tariff").textContent, /[А-Яа-яЁё]/);
+    fresh.dom.window.close();
     context.dom.window.close();
 });
 
