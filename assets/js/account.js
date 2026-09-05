@@ -797,6 +797,11 @@ function renderSavedItems() {
             link.textContent = accountT("openVideo");
             link.removeAttribute("target");
         }
+        if (saved.itemType === "route" && /^personal:(study|work|move|travel)$/.test(saved.itemKey)) {
+            link.href = `personal-route.html?saved=${encodeURIComponent(saved.itemKey.slice(9))}#result`;
+            link.textContent = accountT("openSaved");
+            link.removeAttribute("target");
+        }
         const task = document.createElement("button");
         task.type = "button";
         task.className = "planner-link";

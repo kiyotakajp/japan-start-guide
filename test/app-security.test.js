@@ -22,6 +22,8 @@ test("frontend sources remain compatible with the script CSP", async () => {
         "../travel.html",
         "../services.html",
         "../account.html",
+        "../personal-route.html",
+        "../assets/js/personal-route.js",
         "../assets/js/travel.js"
     ];
 
@@ -62,6 +64,17 @@ test("serves the account with a restrictive CSP and no framework disclosure", as
     assert.match(response.headers["content-security-policy"], /script-src 'self' https:\/\/unpkg\.com/);
     const scriptPolicy = response.headers["content-security-policy"].match(/script-src [^;]+/)?.[0] || "";
     assert.doesNotMatch(scriptPolicy, /unsafe-inline/);
+    assert.equal(response.headers["x-powered-by"], undefined);
+    assert.match(response.headers["x-content-type-options"], /nosniff/);
+});
+
+test("serves the personal route planner with the same security headers", async () => {
+    const database = createDatabase();
+    const response = await request(createApp({ database, config })).get("/personal-route.html");
+
+    assert.equal(response.status, 200);
+    assert.match(response.text, /id="routeForm"/);
+    assert.match(response.headers["content-security-policy"], /script-src 'self'/);
     assert.equal(response.headers["x-powered-by"], undefined);
     assert.match(response.headers["x-content-type-options"], /nosniff/);
 });

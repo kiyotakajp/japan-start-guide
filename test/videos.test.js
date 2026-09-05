@@ -125,7 +125,7 @@ test("video page, Docker assets and CSP include only narrow player origins", asy
     assert.match(response.headers["content-security-policy"], /frame-src https:\/\/www\.youtube-nocookie\.com;/);
     assert.doesNotMatch(response.text, /\bon(?:click|error|submit)\s*=/i);
     assert.doesNotMatch(response.text, /<script(?![^>]*\bsrc=)[^>]*>/i);
-    assert.match(await readFile(new URL("../Dockerfile", import.meta.url), "utf8"), /account\.html videos\.html/);
+    assert.match(await readFile(new URL("../Dockerfile", import.meta.url), "utf8"), /account\.html videos\.html personal-route\.html/);
     for (const page of ["index", "move", "travel", "services", "account"]) assert.match(await readFile(new URL(`../${page}.html`, import.meta.url), "utf8"), /href="videos\.html"/);
     for (const page of ["index", "videos"]) {
         const html = await readFile(new URL(`../${page}.html`, import.meta.url), "utf8");

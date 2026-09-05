@@ -4,10 +4,11 @@ import { readFile } from "node:fs/promises";
 import { runInContext } from "node:vm";
 import { JSDOM, VirtualConsole } from "jsdom";
 
-const pages = ["index", "move", "travel", "videos", "services", "account"];
+const pages = ["index", "move", "travel", "videos", "services", "account", "personal-route"];
+const navPages = ["index", "move", "travel", "videos", "services", "account"];
 const read = (path) => readFile(new URL(`../${path}`, import.meta.url), "utf8");
 const markup = Object.fromEntries(await Promise.all(pages.map(async (page) => [page, await read(`${page}.html`)])));
-const scripts = Object.fromEntries(await Promise.all(["script", "site-ui", "travel", "move-detail-copy", "move", "services"].map(async (name) => [name, await read(`assets/js/${name}.js`)])));
+const scripts = Object.fromEntries(await Promise.all(["script", "site-ui", "travel", "move-detail-copy", "move", "services", "personal-route"].map(async (name) => [name, await read(`assets/js/${name}.js`)])));
 const tick = async () => { for (let i = 0; i < 3; i++) await new Promise(setImmediate); };
 
 async function fixture(t, page = "index", { feature = false, hash = "" } = {}) {
@@ -39,7 +40,7 @@ async function fixture(t, page = "index", { feature = false, hash = "" } = {}) {
     return { w, d: w.document, media, errors };
 }
 
-test("all six pages share navigation, one main target, unique IDs and valid local assets", async (t) => {
+test("all seven pages share navigation, one main target, unique IDs and valid local assets", async (t) => {
     for (const page of pages) {
         const { d, w } = await fixture(t, page);
         const ids = [...d.querySelectorAll("[id]")].map((node) => node.id);
@@ -48,11 +49,13 @@ test("all six pages share navigation, one main target, unique IDs and valid loca
         const skip = d.querySelector(".site-skip-link");
         assert.equal(d.querySelector(skip.getAttribute("href")), d.querySelector("main"));
         assert.equal(d.querySelector("main").getAttribute("tabindex"), "-1");
-        assert.deepEqual([...d.querySelectorAll(".header .nav a")].map((a) => a.getAttribute("href")), pages.map((p) => `${p}.html`));
-        assert.equal(d.querySelector('.header a[aria-current="page"]').getAttribute("href"), `${page}.html`);
+        assert.deepEqual([...d.querySelectorAll(".header .nav a")].map((a) => a.getAttribute("href")), navPages.map((p) => `${p}.html`));
+        const currentLink = d.querySelector('.header a[aria-current="page"]');
+        if (navPages.includes(page)) assert.equal(currentLink.getAttribute("href"), `${page}.html`);
+        else assert.equal(currentLink, null);
         const styles = [...d.querySelectorAll('link[rel="stylesheet"]')].map((link) => link.getAttribute("href"));
         assert.ok(styles.some((path) => path.includes("site-ui.css")));
-        assert.match(styles.at(-1), page === "travel" ? /route-cards.css/ : page === "move" ? /institution-cards.css/ : /site-ui.css/);
+        assert.match(styles.at(-1), page === "travel" ? /route-cards.css/ : page === "move" ? /institution-cards.css/ : page === "personal-route" ? /personal-route.css/ : /site-ui.css/);
         for (const asset of d.querySelectorAll('script[src],link[rel="stylesheet"],img[src]')) {
             const path = asset.getAttribute("src") || asset.getAttribute("href");
             if (!/^(https?:|data:)/.test(path)) await read(path.split("?")[0]);

@@ -925,7 +925,8 @@ export function createApp({ database, config, mailer = null }) {
         ["/travel.html", "travel.html"],
         ["/services.html", "services.html"],
         ["/account.html", "account.html"],
-        ["/videos.html", "videos.html"]
+        ["/videos.html", "videos.html"],
+        ["/personal-route.html", "personal-route.html"]
     ]);
     app.get([...pages.keys()], (req, res) => {
         res.setHeader("Cache-Control", "no-cache");

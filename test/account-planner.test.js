@@ -98,6 +98,15 @@ test("saved videos have a dedicated filter and reopen the right FAQ safely", asy
     assert.match(d.querySelector("#savedList a").href, /videos\.html#student-budget$/);
     assert.equal(d.querySelector("#savedList a").textContent, "Открыть видео →");
 });
+test("personal routes reopen the selected account record instead of the travel catalogue", async (t) => {
+    const { w, document: d, data } = await fixture(t);
+    data.savedItems = [{ id: "route-save", itemType: "route", itemKey: "personal:study", title: "Мой маршрут", metadata: { url: "personal-route.html#result" } }];
+    w.testAccount.state.savedItems = data.savedItems;
+    w.testAccount.renderAccount();
+    assert.equal(d.querySelector("#savedList a").getAttribute("href"), "personal-route.html?saved=study#result");
+    assert.equal(d.querySelector("#savedList a").hasAttribute("target"), false);
+});
+
 test("guest can switch auth tabs, request recovery and register", async (t) => {
     const { document: d, submit, calls } = await fixture(t, { signedIn: false });
     assert.equal(d.getElementById("accountAuth").hidden, false);
