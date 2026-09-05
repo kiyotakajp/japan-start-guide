@@ -277,14 +277,17 @@
         const cards = selection.items.map(item => {
             const title = typeof item.title === "string" ? item.title : item.title[language()];
             const reasons = [data.city === "any" ? copy().anyCity : item.city ? c.city : c.otherCity];
+            const duration = `${c.days}: ${item.days} ${language() === "jp" ? "日" : language() === "en" ? "days" : "дн."}`;
             if (item.kind === "route") {
-                reasons.push(`${c.days}: ${item.days} ${language() === "jp" ? "日" : language() === "en" ? "days" : "дн."}`);
                 if (!item.duration) reasons.push(c.long);
                 if (item.interest) reasons.push(c.interest);
             }
-            reasons.push(item.budget === null ? c.unknown : item.budget ? c.fitsBudget : c.overBudget);
-            const cost = item.range ? `${formatBudget(item.range[0])}–${formatBudget(item.range[1])}` : c.unknown;
-            return `<article class="route-catalog-card"><h4>${escapeHtml(title)}</h4>${item.type ? `<p>${escapeHtml(c[item.type])} · ${escapeHtml(item.cityText)}</p>` : ""}<strong>${escapeHtml(cost)}</strong><p>${escapeHtml(item.kind === "route" ? c.travelCost : c.schoolCost)}</p><ul>${reasons.map(reason => `<li>${escapeHtml(reason)}</li>`).join("")}</ul><a class="btn btn-secondary" href="${escapeHtml(item.href)}">${escapeHtml(c.open)}</a></article>`;
+            if (item.budget !== null) reasons.push(item.budget ? c.fitsBudget : c.overBudget);
+            const unknownPrice = { ru: "Стоимость уточняется", en: "Price to be confirmed", jp: "費用は要確認" }[language()];
+            const cost = item.range ? `${formatBudget(item.range[0])}–${formatBudget(item.range[1])}` : unknownPrice;
+            const costNote = item.range ? (item.kind === "route" ? c.travelCost : c.schoolCost) : c.unknown;
+            const meta = item.type ? `${c[item.type]} · ${item.cityText}` : duration;
+            return `<article class="route-catalog-card"><h4>${escapeHtml(title)}</h4><p class="route-catalog-meta">${escapeHtml(meta)}</p><div class="route-catalog-price"><strong>${escapeHtml(cost)}</strong><p>${escapeHtml(costNote)}</p></div><ul>${reasons.map(reason => `<li>${escapeHtml(reason)}</li>`).join("")}</ul><a class="btn btn-secondary" href="${escapeHtml(item.href)}">${escapeHtml(c.open)}</a></article>`;
         }).join("");
         section.innerHTML = `<h3>${escapeHtml(selection.alternatives ? c.alternative : c.title)}</h3><p>${escapeHtml(!selection.items.length ? c[selection.mode] : selection.alternatives ? c.none : c.note)}</p><div class="route-catalog-grid">${cards}</div>`;
         if (selection.mode === "work") section.querySelector("h3").textContent = copy().goalWork;
