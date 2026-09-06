@@ -18,6 +18,11 @@
         }
     };
     const durations = [6, 12, 15, 18, 21, 24, 36, 48, 60, 72];
+    const choiceCopy = {
+        ru: { city: "Сначала выбери город", school: "Выбери школу в этом городе", empty: "В этом городе нет школ в нашем каталоге. Выбери другой город самостоятельно — мы не заменяем его автоматически.", pending: "Школа ещё не выбрана. Выбери город и конкретную школу для расчёта.", confirm: "Подтвердить эту школу и город", review: "Проверь школу и город из сохранённого плана и подтверди выбор.", confirmed: "Ты выбрал эту школу и город. Наличие курса и мест нужно подтвердить у школы." },
+        en: { city: "Choose a city first", school: "Choose a school in this city", empty: "Our catalogue has no schools in this city. Choose another city yourself; it will not be substituted automatically.", pending: "No school selected yet. Choose a city and a specific school for your budget.", confirm: "Confirm this school and city", review: "Review the school and city in your saved plan and confirm your choice.", confirmed: "You selected this school and city. Confirm course availability and places with the school." },
+        jp: { city: "最初に都市を選んでください", school: "この都市の学校を選んでください", empty: "この都市の学校はカタログにありません。別の都市をご自身で選択してください。自動変更はしません。", pending: "学校はまだ選択されていません。費用計算の都市と学校を選んでください。", confirm: "この学校と都市を選択する", review: "保存済みプランの学校と都市を確認し、選択を確定してください。", confirmed: "この学校と都市を選択しました。コースと空き状況は学校に確認してください。" }
+    };
     const moneyKeys = ["tuition", "rent", "living", "flight", "setup", "funds"];
     const limit = 100000000;
     const escape = value => String(value).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -32,17 +37,15 @@
     const numeric = value => ["number", "string"].includes(typeof value) && String(value).trim() !== "" && Number.isSafeInteger(Number(value)) && Number(value) >= 0 && Number(value) <= limit ? Number(value) : null;
     function normalize(value, answers, catalog) {
         const list = schools(catalog);
-        const preferred = root.JSGRouteMatcher?.match(answers, catalog)?.items[0]?.id;
-        const school = list.find(x => x.id === value?.school) || list.find(x => x.id === preferred) || list[0];
-        if (!school) return null;
-        const locations = cities(school);
-        const city = locations.includes(value?.city) ? value.city : locations.find(x => x.toLowerCase() === answers.city) || locations[0];
-        const state = { version: 1, school: school.id, city, months: durations.includes(Number(value?.months)) ? Number(value.months) : 12, start: /^20\d{2}-(0[1-9]|1[0-2])$/.test(value?.start) ? value.start : answers.targetDate, housing: ["dorm", "share", "apartment", "other"].includes(value?.housing) ? value.housing : "dorm", reserve: numeric(value?.reserve) !== null && Number(value.reserve) <= 100 ? Number(value.reserve) : 15 };
+        const locations = [...new Set(list.flatMap(cities))];
+        const city = locations.includes(value?.city) ? value.city : locations.find(x => x.toLowerCase() === answers.city) || "";
+        const school = list.find(x => x.id === value?.school && cities(x).includes(city));
+        const state = { version: 2, confirmed: Boolean(school && value?.confirmed === true), school: school?.id || "", city, months: durations.includes(Number(value?.months)) ? Number(value.months) : 12, start: /^20\d{2}-(0[1-9]|1[0-2])$/.test(value?.start) ? value.start : answers.targetDate, housing: ["dorm", "share", "apartment", "other"].includes(value?.housing) ? value.housing : "dorm", reserve: numeric(value?.reserve) !== null && Number(value.reserve) <= 100 ? Number(value.reserve) : 15 };
         for (const key of moneyKeys) state[key] = numeric(value?.[key]);
         if (!value) { state.rent = city === "Tokyo" ? 57000 : 41000; state.living = 64000; state.funds = answers.budget; }
         // Unknown or stale school identifiers must not reuse another school's quote.
-        if (value && value.school !== school.id) state.tuition = null;
-        state.feeOption = root.JSGSchoolFees?.list(school.name, city).some(x => x.id === value?.feeOption) ? value.feeOption : "";
+        if (!school) state.tuition = null;
+        state.feeOption = root.JSGSchoolFees?.list(school?.name || "", city).some(x => x.id === value?.feeOption) ? value.feeOption : "";
         state.feeMode = ["manual", "official"].includes(value?.feeMode) ? value.feeMode : "";
         return state;
     }
@@ -66,7 +69,8 @@
         if (answers.goal !== "study") return null;
         const c = copy[lang] || copy.ru;
         const catalog = root.JSGGuideCatalog;
-        const list = schools(catalog);
+        const choices = choiceCopy[lang] || choiceCopy.ru;
+        const list = [{ id: "", name: choices.school, city: "", url: "" }, ...schools(catalog)];
         let state = normalize(answers.studyPlan, answers, catalog);
         if (!state) return null;
         const section = document.createElement("section");
@@ -78,42 +82,65 @@
         section.innerHTML = `<header><span class="route-result-kicker">04 · ${escape(c.selected)}</span><h3>${escape(c.title)}</h3><p>${escape(c.intro)}</p></header><form class="study-config" novalidate><fieldset><legend>${escape(c.basic)}</legend><div class="study-fields"><div class="study-wide">${select("school", list.map(x => [x.id, x.name]))}</div>${select("city", cities(list.find(x => x.id === state.school)).map(x => [x, x]))}${select("months", durations.map(x => [x, `${x} ${c.month}`]))}<label for="study-start">${escape(c.start)}<input id="study-start" name="start" type="month" min="2000-01" max="2099-12" required value="${escape(state.start)}"></label>${select("housing", ["dorm", "share", "apartment", "other"].map((x, i) => [x, c.housingOptions[i]]))}</div><p>${escape(c.courseNote)}</p><a class="study-school-link" target="_blank" rel="noopener noreferrer">${escape(c.schoolLink)}</a></fieldset><fieldset><legend>${escape(c.expenses)}</legend><div class="study-fields"><div class="study-wide">${number("tuition", c.tuitionNote)}</div>${number("rent")}${number("living")}</div><p class="study-hint">${escape(c.estimate)}</p><div class="study-fields">${number("flight")}${number("setup")}</div><p class="study-hint">${escape(c.setupNote)}</p><div class="study-fields">${number("funds")}${number("reserve")}</div></fieldset></form><div class="study-budget" aria-live="polite" aria-atomic="true"></div><section class="study-timeline"><h3>${escape(c.timeline)}</h3><p>${escape(c.timelineNote)}</p><ol>${c.stages.map((title, index) => `<li><span aria-hidden="true">${String(index + 1).padStart(2, "0")}</span><div><h4>${escape(title)}</h4><p>${escape(c.stageNotes[index])}</p></div></li>`).join("")}</ol></section><div class="study-sources"><a href="https://www.studyinjapan.go.jp/en/life/cost-of-living/" target="_blank" rel="noopener noreferrer">${escape(c.source)}</a><a href="https://www.studyinjapan.go.jp/en/planning/academic-fees/" target="_blank" rel="noopener noreferrer">${escape(c.feesSource)}</a></div><p>${escape(c.disclaimer)}</p><div class="study-tools"><button type="button" class="btn btn-secondary" data-print-plan>${escape(c.print)}</button><p>${escape(c.saveNote)}</p></div>`;
         container.querySelector(".route-result-grid").before(section);
         const form = section.querySelector("form");
+        const currentSchool = () => list.find(x => x.id === state.school) || list[0];
+        const displayName = school => school.id ? catalog.campusName(school, state.city) : choices.school;
+        const picker = document.createElement("p"); picker.className = "study-selection-status"; picker.setAttribute("role", "status");
+        const confirm = document.createElement("button"); confirm.type = "button"; confirm.className = "btn btn-secondary"; confirm.textContent = choices.confirm;
+        form.querySelector("fieldset").append(picker, confirm);
+        // City is independent and comes before school, so a school cannot change it.
+        const cityLabel = form.elements.city.closest("label");
+        form.querySelector(".study-fields").prepend(cityLabel);
+        const availableCities = [...new Set(list.flatMap(cities))].sort();
+        form.elements.city.innerHTML = options([["", choices.city], ...availableCities.map(city => [city, city])], state.city);
+        function schoolOptions() {
+            const available = list.filter(school => school.id && cities(school).includes(state.city));
+            form.elements.school.innerHTML = options([["", choices.school], ...available.map(school => [school.id, displayName(school)])], state.school);
+            form.elements.school.disabled = !available.length;
+        }
+        schoolOptions();
         const currency = n => new Intl.NumberFormat(lang === "jp" ? "ja-JP" : lang === "en" ? "en-US" : "ru-RU", { style: "currency", currency: "JPY", maximumFractionDigits: 0 }).format(n);
         const date = value => { const [y, m] = value.split("-").map(Number); return new Intl.DateTimeFormat(lang === "jp" ? "ja-JP" : lang === "en" ? "en-US" : "ru-RU", { year: "numeric", month: "short" }).format(new Date(y, m - 1, 1)); };
-        const tariff = root.JSGSchoolFeesUI?.mount(form, state, () => list.find(x => x.id === state.school).name, lang, () => {
+        const tariff = root.JSGSchoolFeesUI?.mount(form, state, () => state.school ? currentSchool().name : "", lang, () => {
             update();
             onChange({ ...state }, c.changed, c.storage);
         });
         function schoolLink() {
-            const school = list.find(x => x.id === state.school);
+            const school = currentSchool();
             const link = section.querySelector(".study-school-link");
             // Only source-controlled HTTPS school links are used, never saved user URLs.
-            link.href = /^https:\/\//.test(school.url) ? school.url : `move.html?school=${encodeURIComponent(school.id)}#study`;
+            const url = catalog.campusUrl(school, state.city);
+            link.hidden = !state.school;
+            link.href = /^https:\/\//.test(url) ? url : `move.html?school=${encodeURIComponent(school.id)}#study`;
         }
         function update() {
+            const chosen = Boolean(state.school);
+            section.querySelector(".route-result-kicker").textContent = `04 · ${chosen ? c.selected : c.school}`;
+            picker.textContent = !chosen ? (state.city && form.elements.school.options.length === 1 ? choices.empty : choices.pending) : state.confirmed ? choices.confirmed : choices.review;
+            confirm.hidden = !chosen || state.confirmed;
+            form.querySelectorAll("fieldset")[1].hidden = !chosen;
+            section.querySelector(".study-timeline").hidden = !chosen;
+            section.querySelector("[data-print-plan]").disabled = !chosen || !state.confirmed;
+            if (!chosen) { section.querySelector(".study-budget").textContent = choices.pending; return; }
             const budget = calculate(state);
             const invalid = [...form.querySelectorAll("input")].filter(field => field.value !== "" && !field.validity.valid);
             for (const field of form.querySelectorAll("input")) field.setAttribute("aria-invalid", String(invalid.includes(field)));
             const target = section.querySelector(".study-budget");
             if (!budget || invalid.length) { target.textContent = c.invalid; return; }
             const rows = [[c.tuition, state.tuition], [c.rentRow, budget.rentTotal], [c.livingRow, budget.livingTotal], [c.flight, state.flight], [c.setup, state.setup], [c.reserveRow, budget.contingency]];
-            target.innerHTML = `<div class="study-total"><span>${escape(budget.complete ? c.total : c.partial)}</span><strong>${escape(currency(budget.total))}</strong><p>${escape(list.find(x => x.id === state.school).name)} · ${escape(state.city)} · ${state.months} ${escape(c.month)}</p><p>${escape(c.period)}: ${escape(date(state.start))} → ${escape(date(budget.end))}</p></div>${budget.missing.length ? `<p class="study-missing">${escape(c.missing + budget.missing.map(key => c[key]).join("; "))}</p>` : ""}<dl class="study-breakdown">${rows.map(([label, value]) => `<div><dt>${escape(label)}</dt><dd>${escape(value === null ? c.unknown : currency(value))}</dd></div>`).join("")}</dl><div class="study-stats"><div><span>${escape(c.monthly)}</span><strong>${state.rent === null || state.living === null ? "—" : escape(currency(budget.monthly))}</strong></div>${budget.complete ? `<div><span>${escape(c.gap)}</span><strong>${escape(currency(budget.gap))}</strong></div><div><span>${escape(c.savings)}</span><strong>${budget.monthsLeft ? escape(currency(budget.monthlySavings)) : "—"}</strong></div>` : ""}</div>${budget.complete ? `<p>${escape(budget.gap === 0 ? c.enough : budget.monthsLeft ? c.savingsNote : c.past)}</p>` : ""}`;
+            target.innerHTML = `<div class="study-total"><span>${escape(budget.complete ? c.total : c.partial)}</span><strong>${escape(currency(budget.total))}</strong><p>${escape(displayName(currentSchool()))} · ${escape(state.city)} · ${state.months} ${escape(c.month)}</p><p>${escape(c.period)}: ${escape(date(state.start))} → ${escape(date(budget.end))}</p></div>${budget.missing.length ? `<p class="study-missing">${escape(c.missing + budget.missing.map(key => c[key]).join("; "))}</p>` : ""}<dl class="study-breakdown">${rows.map(([label, value]) => `<div><dt>${escape(label)}</dt><dd>${escape(value === null ? c.unknown : currency(value))}</dd></div>`).join("")}</dl><div class="study-stats"><div><span>${escape(c.monthly)}</span><strong>${state.rent === null || state.living === null ? "—" : escape(currency(budget.monthly))}</strong></div>${budget.complete ? `<div><span>${escape(c.gap)}</span><strong>${escape(currency(budget.gap))}</strong></div><div><span>${escape(c.savings)}</span><strong>${budget.monthsLeft ? escape(currency(budget.monthlySavings)) : "—"}</strong></div>` : ""}</div>${budget.complete ? `<p>${escape(budget.gap === 0 ? c.enough : budget.monthsLeft ? c.savingsNote : c.past)}</p>` : ""}`;
         }
         function changed(event) {
             const field = event.target;
             if (!field.name) return;
             const key = field.name;
             state[key] = moneyKeys.includes(key) || ["months", "reserve"].includes(key) ? numeric(field.value) : field.value;
-            if (key === "school") {
-                const locations = cities(list.find(x => x.id === state.school));
-                const previous = state.city;
-                state.city = locations.includes(previous) ? previous : locations[0];
-                form.elements.city.innerHTML = options(locations.map(x => [x, x]), state.city);
-                // Re-seed rent for the new city; the explanatory note labels it as a baseline.
-                if (previous !== state.city) state.rent = state.city === "Tokyo" ? 57000 : 41000;
-                schoolLink();
+            if (key === "school") state.confirmed = Boolean(state.school && cities(currentSchool()).includes(state.city));
+            if (key === "city") {
+                state.school = ""; state.confirmed = false;
+                state.rent = state.city === "Tokyo" ? 57000 : 41000;
+                schoolOptions();
             }
-            if (key === "city") state.rent = state.city === "Tokyo" ? 57000 : 41000;
+            if (["school", "city"].includes(key)) schoolLink();
             if (["school", "months", "city"].includes(key)) { state.tuition = null; form.elements.tuition.value = ""; form.elements.rent.value = state.rent ?? ""; }
             tariff?.change(key);
             update();
@@ -122,10 +149,11 @@
         form.addEventListener("input", event => { if (event.target.tagName !== "SELECT") changed(event); });
         form.addEventListener("change", changed);
         form.addEventListener("submit", event => event.preventDefault());
+        confirm.addEventListener("click", () => { state.confirmed = Boolean(state.school); update(); onChange({ ...state }, c.changed, c.storage); });
         section.querySelector("[data-print-plan]").addEventListener("click", () => root.print());
         schoolLink();
         update();
-        return { state: () => ({ ...state }), title: () => `${list.find(x => x.id === state.school).name} · ${state.months} ${c.month}`.slice(0, 180), tasks: () => c.stages.map(title => `${title} — ${list.find(x => x.id === state.school).name}`.slice(0, 200)), selectSchool(id) { if (!list.some(x => x.id === id)) return; form.elements.school.value = id; changed({ target: form.elements.school }); section.scrollIntoView({ block: "start", behavior: "auto" }); form.elements.school.focus(); }, label: c.choose };
+        return { state: () => ({ ...state }), selected: () => Boolean(state.school && state.confirmed), title: () => `${displayName(currentSchool())} · ${state.months} ${c.month}`.slice(0, 180), tasks: () => c.stages.map(title => `${title} — ${displayName(currentSchool())}`.slice(0, 200)), selectSchool(id) { const school = list.find(x => x.id === id && x.id); if (!school) return; section.scrollIntoView({ block: "start", behavior: "auto" }); if (!cities(school).includes(state.city)) { form.elements.city.focus(); picker.textContent = choices.city; return; } form.elements.school.value = id; changed({ target: form.elements.school }); form.elements.school.focus(); }, label: c.choose };
     }
     root.JSGStudyPlan = Object.freeze({ normalize, calculate, mount, schools, cities });
 })(globalThis);

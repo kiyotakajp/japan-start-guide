@@ -3445,11 +3445,12 @@ function getLocalizedInstitution(school) {
     const pack = institutionI18n[language] && institutionI18n[language][school.name];
 
     if (!pack) {
-        return school;
+        return school.displayName ? { ...school, name: school.displayName } : school;
     }
 
     return {
         ...school,
+        name: school.displayName || school.name,
         city: pack.city || school.city,
         level: pack.level || school.level,
         cost: pack.cost || school.cost,

@@ -9,7 +9,8 @@
 .study-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
 .study-wide { grid-column: 1 / -1; min-width: 0; }
 .study-fields label { display: flex; flex-direction: column; gap: 9px; min-width: 0; color: var(--ui-ink); font-size: .875rem; line-height: 1.5; }
-.study-fields [hidden] { display: none; }
+.study-plan [hidden] { display: none !important; }
+.study-selection-status { padding: 14px 16px; border-radius: 12px; background: var(--ui-soft); line-height: 1.6; overflow-wrap: anywhere; }
 .study-tariff { grid-column: 1 / -1; min-width: 0; padding: 20px; border-radius: 14px; background: var(--ui-surface); }
 .study-tariff h4 { margin: 0 0 12px; font-size: 1rem; }
 .study-tariff .study-tariff-status { color: var(--ui-accent); font-weight: 600; }

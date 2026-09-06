@@ -63,6 +63,13 @@ async function completeRoute(context, answers = {}) {
     document.getElementById("routeNext").click();
     await tick();
     assert.equal(document.getElementById("routeResult").hidden, false);
+    if (goal === "study" && answers.chooseSchool !== false) {
+        // Simulate an explicit choice; the product must never pick the first school itself.
+        const city = document.getElementById("study-city");
+        if (!city.value) setValue(window, city, "Tokyo");
+        const school = document.getElementById("study-school");
+        if (school.options.length > 1) setValue(window, school, school.options[1].value);
+    }
 }
 
 test("wizard validates each step and switches between relocation and travel questions", async () => {
@@ -279,7 +286,7 @@ test("study settings, chosen school and six idempotent stages save and restore f
     await tick();
     assert.deepEqual(Array.from(tasks[0], x => x.itemKey), Array.from(tasks[1], x => x.itemKey));
     const fresh = await fixture("en", { url: "https://guide.example/personal-route.html?saved=study&edit=study#result", account: { async loadPersonalRoute() { return saved[1].metadata.answers; } } });
-    assert.equal(fresh.document.activeElement.id, "study-school");
+    assert.equal(fresh.document.activeElement.id, "study-city");
     assert.equal(fresh.document.getElementById("routeForm").hidden, true);
     assert.equal(fresh.document.querySelector("#study-tuition").value, "800000");
     assert.equal(fresh.document.querySelector("#study-rent").value, "60000");
@@ -382,7 +389,7 @@ test("catalogue matching uses actual days, city, budget and school type", async 
     assert.equal(matcher.match({ ...answers, tripDays: 1 }, catalog).alternatives, true);
     const study = matcher.match({ goal: "study", japanese: "none", city: "kyoto", budget: 1500000 }, catalog);
     assert.ok(study.items.every(item => item.type === "language" && item.cityText.includes("Kyoto")));
-    assert.ok(study.items.every(item => catalog.study.language.institutions.some(school => school.name === item.title)));
+    assert.ok(study.items.every(item => catalog.study.language.institutions.some(school => school.name === item.schoolName)));
     const academic = matcher.match({ goal: "study", japanese: "n2", education: "bachelor", city: "any", budget: 2000000 }, catalog);
     assert.ok(academic.items.every(item => item.type === "university"));
     assert.deepEqual(matcher.match({ goal: "work", japanese: "n2", experience: "3plus" }, catalog).items.length, 0);
@@ -435,5 +442,94 @@ test("N2 and no experience gives employment actions in all languages, including 
     await tick();
     assert.equal(saved.metadata.recommendations.length, 0);
     assert.equal(saved.metadata.answers.goal, "work");
+    context.dom.window.close();
+});
+
+test("Kyoto starts without a selected school, excludes Tokyo-only options and cannot save silently", async () => {
+    let writes = 0;
+    const context = await fixture("ru", { account: { ready: Promise.resolve(true), async saveItem() { writes++; return true; } } });
+    await completeRoute(context, { city: "kyoto", chooseSchool: false });
+    const { document: d, window: w } = context;
+    assert.equal(d.getElementById("study-city").value, "Kyoto");
+    assert.equal(d.getElementById("study-school").value, "");
+    assert.equal(d.querySelector(".study-config fieldset:nth-child(2)").hidden, true);
+    assert.ok([...d.getElementById("study-school").options].some(option => option.textContent === "ARC Kyoto Japanese Language School"));
+    assert.ok([...d.getElementById("study-school").options].every(option => !option.textContent.includes("ARC Tokyo")));
+    const schools = w.JSGStudyPlan.schools(w.JSGGuideCatalog);
+    for (const option of [...d.getElementById("study-school").options].filter(option => option.value)) {
+        assert.ok(w.JSGStudyPlan.cities(schools.find(school => school.id === option.value)).includes("Kyoto"));
+    }
+    d.querySelector("[data-save-route]").click(); await tick();
+    assert.equal(writes, 0);
+    assert.match(d.querySelector(".route-save-status").textContent, /выбери и подтверди/);
+    assert.match(d.querySelector(".route-catalog").textContent, /ARC Kyoto/);
+    assert.doesNotMatch(d.querySelector(".route-catalog").textContent, /ARC Tokyo/);
+    context.dom.window.close();
+});
+
+test("explicit Kyoto ARC choice selects only Kyoto fees and retains campus through RU EN JP", async () => {
+    let saved;
+    const context = await fixture("ru", { account: { ready: Promise.resolve(true), async saveItem(item) { saved = item; return true; }, async saveChecklistItems() { return true; } } });
+    await completeRoute(context, { city: "kyoto", targetDate: "2028-01", chooseSchool: false });
+    const { document: d, window: w } = context;
+    setValue(w, d.getElementById("study-school"), "language-10");
+    setValue(w, d.getElementById("study-feeOption"), "arc-kyoto-culture");
+    for (const lang of ["ru", "en", "jp"]) {
+        w.appI18n.changeLanguage(lang);
+        assert.equal(d.getElementById("study-city").value, "Kyoto");
+        assert.equal(d.getElementById("study-school").selectedOptions[0].textContent, "ARC Kyoto Japanese Language School");
+        assert.ok([...d.getElementById("study-feeOption").options].every(option => option.value.startsWith("arc-kyoto")));
+        assert.equal(d.querySelector(".study-school-link").href, "https://arc.ac.jp/Kyoto/en/");
+        assert.doesNotMatch(d.querySelector(".study-budget").textContent, /ARC Tokyo/);
+        if (lang !== "ru") assert.doesNotMatch(d.querySelector(".study-selection-status").textContent, /[А-Яа-яЁё]/);
+    }
+    d.querySelector("[data-save-route]").click(); await tick();
+    assert.match(saved.title, /ARC Kyoto/);
+    assert.equal(saved.metadata.answers.studyPlan.city, "Kyoto");
+    assert.equal(saved.metadata.answers.studyPlan.confirmed, true);
+    assert.equal(saved.metadata.answers.studyPlan.feeOption, "arc-kyoto-culture");
+    setValue(w, d.getElementById("study-city"), "Tokyo");
+    assert.equal(d.getElementById("study-school").value, "");
+    assert.equal(d.getElementById("study-tuition").value, "");
+    assert.equal(d.getElementById("study-feeOption").options.length, 0);
+    assert.ok([...d.querySelectorAll(".route-catalog-meta")].every(item => item.textContent.endsWith("Tokyo")));
+    assert.ok([...d.getElementById("study-school").options].some(option => option.textContent === "ARC Tokyo Japanese Language School"));
+    w.appI18n.changeLanguage("en");
+    assert.ok([...d.querySelectorAll(".route-catalog-meta")].every(item => item.textContent.endsWith("Tokyo")));
+    assert.equal(d.getElementById("study-school").value, "");
+    context.dom.window.close();
+});
+
+test("legacy saved campus requires explicit confirmation without discarding manual costs", async () => {
+    const source = await fixture();
+    await completeRoute(source, { city: "kyoto" });
+    const answers = JSON.parse(source.window.localStorage.getItem("jsgPersonalRouteResultV1"));
+    answers.studyPlan = { ...answers.studyPlan, school: "language-10", city: "Kyoto", tuition: 900000, feeMode: "manual" };
+    delete answers.studyPlan.confirmed;
+    source.dom.window.close();
+    let writes = 0;
+    const context = await fixture("en", { url: "https://guide.example/personal-route.html?saved=study#result", account: { ready: Promise.resolve(true), async loadPersonalRoute() { return answers; }, async saveItem() { writes++; return true; }, async saveChecklistItems() { return true; } } });
+    const d = context.document;
+    assert.equal(d.getElementById("study-tuition").value, "900000");
+    d.querySelector("[data-save-route]").click(); await tick();
+    assert.equal(writes, 0);
+    const confirm = [...d.querySelectorAll(".study-config button")].find(button => button.textContent === "Confirm this school and city");
+    assert.equal(confirm.hidden, false);
+    confirm.click();
+    assert.equal(d.getElementById("study-tuition").value, "900000");
+    d.querySelector("[data-save-route]").click(); await tick();
+    assert.equal(writes, 1);
+    context.dom.window.close();
+});
+
+test("city matching uses whole locations and never substitutes another city", async () => {
+    const context = await fixture();
+    const { JSGRouteMatcher: matcher, JSGGuideCatalog: catalog } = context.window;
+    assert.equal(matcher.match({ goal: "study", city: "kyo", japanese: "none", budget: 2000000 }, catalog).items.length, 0);
+    const result = matcher.match({ goal: "study", city: "okinawa", japanese: "n2", education: "bachelor", budget: 2000000 }, catalog);
+    assert.equal(result.items.length, 0);
+    await completeRoute(context, { city: "any", chooseSchool: false });
+    assert.equal(context.document.getElementById("study-city").value, "");
+    assert.equal(context.document.getElementById("study-school").value, "");
     context.dom.window.close();
 });

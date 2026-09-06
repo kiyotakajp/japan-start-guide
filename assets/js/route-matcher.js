@@ -29,16 +29,19 @@
         if (answers.goal !== "study") return { mode: "unknown", items: [] };
         const type = answers.japanese !== "n2" ? "language" : ["bachelor", "master"].includes(answers.education) ? "university" : "college";
         const ranked = (catalog.study[type]?.institutions || []).map((school, index) => {
-            const city = answers.city === "any" || school.city.toLowerCase().includes(answers.city);
+            const locations = catalog.schoolCities(school);
+            const campusCity = locations.find(city => city.toLowerCase() === answers.city) || "";
+            const city = answers.city === "any" || Boolean(campusCity);
             // Do not compare weekly/term prices with a whole preparation budget.
             const range = /первый год/.test(school.cost) && !/недел|месяц/.test(school.cost) ? moneyRange(school.cost) : null;
             const budget = range ? answers.budget >= range[1] : null;
-            return { kind: "school", id: `${type}-${index}`, title: school.name, cityText: school.city, type, range, city, budget,
+            return { kind: "school", id: `${type}-${index}`, title: catalog.campusName(school, campusCity), schoolName: school.name, campusCity, cityText: campusCity || locations.join(" / "), type, range, city, budget,
                 fits: city && budget !== false, score: (city ? 60 : 0) + (budget === true ? 10 : budget === false ? -20 : 0),
                 href: `move.html?school=${type}-${index}#study`, official: school.url };
         }).sort((a, b) => Number(b.fits) - Number(a.fits) || b.score - a.score || a.title.localeCompare(b.title));
         const fitting = ranked.filter(item => item.fits);
-        return { mode: "study", alternatives: !fitting.length, items: (fitting.length ? fitting : ranked).slice(0, 3) };
+        // A different city must be an explicit user choice, never a fallback school.
+        return { mode: "study", alternatives: !fitting.length, items: (fitting.length ? fitting : ranked.filter(item => item.city)).slice(0, 3) };
     }
     root.JSGRouteMatcher = Object.freeze({ match, moneyRange });
 })(globalThis);

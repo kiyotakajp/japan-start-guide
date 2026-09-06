@@ -117,6 +117,11 @@ const moveData = {
             },
             {
                 name: "ARC Tokyo Japanese Language School",
+                displayName: "ARC Japanese Language Schools",
+                campuses: {
+                    Tokyo: { name: "ARC Tokyo Japanese Language School", url: "https://www.arc.ac.jp/Tokyo/en/" },
+                    Kyoto: { name: "ARC Kyoto Japanese Language School", url: "https://arc.ac.jp/Kyoto/en/" }
+                },
                 city: "Tokyo / Kyoto",
                 level: "От начального до продвинутого уровня;進学 и карьера",
                 cost: "Ориентир: нужно проверять по актуальному прайсу",
@@ -1580,6 +1585,8 @@ const readyRoutes = [
     }
 
 ];
-root.JSGGuideCatalog = Object.freeze({ study: moveData, routes: readyRoutes });
+const schoolCities = school => (school?.city || "").split("/").map(x => x.trim()).filter(x => x && !/^(Shinjuku|Waseda|Shibuya|Kamata|Hachioji|Online|другие города)$/i.test(x));
+const campusName = (school, city) => school?.campuses?.[city]?.name || (school ? `${school.displayName || school.name}${city && schoolCities(school).length > 1 ? ` · ${city}` : ""}` : "");
+const campusUrl = (school, city) => school?.campuses?.[city]?.url || school?.url || "";
+root.JSGGuideCatalog = Object.freeze({ study: moveData, routes: readyRoutes, schoolCities, campusName, campusUrl });
 })(globalThis);
-

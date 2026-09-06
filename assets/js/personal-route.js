@@ -255,7 +255,7 @@
         if (window.JSGRouteMatcher && window.JSGGuideCatalog) {
             const selection = JSGRouteMatcher.match(data, JSGGuideCatalog);
             const first = selection.items[0];
-            if (first && !selection.alternatives) {
+            if (first && !selection.alternatives && data.goal !== "study") {
                 const title = typeof first.title === "string" ? first.title : first.title[language()];
                 actions[0] = [title, first.href];
             }
@@ -271,13 +271,14 @@
 
     function renderCatalog(data) {
         if (!window.JSGRouteMatcher || !window.JSGGuideCatalog) return;
+        if (data.goal === "study" && data.studyPlan) data = { ...data, city: data.studyPlan.city?.toLowerCase() || "any" };
         const selection = JSGRouteMatcher.match(data, JSGGuideCatalog);
         const c = catalogCopy[language()];
         const section = document.createElement("section");
         section.className = "route-catalog";
         const cards = selection.items.map(item => {
             const title = typeof item.title === "string" ? item.title : item.title[language()];
-            const hasFees = item.kind === "school" && window.JSGSchoolFees?.list(title).length;
+            const hasFees = item.kind === "school" && window.JSGSchoolFees?.list(item.schoolName || title, item.campusCity || undefined).length;
             const reasons = [data.city === "any" ? copy().anyCity : item.city ? c.city : c.otherCity];
             const duration = `${c.days}: ${item.days} ${language() === "jp" ? "日" : language() === "en" ? "days" : "дн."}`;
             if (item.kind === "route") {
@@ -293,6 +294,9 @@
             return `<article class="route-catalog-card"><h4>${escapeHtml(title)}</h4><p class="route-catalog-meta">${escapeHtml(meta)}</p><div class="route-catalog-price"><strong>${escapeHtml(cost)}</strong><p>${escapeHtml(costNote)}</p></div><ul>${reasons.map(reason => `<li>${escapeHtml(reason)}</li>`).join("")}</ul><div class="route-catalog-actions"><a class="btn btn-secondary" href="${escapeHtml(item.href)}">${escapeHtml(c.open)}</a>${choose}</div></article>`;
         }).join("");
         section.innerHTML = `<h3>${escapeHtml(selection.alternatives ? c.alternative : c.title)}</h3><p>${escapeHtml(!selection.items.length ? c[selection.mode] : selection.alternatives ? c.none : c.note)}</p><div class="route-catalog-grid">${cards}</div>`;
+        if (selection.mode === "study") section.querySelector("p").textContent = !selection.items.length
+            ? { ru: "В выбранном городе нет вариантов для этого учебного пути в нашем каталоге. Измени город или выбери школу вручную в настройках ниже. Другой город автоматически не подставляется.", en: "Our catalogue has no options for this study path in your city. Change the city or choose a school in the settings below. We do not substitute another city.", jp: "この都市には希望の進路に合う候補がカタログにありません。都市を変更するか、下の設定で学校を選んでください。都市を自動変更することはありません。" }[language()]
+            : { ru: "Варианты в выбранном городе и подходящем типе обучения. Это не рейтинг школ: при равных условиях порядок алфавитный. Стоимость, требования и набор уточняются отдельно. Выбери школу сам — в расчёт она попадёт только после твоего выбора.", en: "Options in your city and the suggested study category. This is not a school ranking; ties are alphabetical. Check fees, requirements and intake separately. You choose which school enters your budget.", jp: "希望都市と提案された進路の候補です。学校ランキングではなく、同条件では名前順です。費用・入学条件・募集は別途確認してください。費用計算に使う学校はご自身で選択します。" }[language()];
         if (selection.mode === "work") section.querySelector("h3").textContent = copy().goalWork;
         result.querySelector(".route-result-grid").before(section);
     }
@@ -304,12 +308,19 @@
         const rec = recommendation(data);
         const readiness = 100;
         const source = officialSource(data.goal);
-        const facts = [[c.factDate, dateLabel(data.targetDate)], [c.factCity, data.city === "any" ? c.anyCity : selectedLabel("city", data.city)], [c.factBudget, formatBudget(data.budget)], [c.factContext, rec.context]];
+        const facts = [[c.factDate, dateLabel(data.targetDate)], [c.factCity, data.studyPlan?.city || (data.city === "any" ? c.anyCity : selectedLabel("city", data.city))], [c.factBudget, formatBudget(data.budget)], [c.factContext, rec.context]];
         result.innerHTML = `<div class="route-result-head"><div><span class="route-result-kicker">${escapeHtml(c.resultKicker)}</span><h2>${escapeHtml(rec.title)}</h2><p class="route-result-summary">${escapeHtml(rec.summary)}</p></div><div class="route-score"><span>${escapeHtml(c.scoreLabel)}</span><strong>3 / 3</strong><progress class="route-score-progress" max="100" value="${readiness}"></progress><small>${escapeHtml(c.scoreHint)}</small></div></div><div class="route-facts">${facts.map(([label, value]) => `<div class="route-fact"><span>${escapeHtml(label)}</span><strong>${escapeHtml(value)}</strong></div>`).join("")}</div><div class="route-result-grid"><section class="route-reasons"><h3>${escapeHtml(c.why)}</h3><ul>${rec.reasons.map((reason) => `<li>${escapeHtml(reason)}</li>`).join("")}</ul></section><section class="route-next"><h3>${escapeHtml(c.nextActions)}</h3><ol>${rec.actions.map(([title, href]) => `<li><a href="${escapeHtml(href)}"><span>${escapeHtml(title)}</span><b aria-hidden="true">→</b></a></li>`).join("")}</ol></section></div><p class="route-source-note">${escapeHtml(c.source)} <a href="${escapeHtml(source[1])}" target="_blank" rel="noopener noreferrer">${escapeHtml(source[0])} ↗</a></p><div class="route-result-actions"><button class="btn btn-primary" type="button" data-save-route>${escapeHtml(c.saveAccount)}</button><button class="btn btn-secondary" type="button" data-restart-route>${escapeHtml(c.restart)}</button><a class="route-login-link" href="account.html#saved" hidden>${escapeHtml(c.login)}</a><p class="route-save-status" role="status">${escapeHtml(c.localSaved)}</p></div>`;
         form.hidden = true;
         renderCatalog(data);
         studyController = window.JSGStudyPlan?.mount(result, data, language(), (state, message, storageError) => {
+            const cityChanged = currentAnswers.studyPlan?.city !== state.city;
             currentAnswers = { ...currentAnswers, studyPlan: state };
+            if (cityChanged) {
+                result.querySelectorAll(".route-fact strong")[1].textContent = state.city || copy().anyCity;
+                result.querySelector(".route-catalog")?.remove();
+                renderCatalog({ ...currentAnswers, city: state.city.toLowerCase() || "any" });
+                result.querySelectorAll("[data-study-school]").forEach(button => button.addEventListener("click", () => studyController.selectSchool(button.dataset.studySchool)));
+            }
             const stored = storeLocally(resultKey, currentAnswers);
             storeLocally(draftKey, currentAnswers);
             result.querySelector(".route-save-status").textContent = stored ? message : storageError;
@@ -336,6 +347,12 @@
 
     async function saveToAccount(event) {
         if (saving || !currentAnswers) return;
+        if (studyController && !studyController.selected()) {
+            result.querySelector(".route-save-status").textContent = { ru: "Сначала выбери и подтверди школу и город в настройках обучения.", en: "Choose and confirm your school and city in the study settings first.", jp: "最初に留学設定で学校と都市を選択・確認してください。" }[language()];
+            result.querySelector(".study-config")?.scrollIntoView({ block: "start", behavior: "auto" });
+            result.querySelector("#study-school")?.focus();
+            return;
+        }
         saving = true;
         const button = event.currentTarget;
         const status = result.querySelector(".route-save-status");
