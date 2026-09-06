@@ -660,7 +660,7 @@ test("glass stylesheet parses and preserves reduced-transparency and high-contra
     assert.match(css, /@media\(forced-colors:active\)/);
     assert.match(css, /--ui-glass: var\(--ui-surface\)/);
     assert.doesNotMatch(css, /#(?:2c5542|24392f|b4d6ad|171e1a)\b/i);
-    for (const page of pages) assert.match(markup[page], /site-ui\.css\?v=catalog-v2/);
+    for (const page of pages) assert.ok(markup[page].includes(`site-ui.css?v=${page === "index" ? "journey-buttons-v1" : "catalog-v2"}`));
     assert.match(css, /url\("\.\.\/images\/ui\/site-background\.webp"\)/);
     assert.match(css, /linear-gradient\(rgb\(244 246 252 \/ 70%\), rgb\(244 246 252 \/ 78%\)\)/);
     assert.match(css, /html\[data-theme="dark"\] body\.site-refresh\s*\{[\s\S]*?rgb\(16 19 32 \/ 72%\)/);
@@ -668,6 +668,30 @@ test("glass stylesheet parses and preserves reduced-transparency and high-contra
     const background = await readFile(new URL("../assets/images/ui/site-background.webp", import.meta.url));
     assert.equal(background.toString("ascii", 0, 4), "RIFF");
     assert.equal(background.toString("ascii", 8, 12), "WEBP");
+});
+
+test("home path actions keep padding, wrapping and one arrow in every language", async (t) => {
+    const { w, d } = await fixture(t);
+    const css = await read("assets/css/site-ui.css");
+    const style = d.createElement("style");
+    style.textContent = await read("assets/css/style.css") + "\n" + css;
+    d.head.append(style);
+    assert.match(css, /\.journey-link::after\s*\{\s*content: none; display: none;/);
+    for (const language of ["ru", "en", "jp"]) {
+        w.appI18n.changeLanguage(language);
+        const actions = [...d.querySelectorAll(".journey-link")];
+        assert.equal(actions.length, 3);
+        for (const action of actions) {
+            assert.equal((action.textContent.match(/→/g) || []).length, 1);
+            const computed = w.getComputedStyle(action);
+            assert.equal(computed.padding, "12px 18px");
+            assert.equal(computed.boxSizing, "border-box");
+            assert.equal(computed.maxWidth, "100%");
+            assert.equal(computed.whiteSpace, "normal");
+            assert.equal(computed.overflowWrap, "anywhere");
+            assert.equal(computed.boxShadow, "none");
+        }
+    }
 });
 
 test("city picker label and select stay inside their own padded surface in every language", async (t) => {
