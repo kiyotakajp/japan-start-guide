@@ -103,6 +103,7 @@
     let currentAnswers = null;
     let saving = false;
     let studyController = null;
+    let compareController = null;
 
     function validAnswers(data) {
         if (!data || typeof data !== "object" || !["study", "work", "move", "travel"].includes(data.goal)) return false;
@@ -312,6 +313,7 @@
         result.innerHTML = `<div class="route-result-head"><div><span class="route-result-kicker">${escapeHtml(c.resultKicker)}</span><h2>${escapeHtml(rec.title)}</h2><p class="route-result-summary">${escapeHtml(rec.summary)}</p></div><div class="route-score"><span>${escapeHtml(c.scoreLabel)}</span><strong>3 / 3</strong><progress class="route-score-progress" max="100" value="${readiness}"></progress><small>${escapeHtml(c.scoreHint)}</small></div></div><div class="route-facts">${facts.map(([label, value]) => `<div class="route-fact"><span>${escapeHtml(label)}</span><strong>${escapeHtml(value)}</strong></div>`).join("")}</div><div class="route-result-grid"><section class="route-reasons"><h3>${escapeHtml(c.why)}</h3><ul>${rec.reasons.map((reason) => `<li>${escapeHtml(reason)}</li>`).join("")}</ul></section><section class="route-next"><h3>${escapeHtml(c.nextActions)}</h3><ol>${rec.actions.map(([title, href]) => `<li><a href="${escapeHtml(href)}"><span>${escapeHtml(title)}</span><b aria-hidden="true">→</b></a></li>`).join("")}</ol></section></div><p class="route-source-note">${escapeHtml(c.source)} <a href="${escapeHtml(source[1])}" target="_blank" rel="noopener noreferrer">${escapeHtml(source[0])} ↗</a></p><div class="route-result-actions"><button class="btn btn-primary" type="button" data-save-route>${escapeHtml(c.saveAccount)}</button><button class="btn btn-secondary" type="button" data-restart-route>${escapeHtml(c.restart)}</button><a class="route-login-link" href="account.html#saved" hidden>${escapeHtml(c.login)}</a><p class="route-save-status" role="status">${escapeHtml(c.localSaved)}</p></div>`;
         form.hidden = true;
         renderCatalog(data);
+        compareController = null;
         studyController = window.JSGStudyPlan?.mount(result, data, language(), (state, message, storageError) => {
             const cityChanged = currentAnswers.studyPlan?.city !== state.city;
             currentAnswers = { ...currentAnswers, studyPlan: state };
@@ -325,11 +327,21 @@
             storeLocally(draftKey, currentAnswers);
             result.querySelector(".route-save-status").textContent = stored ? message : storageError;
             result.querySelector("[data-save-route]").disabled = saving;
+            compareController?.update();
         }) || null;
         if (studyController) {
             currentAnswers = { ...data, studyPlan: studyController.state() };
             result.querySelectorAll("[data-study-school]").forEach(button => button.addEventListener("click", () => studyController.selectSchool(button.dataset.studySchool)));
             result.querySelectorAll(".study-config fieldset, [data-study-school]").forEach(field => { field.disabled = saving; });
+            compareController = window.JSGSchoolCompare?.mount(result, () => studyController.state(), (id, programme) => {
+                if (saving) return;
+                studyController.selectSchool(id);
+                const field = result.querySelector("#study-feeOption");
+                if (programme && field && [...field.options].some(option => option.value === programme)) {
+                    field.value = programme;
+                    field.dispatchEvent(new Event("change", { bubbles: true }));
+                }
+            }, language(), () => saving) || null;
         }
         document.querySelector(".route-progress-wrap").hidden = true;
         result.hidden = false;
@@ -354,6 +366,7 @@
             return;
         }
         saving = true;
+        compareController?.update();
         const button = event.currentTarget;
         const status = result.querySelector(".route-save-status");
         const loginLink = result.querySelector(".route-login-link");
@@ -398,6 +411,7 @@
             result.querySelector("[data-save-route]").disabled = false;
         } finally {
             saving = false;
+            compareController?.update();
             result.querySelectorAll(".study-config fieldset, [data-study-school]").forEach(field => { field.disabled = false; });
             const activeStatus = result.querySelector(".route-save-status");
             if (activeStatus !== status && activeStatus) {
@@ -465,6 +479,8 @@
 
     function restart() {
         if (saving) return;
+        window.JSGSchoolCompare?.reset();
+        compareController = null;
         localStorage.removeItem(resultKey);
         currentAnswers = null;
         result.hidden = true;

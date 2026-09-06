@@ -14,6 +14,7 @@ const matcherSource = await read("assets/js/route-matcher.js");
 const studySource = await read("assets/js/study-plan.js");
 const feesSource = await read("assets/js/school-fees.js");
 const feesUISource = await read("assets/js/school-fees-ui.js");
+const compareSource = await read("assets/js/school-compare.js");
 
 async function fixture(language = "ru", { url = "https://guide.example/personal-route.html", account } = {}) {
     const dom = new JSDOM(html, { url, runScripts: "outside-only", pretendToBeVisual: true });
@@ -30,6 +31,7 @@ async function fixture(language = "ru", { url = "https://guide.example/personal-
     runInContext(feesSource, dom.getInternalVMContext());
     runInContext(feesUISource, dom.getInternalVMContext());
     runInContext(studySource, dom.getInternalVMContext());
+    runInContext(compareSource, dom.getInternalVMContext());
     runInContext(routeSource, dom.getInternalVMContext());
     await tick();
     assert.deepEqual(errors, []);
@@ -531,5 +533,96 @@ test("city matching uses whole locations and never substitutes another city", as
     await completeRoute(context, { city: "any", chooseSchool: false });
     assert.equal(context.document.getElementById("study-city").value, "");
     assert.equal(context.document.getElementById("study-school").value, "");
+    context.dom.window.close();
+});
+
+function addComparison(context, id) {
+    const select = context.document.querySelector('#schoolCompare [data-compare-focus="add"]');
+    setValue(context.window, select, id);
+}
+
+test("comparison requires two schools, limits selection to three and never changes the route on selection", async () => {
+    const context = await fixture();
+    await completeRoute(context, { city: "kyoto", chooseSchool: false });
+    const { document: d, window: w } = context;
+    assert.equal(d.querySelector('#schoolCompare [data-compare-focus="open"]').disabled, true);
+    const check = d.querySelector('[data-compare-school="language-10"]');
+    check.checked = true; check.dispatchEvent(new w.Event("change"));
+    addComparison(context, "language-0");
+    assert.equal(d.querySelector('#schoolCompare [data-compare-focus="open"]').disabled, false);
+    addComparison(context, "language-5");
+    assert.equal(d.querySelectorAll(".compare-selected button").length, 3);
+    assert.equal(d.querySelector('#schoolCompare [data-compare-focus="add"]').disabled, true);
+    assert.equal(d.getElementById("study-school").value, "");
+    d.querySelector('[data-compare-focus="open"]').click();
+    assert.equal(d.querySelectorAll(".compare-card").length, 3);
+    assert.equal(d.querySelector(".compare-grid").hidden, false);
+    const ids = [...d.querySelectorAll("[id]")].map(node => node.id);
+    assert.equal(ids.length, new Set(ids).size);
+    const style = d.createElement("style"); style.textContent = await read("assets/css/school-compare.css"); d.head.append(style);
+    assert.ok(style.sheet.cssRules.length > 20);
+    assert.equal(w.getComputedStyle(d.querySelector(".compare-card .btn")).whiteSpace, "normal");
+    assert.equal(w.getComputedStyle(d.querySelector(".compare-card select")).minWidth, "0px");
+    d.querySelector(".compare-selected button").click();
+    assert.equal(d.querySelectorAll(".compare-card").length, 2);
+    assert.equal(d.querySelector('#schoolCompare [data-compare-focus="add"]').disabled, false);
+    assert.deepEqual(context.errors, []);
+    context.dom.window.close();
+});
+
+test("comparison quotes the exact campus programme and transfers it without writing to an account", async () => {
+    let writes = 0;
+    const context = await fixture("ru", { account: { ready: Promise.resolve(true), async saveItem() { writes++; return true; } } });
+    await completeRoute(context, { city: "kyoto", targetDate: "2028-01", chooseSchool: false });
+    addComparison(context, "language-10"); addComparison(context, "language-5");
+    const { document: d, window: w } = context;
+    d.querySelector('[data-compare-focus="open"]').click();
+    let arc = d.querySelector('[data-comparison-school="language-10"]');
+    assert.equal(arc.querySelector("button").disabled, true);
+    setValue(w, arc.querySelector("select"), "arc-kyoto-culture");
+    arc = d.querySelector('[data-comparison-school="language-10"]');
+    const state = JSON.parse(w.localStorage.getItem("jsgPersonalRouteResultV1")).studyPlan;
+    const quoted = w.JSGSchoolFees.quote("ARC Tokyo Japanese Language School", { ...state, feeOption: "arc-kyoto-culture" });
+    const number = Number(arc.querySelector(".compare-price dd").textContent.replace(/\D/g, ""));
+    assert.equal(number, quoted.total);
+    assert.match(arc.textContent, /2026-09-05/);
+    assert.ok(arc.querySelector('a[href="https://arc.ac.jp/Kyoto/en/"]'));
+    const unknown = d.querySelector('[data-comparison-school="language-5"]');
+    assert.equal(unknown.querySelector(".compare-price dd").textContent, "Уточнить у школы");
+    for (const language of ["en", "jp", "ru"]) {
+        w.appI18n.changeLanguage(language);
+        assert.equal(d.querySelectorAll(".compare-card").length, 2);
+        assert.equal(d.querySelector('[data-comparison-school="language-10"] select').value, "arc-kyoto-culture");
+        if (language !== "ru") assert.doesNotMatch(d.getElementById("schoolCompare").textContent, /[А-Яа-яЁё]/);
+    }
+    d.querySelector('[data-compare-choose="language-10"]').click();
+    assert.equal(d.getElementById("study-school").value, "language-10");
+    assert.equal(d.getElementById("study-city").value, "Kyoto");
+    assert.equal(d.getElementById("study-feeOption").value, "arc-kyoto-culture");
+    assert.equal(Number(d.getElementById("study-tuition").value), quoted.total);
+    assert.equal(writes, 0);
+    context.dom.window.close();
+});
+
+test("comparison rechecks date and duration, clears on city change, and is absent for work", async () => {
+    const context = await fixture();
+    await completeRoute(context, { city: "kyoto", targetDate: "2028-01", chooseSchool: false });
+    addComparison(context, "language-10"); addComparison(context, "language-0");
+    const { document: d, window: w } = context;
+    d.querySelector('[data-compare-focus="open"]').click();
+    setValue(w, d.querySelector('[data-comparison-school="language-10"] select'), "arc-kyoto-culture");
+    setValue(w, d.getElementById("study-start"), "2030-01");
+    assert.equal(d.querySelector('[data-comparison-school="language-10"] .compare-price dd').textContent, "Уточнить у школы");
+    assert.match(d.querySelector('[data-comparison-school="language-10"]').textContent, /вне периода/);
+    setValue(w, d.getElementById("study-start"), "2028-01");
+    setValue(w, d.getElementById("study-months"), "18");
+    assert.match(d.querySelector('[data-comparison-school="language-10"]').textContent, /программа не подтверждена/);
+    setValue(w, d.getElementById("study-city"), "Tokyo");
+    assert.equal(d.querySelectorAll(".compare-selected button").length, 0);
+    assert.equal(d.querySelectorAll(".compare-card").length, 0);
+    d.querySelector("[data-restart-route]").click();
+    await completeRoute(context, { goal: "work" });
+    assert.equal(d.getElementById("schoolCompare"), null);
+    assert.deepEqual(context.errors, []);
     context.dom.window.close();
 });
