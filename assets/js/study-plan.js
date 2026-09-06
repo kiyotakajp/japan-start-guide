@@ -82,6 +82,8 @@
         section.innerHTML = `<header><span class="route-result-kicker">04 · ${escape(c.selected)}</span><h3>${escape(c.title)}</h3><p>${escape(c.intro)}</p></header><form class="study-config" novalidate><fieldset><legend>${escape(c.basic)}</legend><div class="study-fields"><div class="study-wide">${select("school", list.map(x => [x.id, x.name]))}</div>${select("city", cities(list.find(x => x.id === state.school)).map(x => [x, x]))}${select("months", durations.map(x => [x, `${x} ${c.month}`]))}<label for="study-start">${escape(c.start)}<input id="study-start" name="start" type="month" min="2000-01" max="2099-12" required value="${escape(state.start)}"></label>${select("housing", ["dorm", "share", "apartment", "other"].map((x, i) => [x, c.housingOptions[i]]))}</div><p>${escape(c.courseNote)}</p><a class="study-school-link" target="_blank" rel="noopener noreferrer">${escape(c.schoolLink)}</a></fieldset><fieldset><legend>${escape(c.expenses)}</legend><div class="study-fields"><div class="study-wide">${number("tuition", c.tuitionNote)}</div>${number("rent")}${number("living")}</div><p class="study-hint">${escape(c.estimate)}</p><div class="study-fields">${number("flight")}${number("setup")}</div><p class="study-hint">${escape(c.setupNote)}</p><div class="study-fields">${number("funds")}${number("reserve")}</div></fieldset></form><div class="study-budget" aria-live="polite" aria-atomic="true"></div><section class="study-timeline"><h3>${escape(c.timeline)}</h3><p>${escape(c.timelineNote)}</p><ol>${c.stages.map((title, index) => `<li><span aria-hidden="true">${String(index + 1).padStart(2, "0")}</span><div><h4>${escape(title)}</h4><p>${escape(c.stageNotes[index])}</p></div></li>`).join("")}</ol></section><div class="study-sources"><a href="https://www.studyinjapan.go.jp/en/life/cost-of-living/" target="_blank" rel="noopener noreferrer">${escape(c.source)}</a><a href="https://www.studyinjapan.go.jp/en/planning/academic-fees/" target="_blank" rel="noopener noreferrer">${escape(c.feesSource)}</a></div><p>${escape(c.disclaimer)}</p><div class="study-tools"><button type="button" class="btn btn-secondary" data-print-plan>${escape(c.print)}</button><p>${escape(c.saveNote)}</p></div>`;
         container.querySelector(".route-result-grid").before(section);
         const form = section.querySelector("form");
+        const quickReceipt = document.createElement("div"); quickReceipt.className = "study-quick-receipt";
+        form.querySelector("fieldset").append(quickReceipt);
         const currentSchool = () => list.find(x => x.id === state.school) || list[0];
         const displayName = school => school.id ? catalog.campusName(school, state.city) : choices.school;
         const picker = document.createElement("p"); picker.className = "study-selection-status"; picker.setAttribute("role", "status");
@@ -114,6 +116,8 @@
         }
         function update() {
             const chosen = Boolean(state.school);
+            quickReceipt.hidden = !chosen || !root.JSGTuitionEstimate;
+            if (chosen && root.JSGTuitionEstimate) root.JSGTuitionEstimate.receipt(quickReceipt, currentSchool(), state.city, state.months, lang);
             section.querySelector(".route-result-kicker").textContent = `04 · ${chosen ? c.selected : c.school}`;
             picker.textContent = !chosen ? (state.city && form.elements.school.options.length === 1 ? choices.empty : choices.pending) : state.confirmed ? choices.confirmed : choices.review;
             confirm.hidden = !chosen || state.confirmed;

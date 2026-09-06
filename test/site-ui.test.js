@@ -42,6 +42,25 @@ async function fixture(t, page = "index", { feature = false, hash = "" } = {}) {
     return { w, d: w.document, media, errors };
 }
 
+test("school details link directly to an estimate without inventing a campus", async (t) => {
+    const { w,d } = await fixture(t,"move",{feature:true});
+    d.querySelector('[data-goal="study"]').click();
+    d.querySelector('[data-study="language"]').click();
+    d.querySelector('[data-institution-id="language-5"]').click();
+    for (const lang of ["ru","en","jp"]) {
+        w.appI18n.changeLanguage(lang);
+        const link = d.querySelector('#institutionDialog .institution-cost-link');
+        const url = new URL(link.href);
+        assert.equal(url.searchParams.get("quickSchool"),"language-5");
+        assert.equal(url.searchParams.get("quickCity"),"Kyoto");
+        assert.equal(url.searchParams.get("quickMonths"),"12");
+        if(lang !== "ru") assert.doesNotMatch(link.textContent,/[А-Яа-яЁё]/);
+    }
+    d.getElementById("institutionDialog").close();
+    d.querySelector('[data-institution-id="language-10"]').click();
+    assert.equal(new URL(d.querySelector('#institutionDialog .institution-cost-link').href).searchParams.get("quickCity"),"");
+});
+
 test("all seven pages share navigation, one main target, unique IDs and valid local assets", async (t) => {
     for (const page of pages) {
         const { d, w } = await fixture(t, page);
@@ -57,7 +76,7 @@ test("all seven pages share navigation, one main target, unique IDs and valid lo
         else assert.equal(currentLink, null);
         const styles = [...d.querySelectorAll('link[rel="stylesheet"]')].map((link) => link.getAttribute("href"));
         assert.ok(styles.some((path) => path.includes("site-ui.css")));
-        assert.match(styles.at(-1), page === "travel" ? /route-cards.css/ : page === "move" ? /institution-cards.css/ : page === "personal-route" ? /school-compare.css/ : /site-ui.css/);
+        assert.match(styles.at(-1), page === "travel" ? /route-cards.css/ : page === "move" ? /institution-cards.css/ : page === "personal-route" ? /tuition-estimate.css/ : /site-ui.css/);
         for (const asset of d.querySelectorAll('script[src],link[rel="stylesheet"],img[src]')) {
             const path = asset.getAttribute("src") || asset.getAttribute("href");
             if (!/^(https?:|data:)/.test(path)) await read(path.split("?")[0]);

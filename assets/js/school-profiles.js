@@ -50,6 +50,7 @@
     root.JSGSchoolProfiles = Object.freeze({
         get(name, city) { return city === "Kyoto" ? profiles[name] || null : null; },
         options(name, city) { return referenceOptions.filter(x => x.school === name && x.city === city); },
+        firstYear(name, city) { return name === school && city === "Kyoto" ? { publishedTotal: 987000, healthInsurance: 18000 } : null; },
         quote: referenceQuote
     });
 })(globalThis);

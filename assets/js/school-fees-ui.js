@@ -24,11 +24,14 @@
         form.elements.tuition.closest(".study-wide").after(panel);
         form.querySelector("#study-tuition-hint").textContent = c.note;
         const monthLabel = month => new Intl.DateTimeFormat(locale, { month: "short" }).format(new Date(2027, month - 1, 1));
-        function syncOptions() {
+        function syncOptions(auto = false) {
             const available = JSGSchoolFees.list(schoolName(), state.city);
             field.hidden = !available.length;
             form.elements.feeOption.disabled = !available.length;
-            if (!available.some(x => x.id === state.feeOption)) state.feeOption = available[0]?.id || "";
+            const matching = available.filter(x => JSGSchoolFees.quote(schoolName(), { ...state, feeOption: x.id }).status === "available");
+            if (!available.some(x => x.id === state.feeOption) || auto && !matching.some(x => x.id === state.feeOption) && matching.length === 1) {
+                state.feeOption = matching[0]?.id || available[0]?.id || "";
+            }
             form.elements.feeOption.innerHTML = available.map(x => `<option value="${escape(x.id)}"${x.id === state.feeOption ? " selected" : ""}>${escape(x.campus)} · ${escape(c[x.program])}</option>`).join("");
         }
         function render() {
@@ -62,7 +65,7 @@
         else { state.feeMode = "manual"; render(); }
         return { change(key) {
             if (key === "tuition") { state.feeMode = "manual"; state.feeVersion = ""; render(); }
-            else if (["school", "city", "months", "start", "feeOption"].includes(key)) { syncOptions(); apply(); }
+            else if (["school", "city", "months", "start", "feeOption"].includes(key)) { syncOptions(key !== "feeOption"); apply(); }
         } };
     }
     root.JSGSchoolFeesUI = Object.freeze({ mount });

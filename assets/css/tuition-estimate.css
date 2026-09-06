@@ -1,0 +1,21 @@
+.quick-tuition { margin: 0 0 36px; padding: clamp(18px,3vw,30px); background: var(--ui-glass); border: 1px solid var(--ui-line); border-radius: 22px; min-width: 0; }
+.quick-tuition h2 { margin: 0 0 10px; font-size: clamp(1.5rem,3vw,2rem); line-height: 1.25; }
+.quick-tuition > p { margin: 0 0 24px; color: var(--ui-muted); line-height: 1.6; }
+.quick-tuition-fields { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,2fr); gap: 16px; }
+.quick-tuition label { display: grid; gap: 8px; min-width: 0; font-size: 1rem; }
+.quick-tuition select { box-sizing: border-box; width: 100%; max-width: 100%; min-width: 0; min-height: 48px; padding: 12px; font: inherit; color: var(--ui-ink); background: var(--ui-surface); border: 1px solid var(--ui-line); border-radius: 12px; }
+.quick-tuition-durations { border: 0; padding: 0; margin: 22px 0; min-width: 0; display: flex; flex-wrap: wrap; gap: 10px; }
+.quick-tuition-durations legend { margin-bottom: 10px; padding: 0; }
+.quick-tuition-durations button { min-height: 46px; max-width: 100%; padding: 10px 16px; font: inherit; white-space: normal; border: 1px solid var(--ui-line); border-radius: 12px; background: var(--ui-surface); color: var(--ui-ink); cursor: pointer; }
+.quick-tuition-durations button[aria-pressed="true"] { background: var(--ui-soft); border-color: var(--ui-accent); box-shadow: inset 0 0 0 1px var(--ui-accent); }
+.tuition-receipt { display: grid; gap: 12px; min-width: 0; padding: 20px; margin: 20px 0; background: var(--ui-soft); border-radius: 16px; color: var(--ui-ink); }
+.tuition-receipt h3 { margin: 0; font-size: 1.1rem; line-height: 1.45; }
+.tuition-receipt p { margin: 0; line-height: 1.6; font-size: .875rem; color: var(--ui-muted); }
+.tuition-receipt small { font-size: .8rem; line-height: 1.5; color: var(--ui-muted); }
+.tuition-receipt .tuition-amount { font-size: clamp(1.65rem,3vw,2.4rem); line-height: 1.25; }
+.tuition-receipt .tuition-caution { color: var(--ui-ink); }
+.tuition-source { width: fit-content; max-width: 100%; padding: 10px 0; min-height: 44px; box-sizing: border-box; font-weight: 650; line-height: 1.5; }
+.quick-tuition :is(h2,p,label,legend,button,a,small), .tuition-receipt :is(h3,p,strong,a,small) { overflow-wrap: anywhere; }
+.quick-tuition :is(select,button,a):focus-visible { outline: 2px solid var(--ui-accent); outline-offset: 3px; }
+.personal-route-page .route-intro h1 { font-size: clamp(1.7rem,3vw,2.5rem); }
+@media(max-width:600px) { .quick-tuition-fields { grid-template-columns: minmax(0,1fr); } .tuition-receipt { padding: 16px; } }

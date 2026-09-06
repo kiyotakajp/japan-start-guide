@@ -16,6 +16,7 @@ const feesSource = await read("assets/js/school-fees.js");
 const feesUISource = await read("assets/js/school-fees-ui.js");
 const compareSource = await read("assets/js/school-compare.js");
 const profilesSource = await read("assets/js/school-profiles.js");
+const tuitionSource = await read("assets/js/tuition-estimate.js");
 
 async function fixture(language = "ru", { url = "https://guide.example/personal-route.html", account } = {}) {
     const dom = new JSDOM(html, { url, runScripts: "outside-only", pretendToBeVisual: true });
@@ -33,6 +34,7 @@ async function fixture(language = "ru", { url = "https://guide.example/personal-
     runInContext(feesUISource, dom.getInternalVMContext());
     runInContext(studySource, dom.getInternalVMContext());
     runInContext(profilesSource, dom.getInternalVMContext());
+    runInContext(tuitionSource, dom.getInternalVMContext());
     runInContext(compareSource, dom.getInternalVMContext());
     runInContext(routeSource, dom.getInternalVMContext());
     await tick();
@@ -542,6 +544,71 @@ function addComparison(context, id) {
     const select = context.document.querySelector('#schoolCompare [data-compare-focus="add"]');
     setValue(context.window, select, id);
 }
+
+test("quick tuition needs only city, school and a duration click, with no questionnaire or account writes", async () => {
+    let writes = 0;
+    const context = await fixture("ru",{ account:{ ready:Promise.resolve(true),async saveItem(){ writes++; return true; } } });
+    const { document:d,window:w } = context;
+    assert.equal(d.getElementById("quick-school").disabled,true);
+    setValue(w,d.getElementById("quick-city"),"Kyoto");
+    assert.equal(d.getElementById("quick-school").value,"");
+    setValue(w,d.getElementById("quick-school"),"language-5");
+    d.getElementById("quick-months-12").click();
+    assert.equal(d.querySelector('#quickTuitionResult .tuition-amount').textContent.replace(/\D/g,""),"987000");
+    assert.match(d.getElementById("quickTuitionResult").textContent,/Первые 12|первых 12/);
+    assert.ok(d.querySelector('#quickTuitionResult a[href="https://kyotominsai.co.jp/s/2025A_202504-sakm.pdf"]'));
+    assert.equal(d.querySelector('[name="goal"]:checked'),null);
+    assert.equal(d.getElementById("routeResult").hidden,true);
+    assert.equal(writes,0);
+    for (const lang of ["en","jp","ru"]) {
+        w.appI18n.changeLanguage(lang);
+        assert.equal(d.getElementById("quick-city").value,"Kyoto");
+        assert.equal(d.getElementById("quick-school").value,"language-5");
+        assert.equal(d.querySelector('#quickTuitionResult .tuition-amount').textContent.replace(/\D/g,""),"987000");
+        if (lang !== "ru") assert.doesNotMatch(d.getElementById("quickTuition").textContent,/[А-Яа-яЁё]/);
+    }
+    d.getElementById("quick-months-24").click();
+    assert.equal(d.querySelector('#quickTuitionResult .tuition-amount').textContent.replace(/\D/g,""),"1815000");
+    setValue(w,d.getElementById("quick-city"),"Tokyo");
+    assert.equal(d.getElementById("quick-school").value,"");
+    assert.equal(d.querySelector('#quickTuitionResult .tuition-amount'),null);
+    const style = d.createElement("style"); style.textContent = await read("assets/css/tuition-estimate.css"); d.head.append(style);
+    assert.ok(style.sheet.cssRules.length > 15);
+    assert.equal(w.getComputedStyle(d.getElementById("quick-school")).minWidth,"0px");
+    assert.equal(w.getComputedStyle(d.getElementById("quick-months-12")).whiteSpace,"normal");
+    assert.deepEqual(context.errors,[]);
+    context.dom.window.close();
+});
+
+test("quick direct links are validated and detailed ARC 12 months picks the single fitting programme", async () => {
+    const direct = await fixture("en",{url:"https://guide.example/personal-route.html?quickCity=Kyoto&quickSchool=language-10&quickMonths=12#quickTuition"});
+    assert.equal(direct.document.querySelector('#quickTuitionResult .tuition-amount').textContent.replace(/\D/g,""),"947340");
+    setValue(direct.window,direct.document.getElementById("quick-city"),"Tokyo");
+    assert.equal(direct.document.getElementById("quick-school").value,"");
+    direct.dom.window.close();
+    const pending = await fixture("en",{url:"https://guide.example/personal-route.html?quickSchool=language-10&quickCity=#quickTuition"});
+    assert.equal(pending.document.getElementById("quick-city").value,"");
+    setValue(pending.window,pending.document.getElementById("quick-city"),"Kyoto");
+    assert.equal(pending.document.getElementById("quick-school").value,"language-10");
+    assert.equal(pending.document.querySelector('#quickTuitionResult .tuition-amount').textContent.replace(/\D/g,""),"947340");
+    pending.dom.window.close();
+    const wrong = await fixture("en",{url:"https://guide.example/personal-route.html?quickCity=Tokyo&quickSchool=language-5&quickMonths=999#quickTuition"});
+    assert.equal(wrong.document.getElementById("quick-school").value,"");
+    assert.equal(wrong.document.getElementById("quick-months-12").getAttribute("aria-pressed"),"true");
+    wrong.dom.window.close();
+    const context = await fixture();
+    await completeRoute(context,{city:"kyoto",targetDate:"2028-01",chooseSchool:false});
+    const {document:d,window:w} = context;
+    setValue(w,d.getElementById("study-school"),"language-10");
+    assert.equal(d.getElementById("study-feeOption").value,"arc-kyoto-culture");
+    assert.equal(d.getElementById("study-tuition").value,"947340");
+    assert.equal(d.querySelector('.study-quick-receipt .tuition-amount').textContent.replace(/\D/g,""),"947340");
+    setValue(w,d.getElementById("study-school"),"language-0");
+    assert.equal(d.querySelector('.study-quick-receipt .tuition-amount').textContent.replace(/\D/g,""),"1015000");
+    assert.equal(d.getElementById("study-tuition").value,"");
+    assert.match(d.querySelector('.study-quick-receipt').textContent,/не подтверждение отдельного годового курса/);
+    context.dom.window.close();
+});
 
 test("comparison shows sourced Kyoto conditions and editable whole-stay budgets in every language", async () => {
     const context = await fixture();

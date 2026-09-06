@@ -3713,6 +3713,10 @@ function renderInstitutionFilters(type, resultCount) {
 
 function renderInstitutionDetails(type, school) {
     const view = getLocalizedInstitution(school);
+    const costCities = window.JSGGuideCatalog.schoolCities(school);
+    const costCity = costCities.find(city => city.toLowerCase() === institutionFilterState.city.toLowerCase()) || (costCities.length === 1 ? costCities[0] : "");
+    const costUrl = `personal-route.html?quickSchool=${encodeURIComponent(`${type}-${school.originalIndex}`)}&quickCity=${encodeURIComponent(costCity)}&quickMonths=12#quickTuition`;
+    const costLabel = { ru: "Посчитать стоимость обучения", en: "Estimate study costs", jp: "学費を概算する" }[getInstitutionFilterLanguage()] || "Estimate study costs";
 
     return `
         <div class="institution-tags institution-tags-expanded">
@@ -3730,6 +3734,7 @@ function renderInstitutionDetails(type, school) {
         </div>
 
         <div class="institution-actions">
+            ${type === "language" ? `<a class="btn btn-secondary institution-cost-link" href="${escapeInstitutionHtml(costUrl)}">${costLabel}</a>` : ""}
             <button class="institution-select-study-btn" type="button" data-select-study-index="${school.originalIndex}" data-study-option-id="${type}-${school.originalIndex}">
                 ${t("selectStudyForProfileBtn")}
             </button>
