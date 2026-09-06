@@ -15,6 +15,7 @@ const studySource = await read("assets/js/study-plan.js");
 const feesSource = await read("assets/js/school-fees.js");
 const feesUISource = await read("assets/js/school-fees-ui.js");
 const compareSource = await read("assets/js/school-compare.js");
+const profilesSource = await read("assets/js/school-profiles.js");
 
 async function fixture(language = "ru", { url = "https://guide.example/personal-route.html", account } = {}) {
     const dom = new JSDOM(html, { url, runScripts: "outside-only", pretendToBeVisual: true });
@@ -31,6 +32,7 @@ async function fixture(language = "ru", { url = "https://guide.example/personal-
     runInContext(feesSource, dom.getInternalVMContext());
     runInContext(feesUISource, dom.getInternalVMContext());
     runInContext(studySource, dom.getInternalVMContext());
+    runInContext(profilesSource, dom.getInternalVMContext());
     runInContext(compareSource, dom.getInternalVMContext());
     runInContext(routeSource, dom.getInternalVMContext());
     await tick();
@@ -540,6 +542,65 @@ function addComparison(context, id) {
     const select = context.document.querySelector('#schoolCompare [data-compare-focus="add"]');
     setValue(context.window, select, id);
 }
+
+test("comparison shows sourced Kyoto conditions and editable whole-stay budgets in every language", async () => {
+    const context = await fixture();
+    await completeRoute(context, { city:"kyoto", targetDate:"2027-04", chooseSchool:false });
+    const { document:d, window:w } = context;
+    setValue(w, d.getElementById("study-months"), "24");
+    addComparison(context,"language-0"); addComparison(context,"language-10"); addComparison(context,"language-5");
+    d.querySelector('[data-compare-focus="open"]').click();
+    setValue(w, d.querySelector('[data-comparison-school="language-0"] select'), "isi-kyoto");
+    setValue(w, d.querySelector('[data-comparison-school="language-10"] select'), "arc-kyoto");
+    setValue(w, d.querySelector('[data-comparison-school="language-5"] select'), "minsai-reference-academic");
+    const total = id => Number(d.querySelector(`[data-comparison-school="${id}"] .compare-total strong`).textContent.replace(/\D/g, ""));
+    assert.equal(total("language-0"),5359000);
+    assert.equal(total("language-5"),5231350);
+    assert.match(d.querySelector('[data-comparison-school="language-5"]').textContent,/2025/);
+    assert.ok(d.querySelectorAll('.compare-school-details a[href^="https://"]').length >= 12);
+    assert.ok([...d.querySelectorAll('.compare-school-details')].every(el => el.open));
+    setValue(w,d.querySelector('[data-compare-focus="expense-rent"]'),"60000");
+    setValue(w,d.querySelector('[data-compare-focus="expense-flight"]'),"80000");
+    assert.equal(total("language-0"),5860400);
+    assert.equal(d.getElementById("study-school").value,"");
+    for (const language of ["en","jp","ru"]) {
+        w.appI18n.changeLanguage(language);
+        assert.equal(total("language-0"),5860400);
+        assert.equal(d.querySelector('[data-compare-focus="expense-rent"]').value,"60000");
+        assert.doesNotMatch(d.getElementById("schoolCompare").textContent,/undefined|NaN/);
+        if (language !== "ru") assert.doesNotMatch(d.getElementById("schoolCompare").textContent,/[А-Яа-яЁё]/);
+    }
+    d.querySelector('[data-compare-choose="language-0"]').click();
+    assert.equal(d.getElementById("study-rent").value,"60000");
+    assert.equal(d.getElementById("study-flight").value,"80000");
+    assert.equal(d.getElementById("study-setup").value,"150000");
+    assert.equal(d.getElementById("study-tuition").value,"1890000");
+    assert.match(d.querySelector('.study-budget .study-total strong').textContent.replace(/\D/g,""),/^5860400$/);
+    setValue(w,d.getElementById("study-rent"),"75000");
+    assert.equal(d.querySelector('[data-compare-focus="expense-rent"]').value,"75000");
+    setValue(w,d.querySelector('[data-compare-focus="expense-flight"]'),"");
+    assert.ok([...d.querySelectorAll('.compare-total strong')].every(el => el.textContent === "—"));
+    assert.ok([...d.querySelectorAll('[data-compare-choose]')].every(el => el.disabled));
+    assert.deepEqual(context.errors,[]);
+    context.dom.window.close();
+});
+
+test("reference Minsai tuition is not silently copied as current or inherited from another school", async () => {
+    const context = await fixture();
+    await completeRoute(context, { city:"kyoto",targetDate:"2027-04",chooseSchool:false });
+    const { document:d,window:w } = context;
+    setValue(w,d.getElementById("study-months"),"24");
+    addComparison(context,"language-0"); addComparison(context,"language-5");
+    d.querySelector('[data-compare-focus="open"]').click();
+    setValue(w,d.querySelector('[data-comparison-school="language-5"] select'),"minsai-reference-academic");
+    d.querySelector('[data-compare-choose="language-5"]').click();
+    assert.equal(d.getElementById("study-school").value,"language-5");
+    assert.equal(d.getElementById("study-tuition").value,"");
+    assert.match(d.querySelector('.compare-status').textContent,/Справочную цену/);
+    assert.match(d.querySelector('.study-budget').textContent,/не вся стоимость/);
+    assert.equal(d.getElementById("study-flight").value,"100000");
+    context.dom.window.close();
+});
 
 test("comparison requires two schools, limits selection to three and never changes the route on selection", async () => {
     const context = await fixture();

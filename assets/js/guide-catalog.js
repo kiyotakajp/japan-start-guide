@@ -69,7 +69,7 @@ const moveData = {
                 audience: "Тем, кто хочет Kyoto и более спокойную среду, чем Tokyo.",
                 review: "Подходит тем, кто хочет учиться именно в Kyoto. Важно отдельно проверить национальный состав, расписание и поддержку поступления.",
                 tags: ["Kyoto", "спокойнее Tokyo", "поступление"],
-                url: "https://www.studykyoto.jp/en/study/language/kyotominsai/"
+                url: "https://kyotominsai.co.jp/"
             },
             {
                 name: "Akamonkai Japanese Language School",

@@ -333,13 +333,19 @@
             currentAnswers = { ...data, studyPlan: studyController.state() };
             result.querySelectorAll("[data-study-school]").forEach(button => button.addEventListener("click", () => studyController.selectSchool(button.dataset.studySchool)));
             result.querySelectorAll(".study-config fieldset, [data-study-school]").forEach(field => { field.disabled = saving; });
-            compareController = window.JSGSchoolCompare?.mount(result, () => studyController.state(), (id, programme) => {
+            compareController = window.JSGSchoolCompare?.mount(result, () => studyController.state(), (id, programme, amounts = {}) => {
                 if (saving) return;
                 studyController.selectSchool(id);
                 const field = result.querySelector("#study-feeOption");
                 if (programme && field && [...field.options].some(option => option.value === programme)) {
                     field.value = programme;
                     field.dispatchEvent(new Event("change", { bubbles: true }));
+                }
+                for (const key of ["rent", "living", "flight", "setup", "reserve"]) {
+                    if (!Object.hasOwn(amounts, key)) continue;
+                    const input = result.querySelector(`#study-${key}`);
+                    input.value = amounts[key];
+                    input.dispatchEvent(new Event("change", { bubbles: true }));
                 }
             }, language(), () => saving) || null;
         }

@@ -23,4 +23,24 @@
 .compare-card > .btn { margin-top: auto; }
 .school-compare .btn { height: auto; min-height: 44px; min-width: 0; max-width: 100%; white-space: normal; padding: 12px 16px; line-height: 1.5; box-sizing: border-box; text-align: center; }
 .school-compare :is(button,select):disabled { opacity: .6; cursor: not-allowed; }
+.compare-budget-controls { min-width: 0; margin: 24px 0 0; padding: 20px; border: 1px solid var(--ui-line); border-radius: 16px; }
+.compare-budget-controls legend { max-width: 100%; padding: 0 8px; font-size: 1rem; font-weight: 650; overflow-wrap: anywhere; }
+.compare-budget-controls > p { margin: 0 0 14px; font-size: .875rem; }
+.compare-expenses { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,180px),1fr)); gap: 16px; margin: 20px 0; }
+.compare-expenses label { align-content: start; }
+.compare-expenses input { width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box; padding: 12px; min-height: 48px; border: 1px solid var(--ui-line); border-radius: 12px; color: var(--ui-ink); background: var(--ui-surface); font: inherit; font-size: 1rem; }
+.compare-expenses input[aria-invalid="true"] { border-color: #c74d4d; }
+.compare-expenses small { line-height: 1.5; color: var(--ui-muted); }
+.compare-total { padding: 16px; border-radius: 14px; background: var(--ui-soft); color: var(--ui-ink); display: grid; gap: 10px; min-width: 0; }
+.compare-total span { font-size: .875rem; line-height: 1.5; }
+.compare-total strong { font-size: clamp(1.3rem,2vw,1.8rem); line-height: 1.25; overflow-wrap: anywhere; }
+.compare-total p { font-size: .875rem; margin: 0; }
+.compare-school-details { border-top: 1px solid var(--ui-line); padding-top: 12px; }
+.compare-school-details summary { cursor: pointer; min-height: 44px; font-size: .875rem; line-height: 1.6; overflow-wrap: anywhere; color: var(--ui-ink); }
+.compare-school-details section { margin: 0 0 20px; }
+.compare-school-details h5 { font-size: .875rem; line-height: 1.5; margin: 0 0 8px; color: var(--ui-ink); }
+.compare-school-details p { margin: 0 0 8px; font-size: .875rem; }
+.compare-school-details small { display: block; margin-top: 6px; color: var(--ui-muted); }
+.compare-school-details a { font-size: .875rem; }
+.school-compare :is(button,input,select,summary,a):focus-visible { outline: 2px solid var(--ui-accent); outline-offset: 3px; }
 @media(max-width:600px) { .school-compare { padding: 18px; } .compare-card h4 { min-height: 0; } .compare-controls { align-items: stretch; flex-direction: column; } .compare-controls label { flex: auto; } }
