@@ -1009,6 +1009,7 @@ async function deleteSavedItem(itemId) {
         await accountApi(`/api/saved-items/${itemId}`, { method: "DELETE" });
         accountState.savedItems = accountState.savedItems.filter((item) => item.id !== itemId);
         renderSavedItems();
+        window.JSGAccountRoute?.render();
     } catch (error) {
         showAccountNotice(localizedError(error), true);
     }

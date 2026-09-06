@@ -83,6 +83,7 @@ function openPlanDialog(isNew = false) {
 }
 
 function renderPlannerOverview() {
+    window.JSGAccountRoute?.render();
     const plan = selectedPlan();
     const goal = JSGPlanner.goal(plan, todayLocal());
     plannerEl("plannerOnboarding").hidden = goal.target > 0;

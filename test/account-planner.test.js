@@ -4,7 +4,7 @@ import { readFile } from "node:fs/promises";
 import { JSDOM } from "jsdom";
 
 const html = await readFile(new URL("../account.html", import.meta.url), "utf8");
-const sources = await Promise.all(["script", "planner-model", "account-planner", "account"].map((name) => readFile(new URL(`../assets/js/${name}.js`, import.meta.url), "utf8")));
+const sources = await Promise.all(["script", "planner-model", "study-plan", "account-route", "account-planner", "account"].map((name) => readFile(new URL(`../assets/js/${name}.js`, import.meta.url), "utf8")));
 const tick = async () => { for (let i = 0; i < 4; i++) await new Promise(setImmediate); };
 
 async function fixture(t, { signedIn = true, empty = false, failLoad = false, url = "https://guide.example/account.html" } = {}) {
@@ -45,7 +45,7 @@ async function fixture(t, { signedIn = true, empty = false, failLoad = false, ur
             for (const item of body.items) if (!data.checklistItems.some((task) => task.category === item.category && task.itemKey === item.itemKey)) { data.checklistItems.push({ ...item, id: `task-${nextId++}` }); imported++; }
             result = { imported };
         } else if (path === "/api/checklist-items" && method === "POST") { data.checklistItems.push({ ...body, id: `task-${nextId++}` }); }
-        else if (path.startsWith("/api/checklist-items/") && method === "PATCH") { Object.assign(data.checklistItems.find((task) => path.endsWith(task.id)), body); }
+        else if (path.startsWith("/api/checklist-items/") && method === "PATCH") { Object.assign(data.checklistItems.find((task) => path.split("/").pop() === task.id), body); }
         else if (path.startsWith("/api/checklist-items/") && method === "DELETE") data.checklistItems = data.checklistItems.filter((task) => !path.endsWith(task.id));
         else if (path.startsWith("/api/saved-items/") && method === "DELETE") data.savedItems = data.savedItems.filter((item) => !path.endsWith(item.id));
         else if (/\/api\/budget-plans\/[^/]+\/entries/.test(path)) {
@@ -257,4 +257,88 @@ test("language, theme, profile saving and logout preserve the account flow", asy
     assert.equal(d.getElementById("accountAuth").hidden, false);
     assert.equal(w.testAccount.state.csrfToken, "");
     assert.equal(w.testAccount.state.entries.length, 0);
+});
+
+function addPersonalRoute(context, { missing = false } = {}) {
+    const state = { school: "language-5", city: "Kyoto", months: 12, start: "2028-04", housing: "share", tuition: missing ? null : 800000, rent: 41000, living: 64000, flight: 80000, setup: 100000, funds: 500000, reserve: 15 };
+    const route = { id: "route-1", itemType: "route", itemKey: "personal:study", title: "Kyoto Minsai · 12", metadata: { goal: "study", planKey: "studyLanguage", answers: { goal: "study", studyPlan: state }, studyBudget: { total: 1, complete: true } } };
+    const tasks = Array.from({ length: 6 }, (_, i) => ({ id: `route-task-${i}`, category: "personal-route", itemKey: `personal-route:study:language-5:stage:${i + 1}`, title: `Stage ${i + 1}`, completed: i === 0, dueDate: null }));
+    tasks.push({ id: "old-school", category: "personal-route", itemKey: "personal-route:study:language-6:stage:1", title: "Old school", completed: true });
+    context.w.testAccount.state.savedItems.push(route);
+    context.w.testAccount.state.checklistItems.push(...structuredClone(tasks));
+    context.data.savedItems.push(structuredClone(route));
+    context.data.checklistItems.push(...structuredClone(tasks));
+    context.w.testAccount.renderAccount();
+    return route;
+}
+
+test("route hub shows the saved scenario, scopes tasks and persists completion", async (t) => {
+    const context = await fixture(t);
+    addPersonalRoute(context);
+    const { document: d, w, calls } = context;
+    const hub = d.getElementById("accountRoute");
+    assert.match(hub.textContent, /Kyoto Minsai/);
+    assert.equal(hub.querySelector("progress").value, 1);
+    assert.equal(hub.querySelector("progress").max, 6);
+    assert.doesNotMatch(hub.textContent, /Old school/);
+    assert.match(hub.querySelector("a").href, /saved=study&edit=study#result$/);
+    const toggle = hub.querySelector('[data-route-focus="next"]');
+    toggle.checked = true;
+    toggle.dispatchEvent(new w.Event("change"));
+    await tick();
+    assert.equal(hub.querySelector("progress").value, 2);
+    assert.equal(hub.querySelector('[data-route-focus="next"]').getAttribute("aria-label"), "Stage 3");
+    const request = calls.find(call => call.path === "/api/checklist-items/route-task-1");
+    assert.equal(request.body.completed, true);
+    assert.equal(request.headers["X-CSRF-Token"], "csrf-test");
+    assert.equal(context.data.checklistItems.find(task => task.id === "route-task-1").completed, true);
+});
+
+test("goal creation is prefilled and explicit, without replacing an existing budget", async (t) => {
+    const context = await fixture(t);
+    const route = addPersonalRoute(context);
+    const { document: d, w, calls } = context;
+    const before = structuredClone(context.data.plans);
+    d.querySelector("#accountRoute button").click();
+    const form = d.getElementById("planForm");
+    assert.equal(d.getElementById("planDialog").open, true);
+    assert.equal(form.elements.targetAmount.value, String(w.JSGStudyPlan.calculate(route.metadata.answers.studyPlan).total));
+    assert.equal(form.elements.targetDate.value, "2028-04-01");
+    assert.equal(form.elements.currency.value, "JPY");
+    assert.ok(!calls.some(call => call.path === "/api/budget-plans" && call.method === "POST"));
+    await context.submit("planForm");
+    assert.equal(context.data.plans.length, before.length + 1);
+    assert.deepEqual(context.data.plans.slice(0, before.length), before);
+});
+
+test("partial route estimates cannot become complete goals; all hub copy translates", async (t) => {
+    const context = await fixture(t);
+    addPersonalRoute(context, { missing: true });
+    const { document: d, w } = context;
+    const hub = d.getElementById("accountRoute");
+    assert.match(hub.textContent, /Промежуточный итог/);
+    assert.equal(hub.querySelector("button"), null);
+    for (const language of ["en", "jp", "ru"]) {
+        w.testAccount.changeLanguage(language);
+        await tick();
+        assert.equal(hub.querySelector("progress").value, 1);
+        if (language !== "ru") assert.doesNotMatch(hub.textContent, /[А-Яа-яЁё]/);
+    }
+});
+
+test("route selector keeps work separate and renders saved text without HTML execution", async (t) => {
+    const context = await fixture(t);
+    addPersonalRoute(context);
+    const { document: d, w } = context;
+    w.testAccount.state.savedItems.push({ id: "work-route", itemType: "route", itemKey: "personal:work", title: "<img src=x onerror=alert(1)>", metadata: { goal: "work", planKey: "workPrep", answers: { city: "Tokyo", targetDate: "2028-04", budget: 500000 } } });
+    w.testAccount.renderAccount();
+    const select = d.querySelector("#accountRoute select");
+    select.value = "personal:work"; select.dispatchEvent(new w.Event("change"));
+    const hub = d.getElementById("accountRoute");
+    assert.equal(hub.querySelector("img"), null);
+    assert.equal(hub.querySelector("progress").value, 0);
+    assert.equal(hub.querySelector("progress").max, 3);
+    assert.doesNotMatch(hub.textContent, /Kyoto Minsai|Stage 1/);
+    assert.match(hub.querySelector("a").href, /saved=work#result$/);
+    assert.equal(hub.querySelector("button"), null);
 });

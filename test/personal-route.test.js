@@ -265,6 +265,8 @@ test("study settings, chosen school and six idempotent stages save and restore f
     await tick();
     assert.equal(saved.length, 1);
     assert.equal(saved[0].metadata.studyBudget.complete, true);
+    assert.equal(context.document.querySelector(".route-login-link").hidden, false);
+    assert.equal(context.document.querySelector(".route-login-link").getAttribute("href"), "account.html#overview");
     assert.match(saved[0].title, /ISI/);
     assert.equal(saved[0].metadata.recommendations[0].id, "language-0");
     assert.equal(tasks[0].length, 6);
@@ -276,7 +278,9 @@ test("study settings, chosen school and six idempotent stages save and restore f
     context.document.querySelector("[data-save-route]").click();
     await tick();
     assert.deepEqual(Array.from(tasks[0], x => x.itemKey), Array.from(tasks[1], x => x.itemKey));
-    const fresh = await fixture("en", { url: "https://guide.example/personal-route.html?saved=study#result", account: { async loadPersonalRoute() { return saved[1].metadata.answers; } } });
+    const fresh = await fixture("en", { url: "https://guide.example/personal-route.html?saved=study&edit=study#result", account: { async loadPersonalRoute() { return saved[1].metadata.answers; } } });
+    assert.equal(fresh.document.activeElement.id, "study-school");
+    assert.equal(fresh.document.getElementById("routeForm").hidden, true);
     assert.equal(fresh.document.querySelector("#study-tuition").value, "800000");
     assert.equal(fresh.document.querySelector("#study-rent").value, "60000");
     assert.equal(fresh.document.querySelector("#study-school").value, "language-0");

@@ -367,6 +367,9 @@
         const tasks = studyController ? studyController.tasks() : rec.actions.map(([title]) => title);
         const tasksSaved = routeSaved && await account.saveChecklistItems(tasks.map((title, index) => ({ category: "personal-route", itemKey: studyController ? `personal-route:study:${snapshot.studyPlan.school}:stage:${index + 1}` : `personal-route:${snapshot.goal}:${rec.planKey}:${index + 1}`, title, completed: false, dueDate: null })));
         if (routeSaved && tasksSaved) {
+            loginLink.href = "account.html#overview";
+            loginLink.textContent = { ru: "Перейти к моему маршруту в кабинете →", en: "Open my route in the account →", jp: "アカウントでマイルートを見る →" }[language()];
+            loginLink.hidden = false;
             status.textContent = studyController ? { ru: "Учебный план, расчёт и шесть этапов добавлены в кабинет.", en: "Study plan, budget and six stages saved to your account.", jp: "留学プラン、費用計算、6つのステップを保存しました。" }[language()] : copy().accountSaved;
             button.disabled = true;
         } else {
@@ -423,6 +426,11 @@
                     }
                     updateProfiles();
                     renderResult(answers);
+                    if (savedGoal === "study" && new URLSearchParams(location.search).get("edit") === "study") {
+                        const settings = result.querySelector(".study-config");
+                        settings?.scrollIntoView({ block: "start", behavior: "auto" });
+                        settings?.querySelector("select")?.focus({ preventScroll: true });
+                    }
                 } else {
                     error.textContent = copy().login;
                     error.hidden = false;

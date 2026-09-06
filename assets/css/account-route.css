@@ -1,0 +1,23 @@
+/* The saved route is a working surface, with room for long translated labels. */
+.account-route { display: grid; gap: 18px; margin-bottom: 28px; min-width: 0; }
+.account-route > :is(h2,h3,h4,p,dl) { margin: 0; }
+.account-route > h3 { font-size: 1.125rem; line-height: 1.5; }
+.account-route :is(h2,h3,h4,p,dt,dd,summary,a,button,strong) { overflow-wrap: anywhere; }
+.account-route .account-field { width: 100%; max-width: 360px; min-width: 0; }
+.account-route select { width: 100%; min-width: 0; box-sizing: border-box; }
+.account-route-facts { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; }
+.account-route-facts > div { padding: 16px; background: var(--ui-soft); border-radius: 14px; min-width: 0; }
+.account-route-facts dt { font-size: .875rem; color: var(--ui-muted); line-height: 1.5; }
+.account-route-facts dd { margin: 8px 0 0; font-size: 1rem; font-weight: 650; line-height: 1.5; }
+.account-route-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.account-route-actions .btn { min-width: 0; max-width: 100%; height: auto; min-height: 44px; padding: 12px 18px; white-space: normal; line-height: 1.5; text-align: center; box-sizing: border-box; }
+.account-route summary { cursor: pointer; padding: 12px 0; font-size: 1rem; font-weight: 650; }
+.account-route .account-list-item { margin-block: 10px; }
+.account-route .account-list-copy { min-width: 0; }
+.account-route .planner-muted { font-size: .875rem; line-height: 1.6; }
+@media (max-width: 760px) { .account-route-facts { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+@media (max-width: 480px) {
+    .account-route-facts { grid-template-columns: 1fr; }
+    .account-route-actions { display: grid; grid-template-columns: minmax(0,1fr); }
+    .account-route-actions .btn { width: 100%; }
+}
