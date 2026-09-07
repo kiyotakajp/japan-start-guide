@@ -224,6 +224,17 @@
         };
     }
 
+    // School-detail links are only applied after the visitor completes the chosen
+    // route. They never open a second calculator or override a different city/goal.
+    function applyRequestedSchool(answers) {
+        const request = window.JSGTuitionEstimate?.readRequest(location.search);
+        if (!request || !JSGRouteMatcher.languagePath(answers)) return answers;
+        const school = JSGStudyPlan.schools(JSGGuideCatalog).find(item => item.id === request.school);
+        const city = JSGGuideCatalog.schoolCities(school).find(value => value.toLowerCase() === answers.city);
+        if (!city || request.city && request.city !== city) return answers;
+        return { ...answers, studyPlan: { ...JSGStudyPlan.normalize(undefined, answers, JSGGuideCatalog), school: request.school, confirmed: true, city, months: request.months } };
+    }
+
     function choosePlan(data) {
         if (data.goal === "travel") return `travel${(data.travelStyle || "classic")[0].toUpperCase()}${(data.travelStyle || "classic").slice(1)}`;
         if (window.JSGRouteMatcher?.languagePath(data)) return "studyLanguage";
@@ -580,7 +591,7 @@
             updateStep();
             steps[currentStep - 1].querySelector("h2").focus();
         } else {
-            renderResult(getAnswers());
+            renderResult(applyRequestedSchool(getAnswers()));
             result.focus();
         }
     });

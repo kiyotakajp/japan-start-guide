@@ -1,12 +1,12 @@
 # Instant tuition lookup
 
-The public `personal-route.html#quickTuition` working surface requires only city,
-school and duration (12/15/18/21/24 months). No questionnaire, sign-in, date or
-programme selection is needed. It is a **reference price lookup**, not an admission
+Updated 2026-09-07: the standalone calculator was removed at the owner's request.
+Visitors choose a goal and complete its questionnaire; tuition appears only inside
+the resulting study settings after choosing a school. It is a **reference price lookup**, not an admission
 recommendation, current invoice, or whole-stay budget.
 
-The same `JSGTuitionEstimate.receipt` is displayed after school selection in the
-detailed study settings. Neither receipt changes tuition, savings or saved accounts.
+`JSGTuitionEstimate.receipt` is displayed after school selection in the
+detailed study settings. The receipt does not change tuition, savings or saved accounts.
 Detailed official pricing retains its strict course/date validation. If a school/date/
 duration change leaves exactly one valid official programme, the detailed picker chooses
 it instead of keeping an incompatible first option (notably ARC Kyoto, 12 months).
@@ -46,8 +46,11 @@ Language-school details in `move.html` include an estimate link carrying the sta
 school ID and selected city (or the single known city). Multi-city schools without a
 chosen city ask for the city; no Tokyo campus is silently selected for Kyoto visitors.
 Only catalogue-valid IDs/cities and supported durations are accepted from URL parameters.
-Quick choices survive language changes in memory, reset the school on later city changes,
-and do not overwrite questionnaire drafts or account records.
+Links now target `#routeApp`. Legacy `#quickTuition` links still open the goal selector,
+not another panel. A valid requested school is applied only after the visitor completes
+a compatible language-preparation route and chooses a matching city. URL preferences
+never override another goal, city, an account restore, or later edits. There is no
+separate set of quick-calculator fields or competing state.
 
 Regression tests cover 12/18/24-month arithmetic, ranges, unknown values, source links,
 first-year versus full-course labels, RU/EN/JP, no account writes, URL validation, and

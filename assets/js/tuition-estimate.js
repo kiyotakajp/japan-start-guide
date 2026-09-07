@@ -69,49 +69,17 @@
         if (estimate.insurance) host.append(node("p", c.insurance));
         host.append(node("p", c.noProgramme));
     }
-    function mount() {
-        const host = document.getElementById("quickTuition"); if (!host) return;
+    function readRequest(search) {
         const catalog = root.JSGGuideCatalog;
         const schools = root.JSGStudyPlan.schools(catalog).filter(x => x.type === "language");
-        const cities = [...new Set(schools.flatMap(x => catalog.schoolCities(x)))].sort();
-        let city = "", schoolId = "", months = 12;
-        const query = new URLSearchParams(root.location.search);
-        let requestedSchool = schools.find(x => x.id === query.get("quickSchool"));
-        if (cities.includes(query.get("quickCity"))) city = query.get("quickCity");
-        if (schools.some(x => x.id === query.get("quickSchool") && catalog.schoolCities(x).includes(city))) schoolId = query.get("quickSchool");
-        if (city) requestedSchool = null;
-        if (durations.includes(Number(query.get("quickMonths")))) months = Number(query.get("quickMonths"));
-        function render() {
-            const focus = host.contains(document.activeElement) ? document.activeElement.id : "";
-            const language = root.appI18n?.getLanguage?.() || "ru";
-            const c = copy[language] || copy.ru;
-            host.replaceChildren();
-            const title = node("h2", c.title); title.id = "quickTuitionTitle"; host.setAttribute("aria-labelledby", title.id);
-            host.append(title, node("p", c.intro));
-            const fields = node("div", undefined, "quick-tuition-fields");
-            const cityLabel = node("label", c.city); const citySelect = document.createElement("select"); citySelect.id = "quick-city";
-            citySelect.append(new Option(c.chooseCity,"")); for (const value of cities) citySelect.append(new Option(value,value)); citySelect.value = city;
-            citySelect.addEventListener("change", () => { city = citySelect.value; schoolId = requestedSchool && catalog.schoolCities(requestedSchool).includes(city) ? requestedSchool.id : ""; requestedSchool = null; render(); }); cityLabel.append(citySelect);
-            const schoolLabel = node("label", c.school); const schoolSelect = document.createElement("select"); schoolSelect.id = "quick-school";
-            schoolSelect.append(new Option(c.chooseSchool,""));
-            for (const school of schools.filter(x => catalog.schoolCities(x).includes(city))) schoolSelect.append(new Option(catalog.campusName(school,city),school.id));
-            schoolSelect.value = schoolId; schoolSelect.disabled = !city;
-            schoolSelect.addEventListener("change", () => { schoolId = schoolSelect.value; render(); }); schoolLabel.append(schoolSelect); fields.append(cityLabel,schoolLabel); host.append(fields);
-            const duration = node("fieldset", undefined, "quick-tuition-durations"); duration.append(node("legend",c.duration));
-            for (const value of durations) {
-                const button = node("button",`${value} ${c.months}`); button.type = "button"; button.id = `quick-months-${value}`; button.setAttribute("aria-pressed",String(months === value));
-                button.addEventListener("click",() => { months = value; render(); }); duration.append(button);
-            }
-            host.append(duration);
-            const result = node("div"); result.id = "quickTuitionResult"; result.setAttribute("aria-live","polite"); result.setAttribute("aria-atomic","true");
-            receipt(result,schools.find(x => x.id === schoolId),city,months,language); host.append(result);
-            const more = node("a",c.more); more.href = "#routeApp"; host.append(more);
-            if (focus) document.getElementById(focus)?.focus({ preventScroll:true });
-        }
-        render(); root.addEventListener("languageChanged",render);
+        const query = new URLSearchParams(search);
+        const school = schools.find(x => x.id === query.get("quickSchool"));
+        if (!school) return null;
+        const locations = catalog.schoolCities(school);
+        const requestedCity = query.get("quickCity");
+        if (requestedCity && !locations.includes(requestedCity)) return null;
+        return { school: school.id, city: requestedCity || (locations.length === 1 ? locations[0] : ""),
+            months: durations.includes(Number(query.get("quickMonths"))) ? Number(query.get("quickMonths")) : 12 };
     }
-    root.JSGTuitionEstimate = Object.freeze({ get, receipt, mount });
-    if (typeof document !== "undefined") {
-        if (document.readyState === "loading") document.addEventListener("DOMContentLoaded",mount,{ once:true }); else mount();
-    }
+    root.JSGTuitionEstimate = Object.freeze({ get, receipt, readRequest });
 })(globalThis);

@@ -3715,7 +3715,7 @@ function renderInstitutionDetails(type, school) {
     const view = getLocalizedInstitution(school);
     const costCities = window.JSGGuideCatalog.schoolCities(school);
     const costCity = costCities.find(city => city.toLowerCase() === institutionFilterState.city.toLowerCase()) || (costCities.length === 1 ? costCities[0] : "");
-    const costUrl = `personal-route.html?quickSchool=${encodeURIComponent(`${type}-${school.originalIndex}`)}&quickCity=${encodeURIComponent(costCity)}&quickMonths=12#quickTuition`;
+    const costUrl = `personal-route.html?quickSchool=${encodeURIComponent(`${type}-${school.originalIndex}`)}&quickCity=${encodeURIComponent(costCity)}&quickMonths=12#routeApp`;
     const costLabel = { ru: "Посчитать стоимость обучения", en: "Estimate study costs", jp: "学費を概算する" }[getInstitutionFilterLanguage()] || "Estimate study costs";
 
     return `

@@ -624,56 +624,62 @@ function addComparison(context, id) {
     setValue(context.window, select, id);
 }
 
-test("quick tuition needs only city, school and a duration click, with no questionnaire or account writes", async () => {
+test("tuition is only inside the chosen route, never a standalone panel on the landing or travel path", async () => {
     let writes = 0;
     const context = await fixture("ru",{ account:{ ready:Promise.resolve(true),async saveItem(){ writes++; return true; } } });
     const { document:d,window:w } = context;
-    assert.equal(d.getElementById("quick-school").disabled,true);
-    setValue(w,d.getElementById("quick-city"),"Kyoto");
-    assert.equal(d.getElementById("quick-school").value,"");
-    setValue(w,d.getElementById("quick-school"),"language-5");
-    d.getElementById("quick-months-12").click();
-    assert.equal(d.querySelector('#quickTuitionResult .tuition-amount').textContent.replace(/\D/g,""),"987000");
-    assert.match(d.getElementById("quickTuitionResult").textContent,/Первые 12|первых 12/);
-    assert.ok(d.querySelector('#quickTuitionResult a[href="https://kyotominsai.co.jp/s/2025A_202504-sakm.pdf"]'));
+    assert.equal(d.getElementById("quickTuition"),null);
+    assert.equal(d.querySelector(".tuition-receipt"),null);
     assert.equal(d.querySelector('[name="goal"]:checked'),null);
     assert.equal(d.getElementById("routeResult").hidden,true);
+    await completeRoute(context,{ city:"kyoto",chooseSchool:false });
+    assert.ok(d.querySelector("#routeApp #study-school"));
+    assert.equal(d.querySelector(".study-quick-receipt").hidden,true);
+    setValue(w,d.getElementById("study-school"),"language-5");
+    assert.equal(d.querySelector('.study-quick-receipt .tuition-amount').textContent.replace(/\D/g,""),"987000");
+    assert.ok(d.querySelector('.study-quick-receipt a[href="https://kyotominsai.co.jp/s/2025A_202504-sakm.pdf"]'));
     assert.equal(writes,0);
     for (const lang of ["en","jp","ru"]) {
         w.appI18n.changeLanguage(lang);
-        assert.equal(d.getElementById("quick-city").value,"Kyoto");
-        assert.equal(d.getElementById("quick-school").value,"language-5");
-        assert.equal(d.querySelector('#quickTuitionResult .tuition-amount').textContent.replace(/\D/g,""),"987000");
-        if (lang !== "ru") assert.doesNotMatch(d.getElementById("quickTuition").textContent,/[А-Яа-яЁё]/);
+        assert.equal(d.getElementById("study-city").value,"Kyoto");
+        assert.equal(d.getElementById("study-school").value,"language-5");
+        assert.equal(d.querySelector('.study-quick-receipt .tuition-amount').textContent.replace(/\D/g,""),"987000");
+        if (lang !== "ru") assert.doesNotMatch(d.querySelector(".study-quick-receipt").textContent,/[А-Яа-яЁё]/);
     }
-    d.getElementById("quick-months-24").click();
-    assert.equal(d.querySelector('#quickTuitionResult .tuition-amount').textContent.replace(/\D/g,""),"1815000");
-    setValue(w,d.getElementById("quick-city"),"Tokyo");
-    assert.equal(d.getElementById("quick-school").value,"");
-    assert.equal(d.querySelector('#quickTuitionResult .tuition-amount'),null);
-    const style = d.createElement("style"); style.textContent = await read("assets/css/tuition-estimate.css"); d.head.append(style);
-    assert.ok(style.sheet.cssRules.length > 15);
-    assert.equal(w.getComputedStyle(d.getElementById("quick-school")).minWidth,"0px");
-    assert.equal(w.getComputedStyle(d.getElementById("quick-months-12")).whiteSpace,"normal");
+    setValue(w,d.getElementById("study-months"),"24");
+    assert.equal(d.querySelector('.study-quick-receipt .tuition-amount').textContent.replace(/\D/g,""),"1815000");
+    setValue(w,d.getElementById("study-city"),"Tokyo");
+    assert.equal(d.getElementById("study-school").value,"");
+    assert.equal(d.querySelector(".study-quick-receipt").hidden,true);
+    d.querySelector("[data-restart-route]").click();
+    assert.equal(d.querySelector(".tuition-receipt"),null);
+    await completeRoute(context,{goal:"travel"});
+    assert.equal(d.querySelector(".tuition-receipt"),null);
+    assert.equal(d.getElementById("quickTuition"),null);
     assert.deepEqual(context.errors,[]);
     context.dom.window.close();
 });
 
-test("quick direct links are validated and detailed ARC 12 months picks the single fitting programme", async () => {
+test("school links wait for the chosen route, respect its city and preserve embedded ARC pricing", async () => {
     const direct = await fixture("en",{url:"https://guide.example/personal-route.html?quickCity=Kyoto&quickSchool=language-10&quickMonths=12#quickTuition"});
-    assert.equal(direct.document.querySelector('#quickTuitionResult .tuition-amount').textContent.replace(/\D/g,""),"947340");
-    setValue(direct.window,direct.document.getElementById("quick-city"),"Tokyo");
-    assert.equal(direct.document.getElementById("quick-school").value,"");
+    assert.equal(direct.document.querySelector(".tuition-receipt"),null);
+    await completeRoute(direct,{city:"kyoto",chooseSchool:false});
+    assert.equal(direct.document.getElementById("study-school").value,"language-10");
+    assert.equal(direct.document.querySelector('.study-quick-receipt .tuition-amount').textContent.replace(/\D/g,""),"947340");
+    setValue(direct.window,direct.document.getElementById("study-city"),"Tokyo");
+    assert.equal(direct.document.getElementById("study-school").value,"");
+    direct.window.appI18n.changeLanguage("jp");
+    assert.equal(direct.document.getElementById("study-school").value,"");
     direct.dom.window.close();
     const pending = await fixture("en",{url:"https://guide.example/personal-route.html?quickSchool=language-10&quickCity=#quickTuition"});
-    assert.equal(pending.document.getElementById("quick-city").value,"");
-    setValue(pending.window,pending.document.getElementById("quick-city"),"Kyoto");
-    assert.equal(pending.document.getElementById("quick-school").value,"language-10");
-    assert.equal(pending.document.querySelector('#quickTuitionResult .tuition-amount').textContent.replace(/\D/g,""),"947340");
+    assert.equal(pending.document.querySelector(".tuition-receipt"),null);
+    await completeRoute(pending,{city:"kyoto",chooseSchool:false});
+    assert.equal(pending.document.getElementById("study-school").value,"language-10");
     pending.dom.window.close();
     const wrong = await fixture("en",{url:"https://guide.example/personal-route.html?quickCity=Tokyo&quickSchool=language-5&quickMonths=999#quickTuition"});
-    assert.equal(wrong.document.getElementById("quick-school").value,"");
-    assert.equal(wrong.document.getElementById("quick-months-12").getAttribute("aria-pressed"),"true");
+    await completeRoute(wrong,{city:"kyoto",chooseSchool:false});
+    assert.equal(wrong.document.getElementById("study-school").value,"");
+    assert.equal(wrong.document.getElementById("study-months").value,"12");
     wrong.dom.window.close();
     const context = await fixture();
     await completeRoute(context,{city:"kyoto",targetDate:"2028-01",chooseSchool:false});
