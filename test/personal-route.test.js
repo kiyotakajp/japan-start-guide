@@ -12,6 +12,7 @@ const tick = async () => { for (let index = 0; index < 4; index += 1) await new 
 const catalogSource = await read("assets/js/guide-catalog.js");
 const matcherSource = await read("assets/js/route-matcher.js");
 const pathSource = await read("assets/js/route-path.js");
+const flowSource = await read("assets/js/route-flow.js");
 const studySource = await read("assets/js/study-plan.js");
 const feesSource = await read("assets/js/school-fees.js");
 const feesUISource = await read("assets/js/school-fees-ui.js");
@@ -38,6 +39,7 @@ async function fixture(language = "ru", { url = "https://guide.example/personal-
     runInContext(profilesSource, dom.getInternalVMContext());
     runInContext(tuitionSource, dom.getInternalVMContext());
     runInContext(compareSource, dom.getInternalVMContext());
+    runInContext(flowSource, dom.getInternalVMContext());
     runInContext(routeSource, dom.getInternalVMContext());
     await tick();
     assert.deepEqual(errors, []);
@@ -96,6 +98,75 @@ test("wizard validates each step and switches between relocation and travel ques
     assert.equal(document.querySelector("[name=travelStyle]").disabled, false);
     assert.equal(document.getElementById("routeProgressBar").dataset.step, "2");
     dom.window.close();
+});
+
+test("guided result shows school, course and budget one at a time without losing data", async () => {
+    const ctx = await fixture(); const { document: d, window: w } = ctx;
+    await completeRoute(ctx, { city: "kyoto", targetDate: "2028-01", chooseSchool: false });
+    const result = d.getElementById("routeResult");
+    const css = d.createElement("style"); css.textContent = await read("assets/css/route-flow.css"); d.head.append(css);
+    assert.ok(css.sheet.cssRules.length > 20);
+    assert.equal(result.dataset.flowStage, "0");
+    assert.equal(d.querySelector("#schoolCompare").closest("details").open, false);
+    assert.ok(d.querySelector(".study-budget").classList.contains("flow-off"));
+    assert.equal(w.getComputedStyle(d.querySelector(".study-budget")).display, "none");
+    d.querySelector("[data-flow-next]").click();
+    assert.equal(result.dataset.flowStage, "0");
+    assert.match(d.querySelector(".flow-status").textContent, /выбери/);
+    d.querySelector('[data-study-school="language-10"]').click();
+    assert.equal(result.dataset.flowStage, "1");
+    assert.ok(d.querySelector(".route-catalog").classList.contains("flow-off"));
+    assert.equal(w.getComputedStyle(d.querySelector(".route-catalog")).display, "none");
+    assert.equal(d.querySelector('[data-flow-step="1"]').getAttribute("aria-current"), "step");
+    assert.equal(d.querySelector(".study-tariff").closest("details").open, false);
+    setValue(w, d.getElementById("study-months"), "24");
+    d.querySelector("[data-flow-next]").click();
+    assert.equal(result.dataset.flowStage, "2");
+    assert.equal(d.querySelector(".study-budget").classList.contains("flow-off"), false);
+    assert.equal(d.querySelector(".route-result-actions").classList.contains("flow-off"), false);
+    assert.equal(d.querySelector("[data-flow-expenses]").open, false);
+    assert.equal(d.querySelector(".study-timeline").closest("details").open, false);
+    d.querySelector("[data-flow-expenses]").open = true;
+    setValue(w, d.getElementById("study-flight"), "120000");
+    const before = d.getElementById("study-tuition").value;
+    d.querySelector("[data-flow-back]").click();
+    assert.equal(result.dataset.flowStage, "1");
+    assert.equal(d.getElementById("study-months").value, "24");
+    assert.equal(d.getElementById("study-flight").value, "120000");
+    assert.equal(d.getElementById("study-tuition").value, before);
+    for (const lang of ["en", "jp", "ru"]) {
+        w.appI18n.changeLanguage(lang); await tick();
+        assert.equal(result.dataset.flowStage, "1");
+        assert.equal(d.getElementById("study-flight").value, "120000");
+        if (lang !== "ru") assert.doesNotMatch(result.textContent, /[А-Яа-яЁё]/);
+    }
+    setValue(w, d.getElementById("study-start"), "");
+    d.querySelector("[data-flow-next]").click();
+    assert.equal(result.dataset.flowStage, "1");
+    assert.equal(d.activeElement.id, "study-start");
+    d.querySelector('[data-flow-step="0"]').click();
+    setValue(w, d.getElementById("study-city"), "Tokyo");
+    assert.equal(result.dataset.flowStage, "0");
+    assert.equal(d.querySelector(".route-catalog").parentElement, result);
+    assert.equal(d.querySelector(".route-catalog").classList.contains("flow-off"), false);
+    assert.deepEqual(ctx.errors, []); ctx.dom.window.close();
+});
+
+test("guided state does not leak into travel and print temporarily opens the full plan", async () => {
+    const ctx = await fixture(); const { document: d, window: w } = ctx;
+    await completeRoute(ctx, { city: "kyoto" });
+    const details = [...d.querySelectorAll("#routeResult details")];
+    const original = details.map(el => el.open);
+    w.dispatchEvent(new w.Event("beforeprint"));
+    assert.ok(details.every(el => el.open));
+    w.dispatchEvent(new w.Event("afterprint"));
+    assert.deepEqual(details.map(el => el.open), original);
+    d.querySelector("[data-restart-route]").click();
+    await completeRoute(ctx, { goal: "travel" });
+    assert.equal(d.getElementById("routeResult").classList.contains("route-guided"), false);
+    assert.equal(d.querySelector(".flow-progress"), null);
+    assert.equal(d.querySelector(".route-next").closest("details"), null);
+    assert.deepEqual(ctx.errors, []); ctx.dom.window.close();
 });
 
 test("language advice appears immediately and a work route can opt in, save, restore and skip school", async () => {

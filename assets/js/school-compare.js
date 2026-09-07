@@ -100,7 +100,7 @@
             if (expanded && selected.length >= 2) {
                 host.append(node("p", `${c.terms}: ${city} · ${state.start} · ${state.months} ${c.months}`, "compare-terms"));
                 const terms = node("button", c.change, "btn btn-secondary"); terms.type = "button";
-                terms.addEventListener("click", () => { const field = result.querySelector("#study-months"); field.scrollIntoView({ block: "center", behavior: "auto" }); field.focus(); }); host.append(terms);
+                terms.addEventListener("click", () => { root.JSGRouteFlow?.go(1); const field = result.querySelector("#study-months"); field.scrollIntoView({ block: "center", behavior: "auto" }); field.focus(); }); host.append(terms);
                 host.append(budgetControls(state));
                 for (const id of selected) grid.append(card(available.find(school => school.id === id), state));
                 host.append(node("p", c.review));

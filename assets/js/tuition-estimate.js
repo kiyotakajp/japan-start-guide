@@ -61,11 +61,11 @@
         for (const source of [...new Map(estimate.items.map(item => [item.source.url, item.source])).values()]) {
             const link = node("a", c.source, "tuition-source"); link.href = source.url; link.target = "_blank"; link.rel = "noopener noreferrer";
             host.append(link, node("small", `${c.checked}: ${source.checked} · ${source.edition ? `${c.edition} ${source.edition}` : `${c.coverage}: ${source.from} → ${source.until}`}`));
-            if (source.edition) host.append(node("p", c.reference));
+            if (source.edition) host.append(node("p", c.reference, "tuition-important"));
         }
         if (estimate.firstYear) host.append(node("p", c.period, "tuition-important"));
         if (estimate.low !== estimate.high) host.append(node("p", c.range));
-        host.append(node("p", c.excludes));
+        host.append(node("p", c.excludes, "tuition-important"));
         if (estimate.insurance) host.append(node("p", c.insurance));
         host.append(node("p", c.noProgramme));
     }

@@ -1,0 +1,117 @@
+/* Progressive disclosure only: the existing route and fee models own the data. */
+(function (root) {
+    "use strict";
+    let stage = null;
+    let navigate = null;
+    const copy = {
+        ru: { steps: ["Школа", "Срок и стоимость", "Мой план"], hints: ["Выбери одну школу в своём городе.", "Укажи срок и месяц начала — стоимость обновится сама.", "Проверь итог и сохрани маршрут. Расходы можно уточнить ниже."], next: ["К сроку и стоимости →", "Посмотреть мой план →"], back: "Назад", edit: "Изменить ответы", school: "Сначала выбери и подтверди школу.", date: "Проверь срок и месяц начала.", choice: "Мой выбор и требования", facts: "Мои ответы", compare: "Сравнить школы — необязательно", expenses: "Уточнить расходы и накопления", tariff: "Подробный тариф и условия курса", breakdown: "Из чего складывается бюджет", timeline: "Все этапы подготовки", reasons: "Почему такой маршрут и что делать дальше", sources: "Источники и ограничения расчёта", receipt: "Что входит в цену", more: "Подробнее о варианте", unavailable: "Для выбранного набора точный тариф не подтверждён. Ниже — справочная цена; уточни доступность курса у школы.", progress: "Настройка маршрута" },
+        en: { steps: ["School", "Dates and tuition", "My plan"], hints: ["Choose one school in your city.", "Choose the duration and start month; fees update automatically.", "Review the result and save your route. You can refine expenses below."], next: ["Continue to dates and tuition →", "Show my plan →"], back: "Back", edit: "Edit answers", school: "Choose and confirm a school first.", date: "Check the duration and start month.", choice: "My choice and requirements", facts: "My answers", compare: "Compare schools — optional", expenses: "Refine expenses and savings", tariff: "Detailed fees and course conditions", breakdown: "Budget breakdown", timeline: "All preparation stages", reasons: "Why this route and next actions", sources: "Sources and estimate limitations", receipt: "What the price includes", more: "More about this option", unavailable: "An exact fee is not confirmed for this intake. The amount below is a reference; confirm course availability with the school.", progress: "Route setup" },
+        jp: { steps: ["学校", "期間と学費", "マイプラン"], hints: ["希望都市で学校を1校選びましょう。", "期間と開始月を選ぶと、学費が更新されます。", "結果を確認して保存しましょう。費用は下で調整できます。"], next: ["期間と学費へ →", "プランを見る →"], back: "戻る", edit: "回答を変更", school: "最初に学校を選択・確認してください。", date: "期間と開始月を確認してください。", choice: "選択内容と条件", facts: "回答内容", compare: "学校を比較（任意）", expenses: "費用と貯蓄を調整", tariff: "学費の内訳とコース条件", breakdown: "予算の内訳", timeline: "すべての準備ステップ", reasons: "提案理由と次の行動", sources: "出典と試算の注意点", receipt: "料金に含まれるもの", more: "この候補の詳細", unavailable: "この募集期の正確な学費は未確認です。下の金額は参考値です。開講の有無を学校に確認してください。", progress: "ルートの設定" }
+    };
+    const node = (tag, text, cls) => { const el = document.createElement(tag); if (text) el.textContent = text; if (cls) el.className = cls; return el; };
+    function fold(element, label) {
+        if (!element) return null;
+        const details = node("details", "", "flow-details"); details.append(node("summary", label));
+        element.before(details); details.append(element); return details;
+    }
+    function mount(result, controller, language, busy = () => false) {
+        const c = copy[language] || copy.ru;
+        result.classList.add("route-calm");
+        result.classList.remove("route-guided"); delete result.dataset.flowStage; navigate = null;
+        fold(result.querySelector(".route-facts"), c.facts);
+        if (!controller) { stage = null; fold(result.querySelector(".route-reasons"), c.reasons); return { update() {}, go() {} }; }
+        fold(result.querySelector(".route-result-grid"), c.reasons);
+        result.classList.add("route-guided");
+        const advice = fold(result.querySelector(".route-path-advice"), c.choice);
+        const mark = (element, stages) => { if (element) element.dataset.flowAt = stages; return element; };
+        const form = result.querySelector(".study-config"), basic = form.querySelector("fieldset");
+        const expenses = fold(form.querySelectorAll("fieldset")[1], c.expenses);
+        mark(expenses, "2"); expenses.dataset.flowExpenses = "";
+        mark(fold(result.querySelector("#schoolCompare"), c.compare), "0");
+        mark(fold(result.querySelector(".study-timeline"), c.timeline), "2");
+        mark(result.querySelector(".route-result-grid").parentElement, "2");
+        mark(result.querySelector(".route-result-actions"), "2");
+        mark(result.querySelector(".study-tools"), "2");
+        mark(result.querySelector(".study-sources"), "2");
+        mark(result.querySelector(".study-plan > p"), "2");
+        mark(result.querySelector(".route-source-note"), "2");
+        mark(advice, "0");
+        const field = name => form.elements[name]?.closest("label");
+        mark(field("city"), "0"); mark(field("school")?.closest(".study-wide"), "0");
+        for (const name of ["months", "start", "feeOption"]) mark(field(name), "1");
+        // Keep housing with the optional living-cost fields, not in the course step.
+        if (field("housing")) expenses.querySelector(".study-fields").prepend(field("housing"));
+        const tariff = result.querySelector(".study-tariff");
+        if (tariff) { basic.append(tariff); mark(fold(tariff, c.tariff), "1"); }
+        mark(result.querySelector(".study-quick-receipt"), "1");
+        mark(result.querySelector(".route-academic-calendar"), "1");
+        for (const element of basic.querySelectorAll(":scope > p, :scope > a, :scope > button")) mark(element, element.classList.contains("study-selection-status") || element.tagName === "BUTTON" ? "0" : "1");
+        const budget = mark(result.querySelector(".study-budget"), "2"); form.before(budget);
+        const navigation = node("nav", "", "flow-progress"); navigation.setAttribute("aria-label", c.progress);
+        const status = node("p", "", "flow-status"); status.setAttribute("role", "status");
+        const heading = node("h3", "", "flow-heading"); heading.tabIndex = -1;
+        const hint = node("p", "", "flow-hint");
+        result.prepend(navigation, heading, hint, status);
+        const buttons = c.steps.map((title, i) => {
+            const button = node("button", `${i + 1}. ${title}`); button.type = "button"; button.dataset.flowStep = i;
+            button.addEventListener("click", () => go(i)); navigation.append(button); return button;
+        });
+        const controls = node("div", "", "flow-controls");
+        const back = node("button", c.back, "btn btn-secondary"), next = node("button", "", "btn btn-primary"), edit = node("button", c.edit, "flow-edit");
+        for (const b of [back, next, edit]) b.type = "button";
+        back.dataset.flowBack = ""; next.dataset.flowNext = "";
+        back.addEventListener("click", () => go(stage - 1)); next.addEventListener("click", () => go(stage + 1));
+        edit.addEventListener("click", () => { if (!busy()) result.querySelector("[data-restart-route]").click(); });
+        controls.append(edit, back, next); result.append(controls);
+        stage ??= controller.selected() ? 1 : 0;
+        function go(value) {
+            if (busy()) return;
+            if (value > 0 && !controller.selected()) { status.textContent = c.school; stage = 0; update(); form.elements.school.focus(); return; }
+            if (value > 1) {
+                const invalid = [form.elements.months, form.elements.start].find(input => !input.value || !input.checkValidity());
+                if (invalid) { status.textContent = c.date; stage = 1; update(); invalid.focus(); return; }
+            }
+            status.textContent = ""; stage = Math.max(0, Math.min(2, value)); update();
+            heading.focus({ preventScroll: true }); heading.scrollIntoView({ block: "start", behavior: "auto" });
+        }
+        function update() {
+            if (!controller.selected()) stage = 0;
+            result.dataset.flowStage = stage;
+            const catalogue = mark(result.querySelector(".route-catalog"), "0");
+            // City and the complete school picker precede suggestions, including
+            // when changing the city regenerates the catalogue.
+            if (catalogue) catalogue.before(result.querySelector(".study-plan"));
+            for (const el of result.querySelectorAll("[data-flow-at]")) el.classList.toggle("flow-off", !el.dataset.flowAt.split(" ").includes(String(stage)));
+            heading.textContent = c.steps[stage]; hint.textContent = c.hints[stage];
+            buttons.forEach((button, i) => { if (i === stage) button.setAttribute("aria-current", "step"); else button.removeAttribute("aria-current"); button.disabled = busy(); });
+            back.hidden = stage === 0; next.hidden = stage === 2; next.textContent = c.next[stage] || "";
+            for (const button of [back, next, edit]) button.disabled = busy();
+            basic.querySelector("legend").textContent = c.steps[stage];
+            // Dynamic model output is re-created on edits; fold only the new nodes.
+            const breakdown = budget.querySelector(":scope > .study-breakdown"); if (breakdown) fold(breakdown, c.breakdown);
+            for (const card of result.querySelectorAll(".route-catalog-card")) {
+                if (card.querySelector(":scope > .flow-details")) continue;
+                const detail = fold(card.querySelector(".route-catalog-price"), c.more);
+                if (detail) { const list = card.querySelector(":scope > ul"), link = card.querySelector(".route-catalog-actions > a"); if (list) detail.append(list); if (link) detail.append(link); }
+            }
+            const receipt = result.querySelector(".study-quick-receipt");
+            if (receipt?.querySelector(".tuition-amount") && !receipt.querySelector(".flow-details")) {
+                const extra = [...receipt.children].filter(el => el.tagName === "P" && !el.classList.contains("tuition-caution") && !el.classList.contains("tuition-important") && el !== receipt.querySelector("p"));
+                if (extra.length) { const detail = fold(extra[0], c.receipt); extra.slice(1).forEach(el => detail.append(el)); }
+            }
+            let quoteStatus = basic.querySelector(".flow-course-status");
+            if (!quoteStatus) { quoteStatus = node("p", c.unavailable, "flow-course-status"); receipt.before(quoteStatus); mark(quoteStatus, "1"); }
+            const state = controller.state(), school = root.JSGStudyPlan.schools(root.JSGGuideCatalog).find(item => item.id === state.school);
+            quoteStatus.hidden = !school || root.JSGSchoolFees?.quote(school.name, state).status === "available";
+            quoteStatus.classList.toggle("flow-off", stage !== 1);
+        }
+        update();
+        navigate = go;
+        return { update, go };
+    }
+    // Printing must include the complete plan rather than only the current step.
+    let printDetails = [];
+    root.addEventListener("beforeprint", () => { printDetails = [...document.querySelectorAll("#routeResult details")].map(el => [el, el.open]); printDetails.forEach(([el]) => { el.open = true; }); });
+    root.addEventListener("afterprint", () => { printDetails.forEach(([el, open]) => { el.open = open; }); printDetails = []; });
+    root.JSGRouteFlow = Object.freeze({ mount, go(value) { navigate?.(value); }, reset() { stage = null; navigate = null; } });
+})(globalThis);

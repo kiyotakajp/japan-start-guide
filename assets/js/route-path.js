@@ -85,6 +85,13 @@
             a.href = sources[key]; a.target = "_blank"; a.rel = "noopener noreferrer"; links.append(a);
         }
         host.append(links);
+        // Keep the recommendation and main language target visible; secondary
+        // explanations and source links remain available without filling the step.
+        const extra = node("details", "", "flow-details");
+        extra.append(node("summary", { ru: "Подробнее об уровнях и требованиях", en: "More about levels and requirements", jp: "日本語レベルと条件の詳細" }[lang] || "Подробнее"));
+        const paragraphs = [...host.querySelectorAll(":scope > p")];
+        paragraphs.slice(1, -1).forEach(p => extra.append(p));
+        extra.append(links); controls.before(extra);
     }
     function calendar(answers, state) {
         if (answers.goal !== "study" || answers.studyTarget === "language" || !String(state?.school).startsWith("language-")) return null;

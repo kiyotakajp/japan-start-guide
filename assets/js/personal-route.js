@@ -104,6 +104,7 @@
     let saving = false;
     let studyController = null;
     let compareController = null;
+    let flowController = null;
 
     function validAnswers(data) {
         if (!data || typeof data !== "object" || !["study", "work", "move", "travel"].includes(data.goal)) return false;
@@ -343,11 +344,17 @@
             ? { ru: "В выбранном городе нет вариантов для этого учебного пути в нашем каталоге. Измени город или выбери школу вручную в настройках ниже. Другой город автоматически не подставляется.", en: "Our catalogue has no options for this study path in your city. Change the city or choose a school in the settings below. We do not substitute another city.", jp: "この都市には希望の進路に合う候補がカタログにありません。都市を変更するか、下の設定で学校を選んでください。都市を自動変更することはありません。" }[language()]
             : { ru: "Варианты в выбранном городе и подходящем типе обучения. Это не рейтинг школ: при равных условиях порядок алфавитный. Стоимость, требования и набор уточняются отдельно. Выбери школу сам — в расчёт она попадёт только после твоего выбора.", en: "Options in your city and the suggested study category. This is not a school ranking; ties are alphabetical. Check fees, requirements and intake separately. You choose which school enters your budget.", jp: "希望都市と提案された進路の候補です。学校ランキングではなく、同条件では名前順です。費用・入学条件・募集は別途確認してください。費用計算に使う学校はご自身で選択します。" }[language()];
         if (selection.mode === "work") section.querySelector("h3").textContent = copy().goalWork;
-        result.querySelector(".route-result-grid").before(section);
+        (result.querySelector(".study-plan") || result.querySelector(".route-result-grid")).before(section);
+    }
+
+    function selectStudySchool(id) {
+        studyController.selectSchool(id);
+        if (studyController.selected()) flowController?.go(1);
     }
 
     function renderResult(data, persist = true) {
         if (!validAnswers(data)) return;
+        flowController = null;
         currentAnswers = data;
         const c = copy();
         const rec = recommendation(data);
@@ -362,6 +369,7 @@
             JSGRoutePath.panel(advice, data, language(), value => {
                 if (saving) return;
                 if (value === "school" && JSGRouteMatcher.languagePath(currentAnswers)) {
+                    flowController?.go(0);
                     result.querySelector(".route-catalog")?.scrollIntoView({ block: "start", behavior: "auto" });
                     result.querySelector("[data-study-school]")?.focus({ preventScroll: true });
                     return;
@@ -387,17 +395,18 @@
                 result.querySelectorAll(".route-fact strong")[1].textContent = state.city || copy().anyCity;
                 result.querySelector(".route-catalog")?.remove();
                 renderCatalog({ ...currentAnswers, city: state.city.toLowerCase() || "any" });
-                result.querySelectorAll("[data-study-school]").forEach(button => button.addEventListener("click", () => studyController.selectSchool(button.dataset.studySchool)));
+                result.querySelectorAll("[data-study-school]").forEach(button => button.addEventListener("click", () => selectStudySchool(button.dataset.studySchool)));
             }
             const stored = storeLocally(resultKey, currentAnswers);
             storeLocally(draftKey, currentAnswers);
             result.querySelector(".route-save-status").textContent = stored ? message : storageError;
             result.querySelector("[data-save-route]").disabled = saving;
             compareController?.update();
+            flowController?.update();
         }) || null;
         if (studyController) {
             currentAnswers = { ...data, studyPlan: studyController.state() };
-            result.querySelectorAll("[data-study-school]").forEach(button => button.addEventListener("click", () => studyController.selectSchool(button.dataset.studySchool)));
+            result.querySelectorAll("[data-study-school]").forEach(button => button.addEventListener("click", () => selectStudySchool(button.dataset.studySchool)));
             result.querySelectorAll(".study-config fieldset, [data-study-school]").forEach(field => { field.disabled = saving; });
             compareController = window.JSGSchoolCompare?.mount(result, () => studyController.state(), (id, programme, amounts = {}) => {
                 if (saving) return;
@@ -413,6 +422,7 @@
                     input.value = amounts[key];
                     input.dispatchEvent(new Event("change", { bubbles: true }));
                 }
+                flowController?.go(1);
             }, language(), () => saving, JSGRouteMatcher.languagePath(data) ? "language" : data.languagePath === "skip" || ["college", "university"].includes(data.studyTarget) ? JSGRouteMatcher.studyType(data) : null) || null;
         }
         document.querySelector(".route-progress-wrap").hidden = true;
@@ -422,6 +432,7 @@
         result.querySelector("[data-save-route]").disabled = saving;
         result.querySelector("[data-restart-route]").disabled = saving;
         result.querySelector(".route-score-progress").setAttribute("aria-label", c.scoreLabel);
+        flowController = window.JSGRouteFlow?.mount(result, studyController, language(), () => saving) || null;
         if (persist) {
             storeLocally(resultKey, currentAnswers);
             storeLocally(draftKey, currentAnswers);
@@ -530,6 +541,7 @@
                     updateProfiles();
                     renderResult(answers);
                     if (studyController && new URLSearchParams(location.search).get("edit") === "study") {
+                        flowController?.go(0);
                         const settings = result.querySelector(".study-config");
                         settings?.scrollIntoView({ block: "start", behavior: "auto" });
                         settings?.querySelector("select")?.focus({ preventScroll: true });
@@ -551,6 +563,7 @@
 
     function restart() {
         if (saving) return;
+        window.JSGRouteFlow?.reset(); flowController = null;
         window.JSGSchoolCompare?.reset();
         compareController = null;
         localStorage.removeItem(resultKey);
