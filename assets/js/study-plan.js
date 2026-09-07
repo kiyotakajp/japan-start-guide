@@ -66,12 +66,15 @@
         return { missing, complete: !missing.length, monthly, rentTotal, livingTotal, subtotal, contingency, total, gap, monthsLeft, monthlySavings: monthsLeft ? Math.ceil(gap / monthsLeft) : null, end: `${end.getFullYear()}-${String(end.getMonth() + 1).padStart(2, "0")}` };
     }
     function mount(container, answers, lang, onChange) {
-        if (answers.goal !== "study") return null;
+        const languagePreparation = root.JSGRouteMatcher?.languagePath(answers) || false;
+        if (answers.goal !== "study" && !languagePreparation) return null;
         const c = copy[lang] || copy.ru;
         const catalog = root.JSGGuideCatalog;
         const choices = choiceCopy[lang] || choiceCopy.ru;
-        const list = [{ id: "", name: choices.school, city: "", url: "" }, ...schools(catalog)];
+        const schoolType = languagePreparation ? "language" : answers.languagePath === "skip" || ["college", "university"].includes(answers.studyTarget) ? root.JSGRouteMatcher?.studyType(answers) : null;
+        const list = [{ id: "", name: choices.school, city: "", url: "" }, ...schools(catalog).filter(school => !schoolType || school.type === schoolType)];
         let state = normalize(answers.studyPlan, answers, catalog);
+        if (!list.some(school => school.id === state.school)) { state.school = ""; state.confirmed = false; state.tuition = null; state.feeOption = ""; }
         if (!state) return null;
         const section = document.createElement("section");
         section.className = "study-plan";
@@ -84,6 +87,8 @@
         const form = section.querySelector("form");
         const quickReceipt = document.createElement("div"); quickReceipt.className = "study-quick-receipt";
         form.querySelector("fieldset").append(quickReceipt);
+        const academicCalendar = document.createElement("section"); academicCalendar.className = "route-academic-calendar"; academicCalendar.setAttribute("aria-live", "polite");
+        quickReceipt.after(academicCalendar);
         const currentSchool = () => list.find(x => x.id === state.school) || list[0];
         const displayName = school => school.id ? catalog.campusName(school, state.city) : choices.school;
         const picker = document.createElement("p"); picker.className = "study-selection-status"; picker.setAttribute("role", "status");
@@ -116,6 +121,11 @@
         }
         function update() {
             const chosen = Boolean(state.school);
+            root.JSGRoutePath?.renderCalendar(academicCalendar, answers, state, lang, months => {
+                form.elements.months.value = String(months);
+                changed({ target: form.elements.months });
+                form.elements.months.focus();
+            });
             quickReceipt.hidden = !chosen || !root.JSGTuitionEstimate;
             if (chosen && root.JSGTuitionEstimate) root.JSGTuitionEstimate.receipt(quickReceipt, currentSchool(), state.city, state.months, lang);
             section.querySelector(".route-result-kicker").textContent = `04 · ${chosen ? c.selected : c.school}`;

@@ -1,0 +1,121 @@
+/* Language preparation is optional and never replaces the user's original goal. */
+(function (root) {
+    "use strict";
+    const sources = {
+        university: "https://www.studyinjapan.go.jp/en/planning/learn-about-schools/universities/",
+        college: "https://www.studyinjapan.go.jp/en/planning/learn-about-schools/vocational-schools/",
+        language: "https://sm.isi-education.com/en/long/",
+        calendar: "https://www.studyinjapan.go.jp/en/planning/flow-chart/schedule.html"
+    };
+    const copy = {
+        ru: {
+            target: "К чему хочешь прийти после подготовки?", targets: ["Пока выбираю учебный путь", "Изучать только японский", "Поступить в колледж", "Поступить в университет"],
+            recommend: "Рекомендуем начать с языковой школы", ready: "Язык для твоей цели", optional: "Это рекомендация, а не обязательный этап. Можно готовиться самостоятельно и продолжить без школы.",
+            school: "Подобрать языковую школу", skip: "Продолжить без языковой школы", chosen: "Языковая подготовка включена в маршрут", skipped: "Продолжаем без языковой школы", cost: "Дальше: школа в твоём городе → срок → примерная стоимость и тарифы школы.",
+            work: "Работа: ориентир для подготовки — N2–N1 и общение на собеседовании. У каждой вакансии свои условия; это не единое требование к рабочей визе.",
+            university: "Университет на японском: ориентир N2–N1; отдельно проверяются EJU, экзамены и условия программы. Для англоязычных программ требования другие.",
+            college: "Колледж: N3 — промежуточная цель подготовки, не гарантия допуска. Для поступления часто нужен N2–N1 или другое предусмотренное школой подтверждение японского.",
+            language: "Языковая школа: есть обучение с начального уровня. Но для долгосрочного курса могут требовать базу A1/N5 или подтверждение занятий — уточни условия школы и набора.",
+            move: "Для переезда сначала нужно выбрать основание: учёба или работа. Языковая школа — возможный этап подготовки, а не гарантия переезда.",
+            source: "Проверить требования", calendar: "После языковой школы: проверь поступление", finish: "Конец выбранного периода", intake: "Ближайший типичный апрельский набор", gap: "Возможная пауза до него", months: "мес.",
+            aligned: "Период заканчивается к апрелю: по календарю это удобно для обычного весеннего набора. Это не подтверждение зачисления.",
+            warning: "Конец периода не совпадает с апрельским набором. Это не запрет на поступление: проверь сроки подачи заранее, дату выпуска и условия на время паузы.",
+            dates: "Расчёт считает границу периода: январь + 24 месяца = январь через два года; последний включённый месяц — декабрь. Фактическую дату окончания курса подтверждает школа.",
+            deadlines: "Не жди окончания школы, чтобы подавать документы. Проверь экзамены, дедлайны и допустимый статус пребывания с обеими школами. У некоторых вузов есть осенний набор.",
+            shorter: "К апрелю подходит более короткий период", availability: "Это календарный вариант, не подтверждённый курс. Проверь доступность, программу и тариф на выбранный набор; срок сам не меняется.",
+            apply: "Выбрать этот срок", timetable: "Сроки подготовки — Study in Japan ↗"
+        },
+        en: {
+            target: "What is your goal after preparation?", targets: ["Still choosing a study path", "Study Japanese only", "Enter a vocational college", "Enter a university"],
+            recommend: "We recommend starting with language school", ready: "Japanese for your goal", optional: "A recommendation, not a required step. You can prepare independently and continue without language school.",
+            school: "Find a language school", skip: "Continue without language school", chosen: "Language preparation is part of your route", skipped: "Continuing without language school", cost: "Next: a school in your city → duration → estimated fees and the school's fee page.",
+            work: "Work: N2–N1 and interview communication are useful preparation targets. Each vacancy has its own conditions; this is not a universal work-visa requirement.",
+            university: "University taught in Japanese: aim for N2–N1; check EJU, examinations and programme requirements separately. English-taught programmes have different conditions.",
+            college: "Vocational college: N3 is a preparation milestone, not guaranteed eligibility. Admission often requires N2–N1 or another accepted proof of Japanese ability.",
+            language: "Language school: beginner classes exist. Long-term courses may still require A1/N5 basics or evidence of prior study. Check the school and intake conditions.",
+            move: "Choose a basis for moving first: study or work. Language school can be preparation, not a guarantee that you can relocate.",
+            source: "Check requirements", calendar: "After language school: check admission dates", finish: "End boundary of your chosen period", intake: "Next typical April intake", gap: "Possible gap before it", months: "months",
+            aligned: "Your period ends by April, which fits the usual spring intake calendar. This does not confirm admission.",
+            warning: "Your period does not end at the April intake. This does not prevent admission: check application deadlines in advance, graduation dates and arrangements for the gap.",
+            dates: "This calculation uses a period boundary: January + 24 months is January two years later; December is the final included month. The school confirms the actual graduation date.",
+            deadlines: "Do not wait until graduation to apply. Check exams, deadlines and permitted residence arrangements with both schools. Some universities have autumn intakes.",
+            shorter: "A shorter period ending by April", availability: "A calendar option, not a confirmed course. Check programme availability and fees for your intake. Your chosen duration is not changed automatically.",
+            apply: "Choose this duration", timetable: "Preparation timeline — Study in Japan ↗"
+        },
+        jp: {
+            target: "準備後の目標は？", targets: ["進路を検討中", "日本語だけを学ぶ", "専門学校へ進学", "大学へ進学"],
+            recommend: "まず日本語学校での準備をおすすめします", ready: "目標に必要な日本語", optional: "必須ではなく提案です。独学などで準備し、日本語学校なしで進めることもできます。",
+            school: "日本語学校を探す", skip: "日本語学校なしで進む", chosen: "日本語の準備をルートに追加しました", skipped: "日本語学校なしで進めます", cost: "次は、希望都市の学校 → 期間 → 学費の概算と公式料金です。",
+            work: "就職：準備の目安はN2～N1と面接での会話力です。条件は求人ごとに異なり、すべての就労査証に共通する要件ではありません。",
+            university: "日本語で学ぶ大学：N2～N1を目標にし、EJU・入試・プログラムの条件を別途確認しましょう。英語プログラムは条件が異なります。",
+            college: "専門学校：N3は準備の中間目標であり、出願資格を保証しません。入学にはN2～N1や学校が認める別の日本語能力証明が必要な場合があります。",
+            language: "日本語学校：初級クラスもあります。ただし長期コースではA1・N5相当や学習歴の証明を求められる場合があります。学校と募集期の条件を確認しましょう。",
+            move: "まず留学か就職か、移住の基盤を決めましょう。日本語学校は準備の選択肢であり、移住を保証するものではありません。",
+            source: "条件を確認", calendar: "日本語学校の次：進学日程を確認", finish: "選んだ期間の終了境界", intake: "次の一般的な4月入学", gap: "入学までの空白期間の目安", months: "か月",
+            aligned: "期間が4月までに終わるため、一般的な春入学の日程と合います。ただし入学を保証するものではありません。",
+            warning: "期間の終了と4月入学が一致しません。進学できないという意味ではなく、出願締切・卒業日・空白期間の対応を事前に確認しましょう。",
+            dates: "期間の境界を計算します。1月から24か月の境界は2年後の1月で、含まれる最後の月は12月です。実際の修了日は学校に確認してください。",
+            deadlines: "卒業を待たずに出願を準備しましょう。試験・締切・在留に関する対応を両校に確認してください。秋入学の大学もあります。",
+            shorter: "4月までに終わる短い期間", availability: "日程上の候補であり、開講が確認されたコースではありません。募集・プログラム・学費を確認してください。期間は自動変更しません。",
+            apply: "この期間を選ぶ", timetable: "準備の日程 — Study in Japan ↗"
+        }
+    };
+    const node = (tag, value, cls) => { const el = document.createElement(tag); if (value) el.textContent = value; if (cls) el.className = cls; return el; };
+    function panel(host, answers, lang, onChoose) {
+        host.replaceChildren(); host.hidden = answers.goal === "travel" || !answers.japanese;
+        if (host.hidden) return;
+        const c = copy[lang] || copy.ru, m = root.JSGRouteMatcher;
+        host.append(node("h3", m.needsLanguage(answers) ? c.recommend : c.ready));
+        const targets = answers.goal === "study" ? (["college", "university", "language"].includes(answers.studyTarget) ? [answers.studyTarget] : ["university", "college"]) : [answers.goal];
+        for (const target of [...new Set([...targets, "language"])]) {
+            host.append(node("p", c[target]));
+        }
+        host.append(node("p", c.optional));
+        const controls = node("div", "", "route-path-actions");
+        for (const [value, label] of [["school", c.school], ["skip", c.skip]]) {
+            const button = node("button", label, value === "school" ? "btn btn-primary" : "btn btn-secondary");
+            button.type = "button"; button.dataset.languagePath = value;
+            button.setAttribute("aria-pressed", String(value === "school" ? m.languagePath(answers) : answers.languagePath === "skip"));
+            button.addEventListener("click", () => onChoose(value)); controls.append(button);
+        }
+        host.append(controls, node("p", answers.languagePath === "skip" ? c.skipped : m.languagePath(answers) ? c.chosen : c.cost, "route-path-status"));
+        const links = node("div", "", "route-path-sources");
+        for (const key of [...new Set([...targets.filter(x => sources[x]), "language"])]) {
+            const a = node("a", `${c.source} · ${key === "language" ? "ISI" : "Study in Japan"} ↗`);
+            a.href = sources[key]; a.target = "_blank"; a.rel = "noopener noreferrer"; links.append(a);
+        }
+        host.append(links);
+    }
+    function calendar(answers, state) {
+        if (answers.goal !== "study" || answers.studyTarget === "language" || !String(state?.school).startsWith("language-")) return null;
+        if (!/^20\d{2}-(0[1-9]|1[0-2])$/.test(state.start) || ![6,12,15,18,21,24,36,48,60,72].includes(Number(state.months))) return null;
+        const [year, month] = state.start.split("-").map(Number), start = year * 12 + month - 1, end = start + Number(state.months);
+        const stamp = n => `${Math.floor(n / 12)}-${String(n % 12 + 1).padStart(2, "0")}`;
+        const april = Math.floor(end / 12) * 12 + 3 + (end % 12 > 3 ? 12 : 0);
+        // Academic language courses commonly span 15–24 months. Offer only a
+        // shorter calendar alternative, never silently invent an available course.
+        const shorter = [24,21,18,15,12].find(n => n < Number(state.months) && (start + n) % 12 === 3) || null;
+        return { end: stamp(end), april: stamp(april), gap: april - end, shorter };
+    }
+    function renderCalendar(host, answers, state, lang, onDuration) {
+        host.replaceChildren(); const value = calendar(answers, state); host.hidden = !value;
+        if (!value) return;
+        const c = copy[lang] || copy.ru;
+        const date = s => new Intl.DateTimeFormat(lang === "jp" ? "ja-JP" : lang === "en" ? "en-US" : "ru-RU", { year: "numeric", month: "long" }).format(new Date(`${s}-01T12:00:00`));
+        host.append(node("h4", c.calendar));
+        const facts = node("dl", "", "route-path-dates");
+        for (const [label, text] of [[c.finish,date(value.end)],[c.intake,date(value.april)],[c.gap,`${value.gap} ${c.months}`]]) {
+            const item = node("div"); item.append(node("dt", label), node("dd", text)); facts.append(item);
+        }
+        host.append(facts, node("p", value.gap ? c.warning : c.aligned), node("p", c.deadlines));
+        if (value.shorter && value.gap) {
+            host.append(node("p", `${c.shorter}: ${value.shorter} ${c.months}. ${c.availability}`));
+            const button = node("button", `${c.apply} · ${value.shorter} ${c.months}`, "btn btn-secondary"); button.type = "button";
+            button.dataset.calendarDuration = value.shorter; button.addEventListener("click", () => onDuration(value.shorter)); host.append(button);
+        }
+        const details = node("details"); details.append(node("summary", c.finish), node("p", c.dates));
+        const a = node("a", c.timetable); a.href = sources.calendar; a.target = "_blank"; a.rel = "noopener noreferrer";
+        host.append(details, a);
+    }
+    root.JSGRoutePath = Object.freeze({ copy, panel, calendar, renderCalendar });
+})(globalThis);

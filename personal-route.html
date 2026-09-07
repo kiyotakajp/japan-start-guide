@@ -17,7 +17,7 @@
 <link rel="icon" href="assets/images/ui/favicon.svg" type="image/svg+xml">
 <link href="assets/css/style.css?v=production-v5" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/site-ui.css?v=catalog-v2">
-<link rel="stylesheet" href="assets/css/personal-route.css?v=result-polish-v1">
+<link rel="stylesheet" href="assets/css/personal-route.css?v=language-path-v1">
 <link rel="stylesheet" href="assets/css/study-plan.css?v=campus-choice-v1">
 <link rel="stylesheet" href="assets/css/school-compare.css?v=compare-budget-v2">
 <link rel="stylesheet" href="assets/css/tuition-estimate.css?v=quick-v1">
@@ -42,7 +42,6 @@
 <main id="siteMain" tabindex="-1">
 <section class="route-workspace">
 <div class="container">
-<section class="quick-tuition" id="quickTuition"></section>
 <div class="route-intro">
 <div><p class="ui-eyebrow" data-route-copy="eyebrow">ТВОЙ ПУТЬ</p><h1 data-route-copy="title">Собери персональный маршрут в Японию</h1><p data-route-copy="intro">Ответь на несколько вопросов. Сайт подберёт понятную отправную точку и три ближайших действия.</p></div>
 <p class="route-privacy" data-route-copy="privacy">Ответы остаются в этом браузере. В аккаунт они попадут только после твоего нажатия.</p>
@@ -69,6 +68,7 @@
 <div data-relocation-profile class="route-fields-subgrid">
 <label><span data-route-copy="educationLabel">Образование</span><select name="education" required data-route-options="education"></select></label>
 <label><span data-route-copy="japaneseLabel">Японский язык</span><select name="japanese" required data-route-options="japanese"></select></label>
+<label data-study-target><span id="routeStudyTargetLabel">К чему хочешь прийти после подготовки?</span><select name="studyTarget" aria-labelledby="routeStudyTargetLabel"><option value="undecided">Пока выбираю учебный путь</option><option value="language">Изучать только японский</option><option value="college">Поступить в колледж</option><option value="university">Поступить в университет</option></select></label>
 <label><span data-route-copy="experienceLabel">Опыт работы</span><select name="experience" required data-route-options="experience"></select></label>
 </div>
 <div data-travel-profile class="route-fields-subgrid" hidden>
@@ -76,6 +76,8 @@
 <label><span data-route-copy="tripDaysLabel">Сколько дней?</span><input name="tripDays" type="number" min="1" max="60" inputmode="numeric" value="7" required disabled></label>
 </div>
 </div>
+<input type="hidden" name="languagePath" value="">
+<section class="route-path-advice" id="routeLanguageAdvice" aria-live="polite" hidden></section>
 </section>
 <section class="route-step" data-route-step="3" hidden>
 <header class="route-step-heading"><span>03</span><div><h2 tabindex="-1" data-route-copy="planTitle">Какие у тебя условия?</h2><p data-route-copy="planText">Это ориентир для первого плана, а не проверка права на визу или поступление.</p></div></header>
@@ -91,6 +93,7 @@
 </form>
 <section class="route-result" id="routeResult" tabindex="-1" hidden aria-live="polite"></section>
 </section>
+<section class="quick-tuition" id="quickTuition"></section>
 </div>
 </section>
 </main>
@@ -98,14 +101,15 @@
 <script src="assets/js/script.js?v=polish-v1"></script>
 <script src="assets/js/account-sync.js?v=route-v1"></script>
 <script src="assets/js/guide-catalog.js?v=kyoto-profiles-v1"></script>
-<script src="assets/js/route-matcher.js?v=campus-choice-v1"></script>
+<script src="assets/js/route-matcher.js?v=language-path-v1"></script>
+<script src="assets/js/route-path.js?v=language-path-v1"></script>
 <script src="assets/js/school-fees.js?v=school-fees-v1"></script>
 <script src="assets/js/school-fees-ui.js?v=quick-v1"></script>
-<script src="assets/js/study-plan.js?v=quick-v1"></script>
+<script src="assets/js/study-plan.js?v=language-path-v1"></script>
 <script src="assets/js/school-profiles.js?v=quick-v1"></script>
 <script src="assets/js/tuition-estimate.js?v=quick-v1"></script>
-<script src="assets/js/school-compare.js?v=compare-budget-v2"></script>
-<script src="assets/js/personal-route.js?v=compare-budget-v2"></script>
+<script src="assets/js/school-compare.js?v=language-path-v1"></script>
+<script src="assets/js/personal-route.js?v=language-path-v1"></script>
 <script src="assets/js/site-ui.js?v=design-v1"></script>
 </body>
 </html>

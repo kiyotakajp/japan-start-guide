@@ -28,10 +28,10 @@
     let city = null, selected = [], expanded = false;
     const programmes = new Map();
     const node = (tag, value, className) => { const el = document.createElement(tag); if (value !== undefined) el.textContent = value; if (className) el.className = className; return el; };
-    function mount(result, getState, choose, language, busy = () => false) {
+    function mount(result, getState, choose, language, busy = () => false, schoolType = null) {
         const c = copy[language] || copy.ru;
         const catalog = root.JSGGuideCatalog;
-        const schools = root.JSGStudyPlan.schools(catalog);
+        const schools = root.JSGStudyPlan.schools(catalog).filter(school => !schoolType || school.type === schoolType);
         const host = node("section", undefined, "school-compare"); host.id = "schoolCompare";
         host.setAttribute("aria-labelledby", "schoolCompareTitle");
         result.querySelector(".study-plan").before(host);

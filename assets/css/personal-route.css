@@ -119,3 +119,32 @@
   .route-choice input:checked + span, .route-next a { border-color: ButtonText; }
   .route-progress span { background: Highlight; }
 }
+
+/* Optional preparation and calendar guidance stay inside the normal document flow. */
+.route-path-advice, .route-academic-calendar {
+  min-width: 0; margin: 24px 0; padding: clamp(16px, 3vw, 26px);
+  border: 1px solid var(--ui-line); border-radius: 20px;
+  background: var(--ui-surface); overflow-wrap: anywhere;
+}
+.route-path-advice[hidden], .route-academic-calendar[hidden] { display: none; }
+.route-path-advice h3, .route-academic-calendar h4 { margin: 0 0 14px; }
+.route-path-advice p, .route-academic-calendar p { margin: 12px 0; line-height: 1.65; }
+.route-path-actions, .route-path-sources { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 18px; }
+.route-path-actions .btn, .route-academic-calendar .btn {
+  min-width: 0; max-width: 100%; height: auto; white-space: normal;
+  padding: 12px 18px; line-height: 1.45; text-align: center; overflow-wrap: anywhere;
+}
+.route-path-actions [aria-pressed="true"] { outline: 2px solid currentColor; outline-offset: 3px; }
+.route-path-sources { font-size: .8rem; }
+.route-path-status { font-size: .9rem; }
+.route-path-dates { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 18px 0; }
+.route-path-dates dt { font-size: .8rem; line-height: 1.5; }
+.route-path-dates dd { margin: 6px 0 0; font-weight: 700; }
+.route-academic-calendar details { margin: 18px 0; }
+.route-academic-calendar summary { cursor: pointer; }
+#routeApp + .quick-tuition { margin-top: 40px; }
+@media (max-width: 600px) {
+  .route-path-dates { grid-template-columns: 1fr; gap: 12px; }
+  .route-path-actions { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .route-path-actions .btn { width: 100%; }
+}

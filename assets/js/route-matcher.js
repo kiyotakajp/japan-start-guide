@@ -7,6 +7,13 @@
         const values = matches.map(value => Number(value.replace(/[^\d]/g, ""))).filter(value => value > 0);
         return values.length ? [Math.min(...values), Math.max(...values)] : null;
     }
+    // N3 is still a preparation milestone, not a universal admission threshold.
+    const needsLanguage = a => a.goal !== "travel" && ["none", "n5", "n3"].includes(a.japanese);
+    const languagePath = a => a.goal !== "travel" && a.languagePath !== "skip" &&
+        (a.languagePath === "school" || a.goal === "study" && (a.studyTarget === "language" || needsLanguage(a)));
+    const studyType = a => languagePath(a) ? "language" : a.goal !== "study" ? null :
+        ["language", "college", "university"].includes(a.studyTarget) ? a.studyTarget :
+        ["bachelor", "master"].includes(a.education) ? "university" : "college";
     function match(answers, catalog) {
         if (answers.goal === "travel") {
             const ranked = catalog.routes.map(route => {
@@ -24,10 +31,8 @@
             return { mode: "travel", alternatives: !fitting.length, items: (fitting.length ? fitting : ranked).slice(0, 3) };
         }
         // Keep the selected goal authoritative, even without work experience.
-        if (answers.goal === "work") return { mode: "work", items: [] };
-        if (answers.goal === "move") return { mode: "move", items: [] };
-        if (answers.goal !== "study") return { mode: "unknown", items: [] };
-        const type = answers.japanese !== "n2" ? "language" : ["bachelor", "master"].includes(answers.education) ? "university" : "college";
+        const type = studyType(answers);
+        if (!type) return { mode: ["work", "move"].includes(answers.goal) ? answers.goal : "unknown", items: [] };
         const ranked = (catalog.study[type]?.institutions || []).map((school, index) => {
             const locations = catalog.schoolCities(school);
             const campusCity = locations.find(city => city.toLowerCase() === answers.city) || "";
@@ -43,5 +48,5 @@
         // A different city must be an explicit user choice, never a fallback school.
         return { mode: "study", alternatives: !fitting.length, items: (fitting.length ? fitting : ranked.filter(item => item.city)).slice(0, 3) };
     }
-    root.JSGRouteMatcher = Object.freeze({ match, moneyRange });
+    root.JSGRouteMatcher = Object.freeze({ match, moneyRange, needsLanguage, languagePath, studyType });
 })(globalThis);

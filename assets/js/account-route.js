@@ -16,8 +16,9 @@
     function routeTasks(route, tasks) {
         const m = route.metadata || {};
         const school = m.answers?.studyPlan?.school;
-        const prefix = m.goal === "study" && school ? `personal-route:study:${school}:stage:` : `personal-route:${m.goal}:${m.planKey}:`;
-        const expected = m.goal === "study" && school ? 6 : 3;
+        const preparation = m.goal === "study" || ["work", "move"].includes(m.goal) && m.answers?.languagePath === "school";
+        const prefix = preparation && school ? `personal-route:${m.goal}:${school}:stage:` : `personal-route:${m.goal}:${m.planKey}:`;
+        const expected = preparation && school ? 6 : 3;
         const keys = Array.from({ length: expected }, (_, i) => `${prefix}${i + 1}`);
         return { expected, items: keys.map(key => tasks.find(task => task.category === "personal-route" && task.itemKey === key)).filter(Boolean) };
     }
@@ -46,7 +47,7 @@
         label.append(select); host.append(label);
         host.append(text("h3", route.title));
         const m = route.metadata, a = m.answers || {}, state = a.studyPlan;
-        const study = m.goal === "study" && state;
+        const study = (m.goal === "study" || ["work", "move"].includes(m.goal) && a.languagePath === "school") && state;
         const budget = study ? window.JSGStudyPlan?.calculate(state) : null;
         const amount = value => typeof value === "number" && Number.isFinite(value) && value >= 0 ? formatMoney(value, "JPY") : c.unknown;
         const month = value => /^20\d{2}-(0[1-9]|1[0-2])$/.test(value) ? new Intl.DateTimeFormat(accountLocale(), { year: "numeric", month: "long" }).format(new Date(`${value}-01T12:00:00`)) : c.unknown;

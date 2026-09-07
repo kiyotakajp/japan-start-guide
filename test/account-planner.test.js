@@ -342,3 +342,30 @@ test("route selector keeps work separate and renders saved text without HTML exe
     assert.match(hub.querySelector("a").href, /saved=work#result$/);
     assert.equal(hub.querySelector("button"), null);
 });
+
+test("work with optional language school has its own budget and six tasks without borrowing study progress", async (t) => {
+    const context = await fixture(t);
+    const study = addPersonalRoute(context);
+    const { w, document: d } = context;
+    const work = structuredClone(study);
+    work.id = "work-preparation"; work.itemKey = "personal:work";
+    work.metadata.goal = "work"; work.metadata.answers.goal = "work";
+    work.metadata.answers.languagePath = "school";
+    w.testAccount.state.savedItems.push(work);
+    w.testAccount.state.checklistItems.push({ id: "work-stage", category: "personal-route", itemKey: "personal-route:work:language-5:stage:1", title: "Work preparation", completed: false });
+    w.testAccount.renderAccount();
+    const select = d.querySelector("#accountRoute select");
+    select.value = "personal:work"; select.dispatchEvent(new w.Event("change"));
+    const hub = d.getElementById("accountRoute");
+    assert.equal(hub.querySelector("progress").max, 6);
+    assert.equal(hub.querySelector("progress").value, 0);
+    assert.match(hub.textContent, /Work preparation/);
+    assert.doesNotMatch(hub.textContent, /Stage 1|Old school/);
+    assert.match(hub.querySelector("a").href, /saved=work&edit=study#result$/);
+    assert.ok(hub.querySelector("button"));
+    for (const lang of ["en", "jp"]) {
+        w.testAccount.changeLanguage(lang); await tick();
+        assert.doesNotMatch(hub.textContent, /[А-Яа-яЁё]/);
+        assert.equal(hub.querySelector("progress").value, 0);
+    }
+});

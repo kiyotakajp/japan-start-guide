@@ -11,6 +11,7 @@ const [html, sharedSource, routeSource, accountSyncSource, css] = await Promise.
 const tick = async () => { for (let index = 0; index < 4; index += 1) await new Promise(setImmediate); };
 const catalogSource = await read("assets/js/guide-catalog.js");
 const matcherSource = await read("assets/js/route-matcher.js");
+const pathSource = await read("assets/js/route-path.js");
 const studySource = await read("assets/js/study-plan.js");
 const feesSource = await read("assets/js/school-fees.js");
 const feesUISource = await read("assets/js/school-fees-ui.js");
@@ -30,6 +31,7 @@ async function fixture(language = "ru", { url = "https://guide.example/personal-
     runInContext(sharedSource, dom.getInternalVMContext());
     runInContext(catalogSource, dom.getInternalVMContext());
     runInContext(matcherSource, dom.getInternalVMContext());
+    runInContext(pathSource, dom.getInternalVMContext());
     runInContext(feesSource, dom.getInternalVMContext());
     runInContext(feesUISource, dom.getInternalVMContext());
     runInContext(studySource, dom.getInternalVMContext());
@@ -60,6 +62,8 @@ async function completeRoute(context, answers = {}) {
         setValue(window, document.querySelector("[name=education]"), answers.education || "bachelor");
         setValue(window, document.querySelector("[name=japanese]"), answers.japanese || "n3");
         setValue(window, document.querySelector("[name=experience]"), answers.experience || "up2");
+        if (answers.studyTarget) setValue(window, document.querySelector("[name=studyTarget]"), answers.studyTarget);
+        if (answers.languagePath) document.querySelector(`#routeLanguageAdvice [data-language-path="${answers.languagePath}"]`).click();
     }
     document.getElementById("routeNext").click();
     setValue(window, document.querySelector("[name=budget]"), String(answers.budget ?? (goal === "travel" ? 350000 : 1500000)));
@@ -92,6 +96,81 @@ test("wizard validates each step and switches between relocation and travel ques
     assert.equal(document.querySelector("[name=travelStyle]").disabled, false);
     assert.equal(document.getElementById("routeProgressBar").dataset.step, "2");
     dom.window.close();
+});
+
+test("language advice appears immediately and a work route can opt in, save, restore and skip school", async () => {
+    const saved = [], tasks = [];
+    const account = { ready: Promise.resolve(true), saveItem: async item => { saved.push(item); return true; }, saveChecklistItems: async items => { tasks.push(items); return true; } };
+    const ctx = await fixture("ru", { account });
+    const { document: d, window: w } = ctx;
+    d.querySelector('[name=goal][value=work]').click(); d.getElementById("routeNext").click();
+    setValue(w, d.querySelector("[name=japanese]"), "n5");
+    assert.equal(d.getElementById("routeLanguageAdvice").hidden, false);
+    assert.match(d.getElementById("routeLanguageAdvice").textContent, /Рекомендуем начать|N2–N1/);
+    // Finish the same wizard, explicitly accepting language preparation.
+    d.getElementById("routeBack").click();
+    await completeRoute(ctx, { goal: "work", japanese: "n5", city: "kyoto", languagePath: "school", targetDate: "2027-10" });
+    assert.ok(d.querySelector(".study-plan"));
+    assert.ok([...d.querySelectorAll("[data-study-school]")].every(b => b.dataset.studySchool.startsWith("language-")));
+    const select = d.getElementById("study-school");
+    assert.ok([...select.options].every(o => !o.value || o.value.startsWith("language-")));
+    setValue(w, select, "language-10");
+    setValue(w, d.getElementById("study-months"), "18");
+    assert.equal(d.getElementById("study-tuition").value, "1365030");
+    assert.equal(d.querySelector(".route-academic-calendar").hidden, true);
+    d.querySelector('.route-result [data-language-path="school"]').click();
+    assert.equal(d.getElementById("study-school").value, "language-10");
+    assert.equal(d.getElementById("study-tuition").value, "1365030");
+    for (const lang of ["en", "jp", "ru"]) {
+        w.appI18n.changeLanguage(lang); await tick();
+        assert.equal(d.getElementById("study-school").value, "language-10");
+        assert.equal(d.querySelector(".route-academic-calendar").hidden, true);
+        if (lang !== "ru") assert.doesNotMatch(d.getElementById("routeResult").textContent, /[А-Яа-яЁё]/);
+    }
+    d.querySelector("[data-save-route]").click(); await tick();
+    assert.equal(saved[0].itemKey, "personal:work");
+    assert.equal(saved[0].metadata.answers.goal, "work");
+    assert.equal(saved[0].metadata.answers.languagePath, "school");
+    assert.equal(tasks[0].length, 6);
+    assert.ok(tasks[0].every(task => task.itemKey.startsWith("personal-route:work:language-10:stage:")));
+    const restored = await fixture("en", { url: "https://guide.example/personal-route.html?saved=work&edit=study#result", account: { loadPersonalRoute: async () => saved[0].metadata.answers } });
+    assert.equal(restored.document.getElementById("study-school").value, "language-10");
+    assert.equal(restored.document.getElementById("study-tuition").value, "1365030");
+    restored.document.querySelector('.route-result [data-language-path="skip"]').click();
+    assert.equal(restored.document.querySelector(".study-plan"), null);
+    assert.equal(restored.document.querySelectorAll("[data-study-school]").length, 0);
+    assert.equal(JSON.parse(restored.window.localStorage.getItem("jsgPersonalRouteResultV1")).goal, "work");
+    assert.deepEqual(ctx.errors, []); assert.deepEqual(restored.errors, []);
+    ctx.dom.window.close(); restored.dom.window.close();
+});
+
+test("study calendar recalculates fees only after explicit duration choice and skip preserves the target", async () => {
+    const ctx = await fixture(); const { document: d, window: w } = ctx;
+    await completeRoute(ctx, { japanese: "n5", studyTarget: "university", city: "kyoto", targetDate: "2028-01", chooseSchool: false });
+    assert.ok([...d.getElementById("study-school").options].every(o => !o.value || o.value.startsWith("language-")));
+    setValue(w, d.getElementById("study-school"), "language-0");
+    setValue(w, d.getElementById("study-months"), "24");
+    const warning = d.querySelector(".route-academic-calendar");
+    assert.equal(warning.hidden, false);
+    assert.match(warning.textContent, /2030/);
+    assert.equal(d.getElementById("study-months").value, "24");
+    assert.equal(d.getElementById("study-tuition").value, ""); // unsupported date/course, not a fake quote
+    warning.querySelector("[data-calendar-duration='15']").click();
+    assert.equal(d.getElementById("study-months").value, "15");
+    assert.equal(d.getElementById("study-tuition").value, "1233750");
+    assert.match(warning.textContent, /заканчивается к апрелю/);
+    for (const lang of ["en", "jp"]) {
+        w.appI18n.changeLanguage(lang); await tick();
+        assert.equal(d.getElementById("study-months").value, "15");
+        assert.doesNotMatch(d.querySelector(".route-academic-calendar").textContent, /[А-Яа-яЁё]/);
+    }
+    d.querySelector('.route-result [data-language-path="skip"]').click();
+    assert.ok([...d.querySelectorAll("[data-study-school]")].every(b => b.dataset.studySchool.startsWith("university-")));
+    assert.ok([...d.getElementById("study-school").options].every(o => !o.value || o.value.startsWith("university-")));
+    assert.equal(d.getElementById("study-school").value, "");
+    assert.equal(d.getElementById("study-tuition").value, "");
+    assert.equal(d.querySelector(".route-academic-calendar").hidden, true);
+    assert.deepEqual(ctx.errors, []); ctx.dom.window.close();
 });
 
 test("recommendations cover study, work, moving and travel without age exclusion", async () => {
