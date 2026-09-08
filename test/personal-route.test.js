@@ -10,6 +10,7 @@ const [html, sharedSource, routeSource, accountSyncSource, css] = await Promise.
 ]);
 const tick = async () => { for (let index = 0; index < 4; index += 1) await new Promise(setImmediate); };
 const catalogSource = await read("assets/js/guide-catalog.js");
+const institutionSource = await read("assets/js/institution-data.js");
 const matcherSource = await read("assets/js/route-matcher.js");
 const pathSource = await read("assets/js/route-path.js");
 const flowSource = await read("assets/js/route-flow.js");
@@ -31,6 +32,7 @@ async function fixture(language = "ru", { url = "https://guide.example/personal-
     window.addEventListener("error", (event) => errors.push(event.error));
     runInContext(sharedSource, dom.getInternalVMContext());
     runInContext(catalogSource, dom.getInternalVMContext());
+    runInContext(institutionSource, dom.getInternalVMContext());
     runInContext(matcherSource, dom.getInternalVMContext());
     runInContext(pathSource, dom.getInternalVMContext());
     runInContext(feesSource, dom.getInternalVMContext());
@@ -781,7 +783,7 @@ test("comparison shows sourced Kyoto conditions and editable whole-stay budgets 
     assert.equal(total("language-5"),5231350);
     assert.match(d.querySelector('[data-comparison-school="language-5"]').textContent,/2025/);
     assert.ok(d.querySelectorAll('.compare-school-details a[href^="https://"]').length >= 12);
-    assert.ok([...d.querySelectorAll('.compare-school-details')].every(el => el.open));
+    assert.ok([...d.querySelectorAll('.compare-school-details')].every(el => !el.open));
     setValue(w,d.querySelector('[data-compare-focus="expense-rent"]'),"60000");
     setValue(w,d.querySelector('[data-compare-focus="expense-flight"]'),"80000");
     assert.equal(total("language-0"),5860400);

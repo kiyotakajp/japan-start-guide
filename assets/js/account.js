@@ -1094,7 +1094,7 @@ function localImportData() {
             itemType: "study",
             itemKey: String(study.id || `${study.type || "study"}:${study.name || study.title}`).slice(0, 160),
             title: String(study.title || study.name).slice(0, 180),
-            metadata: { type: study.type || "", city: study.cityText || study.city || "", annualCost: study.annualCost || 0, url: study.url || "" }
+            metadata: { type: study.type || "", city: study.cityText || study.city || "", annualCost: study.annualCost ?? null, url: study.url || "" }
         });
     }
 

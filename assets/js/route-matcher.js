@@ -38,7 +38,11 @@
             const campusCity = locations.find(city => city.toLowerCase() === answers.city) || "";
             const city = answers.city === "any" || Boolean(campusCity);
             // Do not compare weekly/term prices with a whole preparation budget.
-            const range = /первый год/.test(school.cost) && !/недел|месяц/.test(school.cost) ? moneyRange(school.cost) : null;
+            const reference = root.JSGTuitionEstimate?.get(school.name, campusCity, 12);
+            const enriched = root.JSGInstitutionData?.get(school.name);
+            // Faculty examples must not silently become the price of any degree.
+            const range = enriched ? type === "language" && reference?.status === "estimate" ? [reference.low, reference.high] : null
+                : /первый год/.test(school.cost) && !/недел|месяц/.test(school.cost) ? moneyRange(school.cost) : null;
             const budget = range ? answers.budget >= range[1] : null;
             return { kind: "school", id: `${type}-${index}`, title: catalog.campusName(school, campusCity), schoolName: school.name, campusCity, cityText: campusCity || locations.join(" / "), type, range, city, budget,
                 fits: city && budget !== false, score: (city ? 60 : 0) + (budget === true ? 10 : budget === false ? -20 : 0),

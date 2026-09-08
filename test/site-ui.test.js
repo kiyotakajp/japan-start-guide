@@ -11,7 +11,27 @@ const markup = Object.fromEntries(await Promise.all(pages.map(async (page) => [p
 const scripts = Object.fromEntries(await Promise.all(["script", "site-ui", "travel", "move-detail-copy", "move", "services", "personal-route"].map(async (name) => [name, await read(`assets/js/${name}.js`)])));
 const tick = async () => { for (let i = 0; i < 3; i++) await new Promise(setImmediate); };
 const catalogSource = await read("assets/js/guide-catalog.js");
+const institutionSource = await read("assets/js/institution-data.js");
+const profilesSource = await read("assets/js/school-profiles.js");
 const matcherSource = await read("assets/js/route-matcher.js");
+
+test("catalogue details use sourced fee text in all languages without saving reference invoices", async t => {
+    const { w } = await fixture(t, "move", { feature: true });
+    for (const language of ["ru", "en", "jp"]) {
+        w.appI18n.changeLanguage(language);
+        for (const type of ["language", "university"]) for (const [index, school] of w.JSGGuideCatalog.study[type].institutions.entries()) {
+            const view = w.moveQA.getLocalizedInstitution(school);
+            assert.equal(view.cost, w.JSGInstitutionData.get(school.name).fees.text[language]);
+            const holder = w.document.createElement("div");
+            holder.innerHTML = w.renderInstitutionDetails(type, { ...school, originalIndex: index });
+            assert.ok(holder.querySelector(".institution-facts"));
+            assert.equal(holder.querySelector(".institution-facts").open, false);
+            assert.doesNotMatch(holder.textContent, /undefined|NaN/);
+            assert.equal(w.getAnnualStudyCost(type, school), null);
+            if (language !== "ru") assert.doesNotMatch(holder.querySelector(".institution-facts").textContent, /[А-Яа-яЁё]/);
+        }
+    }
+});
 
 async function fixture(t, page = "index", { feature = false, hash = "" } = {}) {
     const dom = new JSDOM(markup[page], { url: `https://guide.example/${page}.html${hash}`, runScripts: "outside-only", pretendToBeVisual: true });
@@ -34,7 +54,7 @@ async function fixture(t, page = "index", { feature = false, hash = "" } = {}) {
     w.fetch = () => { throw new Error("Presentation tests must not access external services"); };
     // Separate classic script evaluations preserve browser load order and avoid
     // hoisting a feature's t() wrapper into the shared script's initialization.
-    for (const source of [scripts.script, catalogSource, matcherSource, feature && page === "move" && scripts["move-detail-copy"], feature && scripts[page], scripts["site-ui"]].filter(Boolean)) runInContext(source, dom.getInternalVMContext());
+    for (const source of [scripts.script, catalogSource, institutionSource, profilesSource, matcherSource, feature && page === "move" && scripts["move-detail-copy"], feature && scripts[page], scripts["site-ui"]].filter(Boolean)) runInContext(source, dom.getInternalVMContext());
     runInContext("window.uiTranslations = translations;", dom.getInternalVMContext());
     if (feature && page === "move") runInContext("window.moveQA = { data: moveData, getRequirementInfo, getLocalizedRequirements, getLocalizedInstitution };", dom.getInternalVMContext());
     await tick();
@@ -76,7 +96,7 @@ test("all seven pages share navigation, one main target, unique IDs and valid lo
         else assert.equal(currentLink, null);
         const styles = [...d.querySelectorAll('link[rel="stylesheet"]')].map((link) => link.getAttribute("href"));
         assert.ok(styles.some((path) => path.includes("site-ui.css")));
-        assert.match(styles.at(-1), page === "travel" ? /route-cards.css/ : page === "move" ? /institution-cards.css/ : page === "personal-route" ? /tuition-estimate.css/ : /site-ui.css/);
+        assert.match(styles.at(-1), page === "travel" ? /route-cards.css/ : ["move", "personal-route"].includes(page) ? /institution-facts.css/ : /site-ui.css/);
         for (const asset of d.querySelectorAll('script[src],link[rel="stylesheet"],img[src]')) {
             const path = asset.getAttribute("src") || asset.getAttribute("href");
             if (!/^(https?:|data:)/.test(path)) await read(path.split("?")[0]);

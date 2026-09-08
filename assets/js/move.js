@@ -31,6 +31,8 @@ function getFallbackStudyCost(type) {
 }
 
 function getAnnualStudyCost(type, school) {
+    // Editorial examples must not be saved as a confirmed annual invoice.
+    if (window.JSGInstitutionData?.get(school?.name)) return null;
     const rawCost = school && school.cost ? school.cost : "";
     const parsed = parseInstitutionCostValue(rawCost);
 
@@ -67,7 +69,7 @@ function saveSelectedStudyOption(option) {
         metadata: {
             type: option.type || "",
             city: option.cityText || option.city || "",
-            annualCost: option.annualCost || 0,
+            annualCost: option.annualCost ?? null,
             url: option.url || ""
         }
     });
@@ -3443,9 +3445,10 @@ function getGenericInstitutionEntrance(language) {
 function getLocalizedInstitution(school) {
     const language = getInstitutionFilterLanguage();
     const pack = institutionI18n[language] && institutionI18n[language][school.name];
+    const fees = window.JSGInstitutionData?.get(school.name)?.fees.text[language];
 
     if (!pack) {
-        return school.displayName ? { ...school, name: school.displayName } : school;
+        return { ...school, name: school.displayName || school.name, cost: fees || school.cost };
     }
 
     return {
@@ -3453,7 +3456,7 @@ function getLocalizedInstitution(school) {
         name: school.displayName || school.name,
         city: pack.city || school.city,
         level: pack.level || school.level,
-        cost: pack.cost || school.cost,
+        cost: fees || pack.cost || school.cost,
         direction: pack.direction || school.direction,
         audience: pack.audience || school.audience,
         review: pack.review || school.review,
@@ -3559,10 +3562,14 @@ function getFilteredInstitutions(type) {
     }
 
     let items = data.institutions.map(function (school, index) {
+        const record = window.JSGInstitutionData?.get(school.name);
+        const locations = window.JSGGuideCatalog.schoolCities(school);
+        const city = locations.find(value => value.toLowerCase() === institutionFilterState.city.toLowerCase()) || (locations.length === 1 ? locations[0] : "");
+        const reference = record && window.JSGInstitutionData.estimate(school.name, city, 12);
         return {
             ...school,
             originalIndex: index,
-            estimatedCost: parseInstitutionCostValue(school.cost)
+            estimatedCost: record ? reference?.status === "estimate" ? reference.high : Number.POSITIVE_INFINITY : parseInstitutionCostValue(school.cost)
         };
     });
 
@@ -3732,6 +3739,7 @@ function renderInstitutionDetails(type, school) {
             <p><strong>${t("labelAudience")}</strong> ${escapeInstitutionHtml(view.audience)}</p>
             <p><strong>${t("labelReview")}</strong> ${escapeInstitutionHtml(view.review || t("defaultReview"))}</p>
         </div>
+        ${window.JSGInstitutionData?.detailsHtml(school.name, costCity, getInstitutionFilterLanguage()) || ""}
 
         <div class="institution-actions">
             ${type === "language" ? `<a class="btn btn-secondary institution-cost-link" href="${escapeInstitutionHtml(costUrl)}">${costLabel}</a>` : ""}

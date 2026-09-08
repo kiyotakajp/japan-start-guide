@@ -34,7 +34,7 @@
                 if (quote.status === "reference") items.push({ low: quote.publishedTotal, high: quote.publishedTotal, source: option.source, kind: "course", program: option.program, campus: city, insurance: true });
             }
         }
-        if (!items.length) return { status: "unknown", items };
+        if (!items.length) return root.JSGInstitutionData?.estimate(name, city, months) || { status: "unknown", items };
         return { status: "estimate", low: Math.min(...items.map(x => x.low)), high: Math.max(...items.map(x => x.high)), firstYear: items.some(x => x.kind === "firstYear"), insurance: items.some(x => x.insurance), items };
     }
     const copy = {
@@ -51,13 +51,22 @@
         const name = root.JSGGuideCatalog.campusName(school, city);
         const money = value => new Intl.NumberFormat(language === "jp" ? "ja-JP" : language === "en" ? "en-US" : "ru-RU", { style: "currency", currency: "JPY", maximumFractionDigits: 0 }).format(value);
         host.append(node("h3", name));
+        const record = root.JSGInstitutionData?.get(school.name, city);
         if (estimate.status !== "estimate") {
             host.append(node("p", c.unknown));
-            const link = node("a", c.website); link.href = root.JSGGuideCatalog.campusUrl(school, city); link.target = "_blank"; link.rel = "noopener noreferrer"; host.append(link); return;
+            if (record) {
+                host.append(node("p", record.fees.text[language] || record.fees.text.ru, "tuition-important"));
+                host.append(node("p", c.caution, "tuition-caution"));
+                host.append(node("small", `${c.checked}: ${record.source.checked} · ${c.edition}: ${record.source.edition}`));
+            }
+            const link = node("a", record ? c.source : c.website); link.href = record?.source.url || root.JSGGuideCatalog.campusUrl(school, city); link.target = "_blank"; link.rel = "noopener noreferrer"; host.append(link);
+            if (record) host.insertAdjacentHTML("beforeend", root.JSGInstitutionData.detailsHtml(school.name, city, language));
+            return;
         }
         host.append(node("p", estimate.firstYear ? c.firstYear : `${c.price} ${months} ${c.months}`));
         host.append(node("strong", `≈ ${estimate.low === estimate.high ? money(estimate.high) : `${money(estimate.low)} – ${money(estimate.high)}`}`, "tuition-amount"));
         host.append(node("p", c.caution, "tuition-caution"));
+        if (record && estimate.items.some(item => item.label)) host.append(node("p", record.fees.text[language] || record.fees.text.ru, "tuition-important"));
         for (const source of [...new Map(estimate.items.map(item => [item.source.url, item.source])).values()]) {
             const link = node("a", c.source, "tuition-source"); link.href = source.url; link.target = "_blank"; link.rel = "noopener noreferrer";
             host.append(link, node("small", `${c.checked}: ${source.checked} · ${source.edition ? `${c.edition} ${source.edition}` : `${c.coverage}: ${source.from} → ${source.until}`}`));
@@ -68,6 +77,7 @@
         host.append(node("p", c.excludes, "tuition-important"));
         if (estimate.insurance) host.append(node("p", c.insurance));
         host.append(node("p", c.noProgramme));
+        if (record) host.insertAdjacentHTML("beforeend", root.JSGInstitutionData.detailsHtml(school.name, city, language));
     }
     function readRequest(search) {
         const catalog = root.JSGGuideCatalog;

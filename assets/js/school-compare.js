@@ -11,6 +11,9 @@
         jp: { intro: "2〜3校のコース、条件、住居、全期間の予算を比較。ISI京都・ARC京都・京都民際の情報を追加しました。他校は情報が一部のみです。", review: "料金・コース・規則は変更される場合があります。計画用の概算であり、料金の確約や入学・査証の保証ではありません。出願・支払前にキャンパスへ条件と見積総額を確認してください。出典の確認日は空席の保証ではありません。", budgetTitle: "比較用の共通生活費", budgetNote: "1人分・日本円。家賃と生活費は各校共通の想定で、学校の寮費ではありません。各カードの住居情報を確認してください。未確定のアルバイト収入・奨学金は差し引きません。", defaults: "未入力時：家賃41,000円（東京57,000円）、その他生活費64,000円はJASSO 2023調査を基準。航空券100,000円、初期費用150,000円、予備費15%は計算例であり相場の見積ではありません。自分の金額に変更してください。", rent: "月額家賃（円）", living: "家賃以外の月額生活費（円）", flight: "航空券合計（円）", setup: "書類・生活準備（円）", reserve: "予備費（%）", sample: "計算例：自分の金額に変更", routeValue: "ルートの設定値", ownValue: "比較用の入力値", breakdown: "予算の内訳", total: "全期間の概算予算", partial: "総額はまだ計算できません", missing: "未入力：", tuition: "学費", rentTotal: "全期間の家賃", livingTotal: "全期間の生活費", reserveTotal: "予備費", invalid: "0以上の整数を入力。予備費は0〜100%。", sourceFacts: "条件の出典 ↗", factsChecked: "確認日", summary: "コース・期間", schedules: "期間・開始月の組合せ", livingSource: "JASSO：生活費の出典 ↗", details: "学校の条件・出典", referencePrice: "参考学費：現行料金ではありません", reference: "2025年資料。希望年度の料金は要確認。国民健康保険料はこの学費から除外し生活費に計上します。二重計上しないでください。資料の教材・諸費用・留学生保険を含み、追加料金は要確認。", referenceTotal: "参考学費による総予算の計算例", referenceCoverage: "2025年資料・適用期間未確認", advanced: "上級進学（初級者向けではありません）", chooseReference: "学校を選び見積を確認", referenceSave: "学校と生活費を反映しました。参考学費は現行料金として転記しません。下の計算欄に学校の見積総額を入力してください。", choose: "学校・試算を反映", saved: "学校と費用を反映しました。金額を確認し、アカウントに保存してください。", noTotal: "対応コース・日程・期間を確認してください。不明な学費を0円として扱いません。", extra: "生活費には食費・光熱費・通信・交通・保険・個人支出を含めます。初期費用には書類・翻訳・試験・敷金・手数料・家具・仮住まいを計上。二重計上を避け、家族の費用は別途追加してください。" }
     };
     for (const lang of Object.keys(copy)) Object.assign(copy[lang], budgetCopy[lang]);
+    Object.assign(copy.ru, { intro: "Сравни 2–3 школы: программы, опубликованные цены и расходы на жизнь. Подробные условия и источники раскрываются по нажатию. Справочная цена не подтверждает доступность набора." });
+    Object.assign(copy.en, { intro: "Compare 2–3 schools: programmes, published fees and living costs. Expand conditions and sources when needed. A reference price does not confirm intake availability." });
+    Object.assign(copy.jp, { intro: "2〜3校の課程・公表料金・生活費を比較。条件・出典はクリックで展開。参考料金は入学枠の保証ではありません。" });
     const expenseKeys = ["rent", "living", "flight", "setup", "reserve"];
     const numeric = value => ["number", "string"].includes(typeof value) && String(value).trim() !== "" && Number.isSafeInteger(Number(value)) && Number(value) >= 0 && Number(value) <= 100000000 ? Number(value) : null;
     let overrides = {}, previousExpenses = {};
@@ -168,10 +171,16 @@
                 row(c.flight, money(Number(amounts.flight))); row(c.setup, money(Number(amounts.setup))); row(c.reserveTotal, money(calculation.budget.contingency));
             }
             row(c.included, priced ? quote.parts.map(([key]) => c[key]).join(" · ") : c.unknown);
-            const details = node("details", undefined, "compare-school-details"); details.open = Boolean(profile); details.append(node("summary", c.details));
-            for (const key of ["summary", "requirements", "deadline", "housing"]) {
+            if (!priced && root.JSGTuitionEstimate) {
+                const receipt = node("div", undefined, "compare-reference-receipt");
+                root.JSGTuitionEstimate.receipt(receipt, school, city, state.months, language);
+                receipt.querySelector(".institution-facts")?.remove();
+                article.append(receipt);
+            }
+            const details = node("details", undefined, "compare-school-details"); details.append(node("summary", c.details));
+            for (const key of ["summary", "fees", "requirements", "deadline", "housing"]) {
                 const entry = profile?.[key];
-                const section = node("section"); section.append(node("h5", c[key]), node("p", entry ? entry.text[language] || entry.text.ru : c.unknown));
+                const section = node("section"); section.append(node("h5", key === "fees" ? c.price : c[key]), node("p", entry ? entry.text[language] || entry.text.ru : c.unknown));
                 if (entry) {
                     const link = node("a", c.sourceFacts); link.href = entry.source; link.target = "_blank"; link.rel = "noopener noreferrer";
                     section.append(link, node("small", `${c.factsChecked}: ${entry.checked}`));

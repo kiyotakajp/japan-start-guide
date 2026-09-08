@@ -48,7 +48,11 @@
         return { status: "reference", option, publishedTotal, healthInsurance, total: publishedTotal - healthInsurance, parts: [["package", publishedTotal - healthInsurance]] };
     }
     root.JSGSchoolProfiles = Object.freeze({
-        get(name, city) { return city === "Kyoto" ? profiles[name] || null : null; },
+        get(name, city) {
+            const original = city === "Kyoto" ? profiles[name] : null;
+            const expanded = root.JSGInstitutionData?.get(name, city);
+            return original || expanded ? { ...expanded, ...original } : null;
+        },
         options(name, city) { return referenceOptions.filter(x => x.school === name && x.city === city); },
         firstYear(name, city) { return name === school && city === "Kyoto" ? { publishedTotal: 987000, healthInsurance: 18000 } : null; },
         quote: referenceQuote

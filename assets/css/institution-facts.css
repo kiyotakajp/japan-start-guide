@@ -1,0 +1,12 @@
+.institution-facts { min-width: 0; max-width: 100%; margin: 18px 0; padding: 16px; border: 1px solid var(--ui-line); border-radius: 14px; color: var(--ui-ink); }
+.institution-facts > summary { cursor: pointer; padding: 6px 0; min-height: 32px; font-weight: 650; line-height: 1.5; overflow-wrap: anywhere; }
+.institution-facts section { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--ui-line); }
+.institution-facts h5 { margin: 0 0 8px; font-size: 1rem; line-height: 1.5; }
+.institution-facts p { margin: 8px 0; line-height: 1.65; }
+.institution-facts small { display: block; margin-top: 6px; color: var(--ui-muted); }
+.institution-facts :is(h5,p,a,small) { overflow-wrap: anywhere; }
+.institution-facts a { display: inline-block; max-width: 100%; padding: 6px 0; }
+.institution-facts :is(summary,a):focus-visible { outline: 2px solid var(--ui-accent); outline-offset: 3px; }
+.compare-reference-receipt { padding: 14px; }
+.compare-reference-receipt .tuition-amount { font-size: 1.45rem; }
+@media (max-width: 600px) { .institution-facts { padding: 12px; } }
