@@ -1,0 +1,198 @@
+/* One question at a time; personal-route remains the owner of answers and saving. */
+(function (root) {
+    "use strict";
+    const copy = {
+        ru: {
+            title: "Твой первый шаг в Японию", intro: "Ответь на короткие вопросы. Подберём отправную точку, затем шаг за шагом разберём варианты и расходы.",
+            question: "Вопрос", of: "из", next: "Продолжить", build: "Подобрать мой путь", unknown: "Пока не знаю", unknownBudget: "Сначала хочу узнать стоимость", chosen: "Выбрано", months: "Примерно через {n} мес.",
+            budgetPending: "Бюджет пока не указан: сначала посмотри расходы, затем сравни их со своими средствами.", datePending: "Дата пока не выбрана. Наборы, сроки подготовки и доступность нужно проверить после её выбора.",
+            questions: {
+                goal: ["Зачем ты хочешь в Японию?", "Начнём с главного. Ответы можно менять — это не заявка и не обязательство."],
+                studyTarget: ["Чему ты хочешь учиться?", "Если пока не знаешь, поможем выбрать первый этап по уровню языка и образованию."],
+                japanese: ["Как у тебя с японским?", "Выбери ближайший к тебе вариант. Это самооценка, не подтверждение JLPT. Ниже объясним, нужна ли языковая подготовка."],
+                education: ["Какое образование уже есть?", "Это контекст для маршрута. Условия поступления и работы нужно проверять отдельно."],
+                experience: ["Есть ли опыт работы?", "Поможет различить подготовку с нуля и прямой поиск работодателя."],
+                age: ["Твоя возрастная группа?", "Нужен только общий контекст, не дата рождения. Возраст сам по себе не закрывает путь."],
+                travelStyle: ["Что хочется увидеть в поездке?", "Подберём готовые маршруты из каталога по твоим интересам."],
+                tripDays: ["На сколько дней хочется поехать?", "Примерно тоже подойдёт. Сопоставим длительность с готовыми маршрутами; можно изменить позже."],
+                city: ["Есть город, в который хочется?", "Город поможет сузить варианты. «Пока не решил(а)» оставит выбор открытым — ничего не выберем за тебя."],
+                targetDate: ["Когда хотелось бы приехать?", "Можно выбрать месяц, примерный горизонт или пока пропустить. Это желание, не подтверждённая дата набора."],
+                budget: ["Сколько денег планируешь выделить?", "На одного человека: для учёбы — на первый год, для поездки — на весь срок. Если ещё не считал(а), сначала посмотри стоимость."],
+                companions: ["С кем планируешь ехать?", "Базовый расчёт будет на одного человека. Для спутников расходы и документы нужно проверять отдельно."]
+            },
+            workBudget: "Укажи доступные средства на подготовку и первое время. Это не цена переезда и не требование для визы. Пока не знаешь — пропусти.",
+            trail: "Твой выбор", edit: "Изменить ответ", resume: "Ответы сохраняются в этом браузере. Можно вернуться позже.", japaneseNone: "С нуля / не уверен(а) в уровне"
+        },
+        en: {
+            title: "Your first step towards Japan", intro: "Answer a few short questions. Find a starting point, then work through your options and costs one step at a time.",
+            question: "Question", of: "of", next: "Continue", build: "Find my starting point", unknown: "Not sure yet", unknownBudget: "Show me the costs first", chosen: "Selected", months: "In about {n} months",
+            budgetPending: "No budget entered yet: explore the costs before comparing them with your available funds.", datePending: "No date chosen yet. Check intakes, preparation time and availability once you choose it.",
+            questions: {
+                goal: ["What brings you to Japan?", "Start with your main goal. You can change your answers; this is not an application or commitment."],
+                studyTarget: ["What would you like to study?", "Not sure yet? Your Japanese and education will help us suggest a first stage."],
+                japanese: ["How is your Japanese?", "Choose the closest option. This is self-assessment, not JLPT certification. Below we explain language preparation."],
+                education: ["What education have you completed?", "This provides context for your route. Admission and employment requirements need a separate check."],
+                experience: ["Do you have work experience?", "This helps distinguish preparation from scratch from a direct employer search."],
+                age: ["Which age group are you in?", "Only general context, not your birth date. Age alone does not rule out a route."],
+                travelStyle: ["What would you like to explore?", "We will suggest ready-made catalogue routes based on your interests."],
+                tripDays: ["How many days would you like to visit?", "An estimate is fine. We will compare the length with catalogue routes; you can change it later."],
+                city: ["Do you have a city in mind?", "A city narrows the options. Choose ‘Not decided yet’ to keep them open — we will not select a city for you."],
+                targetDate: ["When would you like to arrive?", "Choose a month, an approximate timeframe or skip for now. This is a preference, not a confirmed intake."],
+                budget: ["How much can you set aside?", "Per person: the first year for study or the whole trip for travel. Not calculated yet? Explore the costs first."],
+                companions: ["Who are you going with?", "The basic estimate is per person. Check your companions’ costs and documents separately."]
+            },
+            workBudget: "Enter funds for preparation and your initial stay. This is not a relocation price or a visa requirement. You can skip it for now.",
+            trail: "Your answers", edit: "Edit answer", resume: "Answers stay in this browser. You can come back later.", japaneseNone: "Starting from scratch / unsure of my level"
+        },
+        jp: {
+            title: "日本への最初の一歩", intro: "短い質問に答えて、自分に合う出発点を見つけましょう。その後、選択肢と費用を一つずつ確認できます。",
+            question: "質問", of: "/", next: "次へ", build: "自分に合う進路を見る", unknown: "まだ決めていない", unknownBudget: "先に費用を知りたい", chosen: "選択中", months: "約{n}か月後",
+            budgetPending: "予算は未入力です。まず費用を調べ、その後で手元の資金と比較しましょう。", datePending: "来日時期は未定です。選択後に募集時期、準備期間、空き状況を確認してください。",
+            questions: {
+                goal: ["日本で何をしたいですか？", "まず主な目的から。回答は変更できます。申込みや契約ではありません。"],
+                studyTarget: ["何を学びたいですか？", "まだ決めていない場合は、日本語力と学歴から最初の段階を提案します。"],
+                japanese: ["今の日本語レベルは？", "近いものを選んでください。自己評価であり、JLPTの証明ではありません。下で日本語の準備について説明します。"],
+                education: ["修了した教育課程は？", "進路を考えるための背景情報です。入学・就職の条件は別途確認が必要です。"],
+                experience: ["職歴はありますか？", "基礎からの準備か、企業への直接応募かを考える参考にします。"],
+                age: ["年齢層を教えてください", "生年月日ではなく大まかな背景情報です。年齢だけで進路を除外しません。"],
+                travelStyle: ["旅で何を楽しみたいですか？", "興味に合わせてカタログのモデルコースを提案します。"],
+                tripDays: ["何日間の旅行を考えていますか？", "おおよその日数で大丈夫です。モデルコースと比較します。後で変更できます。"],
+                city: ["希望する都市はありますか？", "都市から候補を絞ります。「まだ決めていない」なら選択肢を残します。勝手に都市を決めることはありません。"],
+                targetDate: ["いつ来日したいですか？", "月や大まかな時期を選ぶか、今は未定にできます。希望時期であり、入学時期の確定ではありません。"],
+                budget: ["用意できる予算は？", "1人分で、留学は初年度、旅行は全日程の予算です。まだ計算していなければ、先に費用を見ましょう。"],
+                companions: ["誰と来日しますか？", "基本の費用計算は1人分です。同行者の費用や書類は別に確認してください。"]
+            },
+            workBudget: "準備と滞在初期に使える資金を入力してください。移住費用や査証の資金要件ではありません。未定でも続けられます。",
+            trail: "回答内容", edit: "回答を変更", resume: "回答はこのブラウザに保存されます。後で続けられます。", japaneseNone: "これから学ぶ／レベルがわからない"
+        }
+    };
+    const node = (tag, text, cls) => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; };
+    function mount(form, getLanguage) {
+        let key = "goal", lastLanguage = "";
+        const c = () => copy[getLanguage()] || copy.ru;
+        const field = name => form.elements[name];
+        const wrappers = new Map();
+        const skips = new Map();
+        const steps = [...form.querySelectorAll("[data-route-step]")];
+        const advice = document.getElementById("routeLanguageAdvice");
+        form.classList.add("route-quiz");
+        const note = node("p", "", "quiz-resume"); form.after(note);
+        const trail = node("details", "", "quiz-trail"), summary = node("summary"), answers = node("div");
+        trail.append(summary, answers); form.querySelector(".route-form-actions").before(trail);
+        const sequence = () => {
+            const goal = field("goal").value;
+            const profile = goal === "travel" ? ["travelStyle", "tripDays"] : [
+                ...(goal === "study" ? ["studyTarget"] : []), "japanese", "education",
+                ...(goal === "study" ? [] : ["experience"]), "age"
+            ];
+            return ["goal", ...profile, "city", "targetDate", "budget", "companions"];
+        };
+        const unknown = name => field(name === "budget" ? "budgetUnknown" : "targetUnknown").value === "true";
+        for (const name of ["budget", "targetDate"]) {
+            const button = node("button", "", "quiz-skip"); button.type = "button"; button.dataset.quizUnknown = name;
+            field(name).closest("label").after(button); skips.set(name, button);
+            button.addEventListener("click", () => {
+                field(name).value = "";
+                field(name === "budget" ? "budgetUnknown" : "targetUnknown").value = "true";
+                field(name).required = false;
+                // A dedicated event must not be confused with typing a new amount/date.
+                form.dispatchEvent(new Event("change", { bubbles: true }));
+            });
+        }
+        const shortcuts = node("div", "", "quiz-shortcuts");
+        field("targetDate").closest("label").after(shortcuts);
+        for (const n of [6, 12, 24]) {
+            const button = node("button"); button.type = "button"; button.dataset.quizMonths = n;
+            button.addEventListener("click", () => {
+                const now = new Date(), total = now.getFullYear() * 12 + now.getMonth() + n;
+                field("targetDate").value = `${Math.floor(total / 12)}-${String(total % 12 + 1).padStart(2, "0")}`;
+                field("targetDate").dispatchEvent(new Event("change", { bubbles: true }));
+            });
+            shortcuts.append(button);
+        }
+        function refreshOptions() {
+            for (const select of form.querySelectorAll(".route-fields select")) {
+                let group = wrappers.get(select.name);
+                if (!group) {
+                    group = node("div", "", "quiz-options"); group.dataset.quizOptions = select.name;
+                    group.setAttribute("role", "group"); select.closest("label").after(group); wrappers.set(select.name, group);
+                }
+                group.setAttribute("aria-label", c().questions[select.name][0]); group.replaceChildren();
+                for (const option of [...select.options].filter(o => o.value)) {
+                    const title = select.name === "japanese" && option.value === "none" ? c().japaneseNone : option.textContent;
+                    const button = node("button", title, "quiz-option"); button.type = "button";
+                    button.dataset.quizValue = option.value;
+                    button.addEventListener("click", () => {
+                        select.value = option.value; select.dispatchEvent(new Event("change", { bubbles: true }));
+                    }); group.append(button);
+                }
+            }
+        }
+        function render() {
+            const list = sequence(); if (!list.includes(key)) key = "goal";
+            if (lastLanguage !== getLanguage() || !wrappers.size) { refreshOptions(); lastLanguage = getLanguage(); }
+            const index = list.indexOf(key), element = key === "goal" ? form.querySelector("[name=goal]") : field(key);
+            const current = element.closest("[data-route-step]");
+            form.dataset.quizQuestion = key;
+            steps.forEach(step => { step.hidden = step !== current; });
+            for (const label of form.querySelectorAll(".route-fields label")) label.hidden = !label.contains(element) || element.tagName === "SELECT";
+            for (const [name, group] of wrappers) {
+                group.hidden = name !== key;
+                for (const button of group.children) button.setAttribute("aria-pressed", String(button.dataset.quizValue === field(name).value));
+            }
+            const [title, explanation] = c().questions[key];
+            const heading = current.querySelector("h2"), hint = current.querySelector(".route-step-heading p");
+            heading.textContent = title; heading.id = `quiz-question-${key}`;
+            hint.textContent = key === "budget" && ["move", "work"].includes(field("goal").value) ? c().workBudget : explanation;
+            hint.id = `quiz-hint-${key}`;
+            current.querySelector(".route-step-heading > span").textContent = String(index + 1).padStart(2, "0");
+            if (element.tagName === "INPUT") element.setAttribute("aria-describedby", hint.id);
+            for (const [name, button] of skips) {
+                button.hidden = key !== name; button.textContent = name === "budget" ? c().unknownBudget : c().unknown;
+                button.setAttribute("aria-pressed", String(unknown(name))); field(name).required = !unknown(name);
+            }
+            shortcuts.hidden = key !== "targetDate";
+            for (const button of shortcuts.children) button.textContent = c().months.replace("{n}", button.dataset.quizMonths);
+            advice.classList.toggle("quiz-off", key !== "japanese");
+            const text = `${c().question} ${index + 1} ${c().of} ${list.length}`;
+            document.getElementById("routeProgressText").textContent = text;
+            document.getElementById("routeProgressName").textContent = key === "goal" ? "" : form.querySelector("[name=goal]:checked")?.closest("label").querySelector("strong").textContent || "";
+            const progress = document.querySelector(".route-progress"); progress.setAttribute("aria-valuemax", list.length); progress.setAttribute("aria-valuenow", index + 1);
+            const bar = document.getElementById("routeProgressBar"); bar.dataset.step = index + 1;
+            // No inline styles: the app's CSP permits external stylesheets only.
+            bar.dataset.quizTotal = list.length;
+            document.getElementById("routeBack").hidden = index === 0;
+            document.getElementById("routeNext").textContent = index === list.length - 1 ? c().build : c().next;
+            document.querySelector(".route-intro h1").textContent = c().title;
+            document.querySelector(".route-intro > div > p:last-child").textContent = c().intro;
+            note.textContent = c().resume; note.hidden = form.hidden;
+            summary.textContent = c().trail; trail.hidden = index === 0;
+            answers.replaceChildren();
+            for (const name of list.slice(0, index)) {
+                let value;
+                if (name === "goal") value = form.querySelector("[name=goal]:checked")?.closest("label").querySelector("strong").textContent;
+                else if (["budget", "targetDate"].includes(name) && unknown(name)) value = c().unknown;
+                else if (field(name).tagName === "SELECT") value = field(name).selectedOptions[0]?.textContent;
+                else value = field(name).value;
+                const button = node("button"); button.type = "button"; button.dataset.quizEdit = name;
+                button.append(node("span", c().questions[name][0]), node("strong", value || c().unknown));
+                button.setAttribute("aria-label", `${c().edit}: ${c().questions[name][0]} ${value || ""}`);
+                button.addEventListener("click", () => { key = name; trail.open = false; render(); focus(); form.dispatchEvent(new Event("input", { bubbles: true })); });
+                answers.append(button);
+            }
+        }
+        function focus() { form.querySelector("[data-route-step]:not([hidden]) h2")?.focus(); }
+        return {
+            render, copy: c, current: () => key, sequence, focus,
+            last: () => key === sequence().at(-1),
+            go(delta) { const list = sequence(); key = list[Math.max(0, Math.min(list.length - 1, list.indexOf(key) + delta))]; render(); focus(); },
+            restore(name) { key = sequence().includes(name) ? name : "goal"; render(); },
+            reset() { key = "goal"; render(); },
+            fields() { return key === "goal" ? [...form.querySelectorAll("[name=goal]")] : [field(key)]; },
+            invalidFocus() { (key === "goal" ? form.querySelector("[name=goal]") : wrappers.get(key)?.querySelector("button") || field(key)).focus(); },
+            refresh() { lastLanguage = ""; render(); },
+            hideNote() { note.hidden = true; }
+        };
+    }
+    root.JSGRouteQuiz = Object.freeze({ mount, copy });
+})(globalThis);

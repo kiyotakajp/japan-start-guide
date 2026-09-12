@@ -18,6 +18,7 @@
 <link href="assets/css/style.css?v=production-v5" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/site-ui.css?v=site-audit-v1">
 <link rel="stylesheet" href="assets/css/personal-route.css?v=overview-v1">
+<link rel="stylesheet" href="assets/css/route-quiz.css?v=first-journey-v1">
 <link rel="stylesheet" href="assets/css/study-plan.css?v=campus-choice-v1">
 <link rel="stylesheet" href="assets/css/school-compare.css?v=compare-budget-v2">
 <link rel="stylesheet" href="assets/css/route-flow.css?v=calm-v1">
@@ -55,6 +56,8 @@
 <div class="route-progress" role="progressbar" aria-valuemin="1" aria-valuemax="3" aria-valuenow="1" aria-labelledby="routeProgressText"><span id="routeProgressBar"></span></div>
 </div>
 <form id="routeForm" novalidate>
+<input type="hidden" name="budgetUnknown" value="false">
+<input type="hidden" name="targetUnknown" value="false">
 <section class="route-step" data-route-step="1">
 <header class="route-step-heading"><span>01</span><div><h2 id="routeStepTitle" tabindex="-1" data-route-copy="goalTitle">Что ты хочешь сделать в Японии?</h2><p data-route-copy="goalText">Выбери главную цель. Её всегда можно изменить позже.</p></div></header>
 <fieldset class="route-choice-grid route-choice-grid-goals"><legend class="site-sr-only" data-route-copy="goalLegend">Главная цель</legend>
@@ -105,7 +108,7 @@
 <script src="assets/js/guide-catalog.js?v=site-audit-v1"></script>
 <script src="assets/js/institution-data.js?v=colleges-v1"></script>
 <script src="assets/js/college-data.js?v=colleges-v1"></script>
-<script src="assets/js/route-matcher.js?v=institutions-v1"></script>
+<script src="assets/js/route-matcher.js?v=first-journey-v1"></script>
 <script src="assets/js/route-path.js?v=calm-v1"></script>
 <script src="assets/js/school-fees.js?v=school-fees-v1"></script>
 <script src="assets/js/school-fees-ui.js?v=quick-v1"></script>
@@ -120,7 +123,8 @@
 <script src="assets/js/school-compare.js?v=institutions-v1"></script>
 <script src="assets/js/route-overview.js?v=site-audit-v1"></script>
 <script src="assets/js/route-flow.js?v=housing-guide-v1"></script>
-<script src="assets/js/personal-route.js?v=overview-v1"></script>
+<script src="assets/js/route-quiz.js?v=first-journey-v1"></script>
+<script src="assets/js/personal-route.js?v=first-journey-v1"></script>
 <script src="assets/js/site-ui.js?v=design-v1"></script>
 </body>
 </html>

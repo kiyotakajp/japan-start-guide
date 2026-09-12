@@ -1,0 +1,64 @@
+/* A compact, keyboard-friendly entry into the existing planning tools. */
+.personal-route-page .route-workspace { padding-top: 28px; }
+.personal-route-page .route-intro { grid-template-columns: minmax(0, 1fr); gap: 10px; margin-bottom: 22px; }
+.personal-route-page .route-intro h1 { font-size: clamp(1.75rem, 3.5vw, 2.75rem); line-height: 1.18; margin: 4px 0 10px; }
+.personal-route-page .route-intro > div > p { max-width: 70ch; font-size: 1rem; line-height: 1.6; }
+.personal-route-page .route-privacy { padding: 0; border: 0; background: transparent; max-width: 90ch; font-size: .875rem; }
+.route-quiz [hidden], .route-quiz .quiz-off, .quiz-resume[hidden] { display: none !important; }
+.route-quiz .route-fields { grid-template-columns: minmax(0, 1fr); gap: 14px; max-width: 780px; }
+.route-quiz .route-fields-subgrid { display: contents; }
+.route-quiz .route-step-heading { max-width: 800px; }
+.route-quiz .route-step-heading p { line-height: 1.65; }
+.route-quiz .route-fields label { max-width: 520px; font-size: 1rem; font-weight: 500; }
+.route-quiz .route-fields input { box-sizing: border-box; max-width: 100%; min-width: 0; font-size: 1rem; line-height: 1.5; padding: 12px 16px; }
+.route-quiz .route-fields input[type="month"] { appearance: none; text-align: left; }
+.route-quiz input[type="month"]::-webkit-date-and-time-value { text-align: left; }
+.quiz-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; min-width: 0; }
+.quiz-options button, .quiz-shortcuts button, .quiz-skip { appearance: none; min-width: 0; max-width: 100%; min-height: 52px; padding: 15px 18px; border: 1px solid var(--ui-line); border-radius: 14px; background: var(--ui-surface); color: var(--ui-text); font: inherit; font-size: 1rem; line-height: 1.5; text-align: left; overflow-wrap: anywhere; white-space: normal; cursor: pointer; transition: background 150ms ease, border-color 150ms ease; }
+.quiz-options button[aria-pressed="true"], .quiz-skip[aria-pressed="true"] { border-color: var(--ui-accent); background: var(--ui-soft); box-shadow: inset 3px 0 var(--ui-accent); }
+.quiz-options button[aria-pressed="true"]::after { content: " ✓"; color: var(--ui-accent); }
+.quiz-options button:focus-visible, .quiz-shortcuts button:focus-visible, .quiz-skip:focus-visible, .quiz-trail button:focus-visible { outline: 3px solid var(--ui-accent); outline-offset: 3px; }
+@media (hover: hover) { .quiz-options button:hover, .quiz-shortcuts button:hover, .quiz-skip:hover { border-color: var(--ui-accent); background: var(--ui-soft); } }
+.quiz-skip { justify-self: start; color: var(--ui-accent); border-style: dashed; }
+.quiz-shortcuts { display: flex; flex-wrap: wrap; gap: 10px; }
+.quiz-shortcuts button { font-size: .875rem; }
+.quiz-trail { margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--ui-line); max-width: 780px; }
+.quiz-trail summary { cursor: pointer; color: var(--ui-muted); line-height: 1.6; font-size: .875rem; }
+.quiz-trail > div { display: grid; gap: 8px; margin-top: 12px; }
+.quiz-trail button { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 18px; padding: 12px; background: var(--ui-soft); color: var(--ui-text); border: 0; border-radius: 10px; cursor: pointer; font: inherit; font-size: .875rem; line-height: 1.5; text-align: left; overflow-wrap: anywhere; }
+.quiz-trail button span { color: var(--ui-muted); }
+.quiz-trail button strong { font-weight: 600; }
+.quiz-resume { margin: 0; padding: 0 34px 24px; color: var(--ui-muted); font-size: .875rem; line-height: 1.6; }
+.route-quiz .route-form-actions .btn { height: auto; min-height: 48px; min-width: 0; max-width: 100%; padding: 12px 22px; font-size: 1rem; line-height: 1.5; white-space: normal; overflow-wrap: anywhere; }
+.route-quiz .route-choice > span { min-height: 170px; }
+.route-progress span[data-quiz-total="9"][data-step="1"] { width: 11.111%; }
+.route-progress span[data-quiz-total="9"][data-step="2"] { width: 22.222%; }
+.route-progress span[data-quiz-total="9"][data-step="3"] { width: 33.333%; }
+.route-progress span[data-quiz-total="9"][data-step="4"] { width: 44.444%; }
+.route-progress span[data-quiz-total="9"][data-step="5"] { width: 55.556%; }
+.route-progress span[data-quiz-total="9"][data-step="6"] { width: 66.667%; }
+.route-progress span[data-quiz-total="9"][data-step="7"] { width: 77.778%; }
+.route-progress span[data-quiz-total="9"][data-step="8"] { width: 88.889%; }
+.route-progress span[data-quiz-total="9"][data-step="9"] { width: 100%; }
+.route-progress span[data-quiz-total="7"][data-step="1"] { width: 14.286%; }
+.route-progress span[data-quiz-total="7"][data-step="2"] { width: 28.571%; }
+.route-progress span[data-quiz-total="7"][data-step="3"] { width: 42.857%; }
+.route-progress span[data-quiz-total="7"][data-step="4"] { width: 57.143%; }
+.route-progress span[data-quiz-total="7"][data-step="5"] { width: 71.429%; }
+.route-progress span[data-quiz-total="7"][data-step="6"] { width: 85.714%; }
+.route-progress span[data-quiz-total="7"][data-step="7"] { width: 100%; }
+@media (max-width: 600px) {
+  .personal-route-page .route-workspace { padding-top: 20px; }
+  .route-quiz .route-step-heading { gap: 10px; margin-bottom: 20px; }
+  .route-quiz .route-step-heading > span { width: 32px; height: 32px; border-radius: 9px; }
+  .route-quiz .route-step-heading h2 { font-size: 1.375rem; }
+  .route-quiz .route-choice-grid-goals, .quiz-options { grid-template-columns: minmax(0, 1fr); }
+  .route-quiz .route-choice > span { display: grid; grid-template-columns: 36px minmax(0, 1fr); align-items: center; column-gap: 14px; row-gap: 4px; min-height: 0; padding: 16px; }
+  .route-quiz .route-choice b { grid-row: span 2; width: 36px; height: 36px; }
+  .route-quiz .route-choice strong, .route-quiz .route-choice small { margin: 0; }
+  .route-quiz .route-form-actions { align-items: stretch; gap: 10px; }
+  .route-quiz .route-form-actions #routeNext { flex: 1; }
+  .quiz-resume { padding: 0 20px 20px; }
+}
+@media (prefers-reduced-motion: reduce) { .quiz-options button, .quiz-shortcuts button, .quiz-skip, .route-progress span { transition: none; } }
+@media print { .quiz-resume { display: none; } }

@@ -20,11 +20,11 @@
                 const range = moneyRange(route.budget.en);
                 const city = answers.city === "any" || route.cityIds.includes(answers.city);
                 const days = route.days <= answers.tripDays;
-                const budget = range ? answers.budget >= range[1] : null;
+                const budget = range && Number.isFinite(answers.budget) ? answers.budget >= range[1] : null;
                 const interest = route.category === answers.travelStyle;
                 return { kind: "route", id: route.id, title: route.title, days: route.days, cityIds: route.cityIds, range,
-                    city, duration: days, budget, interest, fits: city && days && budget === true,
-                    score: (city ? 60 : 0) + (days ? 40 : -40) + (interest ? 30 : 0) + (budget ? 20 : -20) - Math.abs(route.days - answers.tripDays),
+                    city, duration: days, budget, interest, fits: city && days && budget !== false,
+                    score: (city ? 60 : 0) + (days ? 40 : -40) + (interest ? 30 : 0) + (budget === true ? 20 : budget === false ? -20 : 0) - Math.abs(route.days - answers.tripDays),
                     href: `travel.html?route=${encodeURIComponent(route.id)}#readyRoutes` };
             }).sort((a, b) => Number(b.fits) - Number(a.fits) || b.score - a.score || a.id.localeCompare(b.id));
             const fitting = ranked.filter(item => item.fits);
@@ -43,7 +43,7 @@
             // Faculty examples must not silently become the price of any degree.
             const range = enriched ? type === "language" && reference?.status === "estimate" ? [reference.low, reference.high] : null
                 : /первый год/.test(school.cost) && !/недел|месяц/.test(school.cost) ? moneyRange(school.cost) : null;
-            const budget = range ? answers.budget >= range[1] : null;
+            const budget = range && Number.isFinite(answers.budget) ? answers.budget >= range[1] : null;
             return { kind: "school", id: `${type}-${index}`, title: catalog.campusName(school, campusCity), schoolName: school.name, campusCity, cityText: campusCity || locations.join(" / "), type, range, city, budget,
                 fits: city && budget !== false, score: (city ? 60 : 0) + (budget === true ? 10 : budget === false ? -20 : 0),
                 href: `move.html?school=${type}-${index}#study`, official: school.url };

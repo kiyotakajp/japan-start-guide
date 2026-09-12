@@ -91,27 +91,22 @@
         }
     };
 
-    const steps = [...form.querySelectorAll("[data-route-step]")];
     const nextButton = document.getElementById("routeNext");
     const backButton = document.getElementById("routeBack");
     const error = document.getElementById("routeFormError");
-    const progress = document.querySelector(".route-progress");
-    const progressBar = document.getElementById("routeProgressBar");
-    const progressText = document.getElementById("routeProgressText");
-    const progressName = document.getElementById("routeProgressName");
-    let currentStep = 1;
     let currentAnswers = null;
     let saving = false;
     let studyController = null;
     let compareController = null;
     let flowController = null;
+    const quiz = window.JSGRouteQuiz.mount(form, language);
 
     function validAnswers(data) {
         if (!data || typeof data !== "object" || !["study", "work", "move", "travel"].includes(data.goal)) return false;
-        const groups = ["age", "city", "companions", ...(data.goal === "travel" ? ["travelStyle"] : ["education", "japanese", "experience"])];
+        const groups = ["city", "companions", ...(data.goal === "travel" ? ["travelStyle"] : ["age", "education", "japanese", ...(data.goal === "study" ? [] : ["experience"])])];
         return groups.every((group) => localeData.en.options[group].some(([key]) => key === data[group]))
-            && Number.isFinite(data.budget) && data.budget >= 0 && data.budget <= 50000000
-            && typeof data.targetDate === "string" && /^20\d{2}-(0[1-9]|1[0-2])$/.test(data.targetDate)
+            && (data.budget === null && data.budgetUnknown === true || Number.isSafeInteger(data.budget) && data.budget >= 0 && data.budget <= 50000000)
+            && (data.targetDate === "" && data.targetUnknown === true || typeof data.targetDate === "string" && /^20\d{2}-(0[1-9]|1[0-2])$/.test(data.targetDate))
             && (data.goal !== "travel" || Number.isInteger(data.tripDays) && data.tripDays >= 1 && data.tripDays <= 60);
     }
 
@@ -146,7 +141,7 @@
         document.querySelector('[data-route-copy="budgetLabel"]').textContent = catalogCopy[language()].budgetLabel;
         document.querySelector('[data-route-copy="planText"]').textContent = catalogCopy[language()].budgetNote;
         updateLanguageAdvice();
-        updateStep();
+        quiz.refresh();
         if (currentAnswers) renderResult(currentAnswers, false);
     }
 
@@ -167,6 +162,10 @@
         target.disabled = form.elements.goal.value !== "study";
         target.required = false;
         target.closest("label").hidden = target.disabled;
+        form.elements.experience.disabled = travel || form.elements.goal.value === "study";
+        form.elements.experience.required = !form.elements.experience.disabled;
+        form.elements.age.disabled = travel;
+        form.elements.age.required = !travel;
         updateLanguageAdvice();
     }
 
@@ -184,25 +183,17 @@
     }
 
     function updateStep() {
-        steps.forEach((step) => { step.hidden = Number(step.dataset.routeStep) !== currentStep; });
-        const c = copy();
-        progressText.textContent = `${language() === "jp" ? "ステップ" : language() === "en" ? "Step" : "Шаг"} ${currentStep} ${language() === "jp" ? "/" : language() === "en" ? "of" : "из"} 3`;
-        progressName.textContent = c.steps[currentStep - 1];
-        progress.setAttribute("aria-valuenow", String(currentStep));
-        progressBar.dataset.step = String(currentStep);
-        backButton.hidden = currentStep === 1;
-        nextButton.textContent = currentStep === 3 ? c.build : c.next;
+        quiz.render();
         error.hidden = true;
     }
 
     function validateStep() {
-        const fields = [...steps[currentStep - 1].querySelectorAll("input,select")].filter((field) => !field.disabled && field.required);
+        const fields = quiz.fields().filter((field) => !field.disabled && field.required);
         const invalid = fields.find((field) => field.type === "radio" ? !form.elements[field.name].value : !field.value || !field.checkValidity());
         if (!invalid) return true;
         error.textContent = copy().error;
         error.hidden = false;
-        if (invalid.type === "radio") form.querySelector(`[name="${invalid.name}"]`).focus();
-        else { invalid.focus(); invalid.reportValidity?.(); }
+        quiz.invalidFocus();
         return false;
     }
 
@@ -218,8 +209,10 @@
             experience: values.experience || "",
             travelStyle: values.travelStyle || "",
             tripDays: Number(values.tripDays || 0),
-            budget: Number(values.budget || 0),
-            targetDate: values.targetDate,
+            budget: values.budgetUnknown === "true" ? null : Number(values.budget || 0),
+            budgetUnknown: values.budgetUnknown === "true",
+            targetDate: values.targetUnknown === "true" ? "" : values.targetDate,
+            targetUnknown: values.targetUnknown === "true",
             city: values.city,
             companions: values.companions
         };
@@ -263,11 +256,13 @@
     }
 
     function dateLabel(value) {
+        if (!value) return quiz.copy().unknown;
         const [year, month] = value.split("-").map(Number);
         return new Intl.DateTimeFormat(language() === "jp" ? "ja-JP" : language() === "en" ? "en-US" : "ru-RU", { month: "long", year: "numeric" }).format(new Date(year, month - 1, 1));
     }
 
     function formatBudget(value) {
+        if (value === null) return quiz.copy().unknown;
         return new Intl.NumberFormat(language() === "jp" ? "ja-JP" : language() === "en" ? "en-US" : "ru-RU", { style: "currency", currency: "JPY", maximumFractionDigits: 0 }).format(value);
     }
 
@@ -295,7 +290,7 @@
         }
         const context = data.goal === "travel" ? `${data.tripDays} ${language() === "jp" ? "日" : language() === "en" ? "days" : "дн."}` : selectedLabel("age", data.age);
         const companionKey = data.companions;
-        const reasons = [...plan[2], monthsUntil(data.targetDate) < 6 ? copy().paceSoon : copy().paceNormal, copy().budgetOk];
+        const reasons = [...plan[2], !data.targetDate ? quiz.copy().datePending : monthsUntil(data.targetDate) < 6 ? copy().paceSoon : copy().paceNormal, data.budget === null ? quiz.copy().budgetPending : copy().budgetOk];
         if (companionKey !== "solo") reasons.push(interpolate(copy().companionsReason, { companions: copy()[companionKey] }));
         const actions = plan[3].map(action => [...action]);
         if (window.JSGRouteMatcher && window.JSGGuideCatalog) {
@@ -363,6 +358,7 @@
         const facts = [[c.factDate, dateLabel(data.targetDate)], [c.factCity, data.studyPlan?.city || (data.city === "any" ? c.anyCity : selectedLabel("city", data.city))], [c.factBudget, formatBudget(data.budget)], [c.factContext, rec.context]];
         result.innerHTML = `<div class="route-result-head"><div><span class="route-result-kicker">${escapeHtml(c.resultKicker)}</span><h2>${escapeHtml(rec.title)}</h2><p class="route-result-summary">${escapeHtml(rec.summary)}</p></div><div class="route-score"><span>${escapeHtml(c.scoreLabel)}</span><strong>3 / 3</strong><progress class="route-score-progress" max="100" value="${readiness}"></progress><small>${escapeHtml(c.scoreHint)}</small></div></div><div class="route-facts">${facts.map(([label, value]) => `<div class="route-fact"><span>${escapeHtml(label)}</span><strong>${escapeHtml(value)}</strong></div>`).join("")}</div><div class="route-result-grid"><section class="route-reasons"><h3>${escapeHtml(c.why)}</h3><ul>${rec.reasons.map((reason) => `<li>${escapeHtml(reason)}</li>`).join("")}</ul></section><section class="route-next"><h3>${escapeHtml(c.nextActions)}</h3><ol>${rec.actions.map(([title, href]) => `<li><a href="${escapeHtml(href)}"><span>${escapeHtml(title)}</span><b aria-hidden="true">→</b></a></li>`).join("")}</ol></section></div><p class="route-source-note">${escapeHtml(c.source)} <a href="${escapeHtml(source[1])}" target="_blank" rel="noopener noreferrer">${escapeHtml(source[0])} ↗</a></p><div class="route-result-actions"><button class="btn btn-primary" type="button" data-save-route>${escapeHtml(c.saveAccount)}</button><button class="btn btn-secondary" type="button" data-restart-route>${escapeHtml(c.restart)}</button><a class="route-login-link" href="account.html#saved" hidden>${escapeHtml(c.login)}</a><p class="route-save-status" role="status">${escapeHtml(c.localSaved)}</p></div>`;
         form.hidden = true;
+        quiz.hideNote();
         if (window.JSGRoutePath) {
             const advice = document.createElement("section"); advice.className = "route-path-advice";
             result.querySelector(".route-facts").after(advice);
@@ -519,6 +515,7 @@
     function saveDraft() {
         const values = {};
         new FormData(form).forEach((value, key) => { values[key] = value; });
+        values.__question = quiz.current();
         storeLocally(draftKey, values);
     }
 
@@ -534,6 +531,7 @@
                 });
             }
             updateProfiles();
+            quiz.restore(values?.__question);
             const savedResult = JSON.parse(localStorage.getItem(resultKey) || "null");
             if (validAnswers(savedResult) && location.hash === "#result" && !new URLSearchParams(location.search).has("saved")) renderResult(savedResult, false);
         } catch (_error) {
@@ -582,8 +580,8 @@
         result.replaceChildren();
         form.hidden = false;
         document.querySelector(".route-progress-wrap").hidden = false;
-        currentStep = 1;
-        updateStep();
+        quiz.reset();
+        error.hidden = true;
         history.replaceState(null, "", location.pathname);
         form.querySelector("[name=goal]").focus();
     }
@@ -592,36 +590,46 @@
         const field = form.elements.targetDate;
         field.min = `${new Date().getFullYear()}-${String(new Date().getMonth() + 1).padStart(2, "0")}`;
         field.max = "2099-12";
-        if (field.value) return;
-        const target = new Date();
-        target.setMonth(target.getMonth() + 12);
-        field.value = `${target.getFullYear()}-${String(target.getMonth() + 1).padStart(2, "0")}`;
+        // Never turn an unchosen date into an apparently confirmed arrival month.
     }
 
     form.addEventListener("change", (event) => {
+        if (["budget", "targetDate"].includes(event.target.name)) {
+            form.elements[event.target.name === "budget" ? "budgetUnknown" : "targetUnknown"].value = "false";
+        }
         if (["goal", "japanese", "studyTarget"].includes(event.target.name)) form.elements.languagePath.value = "";
         if (event.target.name === "goal") updateProfiles();
         else updateLanguageAdvice();
+        updateStep();
         saveDraft();
         error.hidden = true;
     });
-    form.addEventListener("input", saveDraft);
+    form.addEventListener("input", (event) => {
+        if (["budget", "targetDate"].includes(event.target.name)) {
+            form.elements[event.target.name === "budget" ? "budgetUnknown" : "targetUnknown"].value = "false";
+            quiz.render();
+        }
+        saveDraft();
+    });
     form.addEventListener("submit", (event) => { event.preventDefault(); nextButton.click(); });
     nextButton.addEventListener("click", () => {
         if (!validateStep()) return;
-        if (currentStep < 3) {
-            currentStep += 1;
-            updateStep();
-            steps[currentStep - 1].querySelector("h2").focus();
+        if (!quiz.last()) {
+            quiz.go(1);
+            error.hidden = true;
+            saveDraft();
         } else {
+            if (!validAnswers(getAnswers())) {
+                quiz.reset(); error.textContent = copy().error; error.hidden = false; quiz.focus(); return;
+            }
             renderResult(applyRequestedSchool(getAnswers()));
             result.focus();
         }
     });
     backButton.addEventListener("click", () => {
-        currentStep = Math.max(1, currentStep - 1);
-        updateStep();
-        steps[currentStep - 1].querySelector("h2").focus();
+        quiz.go(-1);
+        error.hidden = true;
+        saveDraft();
     });
     window.addEventListener("languageChanged", renderCopy);
 

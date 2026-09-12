@@ -27,11 +27,13 @@ const continuationSource = await read("assets/js/study-continuation.js");
 const overviewSource = await read("assets/js/route-overview.js");
 const housingDataSource = await read("assets/js/housing-data.js");
 const housingGuideSource = await read("assets/js/housing-guide.js");
+const quizSource = await read("assets/js/route-quiz.js");
 
-async function fixture(language = "ru", { url = "https://guide.example/personal-route.html", account } = {}) {
+async function fixture(language = "ru", { url = "https://guide.example/personal-route.html", account, storage = {} } = {}) {
     const dom = new JSDOM(html, { url, runScripts: "outside-only", pretendToBeVisual: true });
     const { window } = dom;
     window.localStorage.setItem("siteLanguage", language);
+    for (const [key, value] of Object.entries(storage)) window.localStorage.setItem(key, JSON.stringify(value));
     if (account) window.JapanStartAccount = account;
     window.matchMedia = () => ({ matches: false, addEventListener() {}, removeEventListener() {} });
     window.HTMLElement.prototype.scrollIntoView = function () {};
@@ -56,6 +58,7 @@ async function fixture(language = "ru", { url = "https://guide.example/personal-
     runInContext(overviewSource, dom.getInternalVMContext());
     runInContext(compareSource, dom.getInternalVMContext());
     runInContext(flowSource, dom.getInternalVMContext());
+    runInContext(quizSource, dom.getInternalVMContext());
     runInContext(routeSource, dom.getInternalVMContext());
     await tick();
     assert.deepEqual(errors, []);
@@ -70,25 +73,19 @@ function setValue(window, field, value) {
 async function completeRoute(context, answers = {}) {
     const { window, document } = context;
     const goal = answers.goal || "study";
+    while (document.getElementById("routeForm").dataset.quizQuestion !== "goal") document.getElementById("routeBack").click();
     document.querySelector(`[name="goal"][value="${goal}"]`).click();
     document.getElementById("routeNext").click();
-    setValue(window, document.querySelector("[name=age]"), answers.age || "20-29");
-    if (goal === "travel") {
-        setValue(window, document.querySelector("[name=travelStyle]"), answers.travelStyle || "classic");
-        setValue(window, document.querySelector("[name=tripDays]"), String(answers.tripDays || 8));
-    } else {
-        setValue(window, document.querySelector("[name=education]"), answers.education || "bachelor");
-        setValue(window, document.querySelector("[name=japanese]"), answers.japanese || "n3");
-        setValue(window, document.querySelector("[name=experience]"), answers.experience || "up2");
-        if (answers.studyTarget) setValue(window, document.querySelector("[name=studyTarget]"), answers.studyTarget);
-        if (answers.languagePath) document.querySelector(`#routeLanguageAdvice [data-language-path="${answers.languagePath}"]`).click();
+    const defaults = { age: "20-29", education: "bachelor", japanese: "n3", experience: "up2", studyTarget: "undecided", travelStyle: "classic", tripDays: 8, budget: goal === "travel" ? 350000 : 1500000, targetDate: "2027-12", city: "tokyo", companions: "solo" };
+    for (let count = 0; count < 12 && document.getElementById("routeResult").hidden; count++) {
+        const name = document.getElementById("routeForm").dataset.quizQuestion;
+        const value = Object.hasOwn(answers, name) ? answers[name] : defaults[name];
+        if (name === "budget" && value === null || name === "targetDate" && value === "") {
+            document.querySelector(`[data-quiz-unknown="${name}"]`).click();
+        } else setValue(window, document.querySelector(`[name="${name}"]`), String(value));
+        if (name === "japanese" && answers.languagePath) document.querySelector(`#routeLanguageAdvice [data-language-path="${answers.languagePath}"]`).click();
+        document.getElementById("routeNext").click();
     }
-    document.getElementById("routeNext").click();
-    setValue(window, document.querySelector("[name=budget]"), String(answers.budget ?? (goal === "travel" ? 350000 : 1500000)));
-    setValue(window, document.querySelector("[name=targetDate]"), answers.targetDate || "2027-12");
-    setValue(window, document.querySelector("[name=city]"), answers.city || "tokyo");
-    setValue(window, document.querySelector("[name=companions]"), answers.companions || "solo");
-    document.getElementById("routeNext").click();
     await tick();
     assert.equal(document.getElementById("routeResult").hidden, false);
     if (goal === "study" && answers.chooseSchool !== false) {
@@ -144,6 +141,146 @@ test("wizard validates each step and switches between relocation and travel ques
     assert.equal(document.querySelector("[name=travelStyle]").disabled, false);
     assert.equal(document.getElementById("routeProgressBar").dataset.step, "2");
     dom.window.close();
+});
+
+test("first-time quiz shows one question, keeps keyboard focus and localizes choices without losing answers", async () => {
+    const ctx = await fixture(); const { document: d, window: w } = ctx;
+    try {
+        const style = d.createElement("style"); style.textContent = await read("assets/css/route-quiz.css"); d.head.append(style);
+        const form = d.getElementById("routeForm");
+        assert.equal(form.dataset.quizQuestion, "goal");
+        assert.equal(form.elements.targetDate.value, "");
+        d.querySelector('[name=goal][value=study]').click(); d.getElementById("routeNext").click();
+        assert.equal(form.dataset.quizQuestion, "studyTarget");
+        assert.equal(d.activeElement.id, "quiz-question-studyTarget");
+        assert.equal(d.querySelectorAll('[data-quiz-options]:not([hidden])').length, 1);
+        d.querySelector('[data-quiz-options=studyTarget] [data-quiz-value=university]').click();
+        d.getElementById("routeNext").click();
+        assert.equal(form.dataset.quizQuestion, "japanese");
+        d.getElementById("routeNext").click();
+        assert.equal(d.getElementById("routeFormError").hidden, false);
+        assert.ok(d.activeElement.matches('[data-quiz-options=japanese] button'));
+        d.querySelector('[data-quiz-options=japanese] [data-quiz-value=n5]').click();
+        assert.match(d.getElementById("routeLanguageAdvice").textContent, /N2–N1/);
+        assert.equal(form.elements.studyTarget.value, "university");
+        for (const lang of ["en", "jp", "ru"]) {
+            w.appI18n.changeLanguage(lang);
+            assert.equal(form.dataset.quizQuestion, "japanese");
+            assert.equal(form.elements.japanese.value, "n5");
+            assert.equal(d.querySelector('[data-quiz-options=japanese] [aria-pressed=true]').dataset.quizValue, "n5");
+            assert.equal(d.querySelectorAll('[data-route-step]:not([hidden])').length, 1);
+            if (lang !== "ru") {
+                assert.doesNotMatch(d.querySelector('[data-quiz-options=japanese]').textContent, /[А-Яа-яЁё]/);
+                assert.doesNotMatch(d.querySelector('[data-route-step]:not([hidden]) h2').textContent, /[А-Яа-яЁё]/);
+            }
+        }
+        d.getElementById("routeNext").click();
+        assert.equal(form.dataset.quizQuestion, "education");
+        assert.equal(w.getComputedStyle(d.getElementById("routeLanguageAdvice")).display, "none");
+        assert.equal(form.elements.experience.disabled, true);
+        d.querySelector('[data-quiz-edit=studyTarget]').click();
+        assert.equal(form.dataset.quizQuestion, "studyTarget");
+        assert.equal(form.elements.japanese.value, "n5");
+        assert.deepEqual(ctx.errors, []);
+    } finally { ctx.dom.window.close(); }
+});
+
+test("unfinished quiz resumes the same question and back navigation retains values", async () => {
+    const original = await fixture(); const d = original.document;
+    d.querySelector('[name=goal][value=travel]').click(); d.getElementById("routeNext").click();
+    d.querySelector('[data-quiz-options=travelStyle] [data-quiz-value=culture]').click();
+    d.getElementById("routeNext").click();
+    setValue(original.window, d.querySelector('[name=tripDays]'), "14");
+    d.getElementById("routeNext").click();
+    const draft = JSON.parse(original.window.localStorage.getItem("jsgPersonalRouteDraftV1"));
+    assert.equal(draft.__question, "city"); original.dom.window.close();
+    const restored = await fixture("jp", {storage:{jsgPersonalRouteDraftV1:draft}});
+    try {
+        const form = restored.document.getElementById("routeForm");
+        assert.equal(form.dataset.quizQuestion, "city");
+        assert.equal(form.elements.tripDays.value, "14");
+        assert.equal(form.elements.travelStyle.value, "culture");
+        assert.equal(form.elements.age.disabled, true);
+        restored.document.getElementById("routeBack").click();
+        assert.equal(form.dataset.quizQuestion, "tripDays");
+        assert.equal(form.elements.tripDays.value, "14");
+        assert.equal(restored.document.querySelector('.route-progress').getAttribute('aria-valuemax'), "7");
+        assert.deepEqual(restored.errors, []);
+    } finally { restored.dom.window.close(); }
+});
+
+test("unknown budget and arrival date stay unknown in recommendations, study costs and saved routes", async () => {
+    for (const language of ["ru", "en", "jp"]) {
+        for (const goal of ["study", "work", "move", "travel"]) {
+            const saved = [];
+            const account = {ready: Promise.resolve(true), saveItem: async item => {saved.push(item); return true;}, saveChecklistItems: async () => true};
+            const ctx = await fixture(language, {account});
+            try {
+                await completeRoute(ctx, {goal, japanese:"n2", city:"kyoto", budget:null, targetDate:"", chooseSchool:false});
+                const stored = JSON.parse(ctx.window.localStorage.getItem("jsgPersonalRouteResultV1"));
+                assert.equal(stored.budget, null); assert.equal(stored.budgetUnknown, true);
+                assert.equal(stored.targetDate, ""); assert.equal(stored.targetUnknown, true);
+                assert.doesNotMatch(ctx.document.querySelector(".route-facts").textContent, /NaN|Invalid Date/);
+                assert.ok(ctx.window.JSGRouteMatcher.match(stored,ctx.window.JSGGuideCatalog).items.every(item => item.budget === null));
+                if (goal === "study") {
+                    assert.equal(stored.studyPlan.funds, null);
+                    assert.equal(ctx.document.getElementById("study-start").value, "");
+                } else {
+                    ctx.document.querySelector('[data-save-route]').click(); await tick();
+                    assert.equal(saved.length,1); assert.equal(saved[0].metadata.answers.budget,null);
+                    const fresh = await fixture(language,{url:`https://guide.example/personal-route.html?saved=${goal}#result`,account:{ready:Promise.resolve(true),loadPersonalRoute:async()=>saved[0].metadata.answers}});
+                    assert.equal(fresh.document.getElementById("routeResult").hidden,false);
+                    assert.deepEqual(fresh.errors,[]); fresh.dom.window.close();
+                }
+                assert.deepEqual(ctx.errors, []);
+            } finally { ctx.dom.window.close(); }
+        }
+    }
+});
+
+test("zero budget is an explicit amount, not an unknown budget or an affordable route", async () => {
+    const ctx = await fixture();
+    try {
+        await completeRoute(ctx,{goal:"travel",budget:0});
+        const saved=JSON.parse(ctx.window.localStorage.getItem("jsgPersonalRouteResultV1"));
+        assert.equal(saved.budget,0); assert.equal(saved.budgetUnknown,false);
+        const matches=ctx.window.JSGRouteMatcher.match(saved,ctx.window.JSGGuideCatalog);
+        assert.equal(matches.alternatives,true);
+        assert.ok(matches.items.every(item=>item.budget===false));
+    } finally {ctx.dom.window.close();}
+});
+
+test("unknown choices can be replaced; date shortcuts require an explicit click and preserve validation", async () => {
+    const ctx=await fixture(); const {document:d,window:w}=ctx, form=d.getElementById("routeForm");
+    try {
+        d.querySelector('[name=goal][value=travel]').click(); d.getElementById("routeNext").click();
+        d.querySelector('[data-quiz-options=travelStyle] [data-quiz-value=classic]').click(); d.getElementById("routeNext").click();
+        d.getElementById("routeNext").click();
+        d.querySelector('[data-quiz-options=city] [data-quiz-value=any]').click(); d.getElementById("routeNext").click();
+        assert.equal(form.dataset.quizQuestion,"targetDate");
+        d.getElementById("routeNext").click(); assert.equal(form.dataset.quizQuestion,"targetDate");
+        d.querySelector('[data-quiz-unknown=targetDate]').click();
+        assert.equal(form.elements.targetDate.required,false);
+        d.querySelector('[data-quiz-months="12"]').click();
+        const now=new w.Date();
+        assert.equal(form.elements.targetDate.value,`${now.getFullYear()+1}-${String(now.getMonth()+1).padStart(2,"0")}`);
+        assert.equal(form.elements.targetUnknown.value,"false");
+        assert.equal(form.elements.targetDate.required,true);
+        d.getElementById("routeNext").click();
+        d.querySelector('[data-quiz-unknown=budget]').click();
+        assert.equal(form.elements.budget.required,false);
+        for(const invalid of ["-1","0.5","50000001"]) {
+            setValue(w,form.elements.budget,invalid); d.getElementById("routeNext").click();
+            assert.equal(form.dataset.quizQuestion,"budget"); assert.equal(d.getElementById("routeFormError").hidden,false);
+        }
+        setValue(w,form.elements.budget,"350000");
+        assert.equal(form.elements.budgetUnknown.value,"false");
+        d.getElementById("routeNext").click(); assert.equal(form.dataset.quizQuestion,"companions");
+        d.querySelector('[data-quiz-options=companions] [data-quiz-value=solo]').click(); d.getElementById("routeNext").click();
+        assert.equal(d.getElementById("routeResult").hidden,false);
+        const saved=JSON.parse(w.localStorage.getItem("jsgPersonalRouteResultV1")); assert.equal(saved.budget,350000);
+        assert.deepEqual(ctx.errors,[]);
+    } finally {ctx.dom.window.close();}
 });
 
 test("guided result shows school, course and budget one at a time without losing data", async () => {
