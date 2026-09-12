@@ -432,7 +432,7 @@
         result.querySelector("[data-save-route]").disabled = saving;
         result.querySelector("[data-restart-route]").disabled = saving;
         result.querySelector(".route-score-progress").setAttribute("aria-label", c.scoreLabel);
-        flowController = window.JSGRouteFlow?.mount(result, studyController, language(), () => saving) || null;
+        flowController = window.JSGRouteFlow?.mount(result, studyController, language(), () => saving, currentAnswers) || null;
         if (persist) {
             storeLocally(resultKey, currentAnswers);
             storeLocally(draftKey, currentAnswers);

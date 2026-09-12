@@ -1,0 +1,108 @@
+/* A presentation of existing calculations, not a second financial model. */
+(function (root) {
+    "use strict";
+    const copy = {
+        ru: { title: "Твой план на одной странице", where: "Куда и зачем", when: "Когда", money: "Сколько подготовить", start: "К приезду · часть бюджета", total: "На весь путь", partial: "Пока известна только часть расходов", available: "Твой доступный бюджет · не стоимость поездки", unknown: "Не рассчитано", clarify: "Что ещё уточнить", next: "Что сделать сейчас", request: "Запросить условия школы", expenses: "Уточнить недостающие расходы", second: "Уточнить второй этап", dates: "Исправить даты", school: "Выбрать школу", print: "Распечатать сводку / PDF", details: "Подробный расчёт первого этапа", continuation: "Второй этап: выбор и расчёт", source: "Тарифы и наборы нужно подтвердить у учебных заведений. Расчёт — ориентир, не счёт и не гарантия поступления.", startupNote: "Стартовая сумма резервирует учёбу первого этапа, перелёт, обустройство и первые {n} мес. жизни. Она уже входит в общий бюджет.", gap: "Пауза между этапами", gapNote: "Расходы на паузу включены, если месячная сумма известна. Условия пребывания уточни отдельно.", month: "мес.", days: "дн.", stage1: "Первый этап", stage2: "Второй этап", overlap: "Даты этапов пересекаются: общий итог пока недоступен.", chooseSecond: "Второй этап ещё не выбран полностью.", invalid: "Исправь некорректные даты или суммы перед использованием расчёта.", estimates: "Часть учебных цен справочная или задана тобой: запроси актуальный полный счёт.", generic: "Здесь сохранены твои пожелания. Полная стоимость этого сценария пока не рассчитана.", genericNext: "Открыть ближайший шаг", study: "Учёба", work: "Работа", move: "Переезд", travel: "Путешествие", any: "Город ещё не выбран", pending: "Не выбрано", items: { tuition: "учёба", extras: "дополнительные сборы школы", rent: "аренда", living: "жизнь без аренды", flight: "перелёт", setup: "обустройство", food: "еда", utilities: "коммунальные расходы", transport: "транспорт", health: "страхование и медицина", personal: "личные расходы", firstYear: "учёба в первый год", later: "учёба следующих лет", transition: "переход между этапами" } },
+        en: { title: "Your plan at a glance", where: "Where and why", when: "When", money: "Money to prepare", start: "Before arrival · part of total", total: "For the whole path", partial: "Only some costs are known", available: "Your available budget · not the trip cost", unknown: "Not calculated", clarify: "What to confirm", next: "What to do now", request: "Ask the school for details", expenses: "Complete missing costs", second: "Review the second stage", dates: "Correct dates", school: "Choose a school", print: "Print summary / PDF", details: "Detailed first-stage budget", continuation: "Second stage: choices and costs", source: "Confirm fees and intakes with the institutions. This is a planning estimate, not an invoice or an admission guarantee.", startupNote: "The starting amount reserves first-stage study fees, flights, setup and the first {n} months of living costs. It is already part of the total.", gap: "Gap between stages", gapNote: "Gap costs are included when monthly costs are known. Confirm residence arrangements separately.", month: "months", days: "days", stage1: "First stage", stage2: "Second stage", overlap: "Stages overlap: the combined total is not available yet.", chooseSecond: "The second stage is not fully selected.", invalid: "Correct invalid dates or amounts before using the estimate.", estimates: "Some study fees are references or your own estimates: request a current full invoice.", generic: "These are your saved preferences. The full cost of this scenario has not been calculated.", genericNext: "Open the next step", study: "Study", work: "Work", move: "Move", travel: "Travel", any: "City not chosen yet", pending: "Not selected", items: { tuition: "study fees", extras: "extra school fees", rent: "rent", living: "living costs excluding rent", flight: "flights", setup: "setup", food: "food", utilities: "utilities", transport: "transport", health: "insurance and medical care", personal: "personal costs", firstYear: "first-year study fees", later: "later-year study fees", transition: "transition costs" } },
+        jp: { title: "留学・渡航プランの概要", where: "目的と行き先", when: "日程", money: "準備する資金", start: "来日前・総予算の一部", total: "全ルートの予算", partial: "一部の費用のみ判明", available: "手元予算・旅行費用ではありません", unknown: "未計算", clarify: "確認が必要なこと", next: "今すること", request: "学校に条件を問い合わせる", expenses: "未入力の費用を確認", second: "第2段階を確認", dates: "日程を修正", school: "学校を選ぶ", print: "概要を印刷・PDF保存", details: "第1段階の費用詳細", continuation: "第2段階の選択と費用", source: "費用・入学時期を各校に確認してください。計画用の概算であり、請求書や入学保証ではありません。", startupNote: "第1段階の学費・航空券・初期費用と最初の{n}か月の生活費を確保する想定です。総予算に含まれます。", gap: "段階間の空白期間", gapNote: "月額生活費が判明している場合は空白期間の費用を計上。在留条件は別途確認してください。", month: "か月", days: "日", stage1: "第1段階", stage2: "第2段階", overlap: "期間が重複しているため総額は未計算です。", chooseSecond: "第2段階の選択が未完了です。", invalid: "概算を使う前に日付・金額の誤りを修正してください。", estimates: "一部の学費は参考額・入力した想定額です。最新の総費用を学校に確認してください。", generic: "保存した希望条件です。このプランの総費用はまだ計算していません。", genericNext: "次のステップを開く", study: "留学", work: "仕事", move: "移住", travel: "旅行", any: "都市未選択", pending: "未選択", items: { tuition: "学費", extras: "学校の追加費用", rent: "家賃", living: "家賃以外の生活費", flight: "航空券", setup: "初期費用", food: "食費", utilities: "光熱費", transport: "交通費", health: "保険・医療費", personal: "個人支出", firstYear: "初年度学費", later: "次年度以降の学費", transition: "移行費用" } }
+    };
+    function model(state, answers = {}) {
+        if (!state) return { goal: answers.goal, generic: true, total: null, complete: false, action: "genericNext", issues: [] };
+        const first = root.JSGStudyPlan.schools(root.JSGGuideCatalog).find(s => s.id === state.school);
+        const budget = first && state.confirmed ? root.JSGRouteBudget.calculate(state, first) : null;
+        const path = root.JSGStudyContinuation?.calculate(state);
+        const issues = (budget?.missing || []).map(key => ({ stage: 1, key }));
+        if (path?.status === "ready") for (const key of path.missing) issues.push({ stage: 2, key });
+        if (path?.status === "ready" && path.gapCost === null) issues.push({ key: "gap" });
+        let action = "request";
+        if (!first || !state.confirmed) action = "school";
+        else if (!budget) action = "dates";
+        else if (path && path.status !== "ready") action = "second";
+        else if (budget.missing.some(key => ["tuition", "extras"].includes(key))) action = "request";
+        else if (budget.missing.length) action = "expenses";
+        else if (path?.missing?.length) action = "second";
+        return { goal: answers.goal || "study", first, budget, path, issues, action, total: path ? path.total : budget?.total ?? null, totalLow: path ? path.totalLow ?? null : budget?.totalLow ?? null, complete: path ? path.complete : budget?.complete || false };
+    }
+    const node = (tag, text, cls) => { const el = document.createElement(tag); if (text !== undefined) el.textContent = text; if (cls) el.className = cls; return el; };
+    function mount(result, controller, language, answers = {}, busy = () => false) {
+        const c = copy[language] || copy.ru;
+        const section = node("section", undefined, "route-overview"); section.id = "route-overview"; section.setAttribute("aria-labelledby", "route-overview-heading");
+        const title = node("h2", c.title); title.id = "route-overview-heading"; title.tabIndex = -1; section.append(title);
+        const content = node("div", undefined, "overview-content"); section.append(content);
+        const actions = node("div", undefined, "overview-actions");
+        const next = node("button", "", "btn btn-primary"); next.type = "button"; next.dataset.overviewNext = "";
+        const print = node("button", c.print, "btn btn-secondary"); print.type = "button"; print.dataset.overviewPrint = "";
+        actions.append(next, print); section.append(actions);
+        const stage = result.querySelector(".study-plan");
+        (stage || result).prepend(section);
+        const money = value => typeof value !== "number" || !Number.isFinite(value) ? c.unknown : new Intl.NumberFormat(language === "jp" ? "ja-JP" : language === "en" ? "en-US" : "ru-RU", { style: "currency", currency: "JPY", maximumFractionDigits: 0 }).format(value);
+        const amount = (low, high) => high === null || high === undefined ? c.unknown : low === null || low === undefined || low === high ? money(high) : `${money(low)} – ${money(high)}`;
+        const date = value => /^20\d{2}-(0[1-9]|1[0-2])$/.test(value) ? new Intl.DateTimeFormat(language === "jp" ? "ja-JP" : language === "en" ? "en-US" : "ru-RU", { month: "short", year: "numeric" }).format(new Date(`${value}-01T12:00:00`)) : c.pending;
+        let data;
+        function reveal(target) {
+            if (!target) return;
+            for (let parent = target; parent && parent !== result; parent = parent.parentElement) if (parent.tagName === "DETAILS") parent.open = true;
+            const focus = target.matches("input, select, textarea, button, a, summary") ? target : target.querySelector("summary, input:not([disabled]), select:not([disabled]), button:not([disabled]), a");
+            (focus || target).focus(); target.scrollIntoView({ block: "start", behavior: "auto" });
+        }
+        next.addEventListener("click", () => {
+            if (busy()) return;
+            if (data.action === "school") { root.JSGRouteFlow.go(0); reveal(result.querySelector("#study-school")); }
+            else if (data.action === "dates") { root.JSGRouteFlow.go(1); reveal(result.querySelector("#study-start")); }
+            else if (data.action === "second") reveal(result.querySelector(data.path?.status === "overlap" || data.path?.status === "invalid" ? '[name="continuation-start"]' : data.path?.status === "choose" ? '[name="continuation-school"]' : '.continuation-costs'));
+            else if (data.action === "expenses") reveal(result.querySelector(`[name="${data.budget.missing[0]}"], [name="budget-${data.budget.missing[0]}"]`) || result.querySelector("[data-flow-expenses]"));
+            else if (data.action === "request") reveal(result.querySelector(".school-inquiry"));
+            else result.querySelector(".route-next a")?.click();
+        });
+        print.addEventListener("click", () => {
+            if (busy()) return;
+            document.body.classList.add("route-summary-print");
+            try { root.print(); } catch { document.body.classList.remove("route-summary-print"); }
+        });
+        function update() {
+            const state = controller?.state(); data = model(state, answers);
+            section.hidden = Boolean(controller && !controller.selected());
+            const actionText = data.generic ? result.querySelector(".route-next a span")?.textContent || c.genericNext : c[data.action];
+            next.disabled = print.disabled = busy(); next.textContent = actionText;
+            const fragment = document.createDocumentFragment();
+            const purpose = node("p", c[data.goal] || c.study, "overview-purpose"); fragment.append(purpose);
+            const legs = node("ol", undefined, "overview-legs");
+            const leg = (name, city, start, end, months, url) => {
+                const row = node("li"), heading = node("strong", name), dates = `${date(start)}${end ? ` → ${date(end)}` : ""}${months ? ` · ${months} ${c.month}` : ""}`;
+                row.append(heading, node("span", city || c.any), node("span", dates));
+                if (url && /^https:\/\//.test(url)) { const link = node("a", language === "ru" ? "Сайт учебного заведения" : language === "jp" ? "学校公式サイト" : "Institution website"); link.href = url; link.target = "_blank"; link.rel = "noopener noreferrer"; row.append(link); }
+                legs.append(row);
+            };
+            if (data.first) {
+                leg(root.JSGGuideCatalog.campusName(data.first, state.city), state.city, state.start, data.budget?.end, state.months, root.JSGGuideCatalog.campusUrl(data.first, state.city));
+                if (data.path) {
+                    const second = root.JSGStudyContinuation.normalize(state.continuation, state);
+                    const school = root.JSGStudyPlan.schools(root.JSGGuideCatalog).find(s => s.id === second.school);
+                    leg(school ? root.JSGGuideCatalog.campusName(school, second.city) : c.chooseSecond, second.city, second.start, data.path.end, second.months, school ? root.JSGGuideCatalog.campusUrl(school, second.city) : null);
+                }
+            } else {
+                leg(result.querySelector(".route-result-head h2")?.textContent || c[data.goal], answers.city === "any" ? c.any : answers.city, answers.targetDate);
+                if (answers.goal === "travel") fragment.append(node("p", `${answers.tripDays} ${c.days}`));
+            }
+            fragment.append(legs);
+            const costs = node("dl", undefined, "overview-money");
+            const cost = (label, value) => { const cell = node("div"); cell.append(node("dt", label), node("dd", value)); costs.append(cell); };
+            if (data.generic) cost(c.available, money(answers.budget));
+            else { cost(c.start, amount(data.budget?.startupLow, data.budget?.startup)); cost(data.complete ? c.total : c.partial, amount(data.totalLow, data.total)); }
+            fragment.append(costs);
+            if (data.budget) fragment.append(node("p", c.startupNote.replace("{n}", data.budget.startupMonths), "overview-note"));
+            if (data.path?.gapMonths > 0) fragment.append(node("p", `${c.gap}: ${data.path.gapMonths} ${c.month}. ${c.gapNote}`, "overview-note"));
+            fragment.append(node("h3", c.clarify));
+            const issues = node("ul", undefined, "overview-issues");
+            for (const item of data.issues) issues.append(node("li", `${item.stage ? `${c[`stage${item.stage}`]}: ` : ""}${c.items[item.key] || c[item.key] || c.unknown}`));
+            if (data.path && data.path.status !== "ready") issues.append(node("li", data.path.status === "overlap" ? c.overlap : data.path.status === "invalid" ? c.invalid : c.chooseSecond));
+            if (data.first && !data.budget) issues.append(node("li", c.invalid));
+            if (!data.generic && (data.budget?.tuition.status !== "official" || data.path)) issues.append(node("li", c.estimates));
+            issues.append(node("li", data.generic ? c.generic : c.source)); fragment.append(issues, node("h3", c.next), node("p", actionText, "overview-next-print"));
+            content.replaceChildren(fragment);
+        }
+        update(); return { section, update, copy: c };
+    }
+    root.addEventListener?.("afterprint", () => document.body.classList.remove("route-summary-print"));
+    root.JSGRouteOverview = Object.freeze({ model, mount });
+})(globalThis);

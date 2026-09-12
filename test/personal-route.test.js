@@ -24,6 +24,7 @@ const tuitionSource = await read("assets/js/tuition-estimate.js");
 const budgetSource = await read("assets/js/route-budget.js");
 const inquirySource = await read("assets/js/school-inquiry.js");
 const continuationSource = await read("assets/js/study-continuation.js");
+const overviewSource = await read("assets/js/route-overview.js");
 
 async function fixture(language = "ru", { url = "https://guide.example/personal-route.html", account } = {}) {
     const dom = new JSDOM(html, { url, runScripts: "outside-only", pretendToBeVisual: true });
@@ -48,6 +49,7 @@ async function fixture(language = "ru", { url = "https://guide.example/personal-
     runInContext(budgetSource, dom.getInternalVMContext());
     runInContext(inquirySource, dom.getInternalVMContext());
     runInContext(continuationSource, dom.getInternalVMContext());
+    runInContext(overviewSource, dom.getInternalVMContext());
     runInContext(compareSource, dom.getInternalVMContext());
     runInContext(flowSource, dom.getInternalVMContext());
     runInContext(routeSource, dom.getInternalVMContext());
@@ -265,7 +267,7 @@ test("recommendations cover study, work, moving and travel without age exclusion
     for (const [answers, titlePattern] of scenarios) {
         const context = await fixture();
         await completeRoute(context, answers);
-        assert.match(context.document.querySelector(".route-result h2").textContent, titlePattern);
+        assert.match(context.document.querySelector(".route-result-head h2").textContent, titlePattern);
         assert.equal(context.document.querySelectorAll(".route-next li").length, 3);
         assert.ok(context.document.querySelector(".route-score-progress").value > 0);
         assert.match(context.window.localStorage.getItem("jsgPersonalRouteResultV1"), new RegExp(`"goal":"${answers.goal}"`));
@@ -278,10 +280,10 @@ test("the completed route is fully localized and keeps answers across language c
     await completeRoute(context, { goal: "travel", travelStyle: "culture", companions: "family" });
     const { window, document, dom } = context;
     assert.doesNotMatch(document.getElementById("routeResult").textContent, /[А-Яа-яЁё]/);
-    assert.match(document.querySelector(".route-result h2").textContent, /Culture route/);
+    assert.match(document.querySelector(".route-result-head h2").textContent, /Culture route/);
     window.appI18n.changeLanguage("jp");
     assert.doesNotMatch(document.getElementById("routeResult").textContent, /[А-Яа-яЁё]/);
-    assert.match(document.querySelector(".route-result h2").textContent, /文化/);
+    assert.match(document.querySelector(".route-result-head h2").textContent, /文化/);
     assert.equal(JSON.parse(window.localStorage.getItem("jsgPersonalRouteResultV1")).companions, "family");
     const official = document.querySelector(".route-source-note a");
     assert.equal(official.getAttribute("rel"), "noopener noreferrer");
@@ -331,7 +333,7 @@ test("a saved account route restores on a fresh device and keeps its fields edit
         async loadPersonalRoute(goal) { assert.equal(goal, "travel"); return answers; }
     } });
     assert.equal(fresh.document.getElementById("routeResult").hidden, false);
-    assert.match(fresh.document.querySelector(".route-result h2").textContent, /Sapporo/);
+    assert.match(fresh.document.querySelector(".route-result-head h2").textContent, /Sapporo/);
     fresh.document.querySelector("[data-restart-route]").click();
     assert.equal(fresh.document.querySelector('[name=goal]:checked').value, "travel");
     assert.equal(fresh.document.querySelector('[name=budget]').value, "345678");
@@ -343,7 +345,7 @@ test("short trips avoid multi-region recommendations in every language", async (
     for (const language of ["ru", "en", "jp"]) {
         const context = await fixture(language);
         await completeRoute(context, { goal: "travel", tripDays: 2, city: "tokyo" });
-        assert.doesNotMatch(context.document.querySelector('.route-result h2').textContent, /Киото|Kyoto|京都/);
+        assert.doesNotMatch(context.document.querySelector('.route-result-head h2').textContent, /Киото|Kyoto|京都/);
         if (language !== "ru") assert.doesNotMatch(context.document.getElementById('routeResult').textContent, /[А-Яа-яЁё]/);
         context.dom.window.close();
     }
@@ -420,6 +422,53 @@ test("study budget updates, resets stale quotes and localizes without losing the
     assert.equal(document.querySelector("#study-tuition").value, "");
     assert.deepEqual(context.errors, []);
     context.dom.window.close();
+});
+
+test("overview uses existing totals, reveals the next action and prints a summary without losing detail states", async () => {
+    const ctx = await fixture(); await completeRoute(ctx, { city: 'kyoto' });
+    const { document: d, window: w } = ctx;
+    d.querySelector('[data-flow-step="2"]').click();
+    const overview = d.querySelector('#route-overview');
+    assert.equal(overview.dataset.flowAt, '2');
+    assert.equal(d.querySelector('.study-budget').closest('details').open, false);
+    assert.equal(d.querySelector('.study-continuation').closest('details').open, false);
+    assert.match(overview.textContent, /Пока известна/);
+    overview.querySelector('[data-overview-next]').click();
+    assert.equal(d.querySelector('.school-inquiry').open, true);
+    for (const [id, value] of [['tuition', 800000], ['flight', 80000], ['setup', 100000]]) setValue(w, d.getElementById(`study-${id}`), String(value));
+    const state = JSON.parse(w.localStorage.getItem('jsgPersonalRouteResultV1')).studyPlan;
+    const budget = w.JSGRouteBudget.calculate(state, w.JSGStudyPlan.schools(w.JSGGuideCatalog).find(s => s.id === state.school));
+    assert.equal(d.querySelector('.overview-money > div:last-child dd').textContent.replace(/\D/g, ''), String(budget.total));
+    const detailStates = [...d.querySelectorAll('#routeResult details')].map(el => [el, el.open]);
+    w.print = () => { assert.equal(d.body.classList.contains('route-summary-print'), true); w.dispatchEvent(new w.Event('beforeprint')); };
+    d.querySelector('[data-overview-print]').click();
+    assert.equal(d.body.classList.contains('route-summary-print'), true);
+    w.dispatchEvent(new w.Event('afterprint'));
+    assert.equal(d.body.classList.contains('route-summary-print'), false);
+    for (const [el, open] of detailStates) assert.equal(el.open, open);
+    assert.ok(d.querySelector('.overview-next-print').textContent.length > 0);
+    for (const lang of ['en', 'jp']) { w.appI18n.changeLanguage(lang); assert.doesNotMatch(d.getElementById('route-overview').textContent, /[А-Яа-яЁё]/); }
+    assert.deepEqual(ctx.errors, []); ctx.dom.window.close();
+});
+
+test("overview uses whole-path totals and blocks a misleading total when stages overlap", async () => {
+    const ctx = await fixture(); await completeRoute(ctx, { city: 'kyoto' });
+    const { document: d, window: w } = ctx;
+    const check = d.querySelector('[name="continuation-enabled"]'); check.checked = true; check.dispatchEvent(new w.Event('change', { bubbles: true }));
+    const set = (name, value) => setValue(w, d.querySelector(`[name="continuation-${name}"]`), String(value));
+    set('school', 'college-0'); set('start', '2030-04'); set('fullTuition', 2600000); set('transition', 100000);
+    let state = JSON.parse(w.localStorage.getItem('jsgPersonalRouteResultV1')).studyPlan;
+    let path = w.JSGStudyContinuation.calculate(state);
+    assert.equal(d.querySelector('.overview-money > div:last-child dd').textContent.replace(/\D/g, ''), String(path.total));
+    assert.equal(d.querySelectorAll('.overview-legs li').length, 2);
+    set('start', '2020-01');
+    assert.match(d.querySelector('#route-overview').textContent, /пересекаются/);
+    assert.equal(d.querySelector('.overview-money > div:last-child dd').textContent, 'Не рассчитано');
+    d.querySelector('[data-flow-step="2"]').click();
+    d.querySelector('[data-overview-next]').click();
+    assert.equal(d.activeElement.name, 'continuation-start');
+    assert.equal(d.querySelector('.study-continuation').closest('details').open, true);
+    assert.deepEqual(ctx.errors, []); ctx.dom.window.close();
 });
 
 test("two-stage path saves and restores, keeps the first school, translates and clears stale second-stage fees", async () => {

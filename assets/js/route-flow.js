@@ -14,12 +14,12 @@
         const details = node("details", "", "flow-details"); details.append(node("summary", label));
         element.before(details); details.append(element); return details;
     }
-    function mount(result, controller, language, busy = () => false) {
+    function mount(result, controller, language, busy = () => false, answers = {}) {
         const c = copy[language] || copy.ru;
         result.classList.add("route-calm");
         result.classList.remove("route-guided"); delete result.dataset.flowStage; navigate = null;
         fold(result.querySelector(".route-facts"), c.facts);
-        if (!controller) { stage = null; fold(result.querySelector(".route-reasons"), c.reasons); return { update() {}, go() {} }; }
+        if (!controller) { stage = null; fold(result.querySelector(".route-reasons"), c.reasons); const overview = root.JSGRouteOverview?.mount(result, null, language, answers, busy); return { update() { overview?.update(); }, go() {} }; }
         fold(result.querySelector(".route-result-grid"), c.reasons);
         result.classList.add("route-guided");
         const advice = fold(result.querySelector(".route-path-advice"), c.choice);
@@ -49,6 +49,12 @@
         const budget = mark(result.querySelector(".study-budget"), "2"); form.before(budget);
         const inquiry = mark(result.querySelector(".school-inquiry"), "2"); if (inquiry) budget.after(inquiry);
         const continuation = mark(result.querySelector(".study-continuation"), "2"); if (continuation) (inquiry || budget).after(continuation);
+        const overview = root.JSGRouteOverview?.mount(result, controller, language, answers, busy);
+        if (overview) {
+            mark(overview.section, "2");
+            mark(fold(budget, overview.copy.details), "2");
+            if (continuation) mark(fold(continuation, overview.copy.continuation), "2");
+        }
         const navigation = node("nav", "", "flow-progress"); navigation.setAttribute("aria-label", c.progress);
         const status = node("p", "", "flow-status"); status.setAttribute("role", "status");
         const heading = node("h3", "", "flow-heading"); heading.tabIndex = -1;
@@ -78,6 +84,7 @@
         }
         function update() {
             if (!controller.selected()) stage = 0;
+            overview?.update();
             result.dataset.flowStage = stage;
             const catalogue = mark(result.querySelector(".route-catalog"), "0");
             // City and the complete school picker precede suggestions, including
