@@ -48,6 +48,7 @@
         for (const element of basic.querySelectorAll(":scope > p, :scope > a, :scope > button")) mark(element, element.classList.contains("study-selection-status") || element.tagName === "BUTTON" ? "0" : "1");
         const budget = mark(result.querySelector(".study-budget"), "2"); form.before(budget);
         const inquiry = mark(result.querySelector(".school-inquiry"), "2"); if (inquiry) budget.after(inquiry);
+        const continuation = mark(result.querySelector(".study-continuation"), "2"); if (continuation) (inquiry || budget).after(continuation);
         const navigation = node("nav", "", "flow-progress"); navigation.setAttribute("aria-label", c.progress);
         const status = node("p", "", "flow-status"); status.setAttribute("role", "status");
         const heading = node("h3", "", "flow-heading"); heading.tabIndex = -1;

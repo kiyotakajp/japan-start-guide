@@ -48,6 +48,7 @@
         state.feeOption = root.JSGSchoolFees?.list(school?.name || "", city).some(x => x.id === value?.feeOption) ? value.feeOption : "";
         state.feeMode = ["manual", "official"].includes(value?.feeMode) ? value.feeMode : "";
         if (root.JSGRouteBudget) state.budgetOptions = root.JSGRouteBudget.normalize(value?.budgetOptions);
+        if (root.JSGStudyContinuation) state.continuation = root.JSGStudyContinuation.normalize(value?.continuation, state, answers.studyTarget);
         return state;
     }
     function calculate(state, now = new Date()) {
@@ -92,6 +93,7 @@
         quickReceipt.after(academicCalendar);
         const currentSchool = () => list.find(x => x.id === state.school) || list[0];
         const inquiry = root.JSGSchoolInquiry?.mount(section, () => state, answers, lang);
+        const continuation = root.JSGStudyContinuation?.mount(section, state, lang, onChange);
         const displayName = school => school.id ? catalog.campusName(school, state.city) : choices.school;
         const picker = document.createElement("p"); picker.className = "study-selection-status"; picker.setAttribute("role", "status");
         const confirm = document.createElement("button"); confirm.type = "button"; confirm.className = "btn btn-secondary"; confirm.textContent = choices.confirm;
@@ -126,6 +128,7 @@
         function update() {
             const chosen = Boolean(state.school);
             inquiry?.update();
+            continuation?.update();
             root.JSGRoutePath?.renderCalendar(academicCalendar, answers, state, lang, months => {
                 form.elements.months.value = String(months);
                 changed({ target: form.elements.months });

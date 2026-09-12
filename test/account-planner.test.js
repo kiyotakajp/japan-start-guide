@@ -4,7 +4,7 @@ import { readFile } from "node:fs/promises";
 import { JSDOM } from "jsdom";
 
 const html = await readFile(new URL("../account.html", import.meta.url), "utf8");
-const sources = await Promise.all(["script", "planner-model", "guide-catalog", "institution-data", "college-data", "school-fees", "school-profiles", "tuition-estimate", "study-plan", "route-budget", "account-route", "account-planner", "account"].map((name) => readFile(new URL(`../assets/js/${name}.js`, import.meta.url), "utf8")));
+const sources = await Promise.all(["script", "planner-model", "guide-catalog", "institution-data", "college-data", "school-fees", "school-profiles", "tuition-estimate", "study-plan", "route-budget", "study-continuation", "account-route", "account-planner", "account"].map((name) => readFile(new URL(`../assets/js/${name}.js`, import.meta.url), "utf8")));
 const tick = async () => { for (let i = 0; i < 4; i++) await new Promise(setImmediate); };
 
 async function fixture(t, { signedIn = true, empty = false, failLoad = false, url = "https://guide.example/account.html" } = {}) {
@@ -310,6 +310,23 @@ test("account recomputes the unified budget and startup from saved inputs, not s
     assert.equal(context.document.getElementById("planForm").elements.targetAmount.value, String(budget.total));
     assert.notEqual(budget.total, 1);
     assert.deepEqual(context.errors, []);
+});
+
+test("account uses the complete two-stage goal and rejects overlapping-stage totals", async (t) => {
+    const ctx = await fixture(t); const route = addPersonalRoute(ctx);
+    const state = route.metadata.answers.studyPlan;
+    state.budgetOptions = { version: 1 };
+    state.confirmed = true;
+    state.continuation = { enabled: true, type: 'college', school: 'college-0', city: 'Kyoto', months: 24, start: '2029-04', fullTuition: 2600000, rent: 41000, living: 64000, transition: 100000 };
+    ctx.w.testAccount.renderAccount();
+    const budget = ctx.w.JSGStudyContinuation.calculate(state);
+    const hub = ctx.document.getElementById('accountRoute');
+    assert.match(hub.textContent, /Следующее учебное заведение/);
+    hub.querySelector('button').click();
+    assert.equal(ctx.document.getElementById('planForm').elements.targetAmount.value, String(budget.total));
+    state.continuation.start = '2028-09'; ctx.w.testAccount.renderAccount();
+    assert.match(hub.textContent, /пересекаются/); assert.equal(hub.querySelector('.account-route-actions button'), null);
+    assert.deepEqual(ctx.errors, []);
 });
 
 test("goal creation is prefilled and explicit, without replacing an existing budget", async (t) => {

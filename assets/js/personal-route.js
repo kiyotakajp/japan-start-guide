@@ -407,7 +407,7 @@
         if (studyController) {
             currentAnswers = { ...data, studyPlan: studyController.state() };
             result.querySelectorAll("[data-study-school]").forEach(button => button.addEventListener("click", () => selectStudySchool(button.dataset.studySchool)));
-            result.querySelectorAll(".study-config fieldset, [data-study-school]").forEach(field => { field.disabled = saving; });
+            result.querySelectorAll(".study-config fieldset, .study-continuation fieldset, [data-study-school]").forEach(field => { field.disabled = saving; });
             compareController = window.JSGSchoolCompare?.mount(result, () => studyController.state(), (id, programme, amounts = {}) => {
                 if (saving) return;
                 studyController.selectSchool(id);
@@ -442,7 +442,7 @@
 
     async function saveToAccount(event) {
         if (saving || !currentAnswers) return;
-        const invalidCost = [...result.querySelectorAll(".study-config input")].find(field => !field.disabled && field.value !== "" && !field.validity.valid);
+        const invalidCost = [...result.querySelectorAll(".study-config input, .study-continuation:not([hidden]) input")].find(field => !field.disabled && !field.closest('[data-continuation-content][hidden]') && field.value !== "" && !field.validity.valid);
         if (invalidCost) {
             result.querySelector(".route-save-status").textContent = { ru: "Исправь выделенную сумму или дату перед сохранением.", en: "Correct the highlighted amount or date before saving.", jp: "保存前に強調された金額・日付を修正してください。" }[language()];
             flowController?.go(invalidCost.name === "start" ? 1 : 2);
@@ -462,7 +462,7 @@
         const loginLink = result.querySelector(".route-login-link");
         const account = window.JapanStartAccount;
         button.disabled = true;
-        result.querySelectorAll(".study-config fieldset, [data-study-school]").forEach(field => { field.disabled = true; });
+        result.querySelectorAll(".study-config fieldset, .study-continuation fieldset, [data-study-school]").forEach(field => { field.disabled = true; });
         status.textContent = copy().saving;
         try {
         const signedIn = account && await account.ready;
@@ -478,6 +478,7 @@
         if (studyController) metadata.studyBudget = window.JSGRouteBudget
             ? JSGRouteBudget.calculate(snapshot.studyPlan, JSGStudyPlan.schools(JSGGuideCatalog).find(school => school.id === snapshot.studyPlan.school))
             : JSGStudyPlan.calculate(snapshot.studyPlan);
+        if (studyController && window.JSGStudyContinuation) metadata.studyPathBudget = JSGStudyContinuation.calculate(snapshot.studyPlan);
         if (studyController && window.JSGSchoolFees) {
             const school = JSGStudyPlan.schools(JSGGuideCatalog).find(item => item.id === snapshot.studyPlan.school);
             const fees = JSGSchoolFees.quote(school.name, snapshot.studyPlan);
@@ -504,7 +505,7 @@
         } finally {
             saving = false;
             compareController?.update();
-            result.querySelectorAll(".study-config fieldset, [data-study-school]").forEach(field => { field.disabled = false; });
+            result.querySelectorAll(".study-config fieldset, .study-continuation fieldset, [data-study-school]").forEach(field => { field.disabled = false; });
             const activeStatus = result.querySelector(".route-save-status");
             if (activeStatus !== status && activeStatus) {
                 activeStatus.textContent = status.textContent;

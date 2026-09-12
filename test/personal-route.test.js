@@ -23,6 +23,7 @@ const profilesSource = await read("assets/js/school-profiles.js");
 const tuitionSource = await read("assets/js/tuition-estimate.js");
 const budgetSource = await read("assets/js/route-budget.js");
 const inquirySource = await read("assets/js/school-inquiry.js");
+const continuationSource = await read("assets/js/study-continuation.js");
 
 async function fixture(language = "ru", { url = "https://guide.example/personal-route.html", account } = {}) {
     const dom = new JSDOM(html, { url, runScripts: "outside-only", pretendToBeVisual: true });
@@ -46,6 +47,7 @@ async function fixture(language = "ru", { url = "https://guide.example/personal-
     runInContext(tuitionSource, dom.getInternalVMContext());
     runInContext(budgetSource, dom.getInternalVMContext());
     runInContext(inquirySource, dom.getInternalVMContext());
+    runInContext(continuationSource, dom.getInternalVMContext());
     runInContext(compareSource, dom.getInternalVMContext());
     runInContext(flowSource, dom.getInternalVMContext());
     runInContext(routeSource, dom.getInternalVMContext());
@@ -418,6 +420,38 @@ test("study budget updates, resets stale quotes and localizes without losing the
     assert.equal(document.querySelector("#study-tuition").value, "");
     assert.deepEqual(context.errors, []);
     context.dom.window.close();
+});
+
+test("two-stage path saves and restores, keeps the first school, translates and clears stale second-stage fees", async () => {
+    const saved = [];
+    const ctx = await fixture("ru", { account: { ready: Promise.resolve(true), async saveItem(item) { saved.push(item); return true; }, async saveChecklistItems() { return true; } } });
+    await completeRoute(ctx, { city: "kyoto", chooseSchool: false });
+    const { document: d, window: w } = ctx;
+    setValue(w, d.getElementById('study-school'), 'language-5');
+    const set = (key, value) => setValue(w, d.querySelector(`[name="continuation-${key}"]`), String(value));
+    const check = d.querySelector('[name="continuation-enabled"]');
+    assert.equal(check.checked, false); assert.equal(d.querySelector('[data-continuation-content]').hidden, true);
+    check.checked = true; check.dispatchEvent(new w.Event('change', { bubbles: true }));
+    set('type', 'university'); set('school', 'university-12'); set('start', '2030-04'); set('fullTuition', 5000000); set('transition', 0);
+    assert.equal(d.getElementById('study-school').value, 'language-5');
+    assert.equal(d.querySelector('.study-continuation').dataset.flowAt, '2');
+    for (const lang of ['en', 'jp', 'ru']) {
+        w.appI18n.changeLanguage(lang);
+        assert.equal(d.querySelector('[name="continuation-school"]').value, 'university-12');
+        assert.equal(d.querySelector('[name="continuation-fullTuition"]').value, '5000000');
+        if (lang !== 'ru') assert.doesNotMatch(d.querySelector('.study-continuation').textContent, /[А-Яа-яЁё]/);
+    }
+    d.querySelector('[data-save-route]').click();
+    assert.equal(d.querySelector('.study-continuation fieldset').disabled, true);
+    await tick();
+    assert.equal(d.querySelector('.study-continuation fieldset').disabled, false);
+    assert.equal(saved[0].metadata.studyPathBudget.schoolId, 'university-12');
+    const fresh = await fixture('en', { url: 'https://guide.example/personal-route.html?saved=study&edit=study#result', account: { async loadPersonalRoute() { return saved[0].metadata.answers; } } });
+    assert.equal(fresh.document.querySelector('[name="continuation-fullTuition"]').value, '5000000');
+    assert.equal(fresh.document.querySelector('[name="continuation-enabled"]').checked, true);
+    set('city', 'Tokyo'); assert.equal(d.querySelector('[name="continuation-school"]').value, ''); assert.equal(d.querySelector('[name="continuation-fullTuition"]').value, '');
+    assert.deepEqual(ctx.errors, []); assert.deepEqual(fresh.errors, []);
+    ctx.dom.window.close(); fresh.dom.window.close();
 });
 
 test("school enquiry is collapsed on the final step, updates and copies without sending", async () => {
