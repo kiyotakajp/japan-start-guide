@@ -10,7 +10,7 @@
     <meta name="robots" content="noindex, nofollow">
     <link rel="icon" href="assets/images/ui/favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="assets/css/style.css?v=account-v1">
-    <link rel="stylesheet" href="assets/css/account.css?v=planner-v2">
+    <link rel="stylesheet" href="assets/css/account.css?v=housing-v1">
     <link rel="stylesheet" href="assets/css/account-route.css?v=route-hub-v1">
 <link rel="stylesheet" href="assets/css/site-ui.css?v=catalog-v2">
 <meta name="theme-color" content="#f4f6fc">
@@ -167,6 +167,7 @@
                     <button type="button" data-view="overview" aria-current="page" aria-controls="view-overview"><span aria-hidden="true">▦</span><span data-i18n="viewOverview">Обзор</span></button>
                     <button type="button" data-view="budget" aria-controls="view-budget"><span aria-hidden="true">¥</span><span data-i18n="viewBudget">Бюджет</span></button>
                     <button type="button" data-view="tasks" aria-controls="view-tasks"><span aria-hidden="true">☑</span><span data-i18n="viewTasks">Подготовка</span></button>
+                    <button type="button" data-view="housing" aria-controls="view-housing"><span aria-hidden="true">⌂</span><span data-i18n="viewHousing">Жильё и переезд</span></button>
                     <button type="button" data-view="saved" aria-controls="view-saved"><span aria-hidden="true">☆</span><span data-i18n="viewSaved">Сохранённое</span></button>
                     <button type="button" data-view="profile" aria-controls="view-profile"><span aria-hidden="true">⚙</span><span data-i18n="viewProfile">Профиль</span></button>
                 </nav>
@@ -243,6 +244,7 @@
                     </article>
                 </section>
 
+                <section class="planner-view" id="view-housing" aria-labelledby="plannerViewTitle" hidden><div id="housingPreparation"></div></section>
                 <section class="planner-view" id="view-tasks" aria-labelledby="plannerViewTitle" hidden>
                     <article class="account-panel planner-card">
                         <div class="planner-card-head"><div><h2 data-i18n="checklistTitle">Личный чек-лист</h2><p id="checklistProgressText"></p></div><span class="account-counter" id="checklistCount">0/0</span></div>
@@ -311,7 +313,8 @@
 <script src="assets/js/route-budget.js?v=unified-budget-v1"></script>
 <script src="assets/js/study-continuation.js?v=study-path-v1"></script>
 <script src="assets/js/account-route.js?v=study-path-v1"></script>
-<script src="assets/js/account-planner.js?v=route-hub-v1"></script>
+<script src="assets/js/account-housing.js?v=housing-v1"></script>
+<script src="assets/js/account-planner.js?v=housing-v1"></script>
 <script src="assets/js/account.js?v=institutions-v1"></script>
 <script src="assets/js/site-ui.js?v=design-v1"></script>
 </body>

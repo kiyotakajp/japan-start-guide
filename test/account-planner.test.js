@@ -4,7 +4,7 @@ import { readFile } from "node:fs/promises";
 import { JSDOM } from "jsdom";
 
 const html = await readFile(new URL("../account.html", import.meta.url), "utf8");
-const sources = await Promise.all(["script", "planner-model", "guide-catalog", "institution-data", "college-data", "school-fees", "school-profiles", "tuition-estimate", "study-plan", "route-budget", "study-continuation", "account-route", "account-planner", "account"].map((name) => readFile(new URL(`../assets/js/${name}.js`, import.meta.url), "utf8")));
+const sources = await Promise.all(["script", "planner-model", "guide-catalog", "institution-data", "college-data", "school-fees", "school-profiles", "tuition-estimate", "study-plan", "route-budget", "study-continuation", "account-route", "account-housing", "account-planner", "account"].map((name) => readFile(new URL(`../assets/js/${name}.js`, import.meta.url), "utf8")));
 const tick = async () => { for (let i = 0; i < 4; i++) await new Promise(setImmediate); };
 
 async function fixture(t, { signedIn = true, empty = false, failLoad = false, url = "https://guide.example/account.html" } = {}) {
@@ -65,6 +65,62 @@ async function fixture(t, { signedIn = true, empty = false, failLoad = false, ur
     assert.deepEqual(errors, []);
     return { w, document: w.document, calls, data, user, errors, retry: () => { failure = false; }, submit: async (id) => { w.document.getElementById(id).dispatchEvent(new w.Event("submit", { bubbles: true, cancelable: true })); await tick(); } };
 }
+
+test("housing preparation saves six steps once, advances and keeps independent route progress", async (t) => {
+    const ctx=await fixture(t,{url:"https://guide.example/account.html#housing"});
+    const {w,document:d,calls,data}=ctx;
+    addPersonalRoute(ctx);
+    let select=d.querySelector("#housingPreparation select");select.value="personal:study";select.dispatchEvent(new w.Event("change"));
+    const host=d.getElementById("housingPreparation");
+    assert.equal(d.getElementById("view-housing").hidden,false);
+    assert.match(host.textContent,/Kyoto/);
+    assert.match(host.querySelector("a").href,/saved=study&edit=study#result$/);
+    assert.equal(host.querySelector("details[data-housing-all]").open,false);
+    assert.equal(calls.filter(x=>x.method==="POST"&&x.path.includes("checklist")).length,0);
+    host.querySelector('[data-housing-focus="add"]').click();await tick();
+    assert.equal(data.checklistItems.filter(x=>x.category==="housing").length,6);
+    let input=host.querySelector('[data-housing-focus="next"]');input.checked=true;input.dispatchEvent(new w.Event("change"));await tick();
+    assert.equal(host.querySelector("progress").value,1);
+    assert.equal(data.checklistItems.filter(x=>x.category==="housing"&&x.completed).length,1);
+    w.testAccount.renderAccount();
+    assert.equal(host.querySelector("progress").value,1);
+    assert.equal(host.querySelector('[data-housing-focus="add"]'),null);
+    const travel={id:"route-travel",itemType:"route",itemKey:"personal:travel",title:"Osaka trip",metadata:{goal:"travel",answers:{city:"Osaka",targetDate:"2028-04"}}};
+    w.testAccount.state.savedItems.push(travel);w.testAccount.renderAccount();
+    select=host.querySelector("select");select.value="personal:travel";select.dispatchEvent(new w.Event("change"));
+    assert.equal(host.querySelector("progress").value,0);
+    assert.match(host.textContent,/Сравнить варианты проживания/);
+    assert.doesNotMatch(host.textContent,/муниципалитете/);
+    host.querySelector('[data-housing-focus="add"]').click();await tick();
+    assert.equal(data.checklistItems.filter(x=>x.category==="housing").length,12);
+    select=host.querySelector("select");select.value="personal:study";select.dispatchEvent(new w.Event("change"));
+    assert.equal(host.querySelector("progress").value,1);
+    assert.equal(calls.filter(x=>x.method==="POST"&&x.path==="/api/checklist-items/import").length,2);
+});
+
+test("housing guide translates, renders untrusted values as text, and recovers from save failures", async (t) => {
+    const ctx=await fixture(t);const {w,document:d,data}=ctx;
+    const route=addPersonalRoute(ctx);route.title='<img src=x onerror=alert(1)>';
+    route.metadata.answers.studyPlan.rent=null;
+    w.testAccount.renderAccount();
+    const host=d.getElementById("housingPreparation");
+    const select=host.querySelector("select");select.value="personal:study";select.dispatchEvent(new w.Event("change"));
+    assert.equal(host.querySelector("img"),null);
+    for(const language of ["en","jp"]){w.testAccount.changeLanguage(language);await tick();assert.doesNotMatch(host.textContent,/[А-Яа-яЁё]/);}
+    const original=w.fetch;
+    w.fetch=async(path,options)=>path==="/api/checklist-items/import"?{ok:false,status:503,json:async()=>({error:{code:"INTERNAL_ERROR"}})}:original(path,options);
+    host.querySelector('[data-housing-focus="add"]').click();await tick();
+    assert.equal(host.querySelector("progress").value,0);
+    assert.equal(data.checklistItems.filter(x=>x.category==="housing").length,0);
+    assert.equal(host.querySelector('[data-housing-focus="add"]').disabled,false);
+    w.fetch=original;host.querySelector('[data-housing-focus="add"]').click();await tick();
+    assert.equal(data.checklistItems.filter(x=>x.category==="housing").length,6);
+    w.fetch=async(path,options)=>options?.method==="PATCH"?{ok:false,status:503,json:async()=>({error:{code:"INTERNAL_ERROR"}})}:original(path,options);
+    const check=host.querySelector('[data-housing-focus="next"]');check.checked=true;check.dispatchEvent(new w.Event("change"));await tick();
+    assert.equal(host.querySelector("progress").value,0);
+    assert.equal(host.querySelector('[data-housing-focus="next"]').checked,false);
+    assert.equal(host.querySelector('[data-housing-focus="next"]').disabled,false);
+});
 
 test("account markup has unique IDs, labelled controls and valid assets", async (t) => {
     const { document: d, w } = await fixture(t);

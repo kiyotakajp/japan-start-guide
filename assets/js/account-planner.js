@@ -44,20 +44,21 @@ const plannerCopy = {
     }
 };
 Object.entries(plannerCopy).forEach(([language, copy]) => Object.assign(translations[language], copy));
+Object.entries({ru:["Жильё и переезд","От выбора жилья до первых дней на месте — по одному шагу."],en:["Housing & arrival","From choosing accommodation to your first days — one step at a time."],jp:["住居・来日準備","住まい探しから来日直後まで、一歩ずつ準備しましょう。"]}).forEach(([language,copy])=>Object.assign(translations[language],{viewHousing:copy[0],housingDescription:copy[1]}));
 
 const plannerUi = { view: "overview", editingTask: null };
 const plannerEl = (id) => document.getElementById(id);
 const plannerText = (id, text) => { plannerEl(id).textContent = text; };
 
 function setPlannerView(view, focus = false) {
-    if (!["overview", "budget", "tasks", "saved", "profile"].includes(view)) view = "overview";
+    if (!["overview", "budget", "tasks", "housing", "saved", "profile"].includes(view)) view = "overview";
     plannerUi.view = view;
     document.querySelectorAll(".planner-view").forEach((section) => { section.hidden = section.id !== `view-${view}`; });
     document.querySelectorAll(".planner-nav [data-view]").forEach((button) => {
         if (button.dataset.view === view) button.setAttribute("aria-current", "page");
         else button.removeAttribute("aria-current");
     });
-    const titleKey = { overview: "viewOverview", budget: "viewBudget", tasks: "viewTasks", saved: "viewSaved", profile: "viewProfile" }[view];
+    const titleKey = { overview: "viewOverview", budget: "viewBudget", tasks: "viewTasks", housing: "viewHousing", saved: "viewSaved", profile: "viewProfile" }[view];
     plannerEl("plannerViewTitle").dataset.i18n = titleKey;
     plannerText("plannerViewTitle", accountT(titleKey));
     plannerText("plannerViewDescription", accountT(`${view}Description`, { name: accountState.user?.displayName || "" }));
@@ -84,6 +85,7 @@ function openPlanDialog(isNew = false) {
 
 function renderPlannerOverview() {
     window.JSGAccountRoute?.render();
+    window.JSGAccountHousing?.render();
     const plan = selectedPlan();
     const goal = JSGPlanner.goal(plan, todayLocal());
     plannerEl("plannerOnboarding").hidden = goal.target > 0;
