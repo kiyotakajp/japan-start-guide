@@ -14,6 +14,66 @@
     Object.assign(copy.ru, { management: "Сборы за обслуживание дома / месяц", draftNote: "Вспомогательный расчёт не сохраняется в аккаунт целиком. В маршрут переносится только аренда; остальные расходы уточняются отдельно." });
     Object.assign(copy.en, { management: "Building management / month", draftNote: "This comparison calculation is not saved to your account in full. Only rent transfers to the route; other costs must be adjusted separately." });
     Object.assign(copy.jp, { management: "月額管理費・共益費", draftNote: "この比較試算全体はアカウントに保存されません。家賃のみルートへ転記し、その他の費用は別途調整してください。" });
+    Object.assign(copy.ru, {
+        planning: "Ориентиры дополнительных расходов", planningNote: "Примерный сценарий на одного человека, не тариф и не статистика выбранного города. Суммы могут быть ниже или выше; включённые в аренду услуги повторно не добавляй.",
+        planningBasis: "Из чего получились ориентиры", planningRent: "Для прикидки взята аренда {rent} в месяц. Её можно изменить в расчёте ниже.", needsRent: "Зависит от аренды — укажи её ниже", estimatedMonthly: "Жильё в месяц с платежами", estimatedUpfront: "Первый месяц и запас на заселение", estimatedTotal: "Ориентир на весь срок", estimateFill: "Заполнить пустые поля ориентирами", estimateFilled: "Подставлены средние значения диапазонов, не подтверждённые тарифы. Уже введённые суммы сохранены.",
+        exclusions: "Депозит и первый месяц уже входят в итог. Не включены перелёт, питание, транспорт, отдельный переезд, подключение интернета, продление и возможные доплаты при выезде. Реальный график оплаты уточни: общежитие может требовать оплату сразу за семестр.",
+        utilitiesPlan: "JASSO 2023: коммунальные в среднем 8 000 ¥ по Японии. Для планирования добавлены 4–6 тыс. на интернет и 0–4 тыс. сезонного запаса. Это модель 12–18 тыс., не городской тариф; отопление и кондиционер могут стоить больше.",
+        managementPlan: "Ориентир HOME’S: 5–10% аренды. Если сбор уже включён, введи 0.",
+        feesPlan: "Сценарий: 1 аренда — невозвратный платёж владельцу, 1,1 — агенту, 0,5–1 — запас на гаранта; 25–40 тыс. на страховку и ключи; 50–100 тыс. — наш резерв на базовые вещи. Итого 2,6–3,1 аренды + 75–140 тыс. Депозит и сама аренда сюда не входят. Это расчётные допущения на основе примеров HOME’S, не обязательные платежи.",
+        depositPlan: "Для запаса заложены 1–2 аренды; встречаются варианты без депозита. Возвращается не обязательно целиком: возможны удержания по договору.",
+        roomUtilities: "Коммунальные и интернет из показанного примера комнаты. Не прибавляй их второй раз.",
+        shareUtilities: "Пример пакета BORDERLESS HOUSE: 13 000 ¥. Это ориентир для шэрхауса, не тариф другого оператора.",
+        shareIncluded: "В этом сценарии отдельное обслуживание не добавляем: используем пакет показанного оператора. Проверь счёт.",
+        shareFees: "Japan FAQ BORDERLESS HOUSE: 45 000 ¥ сборов; ещё 12 000 ¥, если брать постельный комплект. Не средняя цена всех шэрхаусов.",
+        shareDeposit: "В выбранном сценарии Japan FAQ отдельный возвращаемый депозит не заложен. Это не обещание отсутствия депозита: на других страницах оператора условия отличаются — запроси счёт.",
+        dormUtilities: "Модель: от 0, если всё включено, до 18 000 ¥ при отдельной оплате. В примере ISI Tokyo коммунальные и интернет включены; условия своей школы проверь отдельно.",
+        dormManagement: "В сценарии отдельного ежемесячного сбора нет; сбор за инфраструктуру учтён в разовых платежах по примеру ISI Tokyo.",
+        dormFees: "Пример ISI Tokyo 2026/27: вступительный сбор 40 тыс., инфраструктура 30 тыс., уборка 10–20 тыс. Итого 80–90 тыс. Не тариф выбранной школы или другого кампуса; возможны повторные сборы при продлении.",
+        dormDeposit: "Наш запас для планирования: 0–1 аренда. Это не статистика и не требование школы. Уточни возвращаемость и условия удержания.",
+        transfer: "Переносится только аренда. Коммунальные и обслуживание учти в расходах на жизнь, а сборы и депозит — в разовых расходах, без повторного добавления."
+    });
+    Object.assign(copy.en, {
+        planning: "Extra-cost planning ranges", planningNote: "An illustrative one-person scenario, not a quote or city-level statistics. Actual costs may be lower or higher. Do not add services already included in rent.",
+        planningBasis: "How these estimates are built", planningRent: "This scenario uses {rent} rent per month. You can change it in the calculator below.", needsRent: "Depends on rent — enter it below", estimatedMonthly: "Monthly housing with charges", estimatedUpfront: "First month and move-in reserve", estimatedTotal: "Estimated funds for the full stay", estimateFill: "Fill empty fields with estimates", estimateFilled: "Range midpoints added, not confirmed quotes. Existing entries were kept.",
+        exclusions: "The deposit and first month are already in the total. Flights, food, transport, a separate move, internet installation, renewals and possible exit extras are excluded. Confirm the payment schedule: a dorm may require a full term upfront.",
+        utilitiesPlan: "JASSO 2023 national utility average: ¥8,000. Our model adds ¥4–6k for internet and ¥0–4k seasonal reserve: ¥12–18k, not a city tariff. Heating or cooling can cost more.",
+        managementPlan: "HOME’S reference: 5–10% of rent. Enter 0 if already included.",
+        feesPlan: "Scenario: 1 rent for key money, 1.1 for the agent, 0.5–1 reserved for a guarantor; ¥25–40k for insurance and keys; our ¥50–100k allowance for essentials. Total: 2.6–3.1 rents + ¥75–140k. Deposit and rent itself are separate. Planning assumptions informed by HOME’S examples, not mandatory charges.",
+        depositPlan: "Reserve 1–2 rents; deposit-free options exist. The refund may be reduced by contractual deductions.",
+        roomUtilities: "Utilities and internet from this room example. Do not add them again.",
+        shareUtilities: "BORDERLESS HOUSE package example: ¥13,000. A share-house reference, not another operator’s quote.",
+        shareIncluded: "No separate management charge in this scenario: the displayed operator package is used. Check the invoice.",
+        shareFees: "BORDERLESS HOUSE Japan FAQ: ¥45,000 initial charges plus an optional ¥12,000 bedding set. Not an average across share houses.",
+        shareDeposit: "No separate refundable deposit is budgeted in this Japan FAQ scenario. This is not a promise: other operator pages show different terms. Request an invoice.",
+        dormUtilities: "Model: ¥0 if included, up to ¥18,000 if billed separately. ISI Tokyo’s example includes utilities and internet; check your own school.",
+        dormManagement: "No separate monthly charge in this scenario; the facility charge is included in one-off costs using ISI Tokyo’s example.",
+        dormFees: "ISI Tokyo 2026/27 example: ¥40k admission + ¥30k facilities + ¥10–20k cleaning = ¥80–90k. Not your selected school’s or another campus’s quote. Extensions may carry additional charges.",
+        dormDeposit: "Our planning reserve: 0–1 rent. Not statistics or a school requirement. Confirm refund and deduction terms.",
+        transfer: "Only rent transfers. Include utilities and management in living costs, and fees and deposits in one-off costs, without double counting."
+    });
+    Object.assign(copy.jp, {
+        planning: "家賃以外の計画用目安", planningNote: "1人分の試算例であり、見積書や都市別統計ではありません。実際は上下します。家賃に含まれるサービスを重複加算しないでください。",
+        planningBasis: "目安の根拠と計算方法", planningRent: "月額家賃{rent}で試算しています。下の計算欄で変更できます。", needsRent: "家賃によるため下に入力", estimatedMonthly: "諸費用込みの月額住居費", estimatedUpfront: "初月と入居準備の予算", estimatedTotal: "全期間の資金目安", estimateFill: "空欄に目安を入力", estimateFilled: "幅の中間値を入力しました。確定料金ではありません。入力済みの金額は保持しました。",
+        exclusions: "敷金と初月は総額に含みます。航空券、食費、交通費、別途の引越し、回線工事、更新・退去時の追加費用は対象外。寮は学期分の前払いが必要な場合があるため支払日程を確認してください。",
+        utilitiesPlan: "JASSO 2023年の全国平均光熱費は8,000円。計画用にネット4〜6千円、季節予備費0〜4千円を加え、1.2〜1.8万円としました。都市別料金ではなく、冷暖房でさらに増える場合があります。",
+        managementPlan: "HOME’Sの目安は家賃の5〜10%。込みの場合は0に変更。",
+        feesPlan: "想定：礼金1か月、仲介1.1か月、保証会社用予算0.5〜1か月、保険・鍵2.5〜4万円、生活用品用の独自予算5〜10万円。計2.6〜3.1か月分＋7.5〜14万円。家賃・敷金は別計上。HOME’Sの例を参考にした仮定であり、必須料金ではありません。",
+        depositPlan: "予算に家賃1〜2か月分を確保。敷金なし物件もあります。契約による控除で全額返還されない場合があります。",
+        roomUtilities: "表示の部屋例の光熱費・ネット料金。二重加算しないでください。",
+        shareUtilities: "BORDERLESS HOUSEの例は13,000円。他社の確定料金ではありません。",
+        shareIncluded: "この試算では表示運営者のパッケージを使い、別途管理費は加算しません。請求書を確認。",
+        shareFees: "BORDERLESS HOUSE日本FAQの初期費用45,000円＋希望時の寝具12,000円。全シェアハウスの平均ではありません。",
+        shareDeposit: "この日本FAQの想定では別途の返還可能な敷金を計上しません。敷金不要の保証ではなく、他ページとは条件が異なるため請求書で確認。",
+        dormUtilities: "込みなら0円、別払いなら最大18,000円を想定。ISI東京の例は光熱費・ネット込みですが、自分の学校に確認してください。",
+        dormManagement: "この想定では月額の別管理費は加えず、ISI東京の施設費例を一時費用に計上します。",
+        dormFees: "ISI東京2026/27の例：入寮4万円＋施設3万円＋清掃1〜2万円＝8〜9万円。選択学校・別校舎の料金ではなく、延長時の追加費用も要確認。",
+        dormDeposit: "独自の計画用予備費は家賃0〜1か月分。統計や学校の要件ではありません。返金・控除条件を確認してください。",
+        transfer: "家賃のみ転記。光熱費・管理費は生活費、諸費用・敷金は一時費用に重複なく計上してください。"
+    });
+    copy.ru.modelZero = "0 в этом сценарии — проверь, нет ли отдельного платежа.";
+    copy.en.modelZero = "0 in this scenario — check for separate charges.";
+    copy.jp.modelZero = "この想定では0円。別途請求がないか要確認。";
     const types = ["dorm", "share", "apartment"];
     const placeNames = { Chiba: ["Тиба", "Chiba", "千葉"], Saitama: ["Сайтама", "Saitama", "埼玉"], Hyogo: ["Хёго", "Hyogo", "兵庫"], Shiga: ["Сига", "Shiga", "滋賀"], Kinki: ["Кинки (Кансай)", "Kinki (Kansai)", "近畿"], Kanto: ["Канто", "Kanto", "関東"], Chubu: ["Тюбу", "Chubu", "中部"], Kyushu: ["Кюсю", "Kyushu", "九州"], Tohoku: ["Тохоку", "Tohoku", "東北"], Hokkaido: ["Хоккайдо", "Hokkaido", "北海道"], Chugoku: ["Тюгоку", "Chugoku", "中国地方"] };
     const el = (tag, value, cls) => { const e = document.createElement(tag); if (value !== undefined) e.textContent = value; if (cls) e.className = cls; return e; };
@@ -52,9 +112,8 @@
                 if (stale) detail.append(el("p", c.stale, "housing-warning"));
                 detail.append(link(c.source, item.url), el("small", `${c.checked}: ${item.checked}`));
             } else detail.append(el("p", c.none));
-            const dl = el("dl", undefined, "housing-cost-lines");
-            for (const [title, value] of [[c.utilities, item?.utilities ?? null], [c.management, null], [c.fees, null], [c.deposit, null]]) { const row = el("div"); row.append(el("dt", title), el("dd", money(value))); dl.append(row); }
-            detail.append(dl);
+            const planningPanel = el("div", undefined, "housing-planning");
+            detail.append(planningPanel);
             if (selected === "dorm" && /^https:\/\//.test(context.school?.url || "")) detail.append(link(c.schoolSite, context.school.url));
             const details = el("details", undefined, "housing-calculator"); details.append(el("summary", c.estimate));
             const fields = el("div", undefined, "housing-fields"), inputs = {};
@@ -64,10 +123,41 @@
                 if (key === "months" && context.months) input.readOnly = true;
                 inputs[key] = input; label.append(input); fields.append(label);
             }
-            details.append(fields, el("p", c.utilitiesNote, "housing-muted"), el("p", c.draftNote, "housing-muted"));
+            const fill = el("button", c.estimateFill, "btn btn-secondary"); fill.type = "button"; fill.dataset.housingFill = "";
+            const fillStatus = el("p"); fillStatus.setAttribute("role", "status");
+            details.append(fill, fillStatus, fields, el("p", c.utilitiesNote, "housing-muted"), el("p", c.draftNote, "housing-muted"));
             const totals = el("div", undefined, "housing-totals"); totals.setAttribute("role", "status"); details.append(totals, el("p", c.formula, "housing-muted"));
             const actions = el("div", undefined, "housing-actions"), confirm = el("div", undefined, "housing-confirm"); confirm.hidden = true;
             const status = el("p", applied ? c.applied : ""); status.setAttribute("role", "status");
+            function getPlanning() { return root.JSGHousingData.planning({ type: selected, rent: inputs.rent.value, city, school: context.school?.name }); }
+            function renderPlanning() {
+                const plan = getPlanning(), summary = root.JSGHousingData.planningTotal(plan, inputs.months.value);
+                const basisWasOpen = planningPanel.querySelector("details")?.open;
+                planningPanel.replaceChildren(el("h4", c.planning), el("p", c.planningNote, "housing-muted"));
+                if (Date.now() - Date.parse(plan.checked + "T00:00:00Z") > 90 * 86400000) planningPanel.append(el("p", c.stale, "housing-warning"));
+                if (plan.rent !== null) planningPanel.append(el("small", c.planningRent.replace("{rent}", money(plan.rent))));
+                const dl = el("dl", undefined, "housing-cost-lines");
+                for (const [key, cost] of Object.entries(plan.costs)) {
+                    const row = el("div"); row.dataset.housingCost = key;
+                    const value = el("dd", cost ? `≈ ${range(cost)}` : c.needsRent);
+                    if (cost?.high === 0) value.append(el("small", c.modelZero));
+                    row.append(el("dt", c[key]), value); dl.append(row);
+                }
+                planningPanel.append(dl);
+                if (summary) {
+                    const budget = el("dl", undefined, "housing-plan-summary");
+                    const duration = `${inputs.months.value} ${initial.language === "jp" ? "か月" : initial.language === "en" ? "months" : "мес."}`;
+                    for (const [key, label] of [["monthly", c.estimatedMonthly], ["upfront", c.estimatedUpfront], ["total", `${c.estimatedTotal} · ${duration}`]]) {
+                        const row = el("div"); row.append(el("dt", label), el("dd", `≈ ${range(summary[key])}`)); budget.append(row);
+                    }
+                    planningPanel.append(budget);
+                }
+                planningPanel.append(el("p", c.exclusions, "housing-muted"));
+                const basis = el("details"); basis.open = Boolean(basisWasOpen); basis.append(el("summary", c.planningBasis));
+                for (const [key, cost] of Object.entries(plan.costs)) if (cost) { const p = el("p"); p.append(el("strong", `${c[key]}: `), document.createTextNode(c[cost.basis])); basis.append(p); }
+                for (const source of plan.sources) basis.append(link(`${source.name} ↗`, source.url));
+                basis.append(el("small", `${c.checked}: ${plan.checked}`)); planningPanel.append(basis);
+            }
             function refresh() {
                 const values = Object.fromEntries(Object.entries(inputs).map(([key, field]) => [key, field.value]));
                 Object.assign(draft, values);
@@ -76,9 +166,15 @@
                 const result = valid ? root.JSGHousingData.calculate(values) : null;
                 totals.replaceChildren();
                 if (!result) totals.append(el("p", c.invalid));
-                else { totals.append(el("span", result.complete ? c.total : c.incomplete), el("strong", money(result.subtotal)), el("p", `${c.upfront}: ${money(result.upfront)}`)); }
+                else { totals.append(el("span", result.complete ? (draft.estimated ? c.estimatedTotal : c.total) : c.incomplete), el("strong", `${draft.estimated ? "≈ " : ""}${money(result.subtotal)}`), el("p", `${c.upfront}: ${money(result.upfront)}`)); }
+                renderPlanning();
                 return valid ? root.JSGHousingData.money(values.rent) : null;
             }
+            fill.addEventListener("click", () => {
+                const plan = getPlanning();
+                for (const [key, cost] of Object.entries(plan.costs)) if (cost && inputs[key].value === "" && !inputs[key].validity.badInput) inputs[key].value = cost.value;
+                draft.estimated = true; confirm.hidden = true; refresh(); fillStatus.textContent = c.estimateFilled;
+            });
             Object.values(inputs).forEach(input => input.addEventListener("input", () => { confirm.hidden = true; status.textContent = ""; refresh(); }));
             refresh();
             if (context.onApply && city === root.JSGHousingData.cityKey(context.city)) {

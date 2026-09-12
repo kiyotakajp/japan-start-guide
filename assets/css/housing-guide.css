@@ -20,6 +20,13 @@
 .housing-cost-lines > div { display:grid; grid-template-columns:minmax(0,1fr) max-content; gap:20px; padding:10px 0; border-bottom:1px solid var(--ui-line); }
 .housing-cost-lines dt { color:var(--ui-muted); font-size:.875rem; }
 .housing-cost-lines dd { margin:0; text-align:right; overflow-wrap:anywhere; }
+.housing-cost-lines dd small { max-width:24ch; margin-top:4px; font-size:.75rem; }
+.housing-planning { margin-top:24px; padding-top:20px; border-top:1px solid var(--ui-line); }
+.housing-planning details a { display:block; margin-top:10px; }
+.housing-plan-summary { display:grid; gap:16px; margin:20px 0; padding:18px; border-radius:14px; background:var(--ui-soft); }
+.housing-plan-summary dt { font-size:.85rem; line-height:1.5; color:var(--ui-muted); }
+.housing-plan-summary dd { margin:5px 0 0; font-weight:650; font-size:clamp(1rem,2vw,1.2rem); line-height:1.5; overflow-wrap:anywhere; }
+.housing-calculator > [data-housing-fill] { margin-top:16px; }
 .housing-guide details { margin-top:16px; border-top:1px solid var(--ui-line); padding-top:14px; }
 .housing-guide summary { cursor:pointer; font-weight:650; line-height:1.5; padding:4px 0; }
 .housing-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; margin:18px 0; }

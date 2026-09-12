@@ -36,6 +36,54 @@
             platforms: platforms.filter(item => item.cities.includes(key)) };
     }
     const money = value => ["number", "string"].includes(typeof value) && String(value).trim() !== "" && Number.isSafeInteger(Number(value)) && Number(value) >= 0 && Number(value) <= 100000000 ? Number(value) : null;
+    const planningSources = Object.freeze({
+        utilities: { name: "JASSO · 2023", url: "https://www.studyinjapan.go.jp/en/life/cost-of-living/" },
+        internet: { name: "SoftBank · Internet", url: "https://www.softbank.jp/en/internet/" },
+        management: { name: "HOME’S · 管理費", url: "https://www.homes.co.jp/cont/money/money_00205/" },
+        fees: { name: "HOME’S · 初期費用", url: "https://www.homes.co.jp/cont/rent/rent_01089/" },
+        share: { name: "BORDERLESS HOUSE · Japan FAQ", url: "https://www.borderless-house.com/jp/sharehouse/kyoto_kinugasa/" },
+        dorm: { name: "ISI · Tokyo accommodation fees", url: "https://www.isi-education.com/application/fee/accommodation-fee-tokyo" }
+    });
+    // Planning scenarios, NOT city statistics or a quote from the selected school.
+    // Keep rent/advance rent and the deposit outside one-off fees to avoid double counting.
+    function planning({ type, rent, city, school } = {}) {
+        if (!["apartment", "share", "dorm"].includes(type)) return null;
+        const r = money(rent), band = (low, high, basis) => ({ low, high, value: Math.ceil((low + high) / 2), basis });
+        const item = get(city, school).examples.find(value => value.type === type && value.applicable);
+        let costs, sources;
+        if (type === "apartment") {
+            costs = {
+                utilities: band(12000, 18000, "utilitiesPlan"),
+                management: r === null ? null : band(Math.ceil(r * .05), Math.ceil(r * .10), "managementPlan"),
+                fees: r === null ? null : band(Math.ceil(r * 2.6) + 75000, Math.ceil(r * 3.1) + 140000, "feesPlan"),
+                deposit: r === null ? null : band(r, r * 2, "depositPlan")
+            };
+            sources = ["utilities", "internet", "management", "fees"];
+        } else if (type === "share") {
+            costs = {
+                utilities: band(item?.utilities ?? 13000, item?.utilities ?? 13000, item ? "roomUtilities" : "shareUtilities"),
+                management: band(0, 0, "shareIncluded"),
+                fees: band(45000, 57000, "shareFees"),
+                deposit: band(0, 0, "shareDeposit")
+            };
+            sources = ["share"];
+        } else {
+            costs = {
+                utilities: band(0, 18000, "dormUtilities"),
+                management: band(0, 0, "dormManagement"),
+                fees: band(80000, 90000, "dormFees"),
+                deposit: r === null ? null : band(0, r, "dormDeposit")
+            };
+            sources = ["utilities", "internet", "dorm"];
+        }
+        return { type, rent: r, costs, sources: sources.map(key => planningSources[key]), checked };
+    }
+    function planningTotal(plan, months) {
+        if (!plan || plan.rent === null || Object.values(plan.costs).some(cost => !cost)) return null;
+        const results = ["low", "high"].map(edge => calculate({ months, rent: plan.rent, ...Object.fromEntries(Object.entries(plan.costs).map(([key, value]) => [key, value[edge]])) }));
+        if (results.some(result => !result?.complete)) return null;
+        return Object.fromEntries(["monthly", "upfront", "total"].map(key => [key, { low: results[0][key], high: results[1][key] }]));
+    }
     function calculate(values) {
         const months = Number(values.months);
         if (!Number.isInteger(months) || months < 1 || months > 72) return null;
@@ -51,5 +99,5 @@
         if (!item || money(state.rent) === null || money(value?.rent) !== money(state.rent)) return null;
         return { id: item.id, rent: money(state.rent), checked: item.checked };
     }
-    root.JSGHousingData = Object.freeze({ get, cities, cityKey, calculate, reference, money, checked, statisticsUrl });
+    root.JSGHousingData = Object.freeze({ get, cities, cityKey, calculate, reference, money, planning, planningTotal, checked, statisticsUrl });
 })(globalThis);

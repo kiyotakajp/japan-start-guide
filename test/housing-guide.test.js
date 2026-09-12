@@ -93,3 +93,63 @@ test("old snapshots warn and require a manually rechecked rent instead of automa
     assert.equal(calls.length,0);
     assert.equal(host.querySelector(".housing-confirm").hidden,true);
 });
+
+test("apartment planning separates rent, setup and deposit and scales only monthly charges with duration", t => {
+    const {data}=fixture(t), plan=data.planning({type:"apartment",rent:60000,city:"Kyoto"});
+    assert.deepEqual([plan.costs.utilities.low,plan.costs.utilities.high],[12000,18000]);
+    assert.deepEqual([plan.costs.management.low,plan.costs.management.high],[3000,6000]);
+    assert.deepEqual([plan.costs.fees.low,plan.costs.fees.high],[231000,326000]);
+    assert.deepEqual([plan.costs.deposit.low,plan.costs.deposit.high],[60000,120000]);
+    const a=data.planningTotal(plan,12), b=data.planningTotal(plan,24);
+    assert.equal(a.monthly.low,75000); assert.equal(a.monthly.high,84000);
+    assert.equal(a.upfront.low,366000); assert.equal(a.total.low,1191000);
+    assert.equal(b.total.low-a.total.low,12*a.monthly.low);
+    assert.equal(b.upfront.low,a.upfront.low);
+    assert.equal(data.planningTotal(plan,0),null);
+    assert.equal(data.planningTotal(data.planning({type:"apartment",rent:""}),12),null);
+    assert.equal(data.planningTotal(data.planning({type:"apartment",rent:-1}),12),null);
+    assert.equal(data.planning({type:"travel",rent:60000}),null);
+});
+
+test("planning inputs fill only blanks, stay estimates, and never write to a route without confirmation", t => {
+    const {host,w,calls}=fixture(t);
+    const utilities=host.querySelector('[data-housing-input="utilities"]');
+    utilities.value="7777"; utilities.dispatchEvent(new w.Event("input"));
+    assert.ok(host.querySelector(".housing-plan-summary"));
+    host.querySelector('[data-housing-fill]').click();
+    assert.equal(utilities.value,"7777");
+    assert.equal(host.querySelector('[data-housing-input="management"]').value,"5160");
+    assert.equal(host.querySelector('[data-housing-input="fees"]').value,"303580");
+    assert.equal(host.querySelector('[data-housing-input="deposit"]').value,"103200");
+    assert.equal(calls.length,0);
+    assert.match(host.querySelector('.housing-totals').textContent,/Ориентир|≈/);
+    host.querySelector('[data-housing-apply]').click();
+    assert.equal(calls.length,0);
+    host.querySelector('.housing-confirm button').click();
+    assert.equal(calls.length,1); assert.equal('fees' in calls[0],false);
+    const rent=host.querySelector('[data-housing-input="rent"]');
+    rent.value="50000"; rent.dispatchEvent(new w.Event("input"));
+    assert.match(host.querySelector('[data-housing-cost="management"]').textContent,/2\s*500/);
+    assert.equal(host.querySelector('[data-housing-input="management"]').value,"5160");
+});
+
+test("all planning scenarios translate, shared bundles are not doubled, and other-school dorms still need rent", t => {
+    for(const language of ["ru","en","jp"]) for(const housing of ["apartment","share","dorm"]) {
+        const {host,calls}=fixture(t,{language,housing,school:{name:"Kyoto Minsai"}});
+        assert.equal(host.querySelectorAll('[data-housing-cost]').length,4);
+        if(language!=="ru")assert.doesNotMatch(host.textContent,/[А-Яа-яЁё]/);
+        assert.doesNotMatch(host.textContent,/undefined|NaN/);
+        host.querySelector('[data-housing-fill]').click();
+        assert.equal(calls.length,0);
+        if(housing==="share") {
+            assert.equal(host.querySelector('[data-housing-input="utilities"]').value,"13000");
+            assert.equal(host.querySelector('[data-housing-input="management"]').value,"0");
+            assert.equal(host.querySelector('[data-housing-input="fees"]').value,"51000");
+            assert.equal(host.querySelector('[data-housing-input="deposit"]').value,"0");
+        }
+        if(housing==="dorm") {
+            assert.equal(host.querySelector('[data-housing-input="rent"]').value,"");
+            assert.equal(host.querySelector('.housing-plan-summary'),null);
+        }
+    }
+});

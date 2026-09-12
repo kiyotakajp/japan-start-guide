@@ -34,7 +34,8 @@ the same numeric source data in `assets/js/housing-data.js`.
   room 2A-1, private room, 65,000 rent + 13,000 utilities/internet. Occupied at check.
   [Operator eligibility](https://borderless-house.com/jp/contact/): single individuals
   aged 18–35, minimum one month; room-specific restrictions must be rechecked.
-  No global initial fee is used: different official pages showed different figures.
+  No universal confirmed initial fee is claimed: operator pages conflict. The
+  optional planning scenario below identifies which FAQ example it uses.
 - [ISI accommodation](https://www.isi-education.com/school/accommodation/):
   displayed starting rates Tokyo 55,000, Kyoto 53,000, Osaka 100,000, Nagano 32,000.
   These are lower bounds across room categories, not single-room quotes or city
@@ -89,3 +90,62 @@ advice, or a binding landlord payment schedule.
 - Local fixture account: saved a Kyoto route with the confirmed rent, reloaded
   the account and checked city, duration, housing type and source display.
   No production account data, mail settings or database schema was changed.
+
+## Additional-cost scenarios — added 2026-09-13
+
+These are explicitly **planning assumptions**, not city-level statistics or
+confirmed bills. No assumptions overwrite a saved route. The UI shows ranges and
+an optional button fills only blank calculator fields with their midpoints.
+User-entered values (including zero) are preserved. Only rent can transfer to the
+route using the existing confirmation. Estimated calculator totals keep an ≈ label.
+
+### Apartment scenario
+
+- [JASSO's national chart](https://www.studyinjapan.go.jp/en/life/cost-of-living/)
+  shows utilities of ¥8,000 in the 2023 student survey. The figure was visually
+  verified in its linked chart `en/entry-img/living_cost2.png`.
+- [SoftBank](https://www.softbank.jp/en/internet/) shows apartment 1Gbps basic
+  internet at ¥4,180, with a ¥330 increase announced for December 2026; equipment,
+  installation and contract conditions are separate. This is an operator example,
+  not an endorsement or an average.
+- Our rounded utilities+internet scenario is ¥12–18k: ¥8k base, ¥4–6k internet,
+  and ¥0–4k seasonal reserve. It is not a confidence interval or a maximum.
+- [HOME’S management guide](https://www.homes.co.jp/cont/money/money_00205/)
+  gives 5–10% of rent as a reference. The model uses that range, allowing manual 0
+  where already included. Water included in management must not be added twice.
+- [HOME’S initial-cost examples](https://www.homes.co.jp/cont/rent/rent_01089/)
+  distinguish deposit, key money, advance rent, agent, insurance and keys.
+  Our scenario chooses key money = 1 rent, agent = 1.1 rents, **our guarantor reserve**
+  = 0.5–1 rent, insurance+keys = ¥25–40k and **our essentials reserve** = ¥50–100k.
+  Fees therefore equal 2.6–3.1 rents + ¥75–140k. These chosen assumptions are not
+  universally required. Deposit is a separate 1–2 rent reserve; zero-deposit
+  listings exist. No advance rent is inside the fee figure.
+
+### Furnished share-house and dormitory scenarios
+
+- Share-house model uses the Japan FAQ on the checked
+  [Kyoto-Kinugasa page](https://www.borderless-house.com/jp/sharehouse/kyoto_kinugasa/):
+  ¥45k initial charges + optional ¥12k bedding. ¥13k utilities/internet is the room
+  example; no separate monthly management or refundable deposit is budgeted in
+  this scenario. Other operator pages conflict, so **zero is a stated assumption,
+  not a verified exemption**. Do not confuse the page's Korea/Taiwan fees with Japan.
+  Other share houses use this only as a clearly identified comparison scenario.
+- Dormitory model references [ISI Tokyo's 2026/27 table](https://www.isi-education.com/application/fee/accommodation-fee-tokyo):
+  entrance+facilities+cleaning total ¥80–90k. This does **not** become a tariff for
+  Kyoto, Osaka, Nagano or a different school. ISI Tokyo includes utilities/internet;
+  our generic dorm scenario spans ¥0–18k in case the selected school bills them
+  separately. Monthly management is not added separately. A 0–1 rent deposit
+  reserve is our assumption, not a sourced school requirement. Dorm rent is still
+  required from the user when the catalogue only has a starting rate or wrong school.
+
+Each scenario shows the monthly range, first-month-plus-fees/deposit reserve and
+whole-stay range using one selected rent amount explicitly displayed above them.
+Deposit and first month appear once in the whole-stay total. Only monthly charges
+scale with duration. This does not simulate a landlord's billing calendar.
+Flights, food, transport, a separate move, internet installation, renewals and
+possible exit extras are excluded; users must add them to their main budget.
+No automatic city-specific or winter uplift is invented.
+
+Additional-cost verification: 197 automated tests passed. The new ranges, empty-field
+fill action, preserved manual values, estimate labels and RU/EN/JP wrapping were
+checked in Chromium at 320px; the existing route rent did not change on fill.
