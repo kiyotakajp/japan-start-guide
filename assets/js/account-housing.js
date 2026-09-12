@@ -85,6 +85,13 @@
             context.append(el("p",c.context,"planner-muted"),facts);
         }else context.append(el("p",c.empty,"planner-muted"));
         context.append(link(c.edit,route?`personal-route.html?saved=${route.metadata.goal}${m.state?"&edit=study":""}#result`:"personal-route.html"));host.append(context);
+        if (window.JSGHousingGuide) {
+            const guide = el("section"); host.append(guide);
+            const school = window.JSGStudyPlan.schools(window.JSGGuideCatalog).find(item => item.id === m.state?.school);
+            window.JSGHousingGuide.mount(guide, { city: m.city, months: m.state?.months, housing: m.state?.housing, rent: m.state?.rent, school,
+                language: currentLanguage, travel: route?.metadata?.goal === "travel",
+                routeUrl: route ? `personal-route.html?saved=${route.metadata.goal}${m.state ? "&edit=study" : ""}#result` : "personal-route.html" });
+        }
         const panel=el("article",undefined,"account-panel planner-card housing-next");
         panel.append(el("p",`${c.progress} · ${m.done} / ${m.steps.length}`,"planner-muted"));
         const progress=el("progress");progress.className="planner-progress";progress.max=m.steps.length;progress.value=m.done;progress.setAttribute("aria-label",c.progress);panel.append(progress);

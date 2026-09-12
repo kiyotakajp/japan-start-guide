@@ -1,0 +1,39 @@
+.housing-guide { min-width:0; margin:20px 0; padding:clamp(16px,2.5vw,26px); border:1px solid var(--ui-line); border-radius:20px; background:var(--ui-soft); color:var(--ui-ink); }
+.housing-guide *, .housing-guide *::before, .housing-guide *::after { box-sizing:border-box; min-width:0; }
+.housing-guide h3 { margin:0 0 10px; font-size:clamp(1.15rem,2.5vw,1.45rem); }
+.housing-guide h4 { margin:0; font-size:1.1rem; }
+.housing-guide p { margin:10px 0; line-height:1.6; }
+.housing-guide small { display:block; line-height:1.5; color:var(--ui-muted); }
+.housing-guide a { color:var(--ui-accent); overflow-wrap:anywhere; line-height:1.5; }
+.housing-muted { color:var(--ui-muted); font-size:.875rem; }
+.housing-controls { margin:18px 0; }
+.housing-guide label { display:grid; gap:8px; font-size:.875rem; line-height:1.5; }
+.housing-guide :is(input, select) { width:100%; max-width:100%; min-height:46px; padding:10px 12px; font:inherit; font-size:16px; color:var(--ui-ink); background:var(--ui-surface); border:1px solid var(--ui-line); border-radius:10px; }
+.housing-guide :is(input, select):disabled { opacity:1; }
+.housing-types { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin:18px 0; }
+.housing-types button { display:flex; flex-direction:column; gap:8px; text-align:left; justify-content:space-between; padding:14px; min-height:94px; border:1px solid var(--ui-line); border-radius:14px; background:var(--ui-surface); color:var(--ui-ink); font:inherit; cursor:pointer; white-space:normal; }
+.housing-types button[aria-pressed="true"] { border-color:var(--ui-accent); box-shadow:inset 0 0 0 1px var(--ui-accent); }
+.housing-types span { color:var(--ui-muted); font-size:.8rem; line-height:1.5; }
+.housing-example { padding:18px; background:var(--ui-surface); border-radius:16px; }
+.housing-price { display:block; font-size:clamp(1.4rem,3vw,1.9rem); line-height:1.35; margin:12px 0 4px; overflow-wrap:anywhere; }
+.housing-cost-lines { margin:20px 0; }
+.housing-cost-lines > div { display:grid; grid-template-columns:minmax(0,1fr) max-content; gap:20px; padding:10px 0; border-bottom:1px solid var(--ui-line); }
+.housing-cost-lines dt { color:var(--ui-muted); font-size:.875rem; }
+.housing-cost-lines dd { margin:0; text-align:right; overflow-wrap:anywhere; }
+.housing-guide details { margin-top:16px; border-top:1px solid var(--ui-line); padding-top:14px; }
+.housing-guide summary { cursor:pointer; font-weight:650; line-height:1.5; padding:4px 0; }
+.housing-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; margin:18px 0; }
+.housing-totals { display:grid; gap:8px; padding:16px; border-radius:12px; background:var(--ui-soft); }
+.housing-totals strong { font-size:1.4rem; overflow-wrap:anywhere; }
+.housing-actions { display:grid; gap:12px; margin-top:20px; }
+.housing-guide .btn { height:auto; white-space:normal; max-width:100%; line-height:1.5; padding:12px 18px; overflow-wrap:anywhere; }
+.housing-confirm { margin-top:16px; padding:16px; border:1px solid var(--ui-accent); border-radius:12px; }
+.housing-confirm button { margin:8px 8px 0 0; }
+.housing-warning { padding:12px; border-left:3px solid var(--ui-accent); background:var(--ui-soft); font-size:.875rem; }
+.housing-provider { display:grid; gap:6px; margin:16px 0; }
+.housing-guide [aria-invalid="true"] { outline:2px solid var(--ui-accent); }
+.housing-guide :focus-visible { outline:3px solid var(--ui-accent); outline-offset:3px; }
+#housingPreparation > .housing-guide { grid-column:1 / -1; }
+.route-guided [data-flow-housing] > .housing-guide { margin:0; border:0; border-radius:0; background:transparent; }
+@media(max-width:600px) { .housing-types { grid-template-columns:minmax(0,1fr); gap:8px; } .housing-types button { min-height:60px; flex-direction:row; align-items:center; gap:12px; } .housing-types span { text-align:right; max-width:55%; } .housing-fields { grid-template-columns:minmax(0,1fr); } .housing-example { padding:14px; } .housing-cost-lines > div { grid-template-columns:minmax(0,1fr); gap:4px; } .housing-cost-lines dd { text-align:left; } .route-guided [data-flow-housing] > .housing-guide { padding:12px; } }
+@media print { .housing-actions,.housing-confirm,.housing-controls { display:none; } }

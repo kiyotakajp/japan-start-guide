@@ -25,6 +25,8 @@ const budgetSource = await read("assets/js/route-budget.js");
 const inquirySource = await read("assets/js/school-inquiry.js");
 const continuationSource = await read("assets/js/study-continuation.js");
 const overviewSource = await read("assets/js/route-overview.js");
+const housingDataSource = await read("assets/js/housing-data.js");
+const housingGuideSource = await read("assets/js/housing-guide.js");
 
 async function fixture(language = "ru", { url = "https://guide.example/personal-route.html", account } = {}) {
     const dom = new JSDOM(html, { url, runScripts: "outside-only", pretendToBeVisual: true });
@@ -44,6 +46,8 @@ async function fixture(language = "ru", { url = "https://guide.example/personal-
     runInContext(feesSource, dom.getInternalVMContext());
     runInContext(feesUISource, dom.getInternalVMContext());
     runInContext(studySource, dom.getInternalVMContext());
+    runInContext(housingDataSource, dom.getInternalVMContext());
+    runInContext(housingGuideSource, dom.getInternalVMContext());
     runInContext(profilesSource, dom.getInternalVMContext());
     runInContext(tuitionSource, dom.getInternalVMContext());
     runInContext(budgetSource, dom.getInternalVMContext());
@@ -95,6 +99,36 @@ async function completeRoute(context, answers = {}) {
         if (school.options.length > 1) setValue(window, school, school.options[1].value);
     }
 }
+
+test("housing rent is explicit, survives route normalization, and leaves tuition and living budgets unchanged", async () => {
+    const context = await fixture("ru"), {window:w,document:d,dom}=context;
+    w.Date.now = () => Date.parse("2026-09-13T12:00:00Z");
+    try {
+        await completeRoute(context,{city:"kyoto"});
+        w.JSGRouteFlow.go(2);
+        const school = d.getElementById("study-school").value;
+        const living = d.getElementById("study-living").value, setup = d.getElementById("study-setup").value;
+        const host = d.querySelector(".housing-guide");
+        assert.ok(host.closest("[data-flow-housing]"));
+        assert.equal(host.closest("[data-flow-expenses]"),null);
+        host.querySelector('[data-housing-type="apartment"]').click();
+        assert.equal(d.getElementById("study-rent").value,"41000");
+        host.querySelector("[data-housing-apply]").click();
+        assert.equal(d.getElementById("study-rent").value,"41000");
+        host.querySelector(".housing-confirm button").click();
+        assert.equal(d.getElementById("study-rent").value,"68800");
+        assert.equal(d.getElementById("study-housing").value,"apartment");
+        assert.equal(d.getElementById("study-school").value,school);
+        assert.equal(d.getElementById("study-living").value,living);
+        assert.equal(d.getElementById("study-setup").value,setup);
+        const normalized=w.JSGStudyPlan.normalize({school,city:"Kyoto",rent:68800,housing:"apartment",housingReference:{id:"kyoto-apartment",rent:68800}}, {city:"kyoto",targetDate:"2028-01"},w.JSGGuideCatalog);
+        assert.equal(normalized.housingReference.id,"kyoto-apartment");
+        w.appI18n.changeLanguage("jp");
+        assert.equal(d.getElementById("study-rent").value,"68800");
+        assert.doesNotMatch(d.querySelector(".housing-guide").textContent,/[А-Яа-яЁё]/);
+        assert.deepEqual(context.errors,[]);
+    } finally { dom.window.close(); }
+});
 
 test("wizard validates each step and switches between relocation and travel questions", async () => {
     const context = await fixture();

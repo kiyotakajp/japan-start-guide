@@ -4,7 +4,7 @@ import { readFile } from "node:fs/promises";
 import { JSDOM } from "jsdom";
 
 const html = await readFile(new URL("../account.html", import.meta.url), "utf8");
-const sources = await Promise.all(["script", "planner-model", "guide-catalog", "institution-data", "college-data", "school-fees", "school-profiles", "tuition-estimate", "study-plan", "route-budget", "study-continuation", "account-route", "account-housing", "account-planner", "account"].map((name) => readFile(new URL(`../assets/js/${name}.js`, import.meta.url), "utf8")));
+const sources = await Promise.all(["script", "planner-model", "guide-catalog", "institution-data", "college-data", "school-fees", "school-profiles", "tuition-estimate", "housing-data", "housing-guide", "study-plan", "route-budget", "study-continuation", "account-route", "account-housing", "account-planner", "account"].map((name) => readFile(new URL(`../assets/js/${name}.js`, import.meta.url), "utf8")));
 const tick = async () => { for (let i = 0; i < 4; i++) await new Promise(setImmediate); };
 
 async function fixture(t, { signedIn = true, empty = false, failLoad = false, url = "https://guide.example/account.html" } = {}) {
@@ -65,6 +65,23 @@ async function fixture(t, { signedIn = true, empty = false, failLoad = false, ur
     assert.deepEqual(errors, []);
     return { w, document: w.document, calls, data, user, errors, retry: () => { failure = false; }, submit: async (id) => { w.document.getElementById(id).dispatchEvent(new w.Event("submit", { bubbles: true, cancelable: true })); await tick(); } };
 }
+
+test("account housing uses the saved city and duration without writes and sends editing to the existing route", async (t) => {
+    const context=await fixture(t,{url:"https://guide.example/account.html#housing"});
+    addPersonalRoute(context);
+    const {w,document:d,calls}=context;
+    const host=d.querySelector("#housingPreparation .housing-guide");
+    // Select the saved route through the account's normal route picker.
+    const select=d.querySelector('[data-housing-focus="route"]'); select.value="personal:study"; select.dispatchEvent(new w.Event("change"));
+    const current=d.querySelector("#housingPreparation .housing-guide");
+    assert.ok(current); assert.equal(current.querySelector("[data-housing-city]").value,"Kyoto");
+    assert.equal(current.querySelector('[data-housing-input="months"]').value,"12");
+    assert.equal(current.querySelector("[data-housing-apply]"),null);
+    assert.ok([...current.querySelectorAll("a")].some(a=>a.getAttribute("href")==="personal-route.html?saved=study&edit=study#result"));
+    assert.equal(calls.filter(call=>["POST","PATCH","DELETE"].includes(call.method)).length,0);
+    w.testAccount.changeLanguage("en");
+    assert.doesNotMatch(d.querySelector("#housingPreparation .housing-guide").textContent,/[А-Яа-яЁё]/);
+});
 
 test("housing preparation saves six steps once, advances and keeps independent route progress", async (t) => {
     const ctx=await fixture(t,{url:"https://guide.example/account.html#housing"});

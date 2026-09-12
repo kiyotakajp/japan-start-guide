@@ -27,6 +27,12 @@
         const form = result.querySelector(".study-config"), basic = form.querySelector("fieldset");
         const expenses = fold(form.querySelectorAll("fieldset")[1], c.expenses);
         mark(expenses, "2"); expenses.dataset.flowExpenses = "";
+        const housing = form.querySelector(".housing-guide");
+        if (housing) {
+            expenses.before(housing);
+            const title = language === "jp" ? "住居：費用と検索先" : language === "en" ? "Housing: costs and where to search" : "Жильё: стоимость и где искать";
+            const housingDetails = mark(fold(housing, title), "2"); housingDetails.dataset.flowHousing = "";
+        }
         mark(fold(result.querySelector("#schoolCompare"), c.compare), "0");
         mark(fold(result.querySelector(".study-timeline"), c.timeline), "2");
         mark(result.querySelector(".route-result-grid").parentElement, "2");

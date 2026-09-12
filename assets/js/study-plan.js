@@ -48,6 +48,7 @@
         state.feeOption = root.JSGSchoolFees?.list(school?.name || "", city).some(x => x.id === value?.feeOption) ? value.feeOption : "";
         state.feeMode = ["manual", "official"].includes(value?.feeMode) ? value.feeMode : "";
         if (root.JSGRouteBudget) state.budgetOptions = root.JSGRouteBudget.normalize(value?.budgetOptions);
+        if (root.JSGHousingData) state.housingReference = root.JSGHousingData.reference(value?.housingReference, state);
         if (root.JSGStudyContinuation) state.continuation = root.JSGStudyContinuation.normalize(value?.continuation, state, answers.studyTarget);
         return state;
     }
@@ -112,6 +113,17 @@
         const currency = n => new Intl.NumberFormat(lang === "jp" ? "ja-JP" : lang === "en" ? "en-US" : "ru-RU", { style: "currency", currency: "JPY", maximumFractionDigits: 0 }).format(n);
         const date = value => { const [y, m] = value.split("-").map(Number); return new Intl.DateTimeFormat(lang === "jp" ? "ja-JP" : lang === "en" ? "en-US" : "ru-RU", { year: "numeric", month: "short" }).format(new Date(y, m - 1, 1)); };
         const budgetControls = root.JSGRouteBudget?.controls(form, state, lang);
+        const housingHost = document.createElement("div");
+        form.querySelectorAll("fieldset")[1].append(housingHost);
+        const housingGuide = root.JSGHousingGuide?.mount(housingHost, {
+            city: state.city, months: state.months, housing: state.housing, rent: state.rent, school: currentSchool(), language: lang,
+            onApply(value) {
+                state.housing = value.housing; state.rent = value.rent;
+                state.housingReference = root.JSGHousingData.reference(value.reference, state);
+                form.elements.housing.value = state.housing; form.elements.rent.value = state.rent;
+                update(); onChange({ ...state }, c.changed, c.storage);
+            }
+        });
         const currentBudget = () => root.JSGRouteBudget ? root.JSGRouteBudget.calculate(state, currentSchool()) : calculate(state);
         const tariff = root.JSGSchoolFeesUI?.mount(form, state, () => state.school ? currentSchool().name : "", lang, () => {
             update();
@@ -127,6 +139,7 @@
         }
         function update() {
             const chosen = Boolean(state.school);
+            housingGuide?.update({ city: state.city, months: state.months, housing: state.housing, rent: state.rent, school: currentSchool() });
             inquiry?.update();
             continuation?.update();
             root.JSGRoutePath?.renderCalendar(academicCalendar, answers, state, lang, months => {
@@ -144,8 +157,9 @@
             section.querySelector("[data-print-plan]").disabled = !chosen || !state.confirmed;
             if (!chosen) { section.querySelector(".study-budget").textContent = choices.pending; return; }
             const budget = currentBudget();
-            const invalid = [...form.querySelectorAll("input")].filter(field => field.value !== "" && !field.validity.valid);
-            for (const field of form.querySelectorAll("input")) field.setAttribute("aria-invalid", String(invalid.includes(field)));
+            const budgetInputs = [...form.querySelectorAll("input")].filter(field => !field.closest(".housing-guide"));
+            const invalid = budgetInputs.filter(field => field.value !== "" && !field.validity.valid);
+            for (const field of budgetInputs) field.setAttribute("aria-invalid", String(invalid.includes(field)));
             const target = section.querySelector(".study-budget");
             if (!budget || invalid.length) { target.textContent = c.invalid; return; }
             if (root.JSGRouteBudget) {
@@ -162,6 +176,7 @@
             const field = event.target;
             if (!field.name) return;
             const key = field.name;
+            if (["rent", "housing", "city", "school"].includes(key)) state.housingReference = null;
             if (budgetControls?.change(field)) { update(); onChange({ ...state }, c.changed, c.storage); return; }
             state[key] = moneyKeys.includes(key) || ["months", "reserve"].includes(key) ? numeric(field.value) : field.value;
             if (key === "school") state.confirmed = Boolean(state.school && cities(currentSchool()).includes(state.city));
