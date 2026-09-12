@@ -91,6 +91,7 @@
         const academicCalendar = document.createElement("section"); academicCalendar.className = "route-academic-calendar"; academicCalendar.setAttribute("aria-live", "polite");
         quickReceipt.after(academicCalendar);
         const currentSchool = () => list.find(x => x.id === state.school) || list[0];
+        const inquiry = root.JSGSchoolInquiry?.mount(section, () => state, answers, lang);
         const displayName = school => school.id ? catalog.campusName(school, state.city) : choices.school;
         const picker = document.createElement("p"); picker.className = "study-selection-status"; picker.setAttribute("role", "status");
         const confirm = document.createElement("button"); confirm.type = "button"; confirm.className = "btn btn-secondary"; confirm.textContent = choices.confirm;
@@ -124,6 +125,7 @@
         }
         function update() {
             const chosen = Boolean(state.school);
+            inquiry?.update();
             root.JSGRoutePath?.renderCalendar(academicCalendar, answers, state, lang, months => {
                 form.elements.months.value = String(months);
                 changed({ target: form.elements.months });

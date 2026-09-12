@@ -22,6 +22,7 @@ const compareSource = await read("assets/js/school-compare.js");
 const profilesSource = await read("assets/js/school-profiles.js");
 const tuitionSource = await read("assets/js/tuition-estimate.js");
 const budgetSource = await read("assets/js/route-budget.js");
+const inquirySource = await read("assets/js/school-inquiry.js");
 
 async function fixture(language = "ru", { url = "https://guide.example/personal-route.html", account } = {}) {
     const dom = new JSDOM(html, { url, runScripts: "outside-only", pretendToBeVisual: true });
@@ -44,6 +45,7 @@ async function fixture(language = "ru", { url = "https://guide.example/personal-
     runInContext(profilesSource, dom.getInternalVMContext());
     runInContext(tuitionSource, dom.getInternalVMContext());
     runInContext(budgetSource, dom.getInternalVMContext());
+    runInContext(inquirySource, dom.getInternalVMContext());
     runInContext(compareSource, dom.getInternalVMContext());
     runInContext(flowSource, dom.getInternalVMContext());
     runInContext(routeSource, dom.getInternalVMContext());
@@ -416,6 +418,33 @@ test("study budget updates, resets stale quotes and localizes without losing the
     assert.equal(document.querySelector("#study-tuition").value, "");
     assert.deepEqual(context.errors, []);
     context.dom.window.close();
+});
+
+test("school enquiry is collapsed on the final step, updates and copies without sending", async () => {
+    const ctx = await fixture(); await completeRoute(ctx, { city: "kyoto", chooseSchool: false });
+    const { document: d, window: w } = ctx;
+    assert.equal(d.querySelector('.school-inquiry').hidden, true);
+    setValue(w, d.getElementById('study-school'), 'language-5');
+    setValue(w, d.getElementById('study-start'), '2028-01');
+    setValue(w, d.getElementById('study-months'), '24');
+    const panel = d.querySelector('.school-inquiry');
+    assert.equal(panel.open, false); assert.equal(panel.dataset.flowAt, '2');
+    const letter = panel.querySelector('textarea');
+    assert.match(letter.value, /Kyoto Minsai/); assert.match(letter.value, /24 months/); assert.match(letter.value, /January 2028/);
+    assert.match(letter.value, /self-assessed/); assert.doesNotMatch(letter.value, /800000|1,500,000/);
+    let copied;
+    Object.defineProperty(w.navigator, 'clipboard', { configurable: true, value: { async writeText(text) { copied = text; } } });
+    panel.querySelector('button').click(); await tick();
+    assert.equal(copied, letter.value); assert.match(panel.querySelector('[role="status"]').textContent, /скопированы/);
+    setValue(w, panel.querySelector('select'), 'jp'); assert.match(letter.value, /24か月/); assert.match(letter.value, /2028年1月/);
+    setValue(w, panel.querySelector('select'), 'ru'); assert.match(letter.value, /24 мес/);
+    Object.defineProperty(w.navigator, 'clipboard', { configurable: true, value: { async writeText() { throw new Error('Denied'); } } });
+    panel.querySelector('button').click(); await tick();
+    assert.equal(d.activeElement, letter); assert.equal(letter.selectionEnd, letter.value.length);
+    assert.match(panel.querySelector('[role="status"]').textContent, /вручную/);
+    assert.match(panel.querySelector('a').href, /^https:\/\//);
+    setValue(w, d.getElementById('study-city'), 'Tokyo'); assert.equal(panel.hidden, true); assert.equal(letter.value, '');
+    assert.deepEqual(ctx.errors, []); ctx.dom.window.close();
 });
 
 test("unified budget categories replace the bundle and survive account round-trip in all languages", async () => {
