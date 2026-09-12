@@ -4,7 +4,7 @@ import { readFile } from "node:fs/promises";
 import { JSDOM } from "jsdom";
 
 const html = await readFile(new URL("../account.html", import.meta.url), "utf8");
-const sources = await Promise.all(["script", "planner-model", "study-plan", "account-route", "account-planner", "account"].map((name) => readFile(new URL(`../assets/js/${name}.js`, import.meta.url), "utf8")));
+const sources = await Promise.all(["script", "planner-model", "guide-catalog", "institution-data", "college-data", "school-fees", "school-profiles", "tuition-estimate", "study-plan", "route-budget", "account-route", "account-planner", "account"].map((name) => readFile(new URL(`../assets/js/${name}.js`, import.meta.url), "utf8")));
 const tick = async () => { for (let i = 0; i < 4; i++) await new Promise(setImmediate); };
 
 async function fixture(t, { signedIn = true, empty = false, failLoad = false, url = "https://guide.example/account.html" } = {}) {
@@ -292,6 +292,24 @@ test("route hub shows the saved scenario, scopes tasks and persists completion",
     assert.equal(request.body.completed, true);
     assert.equal(request.headers["X-CSRF-Token"], "csrf-test");
     assert.equal(context.data.checklistItems.find(task => task.id === "route-task-1").completed, true);
+});
+
+test("account recomputes the unified budget and startup from saved inputs, not stored totals", async (t) => {
+    const context = await fixture(t);
+    const route = addPersonalRoute(context);
+    const state = route.metadata.answers.studyPlan;
+    state.budgetOptions = { version: 1, startupMonths: 6, extras: 10000, livingParts: { food: 42000, utilities: 8000, transport: 0, health: 3000, personal: 17000 } };
+    context.w.testAccount.renderAccount();
+    const school = context.w.JSGStudyPlan.schools(context.w.JSGGuideCatalog).find(s => s.id === state.school);
+    const budget = context.w.JSGRouteBudget.calculate(state, school);
+    const hub = context.document.getElementById("accountRoute");
+    assert.match(hub.textContent, /Подготовить к приезду/);
+    assert.equal(budget.monthly, 111000);
+    assert.ok([...hub.querySelectorAll("dd")].some(el => el.textContent.replace(/\D/g, "") === String(budget.startup)));
+    hub.querySelector("button").click();
+    assert.equal(context.document.getElementById("planForm").elements.targetAmount.value, String(budget.total));
+    assert.notEqual(budget.total, 1);
+    assert.deepEqual(context.errors, []);
 });
 
 test("goal creation is prefilled and explicit, without replacing an existing budget", async (t) => {

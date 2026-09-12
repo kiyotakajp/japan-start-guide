@@ -442,6 +442,13 @@
 
     async function saveToAccount(event) {
         if (saving || !currentAnswers) return;
+        const invalidCost = [...result.querySelectorAll(".study-config input")].find(field => !field.disabled && field.value !== "" && !field.validity.valid);
+        if (invalidCost) {
+            result.querySelector(".route-save-status").textContent = { ru: "Исправь выделенную сумму или дату перед сохранением.", en: "Correct the highlighted amount or date before saving.", jp: "保存前に強調された金額・日付を修正してください。" }[language()];
+            flowController?.go(invalidCost.name === "start" ? 1 : 2);
+            for (let parent = invalidCost.parentElement; parent && parent !== result; parent = parent.parentElement) if (parent.tagName === "DETAILS") parent.open = true;
+            invalidCost.focus(); invalidCost.reportValidity(); return;
+        }
         if (studyController && !studyController.selected()) {
             result.querySelector(".route-save-status").textContent = { ru: "Сначала выбери и подтверди школу и город в настройках обучения.", en: "Choose and confirm your school and city in the study settings first.", jp: "最初に留学設定で学校と都市を選択・確認してください。" }[language()];
             result.querySelector(".study-config")?.scrollIntoView({ block: "start", behavior: "auto" });
@@ -468,7 +475,9 @@
         const snapshot = JSON.parse(JSON.stringify(currentAnswers));
         const rec = recommendation(snapshot);
         const metadata = { url: `personal-route.html?saved=${snapshot.goal}#result`, goal: snapshot.goal, planKey: rec.planKey, answers: snapshot, generatedAt: new Date().toISOString() };
-        if (studyController) metadata.studyBudget = JSGStudyPlan.calculate(snapshot.studyPlan);
+        if (studyController) metadata.studyBudget = window.JSGRouteBudget
+            ? JSGRouteBudget.calculate(snapshot.studyPlan, JSGStudyPlan.schools(JSGGuideCatalog).find(school => school.id === snapshot.studyPlan.school))
+            : JSGStudyPlan.calculate(snapshot.studyPlan);
         if (studyController && window.JSGSchoolFees) {
             const school = JSGStudyPlan.schools(JSGGuideCatalog).find(item => item.id === snapshot.studyPlan.school);
             const fees = JSGSchoolFees.quote(school.name, snapshot.studyPlan);

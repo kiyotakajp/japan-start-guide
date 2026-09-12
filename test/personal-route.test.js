@@ -21,6 +21,7 @@ const feesUISource = await read("assets/js/school-fees-ui.js");
 const compareSource = await read("assets/js/school-compare.js");
 const profilesSource = await read("assets/js/school-profiles.js");
 const tuitionSource = await read("assets/js/tuition-estimate.js");
+const budgetSource = await read("assets/js/route-budget.js");
 
 async function fixture(language = "ru", { url = "https://guide.example/personal-route.html", account } = {}) {
     const dom = new JSDOM(html, { url, runScripts: "outside-only", pretendToBeVisual: true });
@@ -42,6 +43,7 @@ async function fixture(language = "ru", { url = "https://guide.example/personal-
     runInContext(studySource, dom.getInternalVMContext());
     runInContext(profilesSource, dom.getInternalVMContext());
     runInContext(tuitionSource, dom.getInternalVMContext());
+    runInContext(budgetSource, dom.getInternalVMContext());
     runInContext(compareSource, dom.getInternalVMContext());
     runInContext(flowSource, dom.getInternalVMContext());
     runInContext(routeSource, dom.getInternalVMContext());
@@ -385,7 +387,7 @@ test("study budget updates, resets stale quotes and localizes without losing the
     await completeRoute(context);
     const { document, window } = context;
     const set = (key, value) => setValue(window, document.querySelector(`#study-${key}`), String(value));
-    assert.match(document.querySelector(".study-budget").textContent, /Промежуточный итог/);
+    assert.match(document.querySelector(".study-budget").textContent, /часть расходов/);
     set("school", "language-0");
     set("months", 24);
     set("tuition", 1600000);
@@ -395,7 +397,7 @@ test("study budget updates, resets stale quotes and localizes without losing the
     assert.equal(plan.months, 24);
     assert.equal(plan.tuition, 1600000);
     assert.equal(window.JSGStudyPlan.calculate(plan).total, 5524600);
-    assert.doesNotMatch(document.querySelector(".study-budget").textContent, /Промежуточный итог/);
+    assert.doesNotMatch(document.querySelector(".study-budget").textContent, /часть расходов/);
     window.appI18n.changeLanguage("en");
     assert.equal(document.querySelector("#study-tuition").value, "1600000");
     assert.doesNotMatch(document.querySelector(".study-plan").textContent, /[А-Яа-яЁё]/);
@@ -414,6 +416,39 @@ test("study budget updates, resets stale quotes and localizes without losing the
     assert.equal(document.querySelector("#study-tuition").value, "");
     assert.deepEqual(context.errors, []);
     context.dom.window.close();
+});
+
+test("unified budget categories replace the bundle and survive account round-trip in all languages", async () => {
+    const saved = [];
+    const ctx = await fixture("ru", { account: { ready: Promise.resolve(true), async saveItem(item) { saved.push(item); return true; }, async saveChecklistItems() { return true; } } });
+    await completeRoute(ctx);
+    const { window: w, document: d } = ctx;
+    const set = (name, value) => setValue(w, d.querySelector(`.study-config [name="${name}"]`), String(value));
+    set("tuition", 800000); set("flight", 100000); set("setup", 200000);
+    set("budgetLivingMode", "categories"); set("budget-food", 42000); set("budget-transport", 0);
+    set("budgetExtras", 10000); set("budgetStartup", 6);
+    assert.equal(d.querySelector('#study-living').value, "70000");
+    assert.equal(d.querySelector('#study-living').readOnly, true);
+    const original = d.querySelector('.route-budget-total:last-child strong').textContent.replace(/\D/g, "");
+    for (const lang of ["en", "jp", "ru"]) {
+        w.appI18n.changeLanguage(lang);
+        assert.equal(d.querySelector('[name="budget-food"]').value, "42000");
+        assert.equal(d.querySelector('[name="budget-transport"]').value, "0");
+        assert.equal(d.querySelector('.route-budget-total:last-child strong').textContent.replace(/\D/g, ""), original);
+        if (lang !== "ru") assert.doesNotMatch(d.querySelector('.study-plan').textContent, /[А-Яа-яЁё]/);
+    }
+    d.querySelector('[data-save-route]').click(); await tick();
+    const item = saved[0]; assert.equal(item.metadata.studyBudget.version, 1);
+    assert.equal(item.metadata.answers.studyPlan.budgetOptions.livingParts.food, 42000);
+    assert.equal(item.metadata.studyBudget.monthly, 127000);
+    assert.ok(item.metadata.studyBudget.startup < item.metadata.studyBudget.total);
+    const fresh = await fixture("en", { url: "https://guide.example/personal-route.html?saved=study&edit=study#result", account: { async loadPersonalRoute() { return item.metadata.answers; } } });
+    assert.equal(fresh.document.querySelector('[name="budgetStartup"]').value, "6");
+    assert.equal(fresh.document.querySelector('[name="budgetExtras"]').value, "10000");
+    assert.equal(fresh.document.querySelector('#study-living').value, "70000");
+    set("months", 24); assert.equal(d.querySelector('[name="budgetExtras"]').value, "");
+    assert.deepEqual(ctx.errors, []); assert.deepEqual(fresh.errors, []);
+    ctx.dom.window.close(); fresh.dom.window.close();
 });
 
 test("study settings, chosen school and six idempotent stages save and restore from an account", async () => {
@@ -468,7 +503,7 @@ test("study budget is absent for work, relocation and travel; missing or invalid
     assert.equal(context.document.querySelector("#study-rent").getAttribute("aria-invalid"), "true");
     assert.match(context.document.querySelector(".study-budget").textContent, /Исправь/);
     setValue(context.window, context.document.querySelector("#study-rent"), "57000");
-    assert.match(context.document.querySelector(".study-budget").textContent, /Промежуточный итог/);
+    assert.match(context.document.querySelector(".study-budget").textContent, /часть расходов/);
     assert.equal(context.document.querySelector(".study-stats").children.length, 1);
     let printed = false;
     context.window.print = () => { printed = true; };
@@ -802,7 +837,7 @@ test("comparison shows sourced Kyoto conditions and editable whole-stay budgets 
     assert.equal(d.getElementById("study-flight").value,"80000");
     assert.equal(d.getElementById("study-setup").value,"150000");
     assert.equal(d.getElementById("study-tuition").value,"1890000");
-    assert.match(d.querySelector('.study-budget .study-total strong').textContent.replace(/\D/g,""),/^5860400$/);
+    assert.match(d.querySelector('.route-budget-total:last-child strong').textContent.replace(/\D/g,""),/^5860400$/);
     setValue(w,d.getElementById("study-rent"),"75000");
     assert.equal(d.querySelector('[data-compare-focus="expense-rent"]').value,"75000");
     setValue(w,d.querySelector('[data-compare-focus="expense-flight"]'),"");
@@ -824,7 +859,7 @@ test("reference Minsai tuition is not silently copied as current or inherited fr
     assert.equal(d.getElementById("study-school").value,"language-5");
     assert.equal(d.getElementById("study-tuition").value,"");
     assert.match(d.querySelector('.compare-status').textContent,/Справочную цену/);
-    assert.match(d.querySelector('.study-budget').textContent,/не вся стоимость/);
+    assert.match(d.querySelector('.study-budget').textContent,/часть расходов/);
     assert.equal(d.getElementById("study-flight").value,"100000");
     context.dom.window.close();
 });

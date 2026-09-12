@@ -48,7 +48,10 @@
         host.append(text("h3", route.title));
         const m = route.metadata, a = m.answers || {}, state = a.studyPlan;
         const study = (m.goal === "study" || ["work", "move"].includes(m.goal) && a.languagePath === "school") && state;
-        const budget = study ? window.JSGStudyPlan?.calculate(state) : null;
+        // Recompute from the saved inputs, never trust a client-supplied total.
+        const budget = study ? state.budgetOptions && window.JSGRouteBudget
+            ? JSGRouteBudget.calculate(state, JSGStudyPlan.schools(JSGGuideCatalog).find(school => school.id === state.school))
+            : window.JSGStudyPlan?.calculate(state) : null;
         const amount = value => typeof value === "number" && Number.isFinite(value) && value >= 0 ? formatMoney(value, "JPY") : c.unknown;
         const month = value => /^20\d{2}-(0[1-9]|1[0-2])$/.test(value) ? new Intl.DateTimeFormat(accountLocale(), { year: "numeric", month: "long" }).format(new Date(`${value}-01T12:00:00`)) : c.unknown;
         const facts = document.createElement("dl"); facts.className = "account-route-facts";
@@ -57,7 +60,10 @@
         fact(c.start, month(study ? state.start : a.targetDate));
         if (study || m.goal === "travel") fact(c.duration, `${study ? state.months : a.tripDays} ${study ? c.month : c.days}`);
         if (budget) {
-            fact(budget.complete ? c.total : c.partial, amount(budget.total));
+            const budgetLabels = { ru: ["Подготовить к приезду · часть бюджета", "Оценка пересчитана по сохранённым настройкам и текущему справочнику. Это не подтверждённый счёт."], en: ["Prepare before arrival · part of budget", "Estimate recalculated from saved settings and the current catalogue, not a confirmed invoice."], jp: ["来日前の準備資金・総予算の一部", "保存した設定と現在の資料による再計算です。確定した請求額ではありません。"] }[currentLanguage] || ["Prepare before arrival", "Planning estimate"];
+            const range = (low, high) => typeof low === "number" && low !== high ? `${amount(low)} – ${amount(high)}` : amount(high);
+            fact(budget.complete ? c.total : c.partial, range(budget.totalLow, budget.total));
+            if (budget.version === 1) { fact(budgetLabels[0], range(budget.startupLow, budget.startup)); host.append(text("p", budgetLabels[1], "planner-muted")); }
             fact(c.monthly, state.rent === null || state.living === null ? c.unknown : amount(budget.monthly));
             fact(c.funds, amount(state.funds));
             if (budget.complete) fact(c.gap, amount(budget.gap));

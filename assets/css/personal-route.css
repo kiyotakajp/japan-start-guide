@@ -143,6 +143,26 @@
 .route-academic-calendar details { margin: 18px 0; }
 .route-academic-calendar summary { cursor: pointer; }
 #routeApp + .quick-tuition { margin-top: 40px; }
+/* One compact receipt; amounts wrap safely even with large ranges and Japanese labels. */
+.route-budget-totals { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.route-budget-total { min-width: 0; display: flex; flex-direction: column; gap: 12px; padding: clamp(18px, 3vw, 28px); border-radius: 20px; background: var(--ui-surface-2, var(--ui-surface)); border: 1px solid var(--ui-line); }
+.route-budget-total:last-child { border-color: var(--ui-accent); }
+.route-budget-total strong { font-size: clamp(1.35rem, 2.5vw, 2rem); line-height: 1.35; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.route-budget-total small { color: var(--ui-muted); line-height: 1.6; margin-top: auto; }
+.route-budget-assumption, .route-budget-caution { margin: 20px 0; color: var(--ui-muted); font-size: .875rem; line-height: 1.75; }
+.study-breakdown dt small { display: block; margin-top: 6px; color: var(--ui-muted); font-size: .75rem; font-weight: 400; }
+.study-breakdown dd { min-width: 0; overflow-wrap: anywhere; }
+.route-budget-source { display: block; margin: 12px 0; overflow-wrap: anywhere; }
+.route-budget-controls { margin-top: 24px; }
+.route-budget-context { margin: 0 0 20px; line-height: 1.7; overflow-wrap: anywhere; }
+.route-budget-living { grid-column: 1 / -1; min-width: 0; padding: 16px 0; border-top: 1px solid var(--ui-line); }
+.route-budget-living summary { cursor: pointer; line-height: 1.6; }
+.route-budget-living > label, .route-budget-living .study-fields { margin-top: 16px; }
+.route-budget-living p, .route-budget-living a { font-size: .8125rem; line-height: 1.75; }
+.route-budget-living [hidden] { display: none !important; }
+.route-budget-controls label, .route-budget-living label { min-width: 0; overflow-wrap: anywhere; }
+.route-budget-controls input, .route-budget-controls select, .route-budget-living input, .route-budget-living select { box-sizing: border-box; width: 100%; min-width: 0; max-width: 100%; }
+@media (max-width: 680px) { .route-budget-totals { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 600px) {
   .route-path-dates { grid-template-columns: 1fr; gap: 12px; }
   .route-path-actions { display: grid; grid-template-columns: minmax(0, 1fr); }

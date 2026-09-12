@@ -47,6 +47,7 @@
         if (!school) state.tuition = null;
         state.feeOption = root.JSGSchoolFees?.list(school?.name || "", city).some(x => x.id === value?.feeOption) ? value.feeOption : "";
         state.feeMode = ["manual", "official"].includes(value?.feeMode) ? value.feeMode : "";
+        if (root.JSGRouteBudget) state.budgetOptions = root.JSGRouteBudget.normalize(value?.budgetOptions);
         return state;
     }
     function calculate(state, now = new Date()) {
@@ -107,6 +108,8 @@
         schoolOptions();
         const currency = n => new Intl.NumberFormat(lang === "jp" ? "ja-JP" : lang === "en" ? "en-US" : "ru-RU", { style: "currency", currency: "JPY", maximumFractionDigits: 0 }).format(n);
         const date = value => { const [y, m] = value.split("-").map(Number); return new Intl.DateTimeFormat(lang === "jp" ? "ja-JP" : lang === "en" ? "en-US" : "ru-RU", { year: "numeric", month: "short" }).format(new Date(y, m - 1, 1)); };
+        const budgetControls = root.JSGRouteBudget?.controls(form, state, lang);
+        const currentBudget = () => root.JSGRouteBudget ? root.JSGRouteBudget.calculate(state, currentSchool()) : calculate(state);
         const tariff = root.JSGSchoolFeesUI?.mount(form, state, () => state.school ? currentSchool().name : "", lang, () => {
             update();
             onChange({ ...state }, c.changed, c.storage);
@@ -135,11 +138,18 @@
             section.querySelector(".study-timeline").hidden = !chosen;
             section.querySelector("[data-print-plan]").disabled = !chosen || !state.confirmed;
             if (!chosen) { section.querySelector(".study-budget").textContent = choices.pending; return; }
-            const budget = calculate(state);
+            const budget = currentBudget();
             const invalid = [...form.querySelectorAll("input")].filter(field => field.value !== "" && !field.validity.valid);
             for (const field of form.querySelectorAll("input")) field.setAttribute("aria-invalid", String(invalid.includes(field)));
             const target = section.querySelector(".study-budget");
             if (!budget || invalid.length) { target.textContent = c.invalid; return; }
+            if (root.JSGRouteBudget) {
+                root.JSGRouteBudget.render(target, budget, lang);
+                const context = document.createElement("p"); context.className = "route-budget-context";
+                context.textContent = `${displayName(currentSchool())} · ${state.city} · ${state.months} ${c.month} · ${date(state.start)} → ${date(budget.end)}`;
+                target.prepend(context);
+                return;
+            }
             const rows = [[c.tuition, state.tuition], [c.rentRow, budget.rentTotal], [c.livingRow, budget.livingTotal], [c.flight, state.flight], [c.setup, state.setup], [c.reserveRow, budget.contingency]];
             target.innerHTML = `<div class="study-total"><span>${escape(budget.complete ? c.total : c.partial)}</span><strong>${escape(currency(budget.total))}</strong><p>${escape(displayName(currentSchool()))} · ${escape(state.city)} · ${state.months} ${escape(c.month)}</p><p>${escape(c.period)}: ${escape(date(state.start))} → ${escape(date(budget.end))}</p></div>${budget.missing.length ? `<p class="study-missing">${escape(c.missing + budget.missing.map(key => c[key]).join("; "))}</p>` : ""}<dl class="study-breakdown">${rows.map(([label, value]) => `<div><dt>${escape(label)}</dt><dd>${escape(value === null ? c.unknown : currency(value))}</dd></div>`).join("")}</dl><div class="study-stats"><div><span>${escape(c.monthly)}</span><strong>${state.rent === null || state.living === null ? "—" : escape(currency(budget.monthly))}</strong></div>${budget.complete ? `<div><span>${escape(c.gap)}</span><strong>${escape(currency(budget.gap))}</strong></div><div><span>${escape(c.savings)}</span><strong>${budget.monthsLeft ? escape(currency(budget.monthlySavings)) : "—"}</strong></div>` : ""}</div>${budget.complete ? `<p>${escape(budget.gap === 0 ? c.enough : budget.monthsLeft ? c.savingsNote : c.past)}</p>` : ""}`;
         }
@@ -147,6 +157,7 @@
             const field = event.target;
             if (!field.name) return;
             const key = field.name;
+            if (budgetControls?.change(field)) { update(); onChange({ ...state }, c.changed, c.storage); return; }
             state[key] = moneyKeys.includes(key) || ["months", "reserve"].includes(key) ? numeric(field.value) : field.value;
             if (key === "school") state.confirmed = Boolean(state.school && cities(currentSchool()).includes(state.city));
             if (key === "city") {
@@ -156,6 +167,7 @@
             }
             if (["school", "city"].includes(key)) schoolLink();
             if (["school", "months", "city"].includes(key)) { state.tuition = null; form.elements.tuition.value = ""; form.elements.rent.value = state.rent ?? ""; }
+            if (["school", "months", "city", "start", "feeOption"].includes(key)) budgetControls?.resetFees();
             tariff?.change(key);
             update();
             onChange({ ...state }, c.changed, c.storage);
