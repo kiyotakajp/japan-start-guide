@@ -11,6 +11,7 @@ const [html, sharedSource, routeSource, accountSyncSource, css] = await Promise.
 const tick = async () => { for (let index = 0; index < 4; index += 1) await new Promise(setImmediate); };
 const catalogSource = await read("assets/js/guide-catalog.js");
 const institutionSource = await read("assets/js/institution-data.js");
+const collegeSource = await read("assets/js/college-data.js");
 const matcherSource = await read("assets/js/route-matcher.js");
 const pathSource = await read("assets/js/route-path.js");
 const flowSource = await read("assets/js/route-flow.js");
@@ -33,6 +34,7 @@ async function fixture(language = "ru", { url = "https://guide.example/personal-
     runInContext(sharedSource, dom.getInternalVMContext());
     runInContext(catalogSource, dom.getInternalVMContext());
     runInContext(institutionSource, dom.getInternalVMContext());
+    runInContext(collegeSource, dom.getInternalVMContext());
     runInContext(matcherSource, dom.getInternalVMContext());
     runInContext(pathSource, dom.getInternalVMContext());
     runInContext(feesSource, dom.getInternalVMContext());

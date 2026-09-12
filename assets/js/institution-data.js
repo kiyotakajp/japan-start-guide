@@ -168,7 +168,7 @@
         });
 
     function schoolRecord(name) {
-        for (const type of ["language", "university"]) {
+        for (const type of ["language", "university", "college"]) {
             const index = root.JSGGuideCatalog?.study[type].institutions.findIndex(s => s.name === name);
             if (index >= 0) return records[`${type}-${index}`] || null;
         }

@@ -1,6 +1,6 @@
 # Institution editorial data
 
-`assets/js/institution-data.js` covers the current catalogue's 17 language schools and 16 universities. Colleges are intentionally unchanged. IDs refer to original catalogue indexes, not sorted positions: do not reorder the catalogue without migrating IDs.
+`assets/js/institution-data.js` covers the current catalogue's 17 language schools and 16 universities. `assets/js/college-data.js`, loaded immediately after it, adds all 17 colleges: 50 institution profiles in total. IDs refer to original catalogue indexes, not sorted positions: do not reorder the catalogue without migrating IDs.
 
 Each factual field has Russian, English and Japanese text, an official source URL and a checked date. The source edition is separate from the checked date. A recently checked old PDF is still an old tariff; a provisional new tariff is still provisional.
 
@@ -13,6 +13,9 @@ Each factual field has Russian, English and Japanese text, an official source UR
 - Continuation-rate projections (Yoshida) and provisional schedules (Naganuma) are labelled in visible fee text.
 - University examples are undergraduate first-year costs for the named faculty/category. Do not multiply them by degree length, reuse them for graduate degrees, or assume that a faculty operates at every listed city. For multi-campus faculty examples without a verified campus mapping, only the labelled fee text is shown, not an automatic campus quote.
 - No unawarded scholarship or prospective part-time income is deducted. Exam fees, insurance and other exclusions are described per institution. National insurance in Minsai's headline table must not be counted twice in the detailed budget.
+- College rows are first-year references for explicitly described programmes, not quotes for every major or full qualifications. Materials are included numerically for KCG (deposit), Osaka Animation (estimated range), and Osaka O-HARA; other exclusions are stated in fee text. HAL and Mode include the separately published entrance fee. O-HARA's Osaka accounting/business amount must never appear as a Tokyo or Yokohama quote.
+- College sources checked 2026-09-12. OCA and Tsuji remain explicitly labelled 2026 references; the shared TECH.C./TCA/Tokyo Anime guide now serves the 2027 edition despite stale search snippets. Relevant printed pages: 21–22, 23–24, 29–30 (PDF pages 22, 24, 30; alternating blank pages). JEC's live fee PDF is also 2027. Do not silently relabel old figures as new intake prices.
+- KCG points to the vocational college at kcg.ac.jp, not KCGI graduate school. Tokyo Business Academy points to tsb-yyg.ac.jp, not the unrelated tokyo-eco.ac.jp. Stable catalogue names/IDs are preserved.
 - Missing requirements, deadlines or housing figures are shown as needing confirmation, without a fabricated checked source. Existing Kyoto-specific conditions stay confined to Kyoto.
 
 ## Updating

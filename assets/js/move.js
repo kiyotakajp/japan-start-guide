@@ -3445,10 +3445,12 @@ function getGenericInstitutionEntrance(language) {
 function getLocalizedInstitution(school) {
     const language = getInstitutionFilterLanguage();
     const pack = institutionI18n[language] && institutionI18n[language][school.name];
-    const fees = window.JSGInstitutionData?.get(school.name)?.fees.text[language];
+    const record = window.JSGInstitutionData?.get(school.name);
+    const fees = record?.fees.text[language];
+    const admission = record?.id.startsWith("college-") ? record.requirements?.text[language] : null;
 
     if (!pack) {
-        return { ...school, name: school.displayName || school.name, cost: fees || school.cost };
+        return { ...school, name: school.displayName || school.name, cost: fees || school.cost, entrance: admission || school.entrance };
     }
 
     return {
@@ -3460,7 +3462,7 @@ function getLocalizedInstitution(school) {
         direction: pack.direction || school.direction,
         audience: pack.audience || school.audience,
         review: pack.review || school.review,
-        entrance: pack.entrance || window.moveDetailTranslations?.entrance[school.name]?.[language === "jp" ? 1 : 0] || (school.entrance ? getGenericInstitutionEntrance(language) : school.entrance),
+        entrance: admission || pack.entrance || window.moveDetailTranslations?.entrance[school.name]?.[language === "jp" ? 1 : 0] || (school.entrance ? getGenericInstitutionEntrance(language) : school.entrance),
         tags: Array.isArray(pack.tags) ? pack.tags : school.tags
     };
 }

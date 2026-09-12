@@ -12,6 +12,7 @@ const scripts = Object.fromEntries(await Promise.all(["script", "site-ui", "trav
 const tick = async () => { for (let i = 0; i < 3; i++) await new Promise(setImmediate); };
 const catalogSource = await read("assets/js/guide-catalog.js");
 const institutionSource = await read("assets/js/institution-data.js");
+const collegeSource = await read("assets/js/college-data.js");
 const profilesSource = await read("assets/js/school-profiles.js");
 const matcherSource = await read("assets/js/route-matcher.js");
 
@@ -19,7 +20,7 @@ test("catalogue details use sourced fee text in all languages without saving ref
     const { w } = await fixture(t, "move", { feature: true });
     for (const language of ["ru", "en", "jp"]) {
         w.appI18n.changeLanguage(language);
-        for (const type of ["language", "university"]) for (const [index, school] of w.JSGGuideCatalog.study[type].institutions.entries()) {
+        for (const type of ["language", "university", "college"]) for (const [index, school] of w.JSGGuideCatalog.study[type].institutions.entries()) {
             const view = w.moveQA.getLocalizedInstitution(school);
             assert.equal(view.cost, w.JSGInstitutionData.get(school.name).fees.text[language]);
             const holder = w.document.createElement("div");
@@ -54,7 +55,7 @@ async function fixture(t, page = "index", { feature = false, hash = "" } = {}) {
     w.fetch = () => { throw new Error("Presentation tests must not access external services"); };
     // Separate classic script evaluations preserve browser load order and avoid
     // hoisting a feature's t() wrapper into the shared script's initialization.
-    for (const source of [scripts.script, catalogSource, institutionSource, profilesSource, matcherSource, feature && page === "move" && scripts["move-detail-copy"], feature && scripts[page], scripts["site-ui"]].filter(Boolean)) runInContext(source, dom.getInternalVMContext());
+    for (const source of [scripts.script, catalogSource, institutionSource, collegeSource, profilesSource, matcherSource, feature && page === "move" && scripts["move-detail-copy"], feature && scripts[page], scripts["site-ui"]].filter(Boolean)) runInContext(source, dom.getInternalVMContext());
     runInContext("window.uiTranslations = translations;", dom.getInternalVMContext());
     if (feature && page === "move") runInContext("window.moveQA = { data: moveData, getRequirementInfo, getLocalizedRequirements, getLocalizedInstitution };", dom.getInternalVMContext());
     await tick();
@@ -439,7 +440,7 @@ test("all school admissions and document details retain specific translations wi
             for (const school of data.institutions) {
                 const view = qa.getLocalizedInstitution(school);
                 for (const key of ["level", "cost", "direction", "audience", "review", "entrance"]) if (view[key]) assert.doesNotMatch(view[key], /[А-Яа-яЁё]/, `${school.name}/${language}/${key}`);
-                if (school.entrance) assert.equal(view.entrance, w.moveDetailTranslations.entrance[school.name][language === "jp" ? 1 : 0]);
+                if (school.entrance) assert.equal(view.entrance, (type === "college" && w.JSGInstitutionData.get(school.name)?.requirements?.text[language]) || w.moveDetailTranslations.entrance[school.name][language === "jp" ? 1 : 0]);
             }
         }
     }

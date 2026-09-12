@@ -434,7 +434,7 @@ const moveData = {
                 entrance: "Документы, японский уровень, собеседование или отбор, 12 лет образования",
                 audience: "Тем, кто хочет IT в Kyoto и практический путь после языковой школы.",
                 tags: ["Kyoto", "IT", "N2 желательно"],
-                url: "https://www.kcg.edu/en/admission/2026international-student"
+            url: "https://www.kcg.ac.jp/admission/a2027/international_student/"
             },
             {
                 name: "HAL Tokyo",
@@ -588,7 +588,7 @@ const moveData = {
                 entrance: "Документы, японский язык, собеседование, финансовые документы",
                 audience: "Тем, кто хочет не IT, а бизнес/сервис направление в Tokyo.",
                 tags: ["Tokyo", "business", "service"],
-                url: "https://www.tokyo-eco.ac.jp/english/"
+                url: "https://www.tsb-yyg.ac.jp/international/"
             },
             {
                 name: "Tsuji Culinary Institute",

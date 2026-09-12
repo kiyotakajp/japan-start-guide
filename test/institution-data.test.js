@@ -4,7 +4,7 @@ import { readFile } from "node:fs/promises";
 import { JSDOM } from "jsdom";
 import { runInContext } from "node:vm";
 
-const files = ["guide-catalog", "institution-data", "school-fees", "school-profiles", "tuition-estimate", "route-matcher"];
+const files = ["guide-catalog", "institution-data", "college-data", "school-fees", "school-profiles", "tuition-estimate", "route-matcher"];
 const sources = await Promise.all(files.map(name => readFile(new URL(`../assets/js/${name}.js`, import.meta.url), "utf8")));
 function fixture(t) {
     const dom = new JSDOM("<main></main>", { runScripts: "outside-only", url: "https://guide.example" });
@@ -13,13 +13,13 @@ function fixture(t) {
     return dom.window;
 }
 
-test("all 17 language schools and 16 universities have trilingual sourced fee profiles; colleges unchanged", t => {
+test("all 17 language schools, 16 universities and 17 colleges have trilingual sourced fee profiles", t => {
     const w = fixture(t), data = w.JSGInstitutionData;
-    assert.equal(Object.keys(data.records).length, 33);
-    for (const type of ["language", "university"]) for (const [index, school] of w.JSGGuideCatalog.study[type].institutions.entries()) {
+    assert.equal(Object.keys(data.records).length, 50);
+    for (const type of ["language", "university", "college"]) for (const [index, school] of w.JSGGuideCatalog.study[type].institutions.entries()) {
         const record = data.get(school.name);
         assert.equal(record.id, `${type}-${index}`);
-        assert.equal(record.source.checked, "2026-09-08");
+        assert.equal(record.source.checked, type === "college" ? "2026-09-12" : "2026-09-08");
         assert.match(record.source.url, /^https:\/\//);
         assert.ok(record.source.edition);
         assert.equal(data.get(school.name, "Made-up city"), null);
@@ -37,7 +37,6 @@ test("all 17 language schools and 16 universities have trilingual sourced fee pr
             for (const lang of ["ru", "en", "jp"]) assert.ok(row.label[lang]);
         }
     }
-    for (const school of w.JSGGuideCatalog.study.college.institutions) assert.equal(data.get(school.name), null);
 });
 
 test("reference course totals use documented durations, not weekly prices or other campuses", t => {
@@ -80,7 +79,7 @@ test("university prices are first-year examples and never extrapolate degrees or
 
 test("every profile renders compact, translated source details; missing annual fees stay unknown", t => {
     const w = fixture(t), host = w.document.querySelector("main");
-    for (const lang of ["ru", "en", "jp"]) for (const type of ["language", "university"]) for (const school of w.JSGGuideCatalog.study[type].institutions) {
+    for (const lang of ["ru", "en", "jp"]) for (const type of ["language", "university", "college"]) for (const school of w.JSGGuideCatalog.study[type].institutions) {
         const city = w.JSGGuideCatalog.schoolCities(school)[0];
         w.JSGTuitionEstimate.receipt(host, school, city, 12, lang);
         assert.ok(host.querySelector(".institution-facts"));
@@ -97,6 +96,25 @@ test("every profile renders compact, translated source details; missing annual f
     assert.equal(host.querySelector(".tuition-amount"), null);
     assert.match(host.textContent, /\$3,000/);
     assert.equal(host.querySelector("a").href, "https://www.kcpinternational.com/costs/");
+});
+
+test("college reference prices preserve fees, programme examples and city boundaries", t => {
+    const w = fixture(t), colleges = w.JSGGuideCatalog.study.college.institutions;
+    const quote = (index, city, months = 12) => w.JSGTuitionEstimate.get(colleges[index].name, city, months);
+    for (const [index, city, low, high] of [[0,"Kyoto",1530000,1530000], [1,"Tokyo",1703000,1763000], [2,"Osaka",1623000,1683000], [3,"Osaka",1400000,1400000], [4,"Tokyo",1341010,1341010], [5,"Tokyo",1700800,1700800], [6,"Tokyo",1700800,1800800], [7,"Osaka",1565800,1640800], [8,"Tokyo",1440000,1440000], [9,"Tokyo",1251600,1408400], [10,"Tokyo",1650800,1650800], [11,"Osaka",1530000,1590000], [12,"Tokyo",1583000,1583000], [13,"Osaka",1533000,1533000], [14,"Tokyo",1287000,1287000], [15,"Tokyo",1916000,1916000], [16,"Osaka",1310000,1310000]]) {
+        const result = quote(index, city);
+        assert.equal(result.low, low, colleges[index].name);
+        assert.equal(result.high, high, colleges[index].name);
+        assert.equal(result.firstYear, true);
+        assert.equal(quote(index, city, 24).status, "unknown", "Do not double a first-year amount");
+        assert.equal(quote(index, "Made-up city").status, "unknown");
+    }
+    assert.equal(quote(16, "Tokyo").status, "unknown");
+    assert.equal(quote(16, "Yokohama").status, "unknown");
+    assert.equal(new URL(colleges[0].url).hostname, "www.kcg.ac.jp");
+    assert.equal(new URL(colleges[14].url).hostname, "www.tsb-yyg.ac.jp");
+    assert.equal(w.JSGInstitutionData.get(colleges[7].name).source.edition, "2026");
+    assert.match(w.JSGInstitutionData.get(colleges[5].name).source.edition, /^2027/);
 });
 
 test("expanded Kyoto profiles preserve campus-specific requirements and housing", t => {
