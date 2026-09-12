@@ -51,6 +51,7 @@ const plannerEl = (id) => document.getElementById(id);
 const plannerText = (id, text) => { plannerEl(id).textContent = text; };
 
 function setPlannerView(view, focus = false) {
+    if (view === "preparation") view = "tasks"; // Keep older shared video links useful.
     if (!["overview", "budget", "tasks", "housing", "saved", "profile"].includes(view)) view = "overview";
     plannerUi.view = view;
     document.querySelectorAll(".planner-view").forEach((section) => { section.hidden = section.id !== `view-${view}`; });

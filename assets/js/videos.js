@@ -29,7 +29,7 @@
     copy.en.editorHelp = "Owner only. Add a video and the Russian original. English and Japanese translations can be added below; update them whenever the original changes. Drafts are hidden from visitors.";
     copy.jp.editorHelp = "管理者にのみ表示されます。動画とロシア語の原文を入力し、必要に応じて下の欄に英語・日本語の翻訳を追加してください。原文を変更したら翻訳も更新してください。下書きは公開されません。";
     const topics = ["all", "move", "study", "money", "housing", "work", "travel", "life"];
-    const nextSteps = { study: "move.html#study", move: "move.html", work: "move.html#work", travel: "travel.html", budget: "account.html#budget", preparation: "account.html#preparation" };
+    const nextSteps = { study: "move.html#study", move: "move.html", work: "move.html#work", travel: "travel.html", budget: "account.html#budget", preparation: "account.html#tasks" };
     const el = (id) => document.getElementById(id);
     const t = (key) => (copy[window.appI18n?.getLanguage()] || copy.ru)[key] || copy.ru[key] || key;
     function localizedItem(item) {

@@ -122,6 +122,12 @@ test("housing guide translates, renders untrusted values as text, and recovers f
     assert.equal(host.querySelector('[data-housing-focus="next"]').disabled,false);
 });
 
+test("older preparation links open tasks instead of silently falling back to overview", async (t) => {
+    const {document:d,w}=await fixture(t,{url:"https://guide.example/account.html#preparation"});
+    assert.equal(d.getElementById("view-tasks").hidden,false);
+    assert.equal(w.location.hash,"#tasks");
+});
+
 test("account markup has unique IDs, labelled controls and valid assets", async (t) => {
     const { document: d, w } = await fixture(t);
     const ids = [...d.querySelectorAll("[id]")].map((node) => node.id);

@@ -59,7 +59,7 @@
         const month = value => /^20\d{2}-(0[1-9]|1[0-2])$/.test(value) ? new Intl.DateTimeFormat(accountLocale(), { year: "numeric", month: "long" }).format(new Date(`${value}-01T12:00:00`)) : c.unknown;
         const facts = document.createElement("dl"); facts.className = "account-route-facts";
         const fact = (name, value) => { const cell = document.createElement("div"); cell.append(text("dt", name), text("dd", value)); facts.append(cell); };
-        fact(c.city, (study ? state.city : a.city) || c.unknown);
+        fact(c.city, window.JSGGuideCatalog?.cityLabel(study ? state.city : a.city, currentLanguage) || c.unknown);
         fact(c.start, month(study ? state.start : a.targetDate));
         if (study || m.goal === "travel") fact(c.duration, `${study ? state.months : a.tripDays} ${study ? c.month : c.days}`);
         if (path) {

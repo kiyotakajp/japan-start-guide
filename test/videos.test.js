@@ -180,6 +180,8 @@ test("FAQ filters, searches and empty states work without loading a third-party 
     d.querySelector('[data-question="student-budget"]').click();
     assert.match(d.getElementById("videoNext").href, /account\.html#budget$/);
     assert.equal(w.location.hash, "#student-budget");
+    d.querySelector('[data-question="rent-apartment"]').click();
+    assert.match(d.getElementById("videoNext").href, /account\.html#tasks$/);
     w.changeVideoLanguage("en"); assert.equal(d.getElementById("videoSave").textContent, "Save to my account");
     w.changeVideoLanguage("jp"); assert.equal(d.getElementById("videoSave").textContent, "アカウントに保存");
 });

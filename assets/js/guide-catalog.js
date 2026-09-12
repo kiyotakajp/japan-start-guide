@@ -1588,5 +1588,18 @@ const readyRoutes = [
 const schoolCities = school => (school?.city || "").split("/").map(x => x.trim()).filter(x => x && !/^(Shinjuku|Waseda|Shibuya|Kamata|Hachioji|Online|другие города)$/i.test(x));
 const campusName = (school, city) => school?.campuses?.[city]?.name || (school ? `${school.displayName || school.name}${city && schoolCities(school).length > 1 ? ` · ${city}` : ""}` : "");
 const campusUrl = (school, city) => school?.campuses?.[city]?.url || school?.url || "";
-root.JSGGuideCatalog = Object.freeze({ study: moveData, routes: readyRoutes, schoolCities, campusName, campusUrl });
+// Display names only: saved city identifiers and campus matching stay unchanged.
+const cityNames = {
+    tokyo: ["Токио", "Tokyo", "東京"], kyoto: ["Киото", "Kyoto", "京都"], osaka: ["Осака", "Osaka", "大阪"],
+    fukuoka: ["Фукуока", "Fukuoka", "福岡"], sapporo: ["Саппоро", "Sapporo", "札幌"], okinawa: ["Окинава", "Okinawa", "沖縄"],
+    nagoya: ["Нагоя", "Nagoya", "名古屋"], yokohama: ["Йокогама", "Yokohama", "横浜"], kobe: ["Кобе", "Kobe", "神戸"],
+    nagano: ["Нагано", "Nagano", "長野"], aichi: ["Айти", "Aichi", "愛知"], okazaki: ["Окадзаки", "Okazaki", "岡崎"],
+    hiroshima: ["Хиросима", "Hiroshima", "広島"], nara: ["Нара", "Nara", "奈良"], sendai: ["Сендай", "Sendai", "仙台"],
+    any: ["Город ещё не выбран", "City not chosen yet", "都市は未選択"]
+};
+const cityLabel = (city, language = "ru") => {
+    const value = typeof city === "string" ? city.trim() : "";
+    return Object.hasOwn(cityNames, value.toLowerCase()) ? cityNames[value.toLowerCase()][{ru:0,en:1,jp:2}[language] ?? 1] : value;
+};
+root.JSGGuideCatalog = Object.freeze({ study: moveData, routes: readyRoutes, schoolCities, campusName, campusUrl, cityLabel });
 })(globalThis);

@@ -20,7 +20,7 @@
 
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
     <link rel="stylesheet" href="assets/css/style.css?v=production-v5">
-<link rel="stylesheet" href="assets/css/site-ui.css?v=catalog-v2">
+<link rel="stylesheet" href="assets/css/site-ui.css?v=site-audit-v1">
 <link rel="stylesheet" href="assets/css/route-cards.css?v=routes-v2">
 </head>
 <body class="site-refresh travel-page">
@@ -125,15 +125,15 @@
                         </div>
                         <div class="trip-field trip-field-small">
                             <label for="tripStartDate" data-i18n="tripStartDateLabel">Дата туда</label>
-                            <input id="tripStartDate" type="date">
+                            <input id="tripStartDate" type="date" aria-describedby="tripBudgetStatus">
                         </div>
                         <div class="trip-field trip-field-small">
                             <label for="tripEndDate" data-i18n="tripEndDateLabel">Дата обратно</label>
-                            <input id="tripEndDate" type="date">
+                            <input id="tripEndDate" type="date" aria-describedby="tripBudgetStatus">
                         </div>
                         <div class="trip-field trip-field-small">
                             <label for="tripTravelers" data-i18n="tripTravelersLabel">Людей</label>
-                            <input id="tripTravelers" type="number" min="1" max="8" value="1">
+                            <input id="tripTravelers" type="number" min="1" max="8" step="1" value="1" aria-describedby="tripBudgetStatus">
                         </div>
                         <div class="trip-field">
                             <label for="tripTravelStyle" data-i18n="tripStyleLabel">Стиль поездки</label>
@@ -183,6 +183,7 @@
                 </div>
 
                 <aside class="trip-budget-summary" aria-live="polite">
+                    <p id="tripBudgetStatus" hidden></p>
                     <span class="trip-summary-label" data-i18n="tripSummaryLabel">Твой примерный бюджет</span>
                     <strong id="tripTotalRange">¥0–0</strong>
                     <p id="tripSummaryRoute" data-i18n="tripSummaryRouteDefault">Выбери маршрут, чтобы увидеть расчёт.</p>
@@ -359,8 +360,8 @@
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="assets/js/script.js?v=polish-v1"></script>
 <script src="assets/js/account-sync.js?v=production-v5"></script>
-<script src="assets/js/guide-catalog.js?v=colleges-v1"></script>
-<script src="assets/js/travel.js?v=catalog-v1"></script>
+<script src="assets/js/guide-catalog.js?v=site-audit-v1"></script>
+<script src="assets/js/travel.js?v=site-audit-v1"></script>
 <script src="assets/js/site-ui.js?v=design-v1"></script>
 </body>
 </html>

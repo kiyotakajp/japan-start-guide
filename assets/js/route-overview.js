@@ -69,7 +69,7 @@
             const legs = node("ol", undefined, "overview-legs");
             const leg = (name, city, start, end, months, url) => {
                 const row = node("li"), heading = node("strong", name), dates = `${date(start)}${end ? ` → ${date(end)}` : ""}${months ? ` · ${months} ${c.month}` : ""}`;
-                row.append(heading, node("span", city || c.any), node("span", dates));
+                row.append(heading, node("span", root.JSGGuideCatalog?.cityLabel(city, language) || city || c.any), node("span", dates));
                 if (url && /^https:\/\//.test(url)) { const link = node("a", language === "ru" ? "Сайт учебного заведения" : language === "jp" ? "学校公式サイト" : "Institution website"); link.href = url; link.target = "_blank"; link.rel = "noopener noreferrer"; row.append(link); }
                 legs.append(row);
             };

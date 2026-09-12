@@ -81,7 +81,7 @@
             const facts=el("dl",undefined,"housing-facts");
             let date=c.unknown;if(/^20\d{2}-(0[1-9]|1[0-2])$/.test(m.start))date=new Intl.DateTimeFormat(accountLocale(),{year:"numeric",month:"long"}).format(new Date(`${m.start}-01T12:00:00`));
             const fact=(name,value)=>{const cell=el("div");cell.append(el("dt",name),el("dd",value));facts.append(cell);};
-            fact(c.city,m.city&&m.city!=="any"?m.city:c.unknown);fact(c.arrival,date);
+            fact(c.city,m.city&&m.city!=="any"?(window.JSGGuideCatalog?.cityLabel(m.city,currentLanguage)||m.city):c.unknown);fact(c.arrival,date);
             context.append(el("p",c.context,"planner-muted"),facts);
         }else context.append(el("p",c.empty,"planner-muted"));
         context.append(link(c.edit,route?`personal-route.html?saved=${route.metadata.goal}${m.state?"&edit=study":""}#result`:"personal-route.html"));host.append(context);

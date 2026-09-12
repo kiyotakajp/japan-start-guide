@@ -266,6 +266,36 @@ test("itinerary disclosure, filters and selected map route survive language chan
     assert.deepEqual(errors, []);
 });
 
+test("trip calculator rejects reversed dates and invalid party sizes in all languages", async (t) => {
+    const {w,d}=await fixture(t,"travel",{feature:true});
+    const start=d.getElementById("tripStartDate"),end=d.getElementById("tripEndDate"),people=d.getElementById("tripTravelers");
+    const refresh=()=>end.dispatchEvent(new w.Event("input"));
+    for(const lang of ["ru","en","jp"]){
+        w.appI18n.changeLanguage(lang);start.value="2027-04-20";end.value="2027-04-10";refresh();
+        assert.equal(d.getElementById("tripTotalRange").textContent,"—");
+        assert.equal(end.getAttribute("aria-invalid"),"true");
+        assert.ok(d.getElementById("tripBudgetStatus").textContent);
+        if(lang!=="ru")assert.doesNotMatch(d.getElementById("tripBudgetStatus").textContent,/[А-Яа-яЁё]/);
+        end.value="2027-04-25";refresh();assert.notEqual(d.getElementById("tripTotalRange").textContent,"—");
+        for(const value of ["","0","9","1.5"]){people.value=value;refresh();assert.equal(d.getElementById("tripTotalRange").textContent,"—");assert.equal(people.getAttribute("aria-invalid"),"true");}
+        people.value="2";refresh();assert.equal(people.getAttribute("aria-invalid"),"false");
+    }
+    start.value="";refresh();assert.equal(d.getElementById("tripTotalRange").textContent,"—");
+    end.value="";refresh();assert.notEqual(d.getElementById("tripTotalRange").textContent,"—");assert.equal(d.getElementById("tripBudgetStatus").hidden,false);
+});
+
+test("trip dates count both travel days, do not silently cap longer stays, and same-day trips have no hotel nights", async (t) => {
+    const {w,d}=await fixture(t,"travel",{feature:true});
+    const start=d.getElementById("tripStartDate"),end=d.getElementById("tripEndDate");
+    start.value="2027-04-01";end.value="2027-04-07";end.dispatchEvent(new w.Event("input"));
+    assert.match(d.getElementById("tripSummaryRoute").textContent,/7 дн\./);
+    end.value="2027-05-10";end.dispatchEvent(new w.Event("input"));assert.match(d.getElementById("tripSummaryRoute").textContent,/40 дн\./);
+    end.value=start.value;end.dispatchEvent(new w.Event("input"));assert.match(d.getElementById("tripSummaryRoute").textContent,/1 дн\./);
+    assert.equal(d.getElementById("tripStayRange").textContent.replace(/\D/g,""),"0");
+    d.getElementById("tripRouteSelect").value="golden-10";end.dispatchEvent(new w.Event("input"));
+    assert.match(d.getElementById("tripBudgetStatus").textContent,/маршрут — 10 дн/);
+});
+
 test("every itinerary can open its calculator without overwriting personal dates or traveler count", async (t) => {
     const { w, d, errors } = await fixture(t, "travel", { feature: true });
     const start = d.getElementById("tripStartDate"); const end = d.getElementById("tripEndDate");
@@ -700,7 +730,7 @@ test("glass stylesheet parses and preserves reduced-transparency and high-contra
     assert.match(css, /@media\(forced-colors:active\)/);
     assert.match(css, /--ui-glass: var\(--ui-surface\)/);
     assert.doesNotMatch(css, /#(?:2c5542|24392f|b4d6ad|171e1a)\b/i);
-    for (const page of pages) assert.ok(markup[page].includes(`site-ui.css?v=${page === "index" ? "journey-buttons-v1" : "catalog-v2"}`));
+    for (const page of pages) assert.ok(markup[page].includes("site-ui.css?v=site-audit-v1"));
     assert.match(css, /url\("\.\.\/images\/ui\/site-background\.webp"\)/);
     assert.match(css, /linear-gradient\(rgb\(244 246 252 \/ 70%\), rgb\(244 246 252 \/ 78%\)\)/);
     assert.match(css, /html\[data-theme="dark"\] body\.site-refresh\s*\{[\s\S]*?rgb\(16 19 32 \/ 72%\)/);

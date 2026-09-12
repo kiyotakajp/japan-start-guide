@@ -2250,10 +2250,10 @@ function getTripDays() {
     if (!startInput || !endInput || !startInput.value || !endInput.value) {
         return 7;
     }
-    const start = new Date(startInput.value + "T00:00:00");
-    const end = new Date(endInput.value + "T00:00:00");
-    const diff = Math.ceil((end - start) / 86400000);
-    return Math.min(Math.max(diff || 7, 1), 30);
+    const start = Date.parse(startInput.value + "T00:00:00Z");
+    const end = Date.parse(endInput.value + "T00:00:00Z");
+    // Arrival and departure are both trip days; UTC avoids daylight-saving drift.
+    return Math.max(1, Math.round((end - start) / 86400000) + 1);
 }
 
 function getTripTravelers() {
@@ -2380,7 +2380,7 @@ function normalizeRange(range) {
 }
 
 function getStayRange(days, travelers) {
-    const nights = Math.max(days - 1, 1);
+    const nights = Math.max(days - 1, 0);
     const style = tripBudgetProfiles[getSelectedTravelStyle()];
     const accommodation = tripAccommodationProfiles[getSelectedAccommodation()];
     const multiplier = style.stayMultiplier * getArrivalCostMultiplier() * getTripDateMultiplier("stay");
@@ -2533,6 +2533,12 @@ function renderTripBudgetTips(totalRange, days, travelers) {
     `;
 }
 
+const tripValidationCopy = {
+    ru: { dates: "Дата возвращения не может быть раньше даты вылета. Исправь даты для расчёта.", partial: "Укажи обе даты или очисти обе, чтобы посмотреть пример.", people: "Укажи целое число путешественников от 1 до 8.", example: "Даты не выбраны: пример на {days} дн.", mismatch: "По датам — {actual} дн., выбранный маршрут — {days} дн. Сейчас рассчитан маршрут: для расчёта всех дней выбери «Соберу сам по датам»." },
+    en: { dates: "The return date cannot be before departure. Correct the dates to calculate.", partial: "Enter both dates, or clear both to see an example.", people: "Enter a whole number of travelers from 1 to 8.", example: "No dates selected: a {days}-day example.", mismatch: "Your dates span {actual} days, but the route is {days} days. The estimate uses the route length. Select “Build my own by dates” to calculate all your days." },
+    jp: { dates: "帰りの日付は出発日以降にしてください。修正後に計算されます。", partial: "両方の日付を入力するか、両方を消して計算例を表示してください。", people: "人数は1〜8の整数で入力してください。", example: "日付未選択：{days}日間の計算例です。", mismatch: "入力日程は{actual}日、選択ルートは{days}日です。現在はルートの日数で計算しています。全日程を計算するには「日程から自分で作る」を選んでください。" }
+};
+
 function updateTripBudgetSummary() {
     const totalElement = document.getElementById("tripTotalRange");
     const flightElement = document.getElementById("tripFlightRange");
@@ -2551,6 +2557,28 @@ function updateTripBudgetSummary() {
 
     const travelers = getTripTravelers();
     const days = getSelectedRouteDays();
+    const c = tripValidationCopy[window.appI18n?.getLanguage()] || tripValidationCopy.ru;
+    const start = document.getElementById("tripStartDate"), end = document.getElementById("tripEndDate"), people = document.getElementById("tripTravelers");
+    const badDate = Boolean(start.value && end.value && end.value < start.value);
+    const partialDate = Boolean(start.value) !== Boolean(end.value);
+    const badPeople = people.value === "" || !Number.isInteger(Number(people.value)) || Number(people.value) < 1 || Number(people.value) > 8;
+    start.setAttribute("aria-invalid", String(badDate || partialDate || start.validity.badInput));
+    end.setAttribute("aria-invalid", String(badDate || partialDate || end.validity.badInput));
+    people.setAttribute("aria-invalid", String(badPeople));
+    const status = document.getElementById("tripBudgetStatus");
+    const error = badDate || start.validity.badInput || end.validity.badInput ? c.dates : partialDate ? c.partial : badPeople ? c.people : "";
+    if (status) {
+        const actual = getTripDays();
+        status.textContent = error || (!start.value ? c.example : actual !== days ? c.mismatch : "").replaceAll("{days}", days).replaceAll("{actual}", actual);
+        status.hidden = !status.textContent;
+        status.classList.toggle("trip-budget-error", Boolean(error));
+    }
+    if (error) {
+        [totalElement, flightElement, stayElement, foodElement, transportElement, activitiesElement, extrasElement, routeElement, reserveElement].filter(Boolean).forEach(e => { e.textContent = "—"; });
+        document.getElementById("tripBudgetTips")?.replaceChildren();
+        routeTextElement.textContent = "";
+        return;
+    }
     const flightRange = multiplyRange(getSelectedFlightRange(), travelers);
     const stayRange = getStayRange(days, travelers);
     const foodRange = getFoodRange(days, travelers);

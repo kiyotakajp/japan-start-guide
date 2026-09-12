@@ -8,6 +8,16 @@ for (const file of ["guide-catalog", "route-matcher", "route-path"]) {
     runInContext(await readFile(new URL(`../assets/js/${file}.js`, import.meta.url), "utf8"), context);
 }
 const m = context.JSGRouteMatcher, calendar = context.JSGRoutePath.calendar;
+test("city display is localized without changing saved identifiers or unknown names", () => {
+    const label=context.JSGGuideCatalog.cityLabel;
+    assert.equal(label("kyoto","ru"),"Киото");
+    assert.equal(label("Kyoto","en"),"Kyoto");
+    assert.equal(label("Tokyo","jp"),"東京");
+    assert.equal(label("any","ru"),"Город ещё не выбран");
+    assert.equal(label("__proto__","en"),"__proto__");
+    assert.equal(label(null,"ru"),"");
+    assert.equal(label("Custom City","en"),"Custom City");
+});
 test("language is recommended through N3 and work/move school preparation requires opting in", () => {
     for (const goal of ["study", "work", "move"]) for (const japanese of ["none", "n5", "n3", "n2"]) {
         const a = { goal, japanese, city: "kyoto", education: "bachelor", budget: 1500000 };
