@@ -45,9 +45,9 @@ const plannerCopy = {
 };
 Object.entries(plannerCopy).forEach(([language, copy]) => Object.assign(translations[language], copy));
 Object.entries({
-    ru: { savedNoteDetails: "Заметка и условия", openSavedRoute: "Открыть маршрут →" },
-    en: { savedNoteDetails: "Note and conditions", openSavedRoute: "Open journey →" },
-    jp: { savedNoteDetails: "メモ・条件", openSavedRoute: "ルートを開く →" }
+    ru: { savedNoteDetails: "Заметка и условия", openSavedRoute: "Открыть маршрут →", milestoneGroup:"Отметки накоплений", milestoneNext:"До отметки {percent}%: ещё {amount}", milestoneDone:"Отметка {percent}% достигнута · {amount}", savedDisplay:"Вид сохранений", displayList:"Список", displayCards:"Карточки", openSavedItem:"Открыть: {title}" },
+    en: { savedNoteDetails: "Note and conditions", openSavedRoute: "Open journey →", milestoneGroup:"Savings milestones", milestoneNext:"To reach {percent}%: {amount} to go", milestoneDone:"{percent}% milestone reached · {amount}", savedDisplay:"Saved items display", displayList:"List", displayCards:"Cards", openSavedItem:"Open: {title}" },
+    jp: { savedNoteDetails: "メモ・条件", openSavedRoute: "ルートを開く →", milestoneGroup:"貯金の目安", milestoneNext:"{percent}%まで、あと{amount}", milestoneDone:"{percent}%達成・{amount}", savedDisplay:"保存項目の表示", displayList:"リスト", displayCards:"カード", openSavedItem:"開く：{title}" }
 }).forEach(([language, copy]) => Object.assign(translations[language], copy));
 Object.entries({ru:"Выбрать или создать бюджет",en:"Choose or create a budget",jp:"予算の選択・新規作成"}).forEach(([lang,value])=>{translations[lang].budgetSwitcher=value;});
 Object.entries({
@@ -57,7 +57,7 @@ Object.entries({
 }).forEach(([language,copy])=>Object.assign(translations[language],copy));
 Object.entries({ru:["Жильё и переезд","От выбора жилья до первых дней на месте — по одному шагу."],en:["Housing & arrival","From choosing accommodation to your first days — one step at a time."],jp:["住居・来日準備","住まい探しから来日直後まで、一歩ずつ準備しましょう。"]}).forEach(([language,copy])=>Object.assign(translations[language],{viewHousing:copy[0],housingDescription:copy[1]}));
 
-const plannerUi = { view: "overview", editingTask: null };
+const plannerUi = { view: "overview", editingTask: null, milestone: null, milestonePlan: null };
 const plannerEl = (id) => document.getElementById(id);
 const plannerText = (id, text) => { plannerEl(id).textContent = text; };
 
@@ -96,6 +96,21 @@ function openPlanDialog(isNew = false) {
     accountElements.planForm.elements.name.focus();
 }
 
+function renderSavingsMilestones() {
+    const plan = selectedPlan(), goal = JSGPlanner.goal(plan, todayLocal());
+    const unit = plan?.currency === "JPY" ? 1 : 100;
+    const threshold = percent => Math.ceil(goal.target * percent / 100 * unit) / unit;
+    if (plannerUi.milestonePlan !== plan?.id) { plannerUi.milestonePlan = plan?.id; plannerUi.milestone = null; }
+    const percent = plannerUi.milestone || [25,50,75,100].find(value => goal.saved < threshold(value)) || 100;
+    const target = threshold(percent), left = Math.max(0, target - goal.saved);
+    document.querySelectorAll("[data-savings-milestone]").forEach(button => {
+        const value = Number(button.dataset.savingsMilestone);
+        button.setAttribute("aria-pressed", String(value === percent));
+        button.dataset.reached = String(goal.target > 0 && goal.saved >= threshold(value));
+    });
+    plannerText("savingsMilestoneHint", goal.target > 0 ? accountT(left > 0 ? "milestoneNext" : "milestoneDone", { percent, amount: formatMoney(left > 0 ? left : target, plan?.currency) }) : "");
+}
+
 function renderPlannerOverview() {
     window.JSGAccountRoute?.render();
     window.JSGAccountHousing?.render();
@@ -111,6 +126,7 @@ function renderPlannerOverview() {
     plannerEl("overviewAddSaving").hidden = !hasTarget && !hasSavings;
     document.querySelector(".planner-goal-card").dataset.hasTarget = String(hasTarget);
     document.querySelector(".planner-goal-card .planner-card-head [data-edit-plan]").hidden = !hasTarget;
+    renderSavingsMilestones();
     plannerText("overviewPlanName", plan?.name || accountT("noPlans"));
     plannerText("overviewPlanType", accountT("savingsHeading"));
     plannerText("monthlySavingValue", goal.monthly === null ? "—" : formatMoney(goal.monthly, plan?.currency));
@@ -119,6 +135,10 @@ function renderPlannerOverview() {
     plannerText("goalDateHint", plan?.targetDate ? formatDate(plan.targetDate) : accountT("noGoalDate"));
     const total = accountState.checklistItems.length;
     const done = accountState.checklistItems.filter((task) => task.completed).length;
+    const taskPercent = total ? Math.floor(done / total * 100) : 0;
+    plannerEl("overviewTaskRing").hidden = !total;
+    plannerEl("overviewTaskRing").style.setProperty("--task-progress", `${taskPercent}%`);
+    plannerText("overviewTaskPercent", `${taskPercent}%`);
     plannerText("overviewTaskProgress", `${accountT("allTasks")} · ${accountT("checklistProgress", { done, total })}`);
     plannerEl("checklistProgress").value = total ? done / total * 100 : 0;
     const next = JSGPlanner.tasks(accountState.checklistItems, "open", todayLocal()).slice(0, 1);
@@ -297,6 +317,15 @@ function exportPlannerEntries() {
 
 function initializePlanner() {
     plannerUi.view = location.hash.slice(1) || "overview";
+    document.querySelectorAll("[data-savings-milestone]").forEach(button => button.addEventListener("click", () => {
+        plannerUi.milestone = Number(button.dataset.savingsMilestone);
+        renderSavingsMilestones();
+    }));
+    document.querySelectorAll("[data-saved-display]").forEach(button => button.addEventListener("click", () => {
+        const display = button.dataset.savedDisplay;
+        plannerEl("savedList").dataset.display = display;
+        document.querySelectorAll("[data-saved-display]").forEach(option => option.setAttribute("aria-pressed", String(option.dataset.savedDisplay === display)));
+    }));
     document.querySelectorAll("[data-auth-tab]").forEach((button) => {
         button.addEventListener("click", () => switchAuthTab(button.dataset.authTab));
         button.addEventListener("keydown", (event) => {

@@ -822,7 +822,14 @@ function renderSavedItems() {
         task.addEventListener("click", () => savedItemToTask(saved, task));
         actions.append(link, task);
         copy.append(actions);
-        item.append(cover || icon, copy, createIconButton(accountT("deleteNamed", { title: saved.title }), () => deleteSavedItem(saved.id)));
+        const mediaLink = document.createElement("a");
+        mediaLink.className = "planner-saved-media";
+        mediaLink.href = link.getAttribute("href");
+        if (link.target) mediaLink.target = link.target;
+        mediaLink.rel = "noopener noreferrer";
+        mediaLink.setAttribute("aria-label", accountT("openSavedItem", {title: saved.title}));
+        mediaLink.append(cover || icon);
+        item.append(mediaLink, copy, createIconButton(accountT("deleteNamed", { title: saved.title }), () => deleteSavedItem(saved.id)));
         accountElements.savedList.append(item);
     });
 }

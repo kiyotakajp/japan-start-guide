@@ -14,7 +14,7 @@
     <link rel="stylesheet" href="assets/css/account-route.css?v=route-hub-v1">
 <link rel="stylesheet" href="assets/css/site-ui.css?v=site-audit-v1">
 <link rel="stylesheet" href="assets/css/housing-guide.css?v=housing-costs-v2">
-    <link rel="stylesheet" href="assets/css/account-visuals.css?v=account-layout-v2">
+    <link rel="stylesheet" href="assets/css/account-visuals.css?v=account-interactive-v1">
 <meta name="theme-color" content="#f4f6fc">
 </head>
 <body class="account-page site-refresh">
@@ -186,14 +186,14 @@
 
                 <section class="planner-view" id="view-overview" aria-labelledby="plannerViewTitle">
                     <div class="planner-overview-top">
-                        <article class="account-panel planner-card planner-next-card"><div class="planner-card-head"><div><h2 data-i18n="nextSteps">Следующий шаг</h2><p id="overviewTaskProgress"></p></div><button type="button" class="planner-link" data-go-view="tasks" data-i18n="allTasks">Все задачи</button></div><div id="overviewTasks"></div><button id="overviewQuickTask" type="button" class="planner-link" data-go-view="tasks" data-focus="checklistTitleInput" data-i18n="quickTask">+ Добавить задачу</button></article>
+                        <article class="account-panel planner-card planner-next-card"><div class="planner-card-head"><div class="planner-next-summary"><div id="overviewTaskRing" class="planner-task-ring" aria-hidden="true" hidden><strong id="overviewTaskPercent"></strong></div><div><h2 data-i18n="nextSteps">Следующий шаг</h2><p id="overviewTaskProgress"></p></div></div><button type="button" class="planner-link" data-go-view="tasks" data-i18n="allTasks">Все задачи</button></div><div id="overviewTasks"></div><button id="overviewQuickTask" type="button" class="planner-link" data-go-view="tasks" data-focus="checklistTitleInput" data-i18n="quickTask">+ Добавить задачу</button></article>
                             <article class="account-panel planner-card planner-goal-card">
                                 <div class="planner-card-head"><div><h2 id="overviewPlanType"></h2><p id="overviewPlanName"></p></div><button class="planner-link" type="button" data-edit-plan data-i18n="editButton">Изменить</button></div>
                                 <div class="planner-savings-body">
                                 <div class="planner-savings-visual" id="overviewSavingsAmount"><div><span class="planner-muted" data-i18n="savedSummary">Накоплено</span><strong class="planner-goal-number" id="summarySaved">—</strong></div><div class="planner-goal-ring" id="goalProgressRing" aria-hidden="true" hidden><strong id="goalProgressValue">0%</strong></div></div>
                                 <div class="planner-goal-status" id="overviewGoalStatus"><p class="planner-muted"><span data-i18n="targetSummary">Цель</span>: <strong id="summaryTarget">—</strong></p>
                                 <progress class="planner-progress" id="goalProgressBar" max="100" value="0" data-i18n-aria-label="goalProgress" aria-label="Прогресс цели"></progress>
-                                <div class="planner-line"><span id="summaryRemaining">—</span></div></div>
+                                <div class="planner-line"><span id="summaryRemaining">—</span></div><div class="planner-milestones" role="group" data-i18n-aria-label="milestoneGroup" aria-label="Отметки накоплений"><button type="button" data-savings-milestone="25" aria-pressed="false">25%</button><button type="button" data-savings-milestone="50" aria-pressed="false">50%</button><button type="button" data-savings-milestone="75" aria-pressed="false">75%</button><button type="button" data-savings-milestone="100" aria-pressed="false">100%</button></div><p id="savingsMilestoneHint" class="planner-milestone-hint" aria-live="polite"></p></div>
                                 <div class="planner-onboarding" id="plannerOnboarding" hidden><p data-i18n="onboardingText">Укажи, сколько хочешь накопить и к какой дате.</p><button type="button" class="btn btn-primary" data-edit-plan data-i18n="setupGoal">Настроить цель</button></div>
                                 </div>
                                 <div class="planner-savings-footer"><div class="planner-quick-actions"><button id="overviewAddSaving" type="button" class="btn btn-primary" data-add-entry="saving" data-i18n="quickSaving">+ Пополнить накопления</button><button type="button" class="planner-link" data-go-view="budget" data-i18n="openBudget">Открыть бюджет</button></div><p class="planner-muted planner-budget-clarity" data-i18n="budgetSeparation">Твои записи о деньгах. Расчёт маршрута — отдельно, ниже.</p></div>
@@ -262,7 +262,8 @@
                     <article class="account-panel planner-card">
                         <div class="planner-card-head"><div><h2 data-i18n="savedTitle">Сохранённое</h2><p data-i18n="savedHelp">Сохраняй школы и места на сайте, пока ты в аккаунте. Здесь можно открыть их и добавить следующий шаг в подготовку.</p></div><span class="account-counter" id="savedCount">0</span></div>
                         <div class="planner-toolbar"><label class="account-field planner-search"><span data-i18n="searchSaved">Поиск по названию или городу</span><input id="savedSearch" type="search" maxlength="100" data-i18n-placeholder="searchPlaceholder" placeholder="Найти…"></label><label class="account-field"><span data-i18n="savedFilterLabel">Раздел</span><select id="savedFilter"><option value="all" data-i18n="filterAll">Все</option><option value="schools" data-i18n="savedSchools">Школы и учёба</option><option value="places" data-i18n="savedPlaces">Места и маршруты</option><option value="services" data-i18n="savedServices">Услуги</option><option value="videos" data-i18n="savedVideos">Видео</option></select></label></div>
-                        <div class="account-empty" id="savedEmpty"></div><div class="account-list" id="savedList"></div>
+                        <div class="planner-display-switch" role="group" data-i18n-aria-label="savedDisplay" aria-label="Вид сохранений"><button type="button" data-saved-display="list" aria-pressed="true"><span aria-hidden="true">☷</span><span data-i18n="displayList">Список</span></button><button type="button" data-saved-display="cards" aria-pressed="false"><span aria-hidden="true">▦</span><span data-i18n="displayCards">Карточки</span></button></div>
+                        <div class="account-empty" id="savedEmpty"></div><div class="account-list" id="savedList" data-display="list"></div>
                         <div class="planner-quick-actions planner-saved-discover"><a href="move.html#study" class="btn btn-secondary" data-i18n="findSchool">Найти школу</a><a href="travel.html#travelPlanner" class="btn btn-secondary" data-i18n="findPlaces">Выбрать места</a><a href="videos.html" class="btn btn-secondary" data-i18n="findVideos">Найти видео</a></div>
                         <p class="planner-scope" data-i18n="savedScope">Общая коллекция аккаунта, до 500 последних сохранений.</p>
                     </article>
@@ -317,10 +318,10 @@
 <script src="assets/js/work-guide.js?v=beginner-plan-v1"></script>
 <script src="assets/js/study-career.js?v=study-career-v1"></script>
 <script src="assets/js/account-visuals.js?v=account-visual-v1"></script>
-<script src="assets/js/account-route.js?v=account-simple-v1"></script>
+<script src="assets/js/account-route.js?v=account-interactive-v1"></script>
 <script src="assets/js/account-housing.js?v=account-visual-v1"></script>
-<script src="assets/js/account-planner.js?v=account-layout-v2"></script>
-<script src="assets/js/account.js?v=account-layout-v2"></script>
+<script src="assets/js/account-planner.js?v=account-interactive-v1"></script>
+<script src="assets/js/account.js?v=account-interactive-v1"></script>
 <script src="assets/js/site-ui.js?v=design-v1"></script>
 </body>
 </html>

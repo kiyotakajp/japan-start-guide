@@ -12,6 +12,7 @@
         jp: {details:"費用の概算と条件", stages:"保存したルートの段階", language:"日本語学校", college:"専門学校", university:"大学", nextStudy:"進学先は確認中", work:"留学後の就職", intention:"就職先の確定ではなく予定です", careerCosts:"下の概算は留学費用です。卒業後の支出や将来の給与は含みません。", separation:"今後の費用の概算で、現在の貯金ではありません。", incomplete:"一部のみの概算", estimate:"費用の目安"}
     };
     let selectedKey = "";
+    const selectedStages = new Map();
     const text = (tag, value, className) => {
         const element = document.createElement(tag);
         element.textContent = value;
@@ -79,26 +80,62 @@
         destinationCopy.querySelector("p").append(` · ${month(study ? state.start : a.targetDate)}`);
         // Only explicitly saved stages are shown; a planned degree or job is not a qualification.
         const stages = document.createElement("ol"); stages.className = "account-route-stages"; stages.setAttribute("aria-label", v.stages);
-        const addStage = (type, name, note) => {
+        const stageData = [];
+        const addStage = (type, name, note, city, start) => {
             const row = document.createElement("li"); row.dataset.stageType = type;
-            row.append(text("span", String(stages.children.length + 1).padStart(2, "0"), "account-stage-number"));
-            const body = document.createElement("div"); body.append(text("span", v[type] || c.types[type] || c.types[m.goal], "account-stage-type"), text("strong", name));
+            const button = document.createElement("button"); button.type = "button"; button.className = "account-stage-button";
+            const index = stageData.length;
+            button.dataset.routeFocus = `stage-${index}`;
+            button.setAttribute("aria-controls", "accountStagePreview");
+            button.setAttribute("aria-pressed", "false");
+            button.append(text("span", String(index + 1).padStart(2, "0"), "account-stage-number"));
+            const typeLabel = study ? v[type] || c.types[type] || c.types[m.goal] : c.types[m.goal];
+            const body = document.createElement("div"); body.append(text("span", typeLabel, "account-stage-type"), text("strong", name));
             if (note) body.append(text("small", note));
-            row.append(body); stages.append(row);
+            stageData.push({ typeLabel, name, note, city, start });
+            button.append(body); row.append(button); stages.append(row);
+            button.addEventListener("click", () => activateStage(index, true));
         };
         if (study) {
             const school = JSGStudyPlan.schools(JSGGuideCatalog).find(s => s.id === state.school);
             if (school) destinationCopy.querySelector("h3").textContent = `${JSGGuideCatalog.campusName(school, state.city)} · ${state.months} ${c.month}`;
-            addStage(school?.type || "study", school ? JSGGuideCatalog.campusName(school, state.city) : route.title, `${state.months} ${c.month}`);
+            addStage(school?.type || "study", school ? JSGGuideCatalog.campusName(school, state.city) : route.title, `${state.months} ${c.month}`, state.city, state.start);
             if (path) {
                 const second = JSGStudyContinuation.normalize(state.continuation, state);
                 const school = JSGStudyPlan.schools(JSGGuideCatalog).find(s => s.id === second.school);
-                addStage(second.type, school ? JSGGuideCatalog.campusName(school, second.city) : v.nextStudy, JSGGuideCatalog.cityLabel(second.city, currentLanguage) || c.unknown);
+                addStage(second.type, school ? JSGGuideCatalog.campusName(school, second.city) : v.nextStudy, `${second.months} ${c.month}`, second.city, second.start);
             }
-        } else addStage(m.goal, route.title);
-        if (career) addStage("work", career.path, [career.sector, career.city, v.intention].filter(Boolean).join(" · "));
-        // A single stage is already described in the destination header.
-        if (stages.children.length > 1) host.append(stages);
+        } else addStage(m.goal, route.title, "", destination, a.targetDate);
+        if (career) addStage("work", career.path, [career.sector, v.intention].filter(Boolean).join(" · "), a.careerPlan.city, null);
+        const firstTitle = destinationCopy.querySelector("h3").textContent;
+        const stageNote = text("p", "", "account-stage-note");
+        destinationCopy.append(stageNote);
+        destinationCard.id = "accountStagePreview";
+        const stageAnnouncement = text("span", "", "site-sr-only"); stageAnnouncement.setAttribute("aria-live", "polite");
+        destinationCard.append(stageAnnouncement);
+        function activateStage(index, announce = false) {
+            const stage = stageData[index] || stageData[0];
+            if (!stage) return;
+            index = stageData.indexOf(stage);
+            selectedStages.set(route.itemKey, index);
+            [...stages.querySelectorAll("button")].forEach((button, i) => button.setAttribute("aria-pressed", String(i === index)));
+            const city = window.JSGGuideCatalog?.cityLabel(stage.city, currentLanguage) || c.unknown;
+            destinationCard.querySelector(":scope > img")?.remove();
+            const photo = window.JSGAccountVisuals?.cityImage(stage.city);
+            if (photo) destinationCard.prepend(photo);
+            destinationCopy.querySelector(".account-destination-type").textContent = stage.typeLabel;
+            destinationCopy.querySelector("h3").textContent = index === 0 ? firstTitle : stage.name;
+            destinationCopy.querySelector(".account-destination-city").textContent = `${city}${stage.start ? ` · ${month(stage.start)}` : ""}`;
+            stageNote.textContent = index === 0 ? "" : stage.note || "";
+            stageNote.hidden = !stageNote.textContent;
+            if (announce) stageAnnouncement.textContent = `${stage.typeLabel}. ${stage.name}. ${city}. ${stage.note || ""}`;
+        }
+        // These are preview buttons, not completion states or confirmed enrolments.
+        if (stages.children.length > 1) {
+            const hint = {ru:"Нажми на этап, чтобы посмотреть его",en:"Select a stage to explore it",jp:"段階を選んで内容を確認"}[currentLanguage] || "Select a stage to explore it";
+            host.append(text("p", hint, "account-stage-hint"), stages);
+        }
+        activateStage(selectedStages.get(route.itemKey) || 0);
         if (career) host.append(text("p", v.careerCosts, "planner-muted"));
         // Keep incomplete or conflicting stage choices visible even when details are closed.
         if (path && path.status !== "ready") host.append(text("p", path.status === "overlap" ? pathCopy.overlap : pathCopy.incomplete, "planner-balance-note"));

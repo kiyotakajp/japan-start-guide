@@ -222,3 +222,84 @@ html body.site-refresh.account-page .planner-sidebar { align-self: start; }
     .account-page .account-route > .btn { width: 100%; justify-self: stretch; }
     .account-route-stages { gap: 0; }
 }
+
+/* Interactive travel workspace. Motion supports a deliberate action, never loops. */
+.planner-next-summary { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.planner-next-summary > div:last-child { min-width: 0; }
+.planner-task-ring { position: relative; flex: 0 0 62px; width: 62px; height: 62px; display: grid; place-items: center; border-radius: 50%; background: conic-gradient(var(--ui-accent) var(--task-progress,0%), var(--ui-line) 0); }
+.planner-task-ring::before { content: ""; position: absolute; inset: 5px; border-radius: inherit; background: var(--ui-surface); }
+.planner-task-ring strong { position: relative; font-size: .875rem; font-variant-numeric: tabular-nums; color: var(--ui-ink); }
+.account-page .planner-next-card { border-inline-start: 3px solid var(--ui-accent); }
+.account-page .planner-next-card #overviewTasks .account-list-item { border: 1px solid var(--ui-line); }
+.account-page .planner-savings-body .planner-goal-ring { width: 88px; height: 88px; flex-basis: 88px; }
+.planner-milestones { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 8px; margin-top: 14px; }
+.planner-milestones button { display: grid; place-items: center; min-width: 0; min-height: 44px; border: 1px solid var(--ui-line); background: var(--ui-surface); color: var(--ui-muted); border-radius: 10px; font: inherit; font-size: .875rem; font-variant-numeric: tabular-nums; cursor: pointer; }
+.planner-milestones button[data-reached="true"] { background: var(--ui-soft); color: var(--ui-accent); }
+.planner-milestones button[aria-pressed="true"] { border-color: var(--ui-accent); box-shadow: inset 0 -3px var(--ui-accent); color: var(--ui-ink); }
+.account-page .planner-milestone-hint { font-size: .875rem; color: var(--ui-accent); line-height: 1.5; margin: 10px 0 0; }
+.account-page .account-route-destination { grid-template-columns: minmax(160px,.4fr) minmax(0,1fr); border: 0; background: linear-gradient(110deg, var(--ui-soft), var(--ui-surface)); overflow: hidden; }
+.account-page .account-route .account-city-image { height: 100%; min-height: 156px; max-height: 220px; border-radius: 16px 0 0 16px; }
+.account-page .account-destination-copy { padding: 22px; }
+.account-page .account-destination-type { display: inline-flex; padding: 4px 10px; border: 1px solid var(--ui-line); border-radius: 7px; background: var(--ui-surface); }
+.account-page .account-stage-hint { font-size: .875rem; color: var(--ui-muted); margin-top: 4px; }
+.account-page .account-route-stages { gap: 12px; grid-template-columns: repeat(auto-fit,minmax(min(100%,200px),1fr)); }
+.account-page .account-route-stages > li { padding: 0; display: flex; }
+.account-stage-button { position: relative; display: flex; gap: 12px; width: 100%; min-width: 0; text-align: start; align-items: start; padding: 16px; border: 1px solid var(--ui-line); border-radius: 14px; background: var(--ui-surface); color: var(--ui-ink); font: inherit; cursor: pointer; }
+.account-stage-button > div { min-width: 0; }
+.account-stage-button .account-stage-type { margin: 0 0 4px; }
+.account-stage-button strong { font-size: .875rem; font-weight: 500; }
+.account-stage-button small { display: none; }
+.account-stage-button[aria-pressed="true"] { border-color: var(--ui-accent); background: var(--ui-soft); box-shadow: inset 0 -3px var(--ui-accent); }
+.account-stage-button[aria-pressed="true"] .account-stage-number { background: var(--ui-accent); color: var(--ui-surface); }
+.account-page .account-destination-copy .account-stage-note { color: var(--ui-muted); font-size: .875rem; line-height: 1.5; }
+.planner-display-switch { display: flex; gap: 4px; padding: 4px; width: fit-content; max-width: 100%; margin: 0 0 16px; background: var(--ui-soft); border-radius: 12px; }
+.planner-display-switch button { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 8px 14px; min-height: 44px; min-width: 0; border: 1px solid transparent; border-radius: 9px; background: transparent; color: var(--ui-muted); font: inherit; font-size: .875rem; cursor: pointer; }
+.planner-display-switch button[aria-pressed="true"] { background: var(--ui-surface); border-color: var(--ui-line); color: var(--ui-ink); box-shadow: 0 2px 6px rgb(0 0 0 / .05); }
+.planner-display-switch button > span { overflow-wrap: anywhere; }
+.planner-saved-media { display: block; min-width: 0; width: 132px; border-radius: 12px; overflow: hidden; }
+.account-page #savedList[data-display="cards"] { grid-template-columns: repeat(auto-fit,minmax(min(100%,300px),1fr)); gap: 16px; margin-bottom: 20px; }
+.account-page #savedList[data-display="cards"] .account-list-item { display: flex; flex-direction: column; gap: 0; padding: 0; border: 1px solid var(--ui-line); border-radius: 16px; background: var(--ui-surface); overflow: hidden; }
+.account-page #savedList[data-display="cards"] .planner-saved-media { width: 100%; border-radius: 15px 15px 0 0; }
+.account-page #savedList[data-display="cards"] .planner-saved-cover, .account-page #savedList[data-display="cards"] .account-list-icon { width: 100%; height: 164px; border-radius: 0; object-fit: cover; }
+.account-page #savedList[data-display="cards"] .account-list-copy { display: flex; flex-direction: column; flex: 1; width: 100%; padding: 20px; box-sizing: border-box; }
+.account-page #savedList[data-display="cards"] .planner-saved-actions { margin-top: auto; padding-top: 12px; }
+.account-page #savedList[data-display="cards"] .account-icon-button { position: absolute; top: 12px; right: 12px; background: var(--ui-surface); box-shadow: 0 2px 12px rgb(0 0 0 / .12); }
+/* One saved card gets a landscape layout instead of an empty second column. */
+@media (min-width:1001px) {
+    .account-page #savedList[data-display="cards"] > :only-child { display: grid; grid-template-columns: minmax(200px,.5fr) minmax(0,1fr); }
+    .account-page #savedList[data-display="cards"] > :only-child .planner-saved-media { height: 100%; border-radius: 15px 0 0 15px; }
+    .account-page #savedList[data-display="cards"] > :only-child .planner-saved-cover { height: 100%; min-height: 180px; max-height: 260px; }
+    .account-page #savedList[data-display="cards"] > :only-child .account-list-copy { padding-right: 68px; align-self: stretch; }
+}
+@media (max-width:740px) {
+    .planner-saved-media { width: 64px; }
+    .account-page .planner-next-card .planner-card-head { display: block; }
+    .account-page .account-route-destination { grid-template-columns: 112px minmax(0,1fr); }
+    .account-page .account-route .account-city-image { min-height: 150px; max-height: 240px; }
+    .account-page .account-destination-copy { padding: 16px; }
+}
+@media (max-width:480px) {
+    .planner-saved-media { width: 80px; grid-column: 1; grid-row: 1; }
+    .account-page .account-route-destination { grid-template-columns: minmax(0,1fr); }
+    .account-page .account-route .account-city-image { width: 100%; height: 140px; min-height: 0; border-radius: 16px 16px 0 0; }
+    .account-page .account-route-stages { grid-template-columns: minmax(0,1fr); gap: 8px; }
+    .account-stage-button { padding: 12px; align-items: center; }
+    .account-page #savedList[data-display="cards"] .account-list-copy { padding: 16px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+    .planner-saved-media img { transition: transform 220ms ease; }
+    .account-stage-button, .planner-milestones button, .planner-display-switch button { transition: border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease; }
+    .account-page .account-check-toggle { transition: box-shadow 150ms ease; }
+    .account-page .account-check-toggle:checked { box-shadow: 0 0 0 4px var(--ui-soft); }
+}
+@media (hover:hover) {
+    .planner-saved-media:hover img { transform: scale(1.04); }
+    .account-stage-button:hover, .planner-milestones button:hover { border-color: var(--ui-accent); }
+}
+.account-stage-button:focus-visible, .planner-milestones button:focus-visible, .planner-display-switch button:focus-visible, .planner-saved-media:focus-visible { outline: 3px solid var(--ui-accent); outline-offset: 3px; }
+@media (prefers-reduced-motion:reduce) { .planner-saved-media:hover img { transform: none; } }
+@media (forced-colors:active) {
+    .planner-task-ring { display: none; }
+    .account-stage-button[aria-pressed="true"], .planner-milestones button[aria-pressed="true"] { outline: 2px solid Highlight; }
+}
+@media print { .planner-display-switch, .planner-milestones { display: none; } .account-stage-button small { display: block; } }

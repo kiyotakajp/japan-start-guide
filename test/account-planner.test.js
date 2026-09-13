@@ -245,7 +245,8 @@ test("saved videos have a dedicated filter and reopen the right FAQ safely", asy
     d.getElementById("savedFilter").dispatchEvent(new w.Event("change"));
     assert.equal(d.querySelectorAll("#savedList article").length, 1);
     assert.match(d.querySelector("#savedList a").href, /videos\.html#student-budget$/);
-    assert.equal(d.querySelector("#savedList a").textContent, "Открыть видео →");
+    assert.equal(d.querySelector("#savedList .planner-saved-actions a").textContent, "Открыть видео →");
+    assert.equal(d.querySelector("#savedList .planner-saved-media").getAttribute("aria-label"), "Открыть: Расходы студента");
 });
 test("personal routes reopen the selected account record instead of the travel catalogue", async (t) => {
     const { w, document: d, data } = await fixture(t);
@@ -467,6 +468,71 @@ test("saved notes remain accessible in a disclosure and a single item retains it
     assert.equal(calls.filter(c => ["POST", "PATCH", "DELETE"].includes(c.method)).length, 0);
 });
 
+test("interactive milestones use the selected budget and never write money records", async (t) => {
+    const {w,document:d,calls}=await fixture(t);
+    assert.equal(d.getElementById("overviewTaskPercent").textContent,"50%");
+    const button=d.querySelector('[data-savings-milestone="50"]'); button.focus(); button.click();
+    assert.equal(button.getAttribute("aria-pressed"),"true");
+    assert.match(d.getElementById("savingsMilestoneHint").textContent.replace(/\s/g,""),/200000/);
+    assert.equal(d.activeElement,button);
+    for(const language of ["en","jp","ru"]) {
+        w.testAccount.changeLanguage(language);
+        assert.equal(button.getAttribute("aria-pressed"),"true");
+        assert.equal(d.querySelectorAll('[data-savings-milestone][aria-pressed="true"]').length,1);
+    }
+    w.testAccount.state.plans[0].savedTotal=900000; w.testAccount.renderAccount();
+    assert.match(d.getElementById("savingsMilestoneHint").textContent,/достигнута/);
+    assert.equal(d.querySelectorAll('[data-savings-milestone][data-reached="true"]').length,4);
+    w.testAccount.state.plans[0].targetAmount=0; w.testAccount.renderAccount();
+    assert.equal(d.getElementById("overviewGoalStatus").hidden,true);
+    assert.equal(d.getElementById("savingsMilestoneHint").textContent,"");
+    assert.equal(calls.filter(c=>["POST","PATCH","DELETE"].includes(c.method)).length,0);
+});
+
+test("saved display is a local view preference and image links preserve destinations", async (t) => {
+    const {w,document:d,calls}=await fixture(t);
+    const cardButton=d.querySelector('[data-saved-display="cards"]'); cardButton.click();
+    assert.equal(cardButton.getAttribute("aria-pressed"),"true");
+    assert.equal(d.getElementById("savedList").dataset.display,"cards");
+    for(const language of ["en","jp","ru"]) {
+        w.testAccount.changeLanguage(language); w.testAccount.renderAccount();
+        assert.equal(d.getElementById("savedList").dataset.display,"cards");
+        for(const item of d.querySelectorAll("#savedList .account-list-item")) {
+            const media=item.querySelector(".planner-saved-media"), action=item.querySelector(".planner-saved-actions a");
+            assert.equal(media.href,action.href); assert.equal(media.target,action.target);
+            assert.ok(media.getAttribute("aria-label")); assert.doesNotMatch(media.href,/javascript:/);
+        }
+    }
+    d.querySelector('[data-saved-display="list"]').click();
+    assert.equal(d.getElementById("savedList").dataset.display,"list");
+    assert.equal(calls.filter(c=>["POST","PATCH","DELETE"].includes(c.method)).length,0);
+});
+
+test("stage previews switch destination imagery without changing the saved journey or costs", async (t) => {
+    const ctx=await fixture(t), route=addPersonalRoute(ctx), {w,document:d,calls}=ctx;
+    route.metadata.answers.careerPlan={enabled:true,workTarget:"ssw",workSector:"accommodation",city:"osaka"};
+    w.testAccount.renderAccount();
+    const before=JSON.stringify(w.testAccount.state);
+    const total=d.querySelector('#accountRoute [data-fact="total"]').textContent;
+    let button=d.querySelector('[data-stage-type="work"] button'); button.focus(); button.click();
+    assert.equal(button.getAttribute("aria-pressed"),"true");
+    assert.equal(d.activeElement,button);
+    assert.match(d.querySelector('#accountStagePreview img').src,/osaka-card/);
+    assert.match(d.querySelector('.account-stage-note').textContent,/не трудоустройство/);
+    assert.equal(d.querySelector('#accountRoute [data-fact="total"]').textContent,total);
+    for(const language of ["en","jp","ru"]) {
+        w.testAccount.changeLanguage(language);
+        button=d.querySelector('[data-stage-type="work"] button');
+        assert.equal(button.getAttribute("aria-pressed"),"true");
+        assert.match(d.querySelector('#accountStagePreview img').src,/osaka-card/);
+        assert.equal(d.querySelectorAll('.account-stage-button[aria-pressed="true"]').length,1);
+    }
+    d.querySelector('[data-stage-type="language"] button').click();
+    assert.match(d.querySelector('#accountStagePreview img').src,/kyoto-card/);
+    assert.equal(JSON.stringify(w.testAccount.state),before);
+    assert.equal(calls.filter(c=>["POST","PATCH","DELETE"].includes(c.method)).length,0);
+});
+
 test("compact overview keeps one next task and mobile navigation in sync without writes", async (t) => {
     const ctx = await fixture(t); addPersonalRoute(ctx);
     const {w,document:d,calls} = ctx;
@@ -584,7 +650,7 @@ test("account uses the complete two-stage goal and rejects overlapping-stage tot
     const budget = ctx.w.JSGStudyContinuation.calculate(state);
     const hub = ctx.document.getElementById('accountRoute');
     assert.match(hub.textContent, /Следующее учебное заведение/);
-    hub.querySelector('button').click();
+    hub.querySelector('[data-route-focus="goal"]').click();
     assert.equal(ctx.document.getElementById('planForm').elements.targetAmount.value, String(budget.total));
     state.continuation.start = '2028-09'; ctx.w.testAccount.renderAccount();
     assert.match(hub.textContent, /пересекаются/); assert.equal(hub.querySelector('.account-route-actions button'), null);
