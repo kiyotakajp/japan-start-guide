@@ -10,6 +10,13 @@ if (process.argv.includes("--account-fixture")) {
     state.entries = [{ id: "33333333-3333-4333-8333-333333333333", plan_id: "22222222-2222-4222-8222-222222222222", user_id: state.user.id, entry_type: "saving", amount: 150000, category: "Накопления", note: "Тестовая запись", occurred_on: "2026-09-01" }];
     state.checklistItems = [{ id: "44444444-4444-4444-8444-444444444444", user_id: state.user.id, title: "Подготовить документы для поступления в японскую языковую школу", completed: false, due_date: "2027-01-01" }];
     state.savedItems = [{ id: "55555555-5555-4555-8555-555555555555", user_id: state.user.id, item_type: "school", item_key: "55555555-5555-4555-8555-555555555555", title: "Очень длинное название сохранённой школы для проверки переноса", metadata: { city: "Kyoto" } }];
+    // Reproduce the compact overview with no target and only one saved item.
+    if (process.argv.includes("--account-empty-goal")) {
+        state.plans[0].name = "План Японии";
+        state.plans[0].target_amount = 0;
+        state.plans[0].target_date = null;
+        state.entries = [];
+    }
 }
 
 const executeQuery = async (sql, parameters = []) => {

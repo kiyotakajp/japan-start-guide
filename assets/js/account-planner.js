@@ -44,6 +44,11 @@ const plannerCopy = {
     }
 };
 Object.entries(plannerCopy).forEach(([language, copy]) => Object.assign(translations[language], copy));
+Object.entries({
+    ru: { savedNoteDetails: "Заметка и условия", openSavedRoute: "Открыть маршрут →" },
+    en: { savedNoteDetails: "Note and conditions", openSavedRoute: "Open journey →" },
+    jp: { savedNoteDetails: "メモ・条件", openSavedRoute: "ルートを開く →" }
+}).forEach(([language, copy]) => Object.assign(translations[language], copy));
 Object.entries({ru:"Выбрать или создать бюджет",en:"Choose or create a budget",jp:"予算の選択・新規作成"}).forEach(([lang,value])=>{translations[lang].budgetSwitcher=value;});
 Object.entries({
     ru: {overviewDescription:"Твой следующий шаг, накопления и сохранённый путь.", nextSteps:"Следующий шаг", nextScope:"Ближайшая невыполненная задача из всех твоих маршрутов.", budgetChoice:"Бюджет накоплений и расходов", savingsDetails:"План накоплений и дата цели", savingsHeading:"Мои накопления", budgetSeparation:"Твои записи о деньгах. Расчёт маршрута — отдельно, ниже.", planScope:"Бюджеты хранят твои денежные записи. Маршруты, задачи и сохранения не меняются при переключении бюджета.", entryNeedsPlan:"Сначала нажми «+ Новый бюджет» и задай цель.", onboardingText:"Укажи, сколько хочешь накопить и к какой дате."},
@@ -97,7 +102,15 @@ function renderPlannerOverview() {
     const plan = selectedPlan();
     if (!plan) plannerEl("budgetChooser").open = true;
     const goal = JSGPlanner.goal(plan, todayLocal());
-    plannerEl("plannerOnboarding").hidden = goal.target > 0;
+    const hasTarget = goal.target > 0;
+    const hasSavings = goal.saved !== 0;
+    plannerEl("plannerOnboarding").hidden = hasTarget;
+    plannerEl("overviewGoalStatus").hidden = !hasTarget;
+    plannerEl("overviewSavingsAmount").hidden = !hasTarget && !hasSavings;
+    plannerEl("overviewSavingsDetails").hidden = !hasTarget;
+    plannerEl("overviewAddSaving").hidden = !hasTarget && !hasSavings;
+    document.querySelector(".planner-goal-card").dataset.hasTarget = String(hasTarget);
+    document.querySelector(".planner-goal-card .planner-card-head [data-edit-plan]").hidden = !hasTarget;
     plannerText("overviewPlanName", plan?.name || accountT("noPlans"));
     plannerText("overviewPlanType", accountT("savingsHeading"));
     plannerText("monthlySavingValue", goal.monthly === null ? "—" : formatMoney(goal.monthly, plan?.currency));

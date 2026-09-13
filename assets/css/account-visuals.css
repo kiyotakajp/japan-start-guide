@@ -50,14 +50,16 @@ html body.site-refresh.account-page .planner-goal-card { background: linear-grad
 #expenseBreakdown .planner-progress::-moz-progress-bar { background: var(--spending-color); }
 #expenseBreakdown .planner-line > span { position: relative; padding-left: 18px; overflow-wrap: anywhere; }
 #expenseBreakdown .planner-line > span::before { content: ""; position: absolute; width: 8px; height: 8px; top: .5em; left: 0; border-radius: 2px; background: var(--spending-color); }
-.account-page #savedList { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-.account-page #savedList .account-list-item { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 36px; align-content: start; align-items: start; gap: 12px; min-width: 0; padding: 16px; border: 1px solid var(--ui-line); border-radius: 14px; background: var(--ui-surface); }
-.planner-saved-cover { display: block; grid-column: 1 / -1; width: 100%; height: 116px; object-fit: cover; border-radius: 9px; }
-.account-page #savedList .account-list-icon { grid-column: 1 / -1; width: 52px; height: 52px; background: var(--ui-soft); color: var(--ui-accent); border-radius: 12px; }
-.account-page #savedList .account-list-copy { grid-column: 1; min-width: 0; }
+.account-page #savedList { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; }
+.account-page #savedList .account-list-item { position: relative; display: grid; grid-template-columns: 132px minmax(0, 1fr) 44px; align-content: start; align-items: start; gap: 20px; min-width: 0; margin: 0; padding: 24px 0; border: 0; border-top: 1px solid var(--ui-line); border-radius: 0; background: transparent; }
+.planner-saved-cover { display: block; width: 132px; height: 112px; object-fit: cover; border-radius: 12px; }
+.account-page #savedList .account-list-icon { width: 132px; height: 112px; background: var(--ui-soft); color: var(--ui-accent); border-radius: 12px; }
+.account-page #savedList .account-list-copy { min-width: 0; }
 .account-page #savedList .account-list-copy strong { font-size: 1rem; line-height: 1.5; }
 .account-page #savedList .account-list-copy small { display: block; margin-top: 6px; font-size: .875rem; line-height: 1.5; }
-.account-page #savedList .planner-saved-note { font-size: .875rem; line-height: 1.6; }
+.account-page #savedList .planner-saved-note { font-size: .875rem; line-height: 1.6; margin: 0 0 8px; color: var(--ui-muted); }
+.planner-saved-details > summary { width: fit-content; padding: 10px 0; min-height: 44px; cursor: pointer; font-size: .875rem; color: var(--ui-muted); }
+.account-page #savedList .account-icon-button { width: 44px; height: 44px; }
 .account-page #savedList .planner-saved-actions { gap: 8px 16px; }
 .account-page #savedList .planner-saved-actions > * { min-height: 44px; white-space: normal; line-height: 1.5; }
 .housing-city-image { display: block; width: 100%; height: 140px; object-fit: cover; border-radius: 12px; margin-bottom: 20px; }
@@ -97,13 +99,13 @@ html body.site-refresh.account-page .housing-next { background: linear-gradient(
 /* A short overview: one next action, savings, then the saved journey. */
 html body.site-refresh.account-page .planner-sidebar { align-self: start; }
 .account-page .planner-mobile-nav { display: none; }
-.planner-overview-top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 20px; margin-bottom: 24px; align-items: start; }
+.planner-overview-top { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; margin-bottom: 20px; }
 .account-page .planner-overview-top > .planner-card { min-width: 0; margin: 0; }
 .account-page .planner-overview-top .planner-card-head { gap: 8px 16px; margin-bottom: 12px; }
 .account-page .planner-overview-top .planner-card-head h2 { font-size: 1.125rem; }
 .account-page .planner-overview-top .planner-goal-card .planner-card-head { display: grid; grid-template-columns: minmax(0,1fr) auto; }
 .account-page #overviewPlanName { margin: 4px 0 0; font-size: .875rem; line-height: 1.5; }
-.account-page .planner-next-card #overviewTasks .account-list-item { padding: 14px; border-radius: 12px; background: var(--ui-soft); margin: 12px 0; }
+.account-page .planner-next-card #overviewTasks .account-list-item { padding: 14px; border-radius: 12px; background: var(--ui-soft); margin: 0; }
 .account-page .planner-next-card .account-list-copy strong { font-size: 1rem; line-height: 1.55; }
 .account-page .planner-overview-top .planner-link { min-height: 44px; }
 .account-page .planner-overview-top .planner-quick-actions { margin-top: 16px; align-items: center; gap: 8px 16px; }
@@ -137,6 +139,51 @@ html body.site-refresh.account-page .planner-sidebar { align-self: start; }
 .account-page .account-step-rail { flex-wrap: wrap; }
 .account-page .account-step-rail > span { flex-basis: 30px; }
 @media (max-width:1100px) { .planner-overview-top { grid-template-columns: minmax(0,1fr); } }
+
+/* Content-led rows: one shared width, no vacant dashboard columns. */
+.account-page .planner-content, .account-page .planner-view { min-width: 0; }
+.account-page .planner-next-card { display: grid; grid-template-columns: minmax(180px, .45fr) minmax(0, 1fr); gap: 20px; align-items: center; }
+.account-page .planner-next-card .planner-card-head { display: block; margin: 0; }
+.account-page .planner-next-card .planner-card-head .planner-link { min-height: 36px; margin-top: 4px; }
+.account-page #overviewTasks .account-empty { padding: 0; margin: 0; }
+.account-page #overviewQuickTask { grid-column: 2; justify-self: start; }
+.planner-savings-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); align-items: center; gap: 24px; }
+.account-page .planner-goal-number { font-size: clamp(1.75rem, 3vw, 2.25rem); line-height: 1.3; margin: 4px 0 0; font-variant-numeric: tabular-nums; }
+.account-page .planner-savings-body .planner-goal-ring { width: 64px; height: 64px; flex-basis: 64px; }
+.account-page .planner-savings-body .planner-goal-ring::before { inset: 6px; }
+.account-page .planner-savings-body .planner-goal-ring strong { font-size: 1rem; }
+.account-page .planner-goal-status > p { margin: 0 0 10px; }
+.account-page .planner-goal-status .planner-line { margin-top: 8px; }
+.account-page .planner-savings-body .planner-onboarding { margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; }
+.account-page .planner-onboarding p { margin: 0 0 12px; font-size: 1rem; }
+.planner-savings-body:has(#overviewSavingsAmount[hidden]) { grid-template-columns: minmax(0,1fr); }
+.planner-savings-body:has(#overviewSavingsAmount[hidden]) .planner-onboarding { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+.planner-savings-body:has(#overviewSavingsAmount[hidden]) .planner-onboarding p { margin: 0; }
+.account-page .planner-savings-footer { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px 24px; margin-top: 16px; }
+.account-page .planner-savings-footer .planner-quick-actions, .account-page .planner-savings-footer .planner-budget-clarity { margin: 0; }
+.account-page .planner-savings-footer .planner-budget-clarity { flex: 1 1 230px; max-width: 34em; }
+.account-page #overviewSavingsDetails { margin-top: 16px; }
+.account-page .planner-insights > div { border: 0; border-left: 2px solid var(--ui-line); border-radius: 0; padding: 4px 16px; background: transparent; }
+.account-page .planner-saved-discover { border-top: 1px solid var(--ui-line); padding-top: 20px; margin-top: 0; gap: 12px; }
+.account-page .planner-settings { width: 100%; max-width: none; }
+.account-page .planner-settings-panel { padding: 0 24px; }
+.planner-setting-row { display: grid; grid-template-columns: minmax(0, .6fr) minmax(0, 1fr); gap: 32px; padding: 28px 0; }
+.planner-setting-row + .planner-setting-row { border-top: 1px solid var(--ui-line); }
+.planner-setting-row > *, .planner-setting-label { min-width: 0; }
+.planner-setting-label h2 { margin: 0; font-size: 1.125rem; line-height: 1.5; overflow-wrap: anywhere; }
+.planner-setting-label p { font-size: .875rem; line-height: 1.6; margin: 6px 0 14px; overflow-wrap: anywhere; }
+.planner-setting-label .account-counter { display: inline-flex; max-width: 100%; white-space: normal; }
+.account-page .planner-setting-row .planner-scope { margin: 0; font-size: .875rem; line-height: 1.65; }
+.account-page #profileForm { display: grid; grid-template-columns: minmax(0,1fr) minmax(140px,.7fr); gap: 16px; align-items: end; margin: 0; }
+.account-page #profileForm .btn { grid-column: 1 / -1; justify-self: start; }
+.account-page .planner-setting-row .planner-quick-actions { margin-top: 16px; }
+@media (max-width:1000px) {
+    .planner-setting-row { grid-template-columns: minmax(0,1fr); gap: 20px; }
+    .planner-savings-body { gap: 20px; }
+    .account-page .planner-next-card { grid-template-columns: minmax(0,1fr); gap: 12px; }
+    .account-page .planner-next-card .planner-card-head { display: flex; }
+    .account-page #overviewQuickTask { grid-column: 1; }
+}
 @media (max-width:740px) {
     html body.site-refresh.account-page .planner-sidebar { padding: 12px 16px; gap: 0; border-radius: 16px; }
     html body.site-refresh.account-page .planner-sidebar > :not(.planner-mobile-nav) { display: none; }
@@ -152,10 +199,22 @@ html body.site-refresh.account-page .planner-sidebar { align-self: start; }
     .account-page .planner-overview-top > .planner-card { padding: 18px; }
     .account-page .planner-guide-disclosure .planner-guide-links { grid-template-columns: minmax(0,1fr); }
     .account-page .account-icon-button { width: 44px; height: 44px; }
-    .account-page #savedList .account-list-item { grid-template-columns: minmax(0,1fr) 44px; }
+    .account-page #savedList .account-list-item { grid-template-columns: 64px minmax(0,1fr) 44px; gap: 12px; padding: 20px 0; }
+    .account-page #savedList .planner-saved-cover, .account-page #savedList .account-list-icon { width: 64px; height: 72px; border-radius: 9px; }
+    .account-page .planner-settings-panel { padding: 0 18px; }
+    .planner-savings-body { grid-template-columns: minmax(0,1fr); gap: 16px; }
+    .planner-savings-body:has(#overviewSavingsAmount[hidden]) .planner-onboarding { display: block; }
+    .planner-savings-body:has(#overviewSavingsAmount[hidden]) .planner-onboarding p { margin-bottom: 16px; }
+    .account-page .planner-savings-footer { display: block; }
+    .account-page .planner-savings-footer .planner-budget-clarity { margin-top: 12px; }
     .account-page .planner-insights { grid-template-columns: minmax(0,1fr); }
 }
 @media (max-width:480px) {
+    .account-page #profileForm { grid-template-columns: minmax(0,1fr); }
+    .account-page #savedList .account-list-item { grid-template-columns: minmax(0,1fr) 44px; }
+    .account-page #savedList .planner-saved-cover, .account-page #savedList .account-list-icon { grid-column: 1; width: 80px; height: 64px; }
+    .account-page #savedList .account-list-copy { grid-column: 1 / -1; grid-row: 2; }
+    .account-page #savedList .account-icon-button { grid-column: 2; grid-row: 1; }
     .account-page .account-route-destination { grid-template-columns: 80px minmax(0,1fr); }
     .account-page .account-destination-copy { padding: 14px; }
     .account-page .account-route .account-destination-copy h3 { font-size: 1rem; }

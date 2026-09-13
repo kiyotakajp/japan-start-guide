@@ -790,7 +790,12 @@ function renderSavedItems() {
             const note = document.createElement("p");
             note.className = "planner-saved-note";
             note.textContent = saved.metadata.note.slice(0, 1000);
-            copy.append(note);
+            const details = document.createElement("details");
+            details.className = "planner-saved-details";
+            const summary = document.createElement("summary");
+            summary.textContent = accountT("savedNoteDetails");
+            details.append(summary, note);
+            copy.append(details);
         }
         const actions = document.createElement("div");
         actions.className = "planner-saved-actions";
@@ -807,7 +812,7 @@ function renderSavedItems() {
         }
         if (saved.itemType === "route" && /^personal:(study|work|move|travel)$/.test(saved.itemKey)) {
             link.href = `personal-route.html?saved=${encodeURIComponent(saved.itemKey.slice(9))}#result`;
-            link.textContent = accountT("openSaved");
+            link.textContent = accountT("openSavedRoute");
             link.removeAttribute("target");
         }
         const task = document.createElement("button");

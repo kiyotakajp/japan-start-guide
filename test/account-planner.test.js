@@ -424,6 +424,49 @@ function addPersonalRoute(context, { missing = false } = {}) {
     return route;
 }
 
+test("savings overview omits zero-target clutter without hiding existing savings", async (t) => {
+    const { w, document: d, calls } = await fixture(t);
+    const plan = w.testAccount.state.plans[0];
+    for (const lang of ["ru", "en", "jp"]) {
+        w.testAccount.changeLanguage(lang);
+        plan.targetAmount = 0;
+        plan.savedTotal = 0;
+        w.testAccount.renderAccount();
+        assert.equal(d.getElementById("plannerOnboarding").hidden, false);
+        for (const id of ["overviewSavingsAmount", "overviewGoalStatus", "overviewSavingsDetails", "overviewAddSaving"]) assert.equal(d.getElementById(id).hidden, true, id);
+        plan.savedTotal = 25000;
+        w.testAccount.renderAccount();
+        assert.equal(d.getElementById("overviewSavingsAmount").hidden, false);
+        assert.equal(d.getElementById("overviewAddSaving").hidden, false);
+        assert.equal(d.getElementById("overviewGoalStatus").hidden, true);
+        assert.match(d.getElementById("summarySaved").textContent.replace(/\D/g, ""), /25000/);
+        plan.targetAmount = 100000;
+        w.testAccount.renderAccount();
+        assert.equal(d.getElementById("plannerOnboarding").hidden, true);
+        assert.equal(d.getElementById("overviewGoalStatus").hidden, false);
+        assert.equal(d.getElementById("overviewSavingsDetails").hidden, false);
+    }
+    assert.equal(calls.filter(c => ["POST", "PATCH", "DELETE"].includes(c.method)).length, 0);
+});
+
+test("saved notes remain accessible in a disclosure and a single item retains its actions", async (t) => {
+    const { w, document: d, calls } = await fixture(t);
+    w.testAccount.state.savedItems = [{ id: "only-route", itemType: "route", itemKey: "personal:study", title: "Kyoto course", metadata: { note: "<img src=x onerror=alert(1)> Conditions", goal: "study", answers: { studyPlan: { city: "Kyoto" } } } }];
+    for (const lang of ["ru", "en", "jp"]) {
+        w.testAccount.changeLanguage(lang);
+        w.testAccount.renderAccount();
+        const item = d.querySelector("#savedList .account-list-item");
+        assert.equal(d.querySelectorAll("#savedList .account-list-item").length, 1);
+        assert.equal(item.querySelector("details").open, false);
+        assert.ok(item.querySelector("details > summary").textContent.length > 3);
+        assert.match(item.querySelector("details p").textContent, /<img/);
+        assert.equal(item.querySelector("details img"), null);
+        assert.match(item.querySelector(".planner-saved-actions a").href, /personal-route\.html\?saved=study#result$/);
+        assert.equal(item.querySelectorAll("button").length, 2);
+    }
+    assert.equal(calls.filter(c => ["POST", "PATCH", "DELETE"].includes(c.method)).length, 0);
+});
+
 test("compact overview keeps one next task and mobile navigation in sync without writes", async (t) => {
     const ctx = await fixture(t); addPersonalRoute(ctx);
     const {w,document:d,calls} = ctx;
