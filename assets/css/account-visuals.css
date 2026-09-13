@@ -1,0 +1,95 @@
+/* Personal workspace: compact scenery, clear numbers and calm reading surfaces. */
+.account-page .account-panel { border-radius: 18px; box-shadow: 0 8px 26px rgb(20 28 65 / .035); }
+.account-page .planner-sidebar { background: var(--ui-glass); backdrop-filter: var(--ui-blur); }
+.account-page .planner-mark, .account-page .planner-avatar { background: var(--ui-soft); color: var(--ui-accent); border: 1px solid var(--ui-line); }
+.account-page .planner-nav button { border: 1px solid transparent; border-radius: 12px; }
+.account-page .planner-nav button[aria-current="page"] { border-color: var(--ui-line); background: var(--ui-soft); }
+.account-page .planner-nav button > span:first-child { display: grid; place-items: center; min-height: 28px; }
+.account-page .planner-card-head p, .account-page .planner-muted, .account-page .planner-link, .account-page .planner-insights span, .account-page .planner-line, .account-page .planner-stat span, .account-page .account-field > span { font-size: .875rem; line-height: 1.6; }
+.account-page .planner-card-head h2 { line-height: 1.4; overflow-wrap: anywhere; }
+html body.site-refresh.account-page .planner-goal-card { background: linear-gradient(145deg, var(--ui-soft), transparent 55%), var(--ui-surface); border-top: 1px solid var(--ui-line) !important; }
+.planner-savings-visual { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+.planner-savings-visual > div:first-child { min-width: 0; }
+.planner-goal-ring { position: relative; display: grid; place-items: center; flex: 0 0 100px; width: 100px; height: 100px; border-radius: 50%; background: conic-gradient(var(--ui-accent) var(--goal-progress, 0%), var(--ui-line) 0); }
+.planner-goal-ring::before { content: ""; position: absolute; inset: 9px; border-radius: inherit; background: var(--ui-surface); }
+.planner-goal-ring strong { position: relative; font-size: 1.4rem; font-variant-numeric: tabular-nums; color: var(--ui-ink); }
+.account-page .planner-insights { gap: 12px; border-top: 0; padding-top: 0; }
+.planner-insights > div { min-width: 0; border: 1px solid var(--ui-line); border-radius: 12px; padding: 14px; background: var(--ui-surface); }
+.account-page .planner-stat { border-inline-start: 3px solid var(--ui-accent); }
+.account-page .planner-stat:first-child { border-inline-start-color: var(--ui-red); }
+.account-route-destination { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); border: 1px solid var(--ui-line); border-radius: 16px; background: var(--ui-soft); }
+.account-route-destination:not(:has(img)) { grid-template-columns: minmax(0, 1fr); }
+.account-city-image { display: block; width: 100%; height: 100%; min-height: 180px; max-height: 250px; object-fit: cover; border-radius: 15px 0 0 15px; }
+.account-destination-copy { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 10px; min-width: 0; padding: 24px; }
+.account-destination-type { font-size: .875rem; font-weight: 650; line-height: 1.5; color: var(--ui-accent); }
+.account-route .account-destination-copy h3 { margin: 0; font-size: clamp(1.25rem, 2vw, 1.7rem); line-height: 1.4; letter-spacing: -.02em; }
+.account-destination-copy p { margin: 0; font-size: 1rem; color: var(--ui-muted); }
+.account-route .account-route-facts > div { background: transparent; border: 1px solid var(--ui-line); border-radius: 12px; }
+.account-route-facts > [data-fact="total"] { background: var(--ui-soft) !important; border-color: var(--ui-accent) !important; }
+.account-route-facts > [data-fact="total"] dd { font-size: 1.2rem; font-variant-numeric: tabular-nums; }
+.account-step-rail { display: flex; gap: 8px; margin: 0 0 8px; }
+.account-step-rail > span { display: grid; place-items: center; flex: 1; min-width: 0; min-height: 34px; border: 1px solid var(--ui-line); border-radius: 8px; color: var(--ui-muted); background: var(--ui-surface); font-size: .875rem; font-variant-numeric: tabular-nums; }
+.account-step-rail > [data-state="done"] { background: var(--ui-soft); color: var(--ui-accent); border-color: var(--ui-accent); }
+.account-step-rail > [data-state="next"] { border-color: var(--ui-accent); border-bottom-width: 3px; color: var(--ui-ink); font-weight: 700; }
+.account-page .account-route > .account-list-item { border: 1px solid var(--ui-line); border-radius: 12px; background: var(--ui-soft); padding: 16px; }
+.account-page .planner-guide-links { gap: 10px; margin-top: 18px; }
+.account-page .planner-guide-links a, .account-page .planner-guide-links a:last-child { display: grid; grid-template-columns: 60px minmax(0, 1fr) auto; gap: 12px; padding: 10px; border: 1px solid var(--ui-line); border-radius: 12px; }
+.planner-guide-links img { width: 60px; height: 64px; object-fit: cover; border-radius: 8px; }
+.planner-guide-links a > div { min-width: 0; }
+.account-page .planner-guide-links strong { font-size: 1rem; line-height: 1.45; overflow-wrap: anywhere; }
+.account-page .planner-guide-links small { margin-top: 5px; font-size: .875rem; line-height: 1.5; overflow-wrap: anywhere; }
+.planner-spending-bar { display: flex; gap: 3px; height: 14px; margin-top: 22px; overflow: hidden; border-radius: 7px; }
+[data-spending-tone="0"] { --spending-color: #877ce4; }
+[data-spending-tone="1"] { --spending-color: #4d9cce; }
+[data-spending-tone="2"] { --spending-color: #d6a453; }
+[data-spending-tone="3"] { --spending-color: #cd8198; }
+[data-spending-tone="4"] { --spending-color: #74a5a9; }
+[data-spending-tone="5"] { --spending-color: #8a94a6; }
+.planner-spending-bar > span { flex-basis: 0; min-width: 0; background: var(--spending-color); }
+#expenseBreakdown .planner-progress::-webkit-progress-value { background: var(--spending-color); }
+#expenseBreakdown .planner-progress::-moz-progress-bar { background: var(--spending-color); }
+#expenseBreakdown .planner-line > span { position: relative; padding-left: 18px; overflow-wrap: anywhere; }
+#expenseBreakdown .planner-line > span::before { content: ""; position: absolute; width: 8px; height: 8px; top: .5em; left: 0; border-radius: 2px; background: var(--spending-color); }
+.account-page #savedList { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.account-page #savedList .account-list-item { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 36px; align-content: start; align-items: start; gap: 12px; min-width: 0; padding: 16px; border: 1px solid var(--ui-line); border-radius: 14px; background: var(--ui-surface); }
+.planner-saved-cover { display: block; grid-column: 1 / -1; width: 100%; height: 116px; object-fit: cover; border-radius: 9px; }
+.account-page #savedList .account-list-icon { grid-column: 1 / -1; width: 52px; height: 52px; background: var(--ui-soft); color: var(--ui-accent); border-radius: 12px; }
+.account-page #savedList .account-list-copy { grid-column: 1; min-width: 0; }
+.account-page #savedList .account-list-copy strong { font-size: 1rem; line-height: 1.5; }
+.account-page #savedList .account-list-copy small { display: block; margin-top: 6px; font-size: .875rem; line-height: 1.5; }
+.account-page #savedList .planner-saved-note { font-size: .875rem; line-height: 1.6; }
+.account-page #savedList .planner-saved-actions { gap: 8px 16px; }
+.account-page #savedList .planner-saved-actions > * { min-height: 44px; white-space: normal; line-height: 1.5; }
+.housing-city-image { display: block; width: 100%; height: 140px; object-fit: cover; border-radius: 12px; margin-bottom: 20px; }
+html body.site-refresh.account-page .housing-next { background: linear-gradient(145deg, var(--ui-soft), transparent 65%), var(--ui-surface); }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .account-page .planner-guide-links a { transition: border-color 160ms ease, transform 160ms ease; }
+  .account-page .planner-guide-links a:hover { border-color: var(--ui-accent); transform: translateY(-2px); }
+}
+@media (max-width: 900px) {
+  .account-route-destination { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); }
+  .account-destination-copy { padding: 18px; }
+  .account-page #savedList { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 600px) {
+  .account-route-destination { grid-template-columns: minmax(0, 1fr); }
+  .account-city-image { height: 125px; min-height: 0; max-height: none; border-radius: 15px 15px 0 0; }
+  .planner-savings-visual { gap: 12px; }
+  .planner-goal-ring { flex-basis: 76px; width: 76px; height: 76px; }
+  .planner-goal-ring::before { inset: 7px; }
+  .planner-goal-ring strong { font-size: 1.125rem; }
+  .account-step-rail { gap: 4px; }
+  .account-step-rail > span { min-height: 30px; font-size: .8125rem; }
+  .account-page .planner-guide-links a, .account-page .planner-guide-links a:last-child { grid-template-columns: 52px minmax(0, 1fr); gap: 10px; }
+  .planner-guide-links img { width: 52px; height: 60px; }
+  .planner-guide-links a > span:last-child { display: none; }
+}
+@media (max-width: 360px) { .planner-savings-visual { flex-wrap: wrap; } }
+@media (forced-colors: active) {
+  .planner-goal-ring, .planner-spending-bar { display: none; }
+  .account-step-rail > [data-state="done"], .account-step-rail > [data-state="next"] { border-color: Highlight; }
+}
+@media print {
+  .account-city-image, .housing-city-image, .planner-saved-cover, .planner-guide-links img, .planner-goal-ring, .planner-spending-bar, .account-step-rail { display: none !important; }
+  .account-route-destination { display: block; }
+}

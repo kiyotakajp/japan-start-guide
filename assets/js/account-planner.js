@@ -166,11 +166,18 @@ function renderPlannerBudget() {
     const categories = new Map();
     accountState.entries.filter((entry) => entry.entryType === "expense").forEach((entry) => categories.set(entry.category, (categories.get(entry.category) || 0) + Number(entry.amount)));
     const total = [...categories.values()].reduce((sum, value) => sum + value, 0);
+    const spendingBar = plannerEl("spendingVisualBar");
+    spendingBar.replaceChildren(); spendingBar.hidden = !(total > 0);
     const breakdown = plannerEl("expenseBreakdown");
     breakdown.replaceChildren();
     plannerEl("spendingEmpty").hidden = total > 0;
-    [...categories].sort((a, b) => b[1] - a[1]).forEach(([category, value]) => {
+    [...categories].sort((a, b) => b[1] - a[1]).forEach(([category, value], index) => {
         const row = document.createElement("div");
+        row.dataset.spendingTone = String(index % 6);
+        if (value > 0) {
+            const segment = document.createElement("span"); segment.dataset.spendingTone = String(index % 6);
+            segment.style.flexGrow = String(value); spendingBar.append(segment);
+        }
         const line = document.createElement("div");
         line.className = "planner-line";
         const label = document.createElement("span");

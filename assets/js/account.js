@@ -685,6 +685,8 @@ function renderSummary() {
         : `${accountT("remainingPrefix")}: ${formatMoney(remaining, currency)}`;
     accountElements.goalProgressValue.textContent = `${progress}%`;
     accountElements.goalProgressBar.value = progress;
+    const ring = document.getElementById("goalProgressRing");
+    if (ring) { ring.hidden = !(target > 0); ring.style.setProperty("--goal-progress", `${progress}%`); }
 }
 
 function fillPlanForm() {
@@ -770,13 +772,19 @@ function renderSavedItems() {
         const icon = document.createElement("span");
         icon.className = "account-list-icon";
         icon.textContent = saved.itemType === "video" ? "▶" : saved.itemType === "school" || saved.itemType === "study" ? "学" : "★";
+        icon.setAttribute("aria-hidden", "true");
+        const savedGoal = saved.metadata?.goal;
+        const routeAnswers = saved.metadata?.answers;
+        const usesStudy = savedGoal === "study" || ["work", "move"].includes(savedGoal) && routeAnswers?.languagePath === "school";
+        const savedCity = saved.itemType === "route" ? usesStudy ? routeAnswers?.studyPlan?.city : routeAnswers?.city : saved.metadata?.city;
+        const cover = window.JSGAccountVisuals?.cityImage(savedCity, "planner-saved-cover");
         const copy = document.createElement("div");
         copy.className = "account-list-copy";
         const title = document.createElement("strong");
         title.textContent = saved.title;
         const meta = document.createElement("small");
         const typeLabel = accountT(`savedType${saved.itemType[0].toUpperCase()}${saved.itemType.slice(1)}`);
-        meta.textContent = [typeLabel, saved.metadata?.city].filter((value) => typeof value === "string" && value).join(" · ");
+        meta.textContent = [typeLabel, typeof savedCity === "string" ? window.JSGGuideCatalog?.cityLabel(savedCity, currentLanguage) || savedCity : ""].filter((value) => typeof value === "string" && value).join(" · ");
         copy.append(title, meta);
         if (typeof saved.metadata?.note === "string" && saved.metadata.note) {
             const note = document.createElement("p");
@@ -809,7 +817,7 @@ function renderSavedItems() {
         task.addEventListener("click", () => savedItemToTask(saved, task));
         actions.append(link, task);
         copy.append(actions);
-        item.append(icon, copy, createIconButton(accountT("deleteNamed", { title: saved.title }), () => deleteSavedItem(saved.id)));
+        item.append(cover || icon, copy, createIconButton(accountT("deleteNamed", { title: saved.title }), () => deleteSavedItem(saved.id)));
         accountElements.savedList.append(item);
     });
 }

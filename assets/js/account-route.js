@@ -20,7 +20,7 @@
         const prefix = preparation && school ? `personal-route:${m.goal}:${school}:stage:` : `personal-route:${m.goal}:${m.planKey}:`;
         const expected = preparation && school ? 6 : 3;
         const keys = Array.from({ length: expected }, (_, i) => `${prefix}${i + 1}`);
-        return { expected, items: keys.map(key => tasks.find(task => task.category === "personal-route" && task.itemKey === key)).filter(Boolean) };
+        return { expected, keys, items: keys.map(key => tasks.find(task => task.category === "personal-route" && task.itemKey === key)).filter(Boolean) };
     }
     function render() {
         const host = document.getElementById("accountRoute");
@@ -45,9 +45,16 @@
         for (const item of routes) { const option = text("option", c.types[item.metadata.goal]); option.value = item.itemKey; option.selected = item === route; select.append(option); }
         select.addEventListener("change", () => { selectedKey = select.value; render(); });
         label.append(select); host.append(label);
-        host.append(text("h3", route.title));
         const m = route.metadata, a = m.answers || {}, state = a.studyPlan;
         const study = (m.goal === "study" || ["work", "move"].includes(m.goal) && a.languagePath === "school") && state;
+        const destination = study ? state.city : a.city;
+        const destinationCard = document.createElement("div"); destinationCard.className = "account-route-destination";
+        const image = window.JSGAccountVisuals?.cityImage(destination);
+        if (image) destinationCard.append(image);
+        const destinationCopy = document.createElement("div"); destinationCopy.className = "account-destination-copy";
+        destinationCopy.append(text("span", c.types[m.goal], "account-destination-type"), text("h3", route.title));
+        destinationCopy.append(text("p", window.JSGGuideCatalog?.cityLabel(destination, currentLanguage) || c.unknown, "account-destination-city"));
+        destinationCard.append(destinationCopy); host.append(destinationCard);
         // Recompute from the saved inputs, never trust a client-supplied total.
         const firstBudget = study ? state.budgetOptions && window.JSGRouteBudget
             ? JSGRouteBudget.calculate(state, JSGStudyPlan.schools(JSGGuideCatalog).find(school => school.id === state.school))
@@ -58,7 +65,7 @@
         const amount = value => typeof value === "number" && Number.isFinite(value) && value >= 0 ? formatMoney(value, "JPY") : c.unknown;
         const month = value => /^20\d{2}-(0[1-9]|1[0-2])$/.test(value) ? new Intl.DateTimeFormat(accountLocale(), { year: "numeric", month: "long" }).format(new Date(`${value}-01T12:00:00`)) : c.unknown;
         const facts = document.createElement("dl"); facts.className = "account-route-facts";
-        const fact = (name, value) => { const cell = document.createElement("div"); cell.append(text("dt", name), text("dd", value)); facts.append(cell); };
+        const fact = (name, value, kind) => { const cell = document.createElement("div"); if (kind) cell.dataset.fact = kind; cell.append(text("dt", name), text("dd", value)); facts.append(cell); };
         fact(c.city, window.JSGGuideCatalog?.cityLabel(study ? state.city : a.city, currentLanguage) || c.unknown);
         fact(c.start, month(study ? state.start : a.targetDate));
         if (study || m.goal === "travel") fact(c.duration, `${study ? state.months : a.tripDays} ${study ? c.month : c.days}`);
@@ -70,7 +77,7 @@
         if (budget) {
             const budgetLabels = { ru: ["Подготовить к приезду · часть бюджета", "Оценка пересчитана по сохранённым настройкам и текущему справочнику. Это не подтверждённый счёт."], en: ["Prepare before arrival · part of budget", "Estimate recalculated from saved settings and the current catalogue, not a confirmed invoice."], jp: ["来日前の準備資金・総予算の一部", "保存した設定と現在の資料による再計算です。確定した請求額ではありません。"] }[currentLanguage] || ["Prepare before arrival", "Planning estimate"];
             const range = (low, high) => typeof low === "number" && low !== high ? `${amount(low)} – ${amount(high)}` : amount(high);
-            fact(path ? budget.complete ? pathCopy.total : pathCopy.partial : budget.complete ? c.total : c.partial, range(budget.totalLow, budget.total));
+            fact(path ? budget.complete ? pathCopy.total : pathCopy.partial : budget.complete ? c.total : c.partial, range(budget.totalLow, budget.total), "total");
             if (budget.version === 1) { fact(budgetLabels[0], range(budget.startupLow, budget.startup)); host.append(text("p", budgetLabels[1], "planner-muted")); }
             fact(c.monthly, state.rent === null || state.living === null ? c.unknown : amount(budget.monthly));
             fact(c.funds, amount(state.funds));
@@ -99,6 +106,9 @@
         const progressLabel = text("h3", `${c.progress} · ${done} / ${tasks.expected} ${c.done}`);
         const progress = document.createElement("progress"); progress.className = "planner-progress"; progress.max = tasks.expected; progress.value = done; progress.setAttribute("aria-label", progressLabel.textContent);
         host.append(progressLabel, progress);
+        // Missing imports remain pending, not complete or actionable checkboxes.
+        const rail = window.JSGAccountVisuals?.steps(tasks.keys.map(key => tasks.items.find(task => task.itemKey === key)?.completed));
+        if (rail) host.append(rail);
         const next = tasks.items.find(task => !task.completed);
         const taskRow = task => {
             const row = createPlannerTask(task, true);

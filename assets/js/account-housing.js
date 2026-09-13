@@ -74,6 +74,8 @@
         const m=model(route,currentLanguage,accountState.checklistItems);
         host.replaceChildren();
         const context=el("article",undefined,"account-panel planner-card housing-context");
+        const cityImage=window.JSGAccountVisuals?.cityImage(m.city,"housing-city-image");
+        if(cityImage)context.append(cityImage);
         const label=el("label",c.route,"account-field"),select=el("select");select.dataset.housingFocus="route";select.disabled=busy;
         for(const value of [{itemKey:"general",title:c.general},...list]){const option=el("option",value.title);option.value=value.itemKey;option.selected=value.itemKey===selected;select.append(option);}
         select.addEventListener("change",()=>{selected=select.value;render();});label.append(select);context.append(label);
@@ -95,6 +97,7 @@
         const panel=el("article",undefined,"account-panel planner-card housing-next");
         panel.append(el("p",`${c.progress} · ${m.done} / ${m.steps.length}`,"planner-muted"));
         const progress=el("progress");progress.className="planner-progress";progress.max=m.steps.length;progress.value=m.done;progress.setAttribute("aria-label",c.progress);panel.append(progress);
+        const rail=window.JSGAccountVisuals?.steps(m.steps.map(step=>Boolean(step.task?.completed)));if(rail)panel.append(rail);
         const next=m.steps.find(x=>!x.task?.completed);
         if(next){panel.append(el("span",c.next,"account-panel-kicker"),el("h2",next.title),el("p",next.body));}
         else panel.append(el("h2",c.complete));

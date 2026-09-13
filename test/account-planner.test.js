@@ -4,7 +4,7 @@ import { readFile } from "node:fs/promises";
 import { JSDOM } from "jsdom";
 
 const html = await readFile(new URL("../account.html", import.meta.url), "utf8");
-const sources = await Promise.all(["script", "planner-model", "guide-catalog", "institution-data", "college-data", "school-fees", "school-profiles", "tuition-estimate", "housing-data", "housing-guide", "study-plan", "route-budget", "study-continuation", "account-route", "account-housing", "account-planner", "account"].map((name) => readFile(new URL(`../assets/js/${name}.js`, import.meta.url), "utf8")));
+const sources = await Promise.all(["script", "planner-model", "guide-catalog", "institution-data", "college-data", "school-fees", "school-profiles", "tuition-estimate", "housing-data", "housing-guide", "study-plan", "route-budget", "study-continuation", "account-visuals", "account-route", "account-housing", "account-planner", "account"].map((name) => readFile(new URL(`../assets/js/${name}.js`, import.meta.url), "utf8")));
 const tick = async () => { for (let i = 0; i < 4; i++) await new Promise(setImmediate); };
 
 async function fixture(t, { signedIn = true, empty = false, failLoad = false, url = "https://guide.example/account.html" } = {}) {
@@ -122,7 +122,10 @@ test("housing guide translates, renders untrusted values as text, and recovers f
     w.testAccount.renderAccount();
     const host=d.getElementById("housingPreparation");
     const select=host.querySelector("select");select.value="personal:study";select.dispatchEvent(new w.Event("change"));
-    assert.equal(host.querySelector("img"),null);
+    assert.equal(host.querySelectorAll("img").length,1);
+    assert.equal(host.querySelector("img").getAttribute("src"),"assets/images/travel/kyoto-card.webp");
+    assert.equal(host.querySelector("[onerror],script"),null);
+    assert.match(host.querySelector("select").textContent,/<img src=x onerror=alert\(1\)>/);
     for(const language of ["en","jp"]){w.testAccount.changeLanguage(language);await tick();assert.doesNotMatch(host.textContent,/[А-Яа-яЁё]/);}
     const original=w.fetch;
     w.fetch=async(path,options)=>path==="/api/checklist-items/import"?{ok:false,status:503,json:async()=>({error:{code:"INTERNAL_ERROR"}})}:original(path,options);
@@ -164,6 +167,71 @@ test("authenticated account shows overview and switches accessible sections", as
     assert.equal(d.getElementById("view-overview").hidden, true);
     assert.equal(d.getElementById("view-budget").hidden, false);
     assert.equal(d.querySelector('[aria-current="page"][data-view]').dataset.view, "budget");
+});
+
+test("account visuals reflect real savings and expense entries without creating financial operations", async (t) => {
+    const {w, document: d, calls} = await fixture(t);
+    const ring = d.getElementById("goalProgressRing"), bar = d.getElementById("spendingVisualBar");
+    assert.equal(ring.hidden, false);
+    assert.equal(ring.style.getPropertyValue("--goal-progress"), "25%");
+    assert.equal(ring.getAttribute("aria-hidden"), "true");
+    assert.equal(d.getElementById("goalProgressBar").value, 25);
+    assert.equal(bar.hidden, false);
+    assert.equal(bar.children.length, 1);
+    assert.equal(Number(bar.firstElementChild.style.flexGrow), 35000);
+    const state = w.testAccount.state;
+    state.entries.push({id:"another-expense",entryType:"expense",amount:5000,category:"<script>expense</script>",note:"",occurredOn:"2026-09-03"});
+    w.testAccount.renderAccount();
+    assert.equal([...bar.children].reduce((sum, child) => sum + Number(child.style.flexGrow), 0), 40000);
+    assert.equal(d.querySelectorAll("#expenseBreakdown script").length, 0);
+    assert.match(d.getElementById("expenseBreakdown").textContent, /<script>expense<\/script>/);
+    assert.equal(d.getElementById("summarySaved").textContent.replace(/\D/g,""), "200000");
+    const plan = state.plans.find(plan => plan.id === state.selectedPlanId);
+    plan.savedTotal = 900000; w.testAccount.renderAccount();
+    assert.equal(ring.style.getPropertyValue("--goal-progress"), "100%");
+    plan.targetAmount = 0; w.testAccount.renderAccount();
+    assert.equal(ring.hidden, true);
+    state.entries = []; w.testAccount.renderAccount();
+    assert.equal(bar.hidden, true); assert.equal(bar.children.length, 0);
+    assert.equal(d.getElementById("spendingEmpty").hidden, false);
+    assert.equal(calls.filter(call => ["POST","PATCH","DELETE"].includes(call.method)).length, 0);
+});
+
+test("destination images and step markers are scoped, localized and use only local trusted assets", async (t) => {
+    const ctx = await fixture(t), {w, document:d, calls} = ctx;
+    const route = addPersonalRoute(ctx);
+    const hub = d.getElementById("accountRoute");
+    assert.equal(hub.querySelector(".account-city-image").getAttribute("src"), "assets/images/travel/kyoto-card.webp");
+    assert.equal(hub.querySelectorAll('.account-step-rail [data-state="done"]').length, 1);
+    assert.equal(hub.querySelector('.account-step-rail [data-state="next"]').textContent, "02");
+    assert.equal(hub.querySelectorAll(".account-step-rail > span").length, 6);
+    const housingSelect = d.querySelector('[data-housing-focus="route"]');
+    housingSelect.value = "personal:study"; housingSelect.dispatchEvent(new w.Event("change"));
+    assert.equal(d.querySelector(".housing-city-image").getAttribute("src"), "assets/images/travel/kyoto-card.webp");
+    assert.equal(d.querySelectorAll('#housingPreparation .account-step-rail [data-state="done"]').length, 0);
+    for (const lang of ["en","jp","ru"]) {
+        w.testAccount.changeLanguage(lang);
+        assert.equal(hub.querySelector(".account-city-image").alt, "");
+        assert.equal(hub.querySelector(".account-destination-city").textContent, {ru:"Киото",en:"Kyoto",jp:"京都"}[lang]);
+        assert.equal(hub.querySelectorAll('.account-step-rail [data-state="done"]').length, 1);
+        assert.equal(d.querySelectorAll('.planner-guide-links img').length, 4);
+    }
+    for (const input of [null, {}, "../tokyo", "https://example.com/tracker", '<img src=x onerror=alert(1)>', "Tokyo / Kyoto"]) {
+        assert.equal(w.JSGAccountVisuals.cityImage(input), null);
+    }
+    route.metadata.answers.studyPlan.city = "Tokyo"; w.testAccount.renderAccount();
+    assert.equal(hub.querySelector(".account-city-image").getAttribute("src"), "assets/images/travel/tokyo-card.webp");
+    const missing = w.testAccount.state.checklistItems.findIndex(task => task.id === "route-task-1");
+    w.testAccount.state.checklistItems.splice(missing,1); w.testAccount.renderAccount();
+    assert.equal(hub.querySelectorAll('.account-step-rail [data-state="done"]').length,1);
+    assert.equal(hub.querySelector('.account-step-rail [data-state="next"]').textContent,"03");
+    for (const img of d.querySelectorAll("#accountDashboard img")) {
+        assert.match(img.getAttribute("src"), /^assets\/images\//);
+        await readFile(new URL(`../${img.getAttribute("src")}`, import.meta.url));
+        assert.equal(img.alt, ""); assert.equal(img.hasAttribute("onerror"), false);
+    }
+    assert.equal(calls.filter(call => ["POST","PATCH","DELETE"].includes(call.method)).length, 0);
+    assert.deepEqual(ctx.errors, []);
 });
 
 test("saved videos have a dedicated filter and reopen the right FAQ safely", async (t) => {
@@ -276,7 +344,10 @@ test("starter tasks are additive and keep completed or edited steps", async (t) 
 });
 test("saved items render as safe text, filter, open and become tasks", async (t) => {
     const { document: d, w, data } = await fixture(t);
-    assert.equal(d.querySelectorAll("#savedList img, #savedList script").length, 0);
+    assert.equal(d.querySelectorAll("#savedList script, #savedList [onerror]").length, 0);
+    assert.equal(d.querySelectorAll("#savedList img").length, 1);
+    assert.equal(d.querySelector("#savedList img").getAttribute("src"), "assets/images/travel/kyoto-card.webp");
+    assert.match(d.querySelectorAll("#savedList article")[1].textContent, /<img src=x onerror=alert\(1\)>/);
     assert.equal(d.querySelectorAll('#savedList a[href^="javascript:"]').length, 0);
     assert.equal(d.querySelector('#savedList a[href="https://school.example/"]').rel, "noopener noreferrer");
     d.getElementById("savedFilter").value = "schools";
@@ -449,7 +520,10 @@ test("route selector keeps work separate and renders saved text without HTML exe
     const select = d.querySelector("#accountRoute select");
     select.value = "personal:work"; select.dispatchEvent(new w.Event("change"));
     const hub = d.getElementById("accountRoute");
-    assert.equal(hub.querySelector("img"), null);
+    assert.equal(hub.querySelectorAll("img").length, 1);
+    assert.equal(hub.querySelector("img").getAttribute("src"), "assets/images/travel/tokyo-card.webp");
+    assert.equal(hub.querySelector("[onerror],script"), null);
+    assert.equal(hub.querySelector(".account-destination-copy h3").textContent, "<img src=x onerror=alert(1)>");
     assert.equal(hub.querySelector("progress").value, 0);
     assert.equal(hub.querySelector("progress").max, 3);
     assert.doesNotMatch(hub.textContent, /Kyoto Minsai|Stage 1/);
