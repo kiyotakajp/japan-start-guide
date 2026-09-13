@@ -29,8 +29,51 @@
         en:{start:"Before arrival · known costs",partial:"This estimate is incomplete: only known costs are included. See What to confirm for missing amounts.",estimate:"Estimated budget. Confirm fees and intakes with the institutions."},
         jp:{start:"来日前・判明している費用",partial:"未完成の試算です。判明している費用のみ計上しています。未入力の項目は「確認が必要なこと」で確認できます。",estimate:"概算予算です。学費・入学時期は各校に確認してください。"}
     };
+    const visual = {
+        ru: { stages: "Этапы твоего пути", stage: "Этап", language: "Языковая школа", university: "Университет", college: "Колледж", intention: "План, не трудоустройство", edit: "Изменить этап", breakdown: "Из чего складывается бюджет", shares: "Доли показаны по верхней границе известных расходов. Неизвестные суммы в диаграмму не входят.", known: "известная часть", unknown: "Уточнить сумму", categories: { tuition: "Учёба и сборы", rent: "Жильё", living: "Повседневная жизнь", arrival: "Дорога и обустройство", gap: "Пауза между этапами · с запасом", reserve: "Запас на учебные этапы" } },
+        en: { stages: "Stages of your journey", stage: "Stage", language: "Language school", university: "University", college: "Vocational college", intention: "A plan, not a job offer", edit: "Edit stage", breakdown: "Your budget breakdown", shares: "Shares use the upper end of known costs. Unknown amounts are not included in the chart.", known: "known portion", unknown: "Confirm amount", categories: { tuition: "Study and school fees", rent: "Housing", living: "Everyday living", arrival: "Travel and setup", gap: "Gap between stages · with contingency", reserve: "Study-stage contingency" } },
+        jp: { stages: "マイルートの各段階", stage: "段階", language: "日本語学校", university: "大学", college: "専門学校", intention: "就職先確定ではなく希望です", edit: "この段階を変更", breakdown: "予算の内訳", shares: "判明している費用の上限額に基づく割合です。不明な金額はグラフに含まれません。", known: "判明している分", unknown: "金額を確認", categories: { tuition: "学費・学校諸費用", rent: "住居費", living: "日常の生活費", arrival: "渡航・生活準備", gap: "段階間の期間・予備費込み", reserve: "学習期間の予備費" } }
+    };
+    // A grouping of the existing budget outputs. It never changes the estimate,
+    // applies another contingency, or treats an unknown amount as a confirmed zero.
+    function breakdown(data) {
+        if (!data.budget || data.path && data.path.status !== "ready") return [];
+        const groups = new Map();
+        const add = (key, low, high, missing = false) => {
+            const group = groups.get(key) || { key, low: 0, high: 0, missing: false, known: false };
+            group.missing ||= missing || low === null || high === null;
+            if (Number.isFinite(low) && Number.isFinite(high)) { group.low += low; group.high += high; group.known = true; }
+            groups.set(key, group);
+        };
+        for (const line of data.budget.lines) {
+            const key = ["tuition", "extras"].includes(line.key) ? "tuition" : line.key === "rent" ? "rent" : ["flight", "setup"].includes(line.key) ? "arrival" : "living";
+            add(key, line.low, line.high);
+        }
+        const path = data.path;
+        if (path) {
+            add("tuition", path.tuitionLow, path.tuitionHigh, path.missing.some(key => ["firstYear", "later"].includes(key)));
+            for (const key of ["rent", "living"]) {
+                const value = path.state[key] === null ? null : path.state[key] * path.state.months;
+                add(key, value, value);
+            }
+            add("arrival", path.state.transition, path.state.transition);
+            if (path.gapMonths) add("gap", path.gapCost, path.gapCost);
+        }
+        // Reserve is already contained in the returned totals. Read its remainder,
+        // rather than recomputing the percentage and potentially rounding twice.
+        const secondReserve = path ? path.second - path.tuitionHigh - path.life - (path.state.transition ?? 0) : 0;
+        const secondReserveLow = path ? path.secondLow - path.tuitionLow - path.life - (path.state.transition ?? 0) : 0;
+        add("reserve", data.budget.contingencyLow + secondReserveLow, data.budget.contingency + secondReserve, !data.complete);
+        return [...groups.values()];
+    }
+    const cityImages = new Set(["tokyo", "kyoto", "osaka", "fukuoka", "sapporo", "okinawa", "nara", "kanazawa", "hiroshima", "hakone"]);
+    function cityImage(city) {
+        const key = String(city || "").toLowerCase();
+        return cityImages.has(key) ? `assets/images/travel/${key}-card.webp` : null;
+    }
     function mount(result, controller, language, answers = {}, busy = () => false) {
         const c = copy[language] || copy.ru;
+        const v = visual[language] || visual.ru;
         const section = node("section", undefined, "route-overview"); section.id = "route-overview"; section.setAttribute("aria-labelledby", "route-overview-heading");
         const title = node("h2", c.title); title.id = "route-overview-heading"; title.tabIndex = -1; section.append(title);
         const content = node("div", undefined, "overview-content"); section.append(content);
@@ -73,32 +116,61 @@
             const fragment = document.createDocumentFragment();
             const purpose = node("p", c[data.goal] || c.study, "overview-purpose"); fragment.append(purpose);
             const legs = node("ol", undefined, "overview-legs");
-            const leg = (name, city, start, end, months, url) => {
-                const row = node("li"), heading = node("strong", name), dates = `${date(start)}${end ? ` → ${date(end)}` : ""}${months ? ` · ${months} ${c.month}` : ""}`;
-                row.append(heading, node("span", root.JSGGuideCatalog?.cityLabel(city, language) || city || c.any), node("span", dates));
-                if (url && /^https:\/\//.test(url)) { const link = node("a", language === "ru" ? "Сайт учебного заведения" : language === "jp" ? "学校公式サイト" : "Institution website"); link.href = url; link.target = "_blank"; link.rel = "noopener noreferrer"; row.append(link); }
-                legs.append(row);
+            legs.setAttribute("aria-label", v.stages);
+            const leg = ({name, city, start, end, months, url, type, edit, career}) => {
+                const row = node("li", undefined, career ? "overview-leg overview-career" : "overview-leg");
+                const number = node("span", String(legs.children.length + 1).padStart(2, "0"), "overview-station"); number.setAttribute("aria-hidden", "true"); row.append(number);
+                const card = node("div", undefined, "overview-leg-card"); row.append(card);
+                const imagePath = cityImage(city);
+                if (imagePath) {
+                    const image = node("img", undefined, "overview-city-image"); image.src = imagePath; image.alt = ""; image.width = 1200; image.height = 800; image.loading = "lazy"; image.decoding = "async";
+                    card.append(image);
+                }
+                const body = node("div", undefined, "overview-leg-body"); card.append(body);
+                body.append(node("span", `${v.stage} ${legs.children.length + 1} · ${v[type] || c[type] || c.study}`, "overview-leg-type"));
+                body.append(node("h3", name), node("p", root.JSGGuideCatalog?.cityLabel(city, language) || city || c.any, "overview-city"));
+                const dates = node("p", undefined, "overview-dates");
+                if (career) {
+                    if (career.sector) body.append(node("p", career.sector, "overview-sector"));
+                    const careerCopy = root.JSGStudyCareer.copy[language];
+                    dates.textContent = `${careerCopy.after}: ${career.end ? date(career.end) : careerCopy.unknownDate}`;
+                    body.append(dates, node("p", v.intention, "overview-intention"));
+                    const timing = node("details", undefined, "overview-career-timing"); timing.append(node("summary", c.when), node("p", careerCopy.timing)); body.append(timing);
+                } else {
+                    const time = value => { const el = node("time", date(value)); if (/^20\d{2}-(0[1-9]|1[0-2])$/.test(value)) el.dateTime = value; return el; };
+                    dates.append(time(start)); if (end) dates.append(" → ", time(end));
+                    body.append(dates); if (months) body.append(node("p", `${months} ${c.month}`, "overview-duration"));
+                }
+                const links = node("div", undefined, "overview-leg-links");
+                if (edit) {
+                    const button = node("button", v.edit, "overview-edit"); button.type = "button"; button.dataset.overviewEdit = edit;
+                    button.setAttribute("aria-label", `${v.edit}: ${name}`); button.disabled = busy();
+                    button.addEventListener("click", () => {
+                        if (busy()) return;
+                        if (edit === "first") { root.JSGRouteFlow.go(0); reveal(result.querySelector("#study-school")); }
+                        else reveal(result.querySelector(edit === "second" ? '[name="continuation-school"]' : ".study-career"));
+                    }); links.append(button);
+                }
+                if (url && /^https:\/\//.test(url)) { const link = node("a", language === "ru" ? "Сайт учебного заведения ↗" : language === "jp" ? "学校公式サイト ↗" : "Institution website ↗"); link.href = url; link.target = "_blank"; link.rel = "noopener noreferrer"; links.append(link); }
+                if (links.childNodes.length) body.append(links);
+                legs.append(row); return row;
             };
             if (data.first) {
-                leg(root.JSGGuideCatalog.campusName(data.first, state.city), state.city, state.start, data.budget?.end, state.months, root.JSGGuideCatalog.campusUrl(data.first, state.city));
+                leg({name: root.JSGGuideCatalog.campusName(data.first, state.city), city: state.city, start: state.start, end: data.budget?.end, months: state.months, url: root.JSGGuideCatalog.campusUrl(data.first, state.city), type: data.first.type, edit: "first"});
                 if (data.path) {
                     const second = root.JSGStudyContinuation.normalize(state.continuation, state);
                     const school = root.JSGStudyPlan.schools(root.JSGGuideCatalog).find(s => s.id === second.school);
-                    leg(school ? root.JSGGuideCatalog.campusName(school, second.city) : c.chooseSecond, second.city, second.start, data.path.end, second.months, school ? root.JSGGuideCatalog.campusUrl(school, second.city) : null);
+                    leg({name: school ? root.JSGGuideCatalog.campusName(school, second.city) : c.chooseSecond, city: second.city, start: second.start, end: data.path.end, months: second.months, url: school ? root.JSGGuideCatalog.campusUrl(school, second.city) : null, type: second.type, edit: "second"});
                 }
             } else {
-                leg(result.querySelector(".route-result-head h2")?.textContent || c[data.goal], answers.city === "any" ? c.any : answers.city, answers.targetDate);
+                leg({name: result.querySelector(".route-result-head h2")?.textContent || c[data.goal], city: answers.city === "any" ? c.any : answers.city, start: answers.targetDate, type: data.goal});
                 if (answers.goal === "travel") fragment.append(node("p", `${answers.tripDays} ${c.days}`));
             }
             const career=root.JSGStudyCareer?.summary(state,answers,language);
             if(career) {
-                const row=node("li",undefined,"overview-career");
-                row.append(node("strong",`${career.title} · ${career.path}`),node("span",career.city));
-                if(career.sector)row.append(node("span",career.sector));
-                const careerCopy=root.JSGStudyCareer.copy[language];
-                row.append(node("span",`${careerCopy.after}: ${career.end?date(career.end):careerCopy.unknownDate}`));
-                row.append(node("span",careerCopy.timing));legs.append(row);
+                leg({name: career.path, city: career.career.city === "any" ? career.city : career.career.city, type: "work", edit: "career", career});
             }
+            legs.dataset.count = String(legs.children.length);
             fragment.append(legs);
             const costs = node("dl", undefined, "overview-money");
             const cost = (label, value) => { const cell = node("div"); cell.append(node("dt", label), node("dd", value)); costs.append(cell); };
@@ -107,6 +179,26 @@
             fragment.append(costs);
             if(!data.generic)fragment.append(node("p",clarity[language][data.complete?"estimate":"partial"],"overview-note"));
             if(career)fragment.append(node("p",career.note,"overview-note"));
+            const groups = breakdown(data);
+            if (groups.length) {
+                const chart = node("section", undefined, "overview-breakdown"); chart.setAttribute("aria-labelledby", "overview-breakdown-heading");
+                const heading = node("h3", v.breakdown); heading.id = "overview-breakdown-heading"; chart.append(heading);
+                const bar = node("div", undefined, "overview-cost-bar"); bar.setAttribute("aria-hidden", "true");
+                for (const group of groups.filter(group => group.high > 0)) {
+                    const segment = node("span", undefined, `overview-tone-${group.key}`); segment.style.flexGrow = String(group.high); bar.append(segment);
+                }
+                if (bar.childNodes.length) chart.append(bar, node("p", v.shares, "overview-chart-note"));
+                const legend = node("dl", undefined, "overview-cost-legend");
+                for (const group of groups) {
+                    const row = node("div", undefined, `overview-tone-${group.key}`); row.dataset.budgetGroup = group.key;
+                    row.dataset.incomplete = String(group.missing);
+                    const label = node("dt", v.categories[group.key]);
+                    const value = node("dd", !group.known || group.missing && group.high === 0 ? v.unknown : amount(group.low, group.high));
+                    if (group.missing && group.high > 0) value.append(node("small", v.known));
+                    row.append(label, value); legend.append(row);
+                }
+                chart.append(legend); fragment.append(chart);
+            }
             if (data.budget) fragment.append(node("p", c.startupNote.replace("{n}", data.budget.startupMonths), "overview-note"));
             if (data.path?.gapMonths > 0) fragment.append(node("p", `${c.gap}: ${data.path.gapMonths} ${c.month}. ${c.gapNote}`, "overview-note"));
             const clarifications=node("details",undefined,"overview-clarifications");
@@ -124,5 +216,5 @@
         update(); return { section, update, copy: c };
     }
     root.addEventListener?.("afterprint", () => document.body.classList.remove("route-summary-print"));
-    root.JSGRouteOverview = Object.freeze({ model, mount });
+    root.JSGRouteOverview = Object.freeze({ model, breakdown, mount });
 })(globalThis);

@@ -875,6 +875,96 @@ test("overview uses whole-path totals and blocks a misleading total when stages 
     assert.deepEqual(ctx.errors, []); ctx.dom.window.close();
 });
 
+test("visual budget is a faithful grouping, including partial costs, ranges, gaps and zero amounts", async () => {
+    const ctx = await fixture();
+    try {
+        await completeRoute(ctx, {city: "kyoto"});
+        const {document: d, window: w} = ctx;
+        const check = () => {
+            const answers = JSON.parse(w.localStorage.getItem("jsgPersonalRouteResultV1"));
+            const data = w.JSGRouteOverview.model(answers.studyPlan, answers);
+            const groups = w.JSGRouteOverview.breakdown(data);
+            if (data.budget && (!data.path || data.path.status === "ready")) {
+                assert.equal(groups.reduce((sum, group) => sum + group.high, 0), data.total);
+                assert.equal(groups.reduce((sum, group) => sum + group.low, 0), data.totalLow);
+                assert.equal(d.querySelectorAll("[data-budget-group]").length, groups.length);
+                const bar = d.querySelector(".overview-cost-bar");
+                if (bar) assert.equal([...bar.children].reduce((sum, part) => sum + Number(part.style.flexGrow), 0), data.total);
+                if (!data.complete) assert.ok(groups.some(group => group.missing));
+                assert.doesNotMatch(d.querySelector(".overview-breakdown").textContent, /NaN|undefined|Infinity/);
+            } else { assert.equal(groups.length, 0); assert.equal(d.querySelector(".overview-breakdown"), null); }
+            return {data, groups};
+        };
+        const initial = check();
+        assert.equal(initial.data.complete, false);
+        assert.equal(d.querySelector('[data-budget-group="arrival"] dd').textContent, "Уточнить сумму");
+        // Known positive fees plus unconfirmed additional school charges stay partial.
+        assert.match(d.querySelector('[data-budget-group="tuition"] dd').textContent, /известная часть/);
+        for (const [key, value] of [["tuition",800000],["flight",0],["setup",0]]) setValue(w, d.getElementById(`study-${key}`), String(value));
+        assert.equal(check().data.complete, true);
+        assert.equal(d.querySelector('[data-budget-group="arrival"]').dataset.incomplete, "false");
+        assert.match(d.querySelector('[data-budget-group="arrival"] dd').textContent, /0/);
+        const enabled = d.querySelector('[name="continuation-enabled"]'); enabled.click();
+        check();
+        const set = (key, value) => setValue(w, d.querySelector(`[name="continuation-${key}"]`), String(value));
+        set("school", "college-0"); set("start", "2030-04");
+        assert.equal(check().data.complete, false);
+        assert.ok(check().groups.find(group => group.key === "gap"));
+        set("fullTuition", 2600000); set("transition", 100000);
+        assert.equal(check().data.complete, true);
+        set("rent", "");
+        const partial = check();
+        assert.equal(partial.groups.find(group => group.key === "rent").missing, true);
+        assert.match(d.querySelector('[data-budget-group="rent"] dd').textContent, /известная часть/);
+        set("start", "2020-01"); check();
+        assert.equal(d.querySelector(".overview-money > div:last-child dd").textContent, "Не рассчитано");
+        await completeRoute(ctx, {goal: "travel"});
+        assert.equal(d.querySelector(".overview-breakdown"), null);
+        assert.deepEqual(ctx.errors, []);
+    } finally {ctx.dom.window.close();}
+});
+
+test("visual itinerary edits existing stages without losing data and translates all new labels", async () => {
+    const ctx = await fixture();
+    try {
+        const {document: d, window: w} = ctx;
+        await completeRoute(ctx, {city: "kyoto", chooseSchool: false});
+        setValue(w, d.getElementById("study-school"), "language-5");
+        d.querySelector('[data-flow-step="2"]').click();
+        const image = d.querySelector(".overview-city-image");
+        assert.equal(image.getAttribute("src"), "assets/images/travel/kyoto-card.webp");
+        assert.equal(image.alt, "");
+        assert.ok((await read(image.getAttribute("src"))).length > 0);
+        const saved = w.localStorage.getItem("jsgPersonalRouteResultV1");
+        d.querySelector('[data-overview-edit="first"]').click();
+        assert.equal(d.getElementById("routeResult").dataset.flowStage, "0");
+        assert.equal(d.activeElement.id, "study-school");
+        assert.equal(w.localStorage.getItem("jsgPersonalRouteResultV1"), saved);
+        d.querySelector('[data-flow-step="2"]').click();
+        d.querySelector('[name="continuation-enabled"]').click();
+        d.querySelector('[data-overview-edit="second"]').click();
+        assert.equal(d.activeElement.name, "continuation-school");
+        assert.equal(d.querySelector(".study-continuation").closest("details").open, true);
+        d.querySelector('[data-career-enabled]').click();
+        d.querySelector(".study-career").open = false;
+        d.querySelector('[data-overview-edit="career"]').click();
+        assert.equal(d.querySelector(".study-career").open, true);
+        assert.equal(d.querySelectorAll(".overview-leg").length, 3);
+        assert.equal(d.querySelector(".overview-legs").dataset.count, "3");
+        for (const lang of ["en", "jp", "ru"]) {
+            w.appI18n.changeLanguage(lang);
+            assert.equal(d.getElementById("study-school").value, "language-5");
+            assert.equal(d.querySelectorAll(".overview-leg").length, 3);
+            const overview = d.querySelector(".route-overview");
+            if (lang !== "ru") assert.doesNotMatch(overview.textContent, /[А-Яа-яЁё]/);
+            assert.ok(overview.querySelector(".overview-legs").getAttribute("aria-label"));
+            for (const link of overview.querySelectorAll('a[target="_blank"]')) assert.match(link.rel, /noopener/);
+        }
+        assert.equal(d.querySelector(".route-overview").nextElementSibling.className, "route-result-actions");
+        assert.deepEqual(ctx.errors, []);
+    } finally {ctx.dom.window.close();}
+});
+
 test("two-stage path saves and restores, keeps the first school, translates and clears stale second-stage fees", async () => {
     const saved = [];
     const ctx = await fixture("ru", { account: { ready: Promise.resolve(true), async saveItem(item) { saved.push(item); return true; }, async saveChecklistItems() { return true; } } });
