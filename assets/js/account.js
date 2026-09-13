@@ -729,8 +729,12 @@ function createIconButton(label, handler) {
 function renderEntries() {
     const plan = selectedPlan();
     const entries = filteredPlannerEntries();
+    const hasEntries = accountState.entries.length > 0;
     accountElements.entriesList.replaceChildren();
     accountElements.entryCount.textContent = `${entries.length} / ${accountState.entries.length}`;
+    accountElements.entryCount.hidden = !hasEntries;
+    plannerEl("entriesToolbar").hidden = !hasEntries;
+    plannerEl("exportEntriesBtn").hidden = !hasEntries;
     accountElements.entriesEmpty.hidden = entries.length > 0;
     accountElements.entriesEmpty.textContent = accountT(accountState.entries.length ? "noMatches" : "entriesEmpty");
     plannerEl("exportEntriesBtn").disabled = entries.length === 0;
@@ -803,7 +807,7 @@ function renderSavedItems() {
         const externalUrl = JSGPlanner.safeLink(saved.metadata?.url);
         link.href = externalUrl || (["study", "school"].includes(saved.itemType) ? "move.html#study" : saved.itemType === "service" ? "services.html#servicesList" : "travel.html#travelPlanner");
         link.textContent = accountT(externalUrl ? "openSaved" : "openGuide");
-        link.className = "planner-link";
+        link.className = "planner-saved-action";
         if (externalUrl) { link.target = "_blank"; link.rel = "noopener noreferrer"; }
         if (saved.itemType === "video") {
             link.href = `videos.html#${encodeURIComponent(saved.itemKey)}`;
@@ -817,7 +821,7 @@ function renderSavedItems() {
         }
         const task = document.createElement("button");
         task.type = "button";
-        task.className = "planner-link";
+        task.className = "planner-saved-action";
         task.textContent = accountT("savedToTask");
         task.addEventListener("click", () => savedItemToTask(saved, task));
         actions.append(link, task);

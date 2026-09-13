@@ -14,7 +14,7 @@
     <link rel="stylesheet" href="assets/css/account-route.css?v=route-hub-v1">
 <link rel="stylesheet" href="assets/css/site-ui.css?v=site-audit-v1">
 <link rel="stylesheet" href="assets/css/housing-guide.css?v=housing-costs-v2">
-    <link rel="stylesheet" href="assets/css/account-visuals.css?v=account-interactive-v1">
+    <link rel="stylesheet" href="assets/css/account-visuals.css?v=account-actions-v2">
 <meta name="theme-color" content="#f4f6fc">
 </head>
 <body class="account-page site-refresh">
@@ -235,9 +235,9 @@
                         </article>
                         <article class="account-panel planner-card"><h2 data-i18n="spendingTitle">На что уходят деньги</h2><p class="planner-scope" data-i18n="historyScope">Показаны последние 250 операций плана. Разбивка и поиск работают по этой выборке; сводка учитывает все операции.</p><div class="planner-spending-bar" id="spendingVisualBar" aria-hidden="true" hidden></div><div class="planner-chart" id="expenseBreakdown"></div><p class="planner-muted" id="spendingEmpty" data-i18n="spendingEmpty">Запиши первый расход, чтобы увидеть разбивку по категориям.</p><div class="planner-balance-note" data-i18n="savingsAccounting">Накопления — отдельный счётчик цели. Они не вычитаются из баланса и не учитываются как доход повторно.</div></article>
                     </div>
-                    <article class="account-panel planner-card">
+                    <article class="account-panel planner-card planner-history">
                         <div class="planner-card-head"><h2><span data-i18n="historyTitle">Операции</span> <span class="account-counter" id="entryCount">0</span></h2><button type="button" class="planner-link" id="exportEntriesBtn" data-i18n="exportCsv">Скачать выборку CSV</button></div>
-                        <div class="planner-toolbar"><label class="account-field planner-search"><span data-i18n="searchEntries">Поиск по категории или заметке</span><input id="entrySearch" type="search" maxlength="100" data-i18n-placeholder="searchPlaceholder" placeholder="Найти…"></label><label class="account-field"><span data-i18n="entryTypeLabel">Операция</span><select id="entryFilter"><option value="all" data-i18n="filterAll">Все</option><option value="expense" data-i18n="entryTypeExpense">Расход</option><option value="income" data-i18n="entryTypeIncome">Доход</option><option value="saving" data-i18n="entryTypeSaving">В накопления</option></select></label></div>
+                        <div class="planner-toolbar" id="entriesToolbar"><label class="account-field planner-search"><span data-i18n="searchEntries">Поиск по категории или заметке</span><input id="entrySearch" type="search" maxlength="100" data-i18n-placeholder="searchPlaceholder" placeholder="Найти…"></label><label class="account-field"><span data-i18n="entryTypeLabel">Операция</span><select id="entryFilter"><option value="all" data-i18n="filterAll">Все</option><option value="expense" data-i18n="entryTypeExpense">Расход</option><option value="income" data-i18n="entryTypeIncome">Доход</option><option value="saving" data-i18n="entryTypeSaving">В накопления</option></select></label></div>
                         <div class="account-empty" id="entriesEmpty"></div><div class="account-list" id="entriesList"></div>
                     </article>
                 </section>
@@ -321,7 +321,7 @@
 <script src="assets/js/account-route.js?v=account-interactive-v1"></script>
 <script src="assets/js/account-housing.js?v=account-visual-v1"></script>
 <script src="assets/js/account-planner.js?v=account-interactive-v1"></script>
-<script src="assets/js/account.js?v=account-interactive-v1"></script>
+<script src="assets/js/account.js?v=account-actions-v2"></script>
 <script src="assets/js/site-ui.js?v=design-v1"></script>
 </body>
 </html>

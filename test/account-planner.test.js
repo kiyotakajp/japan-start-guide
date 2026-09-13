@@ -323,6 +323,56 @@ test("quick saving, filters, CSV selection and currency locking work", async (t)
     assert.equal(d.getElementById("exportEntriesBtn").disabled, true);
     assert.match(d.getElementById("budgetPlanCaption").textContent, /USD/);
 });
+test("history hides unused controls only for an empty budget and restores them after the first entry", async (t) => {
+    const { document: d, w, submit } = await fixture(t);
+    const toolbar = d.getElementById("entriesToolbar"), exportButton = d.getElementById("exportEntriesBtn"), count = d.getElementById("entryCount");
+    const search = d.getElementById("entrySearch");
+    search.value = "no matching category";
+    search.dispatchEvent(new w.Event("input"));
+    assert.equal(d.querySelectorAll("#entriesList article").length, 0);
+    assert.equal(toolbar.hidden, false);
+    assert.equal(exportButton.hidden, false);
+    assert.equal(exportButton.disabled, true);
+    assert.equal(count.hidden, false);
+
+    const select = d.getElementById("planSelect");
+    select.value = "plan-2";
+    select.dispatchEvent(new w.Event("change"));
+    await tick();
+    for (const language of ["ru", "en", "jp"]) {
+        w.testAccount.changeLanguage(language);
+        assert.equal(toolbar.hidden, true);
+        assert.equal(exportButton.hidden, true);
+        assert.equal(count.hidden, true);
+        assert.equal(d.getElementById("entriesEmpty").hidden, false);
+    }
+    search.value = "";
+    search.dispatchEvent(new w.Event("input"));
+    const form = d.getElementById("entryForm");
+    form.elements.amount.value = "50";
+    form.elements.category.value = "Transport";
+    await submit("entryForm");
+    assert.equal(toolbar.hidden, false);
+    assert.equal(exportButton.hidden, false);
+    assert.equal(exportButton.disabled, false);
+    assert.equal(count.hidden, false);
+    assert.equal(d.getElementById("entriesEmpty").hidden, true);
+    assert.equal(d.querySelectorAll("#entriesList article").length, 1);
+});
+
+test("saved links and preparation buttons share the same control styling in every language", async (t) => {
+    const { document: d, w } = await fixture(t);
+    for (const language of ["ru", "en", "jp"]) {
+        w.testAccount.changeLanguage(language);
+        for (const actions of d.querySelectorAll(".planner-saved-actions")) {
+            assert.equal(actions.querySelector("a").className, "planner-saved-action");
+            assert.equal(actions.querySelector("button").className, "planner-saved-action");
+            assert.equal(actions.querySelector("button").type, "button");
+            assert.ok(actions.querySelector("a").getAttribute("href"));
+        }
+    }
+});
+
 test("starter tasks are additive and keep completed or edited steps", async (t) => {
     const { document: d, data, w, submit } = await fixture(t, { empty: true });
     d.getElementById("addStarterBtn").click();
