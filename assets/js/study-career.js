@@ -9,6 +9,11 @@
     const cityMap={tokyo:"Tokyo",osaka:"Osaka",kyoto:"Kyoto",fukuoka:"Fukuoka",sapporo:"Sapporo",okinawa:"Okinawa"};
     const targets=["undecided","company","ssw","transfer","hsp"];
     const contextTitles={ru:"Как связаны учёба и работа: сроки и важные условия",en:"How study connects to work: timing and important conditions",jp:"留学から就職へ：日程と大切な条件"};
+    const nextCopy={
+        ru:{title:"Что после этой учёбы?",hint:"Необязательно решать всё сейчас. Можно сохранить первый этап, а потом добавить продолжение.",study:"Колледж или университет после языковой школы",career:"Работа после учёбы",sector:"Выбери сферу, затем открой требования ниже. Пока не определился? Оставь «Пока выбираю сферу».",details:"Посмотреть требования и где искать работу"},
+        en:{title:"What comes after this study?",hint:"You do not have to decide everything now. Save the first stage and add the next steps later.",study:"College or university after language school",career:"Work after study",sector:"Choose a field, then open the requirements below. You can leave it undecided for now.",details:"View requirements and where to find work"},
+        jp:{title:"この留学の次は？",hint:"今すべてを決める必要はありません。最初の段階を保存してから、後で続きを追加できます。",study:"日本語学校の後に専門学校・大学へ",career:"留学後の就職",sector:"分野を選び、下で条件を確認してください。今は未定のままでも構いません。",details:"条件と求人の探し方を見る"}
+    };
     const sources={employment:"https://www.studyinjapan.go.jp/en/work-in-japan/employment/",status:"https://www.studyinjapan.go.jp/en/work-in-japan/immigration-procedures/"};
     const text=lang=>copy[lang]||copy.ru;
     function normalize(value) {
@@ -41,10 +46,10 @@
     const external=(url,title)=>{const a=node("a",title);a.href=url;a.target="_blank";a.rel="noopener noreferrer";return a;};
     function mount(result,controller,getAnswers,lang,notify,busy=()=>false) {
         if(getAnswers().goal!=="study"||!controller)return null;
-        const c=text(lang);let state=normalize(getAnswers().careerPlan);
+        const c=text(lang), next=nextCopy[lang]||nextCopy.ru;let state=normalize(getAnswers().careerPlan);
         const host=node("details",undefined,"study-career flow-details");host.id="study-career";host.dataset.flowAt="2";
         host.classList.toggle("flow-off",result.dataset.flowStage!=="2");host.open=state.enabled;
-        host.append(node("summary",c.title));
+        host.append(node("summary",next.career));
         const body=node("div",undefined,"study-career-body");host.append(body);
         const label=node("label",undefined,"career-toggle"),toggle=node("input");toggle.type="checkbox";toggle.dataset.careerEnabled="";toggle.checked=state.enabled;
         label.append(toggle,node("span",c.enable));body.append(label,node("p",c.intro));
@@ -54,26 +59,39 @@
         const choices=node("details",undefined,"career-choices");choices.append(node("summary",c.choice));content.append(choices);
         const group=node("div",undefined,"quiz-options");group.dataset.careerChoices="";group.setAttribute("role","group");group.setAttribute("aria-label",c.choice);choices.append(group);
         root.JSGWorkExplorer.quizOptions(group,select,lang,id=>{
-            if(busy())return;state=normalize({...state,workTarget:id,workSector:id===state.workTarget?state.workSector:"undecided"});select.value=id;choices.open=false;guideDetails.open=true;changed();choices.querySelector("summary").focus();
+            if(busy())return;state=normalize({...state,workTarget:id,workSector:id===state.workTarget?state.workSector:"undecided"});select.value=id;choices.open=false;guideDetails.open=false;changed();
+            (state.workTarget==="ssw"?sector:choices.querySelector("summary")).focus();
         },{excludeTargets:["baito"]});
+        // Required choices stay visible; explanations do not unfold a long page by themselves.
+        const sectorLabel=node("label",c.field),sector=node("select");sector.dataset.workSector="";
+        for(const [id,title]of root.JSGWorkGuide.options(lang).workSector)sector.add(new Option(title,id));
+        sectorLabel.append(sector);content.append(sectorLabel);
+        const sectorHint=node("p",next.sector,"work-note");content.append(sectorHint);
         const cityLabel=node("label",c.city),city=node("select");city.dataset.careerCity="";city.add(new Option(c.any,"any"));
         for(const [id,name]of Object.entries(cityMap))city.add(new Option(root.JSGGuideCatalog.cityLabel(name,lang),id));city.value=state.city;cityLabel.append(city);content.append(cityLabel);
-        content.append(node("p",c.budget,"work-note"));
         const context=node("details",undefined,"career-context");context.append(node("summary",contextTitles[lang]||contextTitles.ru));
-        const note=node("p",c.planned,"work-note"), qualification=node("p",c.languageOnly,"work-caution");context.append(timing,note,qualification,node("p",c.changeStatus));
+        const note=node("p",c.planned,"work-note"), qualification=node("p",c.languageOnly,"work-caution");context.append(timing,note,qualification,node("p",c.budget,"work-note"),node("p",c.changeStatus));
         const refs=node("div",undefined,"work-links");refs.append(external(sources.employment,c.sources),external(sources.status,c.statusSource));context.append(refs);content.append(context);
-        const guideDetails=node("details",undefined,"career-guide-details");guideDetails.append(node("summary",c.details));content.append(guideDetails);
+        const guideDetails=node("details",undefined,"career-guide-details");guideDetails.append(node("summary",next.details));content.append(guideDetails);
         const guide=node("div");guideDetails.append(guide);
-        const partTime=node("p",c.partTime,"work-note");partTime.append(" ",external(root.JSGWorkGuide.sources.baito[1],"JASSO"));content.append(partTime);
+        const partTime=node("p",c.partTime,"work-note");partTime.append(" ",external(root.JSGWorkGuide.sources.baito[1],"JASSO"));context.append(partTime);
         // Place after the existing optional college/university stage, not inside
         // that stage: direct college and university routes can also add work.
         const continuation=result.querySelector(".study-continuation")?.closest("details")||result.querySelector(".study-continuation");
-        (continuation||result.querySelector(".route-overview")).after(host);
+        const future=node("section",undefined,"flow-future");future.dataset.flowAt="2";future.classList.toggle("flow-off",result.dataset.flowStage!=="2");
+        future.append(node("h3",next.title),node("p",next.hint));
+        result.querySelector(".route-result-actions").after(future);
+        if(continuation){continuation.querySelector("summary").textContent=next.study;future.append(continuation);}
+        future.append(host);
         let guideKey="";
         function changed() {notify({...state});update();}
         function update() {
             state=normalize(getAnswers().careerPlan);toggle.checked=state.enabled;toggle.disabled=busy()||!controller.selected();content.hidden=!state.enabled;
             host.hidden=!controller.selected();city.disabled=busy();city.value=state.city;select.value=state.workTarget;
+            const hasNextStudy=root.JSGStudyContinuation.eligible(controller.state());
+            if(continuation)continuation.hidden=!hasNextStudy;
+            future.hidden=!controller.selected();
+            sectorLabel.hidden=sectorHint.hidden=state.workTarget!=="ssw";sector.disabled=busy();sector.value=state.workSector;
             const value=summary(controller.state(),{...getAnswers(),careerPlan:state},lang);
             const date=value?.end?new Intl.DateTimeFormat(lang==="jp"?"ja-JP":lang==="en"?"en-US":"ru-RU",{year:"numeric",month:"long"}).format(new Date(`${value.end}-01T12:00:00`)):c.unknownDate;
             after.textContent=`${c.after}: ${date}`;qualification.hidden=!value?.languageOnly;
@@ -85,10 +103,11 @@
             if(key!==guideKey){guideKey=key;guide.replaceChildren();
                 root.JSGWorkGuide.mount(guide,{...getAnswers(),goal:"work",workTarget:state.workTarget,workSector:state.workSector,city:state.city},lang,patch=>{
                     if(busy())return;state=normalize({...state,...patch});changed();guide.querySelector("h3")?.focus();
-                },busy,{container:guide,excludeTargets:["baito"]});
+                },busy,{container:guide,excludeTargets:["baito"],externalSectorPicker:true});
             }
         }
-        toggle.addEventListener("change",()=>{if(busy())return;state.enabled=toggle.checked;changed();if(state.enabled){choices.open=state.workTarget==="undecided";guideDetails.open=state.workTarget!=="undecided";}});
+        toggle.addEventListener("change",()=>{if(busy())return;state.enabled=toggle.checked;changed();if(state.enabled){choices.open=state.workTarget==="undecided";guideDetails.open=false;}});
+        sector.addEventListener("change",()=>{if(busy())return;state=normalize({...state,workSector:sector.value});changed();});
         city.addEventListener("change",()=>{if(busy())return;state.city=city.value;changed();});
         update();choices.open=state.enabled&&state.workTarget==="undecided";
         return {update,element:host,copy:c};

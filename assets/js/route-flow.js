@@ -9,6 +9,11 @@
         jp: { steps: ["学校", "期間と学費", "マイプラン"], hints: ["希望都市で学校を1校選びましょう。", "期間と開始月を選ぶと、学費が更新されます。", "結果を確認して保存しましょう。費用は下で調整できます。"], next: ["期間と学費へ →", "プランを見る →"], back: "戻る", edit: "回答を変更", school: "最初に学校を選択・確認してください。", date: "期間と開始月を確認してください。", choice: "選択内容と条件", facts: "回答内容", compare: "学校を比較（任意）", expenses: "費用と貯蓄を調整", tariff: "学費の内訳とコース条件", breakdown: "予算の内訳", timeline: "すべての準備ステップ", reasons: "提案理由と次の行動", sources: "出典と試算の注意点", receipt: "料金に含まれるもの", more: "この候補の詳細", unavailable: "この募集期の正確な学費は未確認です。下の金額は参考値です。開講の有無を学校に確認してください。", progress: "ルートの設定" }
     };
     const node = (tag, text, cls) => { const el = document.createElement(tag); if (text) el.textContent = text; if (cls) el.className = cls; return el; };
+    const beginner = {
+        ru: { restart: "Начать заново", language: "Сначала выбираем языковую школу для подготовки. Колледж, университет и работу можно добавить позже — в шаге «Мой план».", final: "План можно сохранить уже сейчас. Следующую учёбу и работу добавляй только если хочешь — это необязательные этапы." },
+        en: { restart: "Start again", language: "First, choose a language school for preparation. You can add college, university and work later in My plan.", final: "You can save your plan now. Further study and work are optional; add them only if you want to." },
+        jp: { restart: "最初から作り直す", language: "まず準備のための日本語学校を選びます。専門学校・大学や就職は、後の「マイプラン」で追加できます。", final: "今のプランのまま保存できます。進学や就職は任意なので、希望する場合だけ追加してください。" }
+    };
     function fold(element, label) {
         if (!element) return null;
         const details = node("details", "", "flow-details"); details.append(node("summary", label));
@@ -58,6 +63,8 @@
         const overview = root.JSGRouteOverview?.mount(result, controller, language, answers, busy);
         if (overview) {
             mark(overview.section, "2");
+            // The save action belongs beside the result, not below every optional detail.
+            overview.section.after(result.querySelector(".route-result-actions"));
             mark(fold(budget, overview.copy.details), "2");
             if (continuation) mark(fold(continuation, overview.copy.continuation), "2");
         }
@@ -71,7 +78,7 @@
             button.addEventListener("click", () => go(i)); navigation.append(button); return button;
         });
         const controls = node("div", "", "flow-controls");
-        const back = node("button", c.back, "btn btn-secondary"), next = node("button", "", "btn btn-primary"), edit = node("button", c.edit, "flow-edit");
+        const back = node("button", c.back, "btn btn-secondary"), next = node("button", "", "btn btn-primary"), edit = node("button", beginner[language].restart, "flow-edit");
         for (const b of [back, next, edit]) b.type = "button";
         back.dataset.flowBack = ""; next.dataset.flowNext = "";
         back.addEventListener("click", () => go(stage - 1)); next.addEventListener("click", () => go(stage + 1));
@@ -96,11 +103,19 @@
             const catalogue = mark(result.querySelector(".route-catalog"), "0");
             // City and the complete school picker precede suggestions, including
             // when changing the city regenerates the catalogue.
-            if (catalogue) catalogue.before(result.querySelector(".study-plan"));
+            const study = result.querySelector(".study-plan");
+            if (catalogue && catalogue.previousElementSibling !== study) {
+                const focused = study.contains(document.activeElement) ? document.activeElement : null;
+                catalogue.before(study);
+                focused?.focus({ preventScroll: true });
+            }
             for (const el of result.querySelectorAll("[data-flow-at]")) el.classList.toggle("flow-off", !el.dataset.flowAt.split(" ").includes(String(stage)));
-            heading.textContent = c.steps[stage]; hint.textContent = c.hints[stage];
+            heading.textContent = c.steps[stage];
+            hint.textContent = answers.goal === "study" && stage === 2 ? beginner[language].final
+                : answers.goal === "study" && stage === 0 && root.JSGRouteMatcher?.languagePath(answers) ? beginner[language].language : c.hints[stage];
             buttons.forEach((button, i) => { if (i === stage) button.setAttribute("aria-current", "step"); else button.removeAttribute("aria-current"); button.disabled = busy(); });
             back.hidden = stage === 0; next.hidden = stage === 2; next.textContent = c.next[stage] || "";
+            edit.hidden = stage === 2;
             for (const button of [back, next, edit]) button.disabled = busy();
             basic.querySelector("legend").textContent = c.steps[stage];
             // Dynamic model output is re-created on edits; fold only the new nodes.

@@ -17,4 +17,10 @@
 .study-career .work-links { display: flex; flex-wrap: wrap; gap: 12px 20px; }
 .study-career a { color: var(--ui-accent); overflow-wrap: anywhere; }
 .overview-career { border-color: var(--ui-accent); }
+.flow-future { min-width: 0; margin: 24px 0; padding: clamp(16px, 3vw, 24px); border: 1px solid var(--ui-line); border-radius: 18px; background: var(--ui-soft); }
+.flow-future > h3 { margin: 0 0 8px; font-size: 1.15rem; line-height: 1.5; }
+.flow-future > p { margin: 0 0 16px; font-size: 1rem; line-height: 1.65; color: var(--ui-muted); }
+.flow-future > .flow-details { background: var(--ui-surface); margin-bottom: 0; }
+.flow-future[hidden], .flow-future > [hidden] { display: none !important; }
 @media(max-width:600px) { .study-career .work-explorer-card > summary { padding-left: 12px; } .study-career .work-explorer-body { padding-left: 12px; padding-right: 12px; } }
+@media(max-width:600px) { .flow-future { padding: 18px 0 0; border: 0; border-top: 1px solid var(--ui-line); border-radius: 0; background: transparent; } }

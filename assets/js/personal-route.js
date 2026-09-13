@@ -447,7 +447,7 @@
         document.querySelector(".route-progress-wrap").hidden = true;
         result.hidden = false;
         result.querySelector("[data-save-route]").addEventListener("click", saveToAccount);
-        result.querySelector("[data-restart-route]").addEventListener("click", restart);
+        result.querySelector("[data-restart-route]").addEventListener("click", requestRestart);
         result.querySelector("[data-save-route]").disabled = saving;
         result.querySelector("[data-restart-route]").disabled = saving;
         result.querySelector(".route-score-progress").setAttribute("aria-label", c.scoreLabel);
@@ -629,6 +629,23 @@
                 error.hidden = false;
             }
         }
+    }
+
+    function requestRestart() {
+        if (saving) return;
+        if (document.querySelector(".route-reset-dialog")) return;
+        const c={
+            ru:{title:"Начать маршрут заново?",text:"Выбранные школы, расчёт и следующие этапы текущего черновика будут сброшены. Ранее сохранённый маршрут в кабинете останется.",cancel:"Продолжить текущий маршрут",confirm:"Да, начать заново"},
+            en:{title:"Start a new route?",text:"Schools, costs and next stages in this draft will be reset. A previously saved account route will remain.",cancel:"Keep my current route",confirm:"Yes, start again"},
+            jp:{title:"最初から作り直しますか？",text:"この下書きの学校・費用・次の段階はリセットされます。アカウントに保存済みのルートは残ります。",cancel:"現在のルートを続ける",confirm:"はい、作り直す"}
+        }[language()];
+        const trigger=document.activeElement, dialog=document.createElement("dialog");dialog.className="route-reset-dialog";
+        dialog.setAttribute("aria-labelledby","route-reset-title");dialog.setAttribute("aria-describedby","route-reset-text");
+        dialog.innerHTML=`<h2 id="route-reset-title">${escapeHtml(c.title)}</h2><p id="route-reset-text">${escapeHtml(c.text)}</p><button type="button" class="btn btn-primary" data-cancel-reset autofocus>${escapeHtml(c.cancel)}</button><button type="button" class="btn btn-secondary" data-confirm-reset>${escapeHtml(c.confirm)}</button>`;
+        dialog.querySelector("[data-cancel-reset]").addEventListener("click",()=>dialog.close());
+        dialog.querySelector("[data-confirm-reset]").addEventListener("click",()=>{if(saving)return;dialog.close();restart();});
+        dialog.addEventListener("close",()=>{dialog.remove();if(trigger?.isConnected)trigger.focus({preventScroll:true});});
+        document.body.append(dialog);dialog.showModal();dialog.querySelector("[data-cancel-reset]").focus();
     }
 
     function restart() {

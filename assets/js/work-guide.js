@@ -138,9 +138,11 @@
             if(["none","n5"].includes(a.japanese)) requirements.append(node("p",c.lower,"work-note"));
             if(state.workTarget==="company" && !["bachelor","master"].includes(a.education))requirements.append(node("p",c.noDegree,"work-caution"));
             if(state.workTarget==="ssw") {
-                const label=node("label",c.sectorQuestion[0]), select=node("select"); select.dataset.workSector="";
-                for(const [id,title] of options(lang).workSector) {const o=node("option",title);o.value=id;o.selected=id===state.workSector;select.append(o);}
-                select.disabled=busy();select.addEventListener("change",()=>{if(!busy())onChange({workSector:select.value});});label.append(select);requirements.append(label);
+                if(!settings.externalSectorPicker) {
+                    const label=node("label",c.sectorQuestion[0]), select=node("select"); select.dataset.workSector="";
+                    for(const [id,title] of options(lang).workSector) {const o=node("option",title);o.value=id;o.selected=id===state.workSector;select.append(o);}
+                    select.disabled=busy();select.addEventListener("change",()=>{if(!busy())onChange({workSector:select.value});});label.append(select);requirements.append(label);
+                }
                 const fieldInfo=node("section",undefined,"work-selected-field");fieldInfo.append(node("h4",root.JSGWorkExplorer.label("fieldHeading",lang)));
                 root.JSGWorkExplorer.fieldBody(fieldInfo,state.workSector,lang);
                 if(fieldInfo.children.length>1)requirements.append(fieldInfo);

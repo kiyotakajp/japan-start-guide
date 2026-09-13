@@ -32,6 +32,16 @@
 .route-guided .study-tools p { display: none; }
 .route-guided[data-flow-stage="2"] .study-config > fieldset:first-child { display: none; }
 .route-guided .flow-off { display: none !important; }
+.route-guided .study-plan > .route-result-actions { margin: 20px 0 28px; padding: 18px; border-radius: 14px; background: var(--ui-soft); }
+.overview-clarifications { margin: 18px 0; padding: 14px 16px; border: 1px solid var(--ui-line); border-radius: 12px; }
+.overview-clarifications > summary { font-size: 1rem; line-height: 1.6; cursor: pointer; overflow-wrap: anywhere; }
+.overview-clarifications > summary:focus-visible { outline: 3px solid var(--ui-accent); outline-offset: 4px; }
+.overview-clarifications[open] > summary { margin-bottom: 12px; }
+.route-reset-dialog { position: fixed; inset: 0; margin: auto; width: min(440px, calc(100vw - 32px)); height: fit-content; max-height: calc(100dvh - 48px); box-sizing: border-box; overflow: auto; padding: 24px; border: 1px solid var(--ui-line); border-radius: 18px; background: var(--ui-surface); color: var(--ui-ink); }
+.route-reset-dialog::backdrop { background: rgb(0 0 0 / .6); }
+.route-reset-dialog h2 { font-size: 1.3rem; line-height: 1.5; margin: 0 0 12px; }
+.route-reset-dialog p { font-size: 1rem; line-height: 1.7; margin: 0 0 20px; }
+.route-reset-dialog .btn { display: flex; width: 100%; min-width: 0; min-height: 48px; margin-top: 10px; white-space: normal; overflow-wrap: anywhere; }
 @media (max-width:600px) {
   .flow-progress { gap: 5px; }
   .flow-progress button { padding: 10px 6px; font-size: .875rem; }

@@ -24,13 +24,18 @@
         return { goal: answers.goal || "study", first, budget, path, issues, action, total: path ? path.total : budget?.total ?? null, totalLow: path ? path.totalLow ?? null : budget?.totalLow ?? null, complete: path ? path.complete : budget?.complete || false };
     }
     const node = (tag, text, cls) => { const el = document.createElement(tag); if (text !== undefined) el.textContent = text; if (cls) el.className = cls; return el; };
+    const clarity={
+        ru:{start:"К приезду · известная часть",partial:"Расчёт неполный: учтены только известные расходы. Недостающие суммы — в «Что ещё уточнить».",estimate:"Ориентировочный бюджет. Тарифы и наборы нужно подтвердить у учебных заведений."},
+        en:{start:"Before arrival · known costs",partial:"This estimate is incomplete: only known costs are included. See What to confirm for missing amounts.",estimate:"Estimated budget. Confirm fees and intakes with the institutions."},
+        jp:{start:"来日前・判明している費用",partial:"未完成の試算です。判明している費用のみ計上しています。未入力の項目は「確認が必要なこと」で確認できます。",estimate:"概算予算です。学費・入学時期は各校に確認してください。"}
+    };
     function mount(result, controller, language, answers = {}, busy = () => false) {
         const c = copy[language] || copy.ru;
         const section = node("section", undefined, "route-overview"); section.id = "route-overview"; section.setAttribute("aria-labelledby", "route-overview-heading");
         const title = node("h2", c.title); title.id = "route-overview-heading"; title.tabIndex = -1; section.append(title);
         const content = node("div", undefined, "overview-content"); section.append(content);
         const actions = node("div", undefined, "overview-actions");
-        const next = node("button", "", "btn btn-primary"); next.type = "button"; next.dataset.overviewNext = "";
+        const next = node("button", "", controller ? "btn btn-secondary" : "btn btn-primary"); next.type = "button"; next.dataset.overviewNext = "";
         const print = node("button", c.print, "btn btn-secondary"); print.type = "button"; print.dataset.overviewPrint = "";
         actions.append(next, print); section.append(actions);
         const stage = result.querySelector(".study-plan");
@@ -98,18 +103,22 @@
             const costs = node("dl", undefined, "overview-money");
             const cost = (label, value) => { const cell = node("div"); cell.append(node("dt", label), node("dd", value)); costs.append(cell); };
             if (data.generic) cost(c.available, money(answers.budget));
-            else { cost(c.start, amount(data.budget?.startupLow, data.budget?.startup)); cost(data.complete ? career?root.JSGStudyCareer.copy[language].studyMoney:c.total : c.partial, amount(data.totalLow, data.total)); }
+            else { cost(data.budget&&!data.budget.complete?clarity[language].start:c.start, amount(data.budget?.startupLow, data.budget?.startup)); cost(data.complete ? career?root.JSGStudyCareer.copy[language].studyMoney:c.total : c.partial, amount(data.totalLow, data.total)); }
             fragment.append(costs);
+            if(!data.generic)fragment.append(node("p",clarity[language][data.complete?"estimate":"partial"],"overview-note"));
             if(career)fragment.append(node("p",career.note,"overview-note"));
             if (data.budget) fragment.append(node("p", c.startupNote.replace("{n}", data.budget.startupMonths), "overview-note"));
             if (data.path?.gapMonths > 0) fragment.append(node("p", `${c.gap}: ${data.path.gapMonths} ${c.month}. ${c.gapNote}`, "overview-note"));
-            fragment.append(node("h3", c.clarify));
+            const clarifications=node("details",undefined,"overview-clarifications");
+            clarifications.append(node("summary",c.clarify));
+            clarifications.open=Boolean(data.path && data.path.status!=="ready" || data.first && !data.budget);
             const issues = node("ul", undefined, "overview-issues");
             for (const item of data.issues) issues.append(node("li", `${item.stage ? `${c[`stage${item.stage}`]}: ` : ""}${c.items[item.key] || c[item.key] || c.unknown}`));
             if (data.path && data.path.status !== "ready") issues.append(node("li", data.path.status === "overlap" ? c.overlap : data.path.status === "invalid" ? c.invalid : c.chooseSecond));
             if (data.first && !data.budget) issues.append(node("li", c.invalid));
             if (!data.generic && (data.budget?.tuition.status !== "official" || data.path)) issues.append(node("li", c.estimates));
-            issues.append(node("li", data.generic ? c.generic : c.source)); fragment.append(issues, node("h3", c.next), node("p", actionText, "overview-next-print"));
+            issues.append(node("li", data.generic ? c.generic : c.source)); clarifications.append(issues);
+            fragment.append(clarifications, node("h3", c.next), node("p", actionText, "overview-next-print"));
             content.replaceChildren(fragment);
         }
         update(); return { section, update, copy: c };

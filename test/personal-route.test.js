@@ -39,6 +39,10 @@ async function fixture(language = "ru", { url = "https://guide.example/personal-
     for (const [key, value] of Object.entries(storage)) window.localStorage.setItem(key, JSON.stringify(value));
     if (account) window.JapanStartAccount = account;
     window.matchMedia = () => ({ matches: false, addEventListener() {}, removeEventListener() {} });
+    // jsdom does not implement the native dialog lifecycle. This shim covers
+    // application handlers, not browser modal layout or native focus trapping.
+    window.HTMLDialogElement.prototype.showModal = function () { this.open = true; };
+    window.HTMLDialogElement.prototype.close = function () { this.open = false; this.dispatchEvent(new window.Event("close")); };
     window.HTMLElement.prototype.scrollIntoView = function () {};
     const errors = [];
     window.addEventListener("error", (event) => errors.push(event.error));
@@ -572,6 +576,7 @@ test("guided state does not leak into travel and print temporarily opens the ful
     w.dispatchEvent(new w.Event("afterprint"));
     assert.deepEqual(details.map(el => el.open), original);
     d.querySelector("[data-restart-route]").click();
+    d.querySelector("[data-confirm-reset]").click();
     await completeRoute(ctx, { goal: "travel" });
     assert.equal(d.getElementById("routeResult").classList.contains("route-guided"), false);
     assert.equal(d.querySelector(".flow-progress"), null);
@@ -733,6 +738,7 @@ test("a saved account route restores on a fresh device and keeps its fields edit
     assert.equal(fresh.document.getElementById("routeResult").hidden, false);
     assert.match(fresh.document.querySelector(".route-result-head h2").textContent, /Sapporo/);
     fresh.document.querySelector("[data-restart-route]").click();
+    fresh.document.querySelector("[data-confirm-reset]").click();
     assert.equal(fresh.document.querySelector('[name=goal]:checked').value, "travel");
     assert.equal(fresh.document.querySelector('[name=budget]').value, "345678");
     assert.equal(fresh.document.querySelector('[name=city]').value, "sapporo");
@@ -997,6 +1003,50 @@ test("career stage can be removed and restored, uses no automatic work date and 
         const study = { ...before, school: "language-5", city: "Kyoto", confirmed: true, continuation: { enabled: true } };
         assert.equal(w.JSGStudyCareer.summary(study, readAnswers(), "ru").end, null);
         assert.equal(w.JSGStudyCareer.summary(study, { ...readAnswers(), goal: "travel" }, "ru"), null);
+        assert.deepEqual(ctx.errors, []);
+    } finally { ctx.dom.window.close(); }
+});
+
+test("beginner plan keeps saving nearby, optional stages clear, field focus stable and reset cancellable", async () => {
+    const ctx = await fixture(), { document: d, window: w } = ctx;
+    try {
+        await completeRoute(ctx, { city: "kyoto", japanese: "none", studyTarget: "university", chooseSchool: false });
+        assert.match(d.querySelector(".flow-hint").textContent, /Сначала выбираем языковую школу/);
+        setValue(w, d.getElementById("study-school"), "language-5");
+        w.JSGRouteFlow.go(2);
+        const overview = d.querySelector(".route-overview"), actions = d.querySelector(".route-result-actions");
+        assert.equal(overview.nextElementSibling, actions);
+        assert.equal(actions.nextElementSibling.className, "flow-future");
+        assert.match(d.querySelector(".flow-future").textContent, /Колледж или университет после языковой школы/);
+        assert.equal(d.querySelector(".overview-clarifications").open, false);
+        assert.match(overview.textContent, /Расчёт неполный/);
+        assert.equal(d.querySelector(".flow-edit").hidden, true);
+        const enabled = d.querySelector("[data-career-enabled]");
+        enabled.focus(); enabled.checked = true; enabled.dispatchEvent(new w.Event("change", { bubbles: true }));
+        assert.equal(d.activeElement, enabled);
+        d.querySelector('#study-career [data-quiz-value="ssw"]').click();
+        const field = d.querySelector("[data-work-sector]");
+        assert.equal(field.closest("label").hidden, false);
+        assert.equal(d.querySelector(".career-guide-details").open, false);
+        assert.equal(d.querySelectorAll("[data-work-sector]").length, 1);
+        field.focus(); setValue(w, field, "accommodation");
+        assert.equal(d.activeElement, field);
+        for (const lang of ["en", "jp", "ru"]) {
+            w.appI18n.changeLanguage(lang);
+            assert.equal(d.querySelector("[data-work-sector]").value, "accommodation");
+            assert.equal(d.querySelector(".career-guide-details").open, false);
+            if (lang !== "ru") assert.doesNotMatch(d.querySelector(".flow-future").textContent, /[А-Яа-яЁё]/);
+        }
+        const before = w.localStorage.getItem("jsgPersonalRouteResultV1");
+        d.querySelector("[data-restart-route]").click();
+        assert.equal(d.querySelector(".route-reset-dialog").open, true);
+        assert.match(d.querySelector(".route-reset-dialog").textContent, /черновика будут сброшены/);
+        assert.equal(d.activeElement,d.querySelector("[data-cancel-reset]"));
+        d.querySelector("[data-cancel-reset]").click(); await tick();
+        assert.equal(w.localStorage.getItem("jsgPersonalRouteResultV1"), before);
+        assert.equal(d.getElementById("routeResult").hidden, false);
+        d.querySelector("[data-restart-route]").click(); d.querySelector("[data-confirm-reset]").click();
+        assert.equal(d.getElementById("routeResult").hidden, true);
         assert.deepEqual(ctx.errors, []);
     } finally { ctx.dom.window.close(); }
 });
@@ -1372,6 +1422,7 @@ test("tuition is only inside the chosen route, never a standalone panel on the l
     assert.equal(d.getElementById("study-school").value,"");
     assert.equal(d.querySelector(".study-quick-receipt").hidden,true);
     d.querySelector("[data-restart-route]").click();
+    d.querySelector("[data-confirm-reset]").click();
     assert.equal(d.querySelector(".tuition-receipt"),null);
     await completeRoute(context,{goal:"travel"});
     assert.equal(d.querySelector(".tuition-receipt"),null);
@@ -1554,6 +1605,7 @@ test("comparison rechecks date and duration, clears on city change, and is absen
     assert.equal(d.querySelectorAll(".compare-selected button").length, 0);
     assert.equal(d.querySelectorAll(".compare-card").length, 0);
     d.querySelector("[data-restart-route]").click();
+    d.querySelector("[data-confirm-reset]").click();
     await completeRoute(context, { goal: "work" });
     assert.equal(d.getElementById("schoolCompare"), null);
     assert.deepEqual(context.errors, []);
