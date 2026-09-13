@@ -28,6 +28,7 @@ const overviewSource = await read("assets/js/route-overview.js");
 const housingDataSource = await read("assets/js/housing-data.js");
 const housingGuideSource = await read("assets/js/housing-guide.js");
 const quizSource = await read("assets/js/route-quiz.js");
+const workSource = await read("assets/js/work-guide.js");
 
 async function fixture(language = "ru", { url = "https://guide.example/personal-route.html", account, storage = {} } = {}) {
     const dom = new JSDOM(html, { url, runScripts: "outside-only", pretendToBeVisual: true });
@@ -43,6 +44,7 @@ async function fixture(language = "ru", { url = "https://guide.example/personal-
     runInContext(catalogSource, dom.getInternalVMContext());
     runInContext(institutionSource, dom.getInternalVMContext());
     runInContext(collegeSource, dom.getInternalVMContext());
+    runInContext(workSource, dom.getInternalVMContext());
     runInContext(matcherSource, dom.getInternalVMContext());
     runInContext(pathSource, dom.getInternalVMContext());
     runInContext(feesSource, dom.getInternalVMContext());
@@ -76,7 +78,7 @@ async function completeRoute(context, answers = {}) {
     while (document.getElementById("routeForm").dataset.quizQuestion !== "goal") document.getElementById("routeBack").click();
     document.querySelector(`[name="goal"][value="${goal}"]`).click();
     document.getElementById("routeNext").click();
-    const defaults = { age: "20-29", education: "bachelor", japanese: "n3", experience: "up2", studyTarget: "undecided", travelStyle: "classic", tripDays: 8, budget: goal === "travel" ? 350000 : 1500000, targetDate: "2027-12", city: "tokyo", companions: "solo" };
+    const defaults = { workTarget:"undecided",workSector:"undecided", age: "20-29", education: "bachelor", japanese: "n3", experience: "up2", studyTarget: "undecided", travelStyle: "classic", tripDays: 8, budget: goal === "travel" ? 350000 : 1500000, targetDate: "2027-12", city: "tokyo", companions: "solo" };
     for (let count = 0; count < 12 && document.getElementById("routeResult").hidden; count++) {
         const name = document.getElementById("routeForm").dataset.quizQuestion;
         const value = Object.hasOwn(answers, name) ? answers[name] : defaults[name];
@@ -96,6 +98,143 @@ async function completeRoute(context, answers = {}) {
         if (school.options.length > 1) setValue(window, school, school.options[1].value);
     }
 }
+
+test("work quiz branches into route and SSW field without leaking into travel", async () => {
+    const ctx = await fixture(), {document:d,window:w}=ctx;
+    try {
+        const form=d.getElementById("routeForm"), next=d.getElementById("routeNext");
+        d.querySelector('[name=goal][value=work]').click(); next.click();
+        assert.equal(form.dataset.quizQuestion,"workTarget");
+        assert.equal(d.getElementById("routeProgressBar").dataset.quizTotal,"10");
+        d.querySelector('[data-quiz-options=workTarget] [data-quiz-value=ssw]').click(); next.click();
+        assert.equal(form.dataset.quizQuestion,"workSector");
+        assert.equal(d.getElementById("routeProgressBar").dataset.quizTotal,"11");
+        d.querySelector('[data-quiz-options=workSector] [data-quiz-value=care]').click();
+        for(const lang of ["en","jp","ru"]) {
+            w.appI18n.changeLanguage(lang);
+            assert.equal(form.elements.workSector.value,"care");
+            assert.equal(d.querySelectorAll('[data-quiz-options]:not([hidden])').length,1);
+            if(lang!=="ru")assert.doesNotMatch(d.querySelector('[data-quiz-options=workSector]').textContent,/[А-Яа-яЁё]/);
+        }
+        d.getElementById("routeBack").click();
+        d.querySelector('[data-quiz-options=workTarget] [data-quiz-value=transfer]').click(); next.click();
+        assert.equal(form.dataset.quizQuestion,"japanese");
+        assert.equal(form.elements.workSector.value,"undecided");
+        assert.equal(form.elements.workSector.disabled,true);
+        await completeRoute(ctx,{goal:"travel"});
+        const answers=JSON.parse(w.localStorage.getItem("jsgPersonalRouteResultV1"));
+        assert.equal(answers.workTarget,"undecided"); assert.equal(answers.workSector,"undecided");
+        assert.equal(d.querySelector(".work-guide"),null);
+        assert.deepEqual(ctx.errors,[]);
+    } finally {ctx.dom.window.close();}
+});
+
+test("SSW gives field-specific requirements, sources, family warning and usable action links", async () => {
+    const ctx=await fixture(), {document:d,window:w}=ctx;
+    try {
+        await completeRoute(ctx,{goal:"work",workTarget:"ssw",workSector:"care",japanese:"n3",city:"kyoto",companions:"family"});
+        assert.match(d.querySelector('.route-result-head h2').textContent,/特定技能/);
+        assert.equal(d.querySelector(".study-plan"),null);
+        assert.equal(d.querySelector(".route-catalog"),null);
+        assert.equal(w.JSGRouteMatcher.needsLanguage({goal:"work",workTarget:"ssw",japanese:"n3"}),false);
+        let requirements=d.getElementById("work-requirements");
+        assert.match(requirements.textContent,/N4\+/); assert.match(requirements.textContent,/N3\+/);
+        assert.ok(requirements.querySelector('a[href*="nursing_care_1"]'));
+        assert.match(requirements.textContent,/супруга или детей/);
+        d.querySelector('.route-next a[href="#work-search"]').click();
+        assert.equal(d.getElementById("work-search").open,true);
+        assert.equal(d.activeElement.tagName,"SUMMARY");
+        assert.match(d.getElementById("work-search").textContent,/Киото/);
+        setValue(w,d.querySelector('[data-work-sector]'),"food");
+        assert.match(d.getElementById("work-requirements").textContent,/COE.*13 апреля 2026/);
+        setValue(w,d.querySelector('[data-work-sector]'),"driving");
+        assert.ok(d.querySelector('a[href*="automobile_transportation_business_1"]'));
+        assert.doesNotMatch(d.getElementById("work-requirements").textContent,/13 апреля 2026/);
+        for(const a of d.querySelectorAll('.work-guide a')) {
+            assert.equal(new URL(a.href).protocol,"https:"); assert.match(a.rel,/noopener/);
+        }
+        for(const lang of ["en","jp"]) {
+            w.appI18n.changeLanguage(lang);
+            assert.doesNotMatch(d.querySelector('.work-guide').textContent,/[А-Яа-яЁё]/);
+            assert.equal(d.querySelector('[data-work-sector]').value,"driving");
+        }
+        assert.deepEqual(ctx.errors,[]);
+    } finally {ctx.dom.window.close();}
+});
+
+test("work comparison is explicit, saves its path once requested, and restores from account", async () => {
+    const saved=[],tasks=[],ctx=await fixture("ru",{account:{ready:Promise.resolve(true),saveItem:async item=>{saved.push(item);return true;},saveChecklistItems:async items=>{tasks.push(items);return true;}}});
+    const {document:d,window:w}=ctx;
+    try {
+        await completeRoute(ctx,{goal:"work",japanese:"n5",education:"school",budget:null,targetDate:""});
+        assert.equal(d.querySelectorAll('[data-work-choose]').length,5);
+        d.querySelector('[data-work-choose=company]').click();
+        assert.match(d.getElementById("work-requirements").textContent,/3\+ года/);
+        d.querySelector('[data-work-choose=ssw]').click();
+        setValue(w,d.querySelector('[data-work-sector]'),"care");
+        d.querySelector('[data-work-choose=ssw]').click();
+        assert.equal(d.querySelector('[data-work-sector]').value,"care");
+        assert.equal(saved.length,0);
+        d.querySelector('[data-save-route]').click(); await tick();
+        assert.equal(saved.length,1); assert.equal(tasks[0].length,3);
+        assert.ok(tasks[0].every(t=>t.itemKey.includes(":ssw:")));
+        const answers=saved[0].metadata.answers;
+        assert.equal(answers.workTarget,"ssw");assert.equal(answers.workSector,"care");
+        assert.equal(answers.budget,null);assert.equal(answers.targetDate,"");
+        assert.equal(saved[0].metadata.recommendations.length,0);
+        for(const [target,pattern] of [["transfer",/HR/],["hsp",/70/],["baito",/28/]]) {
+            d.querySelector(`[data-work-choose=${target}]`).click();
+            assert.match(d.getElementById("work-requirements").textContent,pattern);
+            assert.equal(d.querySelector(".study-plan"),null);
+        }
+        for(const lang of ["ru","en","jp"]) {
+            const fresh=await fixture(lang,{url:"https://guide.example/personal-route.html?saved=work#result",account:{loadPersonalRoute:async()=>answers}});
+            try {
+                assert.equal(fresh.document.querySelector('[data-work-sector]').value,"care");
+                assert.equal(fresh.document.querySelector(".study-plan"),null);
+                assert.deepEqual(fresh.errors,[]);
+            } finally {fresh.dom.window.close();}
+        }
+        assert.deepEqual(ctx.errors,[]);
+    } finally {ctx.dom.window.close();}
+});
+
+test("changing the work destination preserves an explicitly chosen language preparation budget", async () => {
+    const ctx=await fixture(),{document:d,window:w}=ctx;
+    try {
+        await completeRoute(ctx,{goal:"work",workTarget:"company",japanese:"n5",languagePath:"school",city:"kyoto",targetDate:"2027-10"});
+        setValue(w,d.getElementById("study-school"),"language-10");
+        setValue(w,d.getElementById("study-rent"),"73000");
+        assert.ok(d.querySelector('.work-guide').classList.contains("flow-off"));
+        w.JSGRouteFlow.go(2);
+        assert.equal(d.querySelector('.work-guide').classList.contains("flow-off"),false);
+        d.querySelector('[data-work-choose=ssw]').click();
+        assert.equal(d.getElementById("study-school").value,"language-10");
+        assert.equal(d.getElementById("study-rent").value,"73000");
+        assert.equal(d.querySelector('.work-guide').classList.contains("flow-off"),false);
+        const answers=JSON.parse(w.localStorage.getItem("jsgPersonalRouteResultV1"));
+        assert.equal(answers.languagePath,"school");assert.equal(answers.workTarget,"ssw");
+        assert.equal(d.querySelector('.route-academic-calendar').hidden,true);
+        assert.deepEqual(ctx.errors,[]);
+    } finally {ctx.dom.window.close();}
+});
+
+test("work entry links start inside the quiz and unrecognized values cannot become a work option", async () => {
+    for(const target of ["ssw","company","transfer","hsp","baito"]) {
+        const ctx=await fixture("en",{url:`https://guide.example/personal-route.html?work=${target}`});
+        try {
+            const form=ctx.document.getElementById("routeForm");
+            assert.equal(form.elements.goal.value,"work");assert.equal(form.elements.workTarget.value,target);
+            assert.equal(form.dataset.quizQuestion,target==="ssw"?"workSector":"workTarget");
+            assert.equal(ctx.document.getElementById("routeResult").hidden,true);
+            assert.equal(ctx.window.JSGWorkGuide.normalize({workTarget:"<img>",workSector:"care"}).workTarget,"undecided");
+            const card=ctx.document.createElement("div");ctx.window.JSGWorkGuide.entry(card,target,"en");
+            assert.equal(new URL(card.querySelector("a").href).searchParams.get("work"),target);
+            if(target==="ssw")assert.match(card.textContent,/COE/);
+            assert.deepEqual(ctx.errors,[]);
+        } finally {ctx.dom.window.close();}
+    }
+});
 
 test("housing rent is explicit, survives route normalization, and leaves tuition and living budgets unchanged", async () => {
     const context = await fixture("ru"), {window:w,document:d,dom}=context;
@@ -909,8 +1048,8 @@ test("N2 and no experience gives employment actions in all languages, including 
         const result = context.document.getElementById("routeResult");
         assert.equal(result.querySelectorAll(".route-catalog-card").length, 0);
         const links = [...result.querySelectorAll(".route-next a")].map(link => link.getAttribute("href"));
-        assert.ok(links.includes("move.html#work"));
-        assert.ok(links.includes("account.html#tasks"));
+        assert.ok(links.includes("#work-requirements"));
+        assert.ok(links.includes("#work-search"));
         assert.ok(links.every(link => !link.includes("#study") && !link.includes("?school=")));
         if (lang !== "ru") assert.doesNotMatch(result.textContent, /[А-Яа-яЁё]/);
     }

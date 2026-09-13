@@ -1515,6 +1515,12 @@ function renderWorkPath(pathKey) {
     activateWorkFlipCards(workPathResult);
     activateWorkExpandCards(workPathResult);
 
+    if (window.JSGWorkGuide) {
+        const entry = document.createElement("div"); entry.className = "work-detail-warning work-route-entry";
+        JSGWorkGuide.entry(entry, pathKey === "career" ? "company" : pathKey, window.appI18n?.getLanguage?.() || "ru");
+        workPathResult.prepend(entry);
+    }
+
     workPathResult.querySelectorAll(".work-checklist-button").forEach(function (button) {
         button.addEventListener("click", function () {
             const isDone = button.classList.toggle("is-done");

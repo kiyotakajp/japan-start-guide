@@ -68,7 +68,7 @@
         host.append(node("h3", m.needsLanguage(answers) ? c.recommend : c.ready));
         const targets = answers.goal === "study" ? (["college", "university", "language"].includes(answers.studyTarget) ? [answers.studyTarget] : ["university", "college"]) : [answers.goal];
         for (const target of [...new Set([...targets, "language"])]) {
-            host.append(node("p", c[target]));
+            host.append(node("p", target === "work" && root.JSGWorkGuide ? root.JSGWorkGuide.languageAdvice(answers,lang) : c[target]));
         }
         host.append(node("p", c.optional));
         const controls = node("div", "", "route-path-actions");
@@ -81,8 +81,8 @@
         host.append(controls, node("p", answers.languagePath === "skip" ? c.skipped : m.languagePath(answers) ? c.chosen : c.cost, "route-path-status"));
         const links = node("div", "", "route-path-sources");
         for (const key of [...new Set([...targets.filter(x => sources[x]), "language"])]) {
-            const a = node("a", `${c.source} · ${key === "language" ? "ISI" : "Study in Japan"} ↗`);
-            a.href = sources[key]; a.target = "_blank"; a.rel = "noopener noreferrer"; links.append(a);
+            const a = node("a", `${c.source} · ${key === "language" ? "ISI" : key === "work" || key === "move" ? "ISA" : "Study in Japan"} ↗`);
+            a.href = key === "work" && answers.workTarget === "ssw" && root.JSGWorkGuide ? root.JSGWorkGuide.sources.tests[1] : sources[key]; a.target = "_blank"; a.rel = "noopener noreferrer"; links.append(a);
         }
         host.append(links);
         // Keep the recommendation and main language target visible; secondary

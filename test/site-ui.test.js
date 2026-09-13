@@ -15,6 +15,7 @@ const institutionSource = await read("assets/js/institution-data.js");
 const collegeSource = await read("assets/js/college-data.js");
 const profilesSource = await read("assets/js/school-profiles.js");
 const matcherSource = await read("assets/js/route-matcher.js");
+const workSource = await read("assets/js/work-guide.js");
 
 test("catalogue details use sourced fee text in all languages without saving reference invoices", async t => {
     const { w } = await fixture(t, "move", { feature: true });
@@ -55,13 +56,30 @@ async function fixture(t, page = "index", { feature = false, hash = "" } = {}) {
     w.fetch = () => { throw new Error("Presentation tests must not access external services"); };
     // Separate classic script evaluations preserve browser load order and avoid
     // hoisting a feature's t() wrapper into the shared script's initialization.
-    for (const source of [scripts.script, catalogSource, institutionSource, collegeSource, profilesSource, matcherSource, feature && page === "move" && scripts["move-detail-copy"], feature && scripts[page], scripts["site-ui"]].filter(Boolean)) runInContext(source, dom.getInternalVMContext());
+    for (const source of [scripts.script, catalogSource, institutionSource, collegeSource, profilesSource, workSource, matcherSource, feature && page === "move" && scripts["move-detail-copy"], feature && scripts[page], scripts["site-ui"]].filter(Boolean)) runInContext(source, dom.getInternalVMContext());
     runInContext("window.uiTranslations = translations;", dom.getInternalVMContext());
     if (feature && page === "move") runInContext("window.moveQA = { data: moveData, getRequirementInfo, getLocalizedRequirements, getLocalizedInstitution };", dom.getInternalVMContext());
     await tick();
     assert.deepEqual(errors, []);
     return { w, d: w.document, media, errors };
 }
+
+test("existing work cards enter the same work quiz and localize the SSW warning", async (t) => {
+    const {w,d,errors}=await fixture(t,"move",{feature:true});
+    d.querySelector('[data-goal="work"]').click();
+    for(const [path,target] of [["career","company"],["baito","baito"],["ssw","ssw"]]) {
+        d.querySelector(`[data-work-path="${path}"]`).click();
+        for(const lang of ["en","jp","ru"]) {
+            w.appI18n.changeLanguage(lang);
+            const entry=d.querySelector('#workPathResult .work-route-entry');
+            assert.ok(entry); assert.equal(d.querySelectorAll('.work-route-entry').length,1);
+            assert.equal(new URL(entry.querySelector('a').href).searchParams.get("work"),target);
+            if(path==="ssw")assert.match(entry.textContent,/COE/);
+            if(lang!=="ru")assert.doesNotMatch(entry.textContent,/[А-Яа-яЁё]/);
+        }
+    }
+    assert.deepEqual(errors,[]);
+});
 
 test("school details link directly to an estimate without inventing a campus", async (t) => {
     const { w,d } = await fixture(t,"move",{feature:true});

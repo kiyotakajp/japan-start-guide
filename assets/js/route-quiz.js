@@ -70,6 +70,7 @@
     function mount(form, getLanguage) {
         let key = "goal", lastLanguage = "";
         const c = () => copy[getLanguage()] || copy.ru;
+        const question = name => c().questions[name] || root.JSGWorkGuide.questions(getLanguage())[name];
         const field = name => form.elements[name];
         const wrappers = new Map();
         const skips = new Map();
@@ -82,6 +83,7 @@
         const sequence = () => {
             const goal = field("goal").value;
             const profile = goal === "travel" ? ["travelStyle", "tripDays"] : [
+                ...(goal === "work" ? ["workTarget", ...(field("workTarget").value === "ssw" ? ["workSector"] : [])] : []),
                 ...(goal === "study" ? ["studyTarget"] : []), "japanese", "education",
                 ...(goal === "study" ? [] : ["experience"]), "age"
             ];
@@ -117,7 +119,7 @@
                     group = node("div", "", "quiz-options"); group.dataset.quizOptions = select.name;
                     group.setAttribute("role", "group"); select.closest("label").after(group); wrappers.set(select.name, group);
                 }
-                group.setAttribute("aria-label", c().questions[select.name][0]); group.replaceChildren();
+                group.setAttribute("aria-label", question(select.name)[0]); group.replaceChildren();
                 for (const option of [...select.options].filter(o => o.value)) {
                     const title = select.name === "japanese" && option.value === "none" ? c().japaneseNone : option.textContent;
                     const button = node("button", title, "quiz-option"); button.type = "button";
@@ -140,7 +142,7 @@
                 group.hidden = name !== key;
                 for (const button of group.children) button.setAttribute("aria-pressed", String(button.dataset.quizValue === field(name).value));
             }
-            const [title, explanation] = c().questions[key];
+            const [title, explanation] = question(key);
             const heading = current.querySelector("h2"), hint = current.querySelector(".route-step-heading p");
             heading.textContent = title; heading.id = `quiz-question-${key}`;
             hint.textContent = key === "budget" && ["move", "work"].includes(field("goal").value) ? c().workBudget : explanation;
@@ -175,8 +177,8 @@
                 else if (field(name).tagName === "SELECT") value = field(name).selectedOptions[0]?.textContent;
                 else value = field(name).value;
                 const button = node("button"); button.type = "button"; button.dataset.quizEdit = name;
-                button.append(node("span", c().questions[name][0]), node("strong", value || c().unknown));
-                button.setAttribute("aria-label", `${c().edit}: ${c().questions[name][0]} ${value || ""}`);
+                button.append(node("span", question(name)[0]), node("strong", value || c().unknown));
+                button.setAttribute("aria-label", `${c().edit}: ${question(name)[0]} ${value || ""}`);
                 button.addEventListener("click", () => { key = name; trail.open = false; render(); focus(); form.dispatchEvent(new Event("input", { bubbles: true })); });
                 answers.append(button);
             }
