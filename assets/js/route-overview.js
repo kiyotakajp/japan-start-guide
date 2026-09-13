@@ -59,7 +59,8 @@
             document.body.classList.add("route-summary-print");
             try { root.print(); } catch { document.body.classList.remove("route-summary-print"); }
         });
-        function update() {
+        function update(latestAnswers) {
+            if(latestAnswers?.goal)answers=latestAnswers;
             const state = controller?.state(); data = model(state, answers);
             section.hidden = Boolean(controller && !controller.selected());
             const actionText = data.generic ? result.querySelector(".route-next a span")?.textContent || c.genericNext : c[data.action];
@@ -84,12 +85,22 @@
                 leg(result.querySelector(".route-result-head h2")?.textContent || c[data.goal], answers.city === "any" ? c.any : answers.city, answers.targetDate);
                 if (answers.goal === "travel") fragment.append(node("p", `${answers.tripDays} ${c.days}`));
             }
+            const career=root.JSGStudyCareer?.summary(state,answers,language);
+            if(career) {
+                const row=node("li",undefined,"overview-career");
+                row.append(node("strong",`${career.title} · ${career.path}`),node("span",career.city));
+                if(career.sector)row.append(node("span",career.sector));
+                const careerCopy=root.JSGStudyCareer.copy[language];
+                row.append(node("span",`${careerCopy.after}: ${career.end?date(career.end):careerCopy.unknownDate}`));
+                row.append(node("span",careerCopy.timing));legs.append(row);
+            }
             fragment.append(legs);
             const costs = node("dl", undefined, "overview-money");
             const cost = (label, value) => { const cell = node("div"); cell.append(node("dt", label), node("dd", value)); costs.append(cell); };
             if (data.generic) cost(c.available, money(answers.budget));
-            else { cost(c.start, amount(data.budget?.startupLow, data.budget?.startup)); cost(data.complete ? c.total : c.partial, amount(data.totalLow, data.total)); }
+            else { cost(c.start, amount(data.budget?.startupLow, data.budget?.startup)); cost(data.complete ? career?root.JSGStudyCareer.copy[language].studyMoney:c.total : c.partial, amount(data.totalLow, data.total)); }
             fragment.append(costs);
+            if(career)fragment.append(node("p",career.note,"overview-note"));
             if (data.budget) fragment.append(node("p", c.startupNote.replace("{n}", data.budget.startupMonths), "overview-note"));
             if (data.path?.gapMonths > 0) fragment.append(node("p", `${c.gap}: ${data.path.gapMonths} ${c.month}. ${c.gapNote}`, "overview-note"));
             fragment.append(node("h3", c.clarify));

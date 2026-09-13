@@ -1,0 +1,20 @@
+.study-career { margin: 20px 0; min-width: 0; }
+.study-career-body { padding: 8px 4px 16px; min-width: 0; }
+.study-career p, .study-career label { font-size: 1rem; line-height: 1.7; overflow-wrap: anywhere; }
+.study-career .career-toggle { display: flex; gap: 12px; align-items: flex-start; margin: 16px 0; cursor: pointer; }
+.study-career .career-toggle input { flex: 0 0 auto; width: 20px; height: 20px; margin-top: 5px; accent-color: var(--ui-accent); }
+.study-career [hidden] { display: none !important; }
+.study-career .career-content > label { display: grid; gap: 8px; margin: 18px 0; max-width: 560px; }
+.study-career select { width: 100%; min-width: 0; max-width: 100%; box-sizing: border-box; min-height: 48px; padding: 12px; font: inherit; color: var(--ui-text); background: var(--ui-surface); border: 1px solid var(--ui-line); border-radius: 12px; }
+.study-career .career-after { padding: 14px 18px; border-radius: 12px; background: var(--ui-soft); font-weight: 600; }
+.career-choices, .career-guide-details, .career-context { padding: 16px 0; margin: 16px 0; border-top: 1px solid var(--ui-line); }
+.study-career summary { min-width: 0; cursor: pointer; font-size: 1rem; line-height: 1.6; overflow-wrap: anywhere; }
+.career-choices > summary, .career-guide-details > summary, .career-context > summary { padding: 6px 0; }
+.career-choices > .work-explorer { margin-top: 20px; }
+.study-career .quiz-options button { min-width: 0; max-width: 100%; min-height: 48px; padding: 14px 18px; line-height: 1.5; white-space: normal; overflow-wrap: anywhere; }
+.study-career .work-guide { margin-bottom: 0; padding: clamp(14px, 2vw, 24px); }
+.study-career :is(button,select,input,a,summary):focus-visible { outline: 3px solid var(--ui-accent); outline-offset: 3px; }
+.study-career .work-links { display: flex; flex-wrap: wrap; gap: 12px 20px; }
+.study-career a { color: var(--ui-accent); overflow-wrap: anywhere; }
+.overview-career { border-color: var(--ui-accent); }
+@media(max-width:600px) { .study-career .work-explorer-card > summary { padding-left: 12px; } .study-career .work-explorer-body { padding-left: 12px; padding-right: 12px; } }

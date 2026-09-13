@@ -97,6 +97,7 @@
     let currentAnswers = null;
     let saving = false;
     let studyController = null;
+    let careerController = null;
     let compareController = null;
     let flowController = null;
     const quiz = window.JSGRouteQuiz.mount(form, language);
@@ -367,7 +368,10 @@
     function renderResult(data, persist = true) {
         if (!validAnswers(data)) return;
         data = { ...data, ...JSGWorkGuide.normalize(data.goal === "work" ? data : {}) };
+        if(data.goal==="study")data.careerPlan=JSGStudyCareer.normalize(data.careerPlan);
+        else delete data.careerPlan;
         flowController = null;
+        careerController = null;
         currentAnswers = data;
         const c = copy();
         const rec = recommendation(data);
@@ -416,7 +420,8 @@
             result.querySelector(".route-save-status").textContent = stored ? message : storageError;
             result.querySelector("[data-save-route]").disabled = saving;
             compareController?.update();
-            flowController?.update();
+            careerController?.update();
+            flowController?.update(currentAnswers);
         }) || null;
         if (studyController) {
             currentAnswers = { ...data, studyPlan: studyController.state() };
@@ -447,6 +452,14 @@
         result.querySelector("[data-restart-route]").disabled = saving;
         result.querySelector(".route-score-progress").setAttribute("aria-label", c.scoreLabel);
         flowController = window.JSGRouteFlow?.mount(result, studyController, language(), () => saving, currentAnswers) || null;
+        careerController=JSGStudyCareer.mount(result,studyController,()=>currentAnswers,language(),careerPlan=>{
+            if(saving)return;
+            currentAnswers={...currentAnswers,careerPlan:JSGStudyCareer.normalize(careerPlan)};
+            const stored=storeLocally(resultKey,currentAnswers);storeLocally(draftKey,currentAnswers);
+            result.querySelector(".route-save-status").textContent=JSGStudyCareer.copy[language()][stored?"saved":"storage"];
+            result.querySelector("[data-save-route]").disabled=false;
+            flowController?.update(currentAnswers);
+        },()=>saving);
         JSGWorkGuide.mount(result, currentAnswers, language(), patch => {
             if (saving) return;
             const next = {...currentAnswers, ...patch};
@@ -461,7 +474,12 @@
         if (persist) {
             storeLocally(resultKey, currentAnswers);
             storeLocally(draftKey, currentAnswers);
-            history.replaceState(null, "", "#result");
+            // Consume an entry hint once a route has been built, so reloading
+            // a saved study route cannot force the visitor back to work.
+            const routeUrl = new URL(location.href);
+            routeUrl.searchParams.delete("work");
+            routeUrl.hash = "result";
+            history.replaceState(null, "", routeUrl.pathname + routeUrl.search + routeUrl.hash);
         }
     }
 
@@ -481,6 +499,7 @@
             return;
         }
         saving = true;
+        careerController?.update();
         compareController?.update();
         const button = event.currentTarget;
         const status = result.querySelector(".route-save-status");
@@ -500,6 +519,7 @@
         const snapshot = JSON.parse(JSON.stringify(currentAnswers));
         const rec = recommendation(snapshot);
         const metadata = { url: `personal-route.html?saved=${snapshot.goal}#result`, goal: snapshot.goal, planKey: rec.planKey, answers: snapshot, generatedAt: new Date().toISOString() };
+        if(snapshot.goal==="study"&&snapshot.careerPlan?.enabled)metadata.note=JSGStudyCareer.accountNote(snapshot,language());
         if (studyController) metadata.studyBudget = window.JSGRouteBudget
             ? JSGRouteBudget.calculate(snapshot.studyPlan, JSGStudyPlan.schools(JSGGuideCatalog).find(school => school.id === snapshot.studyPlan.school))
             : JSGStudyPlan.calculate(snapshot.studyPlan);
@@ -513,12 +533,15 @@
         if (studyController) metadata.recommendations = [{ id: snapshot.studyPlan.school, kind: "school" }];
         const routeSaved = await account.saveItem({ itemType: "route", itemKey: `personal:${currentAnswers.goal}`, title: studyController ? studyController.title() : rec.title, metadata });
         const tasks = studyController ? studyController.tasks() : rec.actions.map(([title]) => title);
-        const tasksSaved = routeSaved && await account.saveChecklistItems(tasks.map((title, index) => ({ category: "personal-route", itemKey: studyController ? `personal-route:${snapshot.goal}:${snapshot.studyPlan.school}:stage:${index + 1}` : `personal-route:${snapshot.goal}:${rec.planKey}:${index + 1}`, title, completed: false, dueDate: null })));
+        const taskItems=tasks.map((title, index) => ({ category: "personal-route", itemKey: studyController ? `personal-route:${snapshot.goal}:${snapshot.studyPlan.school}:stage:${index + 1}` : `personal-route:${snapshot.goal}:${rec.planKey}:${index + 1}`, title, completed: false, dueDate: null }));
+        taskItems.push(...JSGStudyCareer.tasks(snapshot,language()));
+        const tasksSaved = routeSaved && await account.saveChecklistItems(taskItems);
         if (routeSaved && tasksSaved) {
             loginLink.href = "account.html#overview";
             loginLink.textContent = { ru: "Перейти к моему маршруту в кабинете →", en: "Open my route in the account →", jp: "アカウントでマイルートを見る →" }[language()];
             loginLink.hidden = false;
             status.textContent = studyController ? { ru: "Учебный план, расчёт и шесть этапов добавлены в кабинет.", en: "Study plan, budget and six stages saved to your account.", jp: "留学プラン、費用計算、6つのステップを保存しました。" }[language()] : copy().accountSaved;
+            if(snapshot.goal==="study"&&snapshot.careerPlan?.enabled)status.textContent=JSGStudyCareer.copy[language()].accountSaved;
             button.disabled = true;
         } else {
             status.textContent = copy().saveFailed;
@@ -529,6 +552,7 @@
             result.querySelector("[data-save-route]").disabled = false;
         } finally {
             saving = false;
+            careerController?.update();
             compareController?.update();
             result.querySelectorAll(".study-config fieldset, .study-continuation fieldset, [data-study-school]").forEach(field => { field.disabled = false; });
             const activeStatus = result.querySelector(".route-save-status");

@@ -112,7 +112,7 @@
     const node = (tag,value,cls) => {const n=document.createElement(tag); if(value)n.textContent=value; if(cls)n.className=cls; return n;};
     const link = (key,label) => {const a=node("a",label||sources[key][0]); a.href=sources[key][1]; a.target="_blank"; a.rel="noopener noreferrer"; return a;};
     const list = values => {const ul=node("ul"); values.forEach(value=>ul.append(node("li",value))); return ul;};
-    function mount(result,a,lang,onChange,busy=()=>false) {
+    function mount(result,a,lang,onChange,busy=()=>false,settings={}) {
         if(a.goal!=="work")return null;
         const c=text(lang), state=normalize(a), chosen=c.paths[state.workTarget];
         const host=node("section",undefined,"work-guide"); host.id="work-guide";
@@ -123,7 +123,7 @@
         function picker(parent) {
             const grid=node("div",undefined,"work-route-options"); parent.append(grid);
             const recommended=["bachelor","master"].includes(a.education)?"company":"ssw";
-            for(const id of targets.filter(id=>id!=="undecided")) {
+            for(const id of targets.filter(id=>id!=="undecided"&&!settings.excludeTargets?.includes(id))) {
                 const p=c.paths[id], card=node("article"); card.append(node("h4",root.JSGWorkExplorer.pathLabel(id,lang)),node("p",p[1]));
                 if(!chosen && id===recommended) card.append(node("p",id==="company"?c.suggestedDegree:c.suggestedPractical,"work-note"));
                 const b=node("button",c.choose,"btn btn-secondary"); b.type="button"; b.dataset.workChoose=id; b.disabled=busy();
@@ -164,7 +164,8 @@
         // With optional language preparation, the career destination stays in the
         // final plan; the existing school/cost steps continue to own those screens.
         if(result.classList.contains("route-guided")) {host.dataset.flowAt="2";host.classList.toggle("flow-off",result.dataset.flowStage!=="2");}
-        if(result.classList.contains("route-guided")) result.querySelector(".route-result-actions").before(host);
+        if(settings.container) settings.container.append(host);
+        else if(result.classList.contains("route-guided")) result.querySelector(".route-result-actions").before(host);
         else (result.querySelector(".route-overview") || result.querySelector(".route-result-head")).after(host);
         for(const a of result.querySelectorAll('a[href^="#work-"]'))a.addEventListener("click",event=>{
             const target=host.querySelector(a.getAttribute("href"));if(!target)return;

@@ -88,9 +88,10 @@
             status.textContent = ""; stage = Math.max(0, Math.min(2, value)); update();
             heading.focus({ preventScroll: true }); heading.scrollIntoView({ block: "start", behavior: "auto" });
         }
-        function update() {
+        function update(latestAnswers) {
+            if(latestAnswers?.goal)answers=latestAnswers;
             if (!controller.selected()) stage = 0;
-            overview?.update();
+            overview?.update(answers);
             result.dataset.flowStage = stage;
             const catalogue = mark(result.querySelector(".route-catalog"), "0");
             // City and the complete school picker precede suggestions, including

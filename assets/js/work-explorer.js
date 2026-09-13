@@ -88,7 +88,7 @@
         }
         parent.append(external(source(field),label("official",lang)));
     }
-    function quizOptions(group,select,lang,onSelect) {
+    function quizOptions(group,select,lang,onSelect,settings={}) {
         if(!["workTarget","workSector"].includes(select.name))return false;
         const value=select.value, wasBuilt=group.classList.contains("work-explorer"), oldOpen=[...group.querySelectorAll("details[open][data-work-option]")].map(d=>d.dataset.workOption);
         const isOpen=id=>oldOpen.includes(id)||!wasBuilt&&value===id;
@@ -96,13 +96,15 @@
         const choose=(id,title)=>{const b=node("button",title,"quiz-option");b.type="button";b.dataset.quizValue=id;b.addEventListener("click",()=>onSelect(id));return b;};
         const beginner=select.name==="workTarget";
         if(beginner)group.append(node("h3",label("intro",lang)));
-        group.append(node("p",label(beginner?"lead":"fieldIntro",lang),"work-explorer-intro"));
+        const lead=settings.excludeTargets?.length?({ru:"Прочитай описание, раскрой подходящую ситуацию и выбери путь для своего плана.",en:"Read the descriptions, expand a relevant situation and choose a route for your plan.",jp:"説明を読み、気になる状況を開いてからプランのルートを選びましょう。"}[lang]):label(beginner?"lead":"fieldIntro",lang);
+        group.append(node("p",lead,"work-explorer-intro"));
         const undecided=node("div",undefined,"work-undecided");undecided.append(choose("undecided",beginner?label("unknown",lang):root.JSGWorkGuide.copy[lang].sectorLabels[0]));
-        if(beginner)undecided.append(node("p",label("unknownHint",lang)));group.append(undecided);
+        if(beginner)undecided.append(node("p",settings.excludeTargets?.length?({ru:"Можно пока оставить выбор открытым, изучить варианты ниже и вернуться к нему позже.",en:"You can leave this open, explore the options below and decide later.",jp:"今は未定のまま、下の選択肢を調べてから後で決めることもできます。"}[lang]):label("unknownHint",lang)));group.append(undecided);
         const selected=node("p",undefined,"work-current-choice");selected.dataset.workSelection="";selected.setAttribute("role","status");group.append(selected);
         if(beginner) {
             const options=node("div",undefined,"work-explorer-paths");group.append(options);
             for(const [id,p] of Object.entries(paths)) {
+                if(settings.excludeTargets?.includes(id))continue;
                 const d=node("details",undefined,"work-explorer-card");d.dataset.workOption=id;d.open=isOpen(id);
                 const summary=node("summary");summary.append(node("strong",tr(p.title,lang)),node("span",tr(p.short,lang)));d.append(summary);
                 const body=node("div",undefined,"work-explorer-body");pathBody(body,id,lang);

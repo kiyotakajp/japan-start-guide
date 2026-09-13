@@ -30,6 +30,7 @@ const housingGuideSource = await read("assets/js/housing-guide.js");
 const quizSource = await read("assets/js/route-quiz.js");
 const workSource = await read("assets/js/work-guide.js");
 const explorerSource = await read("assets/js/work-explorer.js");
+const careerSource = await read("assets/js/study-career.js");
 
 async function fixture(language = "ru", { url = "https://guide.example/personal-route.html", account, storage = {} } = {}) {
     const dom = new JSDOM(html, { url, runScripts: "outside-only", pretendToBeVisual: true });
@@ -59,6 +60,7 @@ async function fixture(language = "ru", { url = "https://guide.example/personal-
     runInContext(budgetSource, dom.getInternalVMContext());
     runInContext(inquirySource, dom.getInternalVMContext());
     runInContext(continuationSource, dom.getInternalVMContext());
+    runInContext(careerSource, dom.getInternalVMContext());
     runInContext(overviewSource, dom.getInternalVMContext());
     runInContext(compareSource, dom.getInternalVMContext());
     runInContext(flowSource, dom.getInternalVMContext());
@@ -897,6 +899,106 @@ test("two-stage path saves and restores, keeps the first school, translates and 
     set('city', 'Tokyo'); assert.equal(d.querySelector('[name="continuation-school"]').value, ''); assert.equal(d.querySelector('[name="continuation-fullTuition"]').value, '');
     assert.deepEqual(ctx.errors, []); assert.deepEqual(fresh.errors, []);
     ctx.dom.window.close(); fresh.dom.window.close();
+});
+
+test("study, university and work form one optional saved route without changing education or costs", async () => {
+    const saved = [], checklists = [];
+    const ctx = await fixture("ru", { url: "https://guide.example/personal-route.html?work=undecided", account: {
+        ready: Promise.resolve(true), async saveItem(item) { saved.push(item); return true; },
+        async saveChecklistItems(items) { checklists.push(items); return true; }
+    } });
+    const { document: d, window: w } = ctx;
+    let fresh;
+    try {
+        await completeRoute(ctx, { city: "kyoto", education: "school", chooseSchool: false });
+        assert.equal(new URL(w.location.href).searchParams.has("work"), false);
+        assert.equal(d.querySelector("#study-career").hidden, true);
+        setValue(w, d.getElementById("study-school"), "language-5");
+        const toggle = field => { field.checked = !field.checked; field.dispatchEvent(new w.Event("change", { bubbles: true })); };
+        toggle(d.querySelector('[name="continuation-enabled"]'));
+        for (const [key, value] of Object.entries({ type: "university", school: "university-12", start: "2030-04", fullTuition: 5000000, transition: 0 })) {
+            setValue(w, d.querySelector(`[name="continuation-${key}"]`), String(value));
+        }
+        const readAnswers = () => JSON.parse(w.localStorage.getItem("jsgPersonalRouteResultV1"));
+        const before = readAnswers().studyPlan;
+        const money = d.querySelector(".overview-money").textContent;
+        assert.equal(d.querySelector("#study-career").open, false);
+        assert.equal(d.querySelector("#study-career").dataset.flowAt, "2");
+        toggle(d.querySelector("[data-career-enabled]"));
+        assert.equal(d.querySelector('#study-career [data-quiz-value="baito"]'), null);
+        d.querySelector('#study-career [data-quiz-value="ssw"]').click();
+        setValue(w, d.querySelector('#study-career [data-work-sector]'), "rail");
+        setValue(w, d.querySelector('[data-career-city]'), "osaka");
+        const answers = readAnswers();
+        assert.equal(answers.goal, "study"); assert.equal(answers.education, "school");
+        assert.deepEqual(answers.studyPlan, before);
+        assert.equal(answers.careerPlan.workTarget, "ssw"); assert.equal(answers.careerPlan.workSector, "rail");
+        assert.equal(answers.careerPlan.city, "osaka");
+        assert.equal(d.querySelectorAll(".overview-legs li").length, 3);
+        assert.equal(d.querySelector(".overview-money").textContent, money);
+        assert.match(d.querySelector(".overview-career").textContent, /Осака|Osaka/);
+        assert.equal(w.JSGStudyCareer.summary(answers.studyPlan, answers, "ru").end, w.JSGStudyContinuation.calculate(answers.studyPlan).end);
+        setValue(w, d.querySelector('[name="continuation-start"]'), "2031-04");
+        assert.match(d.querySelector(".career-after").textContent, /2035/);
+        for (const lang of ["en", "jp", "ru"]) {
+            w.appI18n.changeLanguage(lang);
+            assert.equal(d.querySelector('[data-career-enabled]').checked, true);
+            assert.equal(d.querySelector('[data-career-city]').value, "osaka");
+            assert.equal(d.querySelector('[data-work-sector]').value, "rail");
+            assert.equal(d.querySelector('[name="continuation-school"]').value, "university-12");
+            assert.equal(d.querySelectorAll("#work-guide").length, 1);
+            if (lang !== "ru") assert.doesNotMatch(d.querySelector("#study-career").textContent, /[А-Яа-яЁё]/);
+        }
+        d.querySelector('[data-save-route]').click();
+        assert.equal(d.querySelector('[data-career-enabled]').disabled, true);
+        assert.equal(d.querySelector('[data-career-city]').disabled, true);
+        await tick();
+        assert.equal(saved[0].itemKey, "personal:study");
+        assert.equal(saved[0].metadata.answers.careerPlan.workSector, "rail");
+        assert.match(saved[0].metadata.note, /Работа после учёбы/);
+        assert.equal(saved[0].metadata.studyPathBudget.total, w.JSGStudyContinuation.calculate(readAnswers().studyPlan).total);
+        assert.equal(checklists[0].length, 9);
+        assert.equal(checklists[0].filter(t => t.itemKey.includes(":career:")).length, 3);
+        fresh = await fixture("en", { url: "https://guide.example/personal-route.html?saved=study&edit=study#result", account: { async loadPersonalRoute() { return saved[0].metadata.answers; } } });
+        assert.equal(fresh.document.querySelector('[data-career-enabled]').checked, true);
+        assert.equal(fresh.document.querySelector('[data-work-sector]').value, "rail");
+        assert.equal(fresh.document.getElementById('study-school').value, "language-5");
+        assert.equal(fresh.document.querySelectorAll(".overview-legs li").length, 3);
+        assert.deepEqual(ctx.errors, []); assert.deepEqual(fresh.errors, []);
+    } finally { ctx.dom.window.close(); fresh?.dom.window.close(); }
+});
+
+test("career stage can be removed and restored, uses no automatic work date and is safe for direct university study", async () => {
+    const ctx = await fixture(); const { document: d, window: w } = ctx;
+    try {
+        await completeRoute(ctx, { city: "kyoto", japanese: "n2", studyTarget: "university", languagePath: "skip" });
+        const firstSchool = d.getElementById("study-school").value;
+        assert.match(firstSchool, /^university-/);
+        const toggle = () => { const field = d.querySelector('[data-career-enabled]'); field.checked = !field.checked; field.dispatchEvent(new w.Event("change", { bubbles: true })); };
+        toggle(); d.querySelector('#study-career [data-quiz-value="company"]').click();
+        assert.equal(d.querySelectorAll(".overview-legs li").length, 2);
+        const readAnswers = () => JSON.parse(w.localStorage.getItem("jsgPersonalRouteResultV1"));
+        const before = readAnswers().studyPlan;
+        const careerKeys = w.JSGStudyCareer.tasks(readAnswers(), "ru").map(t => t.itemKey).join();
+        d.querySelector('#study-career [data-quiz-value="ssw"]').click();
+        assert.equal(w.JSGStudyCareer.tasks(readAnswers(), "ru").map(t => t.itemKey).join(), careerKeys);
+        d.querySelector('#study-career [data-quiz-value="company"]').click();
+        assert.equal(w.JSGStudyCareer.summary(before, readAnswers(), "ru").end, w.JSGStudyPlan.calculate(before).end);
+        toggle();
+        assert.equal(d.querySelector(".overview-career"), null);
+        assert.equal(w.JSGStudyCareer.tasks(readAnswers(), "ru").length, 0);
+        assert.equal(d.querySelector(".career-content").hidden, true);
+        assert.deepEqual(readAnswers().studyPlan, before);
+        toggle();
+        assert.equal(readAnswers().careerPlan.workTarget, "company");
+        assert.equal(d.getElementById("study-school").value, firstSchool);
+        const malformed = w.JSGStudyCareer.normalize({ enabled: "true", workTarget: "baito", city: "<script>" });
+        assert.equal(malformed.enabled, false); assert.equal(malformed.workTarget, "undecided"); assert.equal(malformed.city, "any");
+        const study = { ...before, school: "language-5", city: "Kyoto", confirmed: true, continuation: { enabled: true } };
+        assert.equal(w.JSGStudyCareer.summary(study, readAnswers(), "ru").end, null);
+        assert.equal(w.JSGStudyCareer.summary(study, { ...readAnswers(), goal: "travel" }, "ru"), null);
+        assert.deepEqual(ctx.errors, []);
+    } finally { ctx.dom.window.close(); }
 });
 
 test("school enquiry is collapsed on the final step, updates and copies without sending", async () => {
