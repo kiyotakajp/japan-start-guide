@@ -343,6 +343,11 @@
             if (item.kind === "route") {
                 if (!item.duration) reasons.push(c.long);
                 if (item.interest) reasons.push(c.interest);
+                if (item.seasonal) reasons.push({
+                    ru: item.season === false ? "Сезон маршрута не совпадает с выбранным месяцем" : item.season === true ? "Месяц соответствует сезону маршрута; погоду и природные события уточни отдельно" : "Сезонный маршрут: сначала уточни месяц поездки",
+                    en: item.season === false ? "The route's season does not match your month" : item.season === true ? "Your month matches the route's season; check weather and natural events separately" : "Seasonal route: confirm your travel month first",
+                    jp: item.season === false ? "選択した月はこのルートの季節と一致しません" : item.season === true ? "選択月はルートの季節に合います。天候や自然の見頃は別途確認してください" : "季節限定のルートです。まず旅行月を確認してください"
+                }[language()]);
             }
             if (item.budget !== null && !hasFees) reasons.push(item.budget ? c.fitsBudget : c.overBudget);
             const unknownPrice = { ru: "Стоимость уточняется", en: "Price to be confirmed", jp: "費用は要確認" }[language()];
@@ -356,6 +361,11 @@
         if (selection.mode === "study") section.querySelector("p").textContent = !selection.items.length
             ? { ru: "В выбранном городе нет вариантов для этого учебного пути в нашем каталоге. Измени город или выбери школу вручную в настройках ниже. Другой город автоматически не подставляется.", en: "Our catalogue has no options for this study path in your city. Change the city or choose a school in the settings below. We do not substitute another city.", jp: "この都市には希望の進路に合う候補がカタログにありません。都市を変更するか、下の設定で学校を選んでください。都市を自動変更することはありません。" }[language()]
             : { ru: "Варианты в выбранном городе и подходящем типе обучения. Это не рейтинг школ: при равных условиях порядок алфавитный. Стоимость, требования и набор уточняются отдельно. Выбери школу сам — в расчёт она попадёт только после твоего выбора.", en: "Options in your city and the suggested study category. This is not a school ranking; ties are alphabetical. Check fees, requirements and intake separately. You choose which school enters your budget.", jp: "希望都市と提案された進路の候補です。学校ランキングではなく、同条件では名前順です。費用・入学条件・募集は別途確認してください。費用計算に使う学校はご自身で選択します。" }[language()];
+        if (selection.mode === "travel" && !selection.alternatives) section.querySelector("p").textContent = {
+            ru: "Учитываем город, длительность и бюджет, затем интересы и сезонные ограничения. Это идеи поездки из каталога: цены и доступность на свои даты проверь перед бронированием.",
+            en: "We consider city, duration and budget, then interests and seasonal limits. These are catalogue trip ideas: confirm prices and availability for your dates before booking.",
+            jp: "都市・日数・予算に加え、興味や季節の条件を考慮した旅行案です。予約前に旅行日の料金と空き状況を確認してください。"
+        }[language()];
         if (selection.mode === "work") section.querySelector("h3").textContent = copy().goalWork;
         (result.querySelector(".study-plan") || result.querySelector(".route-result-grid")).before(section);
     }
@@ -511,7 +521,8 @@
         try {
         const signedIn = account && await account.ready;
         if (!signedIn) {
-            status.textContent = copy().localSaved;
+            status.textContent = { ru: "План пока только в этом браузере. Войди — вернём тебя к нему, чтобы завершить сохранение в кабинет.", en: "Your plan is still only in this browser. Sign in and we will bring you back to finish saving it to your account.", jp: "プランはまだこのブラウザーにのみ保存されています。ログイン後、このプランに戻ってアカウントへの保存を完了できます。" }[language()];
+            loginLink.href = "account.html?continue=route";
             loginLink.hidden = false;
             button.disabled = false;
             return;
@@ -537,7 +548,7 @@
         taskItems.push(...JSGStudyCareer.tasks(snapshot,language()));
         const tasksSaved = routeSaved && await account.saveChecklistItems(taskItems);
         if (routeSaved && tasksSaved) {
-            loginLink.href = "account.html#overview";
+            loginLink.href = `account.html?route=${encodeURIComponent(snapshot.goal)}#overview`;
             loginLink.textContent = { ru: "Перейти к моему маршруту в кабинете →", en: "Open my route in the account →", jp: "アカウントでマイルートを見る →" }[language()];
             loginLink.hidden = false;
             status.textContent = studyController ? { ru: "Учебный план, расчёт и шесть этапов добавлены в кабинет.", en: "Study plan, budget and six stages saved to your account.", jp: "留学プラン、費用計算、6つのステップを保存しました。" }[language()] : copy().accountSaved;
@@ -595,7 +606,10 @@
                 updateProfiles(); quiz.restore(requestedWork === "ssw" ? "workSector" : "workTarget");
             }
             const savedResult = JSON.parse(localStorage.getItem(resultKey) || "null");
-            if (!hasWorkEntry && validAnswers(savedResult) && location.hash === "#result" && !new URLSearchParams(location.search).has("saved")) renderResult(savedResult, false);
+            if (!hasWorkEntry && validAnswers(savedResult) && location.hash === "#result" && !new URLSearchParams(location.search).has("saved")) {
+                renderResult(savedResult, false);
+                flowController?.go(2);
+            }
         } catch (_error) {
             localStorage.removeItem(draftKey);
             localStorage.removeItem(resultKey);
@@ -615,7 +629,7 @@
                         const settings = result.querySelector(".study-config");
                         settings?.scrollIntoView({ block: "start", behavior: "auto" });
                         settings?.querySelector("select")?.focus({ preventScroll: true });
-                    }
+                    } else flowController?.go(2);
                 } else {
                     error.textContent = copy().login;
                     error.hidden = false;

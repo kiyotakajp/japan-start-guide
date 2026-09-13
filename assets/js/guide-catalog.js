@@ -1445,6 +1445,8 @@ const readyRoutes = [
     },
     {
         id: "autumn-gardens",
+        // Broad season for matching, not a foliage forecast or a booking guarantee.
+        preferredMonths: [9, 10, 11],
         category: "culture",
         icon: "🍁",
         days: 7,

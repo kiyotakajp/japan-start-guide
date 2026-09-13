@@ -29,6 +29,11 @@
         en:{start:"Before arrival · known costs",partial:"This estimate is incomplete: only known costs are included. See What to confirm for missing amounts.",estimate:"Estimated budget. Confirm fees and intakes with the institutions."},
         jp:{start:"来日前・判明している費用",partial:"未完成の試算です。判明している費用のみ計上しています。未入力の項目は「確認が必要なこと」で確認できます。",estimate:"概算予算です。学費・入学時期は各校に確認してください。"}
     };
+    const insuranceNote = {
+        ru: "Почему учебная сумма отличается от таблицы Minsai: включённая в тариф госмедстраховка учтена в расходах на жизнь, а не повторно в учёбе. Это не скидка на тариф школы.",
+        en: "Why study fees differ from Minsai’s table: the national health insurance included in the package belongs to living costs, not a second charge under tuition. This is not a school discount.",
+        jp: "Minsaiの料金表と学費欄が異なる理由：料金に含まれる国民健康保険は生活費に計上し、学費に重複計上していません。学校の割引ではありません。"
+    };
     const visual = {
         ru: { stages: "Этапы твоего пути", stage: "Этап", language: "Языковая школа", university: "Университет", college: "Колледж", intention: "План, не трудоустройство", edit: "Изменить этап", breakdown: "Из чего складывается бюджет", shares: "Доли показаны по верхней границе известных расходов. Неизвестные суммы в диаграмму не входят.", known: "известная часть", unknown: "Уточнить сумму", categories: { tuition: "Учёба и сборы", rent: "Жильё", living: "Повседневная жизнь", arrival: "Дорога и обустройство", gap: "Пауза между этапами · с запасом", reserve: "Запас на учебные этапы" } },
         en: { stages: "Stages of your journey", stage: "Stage", language: "Language school", university: "University", college: "Vocational college", intention: "A plan, not a job offer", edit: "Edit stage", breakdown: "Your budget breakdown", shares: "Shares use the upper end of known costs. Unknown amounts are not included in the chart.", known: "known portion", unknown: "Confirm amount", categories: { tuition: "Study and school fees", rent: "Housing", living: "Everyday living", arrival: "Travel and setup", gap: "Gap between stages · with contingency", reserve: "Study-stage contingency" } },
@@ -197,7 +202,9 @@
                     if (group.missing && group.high > 0) value.append(node("small", v.known));
                     row.append(label, value); legend.append(row);
                 }
-                chart.append(legend); fragment.append(chart);
+                chart.append(legend);
+                if (data.budget?.tuition.insurance) chart.append(node("p", insuranceNote[language] || insuranceNote.ru, "overview-note overview-insurance-note"));
+                fragment.append(chart);
             }
             if (data.budget) fragment.append(node("p", c.startupNote.replace("{n}", data.budget.startupMonths), "overview-note"));
             if (data.path?.gapMonths > 0) fragment.append(node("p", `${c.gap}: ${data.path.gapMonths} ${c.month}. ${c.gapNote}`, "overview-note"));

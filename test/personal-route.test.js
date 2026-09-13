@@ -723,8 +723,52 @@ test("guest saving keeps the local result and offers account access", async () =
     context.document.querySelector("[data-save-route]").click();
     await tick();
     assert.equal(context.document.querySelector(".route-login-link").hidden, false);
+    assert.equal(context.document.querySelector(".route-login-link").getAttribute("href"), "account.html?continue=route");
+    assert.equal(context.document.querySelector(".route-overview").nextElementSibling.className, "route-result-actions");
     assert.ok(context.window.localStorage.getItem("jsgPersonalRouteResultV1"));
     context.dom.window.close();
+});
+
+test("study resumes at its summary with the same school, month, fees and visible insurance explanation", async () => {
+    const source = await fixture();
+    await completeRoute(source, { goal: "study", japanese: "none", city: "kyoto", targetDate: "2027-04", chooseSchool: false });
+    setValue(source.window, source.document.getElementById("study-school"), "language-5");
+    setValue(source.window, source.document.getElementById("study-months"), "12");
+    const answers = JSON.parse(source.window.localStorage.getItem("jsgPersonalRouteResultV1"));
+    source.dom.window.close();
+    for (const language of ["ru", "en", "jp"]) {
+        const fresh = await fixture(language, { url: "https://guide.example/personal-route.html#result", storage: { jsgPersonalRouteResultV1: answers } });
+        try {
+            assert.equal(fresh.document.getElementById("routeResult").dataset.flowStage, "2");
+            assert.equal(fresh.document.getElementById("study-school").value, "language-5");
+            assert.equal(fresh.document.getElementById("study-city").value, "Kyoto");
+            assert.equal(fresh.document.getElementById("study-start").value, "2027-04");
+            assert.equal(fresh.document.getElementById("study-months").value, "12");
+            assert.ok(fresh.document.querySelector(".overview-insurance-note"));
+            assert.equal(fresh.document.querySelector(".tuition-insurance-note").closest(".flow-details"), null);
+            if (language !== "ru") assert.doesNotMatch(fresh.document.querySelector(".overview-insurance-note").textContent, /[А-Яа-яЁё]/);
+        } finally { fresh.dom.window.close(); }
+    }
+    const edited = await fixture("ru", { url: "https://guide.example/personal-route.html?saved=study&edit=study#result", account: { async loadPersonalRoute() { return answers; } } });
+    assert.equal(edited.document.getElementById("routeResult").dataset.flowStage, "0");
+    edited.dom.window.close();
+});
+
+test("seasonal routes respect the chosen month without claiming a foliage forecast", async () => {
+    const context = await fixture();
+    try {
+        const { window:w } = context;
+        const answers = { goal:"travel", city:"kyoto", tripDays:7, budget:200000, travelStyle:"culture" };
+        const match = targetDate => w.JSGRouteMatcher.match({...answers,targetDate},w.JSGGuideCatalog).items;
+        assert.ok(match("2027-04").every(item=>item.id!=="autumn-gardens"));
+        assert.equal(match("2027-11")[0].id,"autumn-gardens");
+        assert.equal(match("2027-11")[0].season,true);
+        assert.equal(match("").find(item=>item.id==="autumn-gardens").season,null);
+        assert.equal(match("2027-99").find(item=>item.id==="autumn-gardens").season,null);
+        await completeRoute(context, {...answers,targetDate:"2027-04"});
+        assert.doesNotMatch(context.document.querySelector(".route-next").textContent,/Осень/);
+        assert.equal(context.document.querySelector(".route-overview").nextElementSibling.className,"route-result-actions");
+    } finally { context.dom.window.close(); }
 });
 
 test("a saved account route restores on a fresh device and keeps its fields editable", async () => {
@@ -1218,7 +1262,7 @@ test("study settings, chosen school and six idempotent stages save and restore f
     assert.equal(saved.length, 1);
     assert.equal(saved[0].metadata.studyBudget.complete, true);
     assert.equal(context.document.querySelector(".route-login-link").hidden, false);
-    assert.equal(context.document.querySelector(".route-login-link").getAttribute("href"), "account.html#overview");
+    assert.equal(context.document.querySelector(".route-login-link").getAttribute("href"), "account.html?route=study#overview");
     assert.match(saved[0].title, /ISI/);
     assert.equal(saved[0].metadata.recommendations[0].id, "language-0");
     assert.equal(tasks[0].length, 6);

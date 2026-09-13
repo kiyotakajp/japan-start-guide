@@ -16,15 +16,18 @@
         ["bachelor", "master"].includes(a.education) ? "university" : "college";
     function match(answers, catalog) {
         if (answers.goal === "travel") {
+            const month = /^\d{4}-(0[1-9]|1[0-2])$/.test(answers.targetDate || "") ? Number(answers.targetDate.slice(5)) : null;
             const ranked = catalog.routes.map(route => {
                 const range = moneyRange(route.budget.en);
                 const city = answers.city === "any" || route.cityIds.includes(answers.city);
                 const days = route.days <= answers.tripDays;
                 const budget = range && Number.isFinite(answers.budget) ? answers.budget >= range[1] : null;
                 const interest = route.category === answers.travelStyle;
+                const seasonal = Boolean(route.preferredMonths?.length);
+                const season = seasonal && month !== null ? route.preferredMonths.includes(month) : null;
                 return { kind: "route", id: route.id, title: route.title, days: route.days, cityIds: route.cityIds, range,
-                    city, duration: days, budget, interest, fits: city && days && budget !== false,
-                    score: (city ? 60 : 0) + (days ? 40 : -40) + (interest ? 30 : 0) + (budget === true ? 20 : budget === false ? -20 : 0) - Math.abs(route.days - answers.tripDays),
+                    city, duration: days, budget, interest, season, seasonal, fits: city && days && budget !== false && season !== false,
+                    score: (city ? 60 : 0) + (days ? 40 : -40) + (interest ? 30 : 0) + (budget === true ? 20 : budget === false ? -20 : 0) + (season === false ? -80 : 0) - Math.abs(route.days - answers.tripDays),
                     href: `travel.html?route=${encodeURIComponent(route.id)}#readyRoutes` };
             }).sort((a, b) => Number(b.fits) - Number(a.fits) || b.score - a.score || a.id.localeCompare(b.id));
             const fitting = ranked.filter(item => item.fits);

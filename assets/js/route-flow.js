@@ -24,7 +24,13 @@
         result.classList.add("route-calm");
         result.classList.remove("route-guided"); delete result.dataset.flowStage; navigate = null;
         fold(result.querySelector(".route-facts"), c.facts);
-        if (!controller) { stage = null; fold(result.querySelector(".route-reasons"), c.reasons); const overview = root.JSGRouteOverview?.mount(result, null, language, answers, busy); return { update() { overview?.update(); }, go() {} }; }
+        if (!controller) {
+            stage = null;
+            fold(result.querySelector(".route-reasons"), c.reasons);
+            const overview = root.JSGRouteOverview?.mount(result, null, language, answers, busy);
+            if (overview) overview.section.after(result.querySelector(".route-result-actions"));
+            return { update() { overview?.update(); }, go() {} };
+        }
         fold(result.querySelector(".route-result-grid"), c.reasons);
         result.classList.add("route-guided");
         const advice = fold(result.querySelector(".route-path-advice"), c.choice);

@@ -75,7 +75,7 @@
         if (estimate.firstYear) host.append(node("p", c.period, "tuition-important"));
         if (estimate.low !== estimate.high) host.append(node("p", c.range));
         host.append(node("p", c.excludes, "tuition-important"));
-        if (estimate.insurance) host.append(node("p", c.insurance));
+        if (estimate.insurance) host.append(node("p", c.insurance, "tuition-important tuition-insurance-note"));
         host.append(node("p", c.noProgramme));
         if (record) host.insertAdjacentHTML("beforeend", root.JSGInstitutionData.detailsHtml(school.name, city, language));
     }

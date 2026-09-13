@@ -12,6 +12,8 @@
         jp: {details:"費用の概算と条件", stages:"保存したルートの段階", language:"日本語学校", college:"専門学校", university:"大学", nextStudy:"進学先は確認中", work:"留学後の就職", intention:"就職先の確定ではなく予定です", careerCosts:"下の概算は留学費用です。卒業後の支出や将来の給与は含みません。", separation:"今後の費用の概算で、現在の貯金ではありません。", incomplete:"一部のみの概算", estimate:"費用の目安"}
     };
     let selectedKey = "";
+    const requestedGoal = new URLSearchParams(location.search).get("route");
+    const requestedKey = ["study", "work", "move", "travel"].includes(requestedGoal) ? `personal:${requestedGoal}` : "";
     const selectedStages = new Map();
     const text = (tag, value, className) => {
         const element = document.createElement(tag);
@@ -47,7 +49,7 @@
             selectedKey = "";
             return;
         }
-        const route = routes.find(item => item.itemKey === selectedKey) || routes[0];
+        const route = routes.find(item => item.itemKey === selectedKey) || routes.find(item => item.itemKey === requestedKey) || routes[0];
         if (host.dataset.routeKey !== route.itemKey) expanded.clear();
         host.dataset.routeKey = route.itemKey;
         selectedKey = route.itemKey;

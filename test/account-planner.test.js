@@ -60,7 +60,7 @@ async function fixture(t, { signedIn = true, empty = false, failLoad = false, ur
         else if (!path.startsWith("/api/auth/")) throw new Error(`Unexpected API request: ${method} ${path}`);
         return { ok: status < 400, status, json: async () => structuredClone(result) };
     };
-    w.eval(sources.join("\n;\n") + "\nwindow.testAccount = { get state() { return accountState; }, get translations() { return translations; }, changeLanguage, renderAccount, setPlannerView, exportPlannerEntries };\n");
+    w.eval(sources.join("\n;\n") + "\nwindow.testAccount = { get state() { return accountState; }, get translations() { return translations; }, changeLanguage, renderAccount, setPlannerView, exportPlannerEntries, requestedAccountContinuation };\n");
     await tick();
     assert.deepEqual(errors, []);
     return { w, document: w.document, calls, data, user, errors, retry: () => { failure = false; }, submit: async (id) => { w.document.getElementById(id).dispatchEvent(new w.Event("submit", { bubbles: true, cancelable: true })); await tick(); } };
@@ -140,6 +140,27 @@ test("housing guide translates, renders untrusted values as text, and recovers f
     assert.equal(host.querySelector("progress").value,0);
     assert.equal(host.querySelector('[data-housing-focus="next"]').checked,false);
     assert.equal(host.querySelector('[data-housing-focus="next"]').disabled,false);
+});
+
+test("login continuation only accepts the fixed local route, never arbitrary redirect URLs", async (t) => {
+    const {w}=await fixture(t,{signedIn:false,url:"https://guide.example/account.html?continue=route"});
+    assert.equal(w.testAccount.requestedAccountContinuation(),"personal-route.html#result");
+    for (const value of ["https://external.example", "//external.example", "javascript:alert(1)", "route/../../", ""]) {
+        w.history.replaceState(null,"",`?continue=${encodeURIComponent(value)}`);
+        assert.equal(w.testAccount.requestedAccountContinuation(),null);
+    }
+});
+
+test("account opens the just-saved route and preserves a later manual choice", async (t) => {
+    const {w,document:d,calls}=await fixture(t,{url:"https://guide.example/account.html?route=travel#overview"});
+    w.testAccount.state.savedItems.push(...["study","work","travel"].map(goal=>({id:`route-${goal}`,itemType:"route",itemKey:`personal:${goal}`,title:goal,metadata:{goal,answers:{goal,city:goal==="travel"?"kyoto":"osaka",tripDays:7,budget:200000,targetDate:"2027-04"}}})));
+    w.testAccount.renderAccount();
+    assert.equal(d.getElementById("accountRoute").dataset.routeKey,"personal:travel");
+    const picker=d.querySelector('[data-route-focus="select"]');
+    picker.value="personal:work"; picker.dispatchEvent(new w.Event("change"));
+    w.testAccount.changeLanguage("en");
+    assert.equal(d.getElementById("accountRoute").dataset.routeKey,"personal:work");
+    assert.equal(calls.filter(c=>["POST","PATCH","DELETE"].includes(c.method)).length,0);
 });
 
 test("older preparation links open tasks instead of silently falling back to overview", async (t) => {

@@ -563,6 +563,11 @@ function clearAuthQuery() {
     window.history.replaceState({}, "", `${url.pathname}${url.search}${url.hash}`);
 }
 
+function requestedAccountContinuation() {
+    // Only our own route is allowed; never navigate to a supplied URL.
+    return new URLSearchParams(window.location.search).get("continue") === "route" ? "personal-route.html#result" : null;
+}
+
 async function showLoggedIn(payload, noticeKey) {
     accountState.user = payload.user;
     accountState.csrfToken = payload.csrfToken;
@@ -586,6 +591,8 @@ async function showLoggedIn(payload, noticeKey) {
         plannerEl("accountLoading").hidden = true;
     }
     if (noticeKey) showAccountNotice(accountT(noticeKey));
+    const continuation = requestedAccountContinuation();
+    if (continuation) window.location.replace(continuation);
 }
 
 function selectedPlan() {
