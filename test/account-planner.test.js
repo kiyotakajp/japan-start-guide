@@ -4,7 +4,7 @@ import { readFile } from "node:fs/promises";
 import { JSDOM } from "jsdom";
 
 const html = await readFile(new URL("../account.html", import.meta.url), "utf8");
-const sources = await Promise.all(["script", "planner-model", "guide-catalog", "institution-data", "college-data", "school-fees", "school-profiles", "tuition-estimate", "housing-data", "housing-guide", "study-plan", "route-budget", "study-continuation", "work-explorer", "work-guide", "study-career", "account-visuals", "account-route", "account-housing", "account-planner", "account"].map((name) => readFile(new URL(`../assets/js/${name}.js`, import.meta.url), "utf8")));
+const sources = await Promise.all(["script", "planner-model", "guide-catalog", "institution-data", "college-data", "school-fees", "school-profiles", "tuition-estimate", "housing-data", "housing-guide", "study-plan", "route-budget", "study-continuation", "work-explorer", "work-guide", "study-career", "account-visuals", "trip-rates", "trip-budget", "trip-plan", "account-route", "account-housing", "account-planner", "account"].map((name) => readFile(new URL(`../assets/js/${name}.js`, import.meta.url), "utf8")));
 const tick = async () => { for (let i = 0; i < 4; i++) await new Promise(setImmediate); };
 
 async function fixture(t, { signedIn = true, empty = false, failLoad = false, url = "https://guide.example/account.html" } = {}) {
@@ -65,6 +65,22 @@ async function fixture(t, { signedIn = true, empty = false, failLoad = false, ur
     assert.deepEqual(errors, []);
     return { w, document: w.document, calls, data, user, errors, retry: () => { failure = false; }, submit: async (id) => { w.document.getElementById(id).dispatchEvent(new w.Event("submit", { bubbles: true, cancelable: true })); await tick(); } };
 }
+
+test("saved trip recalculates from owned inputs, shows five tasks and creates only a prefilled travel savings form", async t=>{
+    const ctx=await fixture(t,{url:"https://guide.example/account.html?route=travel#overview"});const {w,document:d,calls}=ctx;
+    const tripPlan={version:1,city:"kyoto",routeId:"culture-kyoto-nara",days:7,month:"2027-04",start:"2027-04-05",end:"2027-04-11",travelers:2,country:"russia",origin:"moscow",arrival:"osaka",housing:"hostel",style:"standard",transport:"regional",reserve:30000,extra:0,funds:300000};
+    const route={id:"saved-trip",itemType:"route",itemKey:"personal:travel",title:"Поездка",metadata:{goal:"travel",planKey:"travelCulture",tripBudget:{total:1,complete:true},answers:{goal:"travel",city:"tokyo",tripDays:3,budget:999,tripPlan}}};
+    w.testAccount.state.savedItems.push(route);w.testAccount.state.checklistItems.push(...w.JSGTripPlan.tasks("ru").map((item,index)=>({...item,id:`trip-task-${index}`})));
+    const writes=()=>calls.filter(call=>call.method&&call.method!=="GET").length;const before=writes();
+    w.JSGAccountRoute.render();const host=d.getElementById("accountRoute");const result=w.JSGTripBudget.calculate(tripPlan);
+    assert.equal(host.dataset.routeKey,"personal:travel");assert.match(host.querySelector(".account-destination-city").textContent,/2027/);assert.match(host.querySelector("h3").textContent,/Киото/);
+    assert.match(host.querySelector(".trip-total").textContent,new RegExp(new Intl.NumberFormat("ru-RU").format(result.total).replace(/[\s\u00a0\u202f]/g,"\\s")));
+    assert.equal(w.JSGAccountRoute.routeTasks(route,w.testAccount.state.checklistItems).expected,5);assert.equal(host.querySelectorAll("[data-route-task]").length,5);
+    assert.equal(host.querySelector('[data-route-focus="edit"]').getAttribute("href"),"personal-route.html?saved=travel#result");
+    host.querySelector('[data-route-focus="goal"]').click();assert.equal(d.getElementById("planForm").elements.planType.value,"travel");assert.equal(d.getElementById("planForm").elements.targetDate.value,"2027-04-05");assert.equal(Number(d.getElementById("planForm").elements.targetAmount.value),result.total);assert.equal(writes(),before);
+    for(const lang of ["en","jp"]){w.testAccount.changeLanguage(lang);assert.doesNotMatch(host.querySelector(".trip-estimate").textContent,/[А-Яа-яЁё]/);}
+    route.metadata.answers.tripPlan.start="bad";w.JSGAccountRoute.render();assert.equal(host.querySelector('[data-route-focus="goal"]'),null);assert.deepEqual(ctx.errors,[]);
+});
 
 test("account housing uses the saved city and duration without writes and sends editing to the existing route", async (t) => {
     const context=await fixture(t,{url:"https://guide.example/account.html#housing"});

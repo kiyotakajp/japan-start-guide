@@ -23,6 +23,10 @@
     };
     function routeTasks(route, tasks) {
         const m = route.metadata || {};
+        if (m.goal === "travel" && m.answers?.tripPlan && window.JSGTripPlan) {
+            const keys = JSGTripPlan.tasks(currentLanguage).map(task => task.itemKey);
+            return {expected: keys.length, keys, items: keys.map(key => tasks.find(task => task.category === "personal-route" && task.itemKey === key)).filter(Boolean)};
+        }
         const school = m.answers?.studyPlan?.school;
         const preparation = m.goal === "study" || ["work", "move"].includes(m.goal) && m.answers?.languagePath === "school";
         const prefix = preparation && school ? `personal-route:${m.goal}:${school}:stage:` : `personal-route:${m.goal}:${m.planKey}:`;
@@ -60,8 +64,9 @@
         label.hidden = routes.length === 1;
         label.append(select); host.append(label);
         const m = route.metadata, a = m.answers || {}, state = a.studyPlan;
+        const trip = m.goal === "travel" && a.tripPlan && window.JSGTripBudget ? JSGTripBudget.calculate(a.tripPlan, a) : null;
         const study = (m.goal === "study" || ["work", "move"].includes(m.goal) && a.languagePath === "school") && state;
-        const destination = study ? state.city : a.city;
+        const destination = trip ? trip.state.city : study ? state.city : a.city;
         const destinationCard = document.createElement("div"); destinationCard.className = "account-route-destination";
         const image = window.JSGAccountVisuals?.cityImage(destination);
         if (image) destinationCard.append(image);
@@ -74,11 +79,12 @@
             ? JSGRouteBudget.calculate(state, JSGStudyPlan.schools(JSGGuideCatalog).find(school => school.id === state.school))
             : window.JSGStudyPlan?.calculate(state) : null;
         const path = study && window.JSGStudyContinuation ? JSGStudyContinuation.calculate(state) : null;
-        const budget = path && firstBudget ? { ...firstBudget, total: path.total, totalLow: path.totalLow ?? path.total, complete: path.complete, gap: path.gap ?? null } : firstBudget;
+        const budget = trip || (path && firstBudget ? { ...firstBudget, total: path.total, totalLow: path.totalLow ?? path.total, complete: path.complete, gap: path.gap ?? null } : firstBudget);
         const pathCopy = window.JSGStudyContinuation?.copy[currentLanguage] || window.JSGStudyContinuation?.copy.en;
         const career = study ? window.JSGStudyCareer?.summary(state, {...a, goal:m.goal}, currentLanguage) : null;
         const amount = value => typeof value === "number" && Number.isFinite(value) && value >= 0 ? formatMoney(value, "JPY") : c.unknown;
         const month = value => /^20\d{2}-(0[1-9]|1[0-2])$/.test(value) ? new Intl.DateTimeFormat(accountLocale(), { year: "numeric", month: "long" }).format(new Date(`${value}-01T12:00:00`)) : c.unknown;
+        const tripDates = trip ? JSGTripBudget.day(trip.state.start) !== null && JSGTripBudget.day(trip.state.end) !== null ? `${new Intl.DateTimeFormat(accountLocale()).format(new Date(`${trip.state.start}T12:00:00`))} – ${new Intl.DateTimeFormat(accountLocale()).format(new Date(`${trip.state.end}T12:00:00`))}` : month(trip.state.month) : "";
         destinationCopy.querySelector("p").append(` · ${month(study ? state.start : a.targetDate)}`);
         // Only explicitly saved stages are shown; a planned degree or job is not a qualification.
         const stages = document.createElement("ol"); stages.className = "account-route-stages"; stages.setAttribute("aria-label", v.stages);
@@ -138,6 +144,10 @@
             host.append(text("p", hint, "account-stage-hint"), stages);
         }
         activateStage(selectedStages.get(route.itemKey) || 0);
+        if (trip) {
+            destinationCopy.querySelector("h3").textContent = `${JSGGuideCatalog.cityLabel(destination, currentLanguage) || c.unknown} · ${trip.days ?? "—"} ${c.days}`;
+            destinationCopy.querySelector(".account-destination-city").textContent = tripDates;
+        }
         if (career) host.append(text("p", v.careerCosts, "planner-muted"));
         // Keep incomplete or conflicting stage choices visible even when details are closed.
         if (path && path.status !== "ready") host.append(text("p", path.status === "overlap" ? pathCopy.overlap : pathCopy.incomplete, "planner-balance-note"));
@@ -164,7 +174,16 @@
             fact(pathCopy.finish, month(path.end));
             estimate.append(text("p", path.status === "overlap" ? pathCopy.overlap : path.status !== "ready" ? pathCopy.incomplete : pathCopy.planNote, "planner-muted"));
         }
-        if (budget) {
+        if (trip) {
+            const tripSummary = document.createElement("div"); JSGTripPlan.summary(tripSummary, trip, currentLanguage); estimate.append(tripSummary);
+            if (trip.route) {
+                const itinerary = document.createElement("details"); itinerary.className = "planner-disclosure";
+                itinerary.append(text("summary", JSGTripPlan.copy[currentLanguage].itinerary));
+                const list = document.createElement("ol");
+                for (const item of trip.route.plan[currentLanguage]) { const row = text("li", `${item.day}: ${item.text}`); list.append(row); }
+                itinerary.append(text("p", trip.route.title[currentLanguage]), list); estimate.append(itinerary);
+            }
+        } else if (budget) {
             const budgetLabels = { ru: ["Подготовить к приезду · часть бюджета", "Оценка пересчитана по сохранённым настройкам и текущему справочнику. Это не подтверждённый счёт."], en: ["Prepare before arrival · part of budget", "Estimate recalculated from saved settings and the current catalogue, not a confirmed invoice."], jp: ["来日前の準備資金・総予算の一部", "保存した設定と現在の資料による再計算です。確定した請求額ではありません。"] }[currentLanguage] || ["Prepare before arrival", "Planning estimate"];
             const range = (low, high) => typeof low === "number" && low !== high ? `${amount(low)} – ${amount(high)}` : amount(high);
             fact(path ? budget.complete ? pathCopy.total : pathCopy.partial : budget.complete ? c.total : c.partial, range(budget.totalLow, budget.total), "total");
@@ -173,19 +192,19 @@
             fact(c.funds, amount(state.funds));
             if (budget.complete) fact(c.gap, amount(budget.gap));
         } else fact(c.budget, amount(a.budget));
-        estimate.append(facts);
+        if (!trip) estimate.append(facts);
         const actions = document.createElement("div"); actions.className = "account-route-actions";
-        estimate.append(actions, text("p", c.note, "planner-muted"));
+        estimate.append(actions); if (!trip) estimate.append(text("p", c.note, "planner-muted"));
         if (budget?.complete) {
             const goal = text("button", c.goal, "btn btn-secondary"); goal.type = "button";
             goal.addEventListener("click", () => {
                 openPlanDialog(true);
                 const form = accountElements.planForm;
                 form.elements.name.value = route.title.slice(0, 100);
-                form.elements.planType.value = "study";
+                form.elements.planType.value = trip ? "travel" : "study";
                 form.elements.currency.value = "JPY";
                 form.elements.targetAmount.value = budget.total;
-                form.elements.targetDate.value = `${state.start}-01`;
+                form.elements.targetDate.value = trip ? trip.state.start : `${state.start}-01`;
             });
             goal.dataset.routeFocus = "goal";
             actions.append(goal); estimate.append(text("p", c.goalNote, "planner-muted"));

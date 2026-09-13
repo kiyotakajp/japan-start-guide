@@ -223,5 +223,5 @@
         update(); return { section, update, copy: c };
     }
     root.addEventListener?.("afterprint", () => document.body.classList.remove("route-summary-print"));
-    root.JSGRouteOverview = Object.freeze({ model, breakdown, mount });
+    root.JSGRouteOverview = Object.freeze({ model, breakdown, mount, cityImage });
 })(globalThis);

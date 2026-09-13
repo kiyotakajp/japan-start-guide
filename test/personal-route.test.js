@@ -31,6 +31,7 @@ const quizSource = await read("assets/js/route-quiz.js");
 const workSource = await read("assets/js/work-guide.js");
 const explorerSource = await read("assets/js/work-explorer.js");
 const careerSource = await read("assets/js/study-career.js");
+const tripSources = await Promise.all(["trip-rates", "trip-budget", "trip-plan"].map(name=>read(`assets/js/${name}.js`)));
 
 async function fixture(language = "ru", { url = "https://guide.example/personal-route.html", account, storage = {} } = {}) {
     const dom = new JSDOM(html, { url, runScripts: "outside-only", pretendToBeVisual: true });
@@ -66,6 +67,7 @@ async function fixture(language = "ru", { url = "https://guide.example/personal-
     runInContext(continuationSource, dom.getInternalVMContext());
     runInContext(careerSource, dom.getInternalVMContext());
     runInContext(overviewSource, dom.getInternalVMContext());
+    for(const source of tripSources) runInContext(source, dom.getInternalVMContext());
     runInContext(compareSource, dom.getInternalVMContext());
     runInContext(flowSource, dom.getInternalVMContext());
     runInContext(quizSource, dom.getInternalVMContext());
@@ -719,14 +721,41 @@ test("signed-in saving sends one route and exactly three idempotent checklist ta
 test("guest saving keeps the local result and offers account access", async () => {
     const context = await fixture();
     await completeRoute(context, { goal: "travel" });
+    context.document.querySelector(".trip-form").dispatchEvent(new context.window.Event("submit",{bubbles:true,cancelable:true}));
     context.window.JapanStartAccount = { ready: Promise.resolve(false) };
     context.document.querySelector("[data-save-route]").click();
     await tick();
     assert.equal(context.document.querySelector(".route-login-link").hidden, false);
     assert.equal(context.document.querySelector(".route-login-link").getAttribute("href"), "account.html?continue=route");
-    assert.equal(context.document.querySelector(".route-overview").nextElementSibling.className, "route-result-actions");
+    assert.ok(context.document.querySelector(".trip-plan .route-result-actions"));
     assert.ok(context.window.localStorage.getItem("jsgPersonalRouteResultV1"));
     context.dom.window.close();
+});
+
+test("integrated trip preserves answers, recalculates edits, saves one route and restores five tasks in all languages",async()=>{
+    const saved=[],taskSets=[];
+    const ctx=await fixture("ru",{account:{ready:Promise.resolve(true),saveItem:async item=>{saved.push(item);return true;},saveChecklistItems:async items=>{taskSets.push(items);return true;}}});
+    try{
+        await completeRoute(ctx,{goal:"travel",city:"kyoto",targetDate:"2027-04",tripDays:7,budget:200000,companions:"partner"});
+        const {document:d,window:w}=ctx;const set=(name,value)=>setValue(w,d.getElementById(`journey-${name}`),String(value));
+        assert.equal(d.getElementById("journey-city").value,"kyoto");assert.equal(d.getElementById("journey-start").value,"");assert.equal(d.getElementById("journey-travelers").value,"2");
+        assert.equal(d.getElementById("journey-country").value,"");assert.equal(d.querySelector(".trip-form").hidden,false);
+        set("start","2027-04-05");assert.equal(d.getElementById("journey-end").value,"2027-04-11");
+        set("country","russia");set("origin","moscow");set("extra",0);
+        const before=w.JSGTripBudget.calculate(JSON.parse(w.localStorage.getItem("jsgPersonalRouteResultV1")).tripPlan);
+        set("housing","hostel");const after=w.JSGTripBudget.calculate(JSON.parse(w.localStorage.getItem("jsgPersonalRouteResultV1")).tripPlan);assert.ok(after.total<before.total);
+        w.appI18n.changeLanguage("en");assert.equal(d.querySelector(".trip-plan").dataset.tripStep,"0");assert.equal(d.getElementById("journey-housing").value,"hostel");w.appI18n.changeLanguage("ru");
+        set("reserve",-2);d.querySelector("[data-save-route]").click();await tick();assert.equal(saved.length,0);assert.match(d.querySelector(".route-save-status").textContent,/Исправь/);set("reserve",30000);
+        d.querySelector(".trip-form").dispatchEvent(new w.Event("submit",{bubbles:true,cancelable:true}));assert.equal(d.querySelector(".trip-plan").dataset.tripStep,"1");
+        d.querySelector("[data-save-route]").click();await tick();assert.equal(saved.length,1);assert.equal(saved[0].itemKey,"personal:travel");assert.equal(saved[0].metadata.tripBudget.complete,true);
+        assert.equal(taskSets[0].length,5);assert.equal(new Set(taskSets[0].map(t=>t.itemKey)).size,5);assert.equal(d.querySelector(".route-login-link").getAttribute("href"),"account.html?route=travel#overview");
+        for(const lang of ["en","jp","ru"]){
+            const restored=await fixture(lang,{url:"https://guide.example/personal-route.html?saved=travel#result",account:{ready:Promise.resolve(true),loadPersonalRoute:async()=>saved[0].metadata.answers}});
+            try{const el=restored.document;assert.equal(el.querySelector(".trip-plan").dataset.tripStep,"1");assert.equal(el.getElementById("journey-city").value,"kyoto");assert.equal(el.getElementById("journey-end").value,"2027-04-11");assert.equal(el.getElementById("journey-housing").value,"hostel");assert.equal(restored.window.JSGTripBudget.calculate(saved[0].metadata.answers.tripPlan).total,saved[0].metadata.tripBudget.total);if(lang!=="ru")assert.doesNotMatch(el.querySelector(".trip-plan").textContent,/[А-Яа-яЁё]/);assert.deepEqual(restored.errors,[]);}finally{restored.dom.window.close();}
+        }
+        set("end","2027-04-01");d.querySelector("[data-save-route]").click();await tick();assert.equal(saved.length,1);
+        assert.deepEqual(ctx.errors,[]);
+    }finally{ctx.dom.window.close();}
 });
 
 test("study resumes at its summary with the same school, month, fees and visible insurance explanation", async () => {
@@ -767,7 +796,7 @@ test("seasonal routes respect the chosen month without claiming a foliage foreca
         assert.equal(match("2027-99").find(item=>item.id==="autumn-gardens").season,null);
         await completeRoute(context, {...answers,targetDate:"2027-04"});
         assert.doesNotMatch(context.document.querySelector(".route-next").textContent,/Осень/);
-        assert.equal(context.document.querySelector(".route-overview").nextElementSibling.className,"route-result-actions");
+        assert.ok(context.document.querySelector(".trip-plan .route-result-actions"));
     } finally { context.dom.window.close(); }
 });
 

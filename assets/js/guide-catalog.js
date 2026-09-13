@@ -1597,6 +1597,9 @@ const cityNames = {
     nagoya: ["Нагоя", "Nagoya", "名古屋"], yokohama: ["Йокогама", "Yokohama", "横浜"], kobe: ["Кобе", "Kobe", "神戸"],
     nagano: ["Нагано", "Nagano", "長野"], aichi: ["Айти", "Aichi", "愛知"], okazaki: ["Окадзаки", "Okazaki", "岡崎"],
     hiroshima: ["Хиросима", "Hiroshima", "広島"], nara: ["Нара", "Nara", "奈良"], sendai: ["Сендай", "Sendai", "仙台"],
+    kanazawa: ["Канадзава", "Kanazawa", "金沢"], hakone: ["Хаконе", "Hakone", "箱根"],
+    kagoshima: ["Кагосима", "Kagoshima", "鹿児島"], kumamoto: ["Кумамото", "Kumamoto", "熊本"],
+    matsuyama: ["Мацуяма", "Matsuyama", "松山"], ishigaki: ["Исигаки", "Ishigaki", "石垣"],
     any: ["Город ещё не выбран", "City not chosen yet", "都市は未選択"]
 };
 const cityLabel = (city, language = "ru") => {
