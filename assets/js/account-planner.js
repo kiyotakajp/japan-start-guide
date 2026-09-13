@@ -44,6 +44,12 @@ const plannerCopy = {
     }
 };
 Object.entries(plannerCopy).forEach(([language, copy]) => Object.assign(translations[language], copy));
+Object.entries({ru:"Выбрать или создать бюджет",en:"Choose or create a budget",jp:"予算の選択・新規作成"}).forEach(([lang,value])=>{translations[lang].budgetSwitcher=value;});
+Object.entries({
+    ru: {overviewDescription:"Твой следующий шаг, накопления и сохранённый путь.", nextSteps:"Следующий шаг", nextScope:"Ближайшая невыполненная задача из всех твоих маршрутов.", budgetChoice:"Бюджет накоплений и расходов", savingsDetails:"План накоплений и дата цели", savingsHeading:"Мои накопления", budgetSeparation:"Твои записи о деньгах. Расчёт маршрута — отдельно, ниже.", planScope:"Бюджеты хранят твои денежные записи. Маршруты, задачи и сохранения не меняются при переключении бюджета.", entryNeedsPlan:"Сначала нажми «+ Новый бюджет» и задай цель.", onboardingText:"Укажи, сколько хочешь накопить и к какой дате."},
+    en: {overviewDescription:"Your next step, savings and saved journey.", nextSteps:"Next step", nextScope:"The next unfinished task across all your routes.", budgetChoice:"Savings and spending budget", savingsDetails:"Savings schedule and target date", savingsHeading:"My savings", budgetSeparation:"Your money records. The route estimate is separate, below.", planScope:"Budgets contain your money records. Switching budgets does not change routes, tasks or saved items.", entryNeedsPlan:"Choose “+ New budget” and set your goal first.", onboardingText:"Set the amount you want to save and a target date."},
+    jp: {overviewDescription:"次のステップ、貯金、保存したルートを確認。", nextSteps:"次のステップ", nextScope:"すべてのルートから、次の未完了タスクを表示しています。", budgetChoice:"貯金・収支の予算", savingsDetails:"貯金ペースと目標日", savingsHeading:"自分の貯金", budgetSeparation:"自分の収支記録です。ルートの概算は下に別表示します。", planScope:"予算には収支を記録します。切り替えてもルート・タスク・保存項目は変わりません。", entryNeedsPlan:"まず「+ 新しい予算」で目標を設定してください。", onboardingText:"貯めたい金額と目標日を設定してください。"}
+}).forEach(([language,copy])=>Object.assign(translations[language],copy));
 Object.entries({ru:["Жильё и переезд","От выбора жилья до первых дней на месте — по одному шагу."],en:["Housing & arrival","From choosing accommodation to your first days — one step at a time."],jp:["住居・来日準備","住まい探しから来日直後まで、一歩ずつ準備しましょう。"]}).forEach(([language,copy])=>Object.assign(translations[language],{viewHousing:copy[0],housingDescription:copy[1]}));
 
 const plannerUi = { view: "overview", editingTask: null };
@@ -54,6 +60,7 @@ function setPlannerView(view, focus = false) {
     if (view === "preparation") view = "tasks"; // Keep older shared video links useful.
     if (!["overview", "budget", "tasks", "housing", "saved", "profile"].includes(view)) view = "overview";
     plannerUi.view = view;
+    plannerEl("plannerSectionSelect").value = view;
     document.querySelectorAll(".planner-view").forEach((section) => { section.hidden = section.id !== `view-${view}`; });
     document.querySelectorAll(".planner-nav [data-view]").forEach((button) => {
         if (button.dataset.view === view) button.setAttribute("aria-current", "page");
@@ -88,20 +95,21 @@ function renderPlannerOverview() {
     window.JSGAccountRoute?.render();
     window.JSGAccountHousing?.render();
     const plan = selectedPlan();
+    if (!plan) plannerEl("budgetChooser").open = true;
     const goal = JSGPlanner.goal(plan, todayLocal());
     plannerEl("plannerOnboarding").hidden = goal.target > 0;
     plannerText("overviewPlanName", plan?.name || accountT("noPlans"));
-    const typeKey = { study: "planTypeStudy", move: "planTypeMove", travel: "planTypeTravel", custom: "planTypeCustom" }[plan?.planType];
-    plannerText("overviewPlanType", typeKey ? accountT(typeKey) : accountT("activePlanLabel"));
+    plannerText("overviewPlanType", accountT("savingsHeading"));
     plannerText("monthlySavingValue", goal.monthly === null ? "—" : formatMoney(goal.monthly, plan?.currency));
     plannerText("monthlySavingHint", goal.monthly === null ? accountT(goal.days !== null && goal.days < 0 ? "pastGoal" : "setTargetHint") : accountT("monthlyHint", { months: goal.months }));
     plannerText("goalCountdown", goal.days === null ? "—" : goal.days < 0 ? accountT("pastGoal") : goal.days === 0 ? accountT("todayGoal") : accountT("daysLeft", { days: goal.days }));
     plannerText("goalDateHint", plan?.targetDate ? formatDate(plan.targetDate) : accountT("noGoalDate"));
     const total = accountState.checklistItems.length;
     const done = accountState.checklistItems.filter((task) => task.completed).length;
-    plannerText("overviewTaskProgress", accountT("checklistProgress", { done, total }));
+    plannerText("overviewTaskProgress", `${accountT("allTasks")} · ${accountT("checklistProgress", { done, total })}`);
     plannerEl("checklistProgress").value = total ? done / total * 100 : 0;
-    const next = JSGPlanner.tasks(accountState.checklistItems, "open", todayLocal()).slice(0, 3);
+    const next = JSGPlanner.tasks(accountState.checklistItems, "open", todayLocal()).slice(0, 1);
+    plannerEl("overviewQuickTask").hidden = next.length > 0;
     const list = plannerEl("overviewTasks");
     list.replaceChildren();
     if (!next.length) {
@@ -290,6 +298,7 @@ function initializePlanner() {
         setPlannerView(button.dataset.view || button.dataset.goView, true);
         if (button.dataset.focus) plannerEl(button.dataset.focus)?.focus();
     }));
+    plannerEl("plannerSectionSelect").addEventListener("change", (event) => setPlannerView(event.target.value, true));
     window.addEventListener("hashchange", () => { if (accountState.user) setPlannerView(location.hash.slice(1), true); });
     document.querySelectorAll("[data-edit-plan]").forEach((button) => button.addEventListener("click", () => openPlanDialog()));
     document.querySelectorAll("[data-close-dialog]").forEach((button) => button.addEventListener("click", () => plannerEl(button.dataset.closeDialog).close()));

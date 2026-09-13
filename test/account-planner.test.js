@@ -4,7 +4,7 @@ import { readFile } from "node:fs/promises";
 import { JSDOM } from "jsdom";
 
 const html = await readFile(new URL("../account.html", import.meta.url), "utf8");
-const sources = await Promise.all(["script", "planner-model", "guide-catalog", "institution-data", "college-data", "school-fees", "school-profiles", "tuition-estimate", "housing-data", "housing-guide", "study-plan", "route-budget", "study-continuation", "account-visuals", "account-route", "account-housing", "account-planner", "account"].map((name) => readFile(new URL(`../assets/js/${name}.js`, import.meta.url), "utf8")));
+const sources = await Promise.all(["script", "planner-model", "guide-catalog", "institution-data", "college-data", "school-fees", "school-profiles", "tuition-estimate", "housing-data", "housing-guide", "study-plan", "route-budget", "study-continuation", "work-explorer", "work-guide", "study-career", "account-visuals", "account-route", "account-housing", "account-planner", "account"].map((name) => readFile(new URL(`../assets/js/${name}.js`, import.meta.url), "utf8")));
 const tick = async () => { for (let i = 0; i < 4; i++) await new Promise(setImmediate); };
 
 async function fixture(t, { signedIn = true, empty = false, failLoad = false, url = "https://guide.example/account.html" } = {}) {
@@ -162,7 +162,8 @@ test("authenticated account shows overview and switches accessible sections", as
     assert.equal(d.getElementById("accountGuestIntro").hidden, true);
     assert.equal(d.getElementById("accountDashboard").hidden, false);
     assert.equal(d.getElementById("goalProgressBar").value, 25);
-    assert.match(d.getElementById("plannerViewDescription").textContent, /Аня/);
+    assert.match(d.getElementById("plannerViewDescription").textContent, /следующий шаг/);
+    assert.equal(d.getElementById("accountUserName").textContent, "Аня");
     d.querySelector('[data-view="budget"]').click();
     assert.equal(d.getElementById("view-overview").hidden, true);
     assert.equal(d.getElementById("view-budget").hidden, false);
@@ -212,7 +213,8 @@ test("destination images and step markers are scoped, localized and use only loc
     for (const lang of ["en","jp","ru"]) {
         w.testAccount.changeLanguage(lang);
         assert.equal(hub.querySelector(".account-city-image").alt, "");
-        assert.equal(hub.querySelector(".account-destination-city").textContent, {ru:"Киото",en:"Kyoto",jp:"京都"}[lang]);
+        const month = new w.Intl.DateTimeFormat({ru:"ru-RU",en:"en-US",jp:"ja-JP"}[lang], {year:"numeric",month:"long"}).format(new w.Date("2028-04-01T12:00:00"));
+        assert.equal(hub.querySelector(".account-destination-city").textContent, `${{ru:"Киото",en:"Kyoto",jp:"京都"}[lang]} · ${month}`);
         assert.equal(hub.querySelectorAll('.account-step-rail [data-state="done"]').length, 1);
         assert.equal(d.querySelectorAll('.planner-guide-links img').length, 4);
     }
@@ -421,6 +423,73 @@ function addPersonalRoute(context, { missing = false } = {}) {
     context.w.testAccount.renderAccount();
     return route;
 }
+
+test("compact overview keeps one next task and mobile navigation in sync without writes", async (t) => {
+    const ctx = await fixture(t); addPersonalRoute(ctx);
+    const {w,document:d,calls} = ctx;
+    const before = JSON.stringify(ctx.data);
+    assert.equal(d.querySelectorAll("#overviewTasks input[type=checkbox]").length, 1);
+    assert.equal(d.querySelector("#overviewTasks input").getAttribute("aria-label"), "Уточнить сроки школы");
+    assert.ok(d.querySelector("#overviewQuickTask").hidden);
+    assert.ok(d.querySelector("#view-budget #planSelect"));
+    assert.equal(d.querySelector(".planner-sidebar #planSelect"), null);
+    assert.ok(d.querySelector(".planner-overview-top").compareDocumentPosition(d.querySelector("#accountRoute")) & w.Node.DOCUMENT_POSITION_FOLLOWING);
+    const nav = d.getElementById("plannerSectionSelect");
+    for (const lang of ["ru","en","jp"]) {
+        w.testAccount.changeLanguage(lang);
+        for (const view of ["budget","tasks","housing","saved","profile","overview"]) {
+            nav.value=view; nav.dispatchEvent(new w.Event("change"));
+            assert.equal(w.location.hash, `#${view}`);
+            assert.equal(d.getElementById(`view-${view}`).hidden,false);
+            assert.equal(d.querySelector('.planner-nav [aria-current="page"]').dataset.view,view);
+            assert.equal(d.activeElement.id,"plannerViewTitle");
+        }
+    }
+    d.querySelector('[data-go-view="budget"]').click(); assert.equal(nav.value,"budget");
+    w.location.hash="#preparation"; w.dispatchEvent(new w.HashChangeEvent("hashchange"));
+    assert.equal(nav.value,"tasks");
+    assert.equal(JSON.stringify(ctx.data), before);
+    assert.equal(calls.filter(c=>["POST","PATCH","DELETE"].includes(c.method)).length,0);
+    assert.deepEqual(ctx.errors,[]);
+});
+
+test("route details start collapsed, preserve focus and reveal every saved study and career stage", async (t) => {
+    const ctx=await fixture(t); const route=addPersonalRoute(ctx);
+    const {w,document:d,calls}=ctx, a=route.metadata.answers, state=a.studyPlan;
+    state.confirmed=true; state.continuation={enabled:true,type:"college",school:"college-0",city:"Kyoto",months:24,start:"2029-04",fullTuition:2600000,rent:41000,living:64000,transition:100000};
+    a.careerPlan={enabled:true,workTarget:"ssw",workSector:"accommodation",city:"kyoto"};
+    const tasks=w.JSGStudyCareer.tasks(a,"ru").map((task,i)=>({...task,id:`career-${i}`}));
+    w.testAccount.state.checklistItems.push(...tasks); ctx.data.checklistItems.push(...structuredClone(tasks));
+    w.testAccount.renderAccount();
+    const hub=d.getElementById("accountRoute"), estimate=()=>hub.querySelector('[data-route-section="estimate"]'), prep=()=>hub.querySelector('[data-route-section="preparation"]');
+    assert.equal(estimate().open,false); assert.equal(prep().open,false);
+    assert.deepEqual([...hub.querySelectorAll('[data-stage-type]')].map(el=>el.dataset.stageType),["language","college","work"]);
+    assert.match(hub.querySelector('[data-stage-type="work"]').textContent,/токутэй гино|Гостиницы/);
+    assert.equal(hub.querySelector("progress").max,9);
+    const expected=w.JSGStudyContinuation.calculate(state).total;
+    assert.ok([...hub.querySelectorAll("dd")].some(el=>el.textContent.replace(/\D/g,"")===String(expected)));
+    assert.match(hub.textContent,/Расходы после выпуска.*не включены/);
+    estimate().open=true; prep().open=true;
+    for(const lang of ["en","jp","ru"]) {
+        w.testAccount.changeLanguage(lang);
+        assert.equal(estimate().open,true); assert.equal(prep().open,true);
+        assert.equal(hub.querySelectorAll('[data-stage-type]').length,3);
+        assert.equal(hub.querySelector('[data-route-section="estimate"] > summary').textContent.includes("undefined"),false);
+    }
+    const toggle=hub.querySelector('[data-route-focus="next"]'); toggle.focus(); toggle.checked=true; toggle.dispatchEvent(new w.Event("change")); await tick();
+    assert.equal(prep().open,true); assert.equal(estimate().open,true);
+    assert.equal(d.activeElement.dataset.routeFocus,"next");
+    assert.equal(hub.querySelector("progress").value,2);
+    assert.equal(calls.filter(c=>c.method==="PATCH").length,1);
+    assert.equal(calls.filter(c=>["POST","DELETE"].includes(c.method)).length,0);
+    a.careerPlan.enabled=false; w.testAccount.renderAccount();
+    assert.equal(hub.querySelector('[data-stage-type="work"]'),null); assert.equal(hub.querySelector("progress").max,6);
+    assert.ok(ctx.data.checklistItems.some(task=>task.id==="career-0")); // Hiding a stage never deletes records.
+    state.continuation.start="2028-09"; w.testAccount.renderAccount(); estimate().open=false;
+    assert.match(hub.querySelector(":scope > .planner-balance-note").textContent,/пересекаются/);
+    assert.equal(hub.querySelector('.account-route-actions button'),null);
+    assert.deepEqual(ctx.errors,[]);
+});
 
 test("route hub shows the saved scenario, scopes tasks and persists completion", async (t) => {
     const context = await fixture(t);

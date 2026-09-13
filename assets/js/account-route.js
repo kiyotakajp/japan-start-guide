@@ -6,6 +6,11 @@
         en: { heading: "My route", choose: "Selected route", empty: "Build a personal route and save it to your account. Your choices, estimate and preparation steps will appear here.", create: "Build a route", edit: "Edit choices and estimate", open: "Open and edit route", city: "City", start: "Arrival", duration: "Duration", month: "months", days: "days", budget: "Budget from your answers", total: "Full-stay estimate including reserve", partial: "Partial estimate — some costs are missing", funds: "Funds in estimate", gap: "Still needed in estimate", monthly: "Monthly living costs", note: "This is a saved scenario, not a school invoice. Account savings and transactions are tracked separately. Save calculator changes using the button in your route.", progress: "Route preparation", next: "Next step", all: "All route steps", complete: "All added steps are complete. Open your route and check that its conditions and dates are still current.", missing: "Some steps have not been added. Open and save the route again; completed tasks will stay checked.", scope: "Only steps for this route are shown here. Other tasks remain in Preparation.", goal: "Create a savings goal from estimate", goalNote: "Creates a separate goal for the full amount. Existing budgets and transactions stay unchanged; available funds are not transferred automatically.", unknown: "Not specified", done: "done", types: { study: "Study", work: "Work", move: "Move", travel: "Travel" } },
         jp: { heading: "マイルート", choose: "選択中のルート", empty: "パーソナルルートを作成してアカウントに保存すると、条件・費用・準備のステップがここに表示されます。", create: "ルートを作る", edit: "条件と費用を変更", open: "ルートを開いて変更", city: "都市", start: "来日予定", duration: "期間", month: "か月", days: "日", budget: "回答時の予算", total: "予備費込みの全期間の概算", partial: "一部の費用が未入力の概算", funds: "計算上の手元資金", gap: "計算上の不足額", monthly: "毎月の生活費", note: "保存された試算であり、学校の請求書ではありません。口座の貯蓄・収支記録とは別です。計算の変更はルート内の保存ボタンで保存してください。", progress: "ルートの準備", next: "次のステップ", all: "すべてのステップ", complete: "追加済みのステップは完了しました。ルートを開き、条件と日程が最新か確認しましょう。", missing: "未追加のステップがあります。ルートを開いて再保存してください。完了済みのタスクはそのまま残ります。", scope: "選択中のルートのステップのみ表示しています。他のタスクは「準備」に残ります。", goal: "概算から貯蓄目標を作る", goalNote: "総額の新しい目標を作ります。既存の予算・収支は変更されません。手元資金は自動転記されません。", unknown: "未設定", done: "完了", types: { study: "留学", work: "仕事", move: "移住", travel: "旅行" } }
     };
+    const compactCopy = {
+        ru: {details:"Расчёт и условия", stages:"Этапы сохранённого пути", language:"Языковая школа", college:"Колледж", university:"Университет", nextStudy:"Дальнейшая учёба — выбор уточняется", work:"Работа после учёбы", intention:"Запланировано, не трудоустройство", careerCosts:"Расчёт ниже относится к учёбе. Расходы после выпуска и доход от будущей работы не включены.", separation:"Это оценка будущих расходов, а не твои накопления.", incomplete:"Неполная оценка", estimate:"Ориентир расходов"},
+        en: {details:"Estimate and details", stages:"Your saved journey stages", language:"Language school", college:"Vocational college", university:"University", nextStudy:"Further study — choice to confirm", work:"Work after study", intention:"Planned, not a job offer", careerCosts:"The estimate below covers study. Post-graduation expenses and future salary are not included.", separation:"Estimated future costs, not your savings.", incomplete:"Partial estimate", estimate:"Estimated costs"},
+        jp: {details:"費用の概算と条件", stages:"保存したルートの段階", language:"日本語学校", college:"専門学校", university:"大学", nextStudy:"進学先は確認中", work:"留学後の就職", intention:"就職先の確定ではなく予定です", careerCosts:"下の概算は留学費用です。卒業後の支出や将来の給与は含みません。", separation:"今後の費用の概算で、現在の貯金ではありません。", incomplete:"一部のみの概算", estimate:"費用の目安"}
+    };
     let selectedKey = "";
     const text = (tag, value, className) => {
         const element = document.createElement(tag);
@@ -18,16 +23,19 @@
         const school = m.answers?.studyPlan?.school;
         const preparation = m.goal === "study" || ["work", "move"].includes(m.goal) && m.answers?.languagePath === "school";
         const prefix = preparation && school ? `personal-route:${m.goal}:${school}:stage:` : `personal-route:${m.goal}:${m.planKey}:`;
-        const expected = preparation && school ? 6 : 3;
-        const keys = Array.from({ length: expected }, (_, i) => `${prefix}${i + 1}`);
-        return { expected, keys, items: keys.map(key => tasks.find(task => task.category === "personal-route" && task.itemKey === key)).filter(Boolean) };
+        const keys = Array.from({ length: preparation && school ? 6 : 3 }, (_, i) => `${prefix}${i + 1}`);
+        if (m.goal === "study" && school && m.answers?.careerPlan?.enabled === true) {
+            keys.push(...JSGStudyCareer.tasks({...m.answers, goal: m.goal}, currentLanguage).map(task => task.itemKey));
+        }
+        return { expected: keys.length, keys, items: keys.map(key => tasks.find(task => task.category === "personal-route" && task.itemKey === key)).filter(Boolean) };
     }
     function render() {
         const host = document.getElementById("accountRoute");
         if (!host) return;
         const c = copy[currentLanguage] || copy.ru;
+        const v = compactCopy[currentLanguage] || compactCopy.ru;
         const priorFocus = host.contains(document.activeElement) ? document.activeElement.dataset.routeFocus : null;
-        const expanded = host.querySelector("details")?.open;
+        const expanded = new Map([...host.querySelectorAll("details[data-route-section]")].map(el => [el.dataset.routeSection, el.open]));
         host.replaceChildren();
         const heading = text("h2", c.heading); heading.id = "accountRouteHeading";
         host.append(heading);
@@ -39,11 +47,14 @@
             return;
         }
         const route = routes.find(item => item.itemKey === selectedKey) || routes[0];
+        if (host.dataset.routeKey !== route.itemKey) expanded.clear();
+        host.dataset.routeKey = route.itemKey;
         selectedKey = route.itemKey;
         const label = text("label", c.choose, "account-field");
         const select = document.createElement("select"); select.dataset.routeFocus = "select";
         for (const item of routes) { const option = text("option", c.types[item.metadata.goal]); option.value = item.itemKey; option.selected = item === route; select.append(option); }
         select.addEventListener("change", () => { selectedKey = select.value; render(); });
+        label.hidden = routes.length === 1;
         label.append(select); host.append(label);
         const m = route.metadata, a = m.answers || {}, state = a.studyPlan;
         const study = (m.goal === "study" || ["work", "move"].includes(m.goal) && a.languagePath === "school") && state;
@@ -62,8 +73,48 @@
         const path = study && window.JSGStudyContinuation ? JSGStudyContinuation.calculate(state) : null;
         const budget = path && firstBudget ? { ...firstBudget, total: path.total, totalLow: path.totalLow ?? path.total, complete: path.complete, gap: path.gap ?? null } : firstBudget;
         const pathCopy = window.JSGStudyContinuation?.copy[currentLanguage] || window.JSGStudyContinuation?.copy.en;
+        const career = study ? window.JSGStudyCareer?.summary(state, {...a, goal:m.goal}, currentLanguage) : null;
         const amount = value => typeof value === "number" && Number.isFinite(value) && value >= 0 ? formatMoney(value, "JPY") : c.unknown;
         const month = value => /^20\d{2}-(0[1-9]|1[0-2])$/.test(value) ? new Intl.DateTimeFormat(accountLocale(), { year: "numeric", month: "long" }).format(new Date(`${value}-01T12:00:00`)) : c.unknown;
+        destinationCopy.querySelector("p").append(` · ${month(study ? state.start : a.targetDate)}`);
+        // Only explicitly saved stages are shown; a planned degree or job is not a qualification.
+        const stages = document.createElement("ol"); stages.className = "account-route-stages"; stages.setAttribute("aria-label", v.stages);
+        const addStage = (type, name, note) => {
+            const row = document.createElement("li"); row.dataset.stageType = type;
+            row.append(text("span", String(stages.children.length + 1).padStart(2, "0"), "account-stage-number"));
+            const body = document.createElement("div"); body.append(text("span", v[type] || c.types[type] || c.types[m.goal], "account-stage-type"), text("strong", name));
+            if (note) body.append(text("small", note));
+            row.append(body); stages.append(row);
+        };
+        if (study) {
+            const school = JSGStudyPlan.schools(JSGGuideCatalog).find(s => s.id === state.school);
+            if (school) destinationCopy.querySelector("h3").textContent = `${JSGGuideCatalog.campusName(school, state.city)} · ${state.months} ${c.month}`;
+            addStage(school?.type || "study", school ? JSGGuideCatalog.campusName(school, state.city) : route.title, `${state.months} ${c.month}`);
+            if (path) {
+                const second = JSGStudyContinuation.normalize(state.continuation, state);
+                const school = JSGStudyPlan.schools(JSGGuideCatalog).find(s => s.id === second.school);
+                addStage(second.type, school ? JSGGuideCatalog.campusName(school, second.city) : v.nextStudy, JSGGuideCatalog.cityLabel(second.city, currentLanguage) || c.unknown);
+            }
+        } else addStage(m.goal, route.title);
+        if (career) addStage("work", career.path, [career.sector, career.city, v.intention].filter(Boolean).join(" · "));
+        // A single stage is already described in the destination header.
+        if (stages.children.length > 1) host.append(stages);
+        if (career) host.append(text("p", v.careerCosts, "planner-muted"));
+        // Keep incomplete or conflicting stage choices visible even when details are closed.
+        if (path && path.status !== "ready") host.append(text("p", path.status === "overlap" ? pathCopy.overlap : pathCopy.incomplete, "planner-balance-note"));
+        const edit = text("a", study ? c.edit : c.open, "btn btn-primary");
+        edit.href = `personal-route.html?saved=${m.goal}${study ? "&edit=study" : ""}#result`;
+        edit.dataset.routeFocus = "edit"; host.append(edit);
+        const estimate = document.createElement("details"); estimate.className = "planner-disclosure"; estimate.dataset.routeSection = "estimate"; estimate.open = Boolean(expanded.get("estimate"));
+        const estimateSummary = text("summary", v.details); estimateSummary.dataset.routeFocus = "estimate"; estimate.append(estimateSummary);
+        if (budget && Number.isFinite(budget.total)) {
+            const preview = text("span", `${budget.complete ? v.estimate : v.incomplete}: ${amount(budget.totalLow === budget.total ? budget.total : budget.totalLow)}${Number.isFinite(budget.totalLow) && budget.totalLow !== budget.total ? ` – ${amount(budget.total)}` : ""}`, "account-estimate-preview");
+            // Older saved estimates may not contain a lower bound.
+            if (!Number.isFinite(budget.totalLow)) preview.textContent = `${budget.complete ? v.estimate : v.incomplete}: ${amount(budget.total)}`;
+            estimateSummary.append(preview);
+        }
+        estimate.append(text("p", v.separation, "planner-muted"));
+        host.append(estimate);
         const facts = document.createElement("dl"); facts.className = "account-route-facts";
         const fact = (name, value, kind) => { const cell = document.createElement("div"); if (kind) cell.dataset.fact = kind; cell.append(text("dt", name), text("dd", value)); facts.append(cell); };
         fact(c.city, window.JSGGuideCatalog?.cityLabel(study ? state.city : a.city, currentLanguage) || c.unknown);
@@ -72,22 +123,20 @@
         if (path) {
             fact(pathCopy.next, path.name || c.unknown);
             fact(pathCopy.finish, month(path.end));
-            host.append(text("p", path.status === "overlap" ? pathCopy.overlap : path.status !== "ready" ? pathCopy.incomplete : pathCopy.planNote, "planner-muted"));
+            estimate.append(text("p", path.status === "overlap" ? pathCopy.overlap : path.status !== "ready" ? pathCopy.incomplete : pathCopy.planNote, "planner-muted"));
         }
         if (budget) {
             const budgetLabels = { ru: ["Подготовить к приезду · часть бюджета", "Оценка пересчитана по сохранённым настройкам и текущему справочнику. Это не подтверждённый счёт."], en: ["Prepare before arrival · part of budget", "Estimate recalculated from saved settings and the current catalogue, not a confirmed invoice."], jp: ["来日前の準備資金・総予算の一部", "保存した設定と現在の資料による再計算です。確定した請求額ではありません。"] }[currentLanguage] || ["Prepare before arrival", "Planning estimate"];
             const range = (low, high) => typeof low === "number" && low !== high ? `${amount(low)} – ${amount(high)}` : amount(high);
             fact(path ? budget.complete ? pathCopy.total : pathCopy.partial : budget.complete ? c.total : c.partial, range(budget.totalLow, budget.total), "total");
-            if (budget.version === 1) { fact(budgetLabels[0], range(budget.startupLow, budget.startup)); host.append(text("p", budgetLabels[1], "planner-muted")); }
+            if (budget.version === 1) { fact(budgetLabels[0], range(budget.startupLow, budget.startup)); estimate.append(text("p", budgetLabels[1], "planner-muted")); }
             fact(c.monthly, state.rent === null || state.living === null ? c.unknown : amount(budget.monthly));
             fact(c.funds, amount(state.funds));
             if (budget.complete) fact(c.gap, amount(budget.gap));
         } else fact(c.budget, amount(a.budget));
-        host.append(facts);
+        estimate.append(facts);
         const actions = document.createElement("div"); actions.className = "account-route-actions";
-        const edit = text("a", study ? c.edit : c.open, "btn btn-primary");
-        edit.href = `personal-route.html?saved=${m.goal}${study ? "&edit=study" : ""}#result`;
-        actions.append(edit); host.append(actions, text("p", c.note, "planner-muted"));
+        estimate.append(actions, text("p", c.note, "planner-muted"));
         if (budget?.complete) {
             const goal = text("button", c.goal, "btn btn-secondary"); goal.type = "button";
             goal.addEventListener("click", () => {
@@ -99,16 +148,18 @@
                 form.elements.targetAmount.value = budget.total;
                 form.elements.targetDate.value = `${state.start}-01`;
             });
-            actions.append(goal); host.append(text("p", c.goalNote, "planner-muted"));
+            goal.dataset.routeFocus = "goal";
+            actions.append(goal); estimate.append(text("p", c.goalNote, "planner-muted"));
         }
         const tasks = routeTasks(route, accountState.checklistItems);
         const done = tasks.items.filter(task => task.completed).length;
-        const progressLabel = text("h3", `${c.progress} · ${done} / ${tasks.expected} ${c.done}`);
+        const progressLabel = text("summary", `${c.progress} · ${done} / ${tasks.expected} ${c.done}`); progressLabel.dataset.routeFocus = "preparation";
+        const details = document.createElement("details"); details.className = "planner-disclosure"; details.dataset.routeSection = "preparation"; details.open = Boolean(expanded.get("preparation"));
         const progress = document.createElement("progress"); progress.className = "planner-progress"; progress.max = tasks.expected; progress.value = done; progress.setAttribute("aria-label", progressLabel.textContent);
-        host.append(progressLabel, progress);
+        details.append(progressLabel, progress); host.append(details);
         // Missing imports remain pending, not complete or actionable checkboxes.
         const rail = window.JSGAccountVisuals?.steps(tasks.keys.map(key => tasks.items.find(task => task.itemKey === key)?.completed));
-        if (rail) host.append(rail);
+        if (rail) details.append(rail);
         const next = tasks.items.find(task => !task.completed);
         const taskRow = task => {
             const row = createPlannerTask(task, true);
@@ -121,22 +172,15 @@
             }, { capture: true });
             return row;
         };
-        host.append(text("h4", c.next));
-        if (next) {
-            const item = taskRow(next);
-            item.querySelector("input").dataset.routeFocus = "next";
-            host.append(item);
-        } else host.append(text("p", tasks.items.length < tasks.expected ? c.missing : c.complete));
-        if (next && tasks.items.length < tasks.expected) host.append(text("p", c.missing, "planner-muted"));
-        const details = document.createElement("details"); details.open = Boolean(expanded);
-        const summary = text("summary", c.all); summary.dataset.routeFocus = "details"; details.append(summary);
+        if (!next) details.append(text("p", tasks.items.length < tasks.expected ? c.missing : c.complete));
+        if (next && tasks.items.length < tasks.expected) details.append(text("p", c.missing, "planner-muted"));
         for (const task of tasks.items) {
             const row = taskRow(task);
-            row.querySelector("input").dataset.routeFocus = task.id;
+            row.querySelector("input").dataset.routeFocus = task === next ? "next" : task.id;
             details.append(row);
         }
-        host.append(details, text("p", c.scope, "planner-muted"));
-        if (priorFocus) ([...host.querySelectorAll("[data-route-focus]")].find(el => el.dataset.routeFocus === priorFocus) || summary).focus();
+        details.append(text("p", c.scope, "planner-muted"));
+        if (priorFocus) ([...host.querySelectorAll("[data-route-focus]")].find(el => el.dataset.routeFocus === priorFocus) || progressLabel).focus();
     }
     window.addEventListener("languageChanged", () => { if (accountState.user) render(); });
     window.JSGAccountRoute = Object.freeze({ render, routeTasks });

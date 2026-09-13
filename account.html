@@ -14,7 +14,7 @@
     <link rel="stylesheet" href="assets/css/account-route.css?v=route-hub-v1">
 <link rel="stylesheet" href="assets/css/site-ui.css?v=site-audit-v1">
 <link rel="stylesheet" href="assets/css/housing-guide.css?v=housing-costs-v2">
-<link rel="stylesheet" href="assets/css/account-visuals.css?v=account-visual-v1">
+    <link rel="stylesheet" href="assets/css/account-visuals.css?v=account-simple-v1">
 <meta name="theme-color" content="#f4f6fc">
 </head>
 <body class="account-page site-refresh">
@@ -165,6 +165,9 @@
         <div class="planner-shell">
             <aside class="planner-sidebar">
                 <div class="planner-brand"><span class="planner-mark" aria-hidden="true">日</span><div>Japan Start<small data-i18n="plannerSubtitle">Мой путь в Японию</small></div></div>
+                <label class="account-field planner-mobile-nav"><span data-i18n="plannerNavigation">Разделы кабинета</span><select id="plannerSectionSelect">
+                    <option value="overview" data-i18n="viewOverview">Обзор</option><option value="budget" data-i18n="viewBudget">Бюджет</option><option value="tasks" data-i18n="viewTasks">Подготовка</option><option value="housing" data-i18n="viewHousing">Жильё и переезд</option><option value="saved" data-i18n="viewSaved">Сохранённое</option><option value="profile" data-i18n="viewProfile">Профиль</option>
+                </select></label>
                 <nav class="planner-nav" data-i18n-aria-label="plannerNavigation" aria-label="Разделы кабинета">
                     <button type="button" data-view="overview" aria-current="page" aria-controls="view-overview"><span aria-hidden="true">▦</span><span data-i18n="viewOverview">Обзор</span></button>
                     <button type="button" data-view="budget" aria-controls="view-budget"><span aria-hidden="true">¥</span><span data-i18n="viewBudget">Бюджет</span></button>
@@ -173,11 +176,6 @@
                     <button type="button" data-view="saved" aria-controls="view-saved"><span aria-hidden="true">☆</span><span data-i18n="viewSaved">Сохранённое</span></button>
                     <button type="button" data-view="profile" aria-controls="view-profile"><span aria-hidden="true">⚙</span><span data-i18n="viewProfile">Профиль</span></button>
                 </nav>
-                <div class="planner-sidebar-plan">
-                    <label class="account-field"><span data-i18n="activePlanLabel">Текущий план</span><select id="planSelect"></select></label>
-                    <button class="btn btn-secondary" id="newPlanBtn" type="button" data-i18n="newPlanButton">+ Новый план</button>
-                    <p class="planner-sidebar-note" data-i18n="planScope">У каждого плана свой бюджет. Задачи и сохранения общие для аккаунта.</p>
-                </div>
                 <div class="planner-sidebar-bottom"><p class="planner-sidebar-note" data-i18n="cloudStorageNote">Твои планы сохраняются в аккаунте и доступны на других устройствах.</p><a href="index.html" class="planner-link" data-i18n="backToGuide">← К путеводителю</a></div>
             </aside>
             <div class="planner-content">
@@ -187,42 +185,39 @@
                 </div>
 
                 <section class="planner-view" id="view-overview" aria-labelledby="plannerViewTitle">
-                    <article class="account-panel planner-card account-route" id="accountRoute" aria-labelledby="accountRouteHeading"></article>
-                    <div class="planner-onboarding" id="plannerOnboarding" hidden><h2 data-i18n="onboardingTitle">Начнём с твоей цели</h2><p data-i18n="onboardingText">Укажи, сколько хочешь накопить и к какой дате. Здесь появится твой план накоплений.</p><button type="button" class="btn btn-primary" data-edit-plan data-i18n="setupGoal">Настроить цель</button></div>
-                    <div class="planner-grid">
-                        <div>
+                    <div class="planner-overview-top">
+                        <article class="account-panel planner-card planner-next-card"><div class="planner-card-head"><div><h2 data-i18n="nextSteps">Следующий шаг</h2><p id="overviewTaskProgress"></p></div><button type="button" class="planner-link" data-go-view="tasks" data-i18n="allTasks">Все задачи</button></div><div id="overviewTasks"></div><button id="overviewQuickTask" type="button" class="planner-link" data-go-view="tasks" data-focus="checklistTitleInput" data-i18n="quickTask">+ Добавить задачу</button></article>
                             <article class="account-panel planner-card planner-goal-card">
-                                <div class="planner-card-head"><div><p id="overviewPlanType"></p><h2 id="overviewPlanName"></h2></div><button class="planner-link" type="button" data-edit-plan data-i18n="editButton">Изменить</button></div>
+                                <div class="planner-card-head"><div><h2 id="overviewPlanType"></h2><p id="overviewPlanName"></p></div><button class="planner-link" type="button" data-edit-plan data-i18n="editButton">Изменить</button></div>
+                                <div class="planner-onboarding" id="plannerOnboarding" hidden><p data-i18n="onboardingText">Укажи, сколько хочешь накопить и к какой дате.</p><button type="button" class="btn btn-primary" data-edit-plan data-i18n="setupGoal">Настроить цель</button></div>
                                 <div class="planner-savings-visual"><div><span class="planner-muted" data-i18n="savedSummary">Накоплено</span><strong class="planner-goal-number" id="summarySaved">—</strong>
                                 <p class="planner-muted"><span data-i18n="targetSummary">Цель</span>: <strong id="summaryTarget">—</strong></p></div><div class="planner-goal-ring" id="goalProgressRing" aria-hidden="true" hidden><strong id="goalProgressValue">0%</strong></div></div>
                                 <progress class="planner-progress" id="goalProgressBar" max="100" value="0" data-i18n-aria-label="goalProgress" aria-label="Прогресс цели"></progress>
                                 <div class="planner-line"><span id="summaryRemaining">—</span></div>
-                                <div class="planner-insights">
+                                <div class="planner-quick-actions"><button type="button" class="btn btn-primary" data-add-entry="saving" data-i18n="quickSaving">+ Пополнить накопления</button><button type="button" class="planner-link" data-go-view="budget" data-i18n="openBudget">Открыть бюджет</button></div>
+                                <p class="planner-muted planner-budget-clarity" data-i18n="budgetSeparation">Твои записи о деньгах. Расчёт маршрута — отдельно, ниже.</p>
+                                <details class="planner-disclosure"><summary data-i18n="savingsDetails">План накоплений и дата цели</summary><div class="planner-insights">
                                     <div><span data-i18n="monthlySaving">Откладывать в месяц</span><strong id="monthlySavingValue">—</strong><span id="monthlySavingHint"></span></div>
                                     <div><span data-i18n="untilGoal">До целевой даты</span><strong id="goalCountdown">—</strong><span id="goalDateHint"></span></div>
-                                </div>
-                                <div class="planner-quick-actions"><button type="button" class="btn btn-primary" data-add-entry="saving" data-i18n="quickSaving">+ Пополнить накопления</button><button type="button" class="btn btn-secondary" data-go-view="budget" data-i18n="openBudget">Открыть бюджет</button></div>
+                                </div><p class="planner-muted" data-i18n="savingsAccounting">Накопления — отдельный счётчик цели. Они не вычитаются из баланса и не учитываются как доход повторно.</p></details>
                             </article>
-                            <div class="planner-stats">
-                                <article class="account-panel planner-stat"><span data-i18n="expensesSummary">Расходы</span><strong id="summaryExpenses">—</strong><small data-i18n="expensesSummaryHint">Все записанные траты</small></article>
-                                <article class="account-panel planner-stat"><span data-i18n="balanceSummary">Баланс</span><strong id="summaryBalance">—</strong><small data-i18n="balanceSummaryHint">Доходы минус расходы</small></article>
-                            </div>
-                            <p class="planner-muted" data-i18n="savingsAccounting">Накопления — отдельный счётчик цели. Они не вычитаются из баланса и не учитываются как доход повторно.</p>
-                        </div>
-                        <div>
-                            <article class="account-panel planner-card"><div class="planner-card-head"><div><h2 data-i18n="nextSteps">Ближайшие шаги</h2><p id="overviewTaskProgress"></p></div><button type="button" class="planner-link" data-go-view="tasks" data-i18n="allTasks">Все задачи</button></div><div id="overviewTasks"></div><button type="button" class="planner-link" data-go-view="tasks" data-focus="checklistTitleInput" data-i18n="quickTask">+ Добавить задачу</button></article>
-                            <article class="account-panel planner-card"><h2 data-i18n="usefulFromGuide">Полезное на сайте</h2><div class="planner-guide-links">
+                    </div>
+                    <article class="account-panel planner-card account-route" id="accountRoute" aria-labelledby="accountRouteHeading"></article>
+                    <details class="account-panel planner-card planner-disclosure planner-guide-disclosure"><summary data-i18n="usefulFromGuide">Полезное на сайте</summary><div class="planner-guide-links">
                                 <a href="move.html#study"><img src="assets/images/move/study-goal-card.webp" width="72" height="72" alt="" loading="lazy"><div><strong data-i18n="guideSchools">Учёба и школы</strong><small data-i18n="guideSchoolsHint">Выбрать направление и сохранить варианты</small></div><span aria-hidden="true">↗</span></a>
                                 <a href="travel.html#tripBudgetCalculator"><img src="assets/images/travel/tokyo-card.webp" width="72" height="72" alt="" loading="lazy"><div><strong data-i18n="guideCalculator">Калькулятор поездки</strong><small data-i18n="guideCalculatorHint">Оценить расходы перед поездкой</small></div><span aria-hidden="true">↗</span></a>
                                 <a href="travel.html#travelPlanner"><img src="assets/images/travel/kyoto-card.webp" width="72" height="72" alt="" loading="lazy"><div><strong data-i18n="guideRoutes">Города и маршруты</strong><small data-i18n="guideRoutesHint">Выбрать места для своего путешествия</small></div><span aria-hidden="true">↗</span></a>
                                 <a href="move.html#student-life"><img src="assets/images/travel/osaka-card.webp" width="72" height="72" alt="" loading="lazy"><div><strong data-i18n="guideArrival">Первые дни в Японии</strong><small data-i18n="guideArrivalHint">Быт и подготовка к переезду</small></div><span aria-hidden="true">↗</span></a>
-                            </div></article>
-                        </div>
-                    </div>
+                    </div></details>
                 </section>
 
                 <section class="planner-view" id="view-budget" aria-labelledby="plannerViewTitle" hidden>
                     <div class="planner-card-head"><p class="planner-muted" id="budgetPlanCaption"></p><button type="button" class="planner-link" data-edit-plan data-i18n="planSettingsTitle">Настройки бюджета</button></div>
+                    <details class="planner-disclosure" id="budgetChooser"><summary data-i18n="budgetSwitcher">Выбрать или создать бюджет</summary><div class="planner-budget-picker"><label class="account-field"><span data-i18n="budgetChoice">Бюджет накоплений и расходов</span><select id="planSelect"></select></label><button class="btn btn-secondary" id="newPlanBtn" type="button" data-i18n="newPlanButton">+ Новый бюджет</button></div><p class="planner-muted" data-i18n="planScope">Бюджеты хранят твои денежные записи. Маршруты, задачи и сохранения не меняются при переключении бюджета.</p></details>
+                    <div class="planner-stats">
+                        <article class="account-panel planner-stat"><span data-i18n="expensesSummary">Расходы</span><strong id="summaryExpenses">—</strong><small data-i18n="expensesSummaryHint">Все записанные траты</small></article>
+                        <article class="account-panel planner-stat"><span data-i18n="balanceSummary">Баланс</span><strong id="summaryBalance">—</strong><small data-i18n="balanceSummaryHint">Доходы минус расходы</small></article>
+                    </div>
                     <a class="planner-link" href="videos.html#student-budget" data-i18n="videoBudgetOpen">Мои реальные расходы: смотреть видео →</a>
                     <div class="planner-grid">
                         <article class="account-panel planner-card">
@@ -316,11 +311,14 @@
 <script src="assets/js/study-plan.js?v=housing-guide-v1"></script>
 <script src="assets/js/route-budget.js?v=unified-budget-v1"></script>
 <script src="assets/js/study-continuation.js?v=study-path-v1"></script>
+<script src="assets/js/work-explorer.js?v=study-career-v1"></script>
+<script src="assets/js/work-guide.js?v=beginner-plan-v1"></script>
+<script src="assets/js/study-career.js?v=study-career-v1"></script>
 <script src="assets/js/account-visuals.js?v=account-visual-v1"></script>
-<script src="assets/js/account-route.js?v=account-visual-v1"></script>
+<script src="assets/js/account-route.js?v=account-simple-v1"></script>
 <script src="assets/js/account-housing.js?v=account-visual-v1"></script>
-<script src="assets/js/account-planner.js?v=account-visual-v1"></script>
-<script src="assets/js/account.js?v=account-visual-v1"></script>
+<script src="assets/js/account-planner.js?v=account-simple-v1"></script>
+<script src="assets/js/account.js?v=account-simple-v1"></script>
 <script src="assets/js/site-ui.js?v=design-v1"></script>
 </body>
 </html>
