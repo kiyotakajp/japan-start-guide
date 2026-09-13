@@ -26,7 +26,7 @@
         rail: ["ISA · Railway", "https://www.ssw.go.jp/en/about/visa/railway_1/"]
     };
     const targets = ["undecided", "company", "ssw", "transfer", "hsp", "baito"];
-    const sectors = ["undecided", "accommodation", "manufacturing", "care", "driving", "rail", "food", "other"];
+    const sectors = ["undecided", ...root.JSGWorkExplorer.sectors.map(field=>field.id), "other"];
     const copy = {
         ru: {
             heading: "Твой рабочий путь", choose: "Рассмотреть этот путь", other: "Другие рабочие пути", compare: "С чего начать сравнение", requirements: "Что нужно проверить", search: "Где искать работу", steps: "Три ближайших шага", documents: "Документы и порядок действий", offer: "Что спросить у работодателя", more: "Какие ещё бывают статусы", source: "Официальные условия", checked: "Сверено", note: "Это ориентир, не решение о выдаче визы. «Рабочая виза» — общее название: вид деятельности определяет подходящий статус пребывания. Проверь актуальные условия у ISA и своего консульства.",
@@ -100,8 +100,8 @@
     };
     const text = lang => copy[lang] || copy.ru;
     const normalize = a => ({ workTarget: targets.includes(a?.workTarget) ? a.workTarget : "undecided", workSector: a?.workTarget === "ssw" && sectors.includes(a.workSector) ? a.workSector : "undecided" });
-    const options = lang => ({workTarget:targets.map((id,i)=>[id,text(lang).targetLabels[i]]),workSector:sectors.map((id,i)=>[id,text(lang).sectorLabels[i]])});
-    const questions = lang => ({workTarget:text(lang).question,workSector:text(lang).sectorQuestion});
+    const options = lang => ({workTarget:targets.map(id=>[id,root.JSGWorkExplorer.pathLabel(id,lang)]),workSector:[["undecided",text(lang).sectorLabels[0]],...root.JSGWorkExplorer.fieldOptions(lang),["other",text(lang).sectorLabels.at(-1)]]});
+    const questions = lang => ({workTarget:text(lang).question,workSector:[text(lang).sectorQuestion[0],{ru:"Сначала группа занятий. Подробности — внутри карточки.",en:"Start with a group of activities. Details are inside each card.",jp:"まず仕事のグループから。詳細は各カードで確認できます。"}[lang]||text(lang).sectorQuestion[1]]});
     const languageAdvice = (a,lang) => normalize(a).workTarget === "ssw" ? text(lang).sswLanguage : normalize(a).workTarget === "baito" ? text(lang).paths.baito[2][0] : text(lang).language;
     function recommendation(a,lang) {
         const {workTarget} = normalize(a), c=text(lang), p=c.paths[workTarget];
@@ -124,7 +124,7 @@
             const grid=node("div",undefined,"work-route-options"); parent.append(grid);
             const recommended=["bachelor","master"].includes(a.education)?"company":"ssw";
             for(const id of targets.filter(id=>id!=="undecided")) {
-                const p=c.paths[id], card=node("article"); card.append(node("h4",p[0]),node("p",p[1]));
+                const p=c.paths[id], card=node("article"); card.append(node("h4",root.JSGWorkExplorer.pathLabel(id,lang)),node("p",p[1]));
                 if(!chosen && id===recommended) card.append(node("p",id==="company"?c.suggestedDegree:c.suggestedPractical,"work-note"));
                 const b=node("button",c.choose,"btn btn-secondary"); b.type="button"; b.dataset.workChoose=id; b.disabled=busy();
                 b.setAttribute("aria-pressed",String(id===state.workTarget));
@@ -133,6 +133,7 @@
         }
         if(!chosen) picker(requirements);
         else {
+            root.JSGWorkExplorer.explainResult(requirements,state.workTarget,lang);
             requirements.append(node("p",chosen[0],"work-selected"),list(chosen[2]),node("p",languageAdvice(a,lang)));
             if(["none","n5"].includes(a.japanese)) requirements.append(node("p",c.lower,"work-note"));
             if(state.workTarget==="company" && !["bachelor","master"].includes(a.education))requirements.append(node("p",c.noDegree,"work-caution"));
@@ -140,9 +141,9 @@
                 const label=node("label",c.sectorQuestion[0]), select=node("select"); select.dataset.workSector="";
                 for(const [id,title] of options(lang).workSector) {const o=node("option",title);o.value=id;o.selected=id===state.workSector;select.append(o);}
                 select.disabled=busy();select.addEventListener("change",()=>{if(!busy())onChange({workSector:select.value});});label.append(select);requirements.append(label);
-                if(["driving","rail"].includes(state.workSector))requirements.append(node("p",c.drivingLanguage,"work-caution"),link(state.workSector));
-                if(state.workSector==="care")requirements.append(node("p",c.careLanguage),link("care"));
-                if(state.workSector==="food")requirements.append(node("p",c.foodWarning,"work-caution"),link("food"));
+                const fieldInfo=node("section",undefined,"work-selected-field");fieldInfo.append(node("h4",root.JSGWorkExplorer.label("fieldHeading",lang)));
+                root.JSGWorkExplorer.fieldBody(fieldInfo,state.workSector,lang);
+                if(fieldInfo.children.length>1)requirements.append(fieldInfo);
                 if(["partner","family"].includes(a.companions))requirements.append(node("p",c.family,"work-caution"));
                 requirements.append(link("ssw",c.allSectors));
             }

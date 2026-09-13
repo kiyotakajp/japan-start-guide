@@ -29,6 +29,7 @@ const housingDataSource = await read("assets/js/housing-data.js");
 const housingGuideSource = await read("assets/js/housing-guide.js");
 const quizSource = await read("assets/js/route-quiz.js");
 const workSource = await read("assets/js/work-guide.js");
+const explorerSource = await read("assets/js/work-explorer.js");
 
 async function fixture(language = "ru", { url = "https://guide.example/personal-route.html", account, storage = {} } = {}) {
     const dom = new JSDOM(html, { url, runScripts: "outside-only", pretendToBeVisual: true });
@@ -44,6 +45,7 @@ async function fixture(language = "ru", { url = "https://guide.example/personal-
     runInContext(catalogSource, dom.getInternalVMContext());
     runInContext(institutionSource, dom.getInternalVMContext());
     runInContext(collegeSource, dom.getInternalVMContext());
+    runInContext(explorerSource, dom.getInternalVMContext());
     runInContext(workSource, dom.getInternalVMContext());
     runInContext(matcherSource, dom.getInternalVMContext());
     runInContext(pathSource, dom.getInternalVMContext());
@@ -125,6 +127,90 @@ test("work quiz branches into route and SSW field without leaking into travel", 
         const answers=JSON.parse(w.localStorage.getItem("jsgPersonalRouteResultV1"));
         assert.equal(answers.workTarget,"undecided"); assert.equal(answers.workSector,"undecided");
         assert.equal(d.querySelector(".work-guide"),null);
+        assert.deepEqual(ctx.errors,[]);
+    } finally {ctx.dom.window.close();}
+});
+
+test("beginners can read each work route before choosing without changing their plan", async () => {
+    const ctx=await fixture(), {document:d,window:w}=ctx;
+    try {
+        d.querySelector('[name=goal][value=work]').click();d.getElementById("routeNext").click();
+        const group=()=>d.querySelector('[data-quiz-options=workTarget]');
+        assert.equal(group().querySelectorAll('.work-explorer-paths > details').length,5);
+        assert.equal(group().querySelectorAll('details[open]').length,0);
+        for(const id of ["company","ssw","transfer","hsp","baito"]) {
+            const card=group().querySelector(`[data-work-option=${id}]`);
+            assert.ok(card.querySelector('summary span').textContent.length>15);
+            assert.equal(card.querySelectorAll('.work-explanation').length,4);
+            card.open=true;card.dispatchEvent(new w.Event("toggle"));
+            assert.equal(group().querySelectorAll('.work-explorer-paths > details[open]').length,1);
+            assert.equal(d.querySelector('[name=workTarget]').value,"undecided");
+        }
+        const baito=group().querySelector('[data-work-option=baito]');
+        baito.querySelector('[data-quiz-value=baito]').click();
+        assert.equal(d.getElementById("routeForm").dataset.quizQuestion,"workTarget");
+        assert.match(group().querySelector('[data-work-selection]').textContent,/Учёба с подработкой/);
+        group().querySelector('[data-work-option=company]').open=true;
+        group().querySelector('[data-work-option=company]').dispatchEvent(new w.Event("toggle"));
+        for(const lang of ["en","jp","ru"]) {
+            w.appI18n.changeLanguage(lang);await tick();
+            assert.equal(d.querySelector('[name=workTarget]').value,"baito");
+            assert.equal(group().querySelector('[data-work-option=company]').open,true);
+            assert.equal(group().querySelectorAll('.work-explorer-paths > details[open]').length,1);
+            assert.match(group().querySelector('.work-glossary').textContent,/COE/);
+            if(lang!=="ru")assert.doesNotMatch(group().textContent,/[А-Яа-яЁё]/);
+        }
+        const style=d.createElement("style");style.textContent=await read("assets/css/work-guide.css");d.head.append(style);
+        assert.ok(style.sheet.cssRules.length>30);
+        assert.equal(w.getComputedStyle(group().querySelector('.work-explorer-card > summary')).overflowWrap,"anywhere");
+        assert.deepEqual(ctx.errors,[]);
+    } finally {ctx.dom.window.close();}
+});
+
+test("all 19 SSW fields are grouped, explained, selectable, translated and persist without invented availability", async () => {
+    const saved=[],ctx=await fixture("ru",{account:{ready:Promise.resolve(true),saveItem:async item=>{saved.push(item);return true;},saveChecklistItems:async()=>true}});
+    const {document:d,window:w}=ctx;
+    try {
+        d.querySelector('[name=goal][value=work]').click();d.getElementById("routeNext").click();
+        d.querySelector('[data-quiz-options=workTarget] [data-quiz-value=ssw]').click();d.getElementById("routeNext").click();
+        const group=()=>d.querySelector('[data-quiz-options=workSector]');
+        assert.equal(w.JSGWorkExplorer.sectors.length,19);
+        assert.equal(new Set(w.JSGWorkExplorer.sectors.map(f=>f.id)).size,19);
+        assert.equal(group().querySelectorAll('.work-field-group').length,4);
+        assert.equal(group().querySelectorAll('.work-field-group[open]').length,0);
+        assert.equal(group().querySelectorAll('.work-field-list [data-quiz-value]').length,19);
+        for(const field of w.JSGWorkExplorer.sectors) {
+            const card=group().querySelector(`[data-work-option=${field.id}]`);
+            assert.ok(card.querySelector('summary span').textContent);
+            assert.equal(new URL(card.querySelector('a').href).hostname,"www.ssw.go.jp");
+            if(field.pending) {
+                assert.match(card.textContent,/ещё готовится/);
+                assert.doesNotMatch(card.textContent,/N4\+/);
+            }
+            card.closest('.work-field-group').open=true;card.open=true;
+            card.querySelector('[data-quiz-value]').click();
+            assert.equal(d.querySelector('[name=workSector]').value,field.id);
+            assert.equal(card.querySelector('button').getAttribute('aria-pressed'),"true");
+        }
+        assert.match(group().querySelector('[data-work-option=driving]').textContent,/Грузовики:.*N4\+.*Такси и автобусы:.*N3\+/s);
+        assert.match(group().querySelector('[data-work-option=rail]').textContent,/N3\+.*остальных.*N4\+/s);
+        assert.match(group().querySelector('[data-work-option=food]').textContent,/13 апреля 2026/);
+        assert.doesNotMatch(group().querySelector('[data-work-option=foodproduction]').textContent,/приостановк/);
+        for(const lang of ["en","jp","ru"]) {
+            w.appI18n.changeLanguage(lang);
+            assert.equal(group().querySelectorAll('.work-field-list [data-quiz-value]').length,19);
+            if(lang!=="ru")assert.doesNotMatch(group().textContent,/[А-Яа-яЁё]/);
+        }
+        await completeRoute(ctx,{goal:"work",workTarget:"ssw",workSector:"warehouse",japanese:"n3"});
+        assert.match(d.querySelector('.work-selected-field').textContent,/ещё готовится/);
+        d.querySelector('[data-save-route]').click();await tick();
+        assert.equal(saved[0].metadata.answers.workSector,"warehouse");
+        const fresh=await fixture("jp",{url:"https://guide.example/personal-route.html?saved=work#result",account:{loadPersonalRoute:async()=>saved[0].metadata.answers}});
+        try {
+            assert.equal(fresh.document.querySelector('[data-work-sector]').value,"warehouse");
+            assert.match(fresh.document.querySelector('.work-selected-field').textContent,/準備中/);
+            assert.deepEqual(fresh.errors,[]);
+        } finally {fresh.dom.window.close();}
         assert.deepEqual(ctx.errors,[]);
     } finally {ctx.dom.window.close();}
 });

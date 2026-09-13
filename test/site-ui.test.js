@@ -16,6 +16,7 @@ const collegeSource = await read("assets/js/college-data.js");
 const profilesSource = await read("assets/js/school-profiles.js");
 const matcherSource = await read("assets/js/route-matcher.js");
 const workSource = await read("assets/js/work-guide.js");
+const explorerSource = await read("assets/js/work-explorer.js");
 
 test("catalogue details use sourced fee text in all languages without saving reference invoices", async t => {
     const { w } = await fixture(t, "move", { feature: true });
@@ -56,7 +57,7 @@ async function fixture(t, page = "index", { feature = false, hash = "" } = {}) {
     w.fetch = () => { throw new Error("Presentation tests must not access external services"); };
     // Separate classic script evaluations preserve browser load order and avoid
     // hoisting a feature's t() wrapper into the shared script's initialization.
-    for (const source of [scripts.script, catalogSource, institutionSource, collegeSource, profilesSource, workSource, matcherSource, feature && page === "move" && scripts["move-detail-copy"], feature && scripts[page], scripts["site-ui"]].filter(Boolean)) runInContext(source, dom.getInternalVMContext());
+    for (const source of [scripts.script, catalogSource, institutionSource, collegeSource, profilesSource, explorerSource, workSource, matcherSource, feature && page === "move" && scripts["move-detail-copy"], feature && scripts[page], scripts["site-ui"]].filter(Boolean)) runInContext(source, dom.getInternalVMContext());
     runInContext("window.uiTranslations = translations;", dom.getInternalVMContext());
     if (feature && page === "move") runInContext("window.moveQA = { data: moveData, getRequirementInfo, getLocalizedRequirements, getLocalizedInstitution };", dom.getInternalVMContext());
     await tick();

@@ -119,7 +119,11 @@
                     group = node("div", "", "quiz-options"); group.dataset.quizOptions = select.name;
                     group.setAttribute("role", "group"); select.closest("label").after(group); wrappers.set(select.name, group);
                 }
-                group.setAttribute("aria-label", question(select.name)[0]); group.replaceChildren();
+                group.setAttribute("aria-label", question(select.name)[0]);
+                if(root.JSGWorkExplorer?.quizOptions(group,select,getLanguage(),value=>{
+                    select.value=value;select.dispatchEvent(new Event("change",{bubbles:true}));
+                }))continue;
+                group.replaceChildren();
                 for (const option of [...select.options].filter(o => o.value)) {
                     const title = select.name === "japanese" && option.value === "none" ? c().japaneseNone : option.textContent;
                     const button = node("button", title, "quiz-option"); button.type = "button";
@@ -140,7 +144,13 @@
             for (const label of form.querySelectorAll(".route-fields label")) label.hidden = !label.contains(element) || element.tagName === "SELECT";
             for (const [name, group] of wrappers) {
                 group.hidden = name !== key;
-                for (const button of group.children) button.setAttribute("aria-pressed", String(button.dataset.quizValue === field(name).value));
+                for (const button of group.querySelectorAll("button[data-quiz-value]")) button.setAttribute("aria-pressed", String(button.dataset.quizValue === field(name).value));
+                for (const card of group.querySelectorAll("[data-work-option]")) card.dataset.selected=String(card.dataset.workOption===field(name).value);
+                const chosen=group.querySelector("[data-work-selection]");
+                if(chosen) {
+                    chosen.hidden=!field(name).value||field(name).value==="undecided";
+                    chosen.textContent=`${root.JSGWorkExplorer.label("selected",getLanguage())}: ${field(name).selectedOptions[0]?.textContent||""}`;
+                }
             }
             const [title, explanation] = question(key);
             const heading = current.querySelector("h2"), hint = current.querySelector(".route-step-heading p");

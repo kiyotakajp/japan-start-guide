@@ -29,6 +29,38 @@
 .work-search-item p { margin-bottom: 0; color: var(--ui-muted); }
 .work-steps { margin-top: 24px; padding: 20px; border-radius: 16px; background: var(--ui-soft); }
 .work-guide :is(button,a,select,summary):focus-visible { outline: 3px solid var(--ui-accent); outline-offset: 3px; }
+.quiz-options.work-explorer { display: block; min-width: 0; }
+.work-explorer h3 { margin: 0 0 10px; font-size: 1.2rem; line-height: 1.45; }
+.work-explorer p, .work-explanation p, .work-glossary p { font-size: 1rem; line-height: 1.7; margin: 8px 0 16px; overflow-wrap: anywhere; }
+.work-explorer-intro, .work-undecided p { color: var(--ui-muted); }
+.work-explorer .work-reviewed { font-size: .875rem; color: var(--ui-muted); }
+.work-undecided { margin: 20px 0; }
+.work-undecided > button { width: 100%; }
+.work-undecided p { margin-bottom: 0; font-size: .875rem; }
+.work-current-choice { padding: 12px 16px; border-left: 3px solid var(--ui-accent); border-radius: 8px; background: var(--ui-soft); overflow-wrap: anywhere; }
+.work-explorer-paths, .work-field-groups, .work-field-list { display: grid; gap: 12px; min-width: 0; }
+.work-explorer-card, .work-field-group { min-width: 0; border: 1px solid var(--ui-line); border-radius: 16px; background: var(--ui-surface); }
+.work-explorer-card > summary, .work-field-group > summary { position: relative; display: grid; gap: 5px; min-width: 0; padding: 18px 48px 18px 20px; cursor: pointer; list-style: none; line-height: 1.55; font-size: 1rem; overflow-wrap: anywhere; }
+.work-explorer-card > summary::-webkit-details-marker, .work-field-group > summary::-webkit-details-marker { display: none; }
+.work-explorer-card > summary::after, .work-field-group > summary::after { content: '+'; position: absolute; right: 20px; top: 18px; color: var(--ui-accent); font-size: 1.25rem; }
+.work-explorer-card[open] > summary::after, .work-field-group[open] > summary::after { content: '−'; }
+.work-explorer-card > summary span { color: var(--ui-muted); font-size: .9375rem; font-weight: 400; }
+.work-explorer-card[data-selected="true"] { border-color: var(--ui-accent); box-shadow: inset 3px 0 var(--ui-accent); background: var(--ui-soft); }
+.work-explorer-body { padding: 0 20px 20px; display: grid; gap: 10px; min-width: 0; }
+.work-explanation { min-width: 0; }
+.work-explanation h4 { margin: 16px 0 6px; font-size: .9375rem; line-height: 1.5; color: var(--ui-accent); }
+.work-explanation p { margin: 0; }
+.work-explorer-body button { width: 100%; margin-top: 12px; }
+.work-explorer a, .work-glossary a { font-size: .9375rem; line-height: 1.6; color: var(--ui-accent); text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
+.work-glossary a + a { margin-left: 20px; }
+.work-mini-requirements, .work-glossary { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--ui-line); }
+.work-mini-requirements > summary, .work-glossary > summary { cursor: pointer; font-size: .9375rem; line-height: 1.6; padding: 4px 0; overflow-wrap: anywhere; }
+.work-field-list { padding: 0 12px 12px; }
+.work-field-flag { color: var(--ui-accent); font-size: .875rem; font-weight: 600; }
+.work-selected-field { padding: 18px; border-radius: 14px; background: var(--ui-soft); margin: 18px 0; }
+.work-explorer :is(button,summary,a):focus-visible { outline: 3px solid var(--ui-accent); outline-offset: 3px; }
+.work-explorer [data-work-option], .work-requirements, .work-fold { scroll-margin-top: 100px; }
+@media(max-width: 600px) { .work-explorer-card > summary, .work-field-group > summary { padding-left: 16px; } .work-explorer-body { padding: 0 16px 16px; } .work-field-list { padding: 0 8px 8px; } }
 @media(max-width: 700px) { .work-route-options { grid-template-columns: minmax(0,1fr); } }
 .route-progress span[data-quiz-total="10"][data-step="1"] { width: 10%; }
 .route-progress span[data-quiz-total="10"][data-step="2"] { width: 20%; }
