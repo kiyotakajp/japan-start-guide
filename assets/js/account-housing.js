@@ -59,10 +59,11 @@
         const c=copy[language]||copy.ru, a=route?.metadata?.answers||{}, s=a.studyPlan;
         const study=route?.metadata?.goal==="study" || ["work","move"].includes(route?.metadata?.goal)&&a.languagePath==="school";
         const state=study?s:null, scope=route?route.itemKey:"general";
+        const work=route?.metadata?.goal==="work"&&!study&&a.workPlan&&window.JSGWorkBudget?JSGWorkBudget.normalize(a.workPlan,a):null;
         const steps=c.steps.map((row,i)=>({title:row[0],body:row[1],key:`${scope}:housing-v1:${i+1}`}));
         if(route?.metadata?.goal==="travel") { [steps[0].title,steps[0].body]=c.travelFirst;[steps[5].title,steps[5].body]=c.travelLast; }
         for(const step of steps)step.task=tasks.find(t=>t.category==="housing"&&t.itemKey===step.key);
-        return {steps,state,city:state?.city||a.city,start:state?.start||a.targetDate,done:steps.filter(x=>x.task?.completed).length};
+        return {steps,state,work,city:work?work.city:state?.city||a.city,start:work?work.start:state?.start||a.targetDate,done:steps.filter(x=>x.task?.completed).length};
     }
     function render() {
         const host=document.getElementById("housingPreparation");if(!host)return;
@@ -90,7 +91,7 @@
         if (window.JSGHousingGuide) {
             const guide = el("section"); host.append(guide);
             const school = window.JSGStudyPlan.schools(window.JSGGuideCatalog).find(item => item.id === m.state?.school);
-            window.JSGHousingGuide.mount(guide, { city: m.city, months: m.state?.months, housing: m.state?.housing, rent: m.state?.rent, school,
+            window.JSGHousingGuide.mount(guide, { city: m.city, months: m.work?.months??m.state?.months, housing: m.work?.housing??m.state?.housing, rent: m.work?.housingMode==="manual"?m.work.rent:m.state?.rent, school,
                 language: currentLanguage, travel: route?.metadata?.goal === "travel",
                 routeUrl: route ? `personal-route.html?saved=${route.metadata.goal}${m.state ? "&edit=study" : ""}#result` : "personal-route.html" });
         }
@@ -124,7 +125,7 @@
         panel.append(all,el("p",c.scope,"planner-scope"));host.append(panel);
         const tips=el("article",undefined,"account-panel planner-card housing-tips");tips.append(el("h2",c.compare));
         if(route?.metadata?.goal==="travel")tips.append(el("p",c.travelHint));
-        else {const indices=m.state?[["dorm","share","apartment","other"].indexOf(m.state.housing)]:[0,1,2];for(const i of indices){if(i<0)continue;const d=el("details");d.append(el("summary",c.types[i]),el("p",c.hints[i]));tips.append(d);}}
+        else {const indices=m.state?[["dorm","share","apartment","other"].indexOf(m.state.housing)]:m.work?[1,2]:[0,1,2];for(const i of indices){if(i<0)continue;const d=el("details");d.append(el("summary",c.types[i]),el("p",c.hints[i]));tips.append(d);}}
         const costs=el("details");costs.append(el("summary",c.costs),el("p",c.costNote));const ul=el("ul");c.costList.forEach(v=>ul.append(el("li",v)));costs.append(ul);
         if(m.state){for(const [key,label] of [["rent",c.rent],["setup",c.setup]]){const amount=m.state[key];costs.append(el("p",`${label}: ${amount!==null&&amount!==""&&amount!==undefined&&Number.isFinite(Number(amount))&&Number(amount)>=0?formatMoney(Number(amount),"JPY"):c.unknown}`));}costs.append(el("p",c.estimate,"planner-scope"));}
         tips.append(costs);

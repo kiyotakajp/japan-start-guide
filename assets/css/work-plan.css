@@ -1,0 +1,11 @@
+.work-plan{display:grid;gap:1.5rem;min-width:0}.work-plan [hidden]{display:none!important}
+.work-plan .trip-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}.work-plan .trip-heading h2{font-size:clamp(1.4rem,3vw,2rem);overflow-wrap:anywhere}
+.work-plan .work-guide{margin:0;padding:0;border:0;box-shadow:none;background:transparent}.work-plan .work-route-options{align-items:stretch}.work-plan .work-route-options article{display:flex;flex-direction:column;gap:.6rem;min-width:0}.work-plan .work-route-options .btn{margin-top:auto}
+.work-plan-screen{display:grid;gap:1.25rem;min-width:0}.work-plan-screen>h3,.work-plan-screen>p{margin:0}.work-plan-costs{display:grid;gap:1.25rem;align-items:start;min-width:0}
+.work-plan .btn{max-width:100%;height:auto;min-height:2.75rem;white-space:normal;overflow-wrap:anywhere}.work-plan .route-result-actions{margin:0;gap:.75rem}
+.work-plan-next{padding:1.25rem;background:var(--ui-soft);border-radius:1rem;display:grid;gap:.7rem}.work-plan-next h3,.work-plan-next p{margin:0}.work-plan-next a{justify-self:start}
+.work-plan-summary{min-width:0}.work-plan-summary details{margin-top:1rem}.work-plan-summary summary{cursor:pointer;min-height:2.75rem;line-height:1.5}.work-plan-summary a{overflow-wrap:anywhere}.work-plan-summary ul{padding-inline-start:1.25rem;line-height:1.65}.work-plan-summary .trip-breakdown{font-size:.9375rem}
+.work-plan .trip-field input[type=month]{appearance:none;-webkit-appearance:none;text-align:left;box-sizing:border-box;max-width:100%;min-width:0}.work-plan .trip-field input::-webkit-date-and-time-value{text-align:left}
+.work-plan-profile{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.75rem;margin:0}.work-plan-profile>div{padding:1rem;border-radius:.85rem;background:var(--ui-soft);min-width:0}.work-plan-profile dt{font-size:.875rem;color:var(--ui-muted)}.work-plan-profile dd{margin:.3rem 0 0;overflow-wrap:anywhere}
+@media(min-width:1000px){.work-plan-costs{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}}
+@media(max-width:600px){.work-plan .trip-tabs{gap:.4rem}.work-plan .trip-tabs button{font-size:.875rem;padding:.7rem .4rem}.work-plan-profile{grid-template-columns:1fr}.work-plan .btn{width:100%}}

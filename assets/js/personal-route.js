@@ -101,6 +101,7 @@
     let compareController = null;
     let flowController = null;
     let tripController = null;
+    let workController = null;
     const quiz = window.JSGRouteQuiz.mount(form, language);
 
     function validAnswers(data) {
@@ -379,11 +380,13 @@
     function renderResult(data, persist = true) {
         if (!validAnswers(data)) return;
         const tripStep = data.goal === "travel" ? Number(result.querySelector(".trip-plan")?.dataset.tripStep) : null;
+        const workStep = data.goal === "work" ? Number(result.querySelector(".work-plan")?.dataset.workStep) : null;
         data = { ...data, ...JSGWorkGuide.normalize(data.goal === "work" ? data : {}) };
         if(data.goal==="study")data.careerPlan=JSGStudyCareer.normalize(data.careerPlan);
         else delete data.careerPlan;
         flowController = null;
         tripController = null;
+        workController = null;
         careerController = null;
         currentAnswers = data;
         const c = copy();
@@ -476,6 +479,9 @@
             }, () => saving, tripStep);
             currentAnswers = { ...currentAnswers, tripPlan: tripController.state() };
             flowController = tripController;
+        } else if (data.goal === "work" && !studyController && window.JSGWorkPlan) {
+            result.classList.remove("route-guided", "route-calm"); delete result.dataset.flowStage;
+            window.JSGRouteFlow?.reset();
         } else flowController = window.JSGRouteFlow?.mount(result, studyController, language(), () => saving, currentAnswers) || null;
         careerController=JSGStudyCareer.mount(result,studyController,()=>currentAnswers,language(),careerPlan=>{
             if(saving)return;
@@ -494,8 +500,20 @@
             form.elements.workTarget.value = work.workTarget; form.elements.workSector.value = work.workSector;
             updateProfiles();
             renderResult({...next, ...work});
+            workController?.go(0);
             result.querySelector(".work-guide h3")?.focus();
         }, () => saving);
+        if (data.goal === "work" && !studyController && window.JSGWorkPlan) {
+            workController = JSGWorkPlan.mount(result, currentAnswers, language(), (state, message, storageError) => {
+                currentAnswers = {...currentAnswers, workPlan: state};
+                const stored = storeLocally(resultKey, currentAnswers); storeLocally(draftKey, currentAnswers);
+                result.querySelector(".route-save-status").textContent = stored ? message : storageError;
+                result.querySelector("[data-save-route]").disabled = saving;
+                result.querySelector(".route-login-link").hidden = true;
+            }, () => saving, workStep);
+            currentAnswers = {...currentAnswers, workPlan: workController.state()};
+            flowController = workController;
+        }
         if (persist) {
             storeLocally(resultKey, currentAnswers);
             storeLocally(draftKey, currentAnswers);
@@ -511,6 +529,7 @@
     async function saveToAccount(event) {
         if (saving || !currentAnswers) return;
         if (tripController && !tripController.valid()) return;
+        if (workController && !workController.valid()) return;
         const invalidCost = [...result.querySelectorAll(".study-config input, .study-continuation:not([hidden]) input")].find(field => !field.disabled && !field.closest('[data-continuation-content][hidden]') && field.value !== "" && !field.validity.valid);
         if (invalidCost) {
             result.querySelector(".route-save-status").textContent = { ru: "Исправь выделенную сумму или дату перед сохранением.", en: "Correct the highlighted amount or date before saving.", jp: "保存前に強調された金額・日付を修正してください。" }[language()];
@@ -526,6 +545,7 @@
         }
         saving = true;
         tripController?.update();
+        workController?.update();
         careerController?.update();
         compareController?.update();
         const button = event.currentTarget;
@@ -564,9 +584,14 @@
             metadata.tripBudget = { version: trip.version, total: trip.total, totalLow: trip.totalLow, complete: trip.complete, missing: trip.missing };
             metadata.recommendations = trip.route ? [{id: trip.route.id, kind: "route"}] : [];
         }
-        const routeSaved = await account.saveItem({ itemType: "route", itemKey: `personal:${currentAnswers.goal}`, title: tripController ? tripController.title() : studyController ? studyController.title() : rec.title, metadata });
+        if (workController) {
+            const work = JSGWorkBudget.calculate(snapshot.workPlan);
+            metadata.workBudget = {version: work.version, total: work.total, totalLow: work.totalLow, complete: work.complete, missing: work.missing};
+            metadata.recommendations = [];
+        }
+        const routeSaved = await account.saveItem({ itemType: "route", itemKey: `personal:${currentAnswers.goal}`, title: workController ? workController.title() : tripController ? tripController.title() : studyController ? studyController.title() : rec.title, metadata });
         const tasks = studyController ? studyController.tasks() : rec.actions.map(([title]) => title);
-        const taskItems = tripController ? tripController.tasks() : tasks.map((title, index) => ({ category: "personal-route", itemKey: studyController ? `personal-route:${snapshot.goal}:${snapshot.studyPlan.school}:stage:${index + 1}` : `personal-route:${snapshot.goal}:${rec.planKey}:${index + 1}`, title, completed: false, dueDate: null }));
+        const taskItems = workController ? workController.tasks() : tripController ? tripController.tasks() : tasks.map((title, index) => ({ category: "personal-route", itemKey: studyController ? `personal-route:${snapshot.goal}:${snapshot.studyPlan.school}:stage:${index + 1}` : `personal-route:${snapshot.goal}:${rec.planKey}:${index + 1}`, title, completed: false, dueDate: null }));
         taskItems.push(...JSGStudyCareer.tasks(snapshot,language()));
         const tasksSaved = routeSaved && await account.saveChecklistItems(taskItems);
         if (routeSaved && tasksSaved) {
@@ -575,6 +600,7 @@
             loginLink.hidden = false;
             status.textContent = tripController ? JSGTripPlan.copy[language()].saveDone : studyController ? { ru: "Учебный план, расчёт и шесть этапов добавлены в кабинет.", en: "Study plan, budget and six stages saved to your account.", jp: "留学プラン、費用計算、6つのステップを保存しました。" }[language()] : copy().accountSaved;
             if(snapshot.goal==="study"&&snapshot.careerPlan?.enabled)status.textContent=JSGStudyCareer.copy[language()].accountSaved;
+            if(workController)status.textContent=JSGWorkPlan.copy[language()].saveDone;
             button.disabled = true;
         } else {
             status.textContent = copy().saveFailed;
@@ -586,6 +612,7 @@
         } finally {
             saving = false;
             tripController?.update();
+            workController?.update();
             careerController?.update();
             compareController?.update();
             result.querySelectorAll(".study-config fieldset, .study-continuation fieldset, [data-study-school]").forEach(field => { field.disabled = false; });

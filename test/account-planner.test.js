@@ -4,7 +4,7 @@ import { readFile } from "node:fs/promises";
 import { JSDOM } from "jsdom";
 
 const html = await readFile(new URL("../account.html", import.meta.url), "utf8");
-const sources = await Promise.all(["script", "planner-model", "guide-catalog", "institution-data", "college-data", "school-fees", "school-profiles", "tuition-estimate", "housing-data", "housing-guide", "study-plan", "route-budget", "study-continuation", "work-explorer", "work-guide", "study-career", "account-visuals", "trip-rates", "trip-budget", "trip-plan", "account-route", "account-housing", "account-planner", "account"].map((name) => readFile(new URL(`../assets/js/${name}.js`, import.meta.url), "utf8")));
+const sources = await Promise.all(["script", "planner-model", "guide-catalog", "institution-data", "college-data", "school-fees", "school-profiles", "tuition-estimate", "housing-data", "housing-guide", "study-plan", "route-budget", "study-continuation", "work-explorer", "work-guide", "study-career", "account-visuals", "trip-rates", "trip-budget", "trip-plan", "work-budget", "work-plan", "account-route", "account-housing", "account-planner", "account"].map((name) => readFile(new URL(`../assets/js/${name}.js`, import.meta.url), "utf8")));
 const tick = async () => { for (let i = 0; i < 4; i++) await new Promise(setImmediate); };
 
 async function fixture(t, { signedIn = true, empty = false, failLoad = false, url = "https://guide.example/account.html" } = {}) {
@@ -65,6 +65,22 @@ async function fixture(t, { signedIn = true, empty = false, failLoad = false, ur
     assert.deepEqual(errors, []);
     return { w, document: w.document, calls, data, user, errors, retry: () => { failure = false; }, submit: async (id) => { w.document.getElementById(id).dispatchEvent(new w.Event("submit", { bubbles: true, cancelable: true })); await tick(); } };
 }
+
+test("saved work recalculates from inputs, keeps six own tasks and prefills a relocation goal without writes",async t=>{
+    const ctx=await fixture(t,{url:"https://guide.example/account.html?route=work#overview"});const {w,document:d,calls}=ctx;
+    const workPlan=w.JSGWorkBudget.normalize({city:"Kyoto",start:"2027-04",flight:100000,documents:50000,insurance:20000});
+    const answers={goal:"work",city:"tokyo",workTarget:"ssw",workSector:"hotel",japanese:"n3",workPlan};
+    const route={id:"saved-work",itemType:"route",itemKey:"personal:work",title:"Работа · Киото",metadata:{goal:"work",planKey:"work",answers,workBudget:{total:1,complete:true}}};
+    w.testAccount.state.savedItems.push(route);w.testAccount.state.checklistItems.push(...w.JSGWorkPlan.tasks(answers,"ru").map((item,index)=>({...item,id:`work-task-${index}`})));
+    const writes=()=>calls.filter(call=>call.method&&call.method!=="GET").length;const before=writes();w.JSGAccountRoute.render();
+    const host=d.getElementById("accountRoute"),data=w.JSGWorkBudget.calculate(workPlan);
+    assert.equal(host.dataset.routeKey,"personal:work");assert.match(host.querySelector(".account-destination-city").textContent,/Киото.*2027/);assert.equal(host.querySelectorAll("[data-route-task]").length,6);
+    const housing=w.JSGAccountHousing.model(route,"ru",[]);assert.equal(housing.city,"Kyoto");assert.equal(housing.start,"2027-04");assert.equal(housing.work.months,3);
+    assert.equal(w.JSGAccountRoute.routeTasks(route,w.testAccount.state.checklistItems).expected,6);
+    host.querySelector('[data-route-focus="goal"]').click();const form=d.getElementById("planForm");assert.equal(form.elements.planType.value,"move");assert.equal(Number(form.elements.targetAmount.value),data.total);assert.equal(form.elements.targetDate.value,"2027-04-01");assert.equal(writes(),before);
+    for(const lang of ["en","jp"]){w.testAccount.changeLanguage(lang);assert.doesNotMatch(host.querySelector(".work-plan-summary").textContent,/[А-Яа-яЁё]/);}
+    answers.workPlan.flight=null;w.JSGAccountRoute.render();assert.equal(host.querySelector('[data-route-focus="goal"]'),null);assert.deepEqual(ctx.errors,[]);
+});
 
 test("saved trip recalculates from owned inputs, shows five tasks and creates only a prefilled travel savings form", async t=>{
     const ctx=await fixture(t,{url:"https://guide.example/account.html?route=travel#overview"});const {w,document:d,calls}=ctx;

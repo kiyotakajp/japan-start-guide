@@ -31,7 +31,7 @@ const quizSource = await read("assets/js/route-quiz.js");
 const workSource = await read("assets/js/work-guide.js");
 const explorerSource = await read("assets/js/work-explorer.js");
 const careerSource = await read("assets/js/study-career.js");
-const tripSources = await Promise.all(["trip-rates", "trip-budget", "trip-plan"].map(name=>read(`assets/js/${name}.js`)));
+const tripSources = await Promise.all(["trip-rates", "trip-budget", "trip-plan", "work-budget", "work-plan"].map(name=>read(`assets/js/${name}.js`)));
 
 async function fixture(language = "ru", { url = "https://guide.example/personal-route.html", account, storage = {} } = {}) {
     const dom = new JSDOM(html, { url, runScripts: "outside-only", pretendToBeVisual: true });
@@ -235,9 +235,10 @@ test("SSW gives field-specific requirements, sources, family warning and usable 
         assert.match(requirements.textContent,/N4\+/); assert.match(requirements.textContent,/N3\+/);
         assert.ok(requirements.querySelector('a[href*="nursing_care_1"]'));
         assert.match(requirements.textContent,/супруга или детей/);
-        d.querySelector('.route-next a[href="#work-search"]').click();
+        d.querySelectorAll('.work-plan .trip-tabs button')[2].click();
+        d.getElementById("work-search").querySelector("summary").click();
         assert.equal(d.getElementById("work-search").open,true);
-        assert.equal(d.activeElement.tagName,"SUMMARY");
+        assert.equal(d.getElementById("work-search").closest(".work-plan-screen").hidden,false);
         assert.match(d.getElementById("work-search").textContent,/Киото/);
         setValue(w,d.querySelector('[data-work-sector]'),"food");
         assert.match(d.getElementById("work-requirements").textContent,/COE.*13 апреля 2026/);
@@ -270,7 +271,7 @@ test("work comparison is explicit, saves its path once requested, and restores f
         assert.equal(d.querySelector('[data-work-sector]').value,"care");
         assert.equal(saved.length,0);
         d.querySelector('[data-save-route]').click(); await tick();
-        assert.equal(saved.length,1); assert.equal(tasks[0].length,3);
+        assert.equal(saved.length,1); assert.equal(tasks[0].length,6);
         assert.ok(tasks[0].every(t=>t.itemKey.includes(":ssw:")));
         const answers=saved[0].metadata.answers;
         assert.equal(answers.workTarget,"ssw");assert.equal(answers.workSector,"care");
@@ -695,7 +696,7 @@ test("the completed route is fully localized and keeps answers across language c
     dom.window.close();
 });
 
-test("signed-in saving sends one route and exactly three idempotent checklist tasks", async () => {
+test("signed-in work saving sends one route and exactly six idempotent checklist tasks", async () => {
     const context = await fixture();
     await completeRoute(context, { goal: "work", japanese: "n2", experience: "3plus" });
     const savedItems = [];
@@ -711,10 +712,10 @@ test("signed-in saving sends one route and exactly three idempotent checklist ta
     assert.equal(savedItems[0].itemType, "route");
     assert.equal(savedItems[0].itemKey, "personal:work");
     assert.equal(savedItems[0].metadata.answers.goal, "work");
-    assert.equal(savedTaskSets[0].length, 3);
-    assert.equal(new Set(savedTaskSets[0].map((item) => item.itemKey)).size, 3);
+    assert.equal(savedTaskSets[0].length, 6);
+    assert.equal(new Set(savedTaskSets[0].map((item) => item.itemKey)).size, 6);
     assert.ok(savedTaskSets[0].every((item) => item.category === "personal-route" && item.title.length <= 200));
-    assert.match(context.document.querySelector(".route-save-status").textContent, /добавлены в кабинет/);
+    assert.match(context.document.querySelector(".route-save-status").textContent, /сохранены в кабинет/);
     context.dom.window.close();
 });
 
@@ -730,6 +731,34 @@ test("guest saving keeps the local result and offers account access", async () =
     assert.ok(context.document.querySelector(".trip-plan .route-result-actions"));
     assert.ok(context.window.localStorage.getItem("jsgPersonalRouteResultV1"));
     context.dom.window.close();
+});
+
+test("integrated work plan uses three screens, preserves quotes, guards invalid costs and round-trips all languages",async()=>{
+    const saved=[],taskSets=[],ctx=await fixture("ru",{account:{ready:Promise.resolve(true),saveItem:async item=>{saved.push(item);return true;},saveChecklistItems:async items=>{taskSets.push(items);return true;}}});
+    const {document:d,window:w}=ctx;
+    try{
+        await completeRoute(ctx,{goal:"work",workTarget:"company",city:"kyoto",targetDate:"2027-04",japanese:"n2",education:"bachelor",experience:"3plus",budget:1000000});
+        const set=(key,value)=>setValue(w,d.getElementById(`work-plan-${key}`),String(value));
+        const stage=i=>d.querySelectorAll(".work-plan .trip-tabs button")[i].click();
+        assert.equal(d.querySelector(".work-plan").dataset.workStep,"0");assert.equal(d.getElementById("work-plan-city").value,"Kyoto");
+        assert.equal(d.querySelectorAll(".work-plan-screen:not([hidden])").length,1);
+        assert.match(d.querySelector(".work-plan-profile").textContent,/N2|N1/);stage(1);
+        set("flight",120000);set("documents",50000);set("insurance",20000);set("months",4);
+        set("housingMode","manual");for(const [key,value]of Object.entries({rent:70000,utilities:15000,management:5000,fees:180000,deposit:70000}))set(key,value);
+        stage(0);d.querySelector('[data-work-choose=ssw]').click();assert.equal(d.getElementById("work-plan-rent").value,"70000");
+        setValue(w,d.querySelector('[data-work-sector]'),"hotel");stage(1);
+        w.appI18n.changeLanguage("en");assert.equal(d.querySelector(".work-plan").dataset.workStep,"1");assert.equal(d.getElementById("work-plan-flight").value,"120000");w.appI18n.changeLanguage("ru");
+        set("flight",-1);stage(2);assert.equal(d.querySelector(".work-plan").dataset.workStep,"1");d.querySelector('[data-save-route]').click();await tick();assert.equal(saved.length,0);
+        set("flight",120000);stage(2);d.querySelector('[data-save-route]').click();await tick();assert.equal(saved.length,1);assert.equal(saved[0].metadata.workBudget.complete,true);assert.equal(taskSets[0].length,6);
+        const keys=taskSets[0].map(x=>x.itemKey);assert.equal(new Set(keys).size,6);
+        for(const lang of ["ru","en","jp"]){
+            const restored=await fixture(lang,{url:"https://guide.example/personal-route.html?saved=work#result",account:{loadPersonalRoute:async()=>saved[0].metadata.answers}});
+            try{const el=restored.document;assert.equal(el.querySelector(".work-plan").dataset.workStep,"2");assert.equal(el.getElementById("work-plan-months").value,"4");assert.equal(el.getElementById("work-plan-rent").value,"70000");if(lang!=="ru")assert.doesNotMatch(el.querySelector(".work-plan").textContent,/[А-Яа-яЁё]/);assert.deepEqual(restored.errors,[]);}finally{restored.dom.window.close();}
+        }
+        stage(1);set("city","Tokyo");assert.equal(d.getElementById("work-plan-rent").value,"");assert.match(d.getElementById("work-search").textContent,/Токио/);assert.equal(d.getElementById("work-plan-flight").value,"120000");
+        set("housing","employer");assert.equal(d.getElementById("work-plan-housingMode").value,"manual");assert.equal(d.getElementById("work-plan-housingMode").disabled,true);
+        assert.deepEqual(ctx.errors,[]);
+    }finally{ctx.dom.window.close();}
 });
 
 test("integrated trip preserves answers, recalculates edits, saves one route and restores five tasks in all languages",async()=>{

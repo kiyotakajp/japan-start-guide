@@ -787,7 +787,7 @@ function renderSavedItems() {
         const savedGoal = saved.metadata?.goal;
         const routeAnswers = saved.metadata?.answers;
         const usesStudy = savedGoal === "study" || ["work", "move"].includes(savedGoal) && routeAnswers?.languagePath === "school";
-        const savedCity = saved.itemType === "route" ? savedGoal === "travel" && routeAnswers?.tripPlan ? JSGTripBudget.normalize(routeAnswers.tripPlan, routeAnswers).city : usesStudy ? routeAnswers?.studyPlan?.city : routeAnswers?.city : saved.metadata?.city;
+        const savedCity = saved.itemType === "route" ? savedGoal === "work" && !usesStudy && routeAnswers?.workPlan ? JSGWorkBudget.normalize(routeAnswers.workPlan, routeAnswers).city : savedGoal === "travel" && routeAnswers?.tripPlan ? JSGTripBudget.normalize(routeAnswers.tripPlan, routeAnswers).city : usesStudy ? routeAnswers?.studyPlan?.city : routeAnswers?.city : saved.metadata?.city;
         const cover = window.JSGAccountVisuals?.cityImage(savedCity, "planner-saved-cover");
         const copy = document.createElement("div");
         copy.className = "account-list-copy";
