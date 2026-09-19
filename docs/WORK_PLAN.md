@@ -39,3 +39,19 @@ Reviewed official sources to retain the existing guide's distinctions:
 This does not change the guide's existing per-notice review date or claim to refresh
 all sectors or housing snapshots. Housing sources and snapshot dates are shown in
 the calculator. Requirements must be verified with ISA, the consulate and employer.
+
+## Personalized explanation, 2026-09-19
+
+`work-readiness.js` derives three non-scored checks from existing answers:
+language, qualifications, and employer. It never treats the N5–N4 combined answer
+as a passed SSW language test, a degree as verified eligibility, or “3+ years” as
+an exact qualifying history. Employer/offer presence was not asked and remains
+explicitly unconfirmed. HR transfer, HSP, student permission, an undecided field,
+and field caveats take precedence over generic language preparation.
+
+The first screen shows short personal explanations; detailed guide content and
+the original answers remain expandable. Buttons open the actual relevant section.
+The final screen suggests one first action, and missing-budget buttons focus the
+corresponding input. No new user record, eligibility score or automatic task
+completion is introduced. Existing saved answers reproduce the explanation.
+The ISA and JETRO pages listed above were rechecked for this wording.

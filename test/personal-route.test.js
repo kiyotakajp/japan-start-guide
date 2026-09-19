@@ -31,7 +31,7 @@ const quizSource = await read("assets/js/route-quiz.js");
 const workSource = await read("assets/js/work-guide.js");
 const explorerSource = await read("assets/js/work-explorer.js");
 const careerSource = await read("assets/js/study-career.js");
-const tripSources = await Promise.all(["trip-rates", "trip-budget", "trip-plan", "work-budget", "work-plan"].map(name=>read(`assets/js/${name}.js`)));
+const tripSources = await Promise.all(["trip-rates", "trip-budget", "trip-plan", "work-budget", "work-readiness", "work-plan"].map(name=>read(`assets/js/${name}.js`)));
 
 async function fixture(language = "ru", { url = "https://guide.example/personal-route.html", account, storage = {} } = {}) {
     const dom = new JSDOM(html, { url, runScripts: "outside-only", pretendToBeVisual: true });
@@ -731,6 +731,25 @@ test("guest saving keeps the local result and offers account access", async () =
     assert.ok(context.document.querySelector(".trip-plan .route-result-actions"));
     assert.ok(context.window.localStorage.getItem("jsgPersonalRouteResultV1"));
     context.dom.window.close();
+});
+
+test("personal work guidance opens relevant hidden content and missing costs without changing answers",async()=>{
+    const ctx=await fixture();const {window:w,document:d}=ctx;
+    try{
+        await completeRoute(ctx,{goal:"work",workTarget:"company",japanese:"n5",education:"school",experience:"3plus",city:"kyoto"});
+        const tab=i=>d.querySelectorAll(".work-plan .trip-tabs button")[i].click();
+        const before=JSON.parse(w.localStorage.getItem("jsgPersonalRouteResultV1"));
+        assert.equal(d.querySelectorAll("[data-work-check]").length,3);
+        assert.equal(d.querySelector(".work-guide").parentElement.open,false);
+        d.querySelector('[data-work-open="language"]').click();assert.equal(d.querySelector(".work-plan .route-path-advice").parentElement.open,true);
+        d.querySelector('[data-work-open="requirements"]').click();assert.equal(d.querySelector(".work-guide").parentElement.open,true);assert.equal(d.activeElement.id,"work-requirements");
+        d.querySelector('[data-work-open="search"]').click();assert.equal(d.querySelector(".work-plan").dataset.workStep,"2");assert.equal(d.getElementById("work-search").open,true);
+        d.querySelector('.work-plan-screen:not([hidden]) [data-work-refine="flight"]').click();assert.equal(d.querySelector(".work-plan").dataset.workStep,"1");assert.equal(d.activeElement.id,"work-plan-flight");
+        setValue(w,d.getElementById("work-plan-flight"),"-1");tab(2);assert.equal(d.querySelector(".work-plan > [role=alert]").hidden,false);assert.equal(d.querySelector(".work-plan").dataset.workStep,"1");setValue(w,d.getElementById("work-plan-flight"),"100000");
+        tab(2);assert.equal(d.querySelector("[data-work-first]").dataset.workFirst,"language");d.querySelector("[data-work-first]").click();assert.equal(d.querySelector(".work-plan").dataset.workStep,"0");
+        for(const lang of ["en","jp","ru"]){w.appI18n.changeLanguage(lang);if(lang!=="ru")assert.doesNotMatch(d.querySelector(".work-readiness").textContent,/[А-Яа-яЁё]/);assert.equal(d.getElementById("work-plan-flight").value,"100000");}
+        const after=JSON.parse(w.localStorage.getItem("jsgPersonalRouteResultV1"));assert.equal(after.workTarget,before.workTarget);assert.equal(after.japanese,before.japanese);assert.equal(after.education,before.education);assert.deepEqual(ctx.errors,[]);
+    }finally{ctx.dom.window.close();}
 });
 
 test("integrated work plan uses three screens, preserves quotes, guards invalid costs and round-trips all languages",async()=>{
