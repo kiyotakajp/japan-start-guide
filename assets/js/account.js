@@ -440,6 +440,8 @@ const accountState = {
     selectedPlanId: null,
     entries: [],
     savedItems: [],
+    savedCursor: null,
+    savedLoading: false,
     checklistItems: [],
     planFormMode: "edit"
 };
@@ -485,7 +487,8 @@ function localizedError(error) {
         WRITE_RATE_LIMITED: "authRateError",
         VALIDATION_ERROR: "validationError",
         AUTH_REQUIRED: "sessionExpiredError",
-        CURRENCY_LOCKED: "currencyLockedError"
+        CURRENCY_LOCKED: "currencyLockedError",
+        SAVED_LIMIT_REACHED: "savedLimitError"
     };
     return accountT(errors[error.code] || "genericError");
 }
@@ -533,6 +536,8 @@ function showLoggedOut() {
     accountState.plans = [];
     accountState.entries = [];
     accountState.savedItems = [];
+    accountState.savedCursor = null;
+    accountState.savedLoading = false;
     accountState.checklistItems = [];
     accountState.selectedPlanId = null;
     document.querySelectorAll(".planner-dialog[open]").forEach((dialog) => dialog.close());
@@ -632,8 +637,21 @@ async function loadAccountData() {
         accountApi("/api/checklist-items")
     ]);
     if (!userId || accountState.user?.id !== userId) return;
+    // Refresh pages already opened too, so an unrelated task/budget edit does not
+    // drop older saved cards (and the user's unsaved note drafts) from the screen.
+    const loadedCount = accountState.savedItems.length;
+    const cursors = new Set();
+    while (savedPayload.nextCursor && savedPayload.savedItems.length < loadedCount && !cursors.has(savedPayload.nextCursor)) {
+        cursors.add(savedPayload.nextCursor);
+        const page = await accountApi(`/api/saved-items?cursor=${encodeURIComponent(savedPayload.nextCursor)}`);
+        if (accountState.user?.id !== userId) return;
+        const known = new Set(savedPayload.savedItems.map((item) => item.id));
+        savedPayload.savedItems.push(...page.savedItems.filter((item) => !known.has(item.id)));
+        savedPayload.nextCursor = page.nextCursor || null;
+    }
     accountState.plans = plansPayload.plans;
     accountState.savedItems = savedPayload.savedItems;
+    accountState.savedCursor = savedPayload.nextCursor || null;
     accountState.checklistItems = checklistPayload.checklistItems;
 
     const rememberedPlan = localStorage.getItem("jsgSelectedServerPlan");
@@ -793,6 +811,8 @@ function renderSavedItems() {
     plannerEl("savedToolbar").hidden = !accountState.savedItems.length;
     document.querySelector(".planner-display-switch").hidden = !accountState.savedItems.length;
     plannerEl("savedDisplayOptions").hidden = !accountState.savedItems.length;
+    plannerEl("savedLoadMore").hidden = !accountState.savedCursor;
+    plannerEl("savedLoadMore").disabled = accountState.savedLoading;
     renderRecentSaved();
     items.forEach((saved) => {
         const item = document.createElement("article");
@@ -851,6 +871,27 @@ function renderSavedItems() {
         item.append(mediaLink, copy, createIconButton(accountT("deleteNamed", { title: saved.title }), () => deleteSavedItem(saved.id)));
         accountElements.savedList.append(item);
     });
+}
+
+async function loadMoreSavedItems() {
+    if (!accountState.savedCursor || accountState.savedLoading) return;
+    const userId = accountState.user?.id;
+    const cursor = accountState.savedCursor;
+    accountState.savedLoading = true;
+    plannerEl("savedLoadMore").disabled = true;
+    try {
+        const payload = await accountApi(`/api/saved-items?cursor=${encodeURIComponent(cursor)}`);
+        if (accountState.user?.id !== userId || accountState.savedCursor !== cursor) return;
+        const known = new Set(accountState.savedItems.map((item) => item.id));
+        accountState.savedItems.push(...payload.savedItems.filter((item) => !known.has(item.id)));
+        accountState.savedCursor = payload.nextCursor || null;
+        renderSavedItems();
+        showAccountNotice(accountT("savedMoreLoaded"));
+    } catch (error) {
+        if (accountState.user?.id === userId) showAccountNotice(localizedError(error), true);
+    } finally {
+        if (accountState.user?.id === userId) { accountState.savedLoading = false; plannerEl("savedLoadMore").disabled = false; }
+    }
 }
 
 function renderChecklist() {
@@ -1244,6 +1285,7 @@ async function saveProfile(event) {
 }
 
 async function initializeAccount() {
+    plannerEl("savedLoadMore").addEventListener("click", loadMoreSavedItems);
     Object.assign(accountElements, {
         notice: document.getElementById("accountNotice"),
         auth: document.getElementById("accountAuth"),

@@ -14,9 +14,10 @@ function fixture(query) {
     const calls = [];
     const database = { async query(sql, params = []) {
         if (sql.includes("FROM sessions s")) return { rowCount: 1, rows: [{ user_id: owner, session_id: "session", csrf_token_hash: createHash("sha256").update(token).digest("hex"), last_seen_at: new Date().toISOString(), email_verified_at: new Date().toISOString() }] };
+        if (["BEGIN", "COMMIT", "ROLLBACK"].includes(sql)) return { rowCount: 0, rows: [] };
         calls.push({ sql, params });
         return query(sql, params);
-    } };
+    }, async connect() { return { query: (sql, params) => database.query(sql, params), release() {} }; } };
     const app = createApp({ database, config });
     const write = () => request(app).patch(`/api/saved-items/${itemId}`).set("Origin", config.appOrigin).set("Cookie", "jsg_session=test-session").set("X-CSRF-Token", token);
     return { app, calls, write };
@@ -84,6 +85,8 @@ test("notes writes require a verified session, trusted Origin and CSRF", async (
 
 test("saved-items reads include annotations, while catalogue upserts cannot overwrite them", async () => {
     const { app } = fixture((sql, params) => {
+        if (sql === "SELECT id FROM users WHERE id = $1 FOR UPDATE") return { rowCount: 1, rows: [{ id: owner }] };
+        if (sql.startsWith("SELECT item_type, item_key")) return { rowCount: 1, rows: [{ item_type: "school", item_key: "kyoto" }] };
         if (sql.includes("FROM saved_items")) {
             assert.match(sql, /personal_note, progress_status, note_version/);
             assert.deepEqual(params, [owner]);

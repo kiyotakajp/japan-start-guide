@@ -86,6 +86,8 @@ test("entry creation locks the owned plan before writing money", async () => {
 test("repeated imports are idempotent and do not overwrite existing tasks or saves", async () => {
     const seen = new Set();
     const { write } = fixture((sql, params) => {
+        if (sql === "SELECT id FROM users WHERE id = $1 FOR UPDATE") return { rowCount: 1, rows: [{ id: owner }] };
+        if (sql.startsWith("SELECT item_type, item_key")) return { rowCount: 0, rows: [] };
         assert.match(sql, /DO NOTHING/);
         assert.doesNotMatch(sql, /DO UPDATE/);
         assert.equal(params[0], owner);

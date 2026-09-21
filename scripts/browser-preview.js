@@ -20,6 +20,10 @@ if (process.argv.includes("--account-fixture")) {
     if (process.argv.includes("--account-journey")) {
         state.savedItems.unshift({ id:"66666666-6666-4666-8666-666666666666", user_id:state.user.id, item_type:"route", item_key:"personal:study", title:"Kyoto Minsai · 12 мес.", metadata:{goal:"study",planKey:"studyLanguage",answers:{goal:"study",studyPlan:{school:"language-5",city:"Kyoto",months:12,start:"2028-04",housing:"share",tuition:800000,rent:41000,living:64000,flight:80000,setup:100000,funds:500000,reserve:15}}} });
         state.savedItems.push({ id:"77777777-7777-4777-8777-777777777777", user_id:state.user.id, item_type:"video", item_key:"start-school", title:"Как подготовиться к языковой школе", metadata:{} });
+        Object.assign(state.savedItems[0].metadata.answers, { city: "kyoto", age: "20-29", education: "school", japanese: "n5", companions: "solo", budget: 500000, targetDate: "2028-04" });
+    }
+    if (process.argv.includes("--account-full-saved")) {
+        while (state.savedItems.length < 500) state.savedItems.push({ id: randomUUID(), user_id: state.user.id, item_type: "school", item_key: `fixture-${state.savedItems.length}`, title: "Local quota fixture", metadata: {} });
     }
 }
 
@@ -36,6 +40,12 @@ const executeQuery = async (sql, parameters = []) => {
     if (sql.includes("FROM users WHERE email")) {
         return state.user?.email === parameters[0] ? { rows: [state.user], rowCount: 1 } : { rows: [], rowCount: 0 };
     }
+    if (sql.includes("FROM users WHERE id")) return state.user?.id === parameters[0] ? { rows: [{...state.user}], rowCount: 1 } : { rows: [], rowCount: 0 };
+    if (sql.includes("UPDATE users SET display_name")) {
+        if (state.user?.id !== parameters[2]) return { rows: [], rowCount: 0 };
+        Object.assign(state.user, {display_name:parameters[0], language:parameters[1]});
+        return { rows: [{...state.user}], rowCount: 1 };
+    }
     if (sql.includes("INSERT INTO sessions")) {
         const session = { id: randomUUID(), userId: parameters[0], tokenHash: parameters[1], csrfHash: parameters[2] };
         state.sessions.set(session.tokenHash, session);
@@ -47,7 +57,7 @@ const executeQuery = async (sql, parameters = []) => {
         return { rows: [{
             session_id: session.id, csrf_token_hash: session.csrfHash, last_seen_at: new Date().toISOString(),
             user_id: state.user.id, email: state.user.email, display_name: state.user.display_name,
-            language: state.user.language, created_at: state.user.created_at
+            language: state.user.language, email_verified_at: state.user.email_verified_at, created_at: state.user.created_at
         }], rowCount: 1 };
     }
     if (sql.includes("UPDATE sessions SET csrf_token_hash")) {
@@ -95,6 +105,7 @@ const executeQuery = async (sql, parameters = []) => {
     }
     if (sql.includes("INSERT INTO saved_items")) {
         let item = state.savedItems.find((saved) => saved.user_id === parameters[0] && saved.item_type === parameters[1] && saved.item_key === parameters[2]);
+        if (item && sql.includes("DO NOTHING")) return { rows: [], rowCount: 0 };
         if (!item) {
             item = { id: randomUUID(), user_id: parameters[0], item_type: parameters[1], item_key: parameters[2], created_at: new Date().toISOString() };
             state.savedItems.push(item);
@@ -121,10 +132,12 @@ const executeQuery = async (sql, parameters = []) => {
         return { rows, rowCount: rows.length };
     }
     if (sql.includes("FROM saved_items WHERE")) {
-        const rows = state.savedItems.filter((item) => item.user_id === parameters[0]);
+        let rows = state.savedItems.filter((item) => item.user_id === parameters[0]);
+        if (sql.includes("LIMIT 501")) rows = rows.slice(0,501);
         return { rows, rowCount: rows.length };
     }
     if (sql.includes("INSERT INTO checklist_items")) {
+        if (sql.includes("DO NOTHING") && state.checklistItems.some(item=>item.user_id===parameters[0]&&item.category===parameters[1]&&item.item_key===parameters[2])) return {rows:[],rowCount:0};
         const task = {
             id: randomUUID(), user_id: parameters[0], category: parameters[1], item_key: parameters[2], title: parameters[3],
             completed: parameters[4], due_date: parameters[5], created_at: new Date().toISOString(), updated_at: new Date().toISOString()
@@ -133,9 +146,9 @@ const executeQuery = async (sql, parameters = []) => {
         return { rows: [task], rowCount: 1 };
     }
     if (sql.includes("UPDATE checklist_items SET")) {
-        const task = state.checklistItems.find((item) => item.id === parameters[3] && item.user_id === parameters[4]);
+        const task = state.checklistItems.find((item) => item.id === parameters[4] && item.user_id === parameters[5]);
         if (!task) return { rows: [], rowCount: 0 };
-        Object.assign(task, { title: parameters[0], completed: parameters[1], due_date: parameters[2], updated_at: new Date().toISOString() });
+        Object.assign(task, { title: parameters[0] ?? task.title, completed: parameters[1] ?? task.completed, due_date: parameters[2] ? parameters[3] : task.due_date, updated_at: new Date().toISOString() });
         return { rows: [task], rowCount: 1 };
     }
     if (sql.includes("DELETE FROM checklist_items")) {

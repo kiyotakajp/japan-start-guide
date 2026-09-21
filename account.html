@@ -14,7 +14,7 @@
     <link rel="stylesheet" href="assets/css/account-route.css?v=route-hub-v1">
     <link rel="stylesheet" href="assets/css/trip-plan.css?v=trip-plan-v1">
     <link rel="stylesheet" href="assets/css/work-plan.css?v=work-next-v2">
-<link rel="stylesheet" href="assets/css/site-ui.css?v=site-audit-v1">
+<link rel="stylesheet" href="assets/css/site-ui.css?v=security-polish-v1">
 <link rel="stylesheet" href="assets/css/housing-guide.css?v=housing-costs-v2">
     <link rel="stylesheet" href="assets/css/account-visuals.css?v=account-actions-v2">
     <link rel="stylesheet" href="assets/css/account-workspace.css?v=saved-notes-v1">
@@ -268,7 +268,8 @@
                         <div class="planner-collection-tools"><span class="account-counter" id="savedCount">0</span><details class="planner-display-options" id="savedDisplayOptions"><summary data-i18n="savedDisplay">Вид сохранений</summary><div class="planner-display-switch" role="group" data-i18n-aria-label="savedDisplay" aria-label="Вид сохранений"><button type="button" data-saved-display="list" aria-pressed="true"><span aria-hidden="true">☷</span><span data-i18n="displayList">Список</span></button><button type="button" data-saved-display="cards" aria-pressed="false"><span aria-hidden="true">▦</span><span data-i18n="displayCards">Карточки</span></button></div></details></div>
                         <div class="account-empty" id="savedEmpty"></div><div class="account-list" id="savedList" data-display="list"></div>
                         <div class="planner-quick-actions planner-saved-discover"><a href="move.html#study" class="btn btn-secondary" data-i18n="findSchool">Найти школу</a><a href="travel.html#travelPlanner" class="btn btn-secondary" data-i18n="findPlaces">Выбрать места</a><a href="videos.html" class="btn btn-secondary" data-i18n="findVideos">Найти видео</a></div>
-                        <p class="planner-scope" data-i18n="savedScope">Общая коллекция аккаунта, до 500 последних сохранений.</p>
+                        <button type="button" class="btn btn-secondary" id="savedLoadMore" data-i18n="savedLoadMore" hidden>Показать ещё сохранения</button>
+                        <p class="planner-scope" data-i18n="savedScope">До 500 сохранений в аккаунте. Старые записи сверх лимита доступны через «Показать ещё».</p>
                     </article>
                 </section>
 
@@ -329,9 +330,9 @@
 <script src="assets/js/work-plan.js?v=work-next-v2"></script>
 <script src="assets/js/account-route.js?v=account-helper-v1"></script>
 <script src="assets/js/account-housing.js?v=account-helper-v1"></script>
-<script src="assets/js/account-planner.js?v=saved-notes-v1"></script>
+<script src="assets/js/account-planner.js?v=security-polish-v1"></script>
 <script src="assets/js/saved-notes.js?v=saved-notes-v1"></script>
-<script src="assets/js/account.js?v=saved-notes-v1"></script>
+<script src="assets/js/account.js?v=security-polish-v1"></script>
 <script src="assets/js/site-ui.js?v=design-v1"></script>
 </body>
 </html>

@@ -22,6 +22,8 @@ function apiFixture({ email = "owner@example.com", verified = true, overrides = 
                 return verified ? { rowCount: 1, rows: [{ user_id: owner, session_id: "session", email, email_verified_at: new Date().toISOString(), last_seen_at: new Date().toISOString(), csrf_token_hash: createHash("sha256").update(csrf).digest("hex") }] } : { rowCount: 0, rows: [] };
             }
             if (["BEGIN", "COMMIT", "ROLLBACK"].includes(sql) || sql.includes("pg_advisory_xact_lock")) return { rows: [], rowCount: 0 };
+            if (sql === "SELECT id FROM users WHERE id = $1 FOR UPDATE") return { rowCount: 1, rows: [{ id: owner }] };
+            if (sql.startsWith("SELECT item_type, item_key")) return { rowCount: 0, rows: [] };
             if (sql.includes("count(*)")) return { rows: [{ total: rows.size }], rowCount: 1 };
             if (sql.includes("INSERT INTO video_answers")) { rows.set(params[0], { id: params[0], content: params[1], published: params[2] }); return { rowCount: 1, rows: [] }; }
             if (sql.includes("FROM video_answers")) return { rows: [...rows.values()], rowCount: rows.size };
@@ -208,6 +210,19 @@ test("guests get a login path, signed-in users save once with CSRF and failures 
     assert.equal(save.body.metadata.url, "https://guide.example/videos.html#start-school");
     assert.equal(member.d.getElementById("videoEditor").hidden, true);
 });
+test("a full saved collection explains the limit in all languages without a false success", async (t) => {
+    const { w, d } = await domFixture(t, { signedIn: true });
+    const original = w.fetch;
+    w.fetch = async (path, options) => options?.method === "POST" ? { ok: false, status: 409, json: async () => ({ error: { code: "SAVED_LIMIT_REACHED" } }) } : original(path, options);
+    for (const language of ["ru", "en", "jp"]) {
+        w.changeVideoLanguage(language); await tick();
+        d.getElementById("videoSave").click(); await tick();
+        assert.match(d.getElementById("videoNotice").textContent, /500/);
+        assert.equal(d.getElementById("videoSave").disabled, false);
+        if (language !== "ru") assert.doesNotMatch(d.getElementById("videoNotice").textContent, /[А-Яа-яЁё]/);
+    }
+});
+
 test("failed catalogue loads offer retry and never pretend to be an empty successful result", async (t) => {
     const { d, retry } = await domFixture(t, { failLoad: true });
     assert.equal(d.getElementById("videoLoadError").hidden, false);

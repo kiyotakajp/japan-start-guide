@@ -76,6 +76,12 @@ Object.entries({
     jp: { searchSaved: "名前・都市・メモで検索", savedNoteDetails: "説明・条件", confirmDeleteSaved: "この保存項目と個人メモを削除しますか？" }
 }).forEach(([lang, values]) => Object.assign(translations[lang], values));
 
+Object.entries({
+    ru: { savedLimitError:"В сохранениях уже 500 записей. Удали ненужное, чтобы добавить новое. Старые заметки и маршруты не удалены.", savedLoadMore:"Показать ещё сохранения", savedMoreLoaded:"Сохранения загружены. Поиск учитывает и новые записи.", savedScope:"До 500 сохранений в аккаунте. Если старых записей больше, их можно открыть кнопкой «Показать ещё»." },
+    en: { savedLimitError:"You have 500 saved items. Remove an unused item to add another. Existing notes and routes are unchanged.", savedLoadMore:"Load more saved items", savedMoreLoaded:"More items loaded and included in search.", savedScope:"Up to 500 saved items per account. Older items above this limit are available through Load more." },
+    jp: { savedLimitError:"保存項目が500件に達しています。不要な項目を削除してから追加してください。既存のメモやルートは削除されていません。", savedLoadMore:"保存項目をもっと見る", savedMoreLoaded:"追加の保存項目を読み込みました。検索にも含まれます。", savedScope:"保存は500件まで。以前の項目がそれ以上ある場合は「もっと見る」から開けます。" }
+}).forEach(([lang, values]) => Object.assign(translations[lang], values));
+
 const plannerUi = { view: "overview", editingTask: null, milestone: null, milestonePlan: null };
 const plannerEl = (id) => document.getElementById(id);
 const plannerText = (id, text) => { plannerEl(id).textContent = text; };

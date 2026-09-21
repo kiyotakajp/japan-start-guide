@@ -121,6 +121,8 @@ test("issues an HttpOnly session cookie and enforces CSRF on authenticated write
     let csrfHash = "";
     const database = createDatabase({
         async query(text, parameters) {
+            if (["BEGIN", "COMMIT", "ROLLBACK"].includes(text)) return { rowCount: 0, rows: [] };
+            if (text.includes("FROM users WHERE id") && text.includes("FOR UPDATE")) return { rowCount: 1, rows: [{ password_hash: passwordHash, email_verified_at: new Date().toISOString() }] };
             if (text.includes("FROM users WHERE email")) {
                 return {
                     rowCount: 1,

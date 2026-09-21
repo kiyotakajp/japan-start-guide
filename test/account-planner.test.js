@@ -194,11 +194,59 @@ async function fixture(t, { signedIn = true, empty = false, failLoad = false, sa
         else if (!path.startsWith("/api/auth/")) throw new Error(`Unexpected API request: ${method} ${path}`);
         return { ok: status < 400, status, json: async () => structuredClone(result) };
     };
-    w.eval(sources.join("\n;\n") + "\nwindow.testAccount = { get state() { return accountState; }, get translations() { return translations; }, changeLanguage, renderAccount, setPlannerView, exportPlannerEntries, requestedAccountContinuation };\n");
+    w.eval(sources.join("\n;\n") + "\nwindow.testAccount = { get state() { return accountState; }, get translations() { return translations; }, changeLanguage, renderAccount, loadAccountData, setPlannerView, exportPlannerEntries, requestedAccountContinuation };\n");
     await tick();
     assert.deepEqual(errors, []);
     return { w, document: w.document, calls, data, user, errors, retry: () => { failure = false; }, submit: async (id) => { w.document.getElementById(id).dispatchEvent(new w.Event("submit", { bubbles: true, cancelable: true })); await tick(); } };
 }
+
+test("older saved pages load once, preserve drafts on refresh and remain retryable on failure", async (t) => {
+    const { w, document: d, data } = await fixture(t);
+    const original = w.fetch;
+    const first = structuredClone(data.savedItems);
+    const older = { id: "older", title: "Older school", itemType: "school", metadata: {} };
+    let release, pending = 0;
+    w.testAccount.state.savedCursor = "older-cursor";
+    w.testAccount.renderAccount();
+    w.fetch = (path, options) => path.includes("?cursor=") ? (++pending, new Promise((resolve) => { release = resolve; })) : original(path, options);
+    const button = d.getElementById("savedLoadMore");
+    button.click(); button.click();
+    assert.equal(pending, 1);
+    assert.equal(button.disabled, true);
+    release({ ok: false, status: 503, json: async () => ({}) }); await tick();
+    assert.equal(w.testAccount.state.savedItems.length, first.length);
+    assert.equal(w.testAccount.state.savedCursor, "older-cursor");
+    assert.equal(button.disabled, false);
+    button.click();
+    release({ ok: true, status: 200, json: async () => ({ savedItems: [first[0], older], nextCursor: null }) }); await tick();
+    assert.equal(w.testAccount.state.savedItems.length, first.length + 1);
+    assert.equal(button.hidden, true);
+    const field = d.querySelector('[data-saved-note-id="older"] textarea');
+    field.value = "Keep my older-page draft"; field.dispatchEvent(new w.Event("input"));
+    w.fetch = async (path, options) => {
+        if (path === "/api/saved-items") return { ok: true, status: 200, json: async () => ({ savedItems: structuredClone(first), nextCursor: "older-cursor" }) };
+        if (path.includes("?cursor=")) return { ok: true, status: 200, json: async () => ({ savedItems: [older], nextCursor: null }) };
+        return original(path, options);
+    };
+    await w.testAccount.loadAccountData();
+    assert.equal(d.querySelector('[data-saved-note-id="older"] textarea').value, "Keep my older-page draft");
+    assert.equal(w.JSGSavedNotes.hasUnsaved(), true);
+});
+
+test("a saved-page response cannot restore private records after logout", async (t) => {
+    const { w, document: d } = await fixture(t);
+    const original = w.fetch;
+    let release;
+    w.fetch = (path, options) => path.includes("?cursor=") ? new Promise((resolve) => { release = resolve; }) : original(path, options);
+    w.testAccount.state.savedCursor = "older";
+    w.testAccount.renderAccount();
+    d.getElementById("savedLoadMore").click();
+    d.getElementById("logoutBtn").click(); await tick();
+    release({ ok: true, status: 200, json: async () => ({ savedItems: [{ id: "private", title: "Private", metadata: {} }] }) }); await tick();
+    assert.equal(w.testAccount.state.user, null);
+    assert.equal(w.testAccount.state.savedItems.length, 0);
+    assert.doesNotMatch(d.getElementById("savedList").textContent, /Private/);
+});
 
 test("saved work recalculates from inputs, keeps six own tasks and prefills a relocation goal without writes",async t=>{
     const ctx=await fixture(t,{url:"https://guide.example/account.html?route=work#overview"});const {w,document:d,calls}=ctx;

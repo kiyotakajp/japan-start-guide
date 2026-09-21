@@ -106,6 +106,23 @@ function mapSavedItem(row) {
         progressStatus: row.progress_status || "saved", noteVersion: row.note_version || 0 };
 }
 
+const savedCollectionLimit = 500;
+const savedIdentity = (type, key) => JSON.stringify([type, key]);
+async function withSavedCapacity(database, userId, items, operation) {
+    return withTransaction(database, async (client) => {
+        // Serialize all collection writers for this account, including imports.
+        const user = await client.query("SELECT id FROM users WHERE id = $1 FOR UPDATE", [userId]);
+        if (!user.rowCount) throw new HttpError(401, "AUTH_REQUIRED", "Authentication required");
+        const existing = await client.query("SELECT item_type, item_key FROM saved_items WHERE user_id = $1", [userId]);
+        const keys = new Set(existing.rows.map((row) => savedIdentity(row.item_type, row.item_key)));
+        const added = new Set(items.map((item) => savedIdentity(item.itemType, item.itemKey)).filter((key) => !keys.has(key)));
+        if (added.size && keys.size + added.size > savedCollectionLimit) {
+            throw new HttpError(409, "SAVED_LIMIT_REACHED", "Saved collection is full; remove an item before adding another");
+        }
+        return operation(client);
+    });
+}
+
 const checklistCreateSchema = z.object({
     category: z.string().trim().min(1).max(40).transform(cleanText).default("personal"),
     itemKey: z.string().trim().min(1).max(160).transform(cleanText).nullable().optional(),
@@ -385,7 +402,11 @@ export function createApp({ database, config, mailer = null }) {
         message: { error: { code: "WRITE_RATE_LIMITED", message: "Too many changes" } }
     });
 
-    app.use("/api", commonLimiter, express.json({ limit: "32kb", strict: true }));
+    app.use("/api", (_req, res, next) => {
+        // Set before limiters, parsers and auth so errors cannot cache private responses either.
+        res.setHeader("Cache-Control", "private, no-store");
+        next();
+    }, commonLimiter, express.json({ limit: "32kb", strict: true }));
     app.use("/api", (req, res, next) => {
         if (!unsafeMethods.has(req.method)) return next();
         const origin = req.get("origin");
@@ -521,7 +542,16 @@ export function createApp({ database, config, mailer = null }) {
         if (!account.email_verified_at) {
             throw new HttpError(403, "EMAIL_NOT_VERIFIED", "Email address is not verified");
         }
-        const session = await createSession(database, account.id, config);
+        const session = await withTransaction(database, async (client) => {
+            // Password reset locks this same user row before changing the hash and deleting sessions.
+            // Keep the expensive bcrypt comparison outside the lock, then reject stale credentials.
+            const current = await client.query("SELECT password_hash, email_verified_at FROM users WHERE id = $1 FOR UPDATE", [account.id]);
+            if (!current.rowCount || current.rows[0].password_hash !== account.password_hash) {
+                throw new HttpError(401, "INVALID_CREDENTIALS", "Invalid email or password");
+            }
+            if (!current.rows[0].email_verified_at) throw new HttpError(403, "EMAIL_NOT_VERIFIED", "Email address is not verified");
+            return createSession(client, account.id, config);
+        });
         setSessionCookie(res, session.sessionToken, config);
         setCsrfCookie(res, session.csrfToken, config);
         res.json({ user: publicUser(account), csrfToken: session.csrfToken });
@@ -686,7 +716,7 @@ export function createApp({ database, config, mailer = null }) {
         const data = parseBody(profileSchema, req.body);
         const result = await database.query(
             `UPDATE users SET display_name = $1, language = $2 WHERE id = $3
-             RETURNING id, email, display_name, language, created_at`,
+             RETURNING id, email, display_name, language, email_verified_at, created_at`,
             [data.displayName, data.language, req.auth.user_id]
         );
         res.json({ user: publicUser(result.rows[0]) });
@@ -781,12 +811,26 @@ export function createApp({ database, config, mailer = null }) {
     }));
 
     app.get("/api/saved-items", requireAuth, asyncRoute(async (req, res) => {
+        let cursor = null;
+        if (req.query.cursor !== undefined) {
+            const value = parseBody(z.string().max(240).regex(/^[A-Za-z0-9_-]+$/), req.query.cursor);
+            let decoded;
+            try { decoded = JSON.parse(Buffer.from(value, "base64url").toString("utf8")); }
+            catch { throw new HttpError(400, "VALIDATION_ERROR", "Invalid saved-items cursor"); }
+            cursor = parseBody(z.tuple([z.iso.datetime({ offset: true }), uuidSchema]), decoded);
+        }
         const result = await database.query(
-            `SELECT id, item_type, item_key, title, metadata, created_at, personal_note, progress_status, note_version
-             FROM saved_items WHERE user_id = $1 ORDER BY created_at DESC LIMIT 500`,
-            [req.auth.user_id]
+            `SELECT id, item_type, item_key, title, metadata, created_at, personal_note, progress_status, note_version,
+                to_char(created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS cursor_created_at
+             FROM saved_items WHERE user_id = $1 ${cursor ? "AND (created_at, id) < ($2::timestamptz, $3::uuid)" : ""}
+             ORDER BY created_at DESC, id DESC LIMIT 501`,
+            [req.auth.user_id, ...(cursor || [])]
         );
-        res.json({ savedItems: result.rows.map(mapSavedItem) });
+        const rows = result.rows.slice(0, savedCollectionLimit);
+        const last = rows.at(-1);
+        const nextCursor = result.rows.length > savedCollectionLimit
+            ? Buffer.from(JSON.stringify([last.cursor_created_at, last.id])).toString("base64url") : null;
+        res.json({ savedItems: rows.map(mapSavedItem), nextCursor });
     }));
 
     app.patch("/api/saved-items/:itemId", ...protectWrite, asyncRoute(async (req, res) => {
@@ -806,21 +850,21 @@ export function createApp({ database, config, mailer = null }) {
 
     app.post("/api/saved-items", ...protectWrite, asyncRoute(async (req, res) => {
         const data = parseBody(savedItemSchema, req.body);
-        const result = await database.query(
+        const result = await withSavedCapacity(database, req.auth.user_id, [data], (client) => client.query(
             `INSERT INTO saved_items(user_id, item_type, item_key, title, metadata)
              VALUES ($1, $2, $3, $4, $5)
              ON CONFLICT (user_id, item_type, item_key)
              DO UPDATE SET title = EXCLUDED.title, metadata = EXCLUDED.metadata
              RETURNING id, item_type, item_key, title, metadata, created_at`,
             [req.auth.user_id, data.itemType, data.itemKey, data.title, data.metadata]
-        );
+        ));
         res.status(201).json({ savedItem: result.rows[0] });
     }));
 
     app.post("/api/saved-items/import", ...protectWrite, asyncRoute(async (req, res) => {
         const items = parseBody(z.array(savedItemSchema).max(250), req.body?.items);
         let imported = 0;
-        await withTransaction(database, async (client) => {
+        await withSavedCapacity(database, req.auth.user_id, items, async (client) => {
             for (const item of items) {
                 const result = await client.query(
                     `INSERT INTO saved_items(user_id, item_type, item_key, title, metadata)
@@ -907,17 +951,13 @@ export function createApp({ database, config, mailer = null }) {
     app.patch("/api/checklist-items/:itemId", ...protectWrite, asyncRoute(async (req, res) => {
         const itemId = parseBody(uuidSchema, req.params.itemId);
         const data = parseBody(checklistPatchSchema, req.body);
-        const current = await database.query(
-            "SELECT title, completed, due_date FROM checklist_items WHERE id = $1 AND user_id = $2",
-            [itemId, req.auth.user_id]
-        );
-        if (!current.rowCount) throw new HttpError(404, "NOT_FOUND", "Checklist item not found");
-        const previous = current.rows[0];
         const result = await database.query(
-            `UPDATE checklist_items SET title = $1, completed = $2, due_date = $3
-             WHERE id = $4 AND user_id = $5 RETURNING *`,
-            [data.title ?? previous.title, data.completed ?? previous.completed, data.dueDate === undefined ? previous.due_date : data.dueDate, itemId, req.auth.user_id]
+            `UPDATE checklist_items SET title = COALESCE($1, title), completed = COALESCE($2, completed),
+                due_date = CASE WHEN $3::boolean THEN $4::date ELSE due_date END
+             WHERE id = $5 AND user_id = $6 RETURNING *`,
+            [data.title ?? null, data.completed ?? null, data.dueDate !== undefined, data.dueDate ?? null, itemId, req.auth.user_id]
         );
+        if (!result.rowCount) throw new HttpError(404, "NOT_FOUND", "Checklist item not found");
         res.json({ checklistItem: result.rows[0] });
     }));
 

@@ -5,6 +5,9 @@
         en: { eyebrow: "PERSONAL EXPERIENCE", heading: "Your question about Japan. My answer on video.", intro: "From your first plans to daily life. Choose a question and find the relevant chapter.", channel: "My YouTube channel ↗", searchLabel: "What would you like to know?", search: "Search questions in Russian: школа, квартира…", all: "All questions", move: "Moving", study: "Study", money: "Money", housing: "Housing", work: "Work", travel: "Travel", life: "Daily life", count: "Questions found: ", emptyTitle: "No matching questions yet", emptyText: "Try another word or suggest a topic to Max.", reset: "Show all", privacy: "The YouTube player loads only after a click. If playback is unavailable here, open the video on YouTube.", language: "Videos and questions in Russian", watch: "Watch on YouTube ↗", save: "Save to my account", saved: "Saved ✓", saving: "Saving…", share: "Share question", copied: "Question link copied.", copyFallback: "Question link: ", login: "Sign in or register →", needLogin: "Sign in to save this video. Then return here and click Save.", next: "Next step on this site", disclaimer: "Personal experience as of the episode date, not individual advice. Prices and rules change: check current official information before making decisions.", suggestTitle: "Didn't find your question?", suggestText: "Suggest a future episode or tell Max what needs more explanation.", suggest: "Suggest a topic on Telegram ↗", play: "▶ Open video", published: "Published: ", loadError: "Could not load the collection. Try again or visit the YouTube channel.", retry: "Try again", saveError: "Could not save. Check your connection and try again.", saveDone: "Added to your account → Saved → Videos.", next_study: "Compare study options →", next_move: "Plan your move →", next_work: "Explore work options →", next_travel: "Choose cities and places →", next_budget: "Plan your own budget →", next_preparation: "Add preparation tasks →", invalidLink: "Question not found. Choose another question from the list." },
         jp: { eyebrow: "実体験から", heading: "日本についての疑問に、動画で答えます。", intro: "最初の計画から日常生活まで。質問を選んで、知りたい内容を見つけましょう。", channel: "YouTubeチャンネル ↗", searchLabel: "何を知りたいですか？", search: "ロシア語で検索：школа、квартира…", all: "すべて", move: "移住", study: "留学", money: "お金", housing: "住まい", work: "仕事", travel: "旅行", life: "日本での生活", count: "質問数：", emptyTitle: "該当する質問がありません", emptyText: "別の言葉で検索するか、テーマを提案してください。", reset: "すべて表示", privacy: "クリックした後にYouTubeプレーヤーを読み込みます。再生できない場合はYouTubeで開いてください。", language: "動画・質問はロシア語です", watch: "YouTubeで見る ↗", save: "アカウントに保存", saved: "保存済み ✓", saving: "保存中…", share: "質問を共有", copied: "リンクをコピーしました。", copyFallback: "質問のリンク：", login: "ログイン・新規登録 →", needLogin: "保存するにはログインしてください。その後ここに戻って保存を押してください。", next: "サイトでの次のステップ", disclaimer: "公開時点の個人的な経験であり、個別の助言ではありません。料金や規則は変わるため、判断する前に最新の公式情報を確認してください。", suggestTitle: "知りたい質問がありませんか？", suggestText: "次回のテーマや、もっと説明してほしいことを教えてください。", suggest: "Telegramでテーマを提案 ↗", play: "▶ 動画を開く", published: "公開日：", loadError: "動画一覧を読み込めませんでした。再試行するかYouTubeで開いてください。", retry: "再試行", saveError: "保存できませんでした。接続を確認して再試行してください。", saveDone: "アカウント → 保存済み → 動画に追加しました。", next_study: "留学先を比較する →", next_move: "移住計画を立てる →", next_work: "就職の選択肢を見る →", next_travel: "都市・場所を選ぶ →", next_budget: "自分の予算を立てる →", next_preparation: "準備タスクを追加する →", invalidLink: "質問が見つかりません。一覧から選択してください。" }
     };
+    copy.ru.saveLimit = "В аккаунте уже 500 сохранений. Открой «Кабинет → Сохранено» и удали ненужное, чтобы добавить видео. Старые записи не изменены.";
+    copy.en.saveLimit = "Your account has 500 saved items. Open Account → Saved and remove an unused item before adding this video. Existing items are unchanged.";
+    copy.jp.saveLimit = "保存項目が500件に達しています。マイページ → 保存済みで不要な項目を削除してから動画を追加してください。既存の項目は変更されていません。";
     Object.assign(copy.ru, { topicsLabel: "Темы", questionsLabel: "Вопросы", chaptersLabel: "Главы видео", chaptersExample: "00:00 Вступление\n03:20 Главный вопрос" });
     Object.assign(copy.en, {
         topicsLabel: "Topics", questionsLabel: "Questions", chaptersLabel: "Video chapters", chaptersExample: "00:00 Introduction\n03:20 Main question",
@@ -49,7 +52,10 @@
     const notice = (message) => { el("videoNotice").textContent = message; };
     async function api(path, options = {}) {
         const response = await fetch(path, { credentials: "same-origin", cache: "no-store", ...options, headers: { Accept: "application/json", ...(options.body ? { "Content-Type": "application/json", "X-CSRF-Token": state.csrf } : {}), ...(options.headers || {}) } });
-        if (!response.ok) { const error = new Error("Request failed"); error.status = response.status; throw error; }
+        if (!response.ok) {
+            const payload = await response.json().catch(() => ({}));
+            const error = new Error("Request failed"); error.status = response.status; error.code = payload.error?.code; throw error;
+        }
         return response.json();
     }
     function translate() {
@@ -159,7 +165,7 @@
             state.saved.add(item.id); if (state.selected?.id === item.id) notice(t("saveDone"));
         } catch (error) {
             if (error.status === 401 || error.status === 403) { state.signedIn = false; state.csrf = ""; }
-            if (state.selected?.id === item.id) notice(t("saveError"));
+            if (state.selected?.id === item.id) notice(t(error.code === "SAVED_LIMIT_REACHED" ? "saveLimit" : "saveError"));
         } finally { state.saving.delete(item.id); updateSave(); }
     }
     async function load() {
