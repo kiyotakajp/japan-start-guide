@@ -4,10 +4,137 @@ import { readFile } from "node:fs/promises";
 import { JSDOM } from "jsdom";
 
 const html = await readFile(new URL("../account.html", import.meta.url), "utf8");
-const sources = await Promise.all(["script", "planner-model", "guide-catalog", "institution-data", "college-data", "school-fees", "school-profiles", "tuition-estimate", "housing-data", "housing-guide", "study-plan", "route-budget", "study-continuation", "work-explorer", "work-guide", "study-career", "account-visuals", "trip-rates", "trip-budget", "trip-plan", "work-budget", "work-plan", "account-route", "account-housing", "account-planner", "account"].map((name) => readFile(new URL(`../assets/js/${name}.js`, import.meta.url), "utf8")));
+const sources = await Promise.all(["script", "planner-model", "guide-catalog", "institution-data", "college-data", "school-fees", "school-profiles", "tuition-estimate", "housing-data", "housing-guide", "study-plan", "route-budget", "study-continuation", "work-explorer", "work-guide", "study-career", "account-visuals", "trip-rates", "trip-budget", "trip-plan", "work-budget", "work-plan", "account-route", "account-housing", "account-planner", "saved-notes", "account"].map((name) => readFile(new URL(`../assets/js/${name}.js`, import.meta.url), "utf8")));
 const tick = async () => { for (let i = 0; i < 4; i++) await new Promise(setImmediate); };
 
-async function fixture(t, { signedIn = true, empty = false, failLoad = false, url = "https://guide.example/account.html" } = {}) {
+test("saved notes are collapsed, save explicitly with CSRF, and survive a fresh account load", async (t) => {
+    const { w, document: d, calls, data } = await fixture(t);
+    const panel = d.querySelector('[data-saved-note-id="saved-1"]');
+    assert.equal(panel.open, false);
+    assert.equal(panel.querySelector("textarea").maxLength, 2000);
+    const field = panel.querySelector("textarea");
+    field.value = "Уточнить общежитие\nСпросить о сроках";
+    field.dispatchEvent(new w.Event("input", { bubbles: true }));
+    const select = panel.querySelector("select");
+    select.value = "contacted";
+    select.dispatchEvent(new w.Event("change", { bubbles: true }));
+    assert.equal(calls.filter((call) => call.method === "PATCH").length, 0);
+    assert.equal(w.JSGSavedNotes.hasUnsaved(), true);
+    panel.querySelector("form").dispatchEvent(new w.Event("submit", { bubbles: true, cancelable: true }));
+    await tick();
+    const write = calls.find((call) => call.method === "PATCH");
+    assert.equal(write.path, "/api/saved-items/saved-1");
+    assert.equal(write.headers["X-CSRF-Token"], "csrf-test");
+    assert.deepEqual(write.body, { personalNote: field.value, progressStatus: "contacted", noteVersion: 0 });
+    assert.equal(w.JSGSavedNotes.hasUnsaved(), false);
+    assert.match(d.querySelector('[data-saved-note-id="saved-1"] .saved-notes-feedback').textContent, /Сохранено в аккаунте/);
+    const fresh = await fixture(t, { savedItems: structuredClone(data.savedItems) });
+    const reopened = fresh.document.querySelector('[data-saved-note-id="saved-1"]');
+    assert.equal(reopened.open, false);
+    assert.equal(reopened.querySelector("textarea").value, field.value);
+    assert.equal(reopened.querySelector("select").value, "contacted");
+    assert.match(reopened.querySelector("summary").textContent, /Связался/);
+});
+
+test("note drafts survive filtering and language changes, and clear safely on logout", async (t) => {
+    const { w, document: d } = await fixture(t);
+    const find = () => d.querySelector('[data-saved-note-id="saved-1"]');
+    let field = find().querySelector("textarea");
+    field.value = "My private draft";
+    field.dispatchEvent(new w.Event("input", { bubbles: true }));
+    const filter = d.getElementById("savedFilter");
+    filter.value = "videos"; filter.dispatchEvent(new w.Event("change"));
+    assert.equal(find(), null);
+    filter.value = "all"; filter.dispatchEvent(new w.Event("change"));
+    for (const lang of ["en", "jp", "ru"]) {
+        w.testAccount.changeLanguage(lang); await tick();
+        assert.equal(find().querySelector("textarea").value, "My private draft");
+        if (lang !== "ru") assert.doesNotMatch(find().textContent, /[А-Яа-яЁё]/);
+    }
+    const event = new w.Event("beforeunload", { cancelable: true });
+    w.dispatchEvent(event);
+    assert.equal(event.defaultPrevented, true);
+    w.confirm = () => false;
+    d.getElementById("logoutBtn").click(); await tick();
+    assert.ok(w.testAccount.state.user);
+    w.confirm = () => true;
+    d.getElementById("logoutBtn").click(); await tick();
+    assert.equal(w.testAccount.state.user, null);
+    assert.equal(w.JSGSavedNotes.hasUnsaved(), false);
+    assert.equal(d.querySelectorAll(".saved-notes").length, 0);
+});
+
+test("notes handle failed requests and double submits without losing text", async (t) => {
+    const { w, document: d, data } = await fixture(t);
+    const originalFetch = w.fetch;
+    let release, pending = 0;
+    w.fetch = (path, options) => options?.method === "PATCH" ? (++pending, new Promise((resolve) => { release = resolve; })) : originalFetch(path, options);
+    let panel = d.querySelector('[data-saved-note-id="saved-1"]');
+    panel.querySelector("textarea").value = "Keep this draft";
+    panel.querySelector("textarea").dispatchEvent(new w.Event("input"));
+    const submit = () => panel.querySelector("form").dispatchEvent(new w.Event("submit", { cancelable: true }));
+    submit(); submit();
+    assert.equal(pending, 1);
+    assert.equal(panel.querySelector("textarea").disabled, true);
+    release({ ok: false, status: 503, json: async () => ({}) }); await tick();
+    panel = d.querySelector('[data-saved-note-id="saved-1"]');
+    assert.equal(panel.querySelector("textarea").value, "Keep this draft");
+    assert.equal(panel.querySelector("textarea").disabled, false);
+    assert.equal(panel.querySelector('[type="submit"]').disabled, false);
+    assert.match(panel.querySelector('[role="alert"]').textContent, /Не удалось сохранить/);
+    w.fetch = originalFetch;
+    submit(); await tick();
+    assert.equal(data.savedItems[0].personalNote, "Keep this draft");
+});
+
+test("a stale note prompts for a version, keeps the draft and requires explicit saving", async (t) => {
+    const { w, document: d, data } = await fixture(t);
+    let panel = d.querySelector('[data-saved-note-id="saved-1"]');
+    const field = panel.querySelector("textarea");
+    field.value = "My version"; field.dispatchEvent(new w.Event("input"));
+    Object.assign(data.savedItems[0], { personalNote: "Other tab", progressStatus: "replied", noteVersion: 2 });
+    panel.querySelector("form").dispatchEvent(new w.Event("submit", { cancelable: true })); await tick();
+    panel = d.querySelector('[data-saved-note-id="saved-1"]');
+    assert.equal(panel.querySelector("textarea").value, "My version");
+    assert.equal(panel.querySelector('[type="submit"]').disabled, true);
+    assert.match(panel.querySelector(".saved-notes-conflict").textContent, /Other tab/);
+    panel.querySelector(".saved-notes-conflict button:last-child").click();
+    assert.equal(data.savedItems[0].personalNote, "Other tab");
+    assert.equal(panel.querySelector('[type="submit"]').disabled, false);
+    panel.querySelector("form").dispatchEvent(new w.Event("submit", { cancelable: true })); await tick();
+    assert.equal(data.savedItems[0].personalNote, "My version");
+    assert.equal(data.savedItems[0].noteVersion, 3);
+});
+
+test("personal notes stay plain text, separate from catalogue notes, and searchable", async (t) => {
+    const text = '<img src=x onerror=alert(1)>\n<script>attack()</script>';
+    const { w, document: d } = await fixture(t, { savedItems: [{ id: "note-xss", itemType: "school", title: "Example", personalNote: text, metadata: { note: "Catalogue description" }, progressStatus: "chosen", noteVersion: 1 }] });
+    const card = d.querySelector("#savedList article");
+    assert.equal(card.querySelector("textarea").value, text);
+    assert.equal(card.querySelector(".planner-saved-note").textContent, "Catalogue description");
+    assert.equal(card.querySelectorAll("script, [onerror]").length, 0);
+    const search = d.getElementById("savedSearch");
+    search.value = "attack"; search.dispatchEvent(new w.Event("input"));
+    assert.equal(d.querySelectorAll("#savedList article").length, 1);
+    search.value = "missing"; search.dispatchEvent(new w.Event("input"));
+    assert.equal(d.querySelectorAll("#savedList article").length, 0);
+});
+
+test("users can clear notes or discard a draft; videos do not offer contact statuses", async (t) => {
+    const { w, document: d, data } = await fixture(t, { savedItems: [{ id: "video-note", itemType: "video", title: "Video", itemKey: "start", personalNote: "Old note", progressStatus: "exploring", noteVersion: 3, metadata: {} }] });
+    const panel = d.querySelector(".saved-notes");
+    assert.deepEqual([...panel.querySelectorAll("option")].map((option) => option.value), ["saved", "exploring", "chosen"]);
+    const field = panel.querySelector("textarea");
+    field.value = "Unsaved"; field.dispatchEvent(new w.Event("input"));
+    panel.querySelector('button[type="button"]').click();
+    assert.equal(field.value, "Old note");
+    field.value = ""; field.dispatchEvent(new w.Event("input"));
+    panel.querySelector("form").dispatchEvent(new w.Event("submit", { cancelable: true })); await tick();
+    assert.equal(data.savedItems[0].personalNote, "");
+    assert.equal(data.savedItems[0].noteVersion, 4);
+});
+
+async function fixture(t, { signedIn = true, empty = false, failLoad = false, savedItems, url = "https://guide.example/account.html" } = {}) {
     const dom = new JSDOM(html, { url, runScripts: "outside-only", pretendToBeVisual: true });
     const w = dom.window;
     t.after(() => w.close());
@@ -25,6 +152,7 @@ async function fixture(t, { signedIn = true, empty = false, failLoad = false, ur
         savedItems: empty ? [] : [{ id: "saved-1", itemType: "school", title: "Kyoto School", metadata: { city: "Kyoto", url: "https://school.example/" } }, { id: "saved-2", itemType: "place", title: "<img src=x onerror=alert(1)>", metadata: { url: "javascript:alert(1)", note: "<script>alert(1)</script>" } }],
         checklistItems: empty ? [] : [{ id: "task-1", title: "Уточнить сроки школы", completed: false, dueDate: "2026-01-01" }, { id: "task-2", title: "Выбрать город", completed: true, dueDate: null }]
     };
+    if (savedItems) data.savedItems = savedItems;
     let nextId = 3;
     let failure = failLoad;
     w.fetch = async (path, options = {}) => {
@@ -39,6 +167,12 @@ async function fixture(t, { signedIn = true, empty = false, failLoad = false, ur
         else if (path === "/api/auth/logout") { signedIn = false; status = 204; }
         else if (path === "/api/budget-plans" && method === "GET") { if (failure) { status = 503; } else result = { plans: data.plans }; }
         else if (path === "/api/saved-items" && method === "GET") result = { savedItems: data.savedItems };
+        else if (path.startsWith("/api/saved-items/") && method === "PATCH") {
+            const item = data.savedItems.find((item) => path.endsWith(item.id));
+            if (!item) { status = 404; result = { error: { code: "NOT_FOUND" } }; }
+            else if ((item.noteVersion || 0) !== body.noteVersion) { status = 409; result = { error: { code: "SAVED_ITEM_CONFLICT" }, savedItem: item }; }
+            else { Object.assign(item, { personalNote: body.personalNote.trim(), progressStatus: body.progressStatus, noteVersion: body.noteVersion + 1 }); result = { savedItem: item }; }
+        }
         else if (path === "/api/checklist-items" && method === "GET") result = { checklistItems: data.checklistItems };
         else if (path === "/api/checklist-items/import") {
             let imported = 0;
@@ -566,7 +700,9 @@ test("saved notes remain accessible in a disclosure and a single item retains it
         assert.match(item.querySelector("details p").textContent, /<img/);
         assert.equal(item.querySelector("details img"), null);
         assert.match(item.querySelector(".planner-saved-actions a").href, /personal-route\.html\?saved=study#result$/);
-        assert.equal(item.querySelectorAll("button").length, 2);
+        assert.equal(item.querySelectorAll(".planner-saved-actions > button").length, 1);
+        assert.equal(item.querySelectorAll(":scope > .account-icon-button").length, 1);
+        assert.ok(item.querySelector(".saved-notes form"));
     }
     assert.equal(calls.filter(c => ["POST", "PATCH", "DELETE"].includes(c.method)).length, 0);
 });

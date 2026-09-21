@@ -511,6 +511,7 @@ async function accountApi(path, options = {}) {
         const error = new Error(payload.error?.message || "Request failed");
         error.code = payload.error?.code;
         error.status = response.status;
+        if (error.code === "SAVED_ITEM_CONFLICT") error.savedItem = payload.savedItem;
         if (response.status === 401 && !path.includes("/auth/login")) showLoggedOut();
         throw error;
     }
@@ -524,6 +525,9 @@ function setFormBusy(form, busy) {
 }
 
 function showLoggedOut() {
+    window.JSGSavedNotes?.reset();
+    accountElements.savedList.replaceChildren();
+    plannerEl("overviewSaved").replaceChildren();
     accountState.user = null;
     accountState.csrfToken = "";
     accountState.plans = [];
@@ -780,6 +784,7 @@ function savedItemDestination(saved) {
 }
 
 function renderSavedItems() {
+    window.JSGSavedNotes?.sync(accountState.user?.id || null, accountState.savedItems);
     const items = JSGPlanner.saved(accountState.savedItems, plannerEl("savedFilter").value, plannerEl("savedSearch").value);
     accountElements.savedList.replaceChildren();
     accountElements.savedCount.textContent = `${items.length} / ${accountState.savedItems.length}`;
@@ -835,6 +840,7 @@ function renderSavedItems() {
         task.addEventListener("click", () => savedItemToTask(saved, task));
         actions.append(link, task);
         copy.append(actions);
+        window.JSGSavedNotes?.append(copy, saved);
         const mediaLink = document.createElement("a");
         mediaLink.className = "planner-saved-media";
         mediaLink.href = link.getAttribute("href");
@@ -1296,6 +1302,7 @@ async function initializeAccount() {
     accountElements.resendForm.addEventListener("submit", resendVerification);
     accountElements.resetForm.addEventListener("submit", completePasswordReset);
     document.getElementById("logoutBtn").addEventListener("click", async () => {
+        if (window.JSGSavedNotes && !JSGSavedNotes.confirmLeave()) return;
         try {
             await accountApi("/api/auth/logout", { method: "POST" });
             showLoggedOut();
@@ -1332,10 +1339,8 @@ async function initializeAccount() {
             showAccountNotice(localizedError(error), true);
         }
     });
-    document.querySelectorAll(".lang-btn").forEach((button) => {
-        button.addEventListener("click", () => setTimeout(() => {
-            if (accountState.user) renderAccount();
-        }, 0));
+    window.addEventListener("languageChanged", () => {
+        if (accountState.user) renderAccount();
     });
     accountElements.entryForm.elements.occurredOn.value = todayLocal();
     changeLanguage(currentLanguage);

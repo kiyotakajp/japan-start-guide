@@ -70,6 +70,12 @@ Object.entries({
     jp: {viewOverview:"マイプラン", viewTasks:"やること", overviewDescription:"ルート・次のステップ・保存した情報をまとめて確認。", moreTools:"その他", recentSaved:"すぐ開く", recentSavedHint:"最近保存した学校・場所・動画。", allSaved:"保存した項目をすべて見る", saveFirstHint:"役立つ情報を見つけたら「保存」を押すと、ここから開けます。", savedHelp:"項目を開くか、後で確認するためにタスクを追加できます。", savedDescription:"選んだ学校・場所・動画・ルート。", budgetDescription:"自分の収支記録です。費用の概算はルートで確認できます。", budgetSeparation:"貯金・支出はルートの費用概算とは別に記録します。", starterTitle:"準備リストを追加", nextEmpty:"「やること」でタスクを追加するか、準備リストを選びましょう。", nextScope:"すべてのルートから次のタスクを表示。", collectionInfo:"保存について", browseMore:"ガイドで探す"}
 }).forEach(([lang, copy]) => Object.assign(translations[lang], copy));
 
+Object.entries({
+    ru: { searchSaved: "Поиск по названию, городу или заметке", savedNoteDetails: "Описание и условия", confirmDeleteSaved: "Удалить это сохранение вместе с личной заметкой из аккаунта?" },
+    en: { searchSaved: "Search name, city or note", savedNoteDetails: "Description and conditions", confirmDeleteSaved: "Remove this saved item and its personal note from your account?" },
+    jp: { searchSaved: "名前・都市・メモで検索", savedNoteDetails: "説明・条件", confirmDeleteSaved: "この保存項目と個人メモを削除しますか？" }
+}).forEach(([lang, values]) => Object.assign(translations[lang], values));
+
 const plannerUi = { view: "overview", editingTask: null, milestone: null, milestonePlan: null };
 const plannerEl = (id) => document.getElementById(id);
 const plannerText = (id, text) => { plannerEl(id).textContent = text; };

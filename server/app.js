@@ -94,6 +94,18 @@ const savedItemIdentitySchema = z.object({
     itemKey: z.string().trim().min(1).max(160).transform(cleanText)
 }).strict();
 
+const savedItemNoteSchema = z.object({
+    personalNote: z.string().max(2000).transform((value) => value.replace(/\r\n?/g, "\n").replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "").trim()),
+    progressStatus: z.enum(["saved", "exploring", "contacted", "replied", "chosen"]),
+    noteVersion: z.number().int().min(0).max(2147483646)
+}).strict();
+
+function mapSavedItem(row) {
+    return { id: row.id, itemType: row.item_type, itemKey: row.item_key, title: row.title,
+        metadata: row.metadata, createdAt: row.created_at, personalNote: row.personal_note || "",
+        progressStatus: row.progress_status || "saved", noteVersion: row.note_version || 0 };
+}
+
 const checklistCreateSchema = z.object({
     category: z.string().trim().min(1).max(40).transform(cleanText).default("personal"),
     itemKey: z.string().trim().min(1).max(160).transform(cleanText).nullable().optional(),
@@ -770,18 +782,26 @@ export function createApp({ database, config, mailer = null }) {
 
     app.get("/api/saved-items", requireAuth, asyncRoute(async (req, res) => {
         const result = await database.query(
-            `SELECT id, item_type, item_key, title, metadata, created_at
+            `SELECT id, item_type, item_key, title, metadata, created_at, personal_note, progress_status, note_version
              FROM saved_items WHERE user_id = $1 ORDER BY created_at DESC LIMIT 500`,
             [req.auth.user_id]
         );
-        res.json({ savedItems: result.rows.map((row) => ({
-            id: row.id,
-            itemType: row.item_type,
-            itemKey: row.item_key,
-            title: row.title,
-            metadata: row.metadata,
-            createdAt: row.created_at
-        })) });
+        res.json({ savedItems: result.rows.map(mapSavedItem) });
+    }));
+
+    app.patch("/api/saved-items/:itemId", ...protectWrite, asyncRoute(async (req, res) => {
+        const itemId = parseBody(uuidSchema, req.params.itemId);
+        const data = parseBody(savedItemNoteSchema, req.body);
+        const result = await database.query(
+            `UPDATE saved_items SET personal_note = $1, progress_status = $2, note_version = note_version + 1
+             WHERE id = $3 AND user_id = $4 AND note_version = $5
+             RETURNING *`,
+            [data.personalNote, data.progressStatus, itemId, req.auth.user_id, data.noteVersion]
+        );
+        if (result.rowCount) return res.json({ savedItem: mapSavedItem(result.rows[0]) });
+        const current = await database.query("SELECT * FROM saved_items WHERE id = $1 AND user_id = $2", [itemId, req.auth.user_id]);
+        if (!current.rowCount) throw new HttpError(404, "NOT_FOUND", "Saved item not found");
+        return res.status(409).json({ error: { code: "SAVED_ITEM_CONFLICT", message: "This note was changed in another session" }, savedItem: mapSavedItem(current.rows[0]) });
     }));
 
     app.post("/api/saved-items", ...protectWrite, asyncRoute(async (req, res) => {

@@ -43,7 +43,7 @@
         const groups = { schools: ["school", "study"], places: ["city", "place", "route"], services: ["service"], videos: ["video"] };
         const term = search.trim().toLocaleLowerCase();
         return items.filter((item) => (type === "all" || groups[type]?.includes(item.itemType))
-            && `${item.title} ${typeof item.metadata?.city === "string" ? item.metadata.city : ""}`.toLocaleLowerCase().includes(term));
+            && `${item.title} ${typeof item.metadata?.city === "string" ? item.metadata.city : ""} ${typeof item.personalNote === "string" ? item.personalNote : ""}`.toLocaleLowerCase().includes(term));
     }
 
     function safeLink(value) {

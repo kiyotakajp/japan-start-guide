@@ -110,7 +110,20 @@ const executeQuery = async (sql, parameters = []) => {
         state.savedItems = state.savedItems.filter((item) => item.id !== parameters[0]);
         return { rows: [], rowCount: 1 };
     }
-    if (sql.includes("FROM saved_items WHERE")) return { rows: state.savedItems, rowCount: state.savedItems.length };
+    if (sql.includes("UPDATE saved_items SET personal_note")) {
+        const item = state.savedItems.find((item) => item.id === parameters[2] && item.user_id === parameters[3] && (item.note_version || 0) === parameters[4]);
+        if (!item) return { rows: [], rowCount: 0 };
+        Object.assign(item, { personal_note: parameters[0], progress_status: parameters[1], note_version: (item.note_version || 0) + 1 });
+        return { rows: [item], rowCount: 1 };
+    }
+    if (sql.includes("FROM saved_items WHERE id")) {
+        const rows = state.savedItems.filter((item) => item.id === parameters[0] && item.user_id === parameters[1]);
+        return { rows, rowCount: rows.length };
+    }
+    if (sql.includes("FROM saved_items WHERE")) {
+        const rows = state.savedItems.filter((item) => item.user_id === parameters[0]);
+        return { rows, rowCount: rows.length };
+    }
     if (sql.includes("INSERT INTO checklist_items")) {
         const task = {
             id: randomUUID(), user_id: parameters[0], category: parameters[1], item_key: parameters[2], title: parameters[3],
