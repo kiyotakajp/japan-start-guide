@@ -6,6 +6,9 @@
         en: { heading: "My route", choose: "Selected route", empty: "Build a personal route and save it to your account. Your choices, estimate and preparation steps will appear here.", create: "Build a route", edit: "Edit choices and estimate", open: "Open and edit route", city: "City", start: "Arrival", duration: "Duration", month: "months", days: "days", budget: "Budget from your answers", total: "Full-stay estimate including reserve", partial: "Partial estimate — some costs are missing", funds: "Funds in estimate", gap: "Still needed in estimate", monthly: "Monthly living costs", note: "This is a saved scenario, not a school invoice. Account savings and transactions are tracked separately. Save calculator changes using the button in your route.", progress: "Route preparation", next: "Next step", all: "All route steps", complete: "All added steps are complete. Open your route and check that its conditions and dates are still current.", missing: "Some steps have not been added. Open and save the route again; completed tasks will stay checked.", scope: "Only steps for this route are shown here. Other tasks remain in Preparation.", goal: "Create a savings goal from estimate", goalNote: "Creates a separate goal for the full amount. Existing budgets and transactions stay unchanged; available funds are not transferred automatically.", unknown: "Not specified", done: "done", types: { study: "Study", work: "Work", move: "Move", travel: "Travel" } },
         jp: { heading: "マイルート", choose: "選択中のルート", empty: "パーソナルルートを作成してアカウントに保存すると、条件・費用・準備のステップがここに表示されます。", create: "ルートを作る", edit: "条件と費用を変更", open: "ルートを開いて変更", city: "都市", start: "来日予定", duration: "期間", month: "か月", days: "日", budget: "回答時の予算", total: "予備費込みの全期間の概算", partial: "一部の費用が未入力の概算", funds: "計算上の手元資金", gap: "計算上の不足額", monthly: "毎月の生活費", note: "保存された試算であり、学校の請求書ではありません。口座の貯蓄・収支記録とは別です。計算の変更はルート内の保存ボタンで保存してください。", progress: "ルートの準備", next: "次のステップ", all: "すべてのステップ", complete: "追加済みのステップは完了しました。ルートを開き、条件と日程が最新か確認しましょう。", missing: "未追加のステップがあります。ルートを開いて再保存してください。完了済みのタスクはそのまま残ります。", scope: "選択中のルートのステップのみ表示しています。他のタスクは「準備」に残ります。", goal: "概算から貯蓄目標を作る", goalNote: "総額の新しい目標を作ります。既存の予算・収支は変更されません。手元資金は自動転記されません。", unknown: "未設定", done: "完了", types: { study: "留学", work: "仕事", move: "移住", travel: "旅行" } }
     };
+    Object.assign(copy.ru,{scope:"Здесь только шаги выбранного маршрута. Остальные — в «Моих делах»."});
+    Object.assign(copy.en,{scope:"Only this route’s tasks are shown here. Other tasks are in To-do."});
+    Object.assign(copy.jp,{scope:"このルートのタスクのみ表示しています。他のタスクは「やること」にあります。"});
     const compactCopy = {
         ru: {details:"Расчёт и условия", stages:"Этапы сохранённого пути", language:"Языковая школа", college:"Колледж", university:"Университет", nextStudy:"Дальнейшая учёба — выбор уточняется", work:"Работа после учёбы", intention:"Запланировано, не трудоустройство", careerCosts:"Расчёт ниже относится к учёбе. Расходы после выпуска и доход от будущей работы не включены.", separation:"Это оценка будущих расходов, а не твои накопления.", incomplete:"Неполная оценка", estimate:"Ориентир расходов"},
         en: {details:"Estimate and details", stages:"Your saved journey stages", language:"Language school", college:"Vocational college", university:"University", nextStudy:"Further study — choice to confirm", work:"Work after study", intention:"Planned, not a job offer", careerCosts:"The estimate below covers study. Post-graduation expenses and future salary are not included.", separation:"Estimated future costs, not your savings.", incomplete:"Partial estimate", estimate:"Estimated costs"},
@@ -52,8 +55,12 @@
         host.append(heading);
         const routes = accountState.savedItems.filter(item => item.itemType === "route" && Object.hasOwn(c.types, item.metadata?.goal) && item.itemKey === `personal:${item.metadata.goal}`);
         if (!routes.length) {
-            host.append(text("p", c.empty));
-            const link = text("a", c.create, "btn btn-primary"); link.href = "personal-route.html"; host.append(link);
+            delete host.dataset.routeKey;
+            const empty = document.createElement("div"); empty.className = "account-route-empty";
+            const image = document.createElement("img"); image.src = "assets/images/ui/site-background.webp"; image.alt = ""; image.width = 140; image.height = 140;
+            const body = document.createElement("div"); body.append(text("p", c.empty));
+            const link = text("a", c.create, "btn btn-primary"); link.href = "personal-route.html"; body.append(link);
+            empty.append(image, body); host.append(empty);
             selectedKey = "";
             return;
         }
@@ -146,7 +153,10 @@
         // These are preview buttons, not completion states or confirmed enrolments.
         if (stages.children.length > 1) {
             const hint = {ru:"Нажми на этап, чтобы посмотреть его",en:"Select a stage to explore it",jp:"段階を選んで内容を確認"}[currentLanguage] || "Select a stage to explore it";
-            host.append(text("p", hint, "account-stage-hint"), stages);
+            const stageDetails = document.createElement("details"); stageDetails.className = "planner-disclosure"; stageDetails.dataset.routeSection = "stages";
+            stageDetails.open = Boolean(expanded.get("stages"));
+            stageDetails.append(text("summary", v.stages), text("p", hint, "account-stage-hint"), stages);
+            host.append(stageDetails);
         }
         activateStage(selectedStages.get(route.itemKey) || 0);
         if (trip) {
@@ -158,7 +168,7 @@
         if (path && path.status !== "ready") host.append(text("p", path.status === "overlap" ? pathCopy.overlap : pathCopy.incomplete, "planner-balance-note"));
         const edit = text("a", study ? c.edit : c.open, "btn btn-primary");
         edit.href = `personal-route.html?saved=${m.goal}${study ? "&edit=study" : ""}#result`;
-        edit.dataset.routeFocus = "edit"; host.append(edit);
+        edit.dataset.routeFocus = "edit"; destinationCopy.append(edit);
         const estimate = document.createElement("details"); estimate.className = "planner-disclosure"; estimate.dataset.routeSection = "estimate"; estimate.open = Boolean(expanded.get("estimate"));
         const estimateSummary = text("summary", v.details); estimateSummary.dataset.routeFocus = "estimate"; estimate.append(estimateSummary);
         if (budget && Number.isFinite(budget.total)) {

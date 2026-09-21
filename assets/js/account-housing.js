@@ -51,6 +51,9 @@
             travelFirst: ["宿泊先を比較", "2〜3件を旅行全体の料金・立地・キャンセル条件で比較。訪問予定地までの移動時間も確認しましょう。"], travelLast: ["到着時に宿泊先を確認", "部屋・出入り方法・Wi-Fi・チェックアウト時刻を確認。問題は運営者に伝え、滞在中の連絡先を保存しましょう。"]
         }
     };
+    copy.ru.scope = "Отметки относятся к выбранному маршруту. После изменения города, жилья или дат проверь их заново. Свой срок можно поставить в «Моих делах».";
+    copy.en.scope = "Progress belongs to the selected route. Recheck it if your city, housing or dates change. Set your own deadlines in To-do.";
+    copy.jp.scope = "選択したルートの進捗です。都市・住居・日程を変えたら再確認してください。「やること」で期限を設定できます。";
     let selected = "", busy = false;
     const el = (tag, value, cls) => { const e=document.createElement(tag); if(value!==undefined)e.textContent=value; if(cls)e.className=cls; return e; };
     const link = (label, href) => { const a=el("a",label,"planner-link");a.href=href;if(href.startsWith("https:")){a.target="_blank";a.rel="noopener noreferrer";}return a; };

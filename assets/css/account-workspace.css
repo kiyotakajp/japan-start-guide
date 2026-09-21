@@ -1,0 +1,118 @@
+/* Account-only workspace: a calm surface, one route and on-demand tools. */
+html body.site-refresh.account-page:has(#accountDashboard:not([hidden])) {
+    background-image: radial-gradient(ellipse at 8% 0%, var(--ui-glow-blue), transparent 60%);
+    background-color: var(--ui-bg);
+}
+html body.site-refresh.account-page .planner-shell { max-width: 1260px; grid-template-columns: 200px minmax(0, 1fr); gap: 28px; }
+html body.site-refresh.account-page .planner-sidebar { position: sticky; top: 20px; padding: 22px 12px; box-shadow: none; border-radius: 18px; gap: 20px; }
+html body.site-refresh.account-page .planner-content { padding: 8px 0 32px; }
+.account-page .planner-page-heading { margin-bottom: 22px; }
+.account-page .planner-page-heading .account-panel-kicker { display: none; }
+.account-page .planner-page-heading h1 { font-size: clamp(1.5rem, 3vw, 2rem); line-height: 1.3; }
+.account-page .planner-page-heading p { font-size: .9375rem; line-height: 1.6; }
+.account-page .planner-avatar { display: grid; cursor: pointer; border: 1px solid var(--ui-line); }
+.account-page .planner-nav button { min-height: 48px; font-size: .9375rem; line-height: 1.45; }
+.account-page .planner-sidebar-note { font-size: .8125rem; line-height: 1.65; }
+.account-page .planner-brand { padding: 0 8px; }
+.account-page .planner-brand small { font-size: .8125rem; }
+.account-page .planner-mobile-nav { display: none; }
+.planner-more { border-top: 1px solid var(--ui-line); padding-top: 8px; }
+.planner-more > summary { padding: 12px; min-height: 44px; cursor: pointer; font-size: .9375rem; color: var(--ui-muted); }
+.account-page .planner-card { padding: 24px; border-radius: 18px; box-shadow: none; min-width: 0; }
+.account-page #view-overview { display: grid; gap: 20px; }
+.account-page #view-overview[hidden] { display: none; }
+.account-page #view-overview > *, .account-page #view-overview .planner-overview-top { margin: 0; }
+.account-page .planner-card h2 { font-size: 1.125rem; line-height: 1.5; }
+.account-page .planner-card-head { align-items: center; }
+.account-page .planner-card-head p { font-size: .875rem; line-height: 1.6; }
+.account-page .planner-link { font-size: .875rem; min-height: 44px; display: inline-flex; align-items: center; overflow-wrap: anywhere; }
+.account-page .planner-next-card { grid-template-columns: minmax(190px,.7fr) minmax(0,1fr); gap: 20px; border-inline-start: 1px solid var(--ui-line); }
+.account-page .planner-task-ring { display: none; }
+.account-page .planner-next-card .planner-card-head { margin: 0; }
+.account-page .planner-next-card #overviewTasks .account-list-item { margin: 0; background: var(--ui-soft); border: 0; }
+.account-page #overviewTasks .account-list-copy strong { font-size: 1rem; }
+.account-page #overviewTasks .account-list-copy small { font-size: .875rem; }
+.account-page .account-route { gap: 16px; }
+.account-page .account-route > h2 { margin: 0; }
+.account-page .account-route-destination { grid-template-columns: 160px minmax(0,1fr); border-radius: 12px; }
+.account-page .account-route .account-city-image { min-height: 132px; height: 100%; max-height: 190px; border-radius: 12px 0 0 12px; }
+.account-page .account-route .account-destination-copy { padding: 18px; }
+.account-page .account-route .account-destination-copy h3 { font-size: 1.125rem; }
+.account-page .account-destination-copy > .btn { min-height: 44px; margin-top: 8px; font-size: .875rem; max-width: 100%; }
+.account-page .account-route > .planner-disclosure { padding: 0; margin: 0; }
+.account-page .account-route > .planner-disclosure > summary { font-weight: 500; }
+.account-page .account-route .account-stage-hint { margin: 8px 0 14px; }
+.account-page .account-route .account-route-stages { grid-template-columns: repeat(auto-fit,minmax(min(100%,200px),1fr)); }
+.account-route-empty { display: grid; grid-template-columns: 140px minmax(0,1fr); align-items: center; gap: 24px; }
+.account-route-empty img { width: 140px; height: 140px; object-fit: cover; border-radius: 12px; }
+.account-route-empty p { margin: 0 0 16px; font-size: 1rem; line-height: 1.65; }
+.planner-recent-list { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit,minmax(min(100%,230px),1fr)); }
+.planner-recent-item { display: flex; align-items: center; gap: 14px; padding: 14px; min-width: 0; border: 1px solid var(--ui-line); border-radius: 12px; text-decoration: none; color: var(--ui-ink); }
+.planner-recent-image, .planner-recent-icon { width: 64px; height: 72px; border-radius: 8px; object-fit: cover; flex-shrink: 0; }
+.planner-recent-icon { display: grid; place-items: center; color: var(--ui-accent); background: var(--ui-soft); font-size: 1.5rem; }
+.planner-recent-item > div { min-width: 0; }
+.planner-recent-item strong { display: block; font-size: 1rem; line-height: 1.5; font-weight: 600; overflow-wrap: anywhere; }
+.planner-recent-item span:not(.planner-recent-icon) { display: block; font-size: .875rem; color: var(--ui-muted); margin-bottom: 4px; }
+.account-page .planner-recent #overviewSavedEmpty > p { font-size: 1rem; color: var(--ui-muted); }
+.account-page .planner-recent .planner-quick-actions { margin-top: 16px; }
+.account-page #view-budget > .planner-goal-card { margin: 0 0 22px; }
+.account-page #view-budget .planner-stats { margin-block: 20px; }
+.account-page .planner-goal-card[data-has-target="false"] .planner-card-head { display: none; }
+.account-page .planner-goal-card[data-has-target="false"] .planner-savings-footer { margin-top: 14px; }
+.account-page #taskComposer { margin-block: 18px; }
+.account-page #taskComposer[open] { padding-bottom: 18px; }
+.account-page .planner-starter { border: 1px solid var(--ui-line); padding: 4px 24px; margin-top: 20px; }
+.account-page .planner-starter > summary { padding-block: 16px; }
+.account-page .planner-starter[open] { padding-bottom: 24px; }
+.account-page .planner-toolbar[hidden], .account-page .planner-display-switch[hidden], .planner-recent-list[hidden] { display: none; }
+.account-page .planner-saved-panel > .planner-toolbar { margin-top: 0; margin-bottom: 12px; }
+.planner-collection-tools { display: flex; align-items: start; justify-content: space-between; gap: 16px; margin-bottom: 8px; }
+.planner-collection-tools .account-counter { margin-top: 6px; }
+.planner-display-options { min-width: 0; }
+.planner-display-options > summary { min-height: 44px; padding: 10px 0; font-size: .875rem; color: var(--ui-muted); cursor: pointer; }
+.account-page .planner-display-switch { margin-bottom: 8px; }
+.account-page .planner-scope, .account-page .planner-muted { font-size: .875rem; line-height: 1.65; }
+.account-page .account-field > span { font-size: .875rem; line-height: 1.5; }
+.account-page :is(button, a, summary):focus-visible { outline: 3px solid var(--ui-accent); outline-offset: 3px; }
+@media (hover:hover) {
+    .planner-recent-item:hover { border-color: var(--ui-accent); background: var(--ui-soft); }
+}
+@media (max-width:1000px) {
+    html body.site-refresh.account-page .planner-shell { grid-template-columns: 176px minmax(0,1fr); gap: 20px; }
+    .account-page .planner-next-card { grid-template-columns: minmax(0,1fr); gap: 12px; }
+    .account-page .planner-next-card .planner-card-head { display: flex; }
+    .account-page #overviewQuickTask { grid-column: 1; }
+}
+@media (max-width:740px) {
+    html body.site-refresh.account-page .planner-shell { display: block; width: calc(100% - 24px); margin-top: 16px; }
+    html body.site-refresh.account-page .planner-sidebar { position: static; display: block; padding: 8px; margin-bottom: 22px; border-radius: 14px; }
+    html body.site-refresh.account-page .planner-sidebar > .planner-nav { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 4px; padding: 0; overflow: visible; }
+    html body.site-refresh.account-page .planner-sidebar > .planner-more { display: block; margin-top: 6px; padding-top: 4px; }
+    html body.site-refresh.account-page .planner-sidebar > .planner-mobile-nav { display: none; }
+    html body.site-refresh.account-page .planner-nav button { display: flex; flex-direction: column; align-items: center; justify-content: start; gap: 6px; min-width: 0; width: 100%; padding: 10px 4px; font-size: .875rem; text-align: center; }
+    html body.site-refresh.account-page .planner-nav button > span:last-child { overflow-wrap: anywhere; hyphens: auto; }
+    .account-page .planner-more > summary { padding: 10px; }
+    html body.site-refresh.account-page .planner-more .planner-nav { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+    html body.site-refresh.account-page .planner-content { padding: 0 0 24px; }
+    .account-page .planner-card { padding: 18px; }
+    .account-page .planner-page-heading { align-items: start; gap: 12px; }
+    .account-page .planner-avatar { width: 40px; height: 40px; flex-basis: 40px; }
+    .account-page .planner-next-card .planner-card-head { display: flex; }
+    .account-page #view-overview { gap: 16px; }
+    .account-page .account-route-destination { grid-template-columns: 96px minmax(0,1fr); }
+    .account-page .account-route .account-city-image { height: 100%; min-height: 132px; border-radius: 12px 0 0 12px; }
+    .account-page .account-route .account-destination-copy { padding: 14px; }
+    .account-page .account-route .account-destination-copy h3 { font-size: 1rem; }
+    .account-route-empty { grid-template-columns: minmax(0,1fr); gap: 16px; }
+    .account-route-empty img { width: 100%; height: 120px; }
+    .account-route-empty .btn { width: 100%; }
+    .account-page .planner-recent .planner-card-head { flex-wrap: wrap; gap: 4px; }
+    .account-page .planner-recent .planner-card-head p { margin-bottom: 0; }
+}
+@media (max-width:480px) {
+    .account-page .account-route-destination { grid-template-columns: minmax(0,1fr); }
+    .account-page .account-route .account-city-image { height: 96px; min-height: 0; border-radius: 12px 12px 0 0; }
+    .account-page .account-destination-copy > .btn { width: 100%; }
+}
+@media (prefers-reduced-motion:no-preference) { .planner-recent-item { transition: background-color 140ms, border-color 140ms; } }
+@media (forced-colors:active) { .planner-recent-item, .planner-more { border-color: CanvasText; } }

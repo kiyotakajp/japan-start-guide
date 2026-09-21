@@ -17,6 +17,10 @@ if (process.argv.includes("--account-fixture")) {
         state.plans[0].target_date = null;
         state.entries = [];
     }
+    if (process.argv.includes("--account-journey")) {
+        state.savedItems.unshift({ id:"66666666-6666-4666-8666-666666666666", user_id:state.user.id, item_type:"route", item_key:"personal:study", title:"Kyoto Minsai · 12 мес.", metadata:{goal:"study",planKey:"studyLanguage",answers:{goal:"study",studyPlan:{school:"language-5",city:"Kyoto",months:12,start:"2028-04",housing:"share",tuition:800000,rent:41000,living:64000,flight:80000,setup:100000,funds:500000,reserve:15}}} });
+        state.savedItems.push({ id:"77777777-7777-4777-8777-777777777777", user_id:state.user.id, item_type:"video", item_key:"start-school", title:"Как подготовиться к языковой школе", metadata:{} });
+    }
 }
 
 const executeQuery = async (sql, parameters = []) => {

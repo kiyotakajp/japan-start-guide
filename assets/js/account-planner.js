@@ -57,6 +57,19 @@ Object.entries({
 }).forEach(([language,copy])=>Object.assign(translations[language],copy));
 Object.entries({ru:["Жильё и переезд","От выбора жилья до первых дней на месте — по одному шагу."],en:["Housing & arrival","From choosing accommodation to your first days — one step at a time."],jp:["住居・来日準備","住まい探しから来日直後まで、一歩ずつ準備しましょう。"]}).forEach(([language,copy])=>Object.assign(translations[language],{viewHousing:copy[0],housingDescription:copy[1]}));
 
+// The workspace is about keeping useful information, not a money dashboard.
+Object.entries({ru:"Сохранено",en:"Saved",jp:"保存"}).forEach(([lang,label]) => { translations[lang].workspaceSaved = label; });
+Object.entries({
+    ru:{savedToTask:"Добавить дело",savedTaskAdded:"Дело добавлено в «Мои дела».",savedTaskExists:"Это сохранение уже есть в «Моих делах».",allTasks:"Все дела"},
+    en:{savedToTask:"Add to to-do",savedTaskAdded:"Task added to To-do.",savedTaskExists:"This saved item is already in To-do.",allTasks:"All tasks"},
+    jp:{savedToTask:"やることに追加",savedTaskAdded:"「やること」に追加しました。",savedTaskExists:"この項目は「やること」に追加済みです。",allTasks:"すべてのタスク"}
+}).forEach(([lang,copy])=>Object.assign(translations[lang],copy));
+Object.entries({
+    ru: {viewOverview:"Мой план", viewTasks:"Мои дела", overviewDescription:"Маршрут, ближайший шаг и всё, что ты сохранил.", moreTools:"Ещё", recentSaved:"Под рукой", recentSavedHint:"Последние сохранённые школы, места и видео.", allSaved:"Все сохранения", saveFirstHint:"Нашёл полезное на сайте? Нажми «Сохранить» — и оно будет здесь.", savedHelp:"Открой нужное или добавь дело, чтобы вернуться к нему позже.", savedDescription:"Школы, места, видео и маршруты, которые ты выбрал.", budgetDescription:"Здесь только твои денежные записи. Оценка расходов — в маршруте.", budgetSeparation:"Накопления и расходы учитываются отдельно от оценки стоимости маршрута.", starterTitle:"Готовые списки дел", nextEmpty:"Добавь своё дело или возьми готовый список в «Моих делах».", nextScope:"Ближайшее дело из всех твоих маршрутов.", collectionInfo:"О сохранениях", browseMore:"Найти на сайте"},
+    en: {viewOverview:"My plan", viewTasks:"To-do", overviewDescription:"Your route, next step and saved information.", moreTools:"More", recentSaved:"Quick access", recentSavedHint:"Recently saved schools, places and videos.", allSaved:"All saved items", saveFirstHint:"Found something useful? Choose “Save” on the site to keep it here.", savedHelp:"Open an item or add a task to follow up on it later.", savedDescription:"The schools, places, videos and routes you chose.", budgetDescription:"Your money records live here. Cost estimates are in your route.", budgetSeparation:"Savings and spending are separate from the route cost estimate.", starterTitle:"Ready-made checklists", nextEmpty:"Add a task or choose a ready-made list in To-do.", nextScope:"The next task across all your routes.", collectionInfo:"About saved items", browseMore:"Explore the guide"},
+    jp: {viewOverview:"マイプラン", viewTasks:"やること", overviewDescription:"ルート・次のステップ・保存した情報をまとめて確認。", moreTools:"その他", recentSaved:"すぐ開く", recentSavedHint:"最近保存した学校・場所・動画。", allSaved:"保存した項目をすべて見る", saveFirstHint:"役立つ情報を見つけたら「保存」を押すと、ここから開けます。", savedHelp:"項目を開くか、後で確認するためにタスクを追加できます。", savedDescription:"選んだ学校・場所・動画・ルート。", budgetDescription:"自分の収支記録です。費用の概算はルートで確認できます。", budgetSeparation:"貯金・支出はルートの費用概算とは別に記録します。", starterTitle:"準備リストを追加", nextEmpty:"「やること」でタスクを追加するか、準備リストを選びましょう。", nextScope:"すべてのルートから次のタスクを表示。", collectionInfo:"保存について", browseMore:"ガイドで探す"}
+}).forEach(([lang, copy]) => Object.assign(translations[lang], copy));
+
 const plannerUi = { view: "overview", editingTask: null, milestone: null, milestonePlan: null };
 const plannerEl = (id) => document.getElementById(id);
 const plannerText = (id, text) => { plannerEl(id).textContent = text; };
@@ -65,6 +78,7 @@ function setPlannerView(view, focus = false) {
     if (view === "preparation") view = "tasks"; // Keep older shared video links useful.
     if (!["overview", "budget", "tasks", "housing", "saved", "profile"].includes(view)) view = "overview";
     plannerUi.view = view;
+    plannerEl("plannerMore").open = ["budget", "housing", "profile"].includes(view);
     plannerEl("plannerSectionSelect").value = view;
     document.querySelectorAll(".planner-view").forEach((section) => { section.hidden = section.id !== `view-${view}`; });
     document.querySelectorAll(".planner-nav [data-view]").forEach((button) => {
@@ -139,7 +153,8 @@ function renderPlannerOverview() {
     plannerEl("overviewTaskRing").hidden = !total;
     plannerEl("overviewTaskRing").style.setProperty("--task-progress", `${taskPercent}%`);
     plannerText("overviewTaskPercent", `${taskPercent}%`);
-    plannerText("overviewTaskProgress", `${accountT("allTasks")} · ${accountT("checklistProgress", { done, total })}`);
+    plannerText("overviewTaskProgress", accountT("checklistProgress", { done, total }));
+    plannerEl("overviewTaskProgress").title = accountT("nextScope");
     plannerEl("checklistProgress").value = total ? done / total * 100 : 0;
     const next = JSGPlanner.tasks(accountState.checklistItems, "open", todayLocal()).slice(0, 1);
     plannerEl("overviewQuickTask").hidden = next.length > 0;
@@ -152,6 +167,30 @@ function renderPlannerOverview() {
         list.append(empty);
     }
     next.forEach((task) => list.append(createPlannerTask(task, true)));
+}
+
+function renderRecentSaved() {
+    const host = plannerEl("overviewSaved");
+    host.replaceChildren();
+    // Personal routes already have their own card. API order is newest saves first.
+    const items = accountState.savedItems.filter(item => !(item.itemType === "route" && /^personal:(study|work|move|travel)$/.test(item.itemKey))).slice(0, 3);
+    plannerEl("overviewSavedEmpty").hidden = items.length > 0;
+    host.hidden = !items.length;
+    for (const item of items) {
+        const destination = savedItemDestination(item);
+        const link = document.createElement("a");
+        link.className = "planner-recent-item";
+        link.href = destination.href;
+        link.setAttribute("aria-label", accountT("openSavedItem", { title:item.title }));
+        if (destination.external) { link.target = "_blank"; link.rel = "noopener noreferrer"; }
+        const image = window.JSGAccountVisuals?.cityImage(item.metadata?.city, "planner-recent-image");
+        const icon = document.createElement("span"); icon.className = "planner-recent-icon"; icon.setAttribute("aria-hidden", "true");
+        icon.textContent = item.itemType === "video" ? "▶" : ["study", "school"].includes(item.itemType) ? "学" : "☆";
+        const body = document.createElement("div");
+        const name = document.createElement("strong"); name.textContent = item.title;
+        const meta = document.createElement("span"); meta.textContent = accountT(`savedType${item.itemType[0].toUpperCase()}${item.itemType.slice(1)}`);
+        body.append(meta, name); link.append(image || icon, body); host.append(link);
+    }
 }
 
 function createPlannerTask(task, compact = false) {
@@ -338,7 +377,12 @@ function initializePlanner() {
     });
     document.querySelectorAll("[data-view], [data-go-view]").forEach((button) => button.addEventListener("click", () => {
         setPlannerView(button.dataset.view || button.dataset.goView, true);
-        if (button.dataset.focus) plannerEl(button.dataset.focus)?.focus();
+        if (button.dataset.focus) {
+            const input = plannerEl(button.dataset.focus);
+            const disclosure = input?.closest("details");
+            if (disclosure) disclosure.open = true;
+            input?.focus();
+        }
     }));
     plannerEl("plannerSectionSelect").addEventListener("change", (event) => setPlannerView(event.target.value, true));
     window.addEventListener("hashchange", () => { if (accountState.user) setPlannerView(location.hash.slice(1), true); });

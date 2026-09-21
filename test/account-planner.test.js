@@ -215,7 +215,7 @@ test("authenticated account shows overview and switches accessible sections", as
     assert.equal(d.getElementById("accountGuestIntro").hidden, true);
     assert.equal(d.getElementById("accountDashboard").hidden, false);
     assert.equal(d.getElementById("goalProgressBar").value, 25);
-    assert.match(d.getElementById("plannerViewDescription").textContent, /следующий шаг/);
+    assert.match(d.getElementById("plannerViewDescription").textContent, /ближайший шаг/);
     assert.equal(d.getElementById("accountUserName").textContent, "Аня");
     d.querySelector('[data-view="budget"]').click();
     assert.equal(d.getElementById("view-overview").hidden, true);
@@ -269,7 +269,7 @@ test("destination images and step markers are scoped, localized and use only loc
         const month = new w.Intl.DateTimeFormat({ru:"ru-RU",en:"en-US",jp:"ja-JP"}[lang], {year:"numeric",month:"long"}).format(new w.Date("2028-04-01T12:00:00"));
         assert.equal(hub.querySelector(".account-destination-city").textContent, `${{ru:"Киото",en:"Kyoto",jp:"京都"}[lang]} · ${month}`);
         assert.equal(hub.querySelectorAll('.account-step-rail [data-state="done"]').length, 1);
-        assert.equal(d.querySelectorAll('.planner-guide-links img').length, 4);
+        assert.equal(d.querySelector('#overviewSaved img').getAttribute('src'), 'assets/images/travel/kyoto-card.webp');
     }
     for (const input of [null, {}, "../tokyo", "https://example.com/tracker", '<img src=x onerror=alert(1)>', "Tokyo / Kyoto"]) {
         assert.equal(w.JSGAccountVisuals.cityImage(input), null);
@@ -499,7 +499,7 @@ test("language, theme, profile saving and logout preserve the account flow", asy
     const { document: d, w, user, submit } = await fixture(t);
     d.querySelector('[data-lang="en"]').click();
     await new Promise((resolve) => setTimeout(resolve, 10));
-    assert.equal(d.getElementById("plannerViewTitle").textContent, "Overview");
+    assert.equal(d.getElementById("plannerViewTitle").textContent, "My plan");
     d.querySelector(".theme-toggle").click();
     assert.equal(d.documentElement.dataset.theme, "dark");
     const form = d.getElementById("profileForm");
@@ -636,6 +636,52 @@ test("stage previews switch destination imagery without changing the saved journ
     assert.equal(calls.filter(c=>["POST","PATCH","DELETE"].includes(c.method)).length,0);
 });
 
+test("helper workspace prioritizes saves, reveals secondary tools and preserves owned data", async t => {
+    const ctx = await fixture(t); const {w,document:d,calls,data} = ctx;
+    addPersonalRoute(ctx);
+    const before = JSON.stringify(data);
+    assert.equal(d.querySelectorAll('.planner-sidebar > .planner-nav > [data-view]').length, 3);
+    assert.equal(d.querySelector('#view-overview .planner-goal-card'), null);
+    assert.ok(d.querySelector('#view-budget .planner-goal-card'));
+    assert.equal(d.querySelector('#plannerMore').open, false);
+    w.testAccount.setPlannerView('housing'); assert.equal(d.querySelector('#plannerMore').open, true);
+    d.querySelector('[data-view="saved"]').click(); assert.equal(d.querySelector('#plannerMore').open, false);
+    assert.equal(d.querySelector('#view-saved').hidden, false);
+    for (const lang of ['ru','en','jp']) {
+        w.testAccount.changeLanguage(lang);
+        const preview = d.querySelector('#overviewSaved');
+        assert.equal(preview.children.length, 2); // No duplicate of the personal route.
+        assert.equal(preview.querySelector('a').getAttribute('href'), 'https://school.example/');
+        assert.equal(preview.querySelectorAll('[onerror], script').length, 0);
+        assert.ok([...preview.querySelectorAll('a')].every(a => !a.href.startsWith('javascript:')));
+        for (const key of ['moreTools','recentSaved','saveFirstHint']) assert.ok(w.testAccount.translations[lang][key]);
+    }
+    w.testAccount.state.checklistItems = []; w.testAccount.renderAccount();
+    const composer = d.getElementById('taskComposer'); assert.equal(composer.open, false);
+    d.getElementById('overviewQuickTask').click();
+    assert.equal(composer.open, true); assert.equal(d.activeElement.id, 'checklistTitleInput');
+    assert.equal(d.getElementById('view-tasks').hidden, false);
+    assert.equal(JSON.stringify(data), before);
+    assert.equal(calls.filter(c => ['POST','PATCH','DELETE'].includes(c.method)).length, 0);
+    assert.deepEqual(ctx.errors, []);
+});
+
+test("helper empty state has no pointless saved filters and restores them when items exist", async t => {
+    const {w,document:d} = await fixture(t, {empty:true});
+    assert.equal(d.getElementById('overviewSavedEmpty').hidden, false);
+    assert.equal(d.getElementById('savedToolbar').hidden, true);
+    assert.equal(d.querySelector('.planner-display-switch').hidden, true);
+    const items = Array.from({length:5}, (_,i)=>({id:`save-${i}`,itemType:'video',itemKey:`video-${i}`,title:`Video ${i}`,metadata:{}}));
+    w.testAccount.state.savedItems = items; w.testAccount.renderAccount();
+    assert.equal(d.getElementById('overviewSaved').children.length, 3);
+    assert.equal(d.getElementById('overviewSaved').querySelector('a').getAttribute('href'), 'videos.html#video-0');
+    assert.equal(d.getElementById('overviewSavedEmpty').hidden, true);
+    assert.equal(d.getElementById('savedToolbar').hidden, false);
+    d.querySelector('[data-i18n="allSaved"]').click();
+    assert.equal(d.getElementById('view-saved').hidden, false);
+    assert.equal(d.getElementById('savedList').children.length, 5);
+});
+
 test("compact overview keeps one next task and mobile navigation in sync without writes", async (t) => {
     const ctx = await fixture(t); addPersonalRoute(ctx);
     const {w,document:d,calls} = ctx;
@@ -645,7 +691,7 @@ test("compact overview keeps one next task and mobile navigation in sync without
     assert.ok(d.querySelector("#overviewQuickTask").hidden);
     assert.ok(d.querySelector("#view-budget #planSelect"));
     assert.equal(d.querySelector(".planner-sidebar #planSelect"), null);
-    assert.ok(d.querySelector(".planner-overview-top").compareDocumentPosition(d.querySelector("#accountRoute")) & w.Node.DOCUMENT_POSITION_FOLLOWING);
+    assert.ok(d.querySelector("#accountRoute").compareDocumentPosition(d.querySelector(".planner-overview-top")) & w.Node.DOCUMENT_POSITION_FOLLOWING);
     const nav = d.getElementById("plannerSectionSelect");
     for (const lang of ["ru","en","jp"]) {
         w.testAccount.changeLanguage(lang);
@@ -657,7 +703,7 @@ test("compact overview keeps one next task and mobile navigation in sync without
             assert.equal(d.activeElement.id,"plannerViewTitle");
         }
     }
-    d.querySelector('[data-go-view="budget"]').click(); assert.equal(nav.value,"budget");
+    d.querySelector('[data-view="budget"]').click(); assert.equal(nav.value,"budget");
     w.location.hash="#preparation"; w.dispatchEvent(new w.HashChangeEvent("hashchange"));
     assert.equal(nav.value,"tasks");
     assert.equal(JSON.stringify(ctx.data), before);

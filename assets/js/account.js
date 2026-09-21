@@ -771,12 +771,24 @@ function renderEntries() {
     });
 }
 
+// One destination policy for the full collection and its dashboard shortcuts.
+function savedItemDestination(saved) {
+    if (saved.itemType === "route" && /^personal:(study|work|move|travel)$/.test(saved.itemKey)) return { href: `personal-route.html?saved=${encodeURIComponent(saved.itemKey.slice(9))}#result`, key: "openSavedRoute" };
+    if (saved.itemType === "video") return { href: `videos.html#${encodeURIComponent(saved.itemKey)}`, key: "openVideo" };
+    const external = JSGPlanner.safeLink(saved.metadata?.url);
+    return { href: external || (["study", "school"].includes(saved.itemType) ? "move.html#study" : saved.itemType === "service" ? "services.html#servicesList" : "travel.html#travelPlanner"), key: external ? "openSaved" : "openGuide", external: Boolean(external) };
+}
+
 function renderSavedItems() {
     const items = JSGPlanner.saved(accountState.savedItems, plannerEl("savedFilter").value, plannerEl("savedSearch").value);
     accountElements.savedList.replaceChildren();
     accountElements.savedCount.textContent = `${items.length} / ${accountState.savedItems.length}`;
     accountElements.savedEmpty.hidden = items.length > 0;
     accountElements.savedEmpty.textContent = accountT(accountState.savedItems.length ? "noMatches" : "savedEmpty");
+    plannerEl("savedToolbar").hidden = !accountState.savedItems.length;
+    document.querySelector(".planner-display-switch").hidden = !accountState.savedItems.length;
+    plannerEl("savedDisplayOptions").hidden = !accountState.savedItems.length;
+    renderRecentSaved();
     items.forEach((saved) => {
         const item = document.createElement("article");
         item.className = "account-list-item";
@@ -811,21 +823,11 @@ function renderSavedItems() {
         const actions = document.createElement("div");
         actions.className = "planner-saved-actions";
         const link = document.createElement("a");
-        const externalUrl = JSGPlanner.safeLink(saved.metadata?.url);
-        link.href = externalUrl || (["study", "school"].includes(saved.itemType) ? "move.html#study" : saved.itemType === "service" ? "services.html#servicesList" : "travel.html#travelPlanner");
-        link.textContent = accountT(externalUrl ? "openSaved" : "openGuide");
+        const destination = savedItemDestination(saved);
+        link.href = destination.href;
+        link.textContent = accountT(destination.key);
         link.className = "planner-saved-action";
-        if (externalUrl) { link.target = "_blank"; link.rel = "noopener noreferrer"; }
-        if (saved.itemType === "video") {
-            link.href = `videos.html#${encodeURIComponent(saved.itemKey)}`;
-            link.textContent = accountT("openVideo");
-            link.removeAttribute("target");
-        }
-        if (saved.itemType === "route" && /^personal:(study|work|move|travel)$/.test(saved.itemKey)) {
-            link.href = `personal-route.html?saved=${encodeURIComponent(saved.itemKey.slice(9))}#result`;
-            link.textContent = accountT("openSavedRoute");
-            link.removeAttribute("target");
-        }
+        if (destination.external) { link.target = "_blank"; link.rel = "noopener noreferrer"; }
         const task = document.createElement("button");
         task.type = "button";
         task.className = "planner-saved-action";
