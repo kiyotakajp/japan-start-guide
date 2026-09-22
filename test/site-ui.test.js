@@ -117,7 +117,7 @@ test("all seven pages share navigation, one main target, unique IDs and valid lo
         else assert.equal(currentLink, null);
         const styles = [...d.querySelectorAll('link[rel="stylesheet"]')].map((link) => link.getAttribute("href"));
         assert.ok(styles.some((path) => path.includes("site-ui.css")));
-        assert.match(styles.at(-1), page === "account" ? /account-workspace.css/ : page === "personal-route" ? /housing-guide.css/ : page === "travel" ? /route-cards.css/ : page === "move" ? /institution-facts.css/ : /site-ui.css/);
+        assert.match(styles.at(-1), page === "index" ? /home-start.css/ : page === "account" ? /account-workspace.css/ : page === "personal-route" ? /housing-guide.css/ : page === "travel" ? /route-cards.css/ : page === "move" ? /institution-facts.css/ : /site-ui.css/);
         for (const asset of d.querySelectorAll('script[src],link[rel="stylesheet"],img[src]')) {
             const path = asset.getAttribute("src") || asset.getAttribute("href");
             if (!/^(https?:|data:)/.test(path)) await read(path.split("?")[0]);
@@ -760,11 +760,51 @@ test("glass stylesheet parses and preserves reduced-transparency and high-contra
     assert.equal(background.toString("ascii", 8, 12), "WEBP");
 });
 
+test("home distinguishes one personal quiz from three informational guides in every language", async (t) => {
+    const { w, d } = await fixture(t);
+    for (const language of ["ru", "en", "jp"]) {
+        w.appI18n.changeLanguage(language);
+        const start = d.querySelector('.home-route-entry a[href="personal-route.html"]');
+        assert.ok(start);
+        assert.equal(d.querySelectorAll('.ui-home-hero .btn-primary').length, 1);
+        assert.equal(start.getAttribute("aria-describedby"), "homeRouteHint homeRouteNote");
+        for (const id of ["homeRouteHint", "homeRouteNote"]) assert.ok(d.getElementById(id).textContent.trim());
+        assert.equal(d.querySelector('.home-explore-links a').getAttribute("href"), "#paths");
+        assert.deepEqual([...d.querySelectorAll('.journey-card')].map((a) => a.getAttribute("href")), ["move.html#study", "move.html#work", "travel.html"]);
+        assert.equal(d.querySelectorAll('#paths a[href*="personal-route"]').length, 0);
+        const guide = d.getElementById("paths").textContent;
+        assert.doesNotMatch(guide, /Путь\s*0[123]|Path\s*0[123]|ルート\s*0[123]/i);
+        for (const node of d.querySelectorAll('.ui-home-hero [data-i18n], #paths [data-i18n]')) {
+            const key = node.dataset.i18n;
+            assert.equal(node.textContent, w.uiTranslations[language][key], `${language}/${key}`);
+            if (language !== "ru") assert.doesNotMatch(node.textContent, /[А-Яа-яЁё]/);
+        }
+    }
+    assert.match(markup.index, /href="personal-route.html" aria-describedby="homeRouteHint homeRouteNote"/);
+    assert.match(markup.index, /Какие варианты есть в Японии/);
+    assert.doesNotMatch(markup.index, /Три отправные точки|Выбрать учебный путь|Спланировать поездку/);
+});
+
+test("home-only entry styles parse and provide bounded controls and keyboard focus", async (t) => {
+    const errors = [];
+    const virtualConsole = new VirtualConsole();
+    virtualConsole.on("jsdomError", (error) => errors.push(error.message));
+    const css = await read("assets/css/home-start.css");
+    const dom = new JSDOM(`<!doctype html><style>${css}</style>`, { virtualConsole });
+    t.after(() => dom.window.close());
+    assert.deepEqual(errors, []);
+    assert.match(css, /\.home-route-button[\s\S]*?max-width: 100%;[\s\S]*?min-height: 58px/);
+    assert.match(css, /:focus-visible/);
+    assert.match(css, /@media \(forced-colors: active\)/);
+    assert.doesNotMatch(css, /animation:|@keyframes/);
+    for (const page of pages) assert.equal(markup[page].includes("home-start.css"), page === "index");
+});
+
 test("home path actions keep padding, wrapping and one arrow in every language", async (t) => {
     const { w, d } = await fixture(t);
     const css = await read("assets/css/site-ui.css");
     const style = d.createElement("style");
-    style.textContent = await read("assets/css/style.css") + "\n" + css;
+    style.textContent = await read("assets/css/style.css") + "\n" + css + "\n" + await read("assets/css/home-start.css");
     d.head.append(style);
     assert.match(css, /\.journey-link::after\s*\{\s*content: none; display: none;/);
     for (const language of ["ru", "en", "jp"]) {
@@ -774,7 +814,7 @@ test("home path actions keep padding, wrapping and one arrow in every language",
         for (const action of actions) {
             assert.equal((action.textContent.match(/→/g) || []).length, 1);
             const computed = w.getComputedStyle(action);
-            assert.equal(computed.padding, "12px 18px");
+            assert.equal(computed.padding, "12px 0px");
             assert.equal(computed.boxSizing, "border-box");
             assert.equal(computed.maxWidth, "100%");
             assert.equal(computed.whiteSpace, "normal");

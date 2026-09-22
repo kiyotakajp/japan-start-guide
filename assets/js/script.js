@@ -2558,6 +2558,37 @@ Object.assign(translations.ru, { uiShowRouteDetails: "Транспорт и со
 Object.assign(translations.en, { uiShowRouteDetails: "Transport & tips", uiHideRouteDetails: "Hide details" });
 Object.assign(translations.jp, { uiShowRouteDetails: "交通とアドバイス", uiHideRouteDetails: "詳細を閉じる" });
 
+// The quiz builds a personal plan; the three home cards only introduce the guide.
+Object.entries({
+    ru: {
+        heroText: "Впервые планируешь Японию? Разберёмся, какие варианты тебе подходят и с чего начать.",
+        homeRouteTitle: "План под твои ответы", homeRouteHint: "Короткий опрос → подходящие варианты, примерный бюджет и следующие шаги.",
+        homeRouteNote: "Без регистрации · ответы можно изменить", homeBrowse: "Сначала изучить варианты ↓", homeGuideKicker: "Справочник по Японии",
+        pathsTitle: "Какие варианты есть в Японии", pathsText: "Пока просто знакомишься? Здесь — обзор учёбы, работы и путешествий. Это справочные разделы, а не подбор личного маршрута.",
+        pathStudyStep: "Школы и программы", pathStudyTitle: "Учёба в Японии", pathStudyText: "Какие бывают языковые школы, колледжи и университеты. Требования и ориентиры стоимости.", pathStudyBtn: "Посмотреть варианты учёбы →",
+        pathWorkStep: "Статусы и требования", pathWorkTitle: "Работа в Японии", pathWorkText: "Работа в компании, токутэй гино и подработка: чем отличаются варианты и что потребуется.", pathWorkBtn: "Узнать о вариантах работы →",
+        pathTravelStep: "Города и маршруты", pathTravelTitle: "Путешествие по Японии", pathTravelText: "Куда поехать, когда лучше ехать и что посмотреть. Города, сезоны и готовые маршруты.", pathTravelBtn: "Открыть путеводитель →"
+    },
+    en: {
+        heroText: "Planning Japan for the first time? Explore what fits your goals and find a clear place to start.",
+        homeRouteTitle: "A plan based on your answers", homeRouteHint: "A short quiz → relevant options, estimated costs and your next steps.",
+        homeRouteNote: "No account needed · answers can be changed", homeBrowse: "Explore the options first ↓", homeGuideKicker: "Explore the Japan guide",
+        pathsTitle: "What are your options in Japan?", pathsText: "Just looking around? Get an overview of studying, working and travelling. These are reference guides, not the personal route quiz.",
+        pathStudyStep: "Schools & programmes", pathStudyTitle: "Study in Japan", pathStudyText: "Learn about language schools, vocational colleges and universities, their requirements and typical costs.", pathStudyBtn: "Explore study options →",
+        pathWorkStep: "Statuses & requirements", pathWorkTitle: "Work in Japan", pathWorkText: "Company jobs, Specified Skilled Worker and part-time work: how the options differ and what to check.", pathWorkBtn: "Learn about work options →",
+        pathTravelStep: "Cities & itineraries", pathTravelTitle: "Travel in Japan", pathTravelText: "Where to go, when to visit and what to see. Explore cities, seasons and ready-made itineraries.", pathTravelBtn: "Open the travel guide →"
+    },
+    jp: {
+        heroText: "初めて日本への渡航を考えていますか？自分に合う選択肢と、最初にすることを見つけましょう。",
+        homeRouteTitle: "あなたの回答から作る計画", homeRouteHint: "短い質問 → 自分に合う選択肢、費用の目安、次の準備。",
+        homeRouteNote: "登録不要 · 回答は後から変更できます", homeBrowse: "まず選択肢を調べる ↓", homeGuideKicker: "日本ガイド",
+        pathsTitle: "日本でどんな選択肢がある？", pathsText: "まずは情報を知りたい方へ。留学・仕事・旅行の概要を紹介します。ここは個人プランの診断ではなく、情報を調べるガイドです。",
+        pathStudyStep: "学校・プログラム", pathStudyTitle: "日本で学ぶ", pathStudyText: "日本語学校・専門学校・大学の違い、入学条件、費用の目安を知る。", pathStudyBtn: "留学の選択肢を調べる →",
+        pathWorkStep: "在留資格・条件", pathWorkTitle: "日本で働く", pathWorkText: "会社での就職・特定技能・アルバイト。それぞれの違いと、確認すべき条件を紹介。", pathWorkBtn: "仕事の選択肢を調べる →",
+        pathTravelStep: "都市・モデルコース", pathTravelTitle: "日本を旅する", pathTravelText: "どこへ、いつ行く？都市・季節・見どころ・モデルコースを調べる。", pathTravelBtn: "旅行ガイドを開く →"
+    }
+}).forEach(([language, values]) => Object.assign(translations[language], values));
+
 let currentLanguage = localStorage.getItem("siteLanguage") || "ru";
 
 function t(key) {

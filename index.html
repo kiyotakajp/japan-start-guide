@@ -21,6 +21,7 @@
 <link rel="icon" href="assets/images/ui/favicon.svg" type="image/svg+xml"/>
 <link href="assets/css/style.css?v=production-v5" rel="stylesheet"/>
 <link rel="stylesheet" href="assets/css/site-ui.css?v=security-polish-v1">
+<link rel="stylesheet" href="assets/css/home-start.css?v=home-start-v1">
 </head>
 <body class="site-refresh index-page">
 <a class="site-skip-link" href="#siteMain" data-i18n="uiSkip">Перейти к содержимому</a>
@@ -50,19 +51,25 @@
 <div class="ui-hero-copy">
 <p class="ui-eyebrow" data-i18n="uiHomeKicker">Твой гид по Японии</p>
 <h1 data-i18n="heroTitle">Япония начинается с понятного плана.</h1>
-<p class="hero-text" data-i18n="heroText">Учёба, переезд или первая поездка — выбери свою цель. Здесь есть маршруты, расчёты и мой личный опыт жизни в Японии.</p>
-<div class="hero-buttons"><a class="btn btn-primary" href="personal-route.html" data-i18n="heroBtnStart">Подобрать личный маршрут</a><a class="btn btn-secondary" href="videos.html" data-i18n="heroBtnVideo">Смотреть видеоответы</a></div>
+<p class="hero-text" data-i18n="heroText">Впервые планируешь Японию? Разберёмся, какие варианты тебе подходят и с чего начать.</p>
+<div class="home-route-entry">
+<div class="home-route-heading"><svg class="home-route-icon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m16 8-2.5 5.5L8 16l2.5-5.5L16 8Z"/></svg><p data-i18n="homeRouteTitle">План под твои ответы</p></div>
+<p class="home-route-explanation" id="homeRouteHint" data-i18n="homeRouteHint">Короткий опрос → подходящие варианты, примерный бюджет и следующие шаги.</p>
+<a class="btn btn-primary home-route-button" href="personal-route.html" aria-describedby="homeRouteHint homeRouteNote"><span data-i18n="heroBtnStart">Подобрать личный маршрут</span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a>
+<p class="home-route-note" id="homeRouteNote" data-i18n="homeRouteNote">Без регистрации · ответы можно изменить</p>
+</div>
+<div class="home-explore-links"><a href="#paths" data-i18n="homeBrowse">Сначала изучить варианты ↓</a><a href="videos.html" data-i18n="heroBtnVideo">Смотреть видеоответы</a></div>
 </div>
 <figure class="ui-hero-image"><img src="assets/images/travel/kyoto-card.webp" width="1200" height="800" alt="Улица Киото с видом на пагоду на закате" data-i18n-alt="uiHeroAlt" fetchpriority="high" decoding="async"><figcaption data-i18n="uiHeroCaption">Киото, Япония</figcaption></figure>
 </div>
 </section>
 <section class="section starter-path-section" id="paths">
 <div class="container">
-<div class="ui-section-heading"><h2 data-i18n="pathsTitle">С чего начнём?</h2><p class="section-text" data-i18n="pathsText">Три отправные точки. Выбери ту, что ближе тебе.</p></div>
+<div class="ui-section-heading"><p class="home-guide-kicker" data-i18n="homeGuideKicker">Справочник по Японии</p><h2 data-i18n="pathsTitle">Какие варианты есть в Японии</h2><p class="section-text" data-i18n="pathsText">Пока просто знакомишься? Здесь — обзор учёбы, работы и путешествий. Это справочные разделы, а не подбор личного маршрута.</p></div>
 <div class="journey-grid">
-<a class="journey-card journey-card-study" href="move.html#study"><span class="journey-step" data-i18n="pathStudyStep">Путь 01</span><h3 data-i18n="pathStudyTitle">Учиться в Японии</h3><p data-i18n="pathStudyText">Языковая школа, колледж / 専門学校 или университет. Начни с выбора учебного пути.</p><span class="journey-link" data-i18n="pathStudyBtn">Выбрать учебный путь →</span></a>
-<a class="journey-card journey-card-work" href="move.html#work"><span class="journey-step" data-i18n="pathWorkStep">Путь 02</span><h3 data-i18n="pathWorkTitle">Работать в Японии</h3><p data-i18n="pathWorkText">Подработка, 特定技能 или работа в компании. Сначала разберись, какой статус тебе подходит.</p><span class="journey-link" data-i18n="pathWorkBtn">Разобраться с работой →</span></a>
-<a class="journey-card journey-card-travel" href="travel.html"><span class="journey-step" data-i18n="pathTravelStep">Путь 03</span><h3 data-i18n="pathTravelTitle">Поехать в путешествие</h3><p data-i18n="pathTravelText">Выбери сезон или город, смотри места на карте и сохраняй то, куда хочешь поехать.</p><span class="journey-link" data-i18n="pathTravelBtn">Спланировать поездку →</span></a>
+<a class="journey-card journey-card-study" href="move.html#study"><span class="journey-step" data-i18n="pathStudyStep">Школы и программы</span><h3 data-i18n="pathStudyTitle">Учёба в Японии</h3><p data-i18n="pathStudyText">Какие бывают языковые школы, колледжи и университеты. Требования и ориентиры стоимости.</p><span class="journey-link" data-i18n="pathStudyBtn">Посмотреть варианты учёбы →</span></a>
+<a class="journey-card journey-card-work" href="move.html#work"><span class="journey-step" data-i18n="pathWorkStep">Статусы и требования</span><h3 data-i18n="pathWorkTitle">Работа в Японии</h3><p data-i18n="pathWorkText">Работа в компании, токутэй гино и подработка: чем отличаются варианты и что потребуется.</p><span class="journey-link" data-i18n="pathWorkBtn">Узнать о вариантах работы →</span></a>
+<a class="journey-card journey-card-travel" href="travel.html"><span class="journey-step" data-i18n="pathTravelStep">Города и маршруты</span><h3 data-i18n="pathTravelTitle">Путешествие по Японии</h3><p data-i18n="pathTravelText">Куда поехать, когда лучше ехать и что посмотреть. Города, сезоны и готовые маршруты.</p><span class="journey-link" data-i18n="pathTravelBtn">Открыть путеводитель →</span></a>
 </div></div></section>
 <section class="section ui-video-feature">
 <div class="container ui-feature-grid">
@@ -80,7 +87,7 @@
 </div></div></section>
 </main>
 <footer class="footer"><div class="container site-footer-inner"><a class="site-footer-brand" href="index.html">Japan Start Guide</a><p data-i18n="uiFooterNote">Личный опыт. Понятные шаги. Твоя Япония.</p><nav aria-label="Ссылки внизу страницы" data-i18n-aria-label="uiFooterNav"><a href="index.html#contacts" data-i18n="navContacts">Контакты</a><a href="https://www.youtube.com/@muss0n" target="_blank" rel="noopener noreferrer">YouTube ↗</a></nav><span>© 2026</span></div></footer>
-<script src="assets/js/script.js?v=personal-route-v1"></script>
+<script src="assets/js/script.js?v=home-start-v1"></script>
 <script src="assets/js/site-ui.js?v=design-v1"></script>
 </body>
 </html>
