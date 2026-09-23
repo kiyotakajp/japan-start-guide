@@ -273,6 +273,38 @@ html body.site-refresh :is(.institution-card-face,.work-flip-face) { border-radi
 html body.site-refresh .student-life-main-toggle { background: var(--ui-surface); color: var(--ui-ink); box-shadow: none; border-radius: 14px; }
 html body.site-refresh .student-life-toggle-action { color: var(--ui-accent); background: var(--ui-soft); }
 
+/* Keep the arrival disclosure aligned with its heading, not against its border. */
+html body.site-refresh .student-life-collapsible { gap: 0; }
+html body.site-refresh .student-life-main-toggle {
+    border: 0; border-radius: 0; padding: 24px 26px; background: transparent;
+    box-shadow: none; transform: none; min-width: 0;
+}
+html body.site-refresh .student-life-main-toggle:hover { transform: none; box-shadow: none; }
+html body.site-refresh .student-life-main-toggle[aria-expanded="true"] { border-bottom: 1px solid var(--ui-line); }
+html body.site-refresh .student-life-toggle-left { min-width: 0; }
+html body.site-refresh #studentLifeToggleText { font-size: clamp(20px, 2.4vw, 28px); line-height: 1.3; font-weight: 650; }
+html body.site-refresh .student-life-toggle-action { box-shadow: none; font-weight: 600; }
+html body.site-refresh .student-life-collapsible-panel { padding: 26px; gap: 24px; min-width: 0; }
+html body.site-refresh .student-life-intro { margin: 0; max-width: 80ch; }
+html body.site-refresh .student-life-intro .section-text { margin-bottom: 0; }
+html body.site-refresh .arrival-checklist-box { margin: 0; border: 0; background: transparent; }
+html body.site-refresh .arrival-checklist-card { box-shadow: none; padding: 22px; background: var(--ui-soft); border-color: var(--ui-line); backdrop-filter: none; }
+html body.site-refresh .arrival-checklist-item { background: var(--ui-surface); border-color: var(--ui-line); }
+html body.site-refresh .arrival-checklist-head h3 { font-size: clamp(22px, 2.1vw, 28px); line-height: 1.3; font-weight: 650; }
+html body.site-refresh .arrival-checklist-copy strong { font-weight: 650; line-height: 1.5; }
+html body.site-refresh .arrival-checklist-copy small { font-weight: 400; font-size: 14px; line-height: 1.6; }
+html body.site-refresh #studyOptions .move-choice-card { min-height: 0 !important; }
+html body.site-refresh #studyOptions .move-choice-card-body { min-width: 0; padding: 22px; }
+html body.site-refresh #studyOptions .move-choice-card h3 { margin: 0 0 10px; line-height: 1.3; word-break: normal; }
+@media (max-width: 640px) {
+    html body.site-refresh .student-life-main-toggle { padding: 18px; gap: 14px; }
+    html body.site-refresh .student-life-collapsible-panel { padding: 16px; gap: 20px; }
+    html body.site-refresh .arrival-checklist-card { padding: 16px; }
+    html body.site-refresh .arrival-checklist-head { gap: 12px; }
+    html body.site-refresh .arrival-checklist-score { width: fit-content; min-width: 72px; }
+    html body.site-refresh #studyOptions .move-choice-card-body { padding: 20px; }
+}
+
 /* Travel: readable calculations and routes rather than text over photos. */
 .ui-page-links { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 22px; }
 .ui-page-links a { font-size: 13px; padding: 9px 13px; border: 1px solid var(--ui-line); border-radius: 8px; color: var(--ui-accent); background: var(--ui-surface); }

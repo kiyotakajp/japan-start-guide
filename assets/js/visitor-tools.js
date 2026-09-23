@@ -132,16 +132,42 @@
     function readings() {
         for (const [node, record] of annotated) {
             if (!node.isConnected || node.textContent !== record.result) { annotated.delete(node); continue; }
-            if (lang() === "jp") { node.textContent = record.original; annotated.delete(node); }
+            if (lang() === "jp") {
+                if (record.rich) node.replaceWith(document.createTextNode(record.original));
+                else node.textContent = record.original;
+                annotated.delete(node);
+            }
         }
         if (lang() === "jp") return;
         const walker = document.createTreeWalker(main, NodeFilter.SHOW_TEXT);
+        const nodes = [];
         while (walker.nextNode()) {
             const node = walker.currentNode;
-            if (annotated.has(node) || node.parentElement?.closest("script,style,textarea,input,option:not([value]),[contenteditable],[aria-hidden=true],.visitor-tools,.visitor-price,.planner-saved-note,.saved-note,.saved-item-note")) continue;
+            if (annotated.has(node) || node.parentElement?.closest("script,style,textarea,input,option:not([value]),[contenteditable],[aria-hidden=true],.visitor-tools,.visitor-price,.visitor-term,.planner-saved-note,.saved-note,.saved-item-note")) continue;
+            nodes.push(node);
+        }
+        for (const node of nodes) {
             const original = node.textContent;
             const result = original.replace(termPattern, (term, offset, text) => text.slice(offset + term.length).startsWith(` (${terms[term]})`) ? term : `${term} (${terms[term]})`);
-            if (result !== original) { node.textContent = result; annotated.set(node, { original, result }); }
+            if (result === original) continue;
+            // Native options must stay plain text; elsewhere keep each short Japanese
+            // term and its reading intact rather than splitting a word across lines.
+            if (node.parentElement.closest("option")) { node.textContent = result; annotated.set(node, { original, result }); continue; }
+            const fragment = document.createDocumentFragment();
+            let offset = 0;
+            for (const match of original.matchAll(termPattern)) {
+                const term = match[0];
+                if (original.slice(match.index + term.length).startsWith(` (${terms[term]})`)) continue;
+                fragment.append(document.createTextNode(original.slice(offset, match.index)));
+                const wrapper = el("span", "", "visitor-term"), japanese = el("span", term, "visitor-term-original"), roman = el("span", `(${terms[term]})`, "visitor-term-reading");
+                japanese.lang = "ja";
+                wrapper.append(japanese, document.createTextNode(" "), roman);
+                fragment.append(wrapper);
+                annotated.set(wrapper, { original: term, result: `${term} (${terms[term]})`, rich: true });
+                offset = match.index + term.length;
+            }
+            fragment.append(document.createTextNode(original.slice(offset)));
+            node.replaceWith(fragment);
         }
     }
     let scheduled = false;

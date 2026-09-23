@@ -438,6 +438,32 @@ test("card turn animation is optional and respects reduced motion", async (t) =>
     assert.equal(trigger.closest("article").dataset.routeSide, "front");
 });
 
+test("arrival panel keeps its own inset and study cards keep short titles with romaji in the explanation", async (t) => {
+    const { w, d } = await fixture(t, "move", { feature: true, hash: "#study" });
+    runInContext(await read("assets/js/visitor-tools.js"), w);
+    const style = d.createElement("style");
+    style.textContent = await read("assets/css/style.css") + "\n" + await read("assets/css/site-ui.css") + "\n" + await read("assets/css/visitor-tools.css");
+    d.head.append(style);
+    assert.equal(w.getComputedStyle(d.getElementById("studentLifePanel")).padding, "26px");
+    assert.equal(w.getComputedStyle(d.querySelector(".student-life-intro")).marginBottom, "0px");
+    assert.equal(w.getComputedStyle(d.querySelector(".arrival-checklist-box")).margin, "0px");
+    const toggle = d.getElementById("studentLifeToggle");
+    toggle.click(); assert.equal(toggle.getAttribute("aria-expanded"), "true");
+    for (const [language, title] of [["ru", "Колледж"], ["en", "Vocational college"], ["jp", "専門学校"]]) {
+        w.appI18n.changeLanguage(language); await new Promise(resolve => setTimeout(resolve, 10));
+        const card = d.querySelector('[data-study="college"]');
+        assert.equal(card.querySelector("h3").textContent, title);
+        if (language !== "jp") {
+            assert.match(card.querySelector("p").textContent, /専門学校 \(senmon gakkō\)/);
+            assert.equal(card.querySelector(".visitor-term-original").textContent, "専門学校");
+            assert.equal(w.getComputedStyle(card.querySelector(".visitor-term-original")).display, "inline-block");
+        }
+        for (const choice of d.querySelectorAll('#studyOptions .move-choice-card')) assert.equal(w.getComputedStyle(choice).minHeight, "0px");
+        assert.equal(toggle.getAttribute("aria-expanded"), "true");
+    }
+    toggle.click(); assert.equal(toggle.getAttribute("aria-expanded"), "false");
+});
+
 test("move goal is immediately available and both study and work choices remain interactive", async (t) => {
     const { d, errors } = await fixture(t, "move", { feature: true });
     const goals = d.getElementById("goalOptions");
@@ -765,7 +791,7 @@ test("glass stylesheet parses and preserves reduced-transparency and high-contra
     assert.match(css, /@media\(forced-colors:active\)/);
     assert.match(css, /--ui-glass: var\(--ui-surface\)/);
     assert.doesNotMatch(css, /#(?:2c5542|24392f|b4d6ad|171e1a)\b/i);
-    for (const page of pages) assert.ok(markup[page].includes("site-ui.css?v=security-polish-v1"));
+    for (const page of pages) assert.ok(markup[page].includes("site-ui.css?v=move-layout-v2"));
     assert.match(css, /url\("\.\.\/images\/ui\/site-background\.webp"\)/);
     assert.match(css, /linear-gradient\(rgb\(244 246 252 \/ 70%\), rgb\(244 246 252 \/ 78%\)\)/);
     assert.match(css, /html\[data-theme="dark"\] body\.site-refresh\s*\{[\s\S]*?rgb\(16 19 32 \/ 72%\)/);

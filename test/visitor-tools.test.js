@@ -61,6 +61,19 @@ test("romaji handles dynamic terms, language switches and excludes editable/priv
     d.documentElement.lang="en"; w.dispatchEvent(new w.Event("languageChanged")); await tick(); assert.equal(d.querySelector('#term').textContent,"アルバイト (arubaito)");
     d.querySelector('#price').textContent="100000 ¥"; await tick(); assert.equal(d.querySelectorAll('#price .visitor-price').length,1); assert.equal(d.querySelector('#price .visitor-price').dataset.amount,"100000");
 });
+test("reading wrappers preserve text, keep short words intact and unwrap cleanly in Japanese", async t => {
+    const {w,d}=fixture(t);
+    const p=d.querySelector('#term');
+    assert.equal(p.querySelectorAll('.visitor-term').length,2);
+    assert.deepEqual([...p.querySelectorAll('.visitor-term-original')].map(e=>e.textContent),['特定技能','専門学校']);
+    assert.equal(d.querySelector('option').children.length,0);
+    for(const language of ['ja','en','ja','ru']) {
+        d.documentElement.lang=language; w.dispatchEvent(new w.Event('languageChanged')); await tick();
+        assert.equal(p.querySelectorAll('.visitor-term').length,language==='ja'?0:2);
+        assert.equal(p.textContent,language==='ja'?'特定技能 и 専門学校':'特定技能 (tokutei ginō) и 専門学校 (senmon gakkō)');
+    }
+    p.textContent='国民健康保険'; await tick(); assert.equal(p.querySelectorAll('.visitor-term').length,1); assert.equal(p.textContent,'国民健康保険 (kokumin kenkō hoken)');
+});
 test("public guide navigation serves HTML directly without auth/DB or loading redirects", async () => {
     const database={query:()=>{throw new Error("Public pages must not need DB");}};
     const app=createApp({database,config:{isProduction:false,trustProxy:0},exchangeRates:async()=>({base:"JPY",rates:{RUB:rows[0]}})});
