@@ -17,10 +17,6 @@
     try { const saved = localStorage.getItem(storageKey); if (currencies.includes(saved)) selected = saved; } catch { /* Optional preference only. */ }
     const el = (tag, text, cls) => { const node = document.createElement(tag); if (text) node.textContent = text; if (cls) node.className = cls; return node; };
     const button = (text, cls) => { const node = el("button", text, cls); node.type = "button"; return node; };
-    const tools = el("div", "", "visitor-tools container");
-    const hint = el("span"), launch = button("", "visitor-convert"), reading = el("details", "", "visitor-reading");
-    const readingTitle = el("summary"), readingText = el("p");
-    reading.append(readingTitle, readingText); tools.append(hint, launch, reading); main.prepend(tools);
     const dialog = el("dialog", "", "visitor-currency");
     dialog.id = "currencyConverter"; dialog.setAttribute("aria-labelledby", "currencyTitle");
     const top = el("div", "", "visitor-dialog-top"), title = el("h2"); title.id = "currencyTitle";
@@ -63,14 +59,13 @@
         finally { clearTimeout(timer); loading = false; update(); }
     }
     function open(event, value, low) {
-        opener = event?.currentTarget || launch;
+        opener = event?.currentTarget;
         if (Number.isFinite(value)) amount.input.value = String(value);
         rangeNote.hidden = !Number.isFinite(low) || low === value;
         rangeNote.textContent = ({ru:"Выбран диапазон. В поле — его верхняя граница:",en:"A range was selected. The input uses its upper end:",jp:"範囲の上限を入力しています："}[lang()] || "") + ` ${low}–${value} JPY`;
         localize(); dialog.showModal(); amount.input.focus();
         if ((!rates || Date.now() - loadedAt > 6 * 60 * 60_000) && !loading) loadRates();
     }
-    launch.addEventListener("click", open);
     close.addEventListener("click", () => dialog.close());
     dialog.addEventListener("close", () => { if (opener?.isConnected) opener.focus(); });
     amount.input.addEventListener("input", update); rate.input.addEventListener("input", update);
@@ -78,9 +73,8 @@
     manualCheck.addEventListener("change", () => { manual = manualCheck.checked; rate.label.hidden = !manual; if (manual && !rate.input.value) rate.input.value = rates?.rates?.[selected]?.rate || ""; update(); });
     refresh.addEventListener("click", () => { manual = false; manualCheck.checked = false; rate.label.hidden = true; loadRates(); });
     function localize() {
-        const text = c(); hint.textContent = text.hint; launch.textContent = text.launch; title.textContent = text.title; close.textContent = text.close;
+        const text = c(); title.textContent = text.title; close.textContent = text.close;
         amount.caption.textContent = text.amount; target.caption.textContent = text.to; rate.caption.textContent = text.rate; manualText.textContent = text.manual;
-        readingTitle.textContent = text.about; readingText.textContent = text.reading; reading.hidden = lang() === "jp";
         refresh.textContent = text.auto; source.textContent = text.source; note.textContent = text.note;
         [...target.input.options].forEach((option, i) => { option.textContent = `${option.value} · ${text.names[i]}`; }); update();
     }
@@ -177,7 +171,7 @@
         setTimeout(() => { scheduled = false; observer.disconnect(); priceShortcuts(); readings(); observe(); }, 0);
     });
     function observe() { observer.observe(main, { childList: true, subtree: true, characterData: true }); }
-    window.addEventListener("languageChanged", () => { localize(); });
+    window.addEventListener("languageChanged", () => { localize(); observer.disconnect(); priceShortcuts(); readings(); observe(); });
     localize(); priceShortcuts(); readings(); observe();
     window.JSGVisitorTools = Object.freeze({ parseYen });
 })();

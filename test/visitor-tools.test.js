@@ -44,9 +44,20 @@ test("converter opens from a range, uses chosen currency, manual rates and prese
     assert.equal(d.querySelector('#dollars .visitor-price'),null);
 });
 test("unavailable rates never fabricate amounts and remain manually usable", async t => {
-    const {w,d}=fixture(t,async()=>{throw new Error("offline");}); d.querySelector('.visitor-convert').click(); await tick();
+    const {w,d}=fixture(t,async()=>{throw new Error("offline");}); d.querySelector('.visitor-price').click(); await tick();
     assert.equal(d.querySelector('.visitor-result').textContent,"—"); assert.match(d.querySelector('.visitor-rate-status').textContent,/недоступен/);
-    const check=d.querySelector('.visitor-manual input'); check.checked=true; check.dispatchEvent(new w.Event("change")); const rate=d.querySelector('[name=rate]'); rate.value="0.5"; rate.dispatchEvent(new w.Event("input")); assert.match(d.querySelector('.visitor-result').textContent,/50/);
+    const check=d.querySelector('.visitor-manual input'); check.checked=true; check.dispatchEvent(new w.Event("change")); const rate=d.querySelector('[name=rate]'); rate.value="0.5"; rate.dispatchEvent(new w.Event("input")); assert.match(d.querySelector('.visitor-result').textContent,/60/);
+});
+test("pages have no utility banner while price conversion and readings remain available", async t => {
+    const {w,d}=fixture(t);
+    for(const language of ['ru','en','ja']) {
+        d.documentElement.lang=language; w.dispatchEvent(new w.Event('languageChanged')); await tick();
+        assert.equal(d.querySelector('.visitor-tools,.visitor-convert,.visitor-reading'),null);
+        assert.equal(d.querySelector('main').firstElementChild.id,'term');
+        const action=d.querySelector('.visitor-price'); action.click(); await tick();
+        assert.equal(d.querySelector('.visitor-currency').open,true);
+        d.querySelector('.visitor-close').click(); assert.equal(d.activeElement,action);
+    }
 });
 test("formatted range markup receives one converter and updates without duplicate controls", async t => {
     const {d}=fixture(t); const price=d.querySelector('#price'); price.innerHTML='<span class="yen-range"><span class="yen-amount">¥100,000</span><span class="yen-separator">–</span><span class="yen-amount">¥200,000</span></span>'; await tick();
