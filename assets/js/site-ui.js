@@ -26,7 +26,13 @@
         if (!header.contains(event.target)) setMenu(false);
         else if (event.target.closest(".nav a")) setMenu(false);
     });
-    header.addEventListener("focusout", (event) => { if (event.relatedTarget && !header.contains(event.relatedTarget)) setMenu(false); });
+    // Pointer focus happens before click. Collapsing the menu on pointer focusout
+    // can move the intended target away before release and swallow the first tap.
+    let pointerActive = false;
+    document.addEventListener("pointerdown", () => { pointerActive = true; }, true);
+    document.addEventListener("pointerup", () => { pointerActive = false; }, true);
+    document.addEventListener("pointercancel", () => { pointerActive = false; }, true);
+    header.addEventListener("focusout", (event) => { if (!pointerActive && event.relatedTarget && !header.contains(event.relatedTarget)) setMenu(false); });
     mobile?.addEventListener("change", () => setMenu(false));
     window.addEventListener("languageChanged", syncLabel);
     header.classList.add("menu-ready");

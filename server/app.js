@@ -10,6 +10,7 @@ import bcrypt from "bcryptjs";
 import { z } from "zod";
 import { withTransaction } from "./db.js";
 import { videoChannel, videoTopics, videoNextSteps, mergeVideos } from "./video-catalog.js";
+import { createExchangeService } from "./exchange-rates.js";
 
 const projectRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
 const sessionCookieName = "jsg_session";
@@ -331,7 +332,7 @@ function mapEntry(row) {
 
 const asyncRoute = (handler) => (req, res, next) => Promise.resolve(handler(req, res, next)).catch(next);
 
-export function createApp({ database, config, mailer = null }) {
+export function createApp({ database, config, mailer = null, exchangeRates = createExchangeService() }) {
     const app = express();
     app.disable("x-powered-by");
     if (config.trustProxy > 0) app.set("trust proxy", config.trustProxy);
@@ -429,6 +430,11 @@ export function createApp({ database, config, mailer = null }) {
         next();
     };
     const protectWrite = [writeLimiter, requireAuth, requireCsrf];
+
+    app.get("/api/exchange-rates", async (_req, res) => {
+        try { res.json(await exchangeRates()); }
+        catch { res.status(503).json({ error: { code: "RATES_UNAVAILABLE", message: "Reference rates are temporarily unavailable" } }); }
+    });
 
     const canEditVideos = (auth) => (config.videoEditorEmails || []).includes(String(auth?.email || "").toLowerCase());
     const requireVideoEditor = (req, _res, next) => canEditVideos(req.auth)

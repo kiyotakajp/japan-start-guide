@@ -117,7 +117,7 @@ test("all seven pages share navigation, one main target, unique IDs and valid lo
         else assert.equal(currentLink, null);
         const styles = [...d.querySelectorAll('link[rel="stylesheet"]')].map((link) => link.getAttribute("href"));
         assert.ok(styles.some((path) => path.includes("site-ui.css")));
-        assert.match(styles.at(-1), page === "index" ? /home-start.css/ : page === "account" ? /account-workspace.css/ : page === "personal-route" ? /housing-guide.css/ : page === "travel" ? /route-cards.css/ : page === "move" ? /institution-facts.css/ : /site-ui.css/);
+        assert.match(styles.at(-1), page === "index" ? /home-start.css/ : page === "account" ? /account-workspace.css/ : page === "personal-route" ? /housing-guide.css/ : page === "travel" ? /route-cards.css/ : page === "move" ? /institution-facts.css/ : /visitor-tools.css/);
         for (const asset of d.querySelectorAll('script[src],link[rel="stylesheet"],img[src]')) {
             const path = asset.getAttribute("src") || asset.getAttribute("href");
             if (!/^(https?:|data:)/.test(path)) await read(path.split("?")[0]);
@@ -146,6 +146,21 @@ test("short pages grow their main area so the footer follows content at the view
     assert.equal(w.getComputedStyle(d.body).flexDirection, 'column');
     assert.equal(w.getComputedStyle(d.querySelector('main')).flexGrow, '1');
     assert.equal(w.getComputedStyle(d.querySelector('body > .footer')).flexShrink, '0');
+});
+
+test("menu does not move an outside pointer target before its click, but still closes on keyboard focusout", async (t) => {
+    const { w, d } = await fixture(t);
+    const header = d.querySelector('.header'), toggle = d.querySelector('.site-menu-toggle'), target = d.querySelector('.home-route-button');
+    toggle.click();
+    target.dispatchEvent(new w.Event('pointerdown', { bubbles: true }));
+    header.dispatchEvent(new w.FocusEvent('focusout', { bubbles: true, relatedTarget: target }));
+    assert.equal(toggle.getAttribute('aria-expanded'), 'true');
+    target.dispatchEvent(new w.Event('pointerup', { bubbles: true }));
+    target.dispatchEvent(new w.Event('click', { bubbles: true }));
+    assert.equal(toggle.getAttribute('aria-expanded'), 'false');
+    toggle.click();
+    header.dispatchEvent(new w.FocusEvent('focusout', { bubbles: true, relatedTarget: target }));
+    assert.equal(toggle.getAttribute('aria-expanded'), 'false');
 });
 
 test("menu supports explicit state, Escape focus return, outside clicks and viewport changes", async (t) => {
