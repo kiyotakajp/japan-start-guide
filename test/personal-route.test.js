@@ -25,6 +25,7 @@ const budgetSource = await read("assets/js/route-budget.js");
 const inquirySource = await read("assets/js/school-inquiry.js");
 const continuationSource = await read("assets/js/study-continuation.js");
 const overviewSource = await read("assets/js/route-overview.js");
+const affordabilitySource = await read("assets/js/route-affordability.js");
 const housingDataSource = await read("assets/js/housing-data.js");
 const housingGuideSource = await read("assets/js/housing-guide.js");
 const quizSource = await read("assets/js/route-quiz.js");
@@ -67,6 +68,7 @@ async function fixture(language = "ru", { url = "https://guide.example/personal-
     runInContext(continuationSource, dom.getInternalVMContext());
     runInContext(careerSource, dom.getInternalVMContext());
     runInContext(overviewSource, dom.getInternalVMContext());
+    runInContext(affordabilitySource, dom.getInternalVMContext());
     for(const source of tripSources) runInContext(source, dom.getInternalVMContext());
     runInContext(compareSource, dom.getInternalVMContext());
     runInContext(flowSource, dom.getInternalVMContext());
@@ -108,6 +110,51 @@ async function completeRoute(context, answers = {}) {
         if (school.options.length > 1) setValue(window, school, school.options[1].value);
     }
 }
+
+test("affordable route is opt-in, applies only to the draft, persists and translates", async () => {
+    let writes = 0;
+    const ctx = await fixture("ru", { account: { ready: Promise.resolve(true), async saveItem() { writes++; return true; } } });
+    const { window:w, document:d } = ctx;
+    try {
+        await completeRoute(ctx, { city:"tokyo", targetDate:"2028-04", studyTarget:"language" });
+        for (const [key,value] of Object.entries({ tuition:2000000, rent:100000, flight:100000, setup:200000, funds:1000000 })) setValue(w,d.querySelector(`#study-${key}`),String(value));
+        const before = w.localStorage.getItem("jsgPersonalRouteResultV1");
+        d.querySelector('[data-flow-step="2"]').click();
+        assert.equal(d.querySelector('.afford-panel').hidden,true);
+        d.querySelector('.afford-toggle').click();
+        assert.equal(w.localStorage.getItem("jsgPersonalRouteResultV1"),before);
+        for(const language of ['en','jp','ru']) {
+            w.appI18n.changeLanguage(language);
+            d.querySelector('.afford-toggle').click();
+            assert.equal(d.querySelectorAll('.afford-card').length,3);
+            if(language!=='ru')assert.doesNotMatch(d.querySelector('.route-affordability').textContent,/[А-Яа-яЁё]/);
+        }
+        d.querySelector('[data-afford-kind="city"] .afford-review').click();
+        assert.equal(writes,0); assert.equal(w.localStorage.getItem("jsgPersonalRouteResultV1"),before);
+        d.querySelector('.afford-confirm .btn-secondary').click();
+        assert.equal(w.localStorage.getItem("jsgPersonalRouteResultV1"),before);
+        d.querySelector('[data-afford-kind="city"] .afford-review').click();
+        d.querySelector('.afford-confirm .btn-primary').click();
+        const saved = JSON.parse(w.localStorage.getItem("jsgPersonalRouteResultV1"));
+        assert.notEqual(saved.studyPlan.city,'Tokyo'); assert.equal(writes,0);
+        assert.equal(saved.studyPlan.flight,null); assert.equal(saved.studyPlan.setup,null);
+        assert.equal(saved.studyPlan.funds,1000000); assert.equal(saved.studyPlan.months,12);
+        assert.equal(d.querySelector('#routeResult').dataset.flowStage,'2');
+        assert.equal(d.activeElement.id,'route-overview-heading');
+        assert.equal(d.querySelector('.afford-panel').hidden,true);
+        assert.equal(saved.city,'tokyo'); // Preserve quiz answers; the chosen campus drives recommendations.
+        const catalogue = [...d.querySelectorAll('.route-catalog-meta')];
+        assert.ok(catalogue.length > 0);
+        assert.ok(catalogue.every(item => item.textContent.includes(saved.studyPlan.city)));
+        const restored=await fixture('ru',{url:'https://guide.example/personal-route.html#result',storage:{jsgPersonalRouteResultV1:saved}});
+        assert.equal(restored.document.querySelector('#study-city').value,saved.studyPlan.city);
+        assert.equal(restored.document.querySelector('#study-school').value,saved.studyPlan.school);
+        const restoredCatalogue = [...restored.document.querySelectorAll('.route-catalog-meta')];
+        assert.ok(restoredCatalogue.length > 0);
+        assert.ok(restoredCatalogue.every(item => item.textContent.includes(saved.studyPlan.city)));
+        restored.dom.window.close(); assert.deepEqual(ctx.errors,[]);
+    } finally { ctx.dom.window.close(); }
+});
 
 test("work quiz branches into route and SSW field without leaking into travel", async () => {
     const ctx = await fixture(), {document:d,window:w}=ctx;

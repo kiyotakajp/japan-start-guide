@@ -19,7 +19,7 @@
         const details = node("details", "", "flow-details"); details.append(node("summary", label));
         element.before(details); details.append(element); return details;
     }
-    function mount(result, controller, language, busy = () => false, answers = {}) {
+    function mount(result, controller, language, busy = () => false, answers = {}, applyAlternative) {
         const c = copy[language] || copy.ru;
         result.classList.add("route-calm");
         result.classList.remove("route-guided"); delete result.dataset.flowStage; navigate = null;
@@ -66,7 +66,7 @@
         const budget = mark(result.querySelector(".study-budget"), "2"); form.before(budget);
         const inquiry = mark(result.querySelector(".school-inquiry"), "2"); if (inquiry) budget.after(inquiry);
         const continuation = mark(result.querySelector(".study-continuation"), "2"); if (continuation) (inquiry || budget).after(continuation);
-        const overview = root.JSGRouteOverview?.mount(result, controller, language, answers, busy);
+        const overview = root.JSGRouteOverview?.mount(result, controller, language, answers, busy, applyAlternative);
         if (overview) {
             mark(overview.section, "2");
             // The save action belongs beside the result, not below every optional detail.

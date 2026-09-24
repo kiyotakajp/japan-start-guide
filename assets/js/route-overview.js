@@ -76,7 +76,7 @@
         const key = String(city || "").toLowerCase();
         return cityImages.has(key) ? `assets/images/travel/${key}-card.webp` : null;
     }
-    function mount(result, controller, language, answers = {}, busy = () => false) {
+    function mount(result, controller, language, answers = {}, busy = () => false, applyAlternative) {
         const c = copy[language] || copy.ru;
         const v = visual[language] || visual.ru;
         const section = node("section", undefined, "route-overview"); section.id = "route-overview"; section.setAttribute("aria-labelledby", "route-overview-heading");
@@ -92,6 +92,7 @@
         const amount = (low, high) => high === null || high === undefined ? c.unknown : low === null || low === undefined || low === high ? money(high) : `${money(low)} – ${money(high)}`;
         const date = value => /^20\d{2}-(0[1-9]|1[0-2])$/.test(value) ? new Intl.DateTimeFormat(language === "jp" ? "ja-JP" : language === "en" ? "en-US" : "ru-RU", { month: "short", year: "numeric" }).format(new Date(`${value}-01T12:00:00`)) : c.pending;
         let data;
+        const affordability = controller && applyAlternative ? root.JSGRouteAffordability?.mount(() => controller.state(), language, applyAlternative, busy) : null;
         function reveal(target) {
             if (!target) return;
             for (let parent = target; parent && parent !== result; parent = parent.parentElement) if (parent.tagName === "DETAILS") parent.open = true;
@@ -182,6 +183,7 @@
             if (data.generic) cost(c.available, money(answers.budget));
             else { cost(data.budget&&!data.budget.complete?clarity[language].start:c.start, amount(data.budget?.startupLow, data.budget?.startup)); cost(data.complete ? career?root.JSGStudyCareer.copy[language].studyMoney:c.total : c.partial, amount(data.totalLow, data.total)); }
             fragment.append(costs);
+            if (affordability) { affordability.update(); fragment.append(affordability.section); }
             if(!data.generic)fragment.append(node("p",clarity[language][data.complete?"estimate":"partial"],"overview-note"));
             if(career)fragment.append(node("p",career.note,"overview-note"));
             const groups = breakdown(data);

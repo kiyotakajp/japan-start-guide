@@ -482,7 +482,18 @@
         } else if (data.goal === "work" && !studyController && window.JSGWorkPlan) {
             result.classList.remove("route-guided", "route-calm"); delete result.dataset.flowStage;
             window.JSGRouteFlow?.reset();
-        } else flowController = window.JSGRouteFlow?.mount(result, studyController, language(), () => saving, currentAnswers) || null;
+        } else flowController = window.JSGRouteFlow?.mount(result, studyController, language(), () => saving, currentAnswers, (studyPlan, message) => {
+            if (saving) return;
+            const next = { ...currentAnswers, studyPlan };
+            if (studyPlan.start !== currentAnswers.studyPlan.start) {
+                next.targetDate = studyPlan.start; next.targetUnknown = false;
+                form.elements.targetDate.value = next.targetDate;
+            }
+            renderResult(next);
+            flowController?.go(2);
+            result.querySelector(".route-save-status").textContent = message;
+            result.querySelector("#route-overview-heading")?.focus();
+        }) || null;
         careerController=JSGStudyCareer.mount(result,studyController,()=>currentAnswers,language(),careerPlan=>{
             if(saving)return;
             currentAnswers={...currentAnswers,careerPlan:JSGStudyCareer.normalize(careerPlan)};
