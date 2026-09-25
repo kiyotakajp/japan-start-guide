@@ -172,7 +172,8 @@
         el("videoLoadError").hidden = true;
         try {
             const payload = await api("/api/videos");
-            state.items = payload.items.filter((item) => /^[A-Za-z0-9_-]{11}$/.test(item.videoId) && topics.includes(item.topic) && nextSteps[item.nextStep]);
+            state.items = payload.items.filter((item) => /^[A-Za-z0-9_-]{11}$/.test(item.videoId) && topics.includes(item.topic) && nextSteps[item.nextStep])
+                .sort((a, b) => String(b.publishedOn).localeCompare(String(a.publishedOn)) || a.id.localeCompare(b.id));
             const requested = location.hash.slice(1);
             const selected = state.items.find((item) => item.id === requested);
             if (selected) { state.selected = selected; state.topic = "all"; }

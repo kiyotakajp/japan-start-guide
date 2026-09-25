@@ -634,6 +634,73 @@ const moveData = {
         }
     }
 };
+// Append only: saved plans and guide links use the original type/index IDs.
+// New editorial entries keep their translations beside the shared catalogue data.
+function appendInstitution(type, name, city, url, fields) {
+    const localized = language => Object.fromEntries(Object.entries(fields).map(([key, values]) => [key, values[language]]));
+    moveData[type].institutions.push({ name, city, url, ...localized("ru"), i18n: { en: localized("en"), jp: localized("jp") } });
+}
+const catalogueText = (ru, en, jp) => ({ ru, en, jp });
+const coursePriceNote = catalogueText("Смотри тариф выбранного срока в карточке; проживание отдельно.", "See the selected-duration fee in the details; living costs extra.", "期間別学費は詳細へ。生活費は別です。");
+const degreePriceNote = catalogueText("Справочный первый год — в карточке. Это не цена всей программы.", "First-year reference in the details, not a whole-degree price.", "詳細に初年度の参考額。全課程の総額ではありません。");
+const yuFields = {
+    level: catalogueText("Классы от начального уровня; для подачи нужны документы о предыдущем изучении японского.", "Beginner classes available; prior Japanese-study documents required for application.", "初級クラスあり。出願には日本語学習歴の書類が必要です。"),
+    cost: coursePriceNote,
+    direction: catalogueText("Японский язык, JLPT, EJU, подготовка к поступлению", "Japanese, JLPT, EJU, academic preparation", "日本語・JLPT・EJU・進学準備"),
+    audience: catalogueText("Для долгосрочной языковой подготовки. Возрастные и визовые условия уточни до подачи.", "For long-term language preparation. Confirm age and visa-related eligibility before applying.", "長期の日本語準備に。年齢・留学申請条件を出願前に確認。"),
+    tags: catalogueText(["долгосрочное обучение", "JLPT", "EJU"], ["long-term", "JLPT", "EJU"], ["長期", "JLPT", "EJU"])
+};
+appendInstitution("language", "Yu Language Academy Sapporo", "Sapporo", "https://yula.jp/en/", yuFields);
+appendInstitution("language", "Meros Language School", "Tokyo", "https://meros.ac.jp/", {
+    level: catalogueText("Классы по уровню; условия выбранной программы уточни при подаче.", "Classes by level; confirm entry conditions for your programme.", "レベル別クラス。希望課程の出願条件を確認。"), cost: coursePriceNote,
+    direction: catalogueText("Японский, JLPT, EJU, подготовка в университет и художественный вуз", "Japanese, JLPT, EJU, university and art-school preparation", "日本語・JLPT・EJU・大学・美大進学準備"),
+    audience: catalogueText("Для учёбы в Токио и подготовки к следующему учебному этапу.", "For studying in Tokyo and preparing for further education.", "東京で学び、次の進学先を準備したい人に。"),
+    tags: catalogueText(["Tokyo", "поступление", "дизайн", "JLPT"], ["Tokyo", "academic preparation", "design", "JLPT"], ["東京", "進学", "デザイン", "JLPT"])
+});
+appendInstitution("language", "Fukuoka Foreign Language College — Japanese Course", "Fukuoka", "https://www.fflc.ac.jp/en/admission/japanese/index.html", {
+    level: catalogueText("Для языкового курса: N5 или эквивалентная подготовка; требования не те же, что у профессиональных отделений FFLC.", "Japanese course: N5 or equivalent preparation; vocational departments have different requirements.", "日本語科はN5相当の準備が必要。専門課程とは条件が異なります。"),
+    cost: catalogueText("Актуальную полную стоимость запроси у FFLC; на проверенной странице указан контакт, а не тариф.", "Request a current full quote from FFLC; the checked page links to enquiries instead of listing a fee.", "現行総額はFFLCへ照会。確認ページは料金表ではなく問い合わせ先を案内。"),
+    direction: catalogueText("Долгосрочный японский и подготовка к дальнейшей учёбе", "Long-term Japanese and preparation for further study", "長期日本語・進学準備"),
+    audience: catalogueText("Для тех, кто рассматривает языковую подготовку в Фукуоке.", "For students considering language preparation in Fukuoka.", "福岡で日本語を準備したい人に。"),
+    tags: catalogueText(["Fukuoka", "долгосрочное обучение", "поступление"], ["Fukuoka", "long-term", "academic preparation"], ["福岡", "長期", "進学"])
+});
+appendInstitution("language", "Yu Language Academy Osaka", "Osaka", "https://yula.jp/en/", {
+    ...yuFields, direction: catalogueText("Японский и общество Японии, JLPT, EJU", "Japanese language and society, JLPT, EJU", "日本語・日本社会研究・JLPT・EJU")
+});
+const universityLevel = catalogueText("Язык и экзамены зависят от факультета; проверь условия конкретной программы.", "Language and examinations depend on the faculty; check your programme requirements.", "言語・試験は学部別。希望課程の要項を確認。" );
+const universityEntrance = catalogueText("Выбери факультет и открой его правила приёма иностранных студентов.", "Choose a faculty and open its international admissions requirements.", "学部を選び、外国人留学生向け入試要項を確認。" );
+appendInstitution("university", "Kobe University", "Kobe", "https://www.kobe-u.ac.jp/en/", {
+    level: universityLevel, cost: degreePriceNote, entrance: universityEntrance,
+    direction: catalogueText("Гуманитарные и социальные науки, экономика, инженерия, естественные науки", "Humanities, social sciences, economics, engineering, natural sciences", "人文・社会・経済・工学・自然科学"),
+    audience: catalogueText("Для академической учёбы в Кобе; выбор факультета важнее общей цены вуза.", "For academic study in Kobe; choose a faculty before comparing fees.", "神戸での大学進学に。料金比較の前に学部を選択。"),
+    tags: catalogueText(["Kobe", "инженерия", "экономика"], ["Kobe", "engineering", "economics"], ["神戸", "工学", "経済"])
+});
+appendInstitution("university", "Hiroshima University — IGS", "Higashihiroshima", "https://www.hiroshima-u.ac.jp/en/igs", {
+    level: catalogueText("Англоязычная программа IGS; проверь требования к английскому и выбранный способ поступления.", "English-taught IGS programme; check English requirements and your admissions route.", "英語で学ぶIGS。英語力と選抜方式の条件を確認。"), cost: degreePriceNote, entrance: universityEntrance,
+    direction: catalogueText("Междисциплинарные исследования: культура, общество и окружающая среда", "Interdisciplinary studies: culture, society and the environment", "文化・社会・環境を学ぶ学際的な課程"),
+    audience: catalogueText("Для бакалавриата на английском. Кампус в Хигасихиросиме, а не в центре Хиросимы.", "For an English-taught bachelor's degree. Campus in Higashihiroshima, not central Hiroshima.", "英語で学士を目指す人に。広島市中心部ではなく東広島のキャンパス。"),
+    tags: catalogueText(["английский", "общество", "культура"], ["English", "society", "culture"], ["英語", "社会", "文化"])
+});
+appendInstitution("university", "Kanazawa University", "Kanazawa", "https://www.kanazawa-u.ac.jp/en/", {
+    level: universityLevel, cost: degreePriceNote, entrance: universityEntrance,
+    direction: catalogueText("Университетские программы; факультет и язык обучения выбираются отдельно", "University programmes; choose your faculty and teaching language separately", "大学課程。学類と言語は個別に確認。"),
+    audience: catalogueText("Для сравнения университетского пути в Канадзаве с крупными городами.", "For comparing university study in Kanazawa with larger cities.", "金沢での大学進学を大都市と比較したい人に。"),
+    tags: catalogueText(["Kanazawa", "университет"], ["Kanazawa", "university"], ["金沢", "大学"])
+});
+const nagoyaCollegeLevel = catalogueText("Для подачи из-за рубежа: N2/N1 или принятый эквивалент. Для живущих в Японии — отдельные условия.", "Overseas application: N2/N1 or an accepted equivalent. Japan-based applicants follow separate rules.", "海外出願はN2/N1または認められる同等資格。国内在住者は別要項。" );
+const nagoyaCollegeEntrance = catalogueText("Документы и онлайн-собеседование; проверь возраст, образование и языковой сертификат.", "Documents and an online interview; check age, education and language certification.", "書類・オンライン面接。年齢・学歴・日本語資格を確認。" );
+appendInstitution("college", "HAL Nagoya", "Nagoya", "https://www.hal.ac.jp/nagoya", {
+    level: nagoyaCollegeLevel, cost: degreePriceNote, entrance: nagoyaCollegeEntrance,
+    direction: catalogueText("Игры, CG, дизайн, музыка, IT; дневные программы на 2 и 4 года", "Games, CG, design, music, IT; 2- and 4-year day programmes", "ゲーム・CG・デザイン・音楽・IT、昼間2年・4年課程"),
+    audience: catalogueText("Для профессиональной подготовки в Нагое; это отдельный кампус HAL.", "For vocational training in Nagoya, a separate HAL campus.", "名古屋で専門分野を学ぶ人に。HALの独立した校舎です。"),
+    tags: catalogueText(["Nagoya", "IT", "game", "дизайн"], ["Nagoya", "IT", "game", "design"], ["名古屋", "IT", "ゲーム", "デザイン"])
+});
+appendInstitution("college", "Nagoya Mode Gakuen", "Nagoya", "https://www.mode.ac.jp/nagoya", {
+    level: nagoyaCollegeLevel, cost: degreePriceNote, entrance: nagoyaCollegeEntrance,
+    direction: catalogueText("Мода, дизайн одежды, fashion business, иллюстрация, красота", "Fashion, clothing design, fashion business, illustration, beauty", "ファッション・服飾デザイン・ビジネス・イラスト・美容"),
+    audience: catalogueText("Для прикладной творческой специальности в Нагое; у каждого курса свои дополнительные расходы.", "For a practical creative major in Nagoya; extra costs differ by course.", "名古屋で実践的なクリエイティブ分野を学ぶ人に。追加費用は学科別。"),
+    tags: catalogueText(["Nagoya", "fashion", "дизайн"], ["Nagoya", "fashion", "design"], ["名古屋", "ファッション", "デザイン"])
+});
 const readyRoutes = [
     {
         id: "first-time-7",
@@ -1596,7 +1663,7 @@ const cityNames = {
     fukuoka: ["Фукуока", "Fukuoka", "福岡"], sapporo: ["Саппоро", "Sapporo", "札幌"], okinawa: ["Окинава", "Okinawa", "沖縄"],
     nagoya: ["Нагоя", "Nagoya", "名古屋"], yokohama: ["Йокогама", "Yokohama", "横浜"], kobe: ["Кобе", "Kobe", "神戸"],
     nagano: ["Нагано", "Nagano", "長野"], aichi: ["Айти", "Aichi", "愛知"], okazaki: ["Окадзаки", "Okazaki", "岡崎"],
-    hiroshima: ["Хиросима", "Hiroshima", "広島"], nara: ["Нара", "Nara", "奈良"], sendai: ["Сендай", "Sendai", "仙台"],
+    hiroshima: ["Хиросима", "Hiroshima", "広島"], higashihiroshima: ["Хигасихиросима", "Higashihiroshima", "東広島"], nara: ["Нара", "Nara", "奈良"], sendai: ["Сендай", "Sendai", "仙台"],
     kanazawa: ["Канадзава", "Kanazawa", "金沢"], hakone: ["Хаконе", "Hakone", "箱根"],
     kagoshima: ["Кагосима", "Kagoshima", "鹿児島"], kumamoto: ["Кумамото", "Kumamoto", "熊本"],
     matsuyama: ["Мацуяма", "Matsuyama", "松山"], ishigaki: ["Исигаки", "Ishigaki", "石垣"],

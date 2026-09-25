@@ -111,6 +111,24 @@ async function completeRoute(context, answers = {}) {
     }
 }
 
+test("new catalogue destinations and schools can be selected and restored in the personal route", async () => {
+    for (const [city,type,id] of [["sapporo","language","language-17"],["nagoya","college","college-17"],["higashihiroshima","university","university-17"]]) {
+        const ctx = await fixture();
+        try {
+            await completeRoute(ctx,{city,studyTarget:type,japanese:"n2",chooseSchool:false});
+            const {window:w,document:d}=ctx;
+            const school = d.getElementById("study-school");
+            assert.ok([...school.options].some(option=>option.value===id));
+            setValue(w,school,id);
+            assert.equal(d.getElementById("study-city").value.toLowerCase(),city);
+            const saved=JSON.parse(w.localStorage.getItem("jsgPersonalRouteResultV1"));
+            assert.equal(saved.studyPlan.school,id);
+            const restored=await fixture("ru",{url:"https://guide.example/personal-route.html#result",storage:{jsgPersonalRouteResultV1:saved}});
+            try { assert.equal(restored.document.getElementById("study-school").value,id); } finally { restored.window.close(); }
+        } finally { ctx.window.close(); }
+    }
+});
+
 test("affordable route is opt-in, applies only to the draft, persists and translates", async () => {
     let writes = 0;
     const ctx = await fixture("ru", { account: { ready: Promise.resolve(true), async saveItem() { writes++; return true; } } });

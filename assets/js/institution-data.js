@@ -167,6 +167,69 @@
             housing: fact("https://admissions.apu.ac.jp/costs_scholarships/tuition_fees/?lang=en", text("AP House: первоначальный платёж ¥243 600, включая въезд ¥32 000, депозит ¥98 000 и два месяца аренды. Не добавляй эти месяцы повторно к бюджету.", "AP House upfront ¥243,600: ¥32,000 move-in, ¥98,000 deposit and two months' rent. Do not count those months twice.", "AP House初期243,600円：入居32,000円、保証金98,000円、家賃2か月分。家賃の二重計上に注意。"))
         });
 
+    // September catalogue expansion. Keep earlier verification dates untouched.
+    {
+        const checked = "2026-09-25";
+        const fact = (url, value) => ({ source: url, checked, text: value, status: "checked" });
+        const add = (id, url, edition, summary, fees, options = {}) => {
+            records[id] = { id, source: { url, edition, checked, scope: "reference" }, summary: fact(url, summary), fees: fact(url, fees), prices: [], ...options };
+        };
+        const yuFees = "https://yula.jp/en/tuition/", yuCourses = "https://yula.jp/en/course/", yuAdmission = "https://yula.jp/en/admission/";
+        for (const [id, city, edition] of [["language-17", "Sapporo", "2025-04+ · web"], ["language-20", "Osaka", "web · 2026-09-25"]]) {
+            add(id, yuFees, edition,
+                text(`${city}: долгосрочный японский, JLPT и EJU. Апрель — 12/24 месяца; октябрь — 18. Подтверди набор.`, `${city}: long-term Japanese, JLPT and EJU. April: 12/24 months; October: 18. Confirm intake.`, `${city}：長期日本語・JLPT・EJU。4月12/24か月、10月18か月。募集状況は要確認。`),
+                text("12 мес. ¥900 000; 18 — ¥1 310 000; 24 — ¥1 720 000. Включён сбор за рассмотрение ¥30 000, обучение и указанные школьные сборы. Жильё отдельно.", "12 months ¥900,000; 18 ¥1,310,000; 24 ¥1,720,000. Includes ¥30,000 screening, tuition and listed school charges. Housing extra.", "12か月900,000円、18か月1,310,000円、24か月1,720,000円。選考30,000円・授業料・記載諸費込み。住居別。"), {
+                    prices: [price(12, 900000, general, { starts: [4], cities: [city] }), price(18, 1310000, general, { starts: [10], cities: [city] }), price(24, 1720000, general, { starts: [4], cities: [city] })],
+                    requirements: fact(yuAdmission, text("12 лет образования, собеседование, документы о 150+ часах японского. Школа указывает обычный возраст до 29 лет; исключения уточни.", "12-year education, interview and evidence of 150+ Japanese-study hours. School normally specifies under 29; ask about exceptions.", "12年教育・面接・日本語150時間以上の書類。原則29歳未満の記載あり、例外は照会。")),
+                    additionalSources: [yuCourses]
+                });
+        }
+        const merosFees = "https://meros.ac.jp/course_info_menu/tuitionfee/";
+        add("language-18", merosFees, "2026 · published fee image",
+            text("Meros, Токио: общий японский, JLPT/EJU и подготовка к дальнейшей учёбе. Срок курса привязан к месяцу начала.", "Meros, Tokyo: Japanese, JLPT/EJU and preparation for further education. Course duration depends on the intake.", "メロス・東京：日本語・JLPT/EJU・進学準備。入学月により期間が異なります。"),
+            text("Таблица 2026: 12 мес. ¥888 000; 15 — ¥1 092 500; 18 — ¥1 297 000; 21 — ¥1 501 500; 24 — ¥1 706 000. Рассмотрение и поступление включены; страховка (¥10 000 за апрельский год), материалы и внешние экзамены отдельно.", "2026 table: 12 months ¥888,000; 15 ¥1,092,500; 18 ¥1,297,000; 21 ¥1,501,500; 24 ¥1,706,000. Screening/admission included; insurance (¥10,000 for an April-start year), materials and external exams extra.", "2026表：12か月888,000円、15か月1,092,500円、18か月1,297,000円、21か月1,501,500円、24か月1,706,000円。選考・入学金込み。保険（4月開始1年10,000円）・教材・外部試験別。"), {
+                prices: [[12,888000,4],[15,1092500,1],[18,1297000,10],[21,1501500,7],[24,1706000,4]].map(([months, amount, start]) => price(months, amount, general, { starts: [start], cities: ["Tokyo"] })),
+                additionalSources: ["https://meros.ac.jp/school/wp-content/uploads/2025/08/gakuhi01-2026_EN.png", "https://meros.ac.jp/admission/"]
+            });
+        const fflc = "https://www.fflc.ac.jp/en/admission/japanese/index.html";
+        add("language-19", fflc, "web · 2026-09-25",
+            text("FFLC, Фукуока: японские курсы на 1, 1,5 и 2 года. Это языковое отделение, не профессиональный курс гостиничного дела или бизнеса.", "FFLC, Fukuoka: Japanese courses of 1, 1.5 and 2 years. Language department, not the vocational hotel/business course.", "FFLC・福岡：日本語科1年・1年半・2年。ホテル・ビジネスの専門課程とは別。"),
+            text("На текущей странице в разделе Tuition школа предлагает связаться с ней. Сопоставимого полного тарифа нет: запроси цену своего набора. Старый PDF не подставляется как актуальная стоимость.", "The current Tuition section directs applicants to contact the school. No comparable full fee: request an intake-specific quote. An old PDF is not used as a current price.", "現行Tuition欄は問い合わせを案内。比較可能な総額は未確認。入学期別見積を依頼。旧PDFを現行料金として代用しません。"), {
+                requirements: fact(fflc, text("От 18 лет, 12 лет образования и средства на учёбу/жизнь. Для японского курса — N5 или эквивалент, включая 150+ часов подготовки; документы согласуй со школой.", "Age 18+, 12-year education and study/living funds. Japanese course: N5 or equivalent, including 150+ study hours; confirm documents with the school.", "18歳以上・12年教育・学費生活費の資金。日本語科はN5相当または150時間以上の学習等。必要書類は学校と確認。"))
+            });
+        const universityFees = text("Первый год: поступление ¥282 000 + обучение ¥535 800 = ¥817 800. Экзамен, страховка, другие сборы и жизнь отдельно. Это справочный тариф, не цена всей степени; новые наборы могут стоить иначе.", "Year 1: ¥282,000 admission + ¥535,800 tuition = ¥817,800. Exam, insurance, other charges and living extra. Reference rate, not a whole-degree quote; new intakes may differ.", "初年度：入学282,000円＋授業535,800円＝817,800円。検定・保険・諸費・生活費別。学位全体の額ではなく参考額。新入生料金は変更の可能性あり。");
+        add("university-16", "https://www.kobe-u.ac.jp/en/campus-life/tuition/about/", "web · 2026-09-25",
+            text("Kobe University: бакалавриат в Кобе. Условия поступления зависят от факультета, а не только от JLPT.", "Kobe University: undergraduate study in Kobe. Faculty-specific admission, not JLPT alone.", "神戸大学の学部課程。JLPTだけでなく学部別入試条件を確認。"), universityFees, {
+                prices: [price(12,817800,firstYear,{ firstYear: true, cities: ["Kobe"] })],
+                additionalSources: ["https://www.kobe-u.ac.jp/en/academics/admissions/about/"]
+            });
+        add("university-17", "https://www.hiroshima-u.ac.jp/en/igs/fees-scholarships", "2025-03 · IGS published reference",
+            text("IGS — бакалавриат на английском в Хигасихиросиме: культура, общество и окружающая среда. Здесь указан именно IGS, не любой факультет Hiroshima University.", "IGS: English-taught bachelor's in Higashihiroshima, covering culture, society and environment. This entry is IGS, not every Hiroshima University faculty.", "東広島の英語学士課程IGS。文化・社会・環境を学びます。この項目はIGSで、広島大学全学部の案内ではありません。"), universityFees, {
+                prices: [price(12,817800,text("IGS · первый год", "IGS · first year", "IGS・初年度"),{ firstYear: true, cities: ["Higashihiroshima"] })],
+                additionalSources: ["https://www.hiroshima-u.ac.jp/en/igs", "https://www.hiroshima-u.ac.jp/en/igs/contact"]
+            });
+        add("university-18", "https://www.kanazawa-u.ac.jp/wp/wp-content/uploads/2025/10/r8.4_gakusi_nyugakutetsuzukiyoko_English.pdf", "2026 · undergraduate",
+            text("Kanazawa University: пример первого года обычного бакалавриата. Специальная подготовка школьных медсестёр и магистратура имеют отдельные условия.", "Kanazawa University: regular undergraduate first-year example. Special school-nurse training and graduate programmes have separate conditions.", "金沢大学の一般学士課程の初年度例。養護教諭特別別科・大学院は別条件。"), universityFees, {
+                prices: [price(12,817800,firstYear,{ firstYear: true, cities: ["Kanazawa"] })]
+            });
+        const collegeReq = text("Подача из-за рубежа: 12 лет образования, обычно от 18 лет; N2/N1, BJT 400+ или JPT 525+. Документы и онлайн-собеседование. Для поступающих из Японии правила отдельные.", "Overseas applicants: 12-year education, normally 18+; N2/N1, BJT 400+ or JPT 525+. Documents and online interview. Japan-based applicants follow separate rules.", "海外出願：12年教育・原則18歳以上、N2/N1・BJT400以上・JPT525以上。書類・オンライン面接。国内在住者は別要項。");
+        const collegeDeadline = text("Для подачи из-за рубежа на апрель 2027: до 30 ноября 2026, но при заполнении мест приём может закончиться раньше. Проверь наличие мест.", "Overseas April 2027 applications: through November 30, 2026; may close earlier when full. Confirm availability.", "海外から2027年4月入学への出願は2026年11月30日まで。定員次第で早期終了。募集状況を確認。");
+        const hal = "https://www.hal.ac.jp/nagoya/enter/international_student_os";
+        add("college-17", "https://www.hal.ac.jp/nagoya/enter/daytime/formality", "2027 · Nagoya",
+            text("HAL Nagoya: дневные 2-/4-летние программы IT, игр, CG и музыки. Тариф только для Нагои.", "HAL Nagoya: 2-/4-year day courses in IT, games, CG and music. Nagoya fees only.", "HAL名古屋：IT・ゲーム・CG・音楽の昼間2年/4年課程。名古屋校のみの料金。"),
+            text("Первый год: 2-летняя программа ¥1 583 000; 4-летняя ¥1 643 000, включая вступительный ¥250 000. Материалы и отбор отдельно; последующие годы дорожают. Не умножай первый год на 2 или 4.", "Year 1: 2-year course ¥1,583,000; 4-year course ¥1,643,000, including ¥250,000 admission. Materials/screening extra; later annual fees increase. Do not multiply year 1 by 2 or 4.", "初年度：2年制1,583,000円、4年制1,643,000円、入学金250,000円込み。教材・選考別。次年度増額あり。初年度額を2倍・4倍しないでください。"), {
+                prices: [price(12,1583000,text("HAL Nagoya · первый год 2-/4-летних программ", "HAL Nagoya · year 1 of 2-/4-year courses", "HAL名古屋・2年/4年課程初年度"),{ high:1643000, firstYear:true, cities:["Nagoya"] })],
+                requirements: fact(hal,collegeReq), deadline: fact(hal,collegeDeadline), additionalSources:["https://www.hal.ac.jp/nagoya/enter/international_student"]
+            });
+        const mode = "https://www.mode.ac.jp/nagoya/enter/international_student_os";
+        add("college-18", "https://www.mode.ac.jp/nagoya/enter/daytime/formality", "2027 · Nagoya · fashion",
+            text("Nagoya Mode Gakuen: профессиональная подготовка в моде и дизайне. Расчёт ниже — пример fashion-программ, не всех направлений красоты.", "Nagoya Mode Gakuen: vocational fashion/design. The estimate is for fashion programmes, not all beauty courses.", "名古屋モード学園のファッション・デザイン。以下は服飾系の例で、美容系全課程の共通額ではありません。"),
+            text("Первый год fashion design / fashion business: ¥1 199 000 + вступительный ¥250 000 = ¥1 449 000. Материалы, отбор и личные инструменты отдельно. Для других программ запроси свой расчёт.", "Fashion design / fashion business year 1: ¥1,199,000 + ¥250,000 admission = ¥1,449,000. Materials, screening and personal tools extra. Other programmes need their own quote.", "服飾デザイン・ビジネス初年度：1,199,000円＋入学金250,000円＝1,449,000円。教材・選考・個人工具別。他課程は別見積。"), {
+                prices: [price(12,1449000,text("Fashion design / business · первый год", "Fashion design / business · first year", "服飾デザイン・ビジネス初年度"),{ firstYear:true, cities:["Nagoya"] })],
+                requirements: fact(mode,collegeReq), deadline: fact(mode,collegeDeadline), additionalSources:["https://www.mode.ac.jp/nagoya/enter/international_student"]
+            });
+    }
+
     function schoolRecord(name) {
         for (const type of ["language", "university", "college"]) {
             const index = root.JSGGuideCatalog?.study[type].institutions.findIndex(s => s.name === name);

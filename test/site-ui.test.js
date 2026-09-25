@@ -31,6 +31,7 @@ test("catalogue details use sourced fee text in all languages without saving ref
             assert.ok(holder.querySelector(".institution-facts"));
             assert.equal(holder.querySelector(".institution-facts").open, false);
             assert.doesNotMatch(holder.textContent, /undefined|NaN/);
+            if (school.i18n && language !== "ru") assert.doesNotMatch(holder.textContent, /[А-Яа-яЁё]/);
             assert.equal(w.getAnnualStudyCost(type, school), null);
             if (language !== "ru") assert.doesNotMatch(holder.querySelector(".institution-facts").textContent, /[А-Яа-яЁё]/);
         }
@@ -531,7 +532,7 @@ test("all school admissions and document details retain specific translations wi
             for (const school of data.institutions) {
                 const view = qa.getLocalizedInstitution(school);
                 for (const key of ["level", "cost", "direction", "audience", "review", "entrance"]) if (view[key]) assert.doesNotMatch(view[key], /[А-Яа-яЁё]/, `${school.name}/${language}/${key}`);
-                if (school.entrance) assert.equal(view.entrance, (type === "college" && w.JSGInstitutionData.get(school.name)?.requirements?.text[language]) || w.moveDetailTranslations.entrance[school.name][language === "jp" ? 1 : 0]);
+                if (school.entrance) assert.equal(view.entrance, (type === "college" && w.JSGInstitutionData.get(school.name)?.requirements?.text[language]) || school.i18n?.[language]?.entrance || w.moveDetailTranslations.entrance[school.name][language === "jp" ? 1 : 0]);
             }
         }
     }

@@ -171,14 +171,30 @@ async function domFixture(t, { signedIn = false, editor = false, failLoad = fals
     await tick(); assert.deepEqual(errors, []);
     return { w, d: w.document, calls, errors, retry: () => { failLoad = false; failSave = false; } };
 }
+test("September videos are unique, newest first, and retain deep links and source chapter times", async t => {
+    assert.equal(new Set(seedVideos.map(item => item.id)).size,seedVideos.length);
+    assert.equal(new Set(seedVideos.map(item => item.videoId)).size,seedVideos.length);
+    const {d}=await domFixture(t);
+    assert.deepEqual([...d.querySelectorAll('[data-question]')].slice(0,4).map(el=>el.dataset.question),["part-time-real-budget","move-through-work","relocation-budget-2026","school-documents-arrival"]);
+    for (const [id,videoId,date] of [["part-time-real-budget","buqZpPMt4AE","2026-09-24"],["move-through-work","8i49V1E5_6U","2026-09-18"],["relocation-budget-2026","PsAjKjLJzO8","2026-09-12"],["school-documents-arrival","cJKWGO92isE","2026-09-03"]]) {
+        const entry = seedVideos.find(item=>item.id===id);
+        assert.equal(entry.videoId,videoId); assert.equal(entry.publishedOn,date);
+        d.querySelector(`[data-question="${id}"]`).click();
+        assert.ok(d.getElementById('videoWatch').href.includes(videoId));
+        assert.equal(d.querySelector('iframe'),null);
+    }
+    d.querySelector('[data-seconds="346"]').click();
+    assert.match(d.querySelector('iframe').src,/cJKWGO92isE\?start=346&autoplay=0$/);
+});
+
 test("FAQ filters, searches and empty states work without loading a third-party player", async (t) => {
     const { w, d } = await domFixture(t);
-    assert.equal(d.querySelectorAll("[data-question]").length, 10);
+    assert.equal(d.querySelectorAll("[data-question]").length, seedVideos.length);
     assert.equal(d.querySelector("iframe"), null);
     d.querySelector('[data-topic="housing"]').click(); assert.equal(d.querySelectorAll("[data-question]").length, 2);
     const search = d.getElementById("videoSearch"); search.value = "невозможныйзапрос"; search.dispatchEvent(new w.Event("input"));
     assert.equal(d.getElementById("videoEmpty").hidden, false); assert.equal(d.getElementById("videoAnswer").hidden, true);
-    d.getElementById("videoReset").click(); assert.equal(d.querySelectorAll("[data-question]").length, 10);
+    d.getElementById("videoReset").click(); assert.equal(d.querySelectorAll("[data-question]").length, seedVideos.length);
     d.querySelector('[data-question="student-budget"]').click();
     assert.match(d.getElementById("videoNext").href, /account\.html#budget$/);
     assert.equal(w.location.hash, "#student-budget");
@@ -207,7 +223,7 @@ test("guests get a login path, signed-in users save once with CSRF and failures 
     assert.equal(member.d.getElementById("videoSave").textContent, "Сохранено ✓");
     const save = member.calls.filter((call) => call.options.method === "POST").at(-1);
     assert.equal(save.options.headers["X-CSRF-Token"], csrf); assert.equal(save.body.itemType, "video");
-    assert.equal(save.body.metadata.url, "https://guide.example/videos.html#start-school");
+    assert.equal(save.body.metadata.url, "https://guide.example/videos.html#part-time-real-budget");
     assert.equal(member.d.getElementById("videoEditor").hidden, true);
 });
 test("a full saved collection explains the limit in all languages without a false success", async (t) => {
@@ -227,7 +243,7 @@ test("failed catalogue loads offer retry and never pretend to be an empty succes
     const { d, retry } = await domFixture(t, { failLoad: true });
     assert.equal(d.getElementById("videoLoadError").hidden, false);
     retry(); d.querySelector("#videoLoadError button").click(); await tick();
-    assert.equal(d.querySelectorAll("[data-question]").length, 10);
+    assert.equal(d.querySelectorAll("[data-question]").length, seedVideos.length);
     assert.equal(d.getElementById("videoLoadError").hidden, true);
 });
 test("owner form handles real YouTube URL parsing, draft edits and strict chapter formats", async (t) => {

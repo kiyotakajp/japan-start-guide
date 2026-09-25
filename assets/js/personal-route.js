@@ -91,6 +91,13 @@
         }
     };
 
+    // Destinations added with the shared study catalogue must also be selectable
+    // in the first questionnaire, not only after a route has been generated.
+    for (const [lang, copy] of Object.entries(localeData)) {
+        for (const city of ["Nagoya", "Kobe", "Kanazawa", "Higashihiroshima"]) {
+            copy.options.city.push([city.toLowerCase(), JSGGuideCatalog.cityLabel(city, lang)]);
+        }
+    }
     const nextButton = document.getElementById("routeNext");
     const backButton = document.getElementById("routeBack");
     const error = document.getElementById("routeFormError");

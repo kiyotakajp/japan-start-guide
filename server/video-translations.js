@@ -1,5 +1,21 @@
 // Editorial translations of the existing episodes. Audio and thumbnails remain original.
 export const videoTranslations = {
+  "part-time-real-budget": {
+    en: { question: "Can a part-time job cover life and study in Japan?", title: "Does my part-time job cover life in Japan?", summary: "My move from McDonald's to a bar: Hello Work, shifts, income and study costs. A personal example, not an earnings promise; do not treat future part-time income as guaranteed funding.", chapterTitles: ["Part-time income", "Searching through Hello Work", "Work schedule", "Does it cover living costs?", "Study costs"] },
+    jp: { question: "アルバイトだけで日本の生活費と学費を払える？", title: "僕のアルバイト収入で日本の生活費は足りる？", summary: "マクドナルドからバーへ転職した体験。ハローワーク、シフト、収入、学費をお話しします。個人の例であり収入の保証ではありません。将来のアルバイト代を確定資金として計算しないでください。", chapterTitles: ["アルバイト収入", "ハローワークで探す", "勤務日程", "生活費は足りる？", "学費"] }
+  },
+  "move-through-work": {
+    en: { question: "Can I move directly for work, without a language school?", title: "Can you move to Japan directly for work?", summary: "Finding an employer from abroad, education, experience and Japanese, followed by COE, visa and relocation. Check the specific job conditions and residence-status requirements with official sources.", chapterTitles: [] },
+    jp: { question: "日本語学校を経ずに就職して来日できる？", title: "最初から就職で日本に移住できる？", summary: "海外からの企業探し、学歴、職歴、日本語、そしてCOE・ビザ・移住を考えます。個別の求人条件と在留資格の要件は公式情報で確認してください。", chapterTitles: [] }
+  },
+  "relocation-budget-2026": {
+    en: { question: "How much should I save for the entire move, not just language school?", title: "How much money do you need to move to Japan in 2026?", summary: "Budgeting the whole move: school, flights, housing, move-in costs, daily life and a contingency. Forgotten expenses and ways to save. Episode amounts are examples; check your chosen city and course.", chapterTitles: [] },
+    jp: { question: "学校代だけでなく、移住全体にいくら準備する？", title: "2026年、日本への移住にいくら必要？", summary: "学校、航空券、住居、入居費、生活費、予備費をまとめて計算。忘れやすい支出や節約も考えます。動画の額は例なので、希望の都市・課程で確認してください。", chapterTitles: [] }
+  },
+  "school-documents-arrival": {
+    en: { question: "School chosen: which documents and pre-arrival steps come next?", title: "How to get to Japan through a language school", summary: "The next stages of the language-school route: sponsor, documents, COE, payment, visa, housing and arrival. Confirm the current document list with your school and consulate.", chapterTitles: ["School documents", "Financial sponsor", "What is COE?", "Paying the school", "Student visa", "Housing after arrival", "Registering an address"] },
+    jp: { question: "学校を選んだ後の書類と来日前の準備は？", title: "日本語学校への留学で日本へ行くには", summary: "日本語学校への留学の続き。経費支弁者、書類、COE、支払い、ビザ、住居、到着後の手続きを紹介。最新の必要書類は学校と領事館に確認してください。", chapterTitles: ["学校への書類", "経費支弁者", "COEとは", "学校への支払い", "留学ビザ", "来日後の住居", "住所登録"] }
+  },
   "start-school": {
     "en": {
       "question": "How do I start moving to Japan through a language school?",

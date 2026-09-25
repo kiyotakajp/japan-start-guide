@@ -3371,6 +3371,8 @@ const institutionCityOptions = [
     { value: "kobe", label: "Kobe", keywords: ["kobe", "神戸"] },
     { value: "hokkaido", label: "Hokkaido", keywords: ["hokkaido", "sapporo", "北海道", "札幌"] },
     { value: "okinawa", label: "Okinawa", keywords: ["okinawa", "沖縄"] },
+    { value: "kanazawa", label: "Kanazawa", keywords: ["kanazawa", "金沢"] },
+    { value: "higashihiroshima", label: "Higashihiroshima", keywords: ["higashihiroshima", "東広島"] },
     { value: "other", label: "Other", keywords: ["oita", "beppu", "akita", "tsukuba", "nara", "hiroshima", "nagano"] }
 ];
 
@@ -3450,7 +3452,7 @@ function getGenericInstitutionEntrance(language) {
 
 function getLocalizedInstitution(school) {
     const language = getInstitutionFilterLanguage();
-    const pack = institutionI18n[language] && institutionI18n[language][school.name];
+    const pack = school.i18n?.[language] || (institutionI18n[language] && institutionI18n[language][school.name]);
     const record = window.JSGInstitutionData?.get(school.name);
     const fees = record?.fees.text[language];
     const admission = record?.id.startsWith("college-") ? record.requirements?.text[language] : null;
@@ -3474,7 +3476,7 @@ function getLocalizedInstitution(school) {
 }
 
 function getInstitutionSearchTextForLanguage(school, language) {
-    const pack = institutionI18n[language] && institutionI18n[language][school.name];
+    const pack = school.i18n?.[language] || (institutionI18n[language] && institutionI18n[language][school.name]);
 
     return normalizeInstitutionText([
         pack && pack.level,

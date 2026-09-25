@@ -13,13 +13,15 @@ function fixture(t) {
     return dom.window;
 }
 
-test("all 17 language schools, 16 universities and 17 colleges have trilingual sourced fee profiles", t => {
+test("all 21 language schools, 19 universities and 19 colleges have trilingual sourced fee profiles", t => {
     const w = fixture(t), data = w.JSGInstitutionData;
-    assert.equal(Object.keys(data.records).length, 50);
+    assert.equal(Object.keys(data.records).length, 59);
+    assert.deepEqual(["language", "university", "college"].map(type => w.JSGGuideCatalog.study[type].institutions.length), [21,19,19]);
     for (const type of ["language", "university", "college"]) for (const [index, school] of w.JSGGuideCatalog.study[type].institutions.entries()) {
         const record = data.get(school.name);
         assert.equal(record.id, `${type}-${index}`);
-        assert.equal(record.source.checked, type === "college" ? "2026-09-12" : "2026-09-08");
+        const oldCount = { language:17, university:16, college:17 }[type];
+        assert.equal(record.source.checked, index >= oldCount ? "2026-09-25" : type === "college" ? "2026-09-12" : "2026-09-08");
         assert.match(record.source.url, /^https:\/\//);
         assert.ok(record.source.edition);
         assert.equal(data.get(school.name, "Made-up city"), null);
@@ -36,6 +38,38 @@ test("all 17 language schools, 16 universities and 17 colleges have trilingual s
             assert.ok(Number.isSafeInteger(row.low) && row.low > 0 && row.high >= row.low);
             for (const lang of ["ru", "en", "jp"]) assert.ok(row.label[lang]);
         }
+    }
+});
+
+test("September additions use stable IDs, exact cities and documented course totals", t => {
+    const w = fixture(t), catalogue = w.JSGGuideCatalog;
+    const expected = [
+        ["language",17,"Yu Language Academy Sapporo","Sapporo",12,900000],
+        ["language",18,"Meros Language School","Tokyo",24,1706000],
+        ["language",20,"Yu Language Academy Osaka","Osaka",18,1310000],
+        ["university",16,"Kobe University","Kobe",12,817800],
+        ["university",17,"Hiroshima University — IGS","Higashihiroshima",12,817800],
+        ["university",18,"Kanazawa University","Kanazawa",12,817800],
+        ["college",17,"HAL Nagoya","Nagoya",12,1643000],
+        ["college",18,"Nagoya Mode Gakuen","Nagoya",12,1449000]
+    ];
+    for (const [type,index,name,city,months,amount] of expected) {
+        const school = catalogue.study[type].institutions[index];
+        assert.equal(school.name,name);
+        assert.equal(w.JSGTuitionEstimate.get(name,city,months).high,amount);
+        assert.equal(w.JSGTuitionEstimate.get(name,"Kyoto",months).status,"unknown");
+        if (type !== "language") assert.equal(w.JSGTuitionEstimate.get(name,city,24).status,"unknown");
+        for (const lang of ["en","jp"]) for (const value of Object.values(school.i18n[lang])) assert.doesNotMatch(String(value),/[А-Яа-яЁё]/);
+    }
+    const fflc = catalogue.study.language.institutions[19];
+    assert.match(fflc.name,/Fukuoka Foreign/);
+    for (const months of [12,15,18,21,24]) assert.equal(w.JSGTuitionEstimate.get(fflc.name,"Fukuoka",months).status,"unknown");
+    assert.equal(w.JSGTuitionEstimate.get("Yu Language Academy Sapporo","Sapporo",15).status,"unknown");
+    assert.equal(w.JSGTuitionEstimate.get("Hiroshima University — IGS","Hiroshima",12).status,"unknown");
+    for (const [city,type] of [["sapporo","language"],["nagoya","college"],["kobe","university"],["kanazawa","university"],["higashihiroshima","university"]]) {
+        const matched = w.JSGRouteMatcher.match({goal:"study",studyTarget:type,japanese:"n2",education:"school",city,budget:null},catalogue);
+        assert.ok(matched.items.length > 0,city);
+        assert.ok(matched.items.every(item => item.type === type && item.campusCity.toLowerCase() === city));
     }
 });
 
