@@ -26,6 +26,16 @@ test("full-course tuition is charged once; rent and living multiply by months wi
     assert.equal(result.end, "2030-01");
 });
 
+test("an undated plan calculates costs without inventing a finish or savings deadline", () => {
+    const undated = model.calculate({ ...base, start: "" }, now);
+    assert.equal(undated.total, model.calculate(base, now).total);
+    assert.equal(undated.dateKnown, false);
+    for (const key of ["end", "monthsLeft", "monthlySavings"]) assert.equal(undated[key], null);
+    assert.equal(model.normalize({ ...base, start: "" }, answers, context.JSGGuideCatalog).start, "");
+    assert.equal(model.normalize(null, { ...answers, targetDate: "" }, context.JSGGuideCatalog).start, "");
+    assert.equal(model.normalize(null, answers, context.JSGGuideCatalog).start, answers.targetDate);
+});
+
 test("unknown quotes are never treated as a complete zero-cost plan", () => {
     const result = model.calculate({ ...base, tuition: null, flight: null, setup: null }, now);
     assert.equal(result.complete, false);

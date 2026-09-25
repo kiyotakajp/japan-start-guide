@@ -424,7 +424,14 @@
         compareController = null;
         studyController = window.JSGStudyPlan?.mount(result, data, language(), (state, message, storageError) => {
             const cityChanged = currentAnswers.studyPlan?.city !== state.city;
+            const dateChanged = currentAnswers.studyPlan?.start !== state.start;
             currentAnswers = { ...currentAnswers, studyPlan: state };
+            if (dateChanged) {
+                currentAnswers.targetDate = state.start;
+                currentAnswers.targetUnknown = !state.start;
+                form.elements.targetDate.value = state.start;
+                result.querySelector(".route-fact strong").textContent = dateLabel(state.start);
+            }
             if (cityChanged) {
                 result.querySelectorAll(".route-fact strong")[1].textContent = state.city || copy().anyCity;
                 result.querySelector(".route-catalog")?.remove();

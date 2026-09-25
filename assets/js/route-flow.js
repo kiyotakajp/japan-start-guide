@@ -4,9 +4,14 @@
     let stage = null;
     let navigate = null;
     const copy = {
-        ru: { steps: ["Школа", "Срок и стоимость", "Мой план"], hints: ["Выбери одну школу в своём городе.", "Укажи срок и месяц начала — стоимость обновится сама.", "Проверь итог и сохрани маршрут. Расходы можно уточнить ниже."], next: ["К сроку и стоимости →", "Посмотреть мой план →"], back: "Назад", edit: "Изменить ответы", school: "Сначала выбери и подтверди школу.", date: "Проверь срок и месяц начала.", choice: "Мой выбор и требования", facts: "Мои ответы", compare: "Сравнить школы — необязательно", expenses: "Уточнить расходы и накопления", tariff: "Подробный тариф и условия курса", breakdown: "Из чего складывается бюджет", timeline: "Все этапы подготовки", reasons: "Почему такой маршрут и что делать дальше", sources: "Источники и ограничения расчёта", receipt: "Что входит в цену", more: "Подробнее о варианте", unavailable: "Для выбранного набора точный тариф не подтверждён. Ниже — справочная цена; уточни доступность курса у школы.", progress: "Настройка маршрута" },
-        en: { steps: ["School", "Dates and tuition", "My plan"], hints: ["Choose one school in your city.", "Choose the duration and start month; fees update automatically.", "Review the result and save your route. You can refine expenses below."], next: ["Continue to dates and tuition →", "Show my plan →"], back: "Back", edit: "Edit answers", school: "Choose and confirm a school first.", date: "Check the duration and start month.", choice: "My choice and requirements", facts: "My answers", compare: "Compare schools — optional", expenses: "Refine expenses and savings", tariff: "Detailed fees and course conditions", breakdown: "Budget breakdown", timeline: "All preparation stages", reasons: "Why this route and next actions", sources: "Sources and estimate limitations", receipt: "What the price includes", more: "More about this option", unavailable: "An exact fee is not confirmed for this intake. The amount below is a reference; confirm course availability with the school.", progress: "Route setup" },
-        jp: { steps: ["学校", "期間と学費", "マイプラン"], hints: ["希望都市で学校を1校選びましょう。", "期間と開始月を選ぶと、学費が更新されます。", "結果を確認して保存しましょう。費用は下で調整できます。"], next: ["期間と学費へ →", "プランを見る →"], back: "戻る", edit: "回答を変更", school: "最初に学校を選択・確認してください。", date: "期間と開始月を確認してください。", choice: "選択内容と条件", facts: "回答内容", compare: "学校を比較（任意）", expenses: "費用と貯蓄を調整", tariff: "学費の内訳とコース条件", breakdown: "予算の内訳", timeline: "すべての準備ステップ", reasons: "提案理由と次の行動", sources: "出典と試算の注意点", receipt: "料金に含まれるもの", more: "この候補の詳細", unavailable: "この募集期の正確な学費は未確認です。下の金額は参考値です。開講の有無を学校に確認してください。", progress: "ルートの設定" }
+        ru: { steps: ["Школа", "Срок и стоимость", "Мой план"], hints: ["Выбери одну школу в своём городе.", "Выбери срок. Дату можно добавить позже — предварительный план доступен и без неё.", "Проверь итог и сохрани маршрут. Расходы можно уточнить ниже."], next: ["К сроку и стоимости →", "Посмотреть мой план →"], back: "Назад", edit: "Изменить ответы", school: "Сначала выбери и подтверди школу.", date: "Проверь срок и месяц начала.", choice: "Мой выбор и требования", facts: "Мои ответы", compare: "Сравнить школы — необязательно", expenses: "Уточнить расходы и накопления", tariff: "Подробный тариф и условия курса", breakdown: "Из чего складывается бюджет", timeline: "Все этапы подготовки", reasons: "Почему такой маршрут и что делать дальше", sources: "Источники и ограничения расчёта", receipt: "Что входит в цену", more: "Подробнее о варианте", progress: "Настройка маршрута" },
+        en: { steps: ["School", "Dates and tuition", "My plan"], hints: ["Choose one school in your city.", "Choose the duration. Add the date later if needed; a preliminary plan is available without it.", "Review the result and save your route. You can refine expenses below."], next: ["Continue to dates and tuition →", "Show my plan →"], back: "Back", edit: "Edit answers", school: "Choose and confirm a school first.", date: "Check the duration and start month.", choice: "My choice and requirements", facts: "My answers", compare: "Compare schools — optional", expenses: "Refine expenses and savings", tariff: "Detailed fees and course conditions", breakdown: "Budget breakdown", timeline: "All preparation stages", reasons: "Why this route and next actions", sources: "Sources and estimate limitations", receipt: "What the price includes", more: "More about this option", progress: "Route setup" },
+        jp: { steps: ["学校", "期間と学費", "マイプラン"], hints: ["希望都市で学校を1校選びましょう。", "期間を選びましょう。日程が未定でも概算プランを確認でき、開始月は後で追加できます。", "結果を確認して保存しましょう。費用は下で調整できます。"], next: ["期間と学費へ →", "プランを見る →"], back: "戻る", edit: "回答を変更", school: "最初に学校を選択・確認してください。", date: "期間と開始月を確認してください。", choice: "選択内容と条件", facts: "回答内容", compare: "学校を比較（任意）", expenses: "費用と貯蓄を調整", tariff: "学費の内訳とコース条件", breakdown: "予算の内訳", timeline: "すべての準備ステップ", reasons: "提案理由と次の行動", sources: "出典と試算の注意点", receipt: "料金に含まれるもの", more: "この候補の詳細", progress: "ルートの設定" }
+    };
+    const feeCopy = {
+        ru: { exact: "Есть тариф из опубликованной таблицы для выбранной программы и набора. Перед оплатой подтверди сумму и места у школы.", reference: "Ниже — справочная цена для выбранного города и срока, не подтверждённый тариф на твой набор.", missing: "Цены для этого города и срока в справочнике нет. Запроси расчёт у школы; полученную сумму можно внести вручную." },
+        en: { exact: "Published fees match the selected programme and intake. Confirm the amount and places with the school before paying.", reference: "Below is a reference price for this city and duration, not a confirmed quote for your intake.", missing: "No price is listed for this city and duration. Ask the school for a quote; you can enter the amount manually." },
+        jp: { exact: "選択したコース・入学時期に対応する公表料金があります。支払前に金額と空き状況を学校に確認してください。", reference: "下の金額は選択した都市・期間の参考額です。希望の入学時期への適用は未確認です。", missing: "この都市・期間の料金は未掲載です。学校に見積もりを依頼してください。確認した金額は手動で入力できます。" }
     };
     const node = (tag, text, cls) => { const el = document.createElement(tag); if (text) el.textContent = text; if (cls) el.className = cls; return el; };
     const beginner = {
@@ -80,7 +85,7 @@
         const hint = node("p", "", "flow-hint");
         result.prepend(navigation, heading, hint, status);
         const buttons = c.steps.map((title, i) => {
-            const button = node("button", `${i + 1}. ${title}`); button.type = "button"; button.dataset.flowStep = i;
+            const button = node("button", `${i + 1}. ${language === "ru" && i === 1 ? "Срок и цена" : title}`); button.type = "button"; button.dataset.flowStep = i;
             button.addEventListener("click", () => go(i)); navigation.append(button); return button;
         });
         const controls = node("div", "", "flow-controls");
@@ -95,7 +100,7 @@
             if (busy()) return;
             if (value > 0 && !controller.selected()) { status.textContent = c.school; stage = 0; update(); form.elements.school.focus(); return; }
             if (value > 1) {
-                const invalid = [form.elements.months, form.elements.start].find(input => !input.value || !input.checkValidity());
+                const invalid = [form.elements.months, form.elements.start].find(input => (input.name === "months" && !input.value) || !input.checkValidity());
                 if (invalid) { status.textContent = c.date; stage = 1; update(); invalid.focus(); return; }
             }
             status.textContent = ""; stage = Math.max(0, Math.min(2, value)); update();
@@ -137,9 +142,13 @@
                 if (extra.length) { const detail = fold(extra[0], c.receipt); extra.slice(1).forEach(el => detail.append(el)); }
             }
             let quoteStatus = basic.querySelector(".flow-course-status");
-            if (!quoteStatus) { quoteStatus = node("p", c.unavailable, "flow-course-status"); receipt.before(quoteStatus); mark(quoteStatus, "1"); }
+            if (!quoteStatus) { quoteStatus = node("p", "", "flow-course-status"); receipt.before(quoteStatus); mark(quoteStatus, "1"); }
             const state = controller.state(), school = root.JSGStudyPlan.schools(root.JSGGuideCatalog).find(item => item.id === state.school);
-            quoteStatus.hidden = !school || root.JSGSchoolFees?.quote(school.name, state).status === "available";
+            const kind = school && root.JSGSchoolFees?.quote(school.name, state).status === "available" ? "exact"
+                : school && root.JSGTuitionEstimate?.get(school.name, state.city, state.months).status === "estimate" ? "reference" : "missing";
+            quoteStatus.hidden = !school;
+            quoteStatus.dataset.feeStatus = kind;
+            quoteStatus.textContent = feeCopy[language]?.[kind] || feeCopy.ru[kind];
             quoteStatus.classList.toggle("flow-off", stage !== 1);
         }
         update();

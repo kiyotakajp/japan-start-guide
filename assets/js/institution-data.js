@@ -194,12 +194,12 @@
         jp: { details: "課程・条件・出典", summary: "課程", fees: "料金・含まれる費用", requirements: "出願条件", deadline: "出願締切", housing: "住居", source: "公式出典 ↗", checked: "確認日", pending: "希望課程・入学期の条件を学校に確認してください。", notice: "参考情報であり請求額ではありません。出願前にキャンパス・課程・入学期・総額を確認。住居・生活費は別計算。" }
     };
     const escape = value => String(value).replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
-    function detailsHtml(name, city, language) {
+    function detailsHtml(name, city, language, { includeFees = true } = {}) {
         const record = get(name, city);
         if (!record) return "";
         const lang = labels[language] ? language : "ru", c = labels[lang];
         const profile = root.JSGSchoolProfiles?.get(name, city) || record;
-        const sections = ["summary", "fees", "requirements", "deadline", "housing"].map(key => {
+        const sections = ["summary", "fees", "requirements", "deadline", "housing"].filter(key => includeFees || key !== "fees").map(key => {
             const field = profile[key];
             const value = field?.text[lang] || c.pending;
             return `<section><h5>${escape(c[key])}</h5><p>${escape(value)}</p>${field ? `<p><a href="${escape(field.source)}" target="_blank" rel="noopener noreferrer">${escape(c.source)}</a> <small>${escape(c.checked)}: ${escape(field.checked)}</small></p>` : ""}</section>`;

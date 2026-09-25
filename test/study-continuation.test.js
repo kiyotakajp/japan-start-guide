@@ -15,6 +15,17 @@ test("whole path adds two separate periods and charges the initial flight only o
     assert.equal(budget.second, 6003000);
     assert.equal(budget.total, 8579000); assert.equal(budget.gap, 8079000);
 });
+test("undated first stages keep their estimate without inventing a continuation gap", () => {
+    const budget = model.calculate({ ...first, start: "" });
+    assert.equal(budget.status, "dates");
+    assert.equal(budget.complete, false);
+    assert.equal(budget.total, null);
+    assert.equal(budget.firstBudget.total, model.calculate(first).firstBudget.total);
+    assert.equal(budget.firstBudget.end, null);
+    assert.equal(budget.gapMonths, undefined);
+    assert.equal(model.suggestedStart({ ...first, start: "" }), "");
+});
+
 test("January finish to April adds exactly three months of living costs and reserve", () => {
     const budget = model.calculate({ ...first, start: "2028-01" });
     assert.equal(budget.gapMonths, 3); assert.equal(budget.gapCost, 362250);

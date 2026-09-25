@@ -94,8 +94,8 @@ test("every profile renders compact, translated source details; missing annual f
     const kcp = w.JSGGuideCatalog.study.language.institutions[12];
     w.JSGTuitionEstimate.receipt(host, kcp, "Tokyo", 12, "en");
     assert.equal(host.querySelector(".tuition-amount"), null);
-    assert.match(host.textContent, /\$3,000/);
-    assert.equal(host.querySelector("a").href, "https://www.kcpinternational.com/costs/");
+    assert.doesNotMatch(host.textContent, /\$3,000/); // A quarterly USD price is not this annual JPY quote.
+    assert.equal(host.querySelector("a").href, w.JSGGuideCatalog.campusUrl(kcp, "Tokyo"));
 });
 
 test("college reference prices preserve fees, programme examples and city boundaries", t => {

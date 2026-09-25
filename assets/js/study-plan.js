@@ -17,6 +17,11 @@
             title: "学校選びから来日までの留学プラン", intro: "学校を選び、費用を調整しましょう。金額は1人分・日本円です。将来のアルバイト収入や未確定の奨学金は含めません。", school: "学校・教育機関", city: "キャンパスの都市・地域", duration: "滞在期間", month: "か月", start: "来日予定月", schoolLink: "学校の学費・条件を確認 ↗", courseNote: "所在地はカタログの情報です。キャンパス、入学時期、希望期間のコースを学校に確認してください。滞在予定期間は在留期間を保証しません。", tuition: "コース全期間の学費・諸費用（円）", tuitionNote: "授業料、入学金、教材、必須費用を含む学校の見積総額を入力。年間・週間料金は全期間の料金ではありません。学校や期間を変えると金額はクリアされます。", housing: "住居", housingOptions: ["学生寮", "シェアハウス", "アパート", "その他"], rent: "月額家賃（円）", living: "家賃以外の月額生活費（円）", flight: "航空券（円）", setup: "渡航・入居時の一時費用（円）", setupNote: "書類、翻訳、試験、査証、敷金・仲介料、家具、一時宿泊など。計上済みの学費と月額家賃は含めないでください。", funds: "プラン全体に使える資金（円）", reserve: "予備費（%）", unknown: "見積額を入力", basic: "留学の設定", expenses: "費用と貯蓄", estimate: "初期値は家賃の見積ではなく、東京57,000円・その他41,000円（全国平均）。その他生活費64,000円＝105,000円−41,000円。JASSOの2023年調査で、渡航時の価格ではありません。実際の金額に変更してください。住居の種類だけでは料金は確定しません。", summary: "全期間の予算", partial: "一部の費用が未入力です", total: "予備費を含む計画総額", missing: "入力が必要な項目：", invalid: "強調された入力欄を確認してください。金額は0以上の整数、期間と日付は有効な範囲で入力してください。", rentRow: "全期間の家賃", livingRow: "全期間の家賃以外の生活費", reserveRow: "予備費", monthly: "月額生活費", gap: "追加で必要な貯蓄", enough: "入力した資金はこの概算を満たしています", savings: "渡航までの毎月の貯蓄目標", savingsNote: "来日前に全予算を用意する場合の目標です。学校の支払日程や査証の資金要件ではありません。", past: "来日予定月になっています。残額は今用意する必要があります。", period: "日本での滞在期間", disclaimer: "編集可能な資金計画であり、料金の確約や入学・査証の保証ではありません。物価上昇や家族の費用は別途考慮してください。確定した奨学金は資金に含められますが、将来の収入は計上しません。", timeline: "準備のステップ", timelineNote: "準備の順序であり、審査期間は固定ではありません。学校と領事館に締切を確認してください。", stages: ["学校・コースを選ぶ", "書類の準備・出願", "学校の審査結果・支払い", "入国手続き", "来日・入居", "留学生活と次の進路"], stageNotes: ["キャンパス、入学時期、総費用、返金条件、住居条件を確認しましょう。", "学歴、日本語、翻訳、資金証明など、自分に必要な書類と出願締切を確認しましょう。", "学校の指示に従い、支払日程と必要に応じてCOEの手続きを確認。入学は保証されません。", "必要書類が揃ったら、自分の領事館で査証申請を確認。返金不可の航空券は不許可のリスクも考慮しましょう。", "住所、住居、当初の資金を準備。在留資格と居住地に応じて登録や保険を確認しましょう。", "毎月の支出を記録。進学、就職、帰国などの次の進路と必要書類を早めに準備しましょう。"], print: "印刷・PDF保存", saveNote: "下のアカウント保存ボタンで設定とステップを保存できます。それまではこのブラウザだけに保存されます。", changed: "プランを変更しました。アカウントに更新を保存してください。", source: "生活費の出典：Study in Japan / JASSO ↗", feesSource: "学費に含まれる費用 ↗", choose: "費用計算に選ぶ", selected: "選択した学校", storage: "ブラウザに保存できませんでした。アカウントにプランを保存してください。"
         }
     };
+    const dateCopy = {
+        ru: { unknownDate: "Дата пока не выбрана", dateHint: "Не знаешь дату? Оставь поле пустым — предварительный бюджет уже можно посмотреть. Календарь и накопления в месяц появятся после выбора даты.", dateLater: "Пока без даты" },
+        en: { unknownDate: "Date not chosen yet", dateHint: "Unsure of the date? Leave this blank to view a preliminary budget. The calendar and monthly savings target will appear once you choose a date.", dateLater: "No date yet" },
+        jp: { unknownDate: "日程は未定", dateHint: "日程が未定なら空欄のまま概算予算を確認できます。カレンダーと毎月の貯蓄目標は日程を選ぶと表示されます。", dateLater: "日程は後で選ぶ" }
+    };
     const durations = [6, 12, 15, 18, 21, 24, 36, 48, 60, 72];
     const choiceCopy = {
         ru: { city: "Сначала выбери город", school: "Выбери школу в этом городе", empty: "В этом городе нет школ в нашем каталоге. Выбери другой город самостоятельно — мы не заменяем его автоматически.", pending: "Школа ещё не выбрана. Выбери город и конкретную школу для расчёта.", confirm: "Подтвердить эту школу и город", review: "Проверь школу и город из сохранённого плана и подтверди выбор.", confirmed: "Ты выбрал эту школу и город. Наличие курса и мест нужно подтвердить у школы." },
@@ -40,7 +45,7 @@
         const locations = [...new Set(list.flatMap(cities))];
         const city = locations.includes(value?.city) ? value.city : locations.find(x => x.toLowerCase() === answers.city) || "";
         const school = list.find(x => x.id === value?.school && cities(x).includes(city));
-        const state = { version: 2, confirmed: Boolean(school && value?.confirmed === true), school: school?.id || "", city, months: durations.includes(Number(value?.months)) ? Number(value.months) : 12, start: /^20\d{2}-(0[1-9]|1[0-2])$/.test(value?.start) ? value.start : answers.targetDate, housing: ["dorm", "share", "apartment", "other"].includes(value?.housing) ? value.housing : "dorm", reserve: numeric(value?.reserve) !== null && Number(value.reserve) <= 100 ? Number(value.reserve) : 15 };
+        const state = { version: 2, confirmed: Boolean(school && value?.confirmed === true), school: school?.id || "", city, months: durations.includes(Number(value?.months)) ? Number(value.months) : 12, start: value?.start === "" || /^20\d{2}-(0[1-9]|1[0-2])$/.test(value?.start) ? value.start : /^20\d{2}-(0[1-9]|1[0-2])$/.test(answers.targetDate) ? answers.targetDate : "", housing: ["dorm", "share", "apartment", "other"].includes(value?.housing) ? value.housing : "dorm", reserve: numeric(value?.reserve) !== null && Number(value.reserve) <= 100 ? Number(value.reserve) : 15 };
         for (const key of moneyKeys) state[key] = numeric(value?.[key]);
         if (!value) { state.rent = city === "Tokyo" ? 57000 : 41000; state.living = 64000; state.funds = answers.budget; }
         // Unknown or stale school identifiers must not reuse another school's quote.
@@ -53,7 +58,7 @@
         return state;
     }
     function calculate(state, now = new Date()) {
-        if (!state || !durations.includes(Number(state.months)) || !/^20\d{2}-(0[1-9]|1[0-2])$/.test(state.start) || numeric(state.reserve) === null || Number(state.reserve) > 100) return null;
+        if (!state || !durations.includes(Number(state.months)) || (state.start !== "" && !/^20\d{2}-(0[1-9]|1[0-2])$/.test(state.start)) || numeric(state.reserve) === null || Number(state.reserve) > 100) return null;
         const missing = moneyKeys.filter(key => numeric(state[key]) === null);
         const amounts = Object.fromEntries(moneyKeys.map(key => [key, numeric(state[key])]));
         const monthly = (amounts.rent || 0) + (amounts.living || 0);
@@ -63,15 +68,16 @@
         const contingency = Math.ceil(subtotal * Number(state.reserve) / 100);
         const total = subtotal + contingency;
         const gap = Math.max(0, total - (amounts.funds || 0));
+        const dateKnown = Boolean(state.start);
         const [year, month] = state.start.split("-").map(Number);
-        const monthsLeft = Math.max(0, (year - now.getFullYear()) * 12 + month - 1 - now.getMonth());
-        const end = new Date(year, month - 1 + Number(state.months), 1);
-        return { missing, complete: !missing.length, monthly, rentTotal, livingTotal, subtotal, contingency, total, gap, monthsLeft, monthlySavings: monthsLeft ? Math.ceil(gap / monthsLeft) : null, end: `${end.getFullYear()}-${String(end.getMonth() + 1).padStart(2, "0")}` };
+        const monthsLeft = dateKnown ? Math.max(0, (year - now.getFullYear()) * 12 + month - 1 - now.getMonth()) : null;
+        const end = dateKnown ? new Date(year, month - 1 + Number(state.months), 1) : null;
+        return { missing, complete: !missing.length, monthly, rentTotal, livingTotal, subtotal, contingency, total, gap, dateKnown, monthsLeft, monthlySavings: monthsLeft ? Math.ceil(gap / monthsLeft) : null, end: dateKnown ? `${end.getFullYear()}-${String(end.getMonth() + 1).padStart(2, "0")}` : null };
     }
     function mount(container, answers, lang, onChange) {
         const languagePreparation = root.JSGRouteMatcher?.languagePath(answers) || false;
         if (answers.goal !== "study" && !languagePreparation) return null;
-        const c = copy[lang] || copy.ru;
+        const c = { ...(copy[lang] || copy.ru), ...(dateCopy[lang] || dateCopy.ru) };
         const catalog = root.JSGGuideCatalog;
         const choices = choiceCopy[lang] || choiceCopy.ru;
         const schoolType = languagePreparation ? "language" : answers.languagePath === "skip" || ["college", "university"].includes(answers.studyTarget) ? root.JSGRouteMatcher?.studyType(answers) : null;
@@ -85,7 +91,7 @@
         const options = (items, selected) => items.map(([value, label]) => `<option value="${escape(value)}"${String(value) === String(selected) ? " selected" : ""}>${escape(label)}</option>`).join("");
         const select = (name, items) => `<label for="study-${name}">${escape(c[name] || c.duration)}<select id="study-${name}" name="${name}">${options(items, state[name])}</select></label>`;
         const number = (name, help = "") => `<label for="study-${name}">${escape(c[name])}<input id="study-${name}" name="${name}" type="number" inputmode="numeric" min="0" max="${name === "reserve" ? 100 : limit}" step="1" value="${state[name] ?? ""}" placeholder="${escape(c.unknown)}" required${help ? ` aria-describedby="study-${name}-hint"` : ""}>${help ? `<small id="study-${name}-hint">${escape(help)}</small>` : ""}</label>`;
-        section.innerHTML = `<header><span class="route-result-kicker">04 · ${escape(c.selected)}</span><h3>${escape(c.title)}</h3><p>${escape(c.intro)}</p></header><form class="study-config" novalidate><fieldset><legend>${escape(c.basic)}</legend><div class="study-fields"><div class="study-wide">${select("school", list.map(x => [x.id, x.name]))}</div>${select("city", cities(list.find(x => x.id === state.school)).map(x => [x, x]))}${select("months", durations.map(x => [x, `${x} ${c.month}`]))}<label for="study-start">${escape(c.start)}<input id="study-start" name="start" type="month" min="2000-01" max="2099-12" required value="${escape(state.start)}"></label>${select("housing", ["dorm", "share", "apartment", "other"].map((x, i) => [x, c.housingOptions[i]]))}</div><p>${escape(c.courseNote)}</p><a class="study-school-link" target="_blank" rel="noopener noreferrer">${escape(c.schoolLink)}</a></fieldset><fieldset><legend>${escape(c.expenses)}</legend><div class="study-fields"><div class="study-wide">${number("tuition", c.tuitionNote)}</div>${number("rent")}${number("living")}</div><p class="study-hint">${escape(c.estimate)}</p><div class="study-fields">${number("flight")}${number("setup")}</div><p class="study-hint">${escape(c.setupNote)}</p><div class="study-fields">${number("funds")}${number("reserve")}</div></fieldset></form><div class="study-budget" aria-live="polite" aria-atomic="true"></div><section class="study-timeline"><h3>${escape(c.timeline)}</h3><p>${escape(c.timelineNote)}</p><ol>${c.stages.map((title, index) => `<li><span aria-hidden="true">${String(index + 1).padStart(2, "0")}</span><div><h4>${escape(title)}</h4><p>${escape(c.stageNotes[index])}</p></div></li>`).join("")}</ol></section><div class="study-sources"><a href="https://www.studyinjapan.go.jp/en/life/cost-of-living/" target="_blank" rel="noopener noreferrer">${escape(c.source)}</a><a href="https://www.studyinjapan.go.jp/en/planning/academic-fees/" target="_blank" rel="noopener noreferrer">${escape(c.feesSource)}</a></div><p>${escape(c.disclaimer)}</p><div class="study-tools"><button type="button" class="btn btn-secondary" data-print-plan>${escape(c.print)}</button><p>${escape(c.saveNote)}</p></div>`;
+        section.innerHTML = `<header><span class="route-result-kicker">04 · ${escape(c.selected)}</span><h3>${escape(c.title)}</h3><p>${escape(c.intro)}</p></header><form class="study-config" novalidate><fieldset><legend>${escape(c.basic)}</legend><div class="study-fields"><div class="study-wide">${select("school", list.map(x => [x.id, x.name]))}</div>${select("city", cities(list.find(x => x.id === state.school)).map(x => [x, x]))}${select("months", durations.map(x => [x, `${x} ${c.month}`]))}<label for="study-start">${escape(c.start)}<input id="study-start" name="start" type="month" min="2000-01" max="2099-12" aria-describedby="study-start-hint" value="${escape(state.start)}"><small id="study-start-hint">${escape(c.dateHint)}</small><button type="button" class="study-date-clear" data-date-later>${escape(c.dateLater)}</button></label>${select("housing", ["dorm", "share", "apartment", "other"].map((x, i) => [x, c.housingOptions[i]]))}</div><p>${escape(c.courseNote)}</p><a class="study-school-link" target="_blank" rel="noopener noreferrer">${escape(c.schoolLink)}</a></fieldset><fieldset><legend>${escape(c.expenses)}</legend><div class="study-fields"><div class="study-wide">${number("tuition", c.tuitionNote)}</div>${number("rent")}${number("living")}</div><p class="study-hint">${escape(c.estimate)}</p><div class="study-fields">${number("flight")}${number("setup")}</div><p class="study-hint">${escape(c.setupNote)}</p><div class="study-fields">${number("funds")}${number("reserve")}</div></fieldset></form><div class="study-budget" aria-live="polite" aria-atomic="true"></div><section class="study-timeline"><h3>${escape(c.timeline)}</h3><p>${escape(c.timelineNote)}</p><ol>${c.stages.map((title, index) => `<li><span aria-hidden="true">${String(index + 1).padStart(2, "0")}</span><div><h4>${escape(title)}</h4><p>${escape(c.stageNotes[index])}</p></div></li>`).join("")}</ol></section><div class="study-sources"><a href="https://www.studyinjapan.go.jp/en/life/cost-of-living/" target="_blank" rel="noopener noreferrer">${escape(c.source)}</a><a href="https://www.studyinjapan.go.jp/en/planning/academic-fees/" target="_blank" rel="noopener noreferrer">${escape(c.feesSource)}</a></div><p>${escape(c.disclaimer)}</p><div class="study-tools"><button type="button" class="btn btn-secondary" data-print-plan>${escape(c.print)}</button><p>${escape(c.saveNote)}</p></div>`;
         container.querySelector(".route-result-grid").before(section);
         const form = section.querySelector("form");
         const quickReceipt = document.createElement("div"); quickReceipt.className = "study-quick-receipt";
@@ -111,7 +117,7 @@
         }
         schoolOptions();
         const currency = n => new Intl.NumberFormat(lang === "jp" ? "ja-JP" : lang === "en" ? "en-US" : "ru-RU", { style: "currency", currency: "JPY", maximumFractionDigits: 0 }).format(n);
-        const date = value => { const [y, m] = value.split("-").map(Number); return new Intl.DateTimeFormat(lang === "jp" ? "ja-JP" : lang === "en" ? "en-US" : "ru-RU", { year: "numeric", month: "short" }).format(new Date(y, m - 1, 1)); };
+        const date = value => { if (!value) return c.unknownDate; const [y, m] = value.split("-").map(Number); return new Intl.DateTimeFormat(lang === "jp" ? "ja-JP" : lang === "en" ? "en-US" : "ru-RU", { year: "numeric", month: "short" }).format(new Date(y, m - 1, 1)); };
         const budgetControls = root.JSGRouteBudget?.controls(form, state, lang);
         const housingHost = document.createElement("div");
         form.querySelectorAll("fieldset")[1].append(housingHost);
@@ -137,7 +143,12 @@
             link.hidden = !state.school;
             link.href = /^https:\/\//.test(url) ? url : `move.html?school=${encodeURIComponent(school.id)}#study`;
         }
+        form.querySelector("[data-date-later]").addEventListener("click", () => {
+            form.elements.start.value = "";
+            changed({ target: form.elements.start });
+        });
         function update() {
+            form.querySelector("[data-date-later]").hidden = !state.start;
             const chosen = Boolean(state.school);
             housingGuide?.update({ city: state.city, months: state.months, housing: state.housing, rent: state.rent, school: currentSchool() });
             inquiry?.update();
@@ -148,7 +159,7 @@
                 form.elements.months.focus();
             });
             quickReceipt.hidden = !chosen || !root.JSGTuitionEstimate;
-            if (chosen && root.JSGTuitionEstimate) root.JSGTuitionEstimate.receipt(quickReceipt, currentSchool(), state.city, state.months, lang);
+            if (chosen && root.JSGTuitionEstimate) root.JSGTuitionEstimate.receipt(quickReceipt, currentSchool(), state.city, state.months, lang, state);
             section.querySelector(".route-result-kicker").textContent = `04 · ${chosen ? c.selected : c.school}`;
             picker.textContent = !chosen ? (state.city && form.elements.school.options.length === 1 ? choices.empty : choices.pending) : state.confirmed ? choices.confirmed : choices.review;
             confirm.hidden = !chosen || state.confirmed;
@@ -165,12 +176,12 @@
             if (root.JSGRouteBudget) {
                 root.JSGRouteBudget.render(target, budget, lang);
                 const context = document.createElement("p"); context.className = "route-budget-context";
-                context.textContent = `${displayName(currentSchool())} · ${state.city} · ${state.months} ${c.month} · ${date(state.start)} → ${date(budget.end)}`;
+                context.textContent = `${displayName(currentSchool())} · ${state.city} · ${state.months} ${c.month} · ${budget.dateKnown ? `${date(state.start)} → ${date(budget.end)}` : c.unknownDate}`;
                 target.prepend(context);
                 return;
             }
             const rows = [[c.tuition, state.tuition], [c.rentRow, budget.rentTotal], [c.livingRow, budget.livingTotal], [c.flight, state.flight], [c.setup, state.setup], [c.reserveRow, budget.contingency]];
-            target.innerHTML = `<div class="study-total"><span>${escape(budget.complete ? c.total : c.partial)}</span><strong>${escape(currency(budget.total))}</strong><p>${escape(displayName(currentSchool()))} · ${escape(state.city)} · ${state.months} ${escape(c.month)}</p><p>${escape(c.period)}: ${escape(date(state.start))} → ${escape(date(budget.end))}</p></div>${budget.missing.length ? `<p class="study-missing">${escape(c.missing + budget.missing.map(key => c[key]).join("; "))}</p>` : ""}<dl class="study-breakdown">${rows.map(([label, value]) => `<div><dt>${escape(label)}</dt><dd>${escape(value === null ? c.unknown : currency(value))}</dd></div>`).join("")}</dl><div class="study-stats"><div><span>${escape(c.monthly)}</span><strong>${state.rent === null || state.living === null ? "—" : escape(currency(budget.monthly))}</strong></div>${budget.complete ? `<div><span>${escape(c.gap)}</span><strong>${escape(currency(budget.gap))}</strong></div><div><span>${escape(c.savings)}</span><strong>${budget.monthsLeft ? escape(currency(budget.monthlySavings)) : "—"}</strong></div>` : ""}</div>${budget.complete ? `<p>${escape(budget.gap === 0 ? c.enough : budget.monthsLeft ? c.savingsNote : c.past)}</p>` : ""}`;
+            target.innerHTML = `<div class="study-total"><span>${escape(budget.complete ? c.total : c.partial)}</span><strong>${escape(currency(budget.total))}</strong><p>${escape(displayName(currentSchool()))} · ${escape(state.city)} · ${state.months} ${escape(c.month)}</p><p>${escape(c.period)}: ${escape(date(state.start))} → ${escape(date(budget.end))}</p></div>${budget.missing.length ? `<p class="study-missing">${escape(c.missing + budget.missing.map(key => c[key]).join("; "))}</p>` : ""}<dl class="study-breakdown">${rows.map(([label, value]) => `<div><dt>${escape(label)}</dt><dd>${escape(value === null ? c.unknown : currency(value))}</dd></div>`).join("")}</dl><div class="study-stats"><div><span>${escape(c.monthly)}</span><strong>${state.rent === null || state.living === null ? "—" : escape(currency(budget.monthly))}</strong></div>${budget.complete ? `<div><span>${escape(c.gap)}</span><strong>${escape(currency(budget.gap))}</strong></div><div><span>${escape(c.savings)}</span><strong>${budget.monthsLeft ? escape(currency(budget.monthlySavings)) : "—"}</strong></div>` : ""}</div>${budget.complete ? `<p>${escape(!budget.dateKnown ? c.dateHint : budget.gap === 0 ? c.enough : budget.monthsLeft ? c.savingsNote : c.past)}</p>` : ""}`;
         }
         function changed(event) {
             const field = event.target;

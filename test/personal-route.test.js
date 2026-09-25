@@ -519,6 +519,92 @@ test("unknown budget and arrival date stay unknown in recommendations, study cos
     }
 });
 
+test("undated study can reach the summary, save, restore and add or clear a date in every language", async () => {
+    for (const language of ["ru", "en", "jp"]) {
+        const saved = [], tasks = [];
+        const account = { ready: Promise.resolve(true), saveItem: async item => { saved.push(item); return true; }, saveChecklistItems: async items => { tasks.push(...items); return true; } };
+        const ctx = await fixture(language, { account }), { document: d, window: w } = ctx;
+        try {
+            await completeRoute(ctx, { city: "kyoto", targetDate: "", japanese: "none", studyTarget: "college" });
+            w.JSGRouteFlow.go(1);
+            assert.equal(d.getElementById("study-start").required, false);
+            assert.ok(d.getElementById("study-start-hint").textContent);
+            d.querySelector("[data-flow-next]").click();
+            assert.equal(d.getElementById("routeResult").dataset.flowStage, "2");
+            assert.match(d.querySelector(".route-overview").textContent, /Предварительный план|Preliminary plan|概算プラン/);
+            assert.equal(d.querySelector(".route-academic-calendar").hidden, true);
+            assert.doesNotMatch(d.querySelector(".route-overview").textContent, /NaN|Invalid Date|undefined/);
+            const answers = () => JSON.parse(w.localStorage.getItem("jsgPersonalRouteResultV1"));
+            const budget = w.JSGRouteBudget.calculate(answers().studyPlan, w.JSGStudyPlan.schools(w.JSGGuideCatalog).find(s => s.id === answers().studyPlan.school));
+            assert.ok(budget.total > 0); assert.equal(budget.end, null); assert.equal(budget.monthlySavings, null);
+            d.querySelector("[data-save-route]").click(); await tick();
+            assert.equal(saved.length, 1);
+            assert.equal(saved[0].metadata.answers.studyPlan.start, "");
+            assert.equal(saved[0].metadata.studyBudget.end, null);
+            assert.ok(tasks.every(task => task.dueDate === null));
+            const fresh = await fixture(language, { url: "https://guide.example/personal-route.html?saved=study#result", account: { ready: Promise.resolve(true), loadPersonalRoute: async () => saved[0].metadata.answers } });
+            try {
+                assert.equal(fresh.document.getElementById("routeResult").dataset.flowStage, "2");
+                assert.equal(fresh.document.getElementById("study-start").value, "");
+                assert.deepEqual(fresh.errors, []);
+            } finally { fresh.dom.window.close(); }
+            w.JSGRouteFlow.go(1);
+            setValue(w, d.getElementById("study-start"), "2028-04");
+            assert.equal(answers().targetUnknown, false);
+            assert.equal(d.querySelector(".route-academic-calendar").hidden, false);
+            d.querySelector("[data-date-later]").click();
+            assert.equal(answers().targetUnknown, true);
+            assert.equal(answers().targetDate, "");
+            assert.equal(answers().studyPlan.start, "");
+            w.appI18n.changeLanguage(language === "en" ? "jp" : "en"); await tick();
+            assert.equal(d.getElementById("study-start").value, "");
+            w.JSGRouteFlow.go(2);
+            assert.equal(d.getElementById("routeResult").dataset.flowStage, "2");
+            assert.deepEqual(ctx.errors, []);
+        } finally { ctx.dom.window.close(); }
+    }
+});
+
+test("course price messaging distinguishes matching tariffs, references and absent campus prices", async () => {
+    for (const language of ["ru", "en", "jp"]) {
+        const ctx = await fixture(language), { document: d, window: w } = ctx;
+        try {
+            await completeRoute(ctx, { city: "kyoto", targetDate: "", japanese: "none", studyTarget: "language", chooseSchool: false });
+            const schools = w.JSGStudyPlan.schools(w.JSGGuideCatalog);
+            const select = name => setValue(w, d.getElementById("study-school"), schools.find(s => s.name === name).id);
+            select("GenkiJACS"); w.JSGRouteFlow.go(1);
+            const status = () => d.querySelector(".flow-course-status");
+            const receipt = () => d.querySelector(".study-quick-receipt");
+            assert.equal(status().dataset.feeStatus, "missing");
+            assert.equal(receipt().querySelector(".tuition-amount"), null);
+            assert.doesNotMatch(receipt().textContent, /1[,. ]?380[,. ]?000|Ориентировочная сумма|An estimate only/);
+            assert.match(receipt().querySelector("a").href, /^https:\/\//);
+            w.JSGRouteFlow.go(2);
+            assert.match(d.querySelector(".overview-issues").textContent, /учёба|study fees|学費/);
+            assert.match(d.querySelector(".overview-missing-tuition").textContent, /не включена|not included|含まれていません/);
+            assert.match(d.querySelector("[data-overview-next]").textContent, /Запросить|Ask the school|問い合わせ/);
+            select("ISI Japanese Language School");
+            assert.equal(status().dataset.feeStatus, "reference");
+            assert.ok(receipt().querySelector(".tuition-amount"));
+            select("ARC Tokyo Japanese Language School");
+            setValue(w, d.getElementById("study-start"), "2027-04");
+            setValue(w, d.querySelector('[name="feeOption"]'), "arc-kyoto-culture");
+            assert.equal(status().dataset.feeStatus, "exact");
+            assert.equal(status().hidden, false);
+            assert.equal(receipt().querySelector(".tuition-amount").textContent.replace(/\D/g, ""), "947340");
+            setValue(w, d.getElementById("study-months"), "24");
+            setValue(w, d.querySelector('[name="feeOption"]'), "arc-kyoto");
+            assert.equal(status().dataset.feeStatus, "exact");
+            assert.equal(receipt().querySelector(".tuition-amount").textContent.replace(/\D/g, ""), "1775010");
+            setValue(w, d.getElementById("study-months"), "15");
+            assert.equal(status().dataset.feeStatus, "missing");
+            assert.equal(receipt().querySelector(".tuition-amount"), null);
+            if (language !== "ru") assert.doesNotMatch(status().textContent + receipt().textContent, /[А-Яа-яЁё]/);
+            assert.deepEqual(ctx.errors, []);
+        } finally { ctx.dom.window.close(); }
+    }
+});
+
 test("zero budget is an explicit amount, not an unknown budget or an affordable route", async () => {
     const ctx = await fixture();
     try {
@@ -606,8 +692,8 @@ test("guided result shows school, course and budget one at a time without losing
     }
     setValue(w, d.getElementById("study-start"), "");
     d.querySelector("[data-flow-next]").click();
-    assert.equal(result.dataset.flowStage, "1");
-    assert.equal(d.activeElement.id, "study-start");
+    assert.equal(result.dataset.flowStage, "2");
+    assert.match(d.querySelector(".route-overview").textContent, /Предварительный план · без даты/);
     d.querySelector('[data-flow-step="0"]').click();
     setValue(w, d.getElementById("study-city"), "Tokyo");
     assert.equal(result.dataset.flowStage, "0");

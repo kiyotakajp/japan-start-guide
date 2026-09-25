@@ -990,6 +990,23 @@ test("account uses the complete two-stage goal and rejects overlapping-stage tot
     assert.deepEqual(ctx.errors, []);
 });
 
+test("undated study stays undated in the account and savings goal form without writes", async (t) => {
+    const ctx = await fixture(t);
+    const route = addPersonalRoute(ctx);
+    route.metadata.answers.targetDate = "";
+    route.metadata.answers.targetUnknown = true;
+    route.metadata.answers.studyPlan.start = "";
+    ctx.w.testAccount.renderAccount();
+    const hub = ctx.document.getElementById("accountRoute");
+    assert.doesNotMatch(hub.textContent, /NaN|Invalid Date|undefined/);
+    const budget = ctx.w.JSGStudyPlan.calculate(route.metadata.answers.studyPlan);
+    assert.equal(budget.end, null); assert.equal(budget.monthlySavings, null);
+    hub.querySelector('[data-route-focus="goal"]').click();
+    assert.equal(ctx.document.getElementById("planForm").elements.targetDate.value, "");
+    assert.ok(!ctx.calls.some(call => call.path === "/api/budget-plans" && call.method === "POST"));
+    assert.deepEqual(ctx.errors, []);
+});
+
 test("goal creation is prefilled and explicit, without replacing an existing budget", async (t) => {
     const context = await fixture(t);
     const route = addPersonalRoute(context);

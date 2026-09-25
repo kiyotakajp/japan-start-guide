@@ -12,7 +12,7 @@
         const lang = ["ru", "en", "jp"].includes(language) ? language : "en";
         const name = root.JSGGuideCatalog.campusName(school, state.city);
         const website = root.JSGGuideCatalog.campusUrl(school, state.city);
-        const date = new Intl.DateTimeFormat(lang === "jp" ? "ja-JP" : lang === "ru" ? "ru-RU" : "en-US", { year: "numeric", month: "long", timeZone: "UTC" }).format(new Date(`${state.start}-01T12:00:00Z`));
+        const date = state.start ? new Intl.DateTimeFormat(lang === "jp" ? "ja-JP" : lang === "ru" ? "ru-RU" : "en-US", { year: "numeric", month: "long", timeZone: "UTC" }).format(new Date(`${state.start}-01T12:00:00Z`)) : ({ ru: "пока не определено — прошу предложить доступные наборы", en: "not decided yet — please suggest available intakes", jp: "未定です。入学可能な時期を教えてください" })[lang];
         const levels = {
             ru: { none: "ещё не изучал(а)", n5: "начальный, примерно N5–N4", n3: "средний, примерно N3", n2: "продвинутый, примерно N2–N1" },
             en: { none: "not studied yet", n5: "beginner, approximately N5–N4", n3: "intermediate, approximately N3", n2: "advanced, approximately N2–N1" },

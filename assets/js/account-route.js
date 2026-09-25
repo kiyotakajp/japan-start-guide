@@ -223,7 +223,7 @@
                 form.elements.planType.value = work ? "move" : trip ? "travel" : "study";
                 form.elements.currency.value = "JPY";
                 form.elements.targetAmount.value = budget.total;
-                form.elements.targetDate.value = work ? work.state.start ? `${work.state.start}-01` : "" : trip ? trip.state.start : `${state.start}-01`;
+                form.elements.targetDate.value = work ? work.state.start ? `${work.state.start}-01` : "" : trip ? trip.state.start : state.start ? `${state.start}-01` : "";
             });
             goal.dataset.routeFocus = "goal";
             actions.append(goal); estimate.append(text("p", c.goalNote, "planner-muted"));

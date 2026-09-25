@@ -13,6 +13,15 @@ test("letters use selected campus and desired period without claiming admission 
     }
     assert.match(root.JSGSchoolInquiry.build(state, { japanese: "n2" }, "en").body, /self-assessed, not a claim of JLPT certification/);
 });
+test("an undated enquiry asks for available intakes without invalid or fabricated dates", () => {
+    for (const lang of ["ru", "en", "jp"]) {
+        const draft = root.JSGSchoolInquiry.build({ ...state, start: "" }, {}, lang);
+        assert.ok(draft);
+        assert.match(draft.body, /пока не определено|not decided yet|未定/);
+        assert.doesNotMatch(draft.body, /NaN|Invalid Date|2028/);
+    }
+});
+
 test("unconfirmed, mismatched and invalid choices cannot produce a stale enquiry", () => {
     for (const changes of [{ confirmed: false }, { city: "Tokyo" }, { school: "bad" }, { start: "2028-13" }, { months: 13 }]) assert.equal(root.JSGSchoolInquiry.build({ ...state, ...changes }, {}, "en"), null);
     const draft = root.JSGSchoolInquiry.build(state, { japanese: "__proto__" }, "unknown");

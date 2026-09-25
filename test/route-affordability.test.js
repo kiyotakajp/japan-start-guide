@@ -11,6 +11,12 @@ const schools = root.JSGStudyPlan.schools(root.JSGGuideCatalog);
 const school = schools.find(s => s.name === "ISI Japanese Language School");
 const state = { school: school.id, confirmed: true, city: "Tokyo", months: 12, start: "2028-04", housing: "apartment", tuition: 2000000, feeMode: "manual", rent: 100000, living: 64000, flight: 100000, setup: 200000, funds: 1000000, reserve: 15, budgetOptions: { extras: 0, startupMonths: 3 } };
 const now = new Date(2026, 8, 24);
+test("undated budgets never offer a fabricated later departure or monthly savings pace", () => {
+    const result = model({ ...state, start: "" }, now);
+    assert.ok(result);
+    assert.ok(result.candidates.every(item => item.kind !== "later" && item.next.start === ""));
+});
+
 test("suggestions do not mutate the plan and keep its institution type, duration, funds and reserve", () => {
     const before = JSON.stringify(state), result = model(state, now);
     assert.equal(JSON.stringify(state), before);
