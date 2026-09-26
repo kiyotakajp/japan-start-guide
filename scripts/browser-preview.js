@@ -172,7 +172,8 @@ const config = {
     appOrigin: "http://127.0.0.1:4173",
     sessionDays: 30,
     bcryptRounds: 10,
-    videoEditorEmails: process.argv.includes("--account-fixture") ? ["layout@example.test"] : []
+    videoEditorEmails: process.argv.includes("--account-fixture") ? ["layout@example.test"] : [],
+    siteAccess: { mode: process.argv.includes("--private-access") ? "owner-only" : "public", ownerEmail: "layout@example.test" }
 };
 
 createApp({ database, config }).listen(4173, "127.0.0.1", () => {

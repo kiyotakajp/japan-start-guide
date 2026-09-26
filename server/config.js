@@ -1,3 +1,5 @@
+import { siteAccessSettings } from "./site-access-policy.js";
+
 const asInteger = (value, fallback, minimum, maximum) => {
     const parsed = Number.parseInt(value ?? "", 10);
     if (!Number.isInteger(parsed)) return fallback;
@@ -58,6 +60,7 @@ export function loadConfig(environment = process.env) {
         // Owner explicitly approved this verified account for editorial access.
         // An explicitly empty variable disables all video editors.
         videoEditorEmails: (environment.VIDEO_EDITOR_EMAILS ?? "khek.khek123@gmail.com").split(",").map((email) => email.trim().toLowerCase()).filter(Boolean),
+        siteAccess: siteAccessSettings(environment),
         mailEnabled,
         smtp
     };

@@ -1,0 +1,212 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { readFile } from "node:fs/promises";
+import bcrypt from "bcryptjs";
+import request from "supertest";
+import { JSDOM } from "jsdom";
+import { createApp } from "../server/app.js";
+import { siteAccessSettings, defaultSiteAccessMode, isSiteOwner } from "../server/site-access-policy.js";
+import { privateAccessPage } from "../server/site-access-page.js";
+import { loadConfig } from "../server/config.js";
+
+const digest = token => createHash("sha256").update(token).digest("hex");
+const password = "Private-preview-test-2026", ownerEmail = "owner@example.test";
+const passwordHash = await bcrypt.hash(password, 10);
+const csrf = "existing-owner-csrf";
+const ownerToken = "o".repeat(43), guestToken = "g".repeat(43);
+const resetToken = "r".repeat(43);
+const row = rows => ({ rows, rowCount: rows.length });
+
+function fixture(mode = "owner-only", production = false) {
+    const calls = [], emails = [], sessions = new Map();
+    const owner = { id: "11111111-1111-4111-8111-111111111111", email: ownerEmail, email_verified_at: new Date().toISOString(), language: "ru", display_name: "Owner", password_hash: passwordHash };
+    const subscriber = { ...owner, id: "22222222-2222-4222-8222-222222222222", email: "subscriber@example.test" };
+    const unverified = { ...owner, id: "33333333-3333-4333-8333-333333333333", email: "unverified@example.test", email_verified_at: null };
+    const users = [owner, subscriber, unverified];
+    let recoveryAccount = owner;
+    for (const [token, user] of [[ownerToken, owner], [guestToken, subscriber]]) sessions.set(digest(token), { ...user, user_id: user.id, session_id: user.id, last_seen_at: new Date().toISOString(), csrf_token_hash: digest(csrf) });
+    const database = {
+        async query(sql, params = []) {
+            calls.push({ sql, params });
+            if (["BEGIN", "COMMIT", "ROLLBACK", "SELECT 1"].includes(sql)) return row([]);
+            if (sql.includes("FROM sessions s")) {
+                assert.match(sql, /s.expires_at > now\(\)/); assert.match(sql, /u.email_verified_at IS NOT NULL/);
+                const session = sessions.get(params[0]); return row(session?.email_verified_at ? [session] : []);
+            }
+            if (sql.includes("FROM users WHERE email")) return row(users.filter(user => user.email === params[0] && (!sql.includes("IS NOT NULL") || user.email_verified_at)));
+            if (sql.includes("FROM users WHERE id") && sql.includes("FOR UPDATE")) return row(users.filter(user => user.id === params[0]));
+            if (sql.includes("INSERT INTO sessions")) {
+                const user = users.find(user => user.id === params[0]);
+                const session = { ...user, user_id: user.id, session_id: user.id, last_seen_at: new Date().toISOString(), csrf_token_hash: params[2] };
+                sessions.set(params[1], session); return row([{ id: user.id }]);
+            }
+            if (sql.includes("SELECT t.id FROM auth_tokens")) {
+                assert.equal(params[1], ownerEmail); assert.match(sql, /u.email_verified_at IS NOT NULL/);
+                return row(params[0] === digest(resetToken) && recoveryAccount.email === ownerEmail && recoveryAccount.email_verified_at ? [{ id: "recovery" }] : []);
+            }
+            if (sql.includes("SELECT t.id, t.user_id, u.email")) return row(params[0] === digest(resetToken) ? [{ ...recoveryAccount, user_id: recoveryAccount.id, id: "recovery" }] : []);
+            if (sql.includes("UPDATE users SET password_hash")) return row([]);
+            if (sql.includes("auth_tokens") && (sql.startsWith("UPDATE") || sql.includes("INSERT INTO"))) return row([]);
+            if (sql.includes("DELETE FROM sessions")) { for (const [key, session] of sessions) if (session.user_id === params[0] || session.session_id === params[0]) sessions.delete(key); return row([]); }
+            if (sql.includes("UPDATE sessions SET csrf_token_hash")) return row([]);
+            if (sql.includes("FROM video_answers") || sql.includes("FROM budget_plans") || sql.includes("FROM saved_items") || sql.includes("FROM checklist_items")) return row([]);
+            throw new Error(`Unexpected query: ${sql}`);
+        },
+        async connect() { return { query: (sql, params) => database.query(sql, params), release() {} }; }
+    };
+    const config = { isProduction: production, trustProxy: 0, appOrigin: "http://localhost:3000", sessionDays: 30, bcryptRounds: 10, passwordResetMinutes: 30,
+        siteAccess: { mode, ownerEmail }, videoEditorEmails: [subscriber.email] };
+    const mailer = { configured: true, async sendPasswordReset(data) { emails.push(data); }, async sendPasswordChanged(data) { emails.push(data); } };
+    const app = createApp({ database, config, mailer, exchangeRates: async () => ({ available: true }) });
+    const post = (path, body, token) => { const req = request(app).post(path).set("Origin", config.appOrigin); if (token) req.set("Cookie", `jsg_session=${token}`); return req.send(body); };
+    return { app, config, calls, emails, sessions, owner, subscriber, post, setRecoveryAccount: value => { recoveryAccount = value; } };
+}
+
+test("access configuration follows the operational switch, rejects typos and never borrows video-editor rights", () => {
+    assert.ok(["public", "owner-only"].includes(defaultSiteAccessMode));
+    assert.equal(siteAccessSettings().mode, defaultSiteAccessMode);
+    assert.equal(loadConfig({ DATABASE_URL: "postgresql://example.invalid/app" }).siteAccess.mode, defaultSiteAccessMode);
+    assert.equal(siteAccessSettings({ SITE_ACCESS_MODE: "public" }).mode, "public");
+    assert.equal(siteAccessSettings({ SITE_ACCESS_MODE: "owner-only", SITE_OWNER_EMAIL: " OWNER@EXAMPLE.TEST " }).ownerEmail, ownerEmail);
+    for (const mode of ["", "false", "private", "PUBLIC"]) assert.throws(() => siteAccessSettings({ SITE_ACCESS_MODE: mode }));
+    for (const email of ["", "wrong", "a@example.com,b@example.com"]) assert.throws(() => siteAccessSettings({ SITE_OWNER_EMAIL: email }));
+    assert.equal(isSiteOwner({ email: ownerEmail, email_verified_at: null }, { ownerEmail }), false);
+    assert.equal(isSiteOwner({ email: ownerEmail, email_verified_at: true }, { ownerEmail }), true);
+});
+
+test("private mode gates every public page, catalogue asset, API and old subscriber session", async () => {
+    const f = fixture();
+    const paths = ["/", "/index.html", "/move.html?school=language-17", "/personal-route.html", "/account.html", "/travel.html", "/services.html", "/videos.html", "/og.png", "/og-glass.png", "/assets/js/guide-catalog.js", "/assets/js/institution-data.js", "/assets/images/ui/home-kyoto.webp", "/api/videos", "/api/exchange-rates", "/api/auth/me", "/api/video-editor", "/api/budget-plans", "/api/saved-items", "/api/checklist-items", "/unknown.html"];
+    for (const token of [null, guestToken, "invalid", "jsg-owner=true"]) for (const path of paths) {
+        const req = request(f.app).get(path); if (token) req.set("Cookie", `jsg_session=${token}`);
+        const res = await req;
+        assert.equal(res.status, 503, `${path}/${token}`);
+        assert.match(res.headers["cache-control"], /private, no-store/);
+        assert.match(res.headers.vary, /Cookie/);
+        assert.match(res.headers["x-robots-tag"], /noindex/);
+        assert.doesNotMatch(res.text, /Yu Language Academy|id="routeForm"|password_hash|csrf_token_hash|owner@example.test/);
+        if (path.startsWith("/api") || path.startsWith("/assets/")) assert.equal(res.body.error.code, "SITE_PRIVATE");
+        else assert.match(res.text, /Спасибо за участие/);
+    }
+    assert.ok(!f.calls.some(({ sql }) => /INSERT|DELETE|FROM video_answers|FROM budget_plans|FROM saved_items/.test(sql)));
+});
+
+test("entry exceptions are exact, method-bound and do not allow encoded or query/header bypasses", async () => {
+    const f = fixture();
+    for (const path of ["/api/health", "/assets/css/site-access.css", "/assets/js/site-access.js"]) {
+        for (const method of ["get", "head"]) { const res = await request(f.app)[method](path); assert.equal(res.status, 200); assert.match(res.headers["cache-control"], /no-store/); }
+    }
+    for (const path of ["/assets/js/site-access.js/../guide-catalog.js", "/assets/js/%67uide-catalog.js", "/api/health/videos", "/api/auth/login/", "/API/auth/login", "/assets/js/site-access.js.map", "/index.html?admin=1&owner=true&password=owner", "/server/site-access-policy.js"]) {
+        const res = await request(f.app).get(path).set("X-Owner-Email", ownerEmail).set("X-Forwarded-User", ownerEmail);
+        assert.equal(res.status, 503, path);
+    }
+    assert.equal((await request(f.app).head("/move.html")).status, 503);
+    assert.equal((await request(f.app).options("/api/videos")).status, 503);
+    assert.equal((await f.post("/api/health", {})).status, 503);
+    for (const path of ["/api/auth/register", "/api/auth/verification/resend", "/api/saved-items", "/api/checklist-items"]) assert.equal((await f.post(path, {}, guestToken)).status, 503);
+});
+
+test("verified owner can read pages/assets/APIs without private cache leaks and loses access on session revocation", async () => {
+    const f = fixture("owner-only", true);
+    for (const path of ["/index.html", "/move.html", "/personal-route.html", "/account.html", "/assets/js/guide-catalog.js", "/api/videos", "/api/budget-plans"]) {
+        const res = await request(f.app).get(path).set("Cookie", `jsg_session=${ownerToken}`);
+        assert.equal(res.status, 200, path); assert.match(res.headers["cache-control"], /no-store/); assert.doesNotMatch(res.headers["cache-control"], /immutable|public/); assert.match(res.headers.vary, /Cookie/);
+        if (res.headers.etag) { const guest = await request(f.app).get(path).set("If-None-Match", res.headers.etag); assert.equal(guest.status, 503); }
+    }
+    const count = f.calls.filter(({ sql }) => sql.includes("FROM sessions s")).length;
+    await request(f.app).get("/api/checklist-items").set("Cookie", `jsg_session=${ownerToken}`);
+    assert.equal(f.calls.filter(({ sql }) => sql.includes("FROM sessions s")).length, count + 1);
+    f.sessions.delete(digest(ownerToken));
+    assert.equal((await request(f.app).get("/index.html").set("Cookie", `jsg_session=${ownerToken}`)).status, 503);
+});
+
+test("only existing verified owner credentials can create a private-site session; Origin, CSRF and rate limits stay enforced", async () => {
+    const f = fixture();
+    for (const email of [f.subscriber.email, "missing@example.test", "unverified@example.test"]) {
+        const result = await f.post("/api/auth/login", { email, password });
+        assert.equal(result.status, 401); assert.equal(result.headers["set-cookie"], undefined);
+    }
+    const login = await f.post("/api/auth/login", { email: ownerEmail, password });
+    assert.equal(login.status, 200); assert.match(login.headers["set-cookie"][0], /HttpOnly/);
+    assert.equal(login.body.user.email, ownerEmail);
+    const cookies = login.headers["set-cookie"].map(value => value.split(";")[0]).join("; ");
+    assert.equal((await request(f.app).get("/index.html").set("Cookie", cookies)).status, 200);
+    assert.equal((await request(f.app).post("/api/auth/login").set("Origin", "https://attacker.example").send({ email: ownerEmail, password })).status, 403);
+    assert.equal((await request(f.app).post("/api/auth/logout").set("Origin", f.config.appOrigin).set("Cookie", cookies)).status, 403);
+    assert.equal((await request(f.app).post("/api/auth/logout").set("Origin", f.config.appOrigin).set("Cookie", cookies).set("X-CSRF-Token", login.body.csrfToken)).status, 204);
+    assert.equal((await request(f.app).get("/index.html").set("Cookie", cookies)).status, 503);
+    const attempts = fixture();
+    for (let i=0;i<12;i++) assert.equal((await attempts.post("/api/auth/login", {})).status, 400);
+    assert.equal((await attempts.post("/api/auth/login", {})).status, 429);
+});
+
+test("owner password recovery works while closed but other users cannot request or reuse recovery tokens", async () => {
+    const f = fixture();
+    for (const email of [f.subscriber.email, "missing@example.test", ownerEmail]) assert.equal((await f.post("/api/auth/password-reset/request", { email })).status, 202);
+    assert.equal(f.emails.length, 1); assert.equal(f.emails[0].email, ownerEmail);
+    assert.equal(f.calls.filter(({ sql }) => sql.includes("INSERT INTO auth_tokens")).length, 1);
+    const prepare = await request(f.app).get(`/api/auth/password-reset/prepare?token=${resetToken}`);
+    assert.equal(prepare.status, 303); assert.equal(prepare.headers.location, "/account.html?reset=1");
+    assert.match(prepare.headers["set-cookie"][0], /HttpOnly/);
+    assert.match((await request(f.app).get(prepare.headers.location)).text, /id="accessReset"/);
+    f.setRecoveryAccount(f.subscriber);
+    assert.equal((await request(f.app).get(`/api/auth/password-reset/prepare?token=${resetToken}`)).headers.location, "/account.html?reset=invalid");
+    const reset = () => request(f.app).post("/api/auth/password-reset/complete").set("Origin", f.config.appOrigin).set("Cookie", `jsg_password_reset=${resetToken}`).send({ password, passwordConfirm: password });
+    assert.equal((await reset()).status, 400);
+    assert.ok(!f.calls.some(({ sql }) => sql.includes("UPDATE users SET password_hash")));
+    f.setRecoveryAccount(f.owner);
+    assert.equal((await reset()).status, 200);
+    assert.equal(f.calls.filter(({ sql }) => sql.includes("UPDATE users SET password_hash")).length, 1);
+    assert.equal((await request(f.app).get("/index.html").set("Cookie", `jsg_session=${ownerToken}`)).status, 503);
+});
+
+test("public mode remains open and changing modes does not delete subscriber data or sessions", async () => {
+    const f = fixture("public");
+    for (const path of ["/index.html", "/move.html", "/personal-route.html", "/account.html", "/api/videos", "/assets/js/guide-catalog.js"]) assert.equal((await request(f.app).get(path)).status, 200, path);
+    assert.equal((await request(f.app).get("/api/budget-plans").set("Cookie", `jsg_session=${guestToken}`)).status, 200);
+    assert.equal((await f.post("/api/auth/login", { email: f.subscriber.email, password })).status, 200);
+    assert.ok(!f.calls.some(({ sql }) => /DELETE|DROP|TRUNCATE/.test(sql)));
+});
+
+test("a session database failure cannot fall through to protected content", async t => {
+    t.mock.method(console, "error", () => {});
+    const app = createApp({ database: { async query() { throw new Error("simulated outage"); } }, config: {
+        isProduction: false, trustProxy: 0, appOrigin: "http://localhost:3000", siteAccess: { mode: "owner-only", ownerEmail }
+    } });
+    const guest = await request(app).get("/index.html");
+    assert.equal(guest.status, 503); assert.match(guest.text, /Спасибо за участие/);
+    for (const path of ["/index.html", "/assets/js/guide-catalog.js", "/api/budget-plans"]) {
+        const result = await request(app).get(path).set("Cookie", `jsg_session=${ownerToken}`);
+        assert.equal(result.status, 500); assert.match(result.headers["cache-control"], /no-store/);
+        assert.doesNotMatch(result.text, /simulated outage|Yu Language Academy|Подобрать личный маршрут/);
+    }
+});
+
+test("the gate uses a separate minimal accessible shell without an owner email or inline scripts", async t => {
+    const dom = new JSDOM(privateAccessPage, { url: "https://example.test/account.html?reset=invalid", runScripts: "outside-only" });
+    t.after(() => dom.window.close());
+    const { document } = dom.window;
+    assert.doesNotMatch(privateAccessPage, /khek|owner@example|<script(?![^>]*src=)|\bon(?:click|submit)=/);
+    for (const input of document.querySelectorAll("input")) assert.ok(input.closest("label"));
+    assert.equal(document.querySelector("#ownerAccess").open, false);
+    const js = await readFile(new URL("../assets/js/site-access.js", import.meta.url), "utf8");
+    const requests = [];
+    dom.window.fetch = async (url, options) => { requests.push({ url, options }); return { ok: true, status: 202, json: async () => ({ accepted: true }) }; };
+    dom.window.eval(js);
+    assert.equal(document.querySelector("#ownerAccess").open, true);
+    assert.equal(document.querySelector("#accessRecovery").hidden, false);
+    const form = document.querySelector("#accessRecovery"); form.elements.email.value = ownerEmail;
+    form.dispatchEvent(new dom.window.Event("submit", { bubbles: true, cancelable: true }));
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(requests[0].url, "/api/auth/password-reset/request"); assert.equal(requests[0].options.credentials, "same-origin");
+    assert.match(document.querySelector("#accessStatus").textContent, /придёт ссылка/);
+    document.querySelector("[data-show-login]").click();
+    assert.equal(document.querySelector("#accessLogin").hidden, false);
+    dom.window.fetch = async () => { throw new Error("offline"); };
+    const login = document.querySelector("#accessLogin"); login.elements.email.value = ownerEmail; login.elements.password.value = password;
+    login.dispatchEvent(new dom.window.Event("submit", { bubbles: true, cancelable: true }));
+    await new Promise(resolve => setImmediate(resolve));
+    assert.match(document.querySelector("#accessStatus").textContent, /Нет связи/);
+    assert.equal(login.querySelector("button").disabled, false); assert.equal(login.elements.password.value, "");
+});

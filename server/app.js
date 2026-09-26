@@ -11,6 +11,8 @@ import { z } from "zod";
 import { withTransaction } from "./db.js";
 import { videoChannel, videoTopics, videoNextSteps, mergeVideos } from "./video-catalog.js";
 import { createExchangeService } from "./exchange-rates.js";
+import { siteAccessSettings, isSiteOwner, isPrivateAccessEntry } from "./site-access-policy.js";
+import { privateAccessPage } from "./site-access-page.js";
 
 const projectRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
 const sessionCookieName = "jsg_session";
@@ -334,6 +336,10 @@ const asyncRoute = (handler) => (req, res, next) => Promise.resolve(handler(req,
 
 export function createApp({ database, config, mailer = null, exchangeRates = createExchangeService() }) {
     const app = express();
+    // Production always receives siteAccess from loadConfig. In-memory tests and
+    // older embedders without it retain their explicit public-app contract.
+    const siteAccess = siteAccessSettings({ SITE_ACCESS_MODE: config.siteAccess?.mode ?? "public", SITE_OWNER_EMAIL: config.siteAccess?.ownerEmail });
+    const privateMode = siteAccess.mode === "owner-only";
     app.disable("x-powered-by");
     if (config.trustProxy > 0) app.set("trust proxy", config.trustProxy);
 
@@ -365,6 +371,15 @@ export function createApp({ database, config, mailer = null, exchangeRates = cre
     }));
     app.use(compression());
     app.use(cookieParser());
+    if (privateMode) app.use((_req, res, next) => {
+        // Also applies to parser/limiter errors and owner responses. Never cache
+        // an owner's page in a shared cache or return a guest's conditional 304.
+        res.setHeader("Cache-Control", "private, no-store");
+        res.setHeader("X-Robots-Tag", "noindex, nofollow, noarchive");
+        res.setHeader("Referrer-Policy", "no-referrer");
+        res.vary("Cookie");
+        next();
+    });
 
     const commonLimiter = rateLimit({
         windowMs: 60_000,
@@ -417,8 +432,22 @@ export function createApp({ database, config, mailer = null, exchangeRates = cre
         next();
     });
 
-    const requireAuth = asyncRoute(async (req, _res, next) => {
+    // Before every API and static route. A previous subscriber session does not
+    // confer private-site access; only a verified, live owner session does.
+    if (privateMode) app.use(asyncRoute(async (req, res, next) => {
+        if (isPrivateAccessEntry(req.method, req.path)) return next();
         req.auth = await loadSession(req, database);
+        req.siteSessionChecked = true;
+        if (isSiteOwner(req.auth, siteAccess)) return next();
+        res.setHeader("Retry-After", "3600");
+        if (req.path.startsWith("/api") || !["GET", "HEAD"].includes(req.method) || req.path.startsWith("/assets/")) {
+            return res.status(503).json({ error: { code: "SITE_PRIVATE", message: "The site is temporarily open to its owner only" } });
+        }
+        res.status(503).type("html").send(privateAccessPage);
+    }));
+
+    const requireAuth = asyncRoute(async (req, _res, next) => {
+        if (!req.siteSessionChecked) req.auth = await loadSession(req, database);
         if (!req.auth) throw new HttpError(401, "AUTH_REQUIRED", "Authentication required");
         next();
     });
@@ -459,7 +488,7 @@ export function createApp({ database, config, mailer = null, exchangeRates = cre
     app.get("/api/videos", asyncRoute(async (_req, res) => {
         // Draft text is never selected or exposed through the public endpoint.
         const items = await publicVideos();
-        res.setHeader("Cache-Control", "no-cache");
+        res.setHeader("Cache-Control", privateMode ? "private, no-store" : "no-cache");
         res.json({ channel: videoChannel, items });
     }));
     app.get("/api/video-editor", requireAuth, requireVideoEditor, asyncRoute(async (_req, res) => {
@@ -542,7 +571,7 @@ export function createApp({ database, config, mailer = null, exchangeRates = cre
         );
         const account = result.rows[0];
         const validPassword = await bcrypt.compare(data.password, account?.password_hash || fakePasswordHash);
-        if (!account || !validPassword) {
+        if (!account || !validPassword || (privateMode && !isSiteOwner(account, siteAccess))) {
             throw new HttpError(401, "INVALID_CREDENTIALS", "Invalid email or password");
         }
         if (!account.email_verified_at) {
@@ -625,7 +654,8 @@ export function createApp({ database, config, mailer = null, exchangeRates = cre
             [data.email]
         );
         const account = result.rows[0];
-        if (account) {
+        // The SQL above already restricts this result to verified accounts.
+        if (account && (!privateMode || account.email.toLowerCase() === siteAccess.ownerEmail)) {
             const token = await withTransaction(database, (client) => replaceAuthToken(
                 client,
                 account.id,
@@ -651,7 +681,13 @@ export function createApp({ database, config, mailer = null, exchangeRates = cre
         res.setHeader("Cache-Control", "no-store");
         res.setHeader("Referrer-Policy", "no-referrer");
         if (!validOpaqueToken(token)) return res.redirect(303, "/account.html?reset=invalid");
-        const result = await database.query(
+        const result = privateMode ? await database.query(
+            `SELECT t.id FROM auth_tokens t JOIN users u ON u.id = t.user_id
+             WHERE t.token_hash = $1 AND t.purpose = 'reset_password'
+               AND t.used_at IS NULL AND t.expires_at > now()
+               AND u.email = $2 AND u.email_verified_at IS NOT NULL`,
+            [hashToken(token), siteAccess.ownerEmail]
+        ) : await database.query(
             `SELECT id FROM auth_tokens
              WHERE token_hash = $1 AND purpose = 'reset_password'
                AND used_at IS NULL AND expires_at > now()`,
@@ -672,7 +708,7 @@ export function createApp({ database, config, mailer = null, exchangeRates = cre
         const passwordHash = await bcrypt.hash(data.password, config.bcryptRounds);
         const account = await withTransaction(database, async (client) => {
             const result = await client.query(
-                `SELECT t.id, t.user_id, u.email, u.language
+                `SELECT t.id, t.user_id, u.email, u.language, u.email_verified_at
                  FROM auth_tokens t
                  JOIN users u ON u.id = t.user_id
                  WHERE t.token_hash = $1 AND t.purpose = 'reset_password'
@@ -682,6 +718,7 @@ export function createApp({ database, config, mailer = null, exchangeRates = cre
             );
             const recovery = result.rows[0];
             if (!recovery) throw new HttpError(400, "RESET_TOKEN_INVALID", "Password reset link is invalid or expired");
+            if (privateMode && !isSiteOwner(recovery, siteAccess)) throw new HttpError(400, "RESET_TOKEN_INVALID", "Password reset link is invalid or expired");
             await client.query("UPDATE users SET password_hash = $1 WHERE id = $2", [passwordHash, recovery.user_id]);
             await client.query(
                 "UPDATE auth_tokens SET used_at = now() WHERE user_id = $1 AND purpose = 'reset_password' AND used_at IS NULL",
@@ -976,8 +1013,9 @@ export function createApp({ database, config, mailer = null, exchangeRates = cre
 
     app.use("/assets", express.static(join(projectRoot, "assets"), {
         fallthrough: false,
-        immutable: config.isProduction,
-        maxAge: config.isProduction ? "7d" : 0,
+        immutable: config.isProduction && !privateMode,
+        maxAge: config.isProduction && !privateMode ? "7d" : 0,
+        setHeaders: privateMode ? (res) => { res.setHeader("Cache-Control", "private, no-store"); } : undefined,
         index: false,
         dotfiles: "deny"
     }));
@@ -995,7 +1033,7 @@ export function createApp({ database, config, mailer = null, exchangeRates = cre
         ["/personal-route.html", "personal-route.html"]
     ]);
     app.get([...pages.keys()], (req, res) => {
-        res.setHeader("Cache-Control", "no-cache");
+        res.setHeader("Cache-Control", privateMode ? "private, no-store" : "no-cache");
         res.sendFile(join(projectRoot, pages.get(req.path)));
     });
     app.get("/.well-known/security.txt", (_req, res) => {

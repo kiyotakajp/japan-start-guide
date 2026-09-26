@@ -39,3 +39,8 @@
 5. Уведомите пользователей, если могли быть раскрыты их данные.
 
 Не добавляйте секреты, `.env`, дампы и пользовательские данные в Git. Уязвимости зависимостей и базовых образов нужно проверять при каждом релизе.
+## Temporary private access
+
+An optional server-side owner-only mode gates pages, catalogue assets and APIs.
+It is prepared but disabled by default; enabling it requires the site owner's
+explicit request. See [the operational runbook](docs/PRIVATE_ACCESS.md).
