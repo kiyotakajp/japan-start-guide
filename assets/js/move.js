@@ -3232,6 +3232,10 @@ const institutionI18n = {
 };
 
 const institutionFilterState = {
+    search: "",
+    teaching: "all",
+    advancedOpen: false,
+    englishHelpOpen: false,
     city: "all",
     field: [],
     level: [],
@@ -3374,21 +3378,6 @@ const institutionFilterText = {
     }
 };
 
-const institutionCityOptions = [
-    { value: "tokyo", label: "Tokyo", keywords: ["tokyo", "東京", "shinjuku", "shibuya", "waseda", "hachioji", "kamata", "yokohama"] },
-    { value: "kyoto", label: "Kyoto", keywords: ["kyoto", "京都"] },
-    { value: "osaka", label: "Osaka", keywords: ["osaka", "大阪", "kansai"] },
-    { value: "nagoya", label: "Nagoya / Aichi", keywords: ["nagoya", "aichi", "愛知", "名古屋", "okazaki"] },
-    { value: "fukuoka", label: "Fukuoka", keywords: ["fukuoka", "福岡"] },
-    { value: "sendai", label: "Sendai", keywords: ["sendai", "仙台"] },
-    { value: "kobe", label: "Kobe", keywords: ["kobe", "神戸"] },
-    { value: "hokkaido", label: "Hokkaido", keywords: ["hokkaido", "sapporo", "北海道", "札幌"] },
-    { value: "okinawa", label: "Okinawa", keywords: ["okinawa", "沖縄"] },
-    { value: "kanazawa", label: "Kanazawa", keywords: ["kanazawa", "金沢"] },
-    { value: "higashihiroshima", label: "Higashihiroshima", keywords: ["higashihiroshima", "東広島"] },
-    { value: "other", label: "Other", keywords: ["oita", "beppu", "akita", "tsukuba", "nara", "hiroshima", "nagano"] }
-];
-
 const institutionFieldFilters = {
     language: [
         { value: "conversation", labelKey: "fieldConversation", keywords: ["разговор", "conversation", "会話", "практи", "общение", "homestay", "culture", "культура"] },
@@ -3426,9 +3415,78 @@ const institutionLevelFilters = [
 ];
 // EJU and English are independent conditions, not alternative Japanese levels.
 const institutionExtraFilters = [
-    { value: "eju", labelKey: "levelEju", keywords: ["eju"] },
-    { value: "english", labelKey: "levelEnglish", keywords: ["english", "англий", "英語"] }
+    { value: "eju", labelKey: "levelEju", keywords: ["eju"] }
 ];
+
+const institutionExplorerText = {
+    ru: {
+        title: "Где хочешь учиться?", intro: "Язык, город и твои интересы.",
+        teachingLabel: "Язык обучения", teachingAll: "Все варианты", teachingAllHint: "Посмотреть весь каталог",
+        teachingEnglish: "Учиться на английском", teachingEnglishHint: "Программы и условия",
+        searchPlaceholder: "Название школы или программы…", searchLabel: "Поиск по названию", sortLabel: "Порядок результатов", sortName: "По названию А–Я",
+        fieldLabel: "Что интересно", fieldHint: "Можно выбрать несколько. Подойдёт любое из выбранных направлений.",
+        advanced: "Японский и вступительные экзамены", levelLabel: "Уровень японского в описании", extraLabel: "Экзамены",
+        activeLabel: "Твой выбор", removeFilter: "Убрать условие", clearSearch: "Очистить поиск",
+        results: "Найдено:", catalogueCount: "В этом каталоге", programmesLabel: "Бакалавриат на английском",
+        englishNote: "Здесь — конкретные программы, а не все факультеты вуза. Японский и EJU из расширенных фильтров к этой подборке не применяются: смотри правила выбранной программы.",
+        englishIntro: "Подтверждённые примеры, не полный список. Город и направление — у одной программы. Фильтры японского и EJU здесь не применяются.",
+        englishDetails: "Язык, поступление и цены: что важно знать",
+        englishPriceNote: "Цены других факультетов не используем для сортировки английских программ. Тариф, IELTS/TOEFL, документы и набор проверь по ссылке в карточке.",
+        englishDisclaimer: "Языковые занятия могут входить в учебный план. Английский язык обучения не означает поступление без отбора или гарантированное место.",
+        programmeSource: "Программа и условия ↗", checked: "Проверено", programmeMore: "Все программы и условия — в подробностях",
+        programmeCostNote: "Ниже — общая информация о вузе. Приведённые там цены и требования могут относиться к другим факультетам; английскую программу проверяй по ссылке выше.",
+        noResultsText: "Убери одно из выбранных условий или сбрось фильтры — каталог снова появится.",
+        noEnglish: "В этой части каталога пока нет подтверждённых программ обучения на английском. Это не означает, что их не существует.",
+        showEnglishUniversities: "Посмотреть вузы с английскими программами", anyCity: "Любой город",
+        multiHint: "Внутри направления и японского — любое выбранное условие; между группами — совпадение всех условий. Число у кнопки учитывает остальные группы.",
+        sourceHint: "Японский и экзамены ищем по описаниям каталога. Это не проверка права на поступление."
+    },
+    en: {
+        title: "Find your place to study", intro: "Choose how you want to study. Everything else is optional.",
+        teachingLabel: "Teaching language", teachingAll: "All options", teachingAllHint: "Explore the full catalogue",
+        teachingEnglish: "Study in English", teachingEnglishHint: "Programmes and requirements",
+        searchPlaceholder: "School or programme name…", searchLabel: "Search by name", sortLabel: "Sort results", sortName: "Name A–Z",
+        fieldLabel: "Your interests", fieldHint: "Choose more than one. Any selected field can match.",
+        advanced: "Japanese and entrance examinations", levelLabel: "Japanese level in the description", extraLabel: "Examinations",
+        activeLabel: "Your choices", removeFilter: "Remove condition", clearSearch: "Clear search",
+        results: "Found:", catalogueCount: "In this catalogue", programmesLabel: "English-taught bachelor's programmes",
+        englishNote: "These are specific programmes, not every faculty at a university. Japanese and EJU from advanced filters do not apply to this selection: check each programme's rules.",
+        englishIntro: "Verified examples, not a complete list. City and field match the same programme. Japanese and EJU filters do not apply here.",
+        englishDetails: "Language, admission and fees: what to know",
+        englishPriceNote: "We do not sort English programmes by other faculties' fees. Follow the card link for fees, IELTS/TOEFL, documents and intakes.",
+        englishDisclaimer: "Language classes may be part of the curriculum. English teaching does not mean admission without selection or a guaranteed place.",
+        programmeSource: "Programme and admission rules ↗", checked: "Checked", programmeMore: "All programmes and conditions in the details",
+        programmeCostNote: "Below is general university information. Its fees and requirements may concern other faculties; use the programme link above for English-track details.",
+        noResultsText: "Remove a selected condition or reset the filters to see the catalogue again.",
+        noEnglish: "This part of the catalogue has no verified English-taught programmes yet. This does not mean none exist.",
+        showEnglishUniversities: "Explore universities with English programmes", anyCity: "Any city",
+        multiHint: "Any selected field or Japanese level can match within its group; all groups apply together. Button counts include the other groups.",
+        sourceHint: "Japanese and examination filters use catalogue descriptions, not an eligibility assessment."
+    },
+    jp: {
+        title: "自分に合う学びの場を探す", intro: "学び方を選択。その他の条件は任意です。",
+        teachingLabel: "授業言語", teachingAll: "すべての選択肢", teachingAllHint: "カタログ全体を見る",
+        teachingEnglish: "英語で学ぶ", teachingEnglishHint: "課程と出願条件",
+        searchPlaceholder: "学校名・課程名…", searchLabel: "名前で検索", sortLabel: "表示順", sortName: "名前順",
+        fieldLabel: "興味のある分野", fieldHint: "複数選択可。選んだ分野のいずれかに一致します。",
+        advanced: "日本語・入学試験", levelLabel: "紹介文に記載の日本語レベル", extraLabel: "試験",
+        activeLabel: "選択中の条件", removeFilter: "条件を解除", clearSearch: "検索をクリア",
+        results: "件数:", catalogueCount: "このカタログ内", programmesLabel: "英語で学ぶ学士課程",
+        englishNote: "大学の全学部ではなく、個別の課程を紹介しています。詳細条件の日本語・EJUはこの一覧に適用しません。各課程の要項を確認してください。",
+        englishIntro: "確認済みの例であり、全課程の一覧ではありません。都市・分野は同じ課程で照合。日本語・EJU条件は適用しません。",
+        englishDetails: "言語・入学・学費について",
+        englishPriceNote: "他学部の料金で英語課程を並べ替えません。学費・IELTS/TOEFL・書類・募集時期はカードのリンクで確認。",
+        englishDisclaimer: "語学授業を履修する場合があります。英語で学べることは、無試験入学や合格の保証ではありません。",
+        programmeSource: "課程・出願条件 ↗", checked: "確認日", programmeMore: "全課程・条件は詳細へ",
+        programmeCostNote: "以下は大学の一般情報です。料金・要件が別学部のものの場合があります。英語課程は上記リンクで確認してください。",
+        noResultsText: "条件を1つ解除するか、リセットして再度表示できます。",
+        noEnglish: "このカテゴリには確認済み英語課程がまだありません。存在しないという意味ではありません。",
+        showEnglishUniversities: "英語課程のある大学を見る", anyCity: "都市を指定しない",
+        multiHint: "分野・日本語はグループ内のいずれか、グループ間はすべての条件に一致します。ボタンの件数は他のグループの条件を含みます。",
+        sourceHint: "日本語・試験は掲載の説明文で検索します。出願資格の判定ではありません。"
+    }
+};
+for (const language of ["ru", "en", "jp"]) Object.assign(institutionFilterText[language], institutionExplorerText[language]);
 
 function getInstitutionFilterLanguage() {
     return window.appI18n ? window.appI18n.getLanguage() : "ru";
@@ -3553,18 +3611,38 @@ function institutionLanguageText(school) {
     ].join(" "));
 }
 
+function institutionCityLabel(city) {
+    const names = { hokkaido: ["Хоккайдо (регион)", "Hokkaido (region)", "北海道"], beppu: ["Беппу", "Beppu", "別府"], oita: ["Оита", "Oita", "大分"], shiga: ["Сига (регион)", "Shiga (region)", "滋賀"], akita: ["Акита", "Akita", "秋田"], tsukuba: ["Цукуба", "Tsukuba", "つくば"], kanagawa: ["Канагава (регион)", "Kanagawa (region)", "神奈川"] };
+    return names[city.toLowerCase()]?.[{ ru: 0, en: 1, jp: 2 }[getInstitutionFilterLanguage()]] || window.JSGGuideCatalog.cityLabel(city, getInstitutionFilterLanguage());
+}
+
+function institutionProgrammeCityMatches(city, selected) {
+    // Region selections include the verified programme campus within that region.
+    return city.toLowerCase() === selected || (selected === "hokkaido" && city === "Sapporo") || (selected === "oita" && city === "Beppu");
+}
+
 function getAvailableCityOptions(type) {
     const data = moveData[type];
-
-    if (!data) {
-        return [];
+    if (!data) return [];
+    const cities = new Set(data.institutions.flatMap(school => window.JSGGuideCatalog.schoolCities(school)));
+    for (const programme of window.JSGEnglishPrograms?.programmes || []) {
+        if (programme.schoolId.startsWith(`${type}-`)) programme.cities.forEach(city => cities.add(city));
     }
+    return [...cities].map(city => ({ value: city.toLowerCase(), label: institutionCityLabel(city), keywords: [city.toLowerCase()] }))
+        .sort((a, b) => a.label.localeCompare(b.label, getInstitutionFilterLanguage() === "jp" ? "ja" : getInstitutionFilterLanguage()));
+}
 
-    return institutionCityOptions.filter(function (option) {
-        return data.institutions.some(function (school) {
-            return institutionMatchesCity(school, option);
-        });
-    });
+function getInstitutionEnglishPrograms(type, school, state = institutionFilterState, matching = false) {
+    const index = school.originalIndex ?? moveData[type]?.institutions.findIndex(item => item.name === school.name);
+    const programmes = window.JSGEnglishPrograms?.forSchool(`${type}-${index}`) || [];
+    if (!matching) return programmes;
+    const query = normalizeInstitutionText(state.search).trim();
+    const nameMatches = normalizeInstitutionText(school.name).includes(query);
+    return programmes.filter(programme =>
+        (state.city === "all" || programme.cities.some(city => institutionProgrammeCityMatches(city, state.city))) &&
+        (!state.field.length || programme.fields.some(field => state.field.includes(field))) &&
+        (!query || nameMatches || normalizeInstitutionText(programme.name).includes(query))
+    );
 }
 
 function parseInstitutionCostValue(costText) {
@@ -3606,7 +3684,7 @@ function parseInstitutionCostValue(costText) {
     return average;
 }
 
-function getFilteredInstitutions(type) {
+function getFilteredInstitutions(type, state = institutionFilterState) {
     const data = moveData[type];
 
     if (!data) {
@@ -3616,7 +3694,7 @@ function getFilteredInstitutions(type) {
     let items = data.institutions.map(function (school, index) {
         const record = window.JSGInstitutionData?.get(school.name);
         const locations = window.JSGGuideCatalog.schoolCities(school);
-        const city = locations.find(value => value.toLowerCase() === institutionFilterState.city.toLowerCase()) || (locations.length === 1 ? locations[0] : "");
+        const city = locations.find(value => value.toLowerCase() === state.city.toLowerCase()) || (locations.length === 1 ? locations[0] : "");
         const reference = record && window.JSGInstitutionData.estimate(school.name, city, 12);
         return {
             ...school,
@@ -3625,30 +3703,30 @@ function getFilteredInstitutions(type) {
         };
     });
 
-    if (institutionFilterState.city !== "all") {
-        const cityOption = institutionCityOptions.find(function (option) {
-            return option.value === institutionFilterState.city;
+    if (state.teaching === "english") {
+        // Match a concrete programme, not unrelated faculties/campuses in the same university.
+        // JLPT/EJU descriptions and generic university prices are not English-track conditions.
+        items = items.filter(school => getInstitutionEnglishPrograms(type, school, state, true).length);
+    } else {
+        if (state.city !== "all") items = items.filter(school => institutionMatchesCity(school, { keywords: [state.city] })
+            || getInstitutionEnglishPrograms(type, school).some(programme => programme.cities.some(city => institutionProgrammeCityMatches(city, state.city))));
+        const query = normalizeInstitutionText(state.search).trim();
+        if (query) items = items.filter(school => normalizeInstitutionText(school.name).includes(query)
+            || getInstitutionEnglishPrograms(type, school).some(programme => normalizeInstitutionText(programme.name).includes(query)));
+        const fields = (institutionFieldFilters[type] || []).filter(option => state.field.includes(option.value));
+        const levels = institutionLevelFilters.filter(option => state.level.includes(option.value));
+        const extras = institutionExtraFilters.filter(option => state.extra.includes(option.value));
+        if (fields.length) items = items.filter(school => fields.some(option => institutionMatchesKeywords(school, option.keywords)));
+        if (levels.length || extras.length) items = items.filter(school => {
+            const text = institutionLanguageText(school);
+            return (!levels.length || levels.some(option => institutionTextMatchesKeywords(text, option.keywords)))
+                && extras.every(option => institutionTextMatchesKeywords(text, option.keywords));
         });
-
-        if (cityOption) {
-            items = items.filter(function (school) {
-                return institutionMatchesCity(school, cityOption);
-            });
-        }
     }
 
-    const fields = (institutionFieldFilters[type] || []).filter(option => institutionFilterState.field.includes(option.value));
-    const levels = institutionLevelFilters.filter(option => institutionFilterState.level.includes(option.value));
-    const extras = institutionExtraFilters.filter(option => institutionFilterState.extra.includes(option.value));
-    if (fields.length) items = items.filter(school => fields.some(option => institutionMatchesKeywords(school, option.keywords)));
-    if (levels.length || extras.length) items = items.filter(school => {
-        const text = institutionLanguageText(school);
-        return (!levels.length || levels.some(option => institutionTextMatchesKeywords(text, option.keywords)))
-            && extras.every(option => institutionTextMatchesKeywords(text, option.keywords));
-    });
-
-    if (institutionFilterState.sort === "priceAsc" || institutionFilterState.sort === "priceDesc") {
-        const direction = institutionFilterState.sort;
+    if (state.sort === "name") items.sort((a, b) => a.name.localeCompare(b.name, "en"));
+    if (state.teaching !== "english" && (state.sort === "priceAsc" || state.sort === "priceDesc")) {
+        const direction = state.sort;
 
         items.sort(function (a, b) {
             const aUnknown = !Number.isFinite(a.estimatedCost);
@@ -3677,88 +3755,100 @@ function getFilteredInstitutions(type) {
     return items;
 }
 
-function renderFilterChip(option, selectedValues, groupName) {
-    const active = option.value === "all" ? selectedValues.length === 0 : selectedValues.includes(option.value);
+function institutionFilterIcon(kind) {
+    const paths = { search: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/>', compass: '<circle cx="12" cy="12" r="9"/><path d="m16 8-3 5-5 3 3-5z"/>' };
+    return `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">${paths[kind] || paths.compass}</svg>`;
+}
 
-    return `
-        <button class="institution-filter-chip ${active ? "active" : ""}" type="button" aria-pressed="${active}" data-filter-group="${groupName}" data-filter-value="${option.value}">
-            ${filterText(option.labelKey)}
-        </button>
-    `;
+function renderFilterChip(option, selectedValues, groupName, type) {
+    const active = option.value === "all" ? selectedValues.length === 0 : selectedValues.includes(option.value);
+    const count = getFilteredInstitutions(type, { ...institutionFilterState, [groupName]: option.value === "all" ? [] : [option.value] }).length;
+    return `<button class="institution-filter-chip ${active ? "active" : ""}" type="button" aria-pressed="${active}" data-filter-group="${groupName}" data-filter-value="${option.value}"><span>${filterText(option.labelKey)}</span><small aria-hidden="true">${count}</small></button>`;
+}
+
+function institutionActiveFilters(type) {
+    const state = institutionFilterState, entries = [];
+    if (state.search.trim()) entries.push({ group: "search", value: "", label: `${filterText("searchLabel")}: ${state.search}` });
+    if (state.teaching === "english") entries.push({ group: "teaching", value: "", label: filterText("teachingEnglish") });
+    if (state.city !== "all") entries.push({ group: "city", value: "", label: getAvailableCityOptions(type).find(option => option.value === state.city)?.label || state.city });
+    const groups = [["field", institutionFieldFilters[type] || []]];
+    if (state.teaching !== "english") groups.push(["level", institutionLevelFilters], ["extra", institutionExtraFilters]);
+    for (const [group, options] of groups) for (const option of options) if (state[group].includes(option.value)) entries.push({ group, value: option.value, label: filterText(option.labelKey) });
+    return entries;
 }
 
 function renderInstitutionFilters(type, resultCount) {
-    if (!institutionFilters) {
-        return;
-    }
-
+    if (!institutionFilters) return;
+    const state = institutionFilterState;
     const cityOptions = getAvailableCityOptions(type);
     const fieldOptions = institutionFieldFilters[type] || [];
+    const english = state.teaching === "english";
+    const englishCount = new Set((window.JSGEnglishPrograms?.programmes || []).filter(p => p.schoolId.startsWith(`${type}-`)).map(p => p.schoolId)).size;
+    const entries = institutionActiveFilters(type);
+    const group = (label, name, options, allKey = "all") => `<div class="institution-chip-group"><span>${filterText(label)}</span><div role="group" aria-label="${filterText(label)}" aria-describedby="institutionMultiHint">${[{ value: "all", labelKey: allKey }, ...options].map(option => renderFilterChip(option, state[name], name, type)).join("")}</div></div>`;
 
     institutionFilters.innerHTML = `
         <div class="institution-filter-head">
-            <div class="institution-filter-count" role="status">
-                ${filterText("results")} <strong>${resultCount}</strong>
-            </div>
-            <button class="institution-reset-btn" type="button" id="institutionResetFilters">
-                ${filterText("reset")}
+            <div class="institution-explorer-title"><span class="institution-explorer-symbol">${institutionFilterIcon("compass")}</span><div><h3>${filterText("title")}</h3><p>${filterText("intro")}</p></div></div>
+            <div class="institution-filter-count" role="status" aria-live="polite" aria-atomic="true">${filterText("results")} <strong>${resultCount}</strong></div>
+        </div>
+        <div class="institution-teaching-options" role="group" aria-label="${filterText("teachingLabel")}">
+            <button id="institutionTeachingAll" class="institution-teaching-option" type="button" data-teaching="all" aria-pressed="${!english}">
+                <span class="institution-teaching-symbol" aria-hidden="true">${institutionFilterIcon("compass")}</span><span><strong>${filterText("teachingAll")}</strong><small>${filterText("teachingAllHint")}</small></span><span class="institution-mode-count" aria-hidden="true">${moveData[type].institutions.length}</span>
+            </button>
+            <button id="institutionTeachingEnglish" class="institution-teaching-option" type="button" data-teaching="english" aria-pressed="${english}">
+                <span class="institution-teaching-symbol" aria-hidden="true">EN</span><span><strong>${filterText("teachingEnglish")}</strong><small>${filterText("teachingEnglishHint")}</small></span><span class="institution-mode-count" aria-hidden="true">${englishCount}</span>
             </button>
         </div>
-
-        <p class="institution-filter-hint" id="institutionMultiHint">${filterText("multiHint")}</p>
-        <div class="institution-filter-grid">
-            <label class="institution-filter-field">
-                <span>${filterText("cityLabel")}</span>
-                <select id="institutionCitySelect">
-                    <option value="all">${filterText("all")}</option>
-                    ${cityOptions.map(function (option) {
-                        const selected = option.value === institutionFilterState.city ? "selected" : "";
-                        return `<option value="${option.value}" ${selected}>${option.label}</option>`;
-                    }).join("")}
-                </select>
-            </label>
-
-            <label class="institution-filter-field">
-                <span>${filterText("sortLabel")}</span>
-                <select id="institutionSortSelect">
-                    <option value="default" ${institutionFilterState.sort === "default" ? "selected" : ""}>${filterText("sortDefault")}</option>
-                    <option value="priceAsc" ${institutionFilterState.sort === "priceAsc" ? "selected" : ""}>${filterText("sortCheap")}</option>
-                    <option value="priceDesc" ${institutionFilterState.sort === "priceDesc" ? "selected" : ""}>${filterText("sortExpensive")}</option>
-                </select>
-            </label>
+        <div class="institution-filter-grid institution-explorer-search">
+            <label class="institution-filter-field institution-search-field"><span>${filterText("searchLabel")}</span><span class="institution-search-input">${institutionFilterIcon("search")}<input type="search" id="institutionSearchInput" maxlength="120" autocomplete="off" placeholder="${filterText("searchPlaceholder")}" value="${escapeInstitutionHtml(state.search)}"></span></label>
+            <label class="institution-filter-field"><span>${filterText("cityLabel")}</span><select id="institutionCitySelect"><option value="all">${filterText("anyCity")}</option>${cityOptions.map(option => `<option value="${escapeInstitutionHtml(option.value)}" ${option.value === state.city ? "selected" : ""}>${escapeInstitutionHtml(option.label)}</option>`).join("")}</select></label>
+            <label class="institution-filter-field"><span>${filterText("sortLabel")}</span><select id="institutionSortSelect">
+                <option value="default" ${state.sort === "default" ? "selected" : ""}>${filterText("sortDefault")}</option>
+                <option value="name" ${state.sort === "name" ? "selected" : ""}>${filterText("sortName")}</option>
+                <option value="priceAsc" ${state.sort === "priceAsc" ? "selected" : ""} ${english ? "disabled" : ""}>${filterText("sortCheap")}</option>
+                <option value="priceDesc" ${state.sort === "priceDesc" ? "selected" : ""} ${english ? "disabled" : ""}>${filterText("sortExpensive")}</option>
+            </select></label>
         </div>
-
-        <div class="institution-chip-group">
-            <span>${filterText("fieldLabel")}</span>
-            <div role="group" aria-label="${filterText("fieldLabel")}" aria-describedby="institutionMultiHint">
-                ${renderFilterChip({value: "all", labelKey: "all"}, institutionFilterState.field, "field")}
-                ${fieldOptions.map(function (option) {
-                    return renderFilterChip(option, institutionFilterState.field, "field");
-                }).join("")}
+        <div class="institution-interest-section">${group("fieldLabel", "field", fieldOptions)}<p class="institution-filter-hint">${filterText("fieldHint")}</p></div>
+        ${english ? `<div class="institution-english-note"><span aria-hidden="true">EN</span><div><p id="institutionMultiHint">${filterText("englishIntro")}</p><details id="institutionEnglishHelp" ${state.englishHelpOpen ? "open" : ""}><summary id="institutionEnglishHelpSummary">${filterText("englishDetails")}</summary><p>${filterText("englishNote")}</p><p>${filterText("englishPriceNote")}</p></details></div></div>` : `
+        <details class="institution-advanced" id="institutionAdvanced" ${state.advancedOpen ? "open" : ""}>
+            <summary id="institutionAdvancedSummary"><span>${filterText("advanced")}</span><span class="institution-advanced-count">${state.level.length + state.extra.length || "+"}</span></summary>
+            <div class="institution-advanced-body">
+                ${group("levelLabel", "level", institutionLevelFilters)}
+                ${group("extraLabel", "extra", institutionExtraFilters, "anyExtra")}
+                <p class="institution-filter-hint" id="institutionMultiHint">${filterText("multiHint")}</p>
+                <p class="institution-filter-hint institution-filter-source" id="institutionSourceHint">${filterText("sourceHint")}</p>
             </div>
-        </div>
-
-        <div class="institution-chip-group">
-            <span>${filterText("levelLabel")}</span>
-            <div role="group" aria-label="${filterText("levelLabel")}" aria-describedby="institutionMultiHint">
-                ${renderFilterChip({value: "all", labelKey: "all"}, institutionFilterState.level, "level")}
-                ${institutionLevelFilters.map(function (option) {
-                    return renderFilterChip(option, institutionFilterState.level, "level");
-                }).join("")}
+        </details>`}
+        <div class="institution-selection-row">
+            <div class="institution-active-filters" role="group" aria-label="${filterText("activeLabel")}">
+                ${entries.map((entry, index) => `<button type="button" class="institution-active-chip" id="institutionRemove-${entry.group}-${entry.value || "value"}" data-remove-filter="${index}" aria-label="${escapeInstitutionHtml(`${filterText("removeFilter")}: ${entry.label}`)}"><span>${escapeInstitutionHtml(entry.label)}</span><span aria-hidden="true">×</span></button>`).join("")}
             </div>
-        </div>
-
-        <div class="institution-chip-group">
-            <span>${filterText("extraLabel")}</span>
-            <div role="group" aria-label="${filterText("extraLabel")}" aria-describedby="institutionMultiHint institutionSourceHint">
-                ${renderFilterChip({value: "all", labelKey: "anyExtra"}, institutionFilterState.extra, "extra")}
-                ${institutionExtraFilters.map(option => renderFilterChip(option, institutionFilterState.extra, "extra")).join("")}
-            </div>
-        </div>
-        <p class="institution-filter-hint institution-filter-source" id="institutionSourceHint">${filterText("sourceHint")}</p>
-    `;
-
+            <button class="institution-reset-btn" type="button" id="institutionResetFilters">${filterText("reset")}</button>
+        </div>`;
     activateInstitutionFilterControls(type);
+}
+
+function renderInstitutionEnglishInfo(type, school, expanded = false) {
+    const english = institutionFilterState.teaching === "english";
+    const programmes = getInstitutionEnglishPrograms(type, school, institutionFilterState, english);
+    if (!programmes.length) return "";
+    const language = getInstitutionFilterLanguage();
+    if (!expanded && !english) return `<span class="institution-english-badge"><span aria-hidden="true">EN</span>${filterText("programmesLabel")}</span>`;
+    const shown = expanded ? programmes : programmes.slice(0, 2);
+    return `<section class="institution-programmes" aria-label="${filterText("programmesLabel")}">
+        <span class="institution-english-badge"><span aria-hidden="true">EN</span>${filterText("programmesLabel")}</span>
+        ${shown.map(programme => `<div class="institution-programme" data-english-programme="${escapeInstitutionHtml(programme.id)}">
+            <h4>${escapeInstitutionHtml(programme.name)}</h4>
+            <p class="institution-programme-city">${programme.cities.map(city => escapeInstitutionHtml(window.JSGGuideCatalog.cityLabel(city, language))).join(" · ")}</p>
+            <p>${escapeInstitutionHtml(programme.summary[language])}</p>
+            <a href="${escapeInstitutionHtml(programme.admissions)}" target="_blank" rel="noopener noreferrer">${filterText("programmeSource")}</a>
+            ${expanded ? `<small>${filterText("checked")}: ${escapeInstitutionHtml(programme.checked)} · <a href="${escapeInstitutionHtml(programme.source)}" target="_blank" rel="noopener noreferrer">${t("officialSiteBtn")}</a></small>` : ""}
+        </div>`).join("")}
+        ${programmes.length > shown.length ? `<p class="institution-filter-hint">${filterText("programmeMore")}</p>` : ""}
+        ${expanded ? `<p class="institution-filter-hint">${filterText("englishDisclaimer")}</p><p class="institution-filter-hint">${filterText("programmeCostNote")}</p>` : ""}
+    </section>`;
 }
 
 function renderInstitutionDetails(type, school) {
@@ -3769,6 +3859,7 @@ function renderInstitutionDetails(type, school) {
     const costLabel = { ru: "Посчитать стоимость обучения", en: "Estimate study costs", jp: "学費を概算する" }[getInstitutionFilterLanguage()] || "Estimate study costs";
 
     return `
+        ${renderInstitutionEnglishInfo(type, school, true)}
         <div class="institution-tags institution-tags-expanded">
             ${view.tags.map(function (tag) {
         return `<span>${escapeInstitutionHtml(tag)}</span>`;
@@ -3885,10 +3976,22 @@ function renderInstitutionCards(type, institutions) {
     if (institutions.length === 0) {
         institutionGrid.innerHTML = `
             <div class="institution-empty-state">
+                <span class="institution-empty-symbol" aria-hidden="true">${institutionFilterIcon("search")}</span>
                 <h3>${filterText("noResultsTitle")}</h3>
-                <p>${filterText("noResultsText")}</p>
+                <p>${filterText(institutionFilterState.teaching === "english" && type !== "university" ? "noEnglish" : "noResultsText")}</p>
+                <button type="button" class="btn btn-secondary" id="institutionEmptyReset">${filterText("reset")}</button>
+                ${institutionFilterState.teaching === "english" && type !== "university" ? `<button type="button" class="btn" id="institutionShowEnglish">${filterText("showEnglishUniversities")}</button>` : ""}
             </div>
         `;
+        document.getElementById("institutionEmptyReset").addEventListener("click", () => {
+            resetInstitutionFilters(); updateInstitutionResults(type); document.getElementById("institutionSearchInput")?.focus({ preventScroll: true });
+        });
+        document.getElementById("institutionShowEnglish")?.addEventListener("click", () => {
+            document.querySelector('[data-study="university"]')?.click();
+            institutionFilterState.teaching = "english";
+            updateInstitutionResults("university");
+            document.getElementById("institutionTeachingEnglish")?.focus({ preventScroll: true });
+        });
         return;
     }
 
@@ -3897,6 +4000,8 @@ function renderInstitutionCards(type, institutions) {
     institutions.forEach(function (school, visibleIndex) {
         const view = getLocalizedInstitution(school);
         const cover = { language: "language-school-bg", university: "university-bg", college: "senmon-bg" }[type];
+        const english = institutionFilterState.teaching === "english";
+        const programmeCities = [...new Set(getInstitutionEnglishPrograms(type, school, institutionFilterState, true).flatMap(programme => programme.cities))];
 
         cardsHtml += `
             <article class="institution-card institution-tile" data-institution-card-index="${visibleIndex}">
@@ -3906,8 +4011,9 @@ function renderInstitutionCards(type, institutions) {
                 <div class="institution-tile-body">
                     <span class="institution-tile-type">${getInstitutionTypeLabel(type)}</span>
                     <h3>${escapeInstitutionHtml(view.name)}</h3>
-                    <p class="institution-tile-city">${escapeInstitutionHtml(view.city)}</p>
-                    <p class="institution-tile-direction"><strong>${t("labelDirection")}</strong> ${escapeInstitutionHtml(view.direction)}</p>
+                    <p class="institution-tile-city">${english ? programmeCities.map(city => escapeInstitutionHtml(window.JSGGuideCatalog.cityLabel(city, getInstitutionFilterLanguage()))).join(" · ") : escapeInstitutionHtml(view.city)}</p>
+                    ${renderInstitutionEnglishInfo(type, school)}
+                    ${english ? "" : `<p class="institution-tile-direction"><strong>${t("labelDirection")}</strong> ${escapeInstitutionHtml(view.direction)}</p>`}
                     <footer class="institution-tile-footer">
                         <button class="btn btn-secondary" type="button" data-institution-toggle data-institution-id="${type}-${school.originalIndex}" aria-haspopup="dialog" aria-expanded="false" aria-controls="institutionDialog">
                             <span>${t("institutionDetailsBtn")}</span><span aria-hidden="true">↗</span>
@@ -3929,18 +4035,29 @@ function renderInstitutionCards(type, institutions) {
 }
 
 function updateInstitutionResults(type) {
+    const advanced = document.getElementById("institutionAdvanced");
+    if (advanced) institutionFilterState.advancedOpen = advanced.open;
+    const help = document.getElementById("institutionEnglishHelp");
+    if (help) institutionFilterState.englishHelpOpen = help.open;
     const active = document.activeElement;
-    const focused = institutionFilters?.contains(active) ? { id: active.id, group: active.dataset.filterGroup, value: active.dataset.filterValue } : null;
+    const focused = institutionFilters?.contains(active) ? { id: active.id, group: active.dataset.filterGroup, value: active.dataset.filterValue, start: active.selectionStart, end: active.selectionEnd } : null;
     const filteredInstitutions = getFilteredInstitutions(type);
     renderInstitutionFilters(type, filteredInstitutions.length);
     renderInstitutionCards(type, filteredInstitutions);
     if (focused) {
-        const target = focused.id ? document.getElementById(focused.id) : [...institutionFilters.querySelectorAll("[data-filter-group]")].find(button => button.dataset.filterGroup === focused.group && button.dataset.filterValue === focused.value);
+        const target = (focused.id ? document.getElementById(focused.id) : [...institutionFilters.querySelectorAll("[data-filter-group]")].find(button => button.dataset.filterGroup === focused.group && button.dataset.filterValue === focused.value)) || document.getElementById("institutionSearchInput");
         target?.focus({ preventScroll: true });
+        if (focused.id === "institutionSearchInput" && Number.isInteger(focused.start)) target?.setSelectionRange(focused.start, focused.end);
     }
 }
 
 function resetInstitutionFilters() {
+    document.getElementById("institutionAdvanced")?.removeAttribute("open");
+    document.getElementById("institutionEnglishHelp")?.removeAttribute("open");
+    institutionFilterState.search = "";
+    institutionFilterState.teaching = "all";
+    institutionFilterState.advancedOpen = false;
+    institutionFilterState.englishHelpOpen = false;
     institutionFilterState.city = "all";
     institutionFilterState.field = [];
     institutionFilterState.level = [];
@@ -3952,8 +4069,28 @@ function activateInstitutionFilterControls(type) {
     const citySelect = document.getElementById("institutionCitySelect");
     const sortSelect = document.getElementById("institutionSortSelect");
     const resetButton = document.getElementById("institutionResetFilters");
-
-
+    const search = document.getElementById("institutionSearchInput");
+    const applySearch = () => {
+        institutionFilterState.search = search.value.slice(0, 120);
+        updateInstitutionResults(type);
+    };
+    search?.addEventListener("input", event => { if (!event.isComposing) applySearch(); });
+    search?.addEventListener("compositionend", applySearch);
+    const advanced = document.getElementById("institutionAdvanced");
+    advanced?.addEventListener("toggle", () => { if (advanced.isConnected) institutionFilterState.advancedOpen = advanced.open; });
+    institutionFilters.querySelectorAll("[data-teaching]").forEach(button => button.addEventListener("click", () => {
+        institutionFilterState.teaching = button.dataset.teaching;
+        if (institutionFilterState.teaching === "english" && institutionFilterState.sort.startsWith("price")) institutionFilterState.sort = "default";
+        updateInstitutionResults(type);
+    }));
+    const entries = institutionActiveFilters(type);
+    institutionFilters.querySelectorAll("[data-remove-filter]").forEach(button => button.addEventListener("click", () => {
+        const entry = entries[Number(button.dataset.removeFilter)];
+        if (!entry) return;
+        if (["field", "level", "extra"].includes(entry.group)) institutionFilterState[entry.group] = institutionFilterState[entry.group].filter(value => value !== entry.value);
+        else institutionFilterState[entry.group] = entry.group === "search" ? "" : "all";
+        updateInstitutionResults(type);
+    }));
     if (citySelect) {
         citySelect.addEventListener("change", function () {
             institutionFilterState.city = citySelect.value;
