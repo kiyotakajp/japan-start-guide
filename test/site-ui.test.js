@@ -691,6 +691,97 @@ test("institution details preserve selection, favorites and filtered identity wi
     assert.deepEqual(errors, []);
 });
 
+test("catalogue combines Japanese alternatives with English, EJU, city and multiple fields", async t => {
+    const {w,d,errors}=await fixture(t,"move",{feature:true});
+    d.querySelector('[data-goal="study"]').click();
+    d.querySelector('[data-study="university"]').click();
+    const chip=(group,value)=>d.querySelector(`[data-filter-group="${group}"][data-filter-value="${value}"]`);
+    const ids=()=>[...d.querySelectorAll('[data-institution-id]')].map(el=>el.dataset.institutionId);
+    const sorted=values=>[...new Set(values)].sort();
+    const reset=()=>d.getElementById('institutionResetFilters').click();
+    const only=(group,value)=>{reset();chip(group,value).click();return ids();};
+    const n2=only('level','n2'), n1=only('level','n1'), english=only('extra','english'), eju=only('extra','eju');
+    const business=only('field','business'), science=only('field','science');
+    reset();
+    chip('level','n2').focus();chip('level','n2').click();
+    assert.equal(d.activeElement,chip('level','n2'));
+    chip('extra','english').click();
+    assert.equal(chip('level','n2').getAttribute('aria-pressed'),'true');
+    assert.equal(chip('extra','english').getAttribute('aria-pressed'),'true');
+    assert.deepEqual(sorted(ids()),sorted(n2.filter(id=>english.includes(id))));
+    assert.ok(ids().length>0,'real catalogue offers combined Japanese/English descriptions');
+    chip('level','n1').click();
+    assert.deepEqual(sorted(ids()),sorted([...n1,...n2].filter(id=>english.includes(id))));
+    chip('extra','eju').click();chip('field','business').click();chip('field','science').click();
+    const expected=sorted([...n1,...n2].filter(id=>english.includes(id)&&eju.includes(id)&&(business.includes(id)||science.includes(id))));
+    assert.deepEqual(sorted(ids()),expected);
+    const city=d.getElementById('institutionCitySelect');city.value='kyoto';city.dispatchEvent(new w.Event('change'));
+    const kyotoExpected=expected.filter(id=>w.JSGGuideCatalog.schoolCities(w.moveQA.data.university.institutions[Number(id.split('-')[1])]).includes('Kyoto'));
+    assert.deepEqual(sorted(ids()),kyotoExpected);
+    assert.equal(d.querySelector('.institution-filter-count strong').textContent,String(ids().length));
+    const sort=d.getElementById('institutionSortSelect');sort.value='priceDesc';sort.dispatchEvent(new w.Event('change'));
+    assert.deepEqual(sorted(ids()),kyotoExpected);
+    for(const language of ['en','jp','ru']) {
+        w.appI18n.changeLanguage(language);
+        assert.deepEqual(sorted(ids()),kyotoExpected);
+        assert.equal(d.getElementById('institutionCitySelect').value,'kyoto');
+        assert.equal(d.getElementById('institutionSortSelect').value,'priceDesc');
+        for(const [group,values] of [['field',['business','science']],['level',['n1','n2']],['extra',['english','eju']]]) for(const value of values) assert.equal(chip(group,value).getAttribute('aria-pressed'),'true');
+        if(language!=='ru') assert.doesNotMatch(d.getElementById('institutionFilters').textContent,/[А-Яа-яЁё]/);
+    }
+    chip('field','all').click();
+    assert.equal(chip('field','business').getAttribute('aria-pressed'),'false');
+    assert.equal(chip('extra','english').getAttribute('aria-pressed'),'true');
+    chip('extra','english').click();assert.equal(chip('extra','english').getAttribute('aria-pressed'),'false');
+    assert.equal(chip('extra','eju').getAttribute('aria-pressed'),'true');
+    chip('extra','all').click();assert.equal(chip('extra','eju').getAttribute('aria-pressed'),'false');
+    assert.equal(chip('level','n2').getAttribute('aria-pressed'),'true');
+    reset();
+    assert.equal(ids().length,w.moveQA.data.university.institutions.length);
+    for(const group of ['field','level','extra']) assert.equal(chip(group,'all').getAttribute('aria-pressed'),'true');
+    assert.equal(d.getElementById('institutionCitySelect').value,'all');
+    assert.equal(d.getElementById('institutionSortSelect').value,'default');
+    assert.deepEqual(errors,[]);
+});
+
+test("multi-select is reversible in every catalogue and type changes clear obsolete filters", async t=>{
+    const {w,d}=await fixture(t,'move',{feature:true});
+    d.querySelector('[data-goal="study"]').click();
+    for(const type of ['language','college','university']) {
+        d.querySelector(`[data-study="${type}"]`).click();
+        const chip=(group,value)=>d.querySelector(`[data-filter-group="${group}"][data-filter-value="${value}"]`);
+        assert.equal(d.querySelectorAll('.institution-tile').length,w.moveQA.data[type].institutions.length);
+        assert.equal(chip('extra','english').getAttribute('aria-pressed'),'false');
+        chip('level','beginner').click();chip('extra','english').click();
+        assert.equal(chip('level','beginner').getAttribute('aria-pressed'),'true');
+        assert.equal(chip('extra','english').getAttribute('aria-pressed'),'true');
+        chip('extra','english').click();
+        assert.equal(chip('extra','all').getAttribute('aria-pressed'),'true');
+        chip('level','beginner').click();
+        assert.equal(chip('level','all').getAttribute('aria-pressed'),'true');
+        assert.equal(d.querySelectorAll('.institution-tile').length,w.moveQA.data[type].institutions.length);
+        chip('extra','english').click();
+    }
+    d.querySelector('[data-filter-group="level"][data-filter-value="beginner"]').click();
+    assert.equal(d.querySelectorAll('.institution-tile').length,0);
+    assert.ok(d.querySelector('.institution-empty-state'));
+    assert.equal(d.querySelector('.institution-filter-count strong').textContent,'0');
+    d.getElementById('institutionResetFilters').click();
+    assert.ok(d.querySelectorAll('.institution-tile').length>0);
+});
+
+test("language and city filters do not match incidental reviews or short fragments in school names",async t=>{
+    const {w}=await fixture(t,'move',{feature:true});
+    const fake={name:'University of Training',city:'Tokyo',level:'N10',direction:'History',tags:[],review:'English, N2 and Kyoto are mentioned only in a comparison.'};
+    for(const keyword of ['it','ai','n1']) assert.equal(w.institutionMatchesKeywords(fake,[keyword]),false);
+    assert.equal(w.institutionMatchesCity(fake,{keywords:['kyoto']}),false);
+    assert.equal(w.institutionMatchesCity({...fake,city:'Tokyo / Kyoto'},{keywords:['kyoto']}),true);
+    const languageText=w.institutionLanguageText(fake);
+    for(const keyword of ['english','n2']) assert.equal(w.institutionTextMatchesKeywords(languageText,[keyword]),false);
+    const positive=w.institutionLanguageText({...fake,level:'Japanese N2/N1; English track available'});
+    for(const keyword of ['n1','n2','english']) assert.equal(w.institutionTextMatchesKeywords(positive,[keyword]),true);
+});
+
 test("institution modal dismisses only a deliberate backdrop click and closes when filtered out", async (t) => {
     const { w, d } = await fixture(t, "move", { feature: true });
     d.querySelector('[data-goal="study"]').click();

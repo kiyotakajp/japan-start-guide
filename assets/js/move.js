@@ -3233,8 +3233,9 @@ const institutionI18n = {
 
 const institutionFilterState = {
     city: "all",
-    field: "all",
-    level: "all",
+    field: [],
+    level: [],
+    extra: [],
     sort: "default"
 };
 
@@ -3246,6 +3247,10 @@ const institutionFilterText = {
         cityLabel: "Город",
         fieldLabel: "Направление",
         levelLabel: "Японский",
+        extraLabel: "Дополнительно",
+        multiHint: "Можно выбрать несколько направлений и уровней: подойдёт любой из выбранных внутри группы. Город и дополнительные условия учитываются вместе.",
+        sourceHint: "Языковые условия — по описаниям в каталоге, не проверка права на поступление. У разных программ одной школы требования могут отличаться.",
+        anyExtra: "Не важно",
         sortLabel: "Цена",
         all: "Все",
         reset: "Сбросить фильтры",
@@ -3286,6 +3291,10 @@ const institutionFilterText = {
         cityLabel: "City",
         fieldLabel: "Field",
         levelLabel: "Japanese",
+        extraLabel: "Additional options",
+        multiHint: "Choose multiple fields and levels: any selected option within each group can match. City and additional conditions must also match.",
+        sourceHint: "Language conditions come from catalogue descriptions, not an eligibility assessment. Programmes at the same institution may have different requirements.",
+        anyExtra: "No preference",
         sortLabel: "Price",
         all: "All",
         reset: "Reset filters",
@@ -3326,6 +3335,10 @@ const institutionFilterText = {
         cityLabel: "都市",
         fieldLabel: "分野",
         levelLabel: "日本語",
+        extraLabel: "追加条件",
+        multiHint: "分野とレベルは複数選択できます。各グループ内ではいずれかに一致、都市と追加条件は同時に適用されます。",
+        sourceHint: "言語条件は掲載情報に基づき、出願資格の判定ではありません。同じ学校でも課程ごとに条件が異なります。",
+        anyExtra: "指定なし",
         sortLabel: "費用",
         all: "すべて",
         reset: "条件をリセット",
@@ -3409,7 +3422,10 @@ const institutionLevelFilters = [
     { value: "beginner", labelKey: "levelBeginner", keywords: ["n5", "n4", "началь", "beginner", "初級", "с нуля", "zero"] },
     { value: "n3", labelKey: "levelN3", keywords: ["n3"] },
     { value: "n2", labelKey: "levelN2", keywords: ["n2"] },
-    { value: "n1", labelKey: "levelN1", keywords: ["n1"] },
+    { value: "n1", labelKey: "levelN1", keywords: ["n1"] }
+];
+// EJU and English are independent conditions, not alternative Japanese levels.
+const institutionExtraFilters = [
     { value: "eju", labelKey: "levelEju", keywords: ["eju"] },
     { value: "english", labelKey: "levelEnglish", keywords: ["english", "англий", "英語"] }
 ];
@@ -3506,9 +3522,35 @@ function getInstitutionSearchText(school) {
 
 function institutionMatchesKeywords(school, keywords) {
     const text = getInstitutionSearchText(school);
+    return institutionTextMatchesKeywords(text, keywords);
+}
+
+function institutionTextMatchesKeywords(text, keywords) {
     return keywords.some(function (keyword) {
-        return text.includes(normalizeInstitutionText(keyword));
+        const value = normalizeInstitutionText(keyword);
+        // IT must not match UniversITy, AI must not match trAIning, and N1
+        // must not match N10. Longer stems still support translated descriptions.
+        return /^[a-z0-9]{1,3}$/.test(value)
+            ? new RegExp(`(^|[^a-z0-9])${value}(?=$|[^a-z0-9])`, "i").test(text)
+            : text.includes(value);
     });
+}
+
+function institutionMatchesCity(school, option) {
+    // Campus locations only: a comparison with Tokyo in a review is not a campus.
+    const cities = window.JSGGuideCatalog.schoolCities(school).map(normalizeInstitutionText);
+    return option.keywords.some(keyword => cities.includes(normalizeInstitutionText(keyword)));
+}
+
+function institutionLanguageText(school) {
+    const requirements = window.JSGInstitutionData?.get(school.name)?.requirements?.text;
+    return normalizeInstitutionText([
+        school.level, school.entrance, school.direction, ...(school.tags || []),
+        ...["en", "jp"].flatMap(language => {
+            const pack = school.i18n?.[language] || institutionI18n[language]?.[school.name] || {};
+            return [pack.level, pack.entrance, pack.direction, ...(pack.tags || [])];
+        }), ...Object.values(requirements || {})
+    ].join(" "));
 }
 
 function getAvailableCityOptions(type) {
@@ -3520,7 +3562,7 @@ function getAvailableCityOptions(type) {
 
     return institutionCityOptions.filter(function (option) {
         return data.institutions.some(function (school) {
-            return institutionMatchesKeywords(school, option.keywords);
+            return institutionMatchesCity(school, option);
         });
     });
 }
@@ -3590,34 +3632,20 @@ function getFilteredInstitutions(type) {
 
         if (cityOption) {
             items = items.filter(function (school) {
-                return institutionMatchesKeywords(school, cityOption.keywords);
+                return institutionMatchesCity(school, cityOption);
             });
         }
     }
 
-    if (institutionFilterState.field !== "all") {
-        const fieldOption = (institutionFieldFilters[type] || []).find(function (option) {
-            return option.value === institutionFilterState.field;
-        });
-
-        if (fieldOption) {
-            items = items.filter(function (school) {
-                return institutionMatchesKeywords(school, fieldOption.keywords);
-            });
-        }
-    }
-
-    if (institutionFilterState.level !== "all") {
-        const levelOption = institutionLevelFilters.find(function (option) {
-            return option.value === institutionFilterState.level;
-        });
-
-        if (levelOption) {
-            items = items.filter(function (school) {
-                return institutionMatchesKeywords(school, levelOption.keywords);
-            });
-        }
-    }
+    const fields = (institutionFieldFilters[type] || []).filter(option => institutionFilterState.field.includes(option.value));
+    const levels = institutionLevelFilters.filter(option => institutionFilterState.level.includes(option.value));
+    const extras = institutionExtraFilters.filter(option => institutionFilterState.extra.includes(option.value));
+    if (fields.length) items = items.filter(school => fields.some(option => institutionMatchesKeywords(school, option.keywords)));
+    if (levels.length || extras.length) items = items.filter(school => {
+        const text = institutionLanguageText(school);
+        return (!levels.length || levels.some(option => institutionTextMatchesKeywords(text, option.keywords)))
+            && extras.every(option => institutionTextMatchesKeywords(text, option.keywords));
+    });
 
     if (institutionFilterState.sort === "priceAsc" || institutionFilterState.sort === "priceDesc") {
         const direction = institutionFilterState.sort;
@@ -3649,11 +3677,11 @@ function getFilteredInstitutions(type) {
     return items;
 }
 
-function renderFilterChip(option, currentValue, groupName) {
-    const activeClass = option.value === currentValue ? "active" : "";
+function renderFilterChip(option, selectedValues, groupName) {
+    const active = option.value === "all" ? selectedValues.length === 0 : selectedValues.includes(option.value);
 
     return `
-        <button class="institution-filter-chip ${activeClass}" type="button" aria-pressed="${option.value === currentValue}" data-filter-group="${groupName}" data-filter-value="${option.value}">
+        <button class="institution-filter-chip ${active ? "active" : ""}" type="button" aria-pressed="${active}" data-filter-group="${groupName}" data-filter-value="${option.value}">
             ${filterText(option.labelKey)}
         </button>
     `;
@@ -3677,6 +3705,7 @@ function renderInstitutionFilters(type, resultCount) {
             </button>
         </div>
 
+        <p class="institution-filter-hint" id="institutionMultiHint">${filterText("multiHint")}</p>
         <div class="institution-filter-grid">
             <label class="institution-filter-field">
                 <span>${filterText("cityLabel")}</span>
@@ -3701,10 +3730,8 @@ function renderInstitutionFilters(type, resultCount) {
 
         <div class="institution-chip-group">
             <span>${filterText("fieldLabel")}</span>
-            <div role="group" aria-label="${filterText("fieldLabel")}">
-                <button class="institution-filter-chip ${institutionFilterState.field === "all" ? "active" : ""}" type="button" aria-pressed="${institutionFilterState.field === "all"}" data-filter-group="field" data-filter-value="all">
-                    ${filterText("all")}
-                </button>
+            <div role="group" aria-label="${filterText("fieldLabel")}" aria-describedby="institutionMultiHint">
+                ${renderFilterChip({value: "all", labelKey: "all"}, institutionFilterState.field, "field")}
                 ${fieldOptions.map(function (option) {
                     return renderFilterChip(option, institutionFilterState.field, "field");
                 }).join("")}
@@ -3713,16 +3740,22 @@ function renderInstitutionFilters(type, resultCount) {
 
         <div class="institution-chip-group">
             <span>${filterText("levelLabel")}</span>
-            <div role="group" aria-label="${filterText("levelLabel")}">
-                <button class="institution-filter-chip ${institutionFilterState.level === "all" ? "active" : ""}" type="button" aria-pressed="${institutionFilterState.level === "all"}" data-filter-group="level" data-filter-value="all">
-                    ${filterText("all")}
-                </button>
+            <div role="group" aria-label="${filterText("levelLabel")}" aria-describedby="institutionMultiHint">
+                ${renderFilterChip({value: "all", labelKey: "all"}, institutionFilterState.level, "level")}
                 ${institutionLevelFilters.map(function (option) {
                     return renderFilterChip(option, institutionFilterState.level, "level");
                 }).join("")}
             </div>
         </div>
 
+        <div class="institution-chip-group">
+            <span>${filterText("extraLabel")}</span>
+            <div role="group" aria-label="${filterText("extraLabel")}" aria-describedby="institutionMultiHint institutionSourceHint">
+                ${renderFilterChip({value: "all", labelKey: "anyExtra"}, institutionFilterState.extra, "extra")}
+                ${institutionExtraFilters.map(option => renderFilterChip(option, institutionFilterState.extra, "extra")).join("")}
+            </div>
+        </div>
+        <p class="institution-filter-hint institution-filter-source" id="institutionSourceHint">${filterText("sourceHint")}</p>
     `;
 
     activateInstitutionFilterControls(type);
@@ -3896,15 +3929,22 @@ function renderInstitutionCards(type, institutions) {
 }
 
 function updateInstitutionResults(type) {
+    const active = document.activeElement;
+    const focused = institutionFilters?.contains(active) ? { id: active.id, group: active.dataset.filterGroup, value: active.dataset.filterValue } : null;
     const filteredInstitutions = getFilteredInstitutions(type);
     renderInstitutionFilters(type, filteredInstitutions.length);
     renderInstitutionCards(type, filteredInstitutions);
+    if (focused) {
+        const target = focused.id ? document.getElementById(focused.id) : [...institutionFilters.querySelectorAll("[data-filter-group]")].find(button => button.dataset.filterGroup === focused.group && button.dataset.filterValue === focused.value);
+        target?.focus({ preventScroll: true });
+    }
 }
 
 function resetInstitutionFilters() {
     institutionFilterState.city = "all";
-    institutionFilterState.field = "all";
-    institutionFilterState.level = "all";
+    institutionFilterState.field = [];
+    institutionFilterState.level = [];
+    institutionFilterState.extra = [];
     institutionFilterState.sort = "default";
 }
 
@@ -3928,18 +3968,14 @@ function activateInstitutionFilterControls(type) {
         });
     }
 
-    document.querySelectorAll("[data-filter-group]").forEach(function (button) {
+    institutionFilters.querySelectorAll("[data-filter-group]").forEach(function (button) {
         button.addEventListener("click", function () {
             const group = button.getAttribute("data-filter-group");
             const value = button.getAttribute("data-filter-value");
 
-            if (group === "field") {
-                institutionFilterState.field = value;
-            }
-
-            if (group === "level") {
-                institutionFilterState.level = value;
-            }
+            if (!["field", "level", "extra"].includes(group)) return;
+            const selected = institutionFilterState[group];
+            institutionFilterState[group] = value === "all" ? [] : selected.includes(value) ? selected.filter(item => item !== value) : [...selected, value];
 
             updateInstitutionResults(type);
         });

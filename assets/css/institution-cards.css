@@ -30,6 +30,16 @@ html body.site-refresh .institution-filter-count {
     font-weight: 400;
 }
 html body.site-refresh .institution-filter-count strong { color: var(--ui-ink); font-weight: 650; }
+html body.site-refresh .institution-filter-hint {
+    margin: 0;
+    color: var(--ui-muted);
+    font-size: .875rem;
+    line-height: 1.6;
+    max-width: 80ch;
+    overflow-wrap: anywhere;
+}
+html body.site-refresh .institution-filter-source { font-size: .8125rem; }
+html body.site-refresh .institution-filter-chip:focus-visible { outline: 3px solid var(--ui-accent); outline-offset: 3px; }
 html body.site-refresh .institution-filter-grid {
     grid-template-columns: repeat(2,minmax(0,1fr));
     gap: 20px;
