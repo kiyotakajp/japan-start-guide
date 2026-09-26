@@ -20,7 +20,7 @@ const row = rows => ({ rows, rowCount: rows.length });
 
 test("owner map is protected independently while the public site remains open", async () => {
     const { app, sessions } = fixture("public");
-    const paths = ["/owner/map.html", "/owner/map-assets/map.js", "/owner/map-assets/model.js", "/owner/map-assets/copy.js", "/owner/map-assets/map.css", "/owner/map-assets/geography.json", "/owner/map-assets/leaflet.js"];
+    const paths = ["/owner/map.html", "/owner/map-assets/map.js", "/owner/map-assets/model.js", "/owner/map-assets/copy.js", "/owner/map-assets/map.css", "/owner/map-assets/geography.json", "/owner/map-assets/leaflet.js", "/owner/map-assets/photos.js", "/owner/map-assets/cities/nagano.jpg"];
     for (const path of paths) {
         for (const token of [null, guestToken, "expired", ownerEmail]) {
             let req = request(app).get(path);

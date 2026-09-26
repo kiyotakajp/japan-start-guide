@@ -16,6 +16,7 @@
     const compact = matchMedia("(max-width: 1199px)"), phone = matchMedia("(max-width: 720px)");
     const reduce = matchMedia("(prefers-reduced-motion: reduce)");
     const images = new Set(["sapporo", "tokyo", "kyoto", "osaka", "fukuoka", "okinawa", "nara", "kanazawa", "hiroshima"]);
+    const photos = globalThis.JSGMapPhotos || {};
     const svg = path => `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${path}</svg>`;
     const icons = {
         all: svg('<circle cx="12" cy="12" r="9"/><path d="m16 8-3 5-5 3 3-5Z"/>'),
@@ -43,13 +44,14 @@
         $("opportunityMap").setAttribute("aria-label", t("mapAria"));
         $("regionSelect").innerHTML = ["any", "north", "kanto", "chubu", "kansai", "west", "south"].map(v => `<option value="${v}">${esc(t(v))}</option>`).join("");
         $("japaneseSelect").innerHTML = ["unknown", "none", "n5", "n3", "n2"].map(v => `<option value="${v}">${esc(t(v))}</option>`).join("");
+        $("photoCredits").innerHTML = M.cities.filter(city=>photos[city.id]).map(city=>`<li><strong>${esc(name(city))}</strong> · ${photoCredit(city)}</li>`).join("");
     }
     function controls() {
         const focus = document.activeElement?.dataset;
         const directOpen = document.querySelector("#directPaths")?.open || ["university","college"].includes(state.path);
         const pathHtml = path => {
             const n = M.explore({ ...state, path }, items, programmes).filter(r => r.matches).length;
-            return `<button type="button" class="om-path" data-path="${path}" aria-pressed="${state.path === path}">${icons[path]}<span>${esc(t(path))}</span><small>${n}</small></button>`;
+            return `<button type="button" class="om-path" data-path="${path}" aria-pressed="${state.path === path}"><span class="om-path-icon">${icons[path]}</span><span class="om-path-title">${esc(t(path))}</span><small>${n}</small></button>`;
         };
         $("pathChoices").innerHTML = M.paths.slice(0,5).map(pathHtml).join("") + `<details id="directPaths" class="om-direct"${directOpen ? " open" : ""}><summary>${esc(t("directPaths"))}</summary>${M.paths.slice(5).map(pathHtml).join("")}</details>`;
         $("fieldChoices").innerHTML = Object.keys(M.fields).map(field => `<button type="button" class="om-chip" data-field="${field}" aria-pressed="${state.fields.includes(field)}">${esc(t(field))}</button>`).join("");
@@ -62,8 +64,17 @@
         return [["language","schoolsLabel"],["university","universitiesLabel"],["college","collegesLabel"]].map(([type,label]) => `<span>${esc(t(label))}: <b>${row.counts[type]}</b></span>`).join("");
     }
     function thumbnail(city, cover = false) {
-        if (images.has(city.id)) return `<img class="${cover ? "om-detail-cover" : "om-city-thumb"}" src="/assets/images/travel/${city.id}-card.webp" alt="" loading="lazy" decoding="async" width="${cover ? 400 : 68}" height="${cover ? 150 : 90}">`;
+        const photo = photos[city.id];
+        const src = photo && /^\/owner\/map-assets\/cities\/[a-z]+\.jpg$/.test(photo.src) ? photo.src : images.has(city.id) ? `/assets/images/travel/${city.id}-card.webp` : null;
+        if (src) {
+            const img = `<img class="${cover ? "om-detail-cover" : "om-city-thumb"}" src="${esc(src)}" alt="${cover ? esc(name(city)) : ""}" loading="lazy" decoding="async" width="${cover ? 400 : 90}" height="${cover ? 150 : 80}">`;
+            return cover && photo ? `<figure class="om-city-photo">${img}<figcaption class="om-photo-credit">${esc(t("photo"))}: ${photoCredit(city)}</figcaption></figure>` : img;
+        }
         return cover ? "" : `<span class="om-city-illustration" aria-hidden="true">${building}<span>${esc(city.jp)}</span></span>`;
+    }
+    function photoCredit(city) {
+        const p = photos[city.id]; if (!p) return "";
+        return `<a href="${esc(url(p.source))}" target="_blank" rel="noopener noreferrer">${esc(p.author)}</a> · <a href="${esc(url(p.licenseUrl))}" target="_blank" rel="noopener noreferrer">${esc(p.license)}</a>`;
     }
     function activeFilters() {
         const active = [];
@@ -79,6 +90,7 @@
         const matches = results.filter(row => row.matches).sort((a,b) => count(b)-count(a) || name(a.city).localeCompare(name(b.city), language === "jp" ? "ja" : language));
         $("resultCount").textContent = matches.length;
         $("mobileCount").textContent = `(${matches.length})`;
+        $("filterResultCount").textContent = matches.length;
         $("resultSummary").textContent = t("summary", { n: matches.length, total: results.length });
         $("cityList").innerHTML = matches.length ? matches.map(row => `<button type="button" class="om-city-row" data-city="${row.city.id}" aria-label="${esc(t("openCity") + ": " + name(row.city))}">${thumbnail(row.city)}<span><span class="om-city-name">${esc(name(row.city))}</span><span class="om-city-region">${esc(t(row.city.region))}</span><span class="om-city-counts">${counts(row)}</span></span><span class="om-city-arrow" aria-hidden="true">↗</span></button>`).join("") : `<div class="om-empty">${icons.all}<h3>${esc(t("emptyTitle"))}</h3><p>${esc(t("emptyText"))}</p><button type="button" class="om-reset" data-reset>${esc(t("reset"))}</button></div>`;
         activeFilters();
@@ -242,11 +254,14 @@
         landLayer?.setStyle(landStyle);
     });
     const panel = $("filtersPanel");
-    function syncPanel() { if (panel.open) panel.close(); if (!compact.matches) panel.show(); }
+    function syncPanel() { if (panel.open) panel.close(); if (!compact.matches) panel.open = true; }
     function closePanel() { if (compact.matches && panel.open) { panel.close(); $("openFilters").focus({preventScroll:true}); } }
-    $("openFilters").addEventListener("click", () => { if (!panel.open) panel.showModal(); });
+    $("openFilters").addEventListener("click", () => { if (!panel.open) { panel.showModal(); $("closeFilters").focus({preventScroll:true}); } });
     $("closeFilters").addEventListener("click",closePanel);
-    $("applyMobileFilters").addEventListener("click",closePanel);
+    $("applyMobileFilters").addEventListener("click", () => {
+        closePanel(); if (phone.matches) setView("list");
+        $("resultsTitle").setAttribute("tabindex","-1"); $("resultsTitle").focus({preventScroll:!phone.matches});
+    });
     compact.addEventListener("change",syncPanel);
     $("fitMap").addEventListener("click", () => map?.fitBounds([[25.7,127],[45.3,145]],{padding:[22,50],animate:!reduce.matches}));
     $("retryMap").addEventListener("click",startMap);

@@ -23,8 +23,7 @@
   <div class="om-mobile-tools"><button type="button" id="openFilters" data-copy="filters">Фильтры</button><div class="om-view-switch" role="group" aria-label="View"><button type="button" data-view="map" aria-pressed="true" data-copy="map">Карта</button><button type="button" data-view="list" aria-pressed="false"><span data-copy="list">Список</span> <span id="mobileCount"></span></button></div></div>
   <div class="om-workspace" data-view="map" id="workspace">
     <dialog open id="filtersPanel" class="om-filters" aria-labelledby="filtersTitle">
-      <div class="om-filter-heading"><h2 id="filtersTitle" data-copy="filtersTitle">Найди свой город</h2><button type="button" id="closeFilters" class="om-icon-button" aria-label="Закрыть">×</button></div>
-      <p class="om-muted" data-copy="filtersHint">Начни с цели. Остальное — по желанию.</p>
+      <div class="om-filter-header"><div class="om-filter-heading"><span class="om-filter-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="m16 8-3 5-5 3 3-5Z"/></svg></span><h2 id="filtersTitle" data-copy="filtersTitle">Найди свой город</h2><button type="button" id="closeFilters" class="om-icon-button" aria-label="Закрыть">×</button></div><p class="om-muted" data-copy="filtersHint">Начни с цели. Остальное — по желанию.</p></div>
       <form id="mapForm">
         <fieldset><legend data-copy="pathLabel">Какой путь рассматриваешь?</legend><div id="pathChoices" class="om-paths"></div></fieldset>
         <div class="om-divider"></div>
@@ -38,8 +37,7 @@
         </details>
         <button type="reset" class="om-reset" data-copy="reset">Сбросить условия</button>
       </form>
-      <div class="om-filter-bottom"><span class="om-live-dot"></span><span data-copy="auto">Карта обновляется сразу</span></div>
-      <button type="button" id="applyMobileFilters" class="om-primary" data-copy="showResults">Посмотреть результаты</button>
+      <div class="om-filter-footer"><button type="button" id="applyMobileFilters" class="om-primary"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3Zm6-3v15m6-12v15"/></svg><span data-copy="showResults">Посмотреть результаты</span><span id="filterResultCount" class="om-footer-count"></span></button><div class="om-filter-bottom"><span class="om-live-dot"></span><span data-copy="auto">Карта обновляется сразу</span></div></div>
     </dialog>
     <section class="om-map-panel" aria-label="Карта Японии">
       <div id="opportunityMap" aria-label="Города Японии. Масштаб: плюс и минус; перемещение: стрелки."></div>
@@ -56,6 +54,7 @@
   </div>
   <div class="om-explainer"><div><span class="om-step">01</span><p data-copy="step1">Выбери путь и интересы</p></div><div><span class="om-step">02</span><p data-copy="step2">Нажми на город на карте</p></div><div><span class="om-step">03</span><p data-copy="step3">Посмотри школы и собери маршрут</p></div></div>
   <details class="om-source-note"><summary data-copy="limitsTitle">Что карта знает — и чего не обещает</summary><p data-copy="limits">Подбор только по каталогу сайта, не полный список Японии. Наличие школы и вуза не гарантирует поступление или перевод. Направления обычных программ взяты из описаний заведений: факультет и кампус уточняй отдельно. Английские программы проверяются по конкретному кампусу. Работа — дальнейшая цель, а не обещание вакансии. Сведения только по региону не превращаем в выдуманный адрес в ближайшем городе.</p><p>Made with <a href="https://www.naturalearthdata.com/about/terms-of-use/" target="_blank" rel="noopener noreferrer">Natural Earth</a> · <a href="https://leafletjs.com" target="_blank" rel="noopener noreferrer">Leaflet</a></p></details>
+  <details class="om-source-note om-photo-sources"><summary data-copy="photoSources">Источники фотографий городов</summary><p data-copy="photoChanges">Фотографии Wikimedia Commons: показаны в кадрировании для карточки. Автор и лицензия указаны для каждого снимка.</p><ul id="photoCredits"></ul></details>
 </main>
 <div id="mapSessionNotice" role="alert" hidden></div>
 <noscript><p>Для интерактивной карты нужен JavaScript. <a href="/move.html#study">Открыть каталог</a></p></noscript>
@@ -67,6 +66,7 @@
 <script src="/assets/js/school-profiles.js?v=owner-map-v1"></script>
 <script src="/assets/js/tuition-estimate.js?v=owner-map-v1"></script>
 <script src="/assets/js/english-programs.js?v=study-explorer-v1"></script>
+<script src="/owner/map-assets/photos.js"></script>
 <script src="/owner/map-assets/model.js"></script>
 <script src="/owner/map-assets/copy.js"></script>
 <script src="/owner/map-assets/map.js"></script>

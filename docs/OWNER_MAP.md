@@ -86,3 +86,24 @@ Browser QA at desktop, 390px and 320px: light/dark themes, modal filters,
 English + business + language-to-university chain, Kyoto tariff/source cards,
 map clusters and no-data Nara, route handoff, no horizontal overflow or console
 errors. The preview fixture and its credentials are local test data only.
+
+## Filter / city visual polish (2026-09-26)
+
+Filter header and result-count action stay fixed; only the form scrolls. Paths
+have distinct selected states, icons and count badges. Interest chips retain
+multi-selection, and the result action focuses the list (also switches the mobile
+view). Native modal focus remains inside the panel on phones.
+
+All 20 map points now have local imagery: the nine existing travel images are
+reused and 11 city photographs are added inside the owner-only asset boundary.
+`assets/photos.js` records each new photograph's Commons page, author, licence,
+source URL and SHA-256. Author/source/licence links appear below each new cover
+and in the expandable photograph credits. Files are Commons thumbnails, unchanged;
+CSS provides the displayed crop. `scripts/import-owner-map-photos.js` is the
+maintainer-only importer, not a build/runtime dependency or third-party request
+from the visitor's browser. CC BY/CC BY-SA/CC0/public-domain images only.
+
+339 tests pass, 69 JavaScript files syntax checked. Visual checks at desktop,
+390px and 320px cover both themes, native filter dialog, multi-filters, result
+action, localized labels and city photos. The owner-only gate is unchanged and
+now also has explicit regression coverage for the photo manifest and JPEGs.

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { JSDOM } from "jsdom";
 const read = path => readFile(new URL(`../${path}`,import.meta.url),"utf8");
-const sources = await Promise.all(["assets/js/guide-catalog.js","assets/js/institution-data.js","assets/js/college-data.js","assets/js/school-fees.js","assets/js/school-profiles.js","assets/js/tuition-estimate.js","assets/js/english-programs.js","server/owner-map/assets/model.js","server/owner-map/assets/copy.js"].map(read));
+const sources = await Promise.all(["assets/js/guide-catalog.js","assets/js/institution-data.js","assets/js/college-data.js","assets/js/school-fees.js","assets/js/school-profiles.js","assets/js/tuition-estimate.js","assets/js/english-programs.js","server/owner-map/assets/photos.js","server/owner-map/assets/model.js","server/owner-map/assets/copy.js"].map(read));
 const html = await read("server/owner-map/map.html"), ui = await read("server/owner-map/assets/map.js");
 function fixture(t, query = "", language = "ru") {
     const dom = new JSDOM(html,{url:`https://example.test/owner/map.html${query}`,runScripts:"outside-only",pretendToBeVisual:true});
@@ -133,4 +133,38 @@ test("private map sources are local and presentation respects reduced motion and
     const css = await read("server/owner-map/assets/map.css");
     assert.match(css,/prefers-reduced-motion/); assert.match(css,/max-width: 720px/);
     assert.doesNotMatch(ui,/\.geolocation|tileLayer|\.innerHTML\s*=\s*location/);
+});
+
+test("all mapped cities have local photos; new photographs retain their source, author and licence", async t=>{
+    const {w,d,M,start} = fixture(t); start();
+    assert.equal(d.querySelectorAll(".om-city-row img").length,16);
+    assert.equal(d.querySelectorAll(".om-city-illustration").length,0);
+    assert.equal(d.querySelectorAll("#photoCredits li").length,11);
+    for (const city of M.cities) {
+        const photo = w.JSGMapPhotos[city.id];
+        const file = photo ? `server/owner-map/assets/cities/${city.id}.jpg` : `assets/images/travel/${city.id}-card.webp`;
+        const bytes = await readFile(new URL(`../${file}`,import.meta.url));
+        assert.ok(bytes.length>1000,city.id);
+        if (photo) {
+            assert.match(photo.source,/^https:\/\/commons\.wikimedia\.org\/wiki\/File:/);
+            assert.match(photo.licenseUrl,/^https:\/\/creativecommons\.org\//);
+            assert.ok(photo.author.length>0); assert.equal(bytes[0],255); assert.equal(bytes[1],216);
+        }
+    }
+    d.querySelector('[data-city="nagano"]').click();
+    assert.match(d.querySelector(".om-city-photo img").src,/cities\/nagano\.jpg$/);
+    assert.match(d.querySelector(".om-photo-credit").textContent,/CC BY-SA/);
+    assert.ok(d.querySelector('.om-photo-credit a[href^="https://commons.wikimedia.org/"]'));
+});
+
+test("fixed results action reflects filters, focuses results and keeps native form reset working", t=>{
+    const {d,start} = fixture(t); start();
+    assert.equal(d.querySelector("#filterResultCount").textContent,"16");
+    d.querySelector('[data-path="language-university"]').click();
+    assert.equal(d.querySelector("#filterResultCount").textContent,"7");
+    d.querySelector("#applyMobileFilters").click();
+    assert.equal(d.activeElement.id,"resultsTitle");
+    d.querySelector('#mapForm button[type="reset"]').click();
+    assert.equal(d.querySelector("#filterResultCount").textContent,"16");
+    assert.equal(d.querySelector("#filtersPanel").open,true);
 });

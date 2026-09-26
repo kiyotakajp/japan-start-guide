@@ -1,5 +1,7 @@
 (function(root) {
     const rows = {
+        photo: ["Фото", "Photo", "写真"], photoSources: ["Источники фотографий городов", "City photograph credits", "都市写真の出典"],
+        photoChanges: ["Новые фотографии — из Wikimedia Commons, с кадрированием при показе в карточке. Ниже — авторы и лицензии добавленных снимков.", "New photographs are from Wikimedia Commons, cropped in the card display. Authors and licences for the additions are listed below.", "追加写真はWikimedia Commonsより、カード表示用にトリミングしています。追加分の作者とライセンスを以下に記載。"],
         clusterHint: ["В группе: подходят / всего. Нажми, чтобы приблизить.", "Groups: matching / total. Click to zoom in.", "グループ：一致数／総数。押すと拡大。"],
         directPaths: ["Без языковой школы", "Without language school", "日本語学校を経由しない"],
         generalFieldHint: ["Направления — из описаний заведений. Наличие нужного факультета именно в этом кампусе ещё нужно подтвердить.", "Fields come from institution descriptions. Confirm that the specific campus offers your chosen subject.", "分野は学校の説明から。希望キャンパスで専攻できるかは別途確認してください。"],
