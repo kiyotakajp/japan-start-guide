@@ -60,6 +60,62 @@ test("OR within interests, AND across region and stages, with safe unknown input
     const n = M.normalize({path:"__proto__",region:"tokyo",teaching:"<script>",fields:["__proto__","it","it"],japanese:"N1"});
     assert.equal(n.path,"all"); assert.deepEqual(Array.from(n.fields),["it"]); assert.equal(n.region,"any");
 });
+
+test("teaching buttons use OR, keep English campus/field evidence and exclude unknown Japanese tracks", t=>{
+    const {M} = fixture(t);
+    const rowIds = state => Array.from(M.explore(state).filter(r=>r.matches).flatMap(r=>r.stageItems.flat().map(s=>`${r.city.id}:${s.id}`))).sort();
+    for (const path of ["all","language-university","college"]) {
+        for (const fields of [[],["it"],["business","science"]]) {
+            const japanese = rowIds({path,fields,teaching:"japanese"});
+            const english = rowIds({path,fields,teaching:"english"});
+            assert.deepEqual(rowIds({path,fields,teaching:"both"}),[...new Set([...japanese,...english])].sort());
+        }
+    }
+    assert.ok(!rowIds({teaching:"japanese"}).some(id=>id.endsWith(":university-17")));
+    assert.ok(rowIds({teaching:"english"}).some(id=>id.endsWith(":university-17")));
+    assert.ok(!rowIds({teaching:"both"}).some(id=>id.endsWith(":university-18")));
+    const osaka = M.explore({teaching:"both",fields:["it"]}).find(r=>r.city.id==="osaka");
+    const ritsu = osaka.stageItems.flat().find(s=>s.id==="university-11");
+    assert.deepEqual(Array.from(ritsu.english,p=>p.id),["ritsu-isse"]);
+    assert.equal(M.fee(ritsu,osaka.city),null);
+});
+
+test("visible teaching toggles support both, independent removal, focus, URL restore and reset", t=>{
+    const {w,d,start} = fixture(t,"?region=south&japanese=none"); start();
+    const button = value => d.querySelector(`[data-teaching="${value}"]`);
+    assert.equal(d.querySelectorAll('#mapForm select, .om-more').length,0);
+    assert.equal(d.querySelectorAll('[data-teaching]').length,2);
+    assert.equal(d.querySelector("#resultCount").textContent,"16");
+    assert.equal(w.location.search,"");
+    button("japanese").focus(); button("japanese").click();
+    assert.equal(d.activeElement,button("japanese"));
+    assert.equal(button("japanese").getAttribute("aria-pressed"),"true");
+    button("english").click();
+    assert.equal(new URL(w.location.href).searchParams.get("teaching"),"both");
+    assert.equal(d.querySelectorAll('[data-teaching][aria-pressed="true"]').length,2);
+    const restored = fixture(t,w.location.search); restored.start();
+    assert.equal(restored.d.querySelectorAll('[data-teaching][aria-pressed="true"]').length,2);
+    d.querySelector('[data-remove="teaching"][data-value="japanese"]').click();
+    assert.equal(button("japanese").getAttribute("aria-pressed"),"false");
+    assert.equal(button("english").getAttribute("aria-pressed"),"true");
+    assert.equal(new URL(w.location.href).searchParams.get("teaching"),"english");
+    button("english").click();
+    assert.equal(w.location.search,"");
+    button("english").click(); button("japanese").click();
+    d.querySelector('#mapForm button[type="reset"]').click();
+    assert.equal(d.querySelectorAll('[data-teaching][aria-pressed="true"]').length,0);
+    assert.equal(d.querySelector("#resultCount").textContent,"16");
+});
+
+test("map corner credit is disabled but sources remain; selected squares have no check glyph", async()=>{
+    assert.match(ui,/attributionControl:false/);
+    assert.doesNotMatch(ui,/attributionControl\.addAttribution/);
+    assert.match(html,/href="https:\/\/leafletjs.com"/);
+    assert.match(html,/href="https:\/\/www.naturalearthdata.com\/about\/terms-of-use\/"/);
+    const css = await read("server/owner-map/assets/map.css");
+    assert.doesNotMatch(css,/[✓✔☑]/);
+    assert.match(css,/\.om-chip\[aria-pressed="true"\]::before \{ background: var\(--ui-accent\)/);
+});
 test("work is an educational chain, never a vacancy or employment guarantee", t=>{
     const {M} = fixture(t);
     for(const row of M.explore({path:"study-work"}).filter(r=>r.matches)) {

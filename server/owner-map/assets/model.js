@@ -41,11 +41,26 @@
     function normalize(value = {}) {
         return {
             path: paths.includes(value.path) ? value.path : "all",
-            teaching: value.teaching === "english" ? "english" : "any",
+            teaching: ["japanese", "english", "both"].includes(value.teaching) ? value.teaching : "any",
             region: ["north", "kanto", "chubu", "kansai", "west", "south"].includes(value.region) ? value.region : "any",
             fields: [...new Set((Array.isArray(value.fields) ? value.fields : []).filter(f => Object.hasOwn(fields, f)))],
             japanese: ["none", "n5", "n3", "n2"].includes(value.japanese) ? value.japanese : "unknown"
         };
+    }
+    function teachingChoices(value) {
+        return value === "both" ? ["japanese", "english"] : ["japanese", "english"].includes(value) ? [value] : [];
+    }
+    function toggleTeaching(value, choice) {
+        if (!["japanese", "english"].includes(choice)) return normalize({ teaching: value }).teaching;
+        const selected = new Set(teachingChoices(value));
+        if (selected.has(choice)) selected.delete(choice); else selected.add(choice);
+        return selected.size === 2 ? "both" : [...selected][0] || "any";
+    }
+    function hasJapanese(item) {
+        // Use the catalogue's explicit Japanese-track descriptions, not the
+        // absence of an English example. Unspecified faculty languages stay unknown.
+        return item.type === "language" || /Обучение на японском|Японская программа|японский и английский треки/.test(item.school.level || "") ||
+            (item.type === "college" && /N2\/N1/.test(item.school.level || ""));
     }
     function schools(catalog = root.JSGGuideCatalog) {
         return types.flatMap(type => (catalog.study[type]?.institutions || []).map((school, i) => ({ id: `${type}-${i}`, type, school, cities: catalog.schoolCities(school) })));
@@ -63,10 +78,13 @@
         const filtered = available.map(item => {
             const languageFirst = item.type === "language" && chain;
             let english = [];
-            if (state.teaching === "english" && !languageFirst) {
-                english = programmes.filter(p => p.schoolId === item.id && p.cities.includes(city.key) &&
+            if (state.teaching !== "any" && !languageFirst) {
+                const selected = teachingChoices(state.teaching);
+                if (selected.includes("english")) english = programmes.filter(p => p.schoolId === item.id && p.cities.includes(city.key) &&
                     (!state.fields.length || state.fields.some(f => p.fields.includes(f))));
-                if (!english.length) return null;
+                const japanese = selected.includes("japanese") && hasJapanese(item) && (!state.fields.length ||
+                    (item.type !== "language" && state.fields.some(f => fields[f].test(item.school.direction || ""))));
+                if (!english.length && !japanese) return null;
             } else if (state.fields.length && !languageFirst) {
                 if (item.type === "language" || !state.fields.some(f => fields[f].test(item.school.direction || ""))) return null;
             }
@@ -96,6 +114,6 @@
         const params = new URLSearchParams({ mapCity: city.id, mapPath: normalize(state).path });
         return `/personal-route.html?${params}`;
     }
-    const api = Object.freeze({ cities, paths, fields, types, defaults, normalize, schools, stages, matchCity, explore, fee, routeUrl });
+    const api = Object.freeze({ cities, paths, fields, types, defaults, normalize, teachingChoices, toggleTeaching, schools, stages, matchCity, explore, fee, routeUrl });
     root.JSGOpportunityMap = api;
 })(globalThis);

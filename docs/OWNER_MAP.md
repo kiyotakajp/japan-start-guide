@@ -28,9 +28,14 @@ Counts are catalogue records, not all schools in Japan, admission probability,
 available seats, live job offers, or guaranteed transfer agreements.
 
 Chains require a language school AND a university/college in the same catalogue
-city/area. Interest chips use OR; stage, region and teaching mode combine with
-AND. Japanese level gives preparation context and does not exclude a future
-degree. A work goal currently means language preparation → further education →
+city/area. Interest chips use OR; stage, interests and teaching mode combine with
+AND. Teaching language is two always-visible independent buttons: Japanese and
+English. Both means OR, neither means no language restriction. Japanese matches
+explicit catalogue descriptions; unspecified faculty languages stay unknown.
+English-only IGS is never treated as Japanese. In a chain the language applies to
+the later degree, not the Japanese preparation stage. Retired region/JLPT controls
+are absent from the UI and their old URL parameters are discarded (no hidden filters).
+A work goal currently means language preparation → further education →
 separate work preparation; it does not search jobs or infer employment.
 
 English mode matches city AND subject on one verified programme record, including
@@ -53,6 +58,9 @@ No account/result is automatically saved by browsing the map.
 
 Leaflet 1.9.4, BSD-2-Clause, vendored with official SHA-256 integrity checks.
 Natural Earth 1:50m country outlines, public domain, regional overview only.
+The map-corner attribution control is disabled; Leaflet and Natural Earth links
+remain in the expandable source note below the map. Vendored licence files and
+photo attribution are unchanged. Selected filter squares are filled without glyphs.
 `scripts/build-owner-map-assets.js` mechanically vendors these assets; source
 URLs/hashes are in `server/owner-map/assets/SOURCES.json`. Normal use makes no
 third-party map requests, requires no API key, geolocation or tile subscription.
@@ -107,3 +115,8 @@ from the visitor's browser. CC BY/CC BY-SA/CC0/public-domain images only.
 390px and 320px cover both themes, native filter dialog, multi-filters, result
 action, localized labels and city photos. The owner-only gate is unchanged and
 now also has explicit regression coverage for the photo manifest and JPEGs.
+
+Language-button refinement: 342 tests pass; 69 JavaScript files syntax checked.
+Browser QA at 1440px, 390px and 320px covers both language toggles, URL restore,
+filled-square selection, no attribution overlay, no horizontal overflow, and
+light/dark themes. No console errors. The private access boundary is unchanged.

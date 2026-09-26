@@ -9,7 +9,8 @@
     const t = (key, values) => globalThis.JSGMapCopy(language, key, values);
     const name = city => city[language];
     const params = new URLSearchParams(location.search);
-    let state = M.normalize({ path: params.get("path"), teaching: params.get("teaching"), region: params.get("region"), fields: params.getAll("field"), japanese: params.get("japanese") });
+    // Retired controls must not survive as invisible filters in old links.
+    let state = M.normalize({ path: params.get("path"), teaching: params.get("teaching"), fields: params.getAll("field") });
     let selected = M.cities.some(city => city.id === params.get("city")) ? params.get("city") : null;
     let results = [], map = null, markerLayer = null, landLayer = null, labelLayer = null, locked = false, mapPending = false;
     const items = M.schools(), programmes = globalThis.JSGEnglishPrograms.programmes;
@@ -29,7 +30,7 @@
     const building = svg('<path d="M3 21h18M5 21V9l7-5 7 5v12M9 21v-5h6v5M8 11h1m6 0h1M11 8h2"/>');
     function saveUrl() {
         const q = new URLSearchParams();
-        for (const key of ["path", "teaching", "region", "japanese"]) if (state[key] !== M.defaults[key]) q.set(key, state[key]);
+        for (const key of ["path", "teaching"]) if (state[key] !== M.defaults[key]) q.set(key, state[key]);
         state.fields.forEach(field => q.append("field", field));
         if (selected) q.set("city", selected);
         history.replaceState(null, "", `${location.pathname}${q.size ? `?${q}` : ""}`);
@@ -42,8 +43,6 @@
         $("mapTheme").setAttribute("aria-label", t("theme"));
         $("closeFilters").setAttribute("aria-label", t("close"));
         $("opportunityMap").setAttribute("aria-label", t("mapAria"));
-        $("regionSelect").innerHTML = ["any", "north", "kanto", "chubu", "kansai", "west", "south"].map(v => `<option value="${v}">${esc(t(v))}</option>`).join("");
-        $("japaneseSelect").innerHTML = ["unknown", "none", "n5", "n3", "n2"].map(v => `<option value="${v}">${esc(t(v))}</option>`).join("");
         $("photoCredits").innerHTML = M.cities.filter(city=>photos[city.id]).map(city=>`<li><strong>${esc(name(city))}</strong> · ${photoCredit(city)}</li>`).join("");
     }
     function controls() {
@@ -55,10 +54,12 @@
         };
         $("pathChoices").innerHTML = M.paths.slice(0,5).map(pathHtml).join("") + `<details id="directPaths" class="om-direct"${directOpen ? " open" : ""}><summary>${esc(t("directPaths"))}</summary>${M.paths.slice(5).map(pathHtml).join("")}</details>`;
         $("fieldChoices").innerHTML = Object.keys(M.fields).map(field => `<button type="button" class="om-chip" data-field="${field}" aria-pressed="${state.fields.includes(field)}">${esc(t(field))}</button>`).join("");
-        for (const field of ["teaching", "region", "japanese"]) $("mapForm").elements[field].value = state[field];
-        $("teachingHint").textContent = state.teaching === "english" ? t("englishHint") : state.fields.length ? t("generalFieldHint") : "";
+        const teaching = M.teachingChoices(state.teaching);
+        $("teachingChoices").innerHTML = ["japanese", "english"].map(value => `<button type="button" class="om-chip" data-teaching="${value}" aria-pressed="${teaching.includes(value)}">${esc(t(`${value}Button`))}</button>`).join("");
+        $("teachingHint").textContent = teaching.includes("english") ? t("englishHint") : teaching.length ? t("japaneseTeachingHint") : state.fields.length ? t("generalFieldHint") : "";
         if (focus?.path) document.querySelector(`[data-path="${focus.path}"]`)?.focus({ preventScroll: true });
         if (focus?.field) document.querySelector(`[data-field="${focus.field}"]`)?.focus({ preventScroll: true });
+        if (focus?.teaching) document.querySelector(`[data-teaching="${focus.teaching}"]`)?.focus({ preventScroll: true });
     }
     function counts(row) {
         return [["language","schoolsLabel"],["university","universitiesLabel"],["college","collegesLabel"]].map(([type,label]) => `<span>${esc(t(label))}: <b>${row.counts[type]}</b></span>`).join("");
@@ -79,9 +80,7 @@
     function activeFilters() {
         const active = [];
         if (state.path !== "all") active.push(["path", state.path, t(state.path)]);
-        if (state.teaching !== "any") active.push(["teaching", state.teaching, t("teachingEnglish")]);
-        if (state.region !== "any") active.push(["region", state.region, t(state.region)]);
-        if (state.japanese !== "unknown") active.push(["japanese", state.japanese, t(state.japanese)]);
+        M.teachingChoices(state.teaching).forEach(value => active.push(["teaching", value, t(value === "english" ? "teachingEnglish" : "teachingJapanese")]));
         state.fields.forEach(field => active.push(["field", field, t(field)]));
         $("activeFilters").innerHTML = active.map(([key,value,label]) => `<button type="button" data-remove="${key}" data-value="${value}" aria-label="${esc(t("remove") + ": " + label)}">${esc(label)} <span aria-hidden="true">×</span></button>`).join("");
     }
@@ -114,7 +113,7 @@
         if (chain) warnings.push(t("chainAdvice"));
         if (state.path === "study-work") warnings.push(t("workAdvice"));
         if (state.japanese !== "unknown") warnings.push(t("languageAdvice"));
-        if (state.teaching === "english") warnings.push(t("englishAdvice"));
+        if (M.teachingChoices(state.teaching).includes("english")) warnings.push(t("englishAdvice"));
         const stages = row.stageItems.map((schools, index) => {
             if (!schools.length) return "";
             const heading = chain ? t(index ? "secondStage" : "firstStage") : t("options");
@@ -200,9 +199,8 @@
         try {
             if (!globalThis.L) throw new Error("Map library unavailable");
             if (!map) {
-                map = L.map("opportunityMap", {zoomControl:false,minZoom:4,maxZoom:10,zoomSnap:.25,scrollWheelZoom:false,maxBounds:[[20,117],[50,154]],maxBoundsViscosity:.8,zoomAnimation:!reduce.matches,fadeAnimation:!reduce.matches,markerZoomAnimation:!reduce.matches});
+                map = L.map("opportunityMap", {attributionControl:false,zoomControl:false,minZoom:4,maxZoom:10,zoomSnap:.25,scrollWheelZoom:false,maxBounds:[[20,117],[50,154]],maxBoundsViscosity:.8,zoomAnimation:!reduce.matches,fadeAnimation:!reduce.matches,markerZoomAnimation:!reduce.matches});
                 L.control.zoom({position:"bottomright"}).addTo(map);
-                map.attributionControl.addAttribution('<a href="https://www.naturalearthdata.com" target="_blank" rel="noopener noreferrer">Natural Earth</a>');
                 markerLayer = L.layerGroup().addTo(map); labelLayer = L.layerGroup().addTo(map);
                 map.fitBounds([[25.7,127],[45.3,145]],{padding:[22,50],animate:false});
                 map.on("zoomend moveend", renderMarkers);
@@ -223,15 +221,12 @@
     $("mapForm").addEventListener("submit", event => event.preventDefault());
     $("mapForm").addEventListener("reset", event => { event.preventDefault(); reset(); });
     $("mapForm").addEventListener("click", event => {
-        const path = event.target.closest("[data-path]"), field = event.target.closest("[data-field]");
+        const path = event.target.closest("[data-path]"), field = event.target.closest("[data-field]"), teaching = event.target.closest("[data-teaching]");
         if (path) state.path = path.dataset.path;
         else if (field) state.fields = state.fields.includes(field.dataset.field) ? state.fields.filter(f => f !== field.dataset.field) : [...state.fields,field.dataset.field];
+        else if (teaching) state.teaching = M.toggleTeaching(state.teaching, teaching.dataset.teaching);
         else return;
         render();
-    });
-    $("mapForm").addEventListener("change", event => {
-        if (!["teaching","region","japanese"].includes(event.target.name)) return;
-        state = M.normalize({...state,[event.target.name]:event.target.value}); render();
     });
     document.addEventListener("click", event => {
         const city = event.target.closest("[data-city]"), remove = event.target.closest("[data-remove]");
@@ -241,6 +236,7 @@
         if (remove) {
             const key = remove.dataset.remove;
             if (key === "field") state.fields = state.fields.filter(f => f !== remove.dataset.value);
+            else if (key === "teaching") state.teaching = M.toggleTeaching(state.teaching, remove.dataset.value);
             else if (Object.hasOwn(M.defaults,key)) state[key] = M.defaults[key];
             render(); $("resultsTitle").setAttribute("tabindex","-1"); $("resultsTitle").focus({preventScroll:true});
         }

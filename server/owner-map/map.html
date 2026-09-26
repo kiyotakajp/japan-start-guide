@@ -27,14 +27,8 @@
       <form id="mapForm">
         <fieldset><legend data-copy="pathLabel">Какой путь рассматриваешь?</legend><div id="pathChoices" class="om-paths"></div></fieldset>
         <div class="om-divider"></div>
-        <label class="om-field"><span data-copy="teachingLabel">Язык основной программы</span><select name="teaching"><option value="any" data-copy="teachingAny">Любой / пока не знаю</option><option value="english" data-copy="teachingEnglish">Обучение на английском</option></select></label>
-        <p id="teachingHint" class="om-small"></p>
+        <fieldset aria-describedby="teachingHelp teachingHint"><legend data-copy="teachingLabel">Язык обучения</legend><div id="teachingChoices" class="om-teaching"></div><p id="teachingHelp" class="om-small" data-copy="teachingHelp">Можно выбрать оба. Без выбора — любой язык.</p><p id="teachingHint" class="om-small"></p></fieldset>
         <fieldset><legend data-copy="fieldLabel">Что хочешь изучать?</legend><div id="fieldChoices" class="om-chips"></div><p class="om-small" data-copy="fieldsHint">Можно несколько. Подойдёт любое выбранное направление.</p></fieldset>
-        <details class="om-more"><summary data-copy="moreFilters">Регион и твой японский</summary>
-          <label class="om-field"><span data-copy="regionLabel">Регион Японии</span><select name="region" id="regionSelect"></select></label>
-          <label class="om-field"><span data-copy="japaneseLabel">Твой японский сейчас</span><select name="japanese" id="japaneseSelect"></select></label>
-          <p class="om-small" data-copy="japaneseHint">Это подсказка по подготовке, не проверка права на поступление.</p>
-        </details>
         <button type="reset" class="om-reset" data-copy="reset">Сбросить условия</button>
       </form>
       <div class="om-filter-footer"><button type="button" id="applyMobileFilters" class="om-primary"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3Zm6-3v15m6-12v15"/></svg><span data-copy="showResults">Посмотреть результаты</span><span id="filterResultCount" class="om-footer-count"></span></button><div class="om-filter-bottom"><span class="om-live-dot"></span><span data-copy="auto">Карта обновляется сразу</span></div></div>
