@@ -94,7 +94,7 @@
     // Destinations added with the shared study catalogue must also be selectable
     // in the first questionnaire, not only after a route has been generated.
     for (const [lang, copy] of Object.entries(localeData)) {
-        for (const city of ["Nagoya", "Kobe", "Kanazawa", "Higashihiroshima"]) {
+        for (const city of ["Nagoya", "Kobe", "Kanazawa", "Higashihiroshima", "Yokohama", "Tsukuba", "Nagano", "Okazaki", "Sendai", "Beppu"]) {
             copy.options.city.push([city.toLowerCase(), JSGGuideCatalog.cityLabel(city, lang)]);
         }
     }
@@ -671,6 +671,19 @@
             }
             updateProfiles();
             quiz.restore(values?.__question);
+            // Explicit handoff from the owner map: only validated catalogue cities
+            // and enumerated goals. No saved result/account record is overwritten.
+            const mapParams = new URLSearchParams(location.search);
+            const mapCity = mapParams.get("mapCity"), mapPath = mapParams.get("mapPath");
+            const mapPaths = ["all", "language", "language-university", "language-college", "study-work", "university", "college"];
+            const hasMapEntry = mapPaths.includes(mapPath) && localeData.en.options.city.some(([key]) => key !== "any" && key === mapCity) && !mapParams.has("saved") && !mapParams.has("work");
+            if (hasMapEntry) {
+                form.elements.goal.value = "study";
+                form.elements.city.value = mapCity;
+                form.elements.studyTarget.value = mapPath.includes("university") ? "university" : mapPath.includes("college") ? "college" : mapPath === "language" ? "language" : "undecided";
+                form.elements.languagePath.value = mapPath.startsWith("language") || mapPath === "study-work" ? "school" : "";
+                updateProfiles(); quiz.restore("japanese");
+            }
             const requestedWork = new URLSearchParams(location.search).get("work");
             const hasWorkEntry = JSGWorkGuide.options("en").workTarget.some(([id]) => id === requestedWork) && !new URLSearchParams(location.search).has("saved");
             if (hasWorkEntry) {
@@ -681,7 +694,7 @@
                 updateProfiles(); quiz.restore(requestedWork === "ssw" ? "workSector" : "workTarget");
             }
             const savedResult = JSON.parse(localStorage.getItem(resultKey) || "null");
-            if (!hasWorkEntry && validAnswers(savedResult) && location.hash === "#result" && !new URLSearchParams(location.search).has("saved")) {
+            if (!hasWorkEntry && !hasMapEntry && validAnswers(savedResult) && location.hash === "#result" && !new URLSearchParams(location.search).has("saved")) {
                 renderResult(savedResult, false);
                 flowController?.go(tripController ? 1 : 2);
             }

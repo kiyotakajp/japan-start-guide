@@ -9,6 +9,7 @@ const [html, sharedSource, routeSource, accountSyncSource, css] = await Promise.
     read("personal-route.html"), read("assets/js/script.js"), read("assets/js/personal-route.js"), read("assets/js/account-sync.js"), read("assets/css/personal-route.css")
 ]);
 const tick = async () => { for (let index = 0; index < 4; index += 1) await new Promise(setImmediate); };
+
 const catalogSource = await read("assets/js/guide-catalog.js");
 const institutionSource = await read("assets/js/institution-data.js");
 const collegeSource = await read("assets/js/college-data.js");
@@ -110,6 +111,22 @@ async function completeRoute(context, answers = {}) {
         if (school.options.length > 1) setValue(window, school, school.options[1].value);
     }
 }
+
+test("map handoff prefills a validated city and study goal without saving a result or changing account data", async t => {
+    for (const [city,path,target] of [["kyoto","language-university","university"],["yokohama","language-college","college"],["beppu","university","university"]]) {
+        const context = await fixture("ru",{url:`https://guide.example/personal-route.html?mapCity=${city}&mapPath=${path}`});
+        t.after(()=>context.dom.window.close());
+        const form = context.document.getElementById("routeForm");
+        assert.equal(form.elements.goal.value,"study"); assert.equal(form.elements.city.value,city);
+        assert.equal(form.elements.studyTarget.value,target);
+        assert.equal(form.dataset.quizQuestion,"japanese");
+        assert.equal(context.document.getElementById("routeResult").hidden,true);
+        assert.equal(context.window.localStorage.getItem("jsgPersonalRouteResultV1"),null);
+    }
+    const invalid = await fixture("ru",{url:"https://guide.example/personal-route.html?mapCity=not-a-city&mapPath=language-university"});
+    t.after(()=>invalid.dom.window.close());
+    assert.equal(invalid.document.getElementById("routeForm").dataset.quizQuestion,"goal");
+});
 
 test("new catalogue destinations and schools can be selected and restored in the personal route", async () => {
     for (const [city,type,id] of [["sapporo","language","language-17"],["nagoya","college","college-17"],["higashihiroshima","university","university-17"]]) {

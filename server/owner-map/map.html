@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive"><meta name="color-scheme" content="light dark">
+<title>Карта возможностей · Japan Start Guide</title>
+<script src="/assets/js/theme-init.js?v=production-v5"></script>
+<link rel="icon" href="/assets/images/ui/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/css/style.css?v=production-v5">
+<link rel="stylesheet" href="/assets/css/site-ui.css?v=move-layout-v2">
+<link rel="stylesheet" href="/owner/map-assets/leaflet.css">
+<link rel="stylesheet" href="/owner/map-assets/map.css">
+</head>
+<body class="site-refresh opportunity-page">
+<a class="site-skip-link" href="#mapMain" data-copy="skip">Перейти к карте</a>
+<header class="om-header">
+  <a class="logo" href="/index.html">Japan Start Guide<span class="site-brand-dot">.</span></a>
+  <nav aria-label="Навигация"><a href="/account.html" data-copy="cabinet">Мой кабинет</a><span class="om-current" data-copy="navMap">Карта возможностей</span></nav>
+  <div class="om-header-controls"><div class="om-languages" aria-label="Language"><button type="button" data-language="ru">RU</button><button type="button" data-language="en">EN</button><button type="button" data-language="jp">JP</button></div><button type="button" id="mapTheme" class="om-icon-button" aria-label="Переключить тему">◐</button></div>
+</header>
+<main id="mapMain" class="om-main" tabindex="-1">
+  <div class="om-heading"><div><p class="om-eyebrow" data-copy="eyebrow">Твоя Япония начинается с места</p><h1 data-copy="title">Карта возможностей</h1><p data-copy="intro">Выбери свой путь — посмотри, в каких городах есть подходящие варианты.</p></div><span class="om-private"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><span data-copy="private">Черновик · только для тебя</span></span></div>
+  <div class="om-mobile-tools"><button type="button" id="openFilters" data-copy="filters">Фильтры</button><div class="om-view-switch" role="group" aria-label="View"><button type="button" data-view="map" aria-pressed="true" data-copy="map">Карта</button><button type="button" data-view="list" aria-pressed="false"><span data-copy="list">Список</span> <span id="mobileCount"></span></button></div></div>
+  <div class="om-workspace" data-view="map" id="workspace">
+    <dialog open id="filtersPanel" class="om-filters" aria-labelledby="filtersTitle">
+      <div class="om-filter-heading"><h2 id="filtersTitle" data-copy="filtersTitle">Найди свой город</h2><button type="button" id="closeFilters" class="om-icon-button" aria-label="Закрыть">×</button></div>
+      <p class="om-muted" data-copy="filtersHint">Начни с цели. Остальное — по желанию.</p>
+      <form id="mapForm">
+        <fieldset><legend data-copy="pathLabel">Какой путь рассматриваешь?</legend><div id="pathChoices" class="om-paths"></div></fieldset>
+        <div class="om-divider"></div>
+        <label class="om-field"><span data-copy="teachingLabel">Язык основной программы</span><select name="teaching"><option value="any" data-copy="teachingAny">Любой / пока не знаю</option><option value="english" data-copy="teachingEnglish">Обучение на английском</option></select></label>
+        <p id="teachingHint" class="om-small"></p>
+        <fieldset><legend data-copy="fieldLabel">Что хочешь изучать?</legend><div id="fieldChoices" class="om-chips"></div><p class="om-small" data-copy="fieldsHint">Можно несколько. Подойдёт любое выбранное направление.</p></fieldset>
+        <details class="om-more"><summary data-copy="moreFilters">Регион и твой японский</summary>
+          <label class="om-field"><span data-copy="regionLabel">Регион Японии</span><select name="region" id="regionSelect"></select></label>
+          <label class="om-field"><span data-copy="japaneseLabel">Твой японский сейчас</span><select name="japanese" id="japaneseSelect"></select></label>
+          <p class="om-small" data-copy="japaneseHint">Это подсказка по подготовке, не проверка права на поступление.</p>
+        </details>
+        <button type="reset" class="om-reset" data-copy="reset">Сбросить условия</button>
+      </form>
+      <div class="om-filter-bottom"><span class="om-live-dot"></span><span data-copy="auto">Карта обновляется сразу</span></div>
+      <button type="button" id="applyMobileFilters" class="om-primary" data-copy="showResults">Посмотреть результаты</button>
+    </dialog>
+    <section class="om-map-panel" aria-label="Карта Японии">
+      <div id="opportunityMap" aria-label="Города Японии. Масштаб: плюс и минус; перемещение: стрелки."></div>
+      <div class="om-map-top"><span class="om-map-label"><span class="om-live-dot"></span><span data-copy="mapCaption">Учебные города Японии</span></span><button type="button" id="fitMap" data-copy="wholeJapan">Вся Япония</button></div>
+      <div class="om-map-legend"><span><i class="om-dot is-match"></i><span data-copy="legendMatch">Подходит по каталогу</span></span><span><i class="om-dot is-other"></i><span data-copy="legendOther">Другие условия</span></span><span><i class="om-dot is-empty"></i><span data-copy="legendEmpty">Пока нет данных</span></span><small class="om-cluster-hint" data-copy="clusterHint">В группе: подходят / всего. Нажми, чтобы приблизить.</small></div>
+      <div id="mapError" class="om-map-error" role="status" hidden><p data-copy="mapError">Карту не удалось загрузить. Список городов и фильтры по-прежнему работают.</p><button type="button" id="retryMap" data-copy="retry">Повторить</button></div>
+      <span class="om-map-tip" data-copy="mapTip">Точки — ориентир по городу, не адреса кампусов</span>
+    </section>
+    <section class="om-results" aria-labelledby="resultsTitle">
+      <div class="om-results-heading"><div><p class="om-eyebrow" data-copy="resultsEyebrow">Твои возможности</p><h2 id="resultsTitle"><span data-copy="found">Подходящие города</span> <span id="resultCount" class="om-count"></span></h2></div><p id="resultSummary" class="om-small" role="status" aria-live="polite"></p><div id="activeFilters" class="om-active"></div></div>
+      <div id="cityList" class="om-city-list"></div>
+      <div id="cityDetails" class="om-city-details" hidden></div>
+    </section>
+  </div>
+  <div class="om-explainer"><div><span class="om-step">01</span><p data-copy="step1">Выбери путь и интересы</p></div><div><span class="om-step">02</span><p data-copy="step2">Нажми на город на карте</p></div><div><span class="om-step">03</span><p data-copy="step3">Посмотри школы и собери маршрут</p></div></div>
+  <details class="om-source-note"><summary data-copy="limitsTitle">Что карта знает — и чего не обещает</summary><p data-copy="limits">Подбор только по каталогу сайта, не полный список Японии. Наличие школы и вуза не гарантирует поступление или перевод. Направления обычных программ взяты из описаний заведений: факультет и кампус уточняй отдельно. Английские программы проверяются по конкретному кампусу. Работа — дальнейшая цель, а не обещание вакансии. Сведения только по региону не превращаем в выдуманный адрес в ближайшем городе.</p><p>Made with <a href="https://www.naturalearthdata.com/about/terms-of-use/" target="_blank" rel="noopener noreferrer">Natural Earth</a> · <a href="https://leafletjs.com" target="_blank" rel="noopener noreferrer">Leaflet</a></p></details>
+</main>
+<div id="mapSessionNotice" role="alert" hidden></div>
+<noscript><p>Для интерактивной карты нужен JavaScript. <a href="/move.html#study">Открыть каталог</a></p></noscript>
+<script src="/owner/map-assets/leaflet.js"></script>
+<script src="/assets/js/guide-catalog.js?v=catalog-sep2026"></script>
+<script src="/assets/js/institution-data.js?v=catalog-sep2026"></script>
+<script src="/assets/js/college-data.js?v=colleges-v1"></script>
+<script src="/assets/js/school-fees.js?v=owner-map-v1"></script>
+<script src="/assets/js/school-profiles.js?v=owner-map-v1"></script>
+<script src="/assets/js/tuition-estimate.js?v=owner-map-v1"></script>
+<script src="/assets/js/english-programs.js?v=study-explorer-v1"></script>
+<script src="/owner/map-assets/model.js"></script>
+<script src="/owner/map-assets/copy.js"></script>
+<script src="/owner/map-assets/map.js"></script>
+</body></html>

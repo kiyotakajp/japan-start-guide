@@ -460,6 +460,27 @@ export function createApp({ database, config, mailer = null, exchangeRates = cre
     };
     const protectWrite = [writeLimiter, requireAuth, requireCsrf];
 
+    // Experimental pages live OUTSIDE /assets and the public HTML allowlist.
+    // Every file, including the map data and JS, requires a live owner session.
+    app.use("/owner", (_req, res, next) => {
+        res.setHeader("Cache-Control", "private, no-store");
+        res.setHeader("X-Robots-Tag", "noindex, nofollow, noarchive");
+        res.vary("Cookie");
+        next();
+    }, asyncRoute(async (req, res, next) => {
+        if (!req.siteSessionChecked) req.auth = await loadSession(req, database);
+        if (!isSiteOwner(req.auth, siteAccess)) return res.status(404).type("text/plain").send("Not found");
+        next();
+    }));
+    app.get("/api/owner-tools", requireAuth, (req, res) => {
+        res.vary("Cookie");
+        res.json({ tools: isSiteOwner(req.auth, siteAccess) ? [{ id: "opportunity-map", href: "/owner/map.html" }] : [] });
+    });
+    app.get("/owner/map.html", (_req, res) => res.sendFile(join(projectRoot, "server", "owner-map", "map.html"), { cacheControl: false }));
+    app.use("/owner/map-assets", express.static(join(projectRoot, "server", "owner-map", "assets"), {
+        index: false, dotfiles: "deny", fallthrough: false, etag: false, lastModified: false, cacheControl: false
+    }));
+
     app.get("/api/exchange-rates", async (_req, res) => {
         try { res.json(await exchangeRates()); }
         catch { res.status(503).json({ error: { code: "RATES_UNAVAILABLE", message: "Reference rates are temporarily unavailable" } }); }

@@ -18,6 +18,56 @@ const ownerToken = "o".repeat(43), guestToken = "g".repeat(43);
 const resetToken = "r".repeat(43);
 const row = rows => ({ rows, rowCount: rows.length });
 
+test("owner map is protected independently while the public site remains open", async () => {
+    const { app, sessions } = fixture("public");
+    const paths = ["/owner/map.html", "/owner/map-assets/map.js", "/owner/map-assets/model.js", "/owner/map-assets/copy.js", "/owner/map-assets/map.css", "/owner/map-assets/geography.json", "/owner/map-assets/leaflet.js"];
+    for (const path of paths) {
+        for (const token of [null, guestToken, "expired", ownerEmail]) {
+            let req = request(app).get(path);
+            if (token) req = req.set("Cookie", `jsg_session=${token}`);
+            const result = await req.expect(404);
+            assert.match(result.headers["cache-control"], /private, no-store/);
+            assert.match(result.headers.vary, /Cookie/);
+            assert.doesNotMatch(result.text, /opportunityMap|JSGOpportunityMap|FeatureCollection/);
+        }
+        const result = await request(app).get(path).set("Cookie", `jsg_session=${ownerToken}`).expect(200);
+        assert.match(result.headers["cache-control"], /private, no-store/);
+        assert.match(result.headers["x-robots-tag"], /noindex/);
+        await request(app).head(path).expect(404);
+        await request(app).head(path).set("Cookie", `jsg_session=${ownerToken}`).expect(200);
+    }
+    await request(app).get("/index.html").expect(200);
+    await request(app).get("/move.html").expect(200);
+    sessions.delete(digest(ownerToken));
+    await request(app).get("/owner/map.html").set("Cookie", `jsg_session=${ownerToken}`).expect(404);
+});
+
+test("owner-map links are a server capability, not an editor right or client-side email flag", async () => {
+    const { app } = fixture("public");
+    await request(app).get("/api/owner-tools").expect(401);
+    const subscriber = await request(app).get("/api/owner-tools").set("Cookie", `jsg_session=${guestToken}`).expect(200);
+    assert.deepEqual(subscriber.body.tools, []);
+    const owner = await request(app).get("/api/owner-tools").set("Cookie", `jsg_session=${ownerToken}`).expect(200);
+    assert.deepEqual(owner.body.tools, [{id:"opportunity-map",href:"/owner/map.html"}]);
+    assert.match(owner.headers["cache-control"], /no-store/);
+    const html = await request(app).get("/account.html").expect(200);
+    assert.doesNotMatch(html.text, /href=["']\/owner\//);
+});
+
+test("owner preview cannot be reached through static paths, casing, spoofed roles or a cached owner response", async () => {
+    const { app } = fixture("public", true);
+    for (const path of ["/owner/map.html?owner=true", "/OWNER/map.html", "/owner/map-assets/../map.html", "/owner/map-assets/%2e%2e/map.html", "/owner/map-assets/%2e%2e%2fmap.html", "/server/owner-map/map.html", "/assets/server/owner-map/map.html", "/assets/%2e%2e/server/owner-map/map.html"]) {
+        const result = await request(app).get(path).set("X-User-Role","owner").set("X-Owner-Email",ownerEmail);
+        assert.ok([400,403,404].includes(result.status), `${path}: ${result.status}`);
+        assert.doesNotMatch(result.text, /opportunityMap|JSGOpportunityMap/);
+    }
+    const result = await request(app).get("/owner/map.html").set("Cookie", `jsg_session=${ownerToken}`).expect(200);
+    await request(app).get("/owner/map.html").set("If-None-Match", result.headers.etag || '"owner"').expect(404);
+    const privateApp = fixture("owner-only").app;
+    await request(privateApp).get("/owner/map.html").expect(503);
+    await request(privateApp).get("/owner/map.html").set("Cookie", `jsg_session=${ownerToken}`).expect(200);
+});
+
 function fixture(mode = "owner-only", production = false) {
     const calls = [], emails = [], sessions = new Map();
     const owner = { id: "11111111-1111-4111-8111-111111111111", email: ownerEmail, email_verified_at: new Date().toISOString(), language: "ru", display_name: "Owner", password_hash: passwordHash };

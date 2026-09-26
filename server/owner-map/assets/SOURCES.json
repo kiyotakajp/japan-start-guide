@@ -1,0 +1,23 @@
+{
+  "generated": "2026-09-26",
+  "sources": [
+    {
+      "url": "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js",
+      "sha256": "20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+    },
+    {
+      "url": "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css",
+      "sha256": "p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+    },
+    {
+      "url": "https://unpkg.com/leaflet@1.9.4/LICENSE",
+      "sha256": "U+jcJYYgFOQyR0HKGPvjYR4R1C72n1n4bqjFOJZH1Ms="
+    },
+    {
+      "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_50m_admin_0_countries.geojson",
+      "sha256": "PkWPwDatCmZBHywebKxJxde/uByxEjvFE7IlEaK3/es="
+    }
+  ],
+  "geographyLicense": "Natural Earth public domain",
+  "leafletLicense": "BSD-2-Clause"
+}

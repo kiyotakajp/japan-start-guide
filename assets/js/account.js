@@ -528,6 +528,7 @@ function setFormBusy(form, busy) {
 }
 
 function showLoggedOut() {
+    document.getElementById("ownerMapLink")?.remove();
     window.JSGSavedNotes?.reset();
     accountElements.savedList.replaceChildren();
     plannerEl("overviewSaved").replaceChildren();
@@ -589,6 +590,17 @@ async function showLoggedIn(payload, noticeKey) {
     accountElements.userEmail.textContent = payload.user.email;
     accountElements.profileForm.elements.displayName.value = payload.user.displayName;
     accountElements.profileForm.elements.language.value = payload.user.language;
+    // Only the server can grant this capability. No email/role check in the UI.
+    document.getElementById("ownerMapLink")?.remove();
+    const ownerToolsUser = payload.user.id;
+    accountApi("/api/owner-tools").then(({ tools }) => {
+        if (accountState.user?.id !== ownerToolsUser || !tools?.some(tool => tool.id === "opportunity-map" && tool.href === "/owner/map.html")) return;
+        document.getElementById("ownerMapLink")?.remove();
+        const link = document.createElement("a");
+        link.id = "ownerMapLink"; link.href = "/owner/map.html"; link.className = "planner-link";
+        link.textContent = currentLanguage === "en" ? "◇ Opportunity map · private preview" : currentLanguage === "jp" ? "◇ 進路マップ・非公開プレビュー" : "◇ Карта возможностей · только для тебя";
+        document.querySelector(".planner-sidebar-bottom")?.prepend(link);
+    }).catch(() => {});
     try {
         await loadAccountData();
         if (!accountState.user) return;
