@@ -1,6 +1,6 @@
-// Operational switch. Keep public until the owner explicitly says to close.
+// Closed at the owner's request on 2026-09-27. Reopen ONLY on explicit instruction.
 // See docs/PRIVATE_ACCESS.md before changing this value or deploying it.
-export const defaultSiteAccessMode = "public"; // "public" | "owner-only"
+export const defaultSiteAccessMode = "owner-only"; // "public" | "owner-only"
 
 export function siteAccessSettings(environment = {}) {
     const mode = environment.SITE_ACCESS_MODE ?? defaultSiteAccessMode;

@@ -1,8 +1,9 @@
 # Private maintenance access
 
-Prepared on 2026-09-26. **Current default: public. Do not close the site until the
-owner explicitly requests it** (for example, «закрываем»). Preparing this feature
-does not authorize enabling it now, disabling user accounts or deleting data.
+Enabled at the owner's explicit request on 2026-09-27. **Current default:
+owner-only. Do not reopen until the owner explicitly says to open the site.**
+Adding the opportunity map to normal navigation does NOT authorize reopening.
+Do not disable accounts or delete data as part of maintenance.
 
 ## How the switch works
 

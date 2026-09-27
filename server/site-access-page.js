@@ -1,14 +1,14 @@
 // Static shell only: no account data, email address, requested URL or token is interpolated.
 export const privateAccessPage = `<!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex,nofollow,noarchive"><title>Сайт на обновлении — Japan Start Guide</title>
+<meta name="robots" content="noindex,nofollow,noarchive"><title>Технические работы — Japan Start Guide</title>
 <link rel="stylesheet" href="/assets/css/site-access.css"><script src="/assets/js/site-access.js" defer></script></head>
 <body><main class="access-card">
 <p class="brand">JAPAN START GUIDE</p>
 <div class="access-symbol" aria-hidden="true">↗</div>
 <p class="eyebrow">Вернёмся с обновлениями</p>
-<h1>Спасибо за участие<br>в тестировании</h1>
-<p class="intro">Сейчас сайт закрыт на доработку. Мы разбираем ваши замечания и делаем следующий шаг удобнее.</p>
+<h1>Технические работы</h1>
+<p class="intro">Сейчас сайт закрыт на доработку. Спасибо за участие в тестировании: мы разбираем ваши замечания и делаем планирование поездки удобнее.</p>
 <p class="note">Данные аккаунтов не удалены. О следующем открытии сообщим отдельно.</p>
 <details id="ownerAccess"><summary>Вход владельца</summary>
 <p class="form-hint">На время доработки доступ есть только у аккаунта владельца.</p>
