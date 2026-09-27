@@ -6,7 +6,7 @@ const read = path => readFile(new URL(`../${path}`,import.meta.url),"utf8");
 const sources = await Promise.all(["assets/js/guide-catalog.js","assets/js/institution-data.js","assets/js/college-data.js","assets/js/school-fees.js","assets/js/school-profiles.js","assets/js/tuition-estimate.js","assets/js/english-programs.js","server/owner-map/assets/photos.js","server/owner-map/assets/model.js","server/owner-map/assets/copy.js"].map(read));
 const html = await read("server/owner-map/map.html"), ui = await read("server/owner-map/assets/map.js");
 function fixture(t, query = "", language = "ru") {
-    const dom = new JSDOM(html,{url:`https://example.test/owner/map.html${query}`,runScripts:"outside-only",pretendToBeVisual:true});
+    const dom = new JSDOM(html,{url:`https://example.test/map.html${query}`,runScripts:"outside-only",pretendToBeVisual:true});
     t.after(()=>dom.window.close());
     const w = dom.window;
     w.localStorage.setItem("siteLanguage",language);
@@ -14,7 +14,7 @@ function fixture(t, query = "", language = "ru") {
     w.HTMLDialogElement.prototype.show = function(){this.open=true;};
     w.HTMLDialogElement.prototype.showModal = function(){this.open=true;};
     w.HTMLDialogElement.prototype.close = function(){this.open=false;};
-    w.fetch = async ()=>({ok:true,status:200,json:async()=>({tools:[{id:"opportunity-map"}]})});
+    w.fetch = async ()=>({ok:true,status:200,json:async()=>({available:true})});
     for (const source of sources) w.eval(source);
     return {w,d:w.document,M:w.JSGOpportunityMap,start:()=>w.eval(ui)};
 }
@@ -172,23 +172,37 @@ test("all three interface languages and malicious URL values render as safe text
         if(language!=="ru") assert.doesNotMatch(d.querySelector("#resultsTitle").textContent,/[А-Яа-я]/);
     }
 });
-test("expired owner access clears the loaded preview on return to the tab", async t=>{
+test("maintenance clears an already loaded map on return to the tab", async t=>{
     const {w,d,start} = fixture(t); start();
-    w.fetch = async()=>({ok:false,status:401,json:async()=>({})});
+    w.fetch = async()=>({ok:false,status:503,json:async()=>({error:{code:"SITE_PRIVATE"}})});
     w.dispatchEvent(new w.Event("pageshow"));
     await new Promise(setImmediate);
     assert.equal(d.querySelector("#mapMain").hidden,true);
     assert.equal(d.querySelector("#mapSessionNotice").hidden,false);
 });
-test("private map sources are local and presentation respects reduced motion and mobile layout", async()=>{
+test("map sources are local and presentation respects reduced motion and mobile layout", async()=>{
     const geography = JSON.parse(await read("server/owner-map/assets/geography.json"));
     assert.equal(geography.features.length,6);
     assert.ok(geography.features.some(f=>f.properties.name==="Japan"));
     assert.doesNotMatch(html,/<script[^>]+https?:|\bonclick=/);
-    assert.match(html,/noindex,nofollow,noarchive/);
+    assert.doesNotMatch(html,/\/owner\/map-assets|Черновик · только для тебя/);
+    assert.match(html,/name="description"/);
     const css = await read("server/owner-map/assets/map.css");
     assert.match(css,/prefers-reduced-motion/); assert.match(css,/max-width: 720px/);
     assert.doesNotMatch(ui,/\.geolocation|tileLayer|\.innerHTML\s*=\s*location/);
+});
+
+test("public map does not require owner capability or sign-in, and retains filters after access check", async t=>{
+    const {w,d,start} = fixture(t,"?teaching=both&field=it");
+    const requests = [];
+    w.fetch = async path=>{ requests.push(path); return {ok:true,status:200,json:async()=>({available:true})}; };
+    start(); w.dispatchEvent(new w.Event("pageshow"));
+    await new Promise(setImmediate);
+    assert.ok(requests.includes("/api/map-access"));
+    assert.ok(!requests.includes("/api/owner-tools"));
+    assert.equal(d.querySelector("#mapMain").hidden,false);
+    assert.equal(d.querySelectorAll('[data-teaching][aria-pressed="true"]').length,2);
+    assert.equal(d.querySelector('#mapSessionNotice').hidden,true);
 });
 
 test("all mapped cities have local photos; new photographs retain their source, author and licence", async t=>{

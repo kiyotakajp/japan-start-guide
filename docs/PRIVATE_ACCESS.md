@@ -53,6 +53,10 @@ email. Existing subscriber sessions cannot enter the private site.
 On an explicit reopening request, change `defaultSiteAccessMode` back to `public`
 (or reconcile the hosting override), test, commit, deploy, and verify guest HTML
 and `/api/videos` return 200. Never delete the maintenance feature to reopen.
+The normal map `/map.html` and `/map-assets/*` are already integrated behind this
+same gate and should become available without login when reopening is explicitly
+authorized. Update the release-specific `maintenance release stays closed...`
+test only as part of that explicit reopening; keep the tests for both modes.
 No migration, deletion, session purge or data import is part of either operation.
 
 ## Access boundary and recovery

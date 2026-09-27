@@ -1,24 +1,30 @@
-# Owner-only opportunity map
+# Opportunity map (integrated, site closed for maintenance)
 
-Preview route: `/owner/map.html`. The rest of the site stays PUBLIC. This feature
-does not enable the separate whole-site maintenance switch.
+2026-09-27: the owner requested whole-site closure FIRST, then integration of the
+map for the next public release. `/map.html` is now the normal entry point, linked
+from all main navigation bars, the home page and the cabinet. **Keep the site
+owner-only until an explicit reopening request. Map integration is not reopening.**
 
 ## Access boundary
 
-- `/owner/*` is guarded before page/static dispatch with the existing live,
-  verified owner account (`siteAccess.ownerEmail`). No passwords, shared secret
-  links, client email checks, new database roles or subscriber changes.
-- All preview HTML, CSS, code, map geometry and vendored Leaflet files live under
-  `server/owner-map`, outside public `/assets`. Docker already includes `server`.
-- Non-owners (including video editors) and guests receive 404 for preview files.
-- Owner responses/errors use `private, no-store`, `Vary: Cookie`, noindex.
-- `/api/owner-tools` returns the link only for the verified owner. The cabinet
-  inserts it in the sidebar after this response; logout removes it. The map
-  rechecks access when the tab returns and every minute. An already-viewed copy,
-  screenshot or source in a public Git repository cannot be made secret by this
-  application boundary. No private account content or credentials are embedded.
-- Owner account remains the existing configured owner. Do not change the
-  allowlist, enable public map navigation, or remove the gate without approval.
+- `/map.html`, `/map-assets/*` and `/api/map-access` are registered AFTER the
+  whole-site maintenance gate. In owner-only mode guests and existing subscriber
+  sessions receive 503; only the existing verified owner gets content. The mode
+  is not changed by feature routes, query strings or navigation links.
+- In explicit public mode, those routes need no account or database lookup.
+  The page and all map assets use `private, no-store` and `Vary: Cookie`, so a
+  later closure cannot be bypassed by a conditional cached-owner response.
+- Source files remain in `server/owner-map` (included by Docker). That directory
+  name is historical, not the current access policy. No credentials or private
+  account data are in the map bundle. Photo credits and source licences remain.
+- Legacy `/owner/map.html`, `/owner/map-assets/*` and `/api/owner-tools` still
+  require the verified owner in public mode for old bookmarks/clients. The
+  current UI uses normal map links, not duplicate private-preview links.
+- The map rechecks `/api/map-access` on return to the tab and every minute,
+  clearing the loaded view on maintenance/revocation. Previously downloaded
+  content and screenshots cannot be revoked by any server-side switch.
+- Do not change the owner allowlist or reopen the site as part of map work.
+  See `docs/PRIVATE_ACCESS.md` for closure and explicit reopening instructions.
 
 ## Data and matching
 
@@ -79,6 +85,13 @@ References checked 2026-09-26:
 
 ## QA
 
+Integration verified 2026-09-27: all 347 tests pass, 69 JavaScript files syntax
+checked. Includes public-mode guest/subscriber map access without database reads,
+owner-only maintenance for all new routes/assets and old subscriber sessions,
+revocation, cache/HEAD/path checks, map availability polling, shared navigation,
+RU/EN/JP labels and the existing catalogue/filter/route regressions. Public-mode
+verification is local/in-memory only; production remains closed.
+
 `node --test test/opportunity-map.test.js test/site-access.test.js test/personal-route.test.js`
 and the full `node --test` suite. Test guest/subscriber/editor, owner, revoked
 sessions, HEAD, cache validators, encoded/static paths, public-mode isolation,
@@ -95,7 +108,7 @@ English + business + language-to-university chain, Kyoto tariff/source cards,
 map clusters and no-data Nara, route handoff, no horizontal overflow or console
 errors. The preview fixture and its credentials are local test data only.
 
-## Filter / city visual polish (2026-09-26)
+## Previous filter / city visual polish (2026-09-26)
 
 Filter header and result-count action stay fixed; only the form scrolls. Paths
 have distinct selected states, icons and count badges. Interest chips retain

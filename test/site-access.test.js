@@ -18,6 +18,65 @@ const ownerToken = "o".repeat(43), guestToken = "g".repeat(43);
 const resetToken = "r".repeat(43);
 const row = rows => ({ rows, rowCount: rows.length });
 
+test("maintenance release stays closed by default until an explicit reopening", () => {
+    assert.equal(defaultSiteAccessMode,"owner-only");
+    assert.match(privateAccessPage,/<h1>Технические работы<\/h1>/);
+});
+
+test("normal map entry is public only in explicit public mode, with no account lookup", async () => {
+    const f = fixture("public");
+    const paths = ["/map.html", "/map-assets/map.js", "/map-assets/map.css", "/map-assets/model.js", "/map-assets/copy.js", "/map-assets/photos.js", "/map-assets/geography.json", "/map-assets/leaflet.js", "/map-assets/leaflet.css", "/map-assets/cities/nagano.jpg", "/api/map-access"];
+    for (const path of paths) {
+        for (const token of [null,guestToken]) {
+            const req = request(f.app).get(path); if (token) req.set("Cookie",`jsg_session=${token}`);
+            const res = await req.expect(200);
+            assert.match(res.headers["cache-control"],/private, no-store/);
+            assert.match(res.headers.vary,/Cookie/);
+        }
+        await request(f.app).head(path).expect(200);
+    }
+    assert.equal(f.calls.length,0,"map browsing must not depend on accounts or write data");
+    const html = (await request(f.app).get("/map.html")).text;
+    assert.match(html,/id="opportunityMap"/);
+    assert.doesNotMatch(html,/Черновик|только для тебя|\/owner\/map-assets/);
+    assert.deepEqual((await request(f.app).get("/api/map-access")).body,{available:true});
+});
+
+test("maintenance protects the normal map and every asset even from existing subscriber sessions", async () => {
+    const f = fixture("owner-only",true);
+    const paths = ["/map.html", "/map.html?owner=true", "/map-assets/map.js", "/map-assets/model.js", "/map-assets/map.css", "/map-assets/geography.json", "/map-assets/photos.js", "/map-assets/cities/nagano.jpg", "/api/map-access"];
+    for(const path of paths) {
+        const owner = await request(f.app).get(path).set("Cookie",`jsg_session=${ownerToken}`).expect(200);
+        assert.match(owner.headers["cache-control"],/private, no-store/);
+        for(const token of [null,guestToken]) {
+            for(const method of ["get","head"]) {
+                const req = request(f.app)[method](path).set("If-None-Match",owner.headers.etag || '"cached-owner"');
+                if(token) req.set("Cookie",`jsg_session=${token}`);
+                const res = await req.expect(503);
+                assert.match(res.headers["cache-control"],/private, no-store/);
+                if(method==="get") assert.doesNotMatch(res.text,/opportunityMap|JSGOpportunityMap|FeatureCollection/);
+            }
+        }
+    }
+    for(const path of ["/map-assets/../map.html","/map-assets/%2e%2e%2fmap.html","/MAP.html","/api/map-access?owner=true"]) await request(f.app).get(path).expect(503);
+    f.sessions.delete(digest(ownerToken));
+    await request(f.app).get("/map.html").set("Cookie",`jsg_session=${ownerToken}`).expect(503);
+    await request(f.app).get("/api/map-access").set("Cookie",`jsg_session=${ownerToken}`).expect(503);
+});
+
+test("all main pages link to the normal map and the cabinet has no duplicate private tool link", async () => {
+    const f = fixture("public");
+    for(const page of ["index","move","travel","services","account","videos","personal-route"]) {
+        const res = await request(f.app).get(`/${page}.html`).expect(200);
+        const dom = new JSDOM(res.text);
+        assert.equal(dom.window.document.querySelectorAll('#siteNavigation a[href="map.html"]').length,1,page);
+        if(page==="account") assert.equal(dom.window.document.querySelectorAll('.planner-sidebar-bottom a[href="map.html"]').length,1);
+        dom.window.close();
+    }
+    const source = await readFile(new URL("../assets/js/account.js",import.meta.url),"utf8");
+    assert.doesNotMatch(source,/ownerMapLink|\/api\/owner-tools/);
+});
+
 test("owner map is protected independently while the public site remains open", async () => {
     const { app, sessions } = fixture("public");
     const paths = ["/owner/map.html", "/owner/map-assets/map.js", "/owner/map-assets/model.js", "/owner/map-assets/copy.js", "/owner/map-assets/map.css", "/owner/map-assets/geography.json", "/owner/map-assets/leaflet.js", "/owner/map-assets/photos.js", "/owner/map-assets/cities/nagano.jpg"];

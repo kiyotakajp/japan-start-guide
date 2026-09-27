@@ -481,6 +481,19 @@ export function createApp({ database, config, mailer = null, exchangeRates = cre
         index: false, dotfiles: "deny", fallthrough: false, etag: false, lastModified: false, cacheControl: false
     }));
 
+    // Normal site feature, still AFTER the whole-site maintenance gate above.
+    // Public mode needs no account/DB lookup; maintenance still requires the owner.
+    const mapNoStore = (_req, res, next) => {
+        res.setHeader("Cache-Control", "private, no-store");
+        res.vary("Cookie");
+        next();
+    };
+    app.get("/api/map-access", mapNoStore, (_req, res) => res.json({ available: true }));
+    app.get("/map.html", mapNoStore, (_req, res) => res.sendFile(join(projectRoot, "server", "owner-map", "map.html"), { cacheControl: false, etag: false, lastModified: false }));
+    app.use("/map-assets", mapNoStore, express.static(join(projectRoot, "server", "owner-map", "assets"), {
+        index: false, dotfiles: "deny", fallthrough: false, etag: false, lastModified: false, cacheControl: false
+    }));
+
     app.get("/api/exchange-rates", async (_req, res) => {
         try { res.json(await exchangeRates()); }
         catch { res.status(503).json({ error: { code: "RATES_UNAVAILABLE", message: "Reference rates are temporarily unavailable" } }); }

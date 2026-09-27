@@ -66,7 +66,7 @@
     }
     function thumbnail(city, cover = false) {
         const photo = photos[city.id];
-        const src = photo && /^\/owner\/map-assets\/cities\/[a-z]+\.jpg$/.test(photo.src) ? photo.src : images.has(city.id) ? `/assets/images/travel/${city.id}-card.webp` : null;
+        const src = photo && /^\/map-assets\/cities\/[a-z]+\.jpg$/.test(photo.src) ? photo.src : images.has(city.id) ? `/assets/images/travel/${city.id}-card.webp` : null;
         if (src) {
             const img = `<img class="${cover ? "om-detail-cover" : "om-city-thumb"}" src="${esc(src)}" alt="${cover ? esc(name(city)) : ""}" loading="lazy" decoding="async" width="${cover ? 400 : 90}" height="${cover ? 150 : 80}">`;
             return cover && photo ? `<figure class="om-city-photo">${img}<figcaption class="om-photo-credit">${esc(t("photo"))}: ${photoCredit(city)}</figcaption></figure>` : img;
@@ -206,7 +206,7 @@
                 map.on("zoomend moveend", renderMarkers);
                 new ResizeObserver(() => map?.invalidateSize({pan:false})).observe($("opportunityMap"));
             }
-            const response = await fetch("/owner/map-assets/geography.json",{credentials:"same-origin",cache:"no-store"});
+            const response = await fetch("/map-assets/geography.json",{credentials:"same-origin",cache:"no-store"});
             if (!response.ok) throw new Error("Map data unavailable");
             const data = await response.json();
             if (locked) return;
@@ -263,12 +263,12 @@
     $("retryMap").addEventListener("click",startMap);
     async function checkAccess() {
         try {
-            const response = await fetch("/api/owner-tools",{credentials:"same-origin",cache:"no-store"});
+            const response = await fetch("/api/map-access",{credentials:"same-origin",cache:"no-store"});
             const payload = await response.json();
-            if ((response.status === 401 || response.status === 403 || response.status === 503) || response.ok && !payload.tools?.some(tool => tool.id === "opportunity-map")) {
+            if ((response.status === 401 || response.status === 403 || response.status === 503) || response.ok && payload.available !== true) {
                 locked = true; map?.remove(); map = null;
                 $("mapMain").hidden = true; if (panel.open) panel.close();
-                $("mapSessionNotice").innerHTML = `<p>${esc(t("expired"))}</p><a href="/account.html">${esc(t("cabinet"))}</a>`; $("mapSessionNotice").hidden = false;
+                $("mapSessionNotice").innerHTML = `<p>${esc(t("expired"))}</p><a href="/">${esc(t("home"))}</a>`; $("mapSessionNotice").hidden = false;
             }
         } catch { /* A temporary network failure never grants new server access. */ }
     }

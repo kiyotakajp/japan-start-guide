@@ -37,7 +37,7 @@ for (const [id,title] of Object.entries(selected)) {
     const bytes = Buffer.from(await downloaded.arrayBuffer());
     if(bytes.length>2_000_000 || bytes[0]!==255 || bytes[1]!==216) throw new Error(`Unexpected JPEG: ${title}`);
     await writeFile(new URL(`${id}.jpg`,directory),bytes);
-    result[id] = {src:`/owner/map-assets/cities/${id}.jpg`,title:title.slice(5),author:plain(meta.Artist?.value)||"Wikimedia Commons contributor",license,
+    result[id] = {src:`/map-assets/cities/${id}.jpg`,title:title.slice(5),author:plain(meta.Artist?.value)||"Wikimedia Commons contributor",license,
         licenseUrl:meta.LicenseUrl?.value ? cleanUrl(meta.LicenseUrl.value) : "https://creativecommons.org/publicdomain/mark/1.0/",
         source:cleanUrl(info.descriptionurl),download:asset,sha256:createHash("sha256").update(bytes).digest("hex"),
         checked:new Date().toISOString().slice(0,10),changes:"Commons thumbnail; CSS display crop only"};

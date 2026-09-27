@@ -5,7 +5,7 @@ import { runInContext } from "node:vm";
 import { JSDOM, VirtualConsole } from "jsdom";
 
 const pages = ["index", "move", "travel", "videos", "services", "account", "personal-route"];
-const navPages = ["index", "move", "travel", "videos", "services", "account"];
+const navPages = ["index", "move", "map", "travel", "videos", "services", "account"];
 const read = (path) => readFile(new URL(`../${path}`, import.meta.url), "utf8");
 const markup = Object.fromEntries(await Promise.all(pages.map(async (page) => [page, await read(`${page}.html`)])));
 const scripts = Object.fromEntries(await Promise.all(["script", "site-ui", "travel", "move-detail-copy", "move", "services", "personal-route"].map(async (name) => [name, await read(`assets/js/${name}.js`)])));
@@ -984,7 +984,8 @@ test("home distinguishes one personal quiz from three informational guides in ev
         assert.equal(d.querySelectorAll('.ui-home-hero .btn-primary').length, 1);
         assert.equal(start.getAttribute("aria-describedby"), "homeRouteHint homeRouteNote");
         for (const id of ["homeRouteHint", "homeRouteNote"]) assert.ok(d.getElementById(id).textContent.trim());
-        assert.equal(d.querySelector('.home-explore-links a').getAttribute("href"), "#paths");
+        assert.equal(d.querySelector('.home-explore-links a[data-i18n="homeBrowse"]').getAttribute("href"), "#paths");
+        assert.equal(d.querySelector('.home-explore-links a[data-i18n="homeMapLink"]').getAttribute("href"), "map.html");
         assert.deepEqual([...d.querySelectorAll('.journey-card')].map((a) => a.getAttribute("href")), ["move.html#study", "move.html#work", "travel.html"]);
         assert.equal(d.querySelectorAll('#paths a[href*="personal-route"]').length, 0);
         const guide = d.getElementById("paths").textContent;

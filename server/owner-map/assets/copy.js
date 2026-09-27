@@ -8,7 +8,7 @@
         skip: ["Перейти к карте", "Skip to map", "地図へ移動"], cabinet: ["Мой кабинет", "My account", "マイページ"], navMap: ["Карта возможностей", "Opportunity map", "進路マップ"],
         eyebrow: ["Твоя Япония начинается с места", "Find your place in Japan", "日本での自分の場所を見つけよう"], title: ["Карта возможностей", "Your Japan, mapped", "日本の進路マップ"],
         intro: ["Выбери свой путь — посмотри, в каких городах есть подходящие варианты.", "Choose a path. Discover cities with options that fit.", "進路を選んで、条件に合う都市を見つけましょう。"],
-        private: ["Черновик · только для тебя", "Draft · owner only", "下書き・所有者限定"], filters: ["Фильтры", "Filters", "条件"], map: ["Карта", "Map", "地図"], list: ["Список", "List", "一覧"],
+        home: ["Главная", "Home", "ホーム"], filters: ["Фильтры", "Filters", "条件"], map: ["Карта", "Map", "地図"], list: ["Список", "List", "一覧"],
         filtersTitle: ["Найди свой город", "Find your city", "都市を探す"], filtersHint: ["Начни с цели. Остальное — по желанию.", "Start with your goal. Everything else is optional.", "まず目的から。その他は任意です。"],
         pathLabel: ["Какой путь рассматриваешь?", "Which path interests you?", "どの進路を考えていますか？"],
         all: ["Пока знакомлюсь", "Explore all options", "まず選択肢を見る"], language: ["Языковая школа", "Language school", "日本語学校"],
@@ -59,7 +59,7 @@
         step1: ["Выбери путь и интересы", "Choose your path and interests", "進路と分野を選ぶ"], step2: ["Нажми на город на карте", "Pick a city on the map", "地図で都市を選ぶ"], step3: ["Посмотри школы и собери маршрут", "Explore schools and build your plan", "学校を確認しプランを作る"],
         limitsTitle: ["Что карта знает — и чего не обещает", "What this map knows — and its limits", "地図の情報と限界"],
         limits: ["Подбор только по каталогу сайта, не полный список Японии. Наличие школы и вуза не гарантирует поступление или перевод. Направления обычных программ взяты из описаний заведений: факультет и кампус уточняй отдельно. Английские программы проверяются по конкретному кампусу. Работа — дальнейшая цель, а не обещание вакансии. Сведения только по региону не превращаем в выдуманный адрес в ближайшем городе.", "Site catalogue only, not all Japan. Schools in one city do not guarantee admission or transfer. General fields come from institution descriptions; confirm faculty and campus. English programmes match a specific campus. Work is a future goal, not a job offer. Region-only records are not treated as campuses in a nearby city.", "サイトのカタログのみで、日本全体の一覧ではありません。同じ都市に学校があっても入学・編入を保証しません。一般分野は学校の説明に基づき、学部・キャンパスは別途確認。英語課程は対象キャンパスで照合。就職は将来の目標で求人ではありません。地域のみの記録を近くの都市のキャンパスと見なしません。"],
-        expired: ["Доступ к черновику нужно подтвердить. Войди в аккаунт владельца и открой карту снова.", "Please sign in as the owner and reopen this preview.", "所有者のアカウントでログインし、再度プレビューを開いてください。"],
+        expired: ["Сайт временно закрыт на технические работы. Владелец может войти через главную страницу.", "The site is temporarily closed for maintenance. The owner can sign in from the home page.", "メンテナンスのため一時休止中です。所有者はホームページからログインできます。"],
         remove: ["Убрать", "Remove", "解除"], close: ["Закрыть", "Close", "閉じる"], theme: ["Переключить тему", "Switch theme", "テーマ切替"], mapAria: ["Карта городов Японии", "Map of Japanese cities", "日本の都市地図"]
     };
     root.JSGMapCopy = (language, key, values = {}) => {

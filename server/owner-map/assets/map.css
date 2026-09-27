@@ -1,4 +1,4 @@
-/* Private explorer. Shared site tokens, no changes to public page layouts. */
+/* Opportunity explorer. Shared site tokens, isolated page layouts. */
 html body.opportunity-page { --om-good: #167b68; --om-good-soft: #e3f4ed; --om-ocean: #e0ebf6; --om-land: #fdfdff; --om-coast: #aabbd5; }
 html[data-theme="dark"] body.opportunity-page { --om-good: #71dbc0; --om-good-soft: #213f42; --om-ocean: #172b43; --om-land: #384761; --om-coast: #6a7c9f; }
 .opportunity-page *, .opportunity-page *::before, .opportunity-page *::after { box-sizing: border-box; }
@@ -11,7 +11,7 @@ html[data-theme="dark"] body.opportunity-page { --om-good: #71dbc0; --om-good-so
 .opportunity-page .om-header { width: min(1680px, calc(100% - 40px)); margin: 18px auto 0; min-height: 70px; display: flex; align-items: center; gap: 30px; padding: 14px 24px; background: var(--ui-glass-strong); border: 1px solid var(--ui-glass-edge); border-radius: 18px; box-shadow: var(--ui-shadow); }
 .opportunity-page .om-header .logo { background: none; color: var(--ui-ink); font-size: 19px; font-weight: 750; letter-spacing: -.7px; text-decoration: none; white-space: nowrap; }
 .opportunity-page .om-header .logo::before, .opportunity-page .om-header .logo::after { display: none; }
-.om-header nav { display: flex; gap: 24px; align-items: center; margin-left: auto; font-size: 13px; }
+.om-header nav { display: flex; flex-wrap: wrap; gap: 10px 24px; align-items: center; margin-left: auto; font-size: 13px; }
 .om-header nav a { display: flex; align-items: center; min-height: 42px; color: var(--ui-muted); text-decoration: none; }
 .om-current { color: var(--ui-accent); font-weight: 650; }
 .om-header-controls { display: flex; align-items: center; gap: 12px; }
@@ -24,7 +24,6 @@ html[data-theme="dark"] body.opportunity-page { --om-good: #71dbc0; --om-good-so
 .om-eyebrow { font-size: 10px; font-weight: 750; letter-spacing: .12em; text-transform: uppercase; color: var(--ui-accent); }
 .opportunity-page .om-heading h1 { font-size: clamp(25px, 2.7vw, 36px); line-height: 1.18; margin: 6px 0 8px; font-weight: 730; }
 .om-heading p:not(.om-eyebrow) { font-size: 14px; color: var(--ui-muted); }
-.om-private { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; color: var(--ui-accent); background: var(--ui-soft); font-size: 11px; font-weight: 650; border-radius: 30px; padding: 9px 13px; }
 .om-workspace { display: grid; grid-template-columns: 288px minmax(320px, 1fr) 332px; gap: 14px; height: clamp(460px, calc(100dvh - 240px), 860px); min-width: 0; }
 .om-workspace > * { min-width: 0; }
 .opportunity-page .om-filters { position: static; inset: auto; width: 100%; max-width: none; max-height: none; height: 100%; margin: 0; padding: 0; border: 1px solid var(--ui-glass-edge); border-radius: 18px; background: var(--ui-surface); color: var(--ui-ink); overflow: hidden; }
@@ -197,7 +196,6 @@ html[data-theme="dark"] .om-primary { color: #182139; }
     .opportunity-page main.om-main { width: calc(100% - 24px); }
     .om-heading { display: flex; align-items: flex-start; flex-direction: column; gap: 12px; padding: 22px 2px 18px; }
     .om-heading p:not(.om-eyebrow) { font-size: 12px; }
-    .om-private { padding: 6px 10px; font-size: 10px; }
     .om-view-switch { display: flex; gap: 4px; }
     .om-view-switch button[aria-pressed="true"] { background: var(--ui-soft); border-color: var(--ui-accent); color: var(--ui-accent); }
     .om-workspace { display: block; height: auto; }

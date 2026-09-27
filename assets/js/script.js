@@ -3063,9 +3063,9 @@ Object.assign(translations.jp, {
 });
 
 /* Re-apply translations after late extension blocks. */
-Object.assign(translations.ru, { navAccount: "Кабинет" });
-Object.assign(translations.en, { navAccount: "Account" });
-Object.assign(translations.jp, { navAccount: "マイページ" });
+Object.assign(translations.ru, { navAccount: "Кабинет", navMap: "Карта", homeMapLink: "Найти учебный город на карте →", mapExploreLink: "Карта возможностей →" });
+Object.assign(translations.en, { navAccount: "Account", navMap: "Map", homeMapLink: "Find your study city on the map →", mapExploreLink: "Opportunity map →" });
+Object.assign(translations.jp, { navAccount: "マイページ", navMap: "マップ", homeMapLink: "地図で留学先の都市を探す →", mapExploreLink: "進路マップ →" });
 
 if (typeof changeLanguage === "function") {
     changeLanguage(currentLanguage);
