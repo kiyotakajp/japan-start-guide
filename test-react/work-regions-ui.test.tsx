@@ -5,6 +5,7 @@ import { JSDOM, VirtualConsole } from 'jsdom';
 import { useState } from 'react';
 import { WorkRegionPicker } from '../frontend/work/WorkRegionPicker';
 import { normalizePreferences, regions } from '../frontend/work/regions';
+import { photoFor, visualFor } from '../frontend/work/visuals';
 import { clearPending, readPending, savePending } from '../frontend/work/pending';
 import { MapApp } from '../frontend/map/MapApp';
 import type { MapFactory, MapState } from '../frontend/map/leaflet-map';
@@ -75,4 +76,65 @@ test('work map uses work evidence, keeps filters in URL and saves only an explic
   assert.match(w.location.search,/field=creative/);
   globalThis.fetch=async()=>new Response('',{status:503});await act(async()=>{w.dispatchEvent(new w.Event('pageshow'));await new Promise(setImmediate);});
   await waitFor(()=>assert.equal(Boolean(view.container.querySelector('.work-regions')),false));assert.equal(destroyed,true);
+});
+
+test('compact cards keep photos and actions visible while evidence and photo credits stay expandable', async () => {
+  for (const language of ['ru','en','jp'] as const) {
+    const view = render(<WorkRegionPicker language={language} value={{field:'engineering',specialty:'any'}} city="Nagoya" onChange={()=>{}} onPick={()=>{}}/>);
+    assert.equal(view.container.querySelector('.wr-other-fields')?.hasAttribute('open'), false);
+    assert.equal(view.container.querySelectorAll('fieldset > .wr-field-options > button').length, 5);
+    for (const card of view.container.querySelectorAll<HTMLElement>('[data-work-region]')) {
+      assert.ok(card.querySelector('header .wr-photo img'));
+      assert.ok(card.querySelector('footer [data-work-pick]'));
+      assert.ok(card.querySelectorAll('.wr-tags span').length >= 2);
+      const details = card.querySelector<HTMLDetailsElement>('.wr-card-details')!;
+      assert.equal(details.open, false);
+      const region = regions.find(row => row.id === card.dataset.workRegion)!;
+      assert.ok(details.textContent?.includes(region.why[language]));
+      assert.ok(details.querySelector(`a[href="${region.source.url}"]`));
+      assert.equal(card.querySelectorAll(':scope > p').length, 0);
+      details.open = true;
+      assert.equal(details.open, true);
+    }
+    const nagoya = view.container.querySelector('[data-work-region=aichi]')!;
+    assert.equal(nagoya.getAttribute('data-selected'), 'true');
+    assert.match(nagoya.querySelector('.wr-photo-credit')!.textContent!, /Base64.*CC BY-SA 3\.0/);
+    fireEvent.error(nagoya.querySelector('.wr-photo img')!);
+    assert.ok(nagoya.querySelector('.wr-photo svg'));
+    assert.ok(nagoya.querySelector('[data-work-pick=aichi]'));
+    view.unmount();
+  }
+  for (const region of regions) {
+    assert.ok(visualFor(region));
+    const src = photoFor(region);
+    const file = src.startsWith('/map-assets/') ? src.replace('/map-assets/','server/owner-map/assets/') : src.slice(1);
+    assert.ok((await readFile(file)).length > 1000, `Missing local city photo: ${region.id}`);
+  }
+});
+
+test('restored secondary fields stay discoverable, with full accessible labels and concise visible copy', () => {
+  const view = render(<WorkRegionPicker language="ru" value={{field:'care',specialty:'any'}} city="Kyoto" onChange={()=>{}} onPick={()=>{}}/>);
+  assert.equal(view.container.querySelector<HTMLDetailsElement>('.wr-other-fields')!.open, true);
+  assert.equal(view.container.querySelector('[data-work-field=care]')!.getAttribute('aria-pressed'), 'true');
+  const engineering = view.getByRole('button', {name:'Инженерия и производство'});
+  assert.equal(engineering.textContent, 'Инженерия');
+  assert.ok(engineering.querySelector('svg[aria-hidden=true]'));
+  assert.equal(view.container.querySelector<HTMLDetailsElement>('.wr-city-kept')!.open, false);
+});
+
+test('compact styles wrap field labels, retain touch targets and scope their font above the map reset', async () => {
+  const style = document.createElement('style');
+  style.textContent = await readFile('assets/css/work-regions.css','utf8');
+  assert.match(style.textContent, /\.work-regions \.wr-options button\s*\{[^}]*font-size: \.8rem/s);
+  // Component style checks only; jsdom does not reliably cascade font shorthands
+  // across sheets. Browser layout/cascade still requires a visual review.
+  document.head.append(style); document.body.className = 'site-refresh opportunity-page';
+  try {
+    const view = render(<WorkRegionPicker language="ru" value={{field:'engineering',specialty:'any'}} city="" onChange={()=>{}} onPick={()=>{}}/>);
+    const button = view.container.querySelector<HTMLButtonElement>('[data-work-field=engineering]')!;
+    assert.equal(w.getComputedStyle(button).fontSize, '12.8px');
+    assert.equal(w.getComputedStyle(button).minHeight, '58px');
+    assert.equal(w.getComputedStyle(button).whiteSpace, 'normal');
+    assert.equal(w.getComputedStyle(view.container.querySelector('.wr-field-options')!).gridTemplateColumns, 'repeat(2, minmax(0, 1fr))');
+  } finally { style.remove(); document.body.className = ''; }
 });

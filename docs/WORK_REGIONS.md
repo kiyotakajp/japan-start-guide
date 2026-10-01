@@ -28,6 +28,8 @@ RU/EN/JP, shared light/dark tokens, keyboard-focus styles, 44px primary controls
 
 React owns regional card DOM. Legacy currency/reading decorators must skip `[data-work-regions-root]`; conversions use the existing explicit `jsg:convert-yen` event.
 
+The compact presentation uses two-column icon choices, secondary fields behind a disclosure, and local city thumbnails with concise industry tags. Full evidence, caveats, source dates and photo credits remain in each card's details. Restoring a secondary field reveals its group. `visuals.tsx` reuses the site's existing images (including the Commons attribution from `server/owner-map/assets/photos.js`); failed images fall back to an icon without hiding actions. These display labels do not change region matching.
+
 Before revising a profile, verify the linked source, worksite geography and the actual occupation mapping; record the new check date only after verification. New wage/vacancy data requires its observation period, geographic unit, population/coverage and occupation classification. Do not merge unrelated surveys into a numerical job-success score.
 
 ## Verification
