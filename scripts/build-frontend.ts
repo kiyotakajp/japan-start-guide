@@ -7,11 +7,21 @@ import { renderToString } from 'react-dom/server';
 import { App } from '../frontend/App';
 import { isPage, pageConfig } from '../frontend/pages';
 import { messages } from '../frontend/content/messages';
+import { MapApp } from '../frontend/map/MapApp';
+import { buildMapCatalog } from './map-catalog';
 
+await buildMapCatalog();
 await build();
 const manifest = JSON.parse(await readFile('dist/client/.vite/manifest.json', 'utf8')) as Manifest;
 const entry = manifest['frontend/main.tsx'];
 if (!entry?.isEntry) throw new Error('React build entrypoint is missing');
+function stylesFor(key: string, visited = new Set<string>()): string[] {
+  if (visited.has(key)) return [];
+  visited.add(key);
+  const chunk = manifest[key];
+  if (!chunk) throw new Error(`Missing manifest chunk: ${key}`);
+  return [...new Set([...(chunk.imports ?? []).flatMap(dependency => stylesFor(dependency, visited)), ...(chunk.css ?? [])])];
+}
 const escape = (text: string) => text.replace(/[&<>"']/g, value => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[value] ?? value);
 const commonStyles = ['style.css?v=production-v5', 'site-ui.css?v=move-layout-v2', 'visitor-tools.css?v=visitor-inline-v2'];
 await mkdir('dist/pages', { recursive: true });
@@ -31,11 +41,24 @@ for (const name of Object.keys(pageConfig)) {
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${title}"><meta name="twitter:description" content="${description}"><meta name="twitter:image" content="https://japan-start-guide-ru.onrender.com/og-glass.png">
 <link rel="icon" href="/assets/images/ui/favicon.svg" type="image/svg+xml">
 ${[...commonStyles, ...config.styles].map(style => `<link rel="stylesheet" href="/assets/css/${style}">`).join('\n')}
-${(entry.css ?? []).map(css => `<link rel="stylesheet" href="/react-assets/${escape(css)}">`).join('\n')}
+${stylesFor('frontend/main.tsx').map(css => `<link rel="stylesheet" href="/react-assets/${escape(css)}">`).join('\n')}
 </head><body class="${config.bodyClass}">
 <div id="react-root" data-page="${name}">${renderToString(createElement(App, { page: name }))}</div>
 <script type="module" src="/react-assets/${escape(entry.file)}"></script>
 </body></html>`;
   await writeFile(resolve('dist/pages', config.file), html);
 }
-console.log(`Prerendered ${Object.keys(pageConfig).length} React pages; no legacy UI scripts included.`);
+const mapEntry = manifest['frontend/map-main.tsx'];
+if (!mapEntry?.isEntry) throw new Error('React map entrypoint is missing');
+await writeFile('dist/pages/map.html', `<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark"><title>Карта возможностей · Japan Start Guide</title>
+<meta name="description" content="Выбери город Японии по языковым школам, университетам, колледжам и языку обучения. Сравни варианты на интерактивной карте и составь свой маршрут.">
+<script src="/assets/js/theme-init.js?v=production-v5"></script>
+<link rel="icon" href="/assets/images/ui/favicon.svg" type="image/svg+xml">
+${commonStyles.slice(0, 2).map(style => `<link rel="stylesheet" href="/assets/css/${style}">`).join('\n')}
+${stylesFor('frontend/map-main.tsx').map(css => `<link rel="stylesheet" href="/react-assets/${escape(css)}">`).join('\n')}
+<link rel="stylesheet" href="/map-assets/map.css">
+</head><body class="site-refresh opportunity-page"><div id="react-root" data-page="map">${renderToString(createElement(MapApp))}</div>
+<script type="module" src="/react-assets/${escape(mapEntry.file)}"></script></body></html>`);
+console.log(`Prerendered ${Object.keys(pageConfig).length + 1} React pages; no legacy UI scripts included.`);

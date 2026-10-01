@@ -14,6 +14,9 @@ COPY frontend ./frontend
 COPY server/typed ./server/typed
 COPY test-react ./test-react
 COPY scripts/build-frontend.ts ./scripts/build-frontend.ts
+COPY scripts/map-catalog.ts ./scripts/map-catalog.ts
+COPY assets/js ./assets/js
+COPY server/owner-map/assets ./server/owner-map/assets
 RUN pnpm build
 
 FROM node:22-alpine AS runtime

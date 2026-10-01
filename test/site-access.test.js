@@ -20,8 +20,8 @@ const row = rows => ({ rows, rowCount: rows.length });
 
 test("React HTML and bundles stay behind the same owner gate, including HEAD and cache probes", async () => {
     const manifest = JSON.parse(await readFile(new URL('../dist/client/.vite/manifest.json', import.meta.url), 'utf8'));
-    const entry = manifest['frontend/main.tsx'];
-    const paths = ['/', '/index.html', '/services.html', `/react-assets/${entry.file}`, ...entry.css.map(file => `/react-assets/${file}`)];
+    const bundlePaths = Object.values(manifest).flatMap(entry => [`/react-assets/${entry.file}`, ...(entry.css || []).map(file => `/react-assets/${file}`)]);
+    const paths = [...new Set(['/', '/index.html', '/services.html', '/map.html', '/react-assets/map-catalog.json', ...bundlePaths])];
     const privateSite = fixture('owner-only', true);
     for (const path of paths) {
         const owner = await request(privateSite.app).get(path).set('Cookie', `jsg_session=${ownerToken}`).expect(200);
@@ -37,7 +37,7 @@ test("React HTML and bundles stay behind the same owner gate, including HEAD and
     const publicSite = fixture('public', true);
     for (const path of paths) await request(publicSite.app).get(path).expect(200);
     assert.equal(publicSite.calls.length, 0, 'public React pages must not read or write accounts');
-    for (const path of ['/react-assets/.vite/manifest.json', '/dist/pages/index.html', '/frontend/main.tsx', '/server/typed/config.ts', '/react-assets/assets/../../server/config.js']) {
+    for (const path of ['/react-assets/.vite/manifest.json', '/dist/pages/index.html', '/dist/data/opportunity-catalog.json', '/frontend/map-main.tsx', '/frontend/main.tsx', '/server/typed/config.ts', '/react-assets/assets/../../server/config.js']) {
         await request(publicSite.app).get(path).expect(404);
     }
 });
@@ -62,6 +62,8 @@ test("normal map entry is public only in explicit public mode, with no account l
     assert.equal(f.calls.length,0,"map browsing must not depend on accounts or write data");
     const html = (await request(f.app).get("/map.html")).text;
     assert.match(html,/id="opportunityMap"/);
+    assert.match(html,/data-page="map"/);
+    assert.doesNotMatch(html, /<script[^>]+(?:map-assets\/|guide-catalog|institution-data|school-fees|english-programs)/);
     assert.doesNotMatch(html,/Черновик|только для тебя|\/owner\/map-assets/);
     assert.deepEqual((await request(f.app).get("/api/map-access")).body,{available:true});
 });

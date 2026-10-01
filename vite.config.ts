@@ -10,6 +10,6 @@ export default defineConfig({
     manifest: true,
     sourcemap: false,
     target: 'es2022',
-    rolldownOptions: { input: 'frontend/main.tsx' },
+    rolldownOptions: { input: { main: 'frontend/main.tsx', map: 'frontend/map-main.tsx' } },
   },
 });

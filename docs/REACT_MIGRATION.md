@@ -27,6 +27,8 @@ Status: **in progress, not a whole-site rewrite yet** (2026-10-01).
 | Database/mail infrastructure | Typed pool, generic transactions and mailer; unchanged schema and email flows |
 | Dependency security | Updated Nodemailer and rate limiter, refreshed vulnerable transitive IP parser; production audit clean at verification |
 | Regression coverage | Existing feature tests plus actual React interactions and hydration tests |
+| Opportunity map | Real React filters, city list/details, mobile dialog, typed matching model and Leaflet lifecycle; `/map.html` and `/owner/map.html` keep their existing access rules |
+| Map catalogue contract | Validated build-time JSON from the same 59 institutions, 14 English programmes and 11 credited photographs; no second hand-maintained catalogue |
 
 The existing CSS is deliberately reused: this is a behavior-preserving migration,
 not a redesign. `frontend/react.css` only handles the root layout and React hidden states.
@@ -34,18 +36,33 @@ Legacy `index.html` and `services.html` remain migration references for parity t
 and a source-only development fallback. Production requires built React documents;
 it never silently falls back to an unbuilt page.
 
+The map has its own Vite entry: the homepage does not load Leaflet, map filters or
+the map catalogue. Local geography replaces external tile requests, as before.
+`frontend/map/leaflet-map.ts` owns and disposes the map, layers and ResizeObserver;
+React owns all panels, filters, localization, retries and URL state. Session
+revocation removes map data and aborts outstanding requests, including HTML
+maintenance responses. Offline checks do not erase the user's current choices.
+
+`scripts/map-catalog.ts` is a temporary **build-time data adapter**. It evaluates
+only checked-in catalogue/fee modules, validates a restricted JSON projection, and
+emits `dist/data/opportunity-catalog.json`. Old UI scripts are not loaded by the
+React map. The legacy map/model files stay as data-adapter and regression references
+until the shared catalogue is migrated. New filter-model tests compare 1,092
+combinations against that reference and check every campus fee. UI tests cover
+hydration, actual React interactions, mobile modal transitions, failed requests,
+session races, plus actual Leaflet initialization, keyboard selection and cleanup.
+
 ## Still to migrate
 
-1. Study/opportunity map: typed catalog contracts, filter model, Leaflet lifecycle and React panels.
-2. Personal route: questionnaire, recommendations, study/work/travel state, budgets,
+1. Personal route: questionnaire, recommendations, study/work/travel state, budgets,
    continuation/career, comparisons and saving. Preserve incomplete estimates and unknown dates.
-3. Account: auth/recovery, API client with runtime validation, CSRF/session handling,
+2. Account: auth/recovery, API client with runtime validation, CSRF/session handling,
    saved notes/conflict recovery, tasks, savings and housing.
-4. Study/work catalogue and travel: detail panels, multilanguage data, English programmes,
+3. Study/work catalogue and travel: detail panels, multilanguage data, English programmes,
    itinerary map, trip calculator, source/price disclaimers and inline currency tools.
-5. Video hub: filtering, chapters, consent-based player, saved items and owner editorial tools.
-6. Remaining Express routes, DB migration runner, video data and shared data/calculators to strict TS.
-7. Remove old UI scripts and duplicate reference documents only after each replacement passes
+4. Video hub: filtering, chapters, consent-based player, saved items and owner editorial tools.
+5. Remaining Express routes, DB migration runner, video data and shared data/calculators to strict TS.
+6. Remove old UI scripts and duplicate reference documents only after each replacement passes
    its behavior tests. Run a final browser/mobile pass before considering the migration complete.
 
 Do not mark a React wrapper around an old page as completion. The JS compatibility
@@ -69,6 +86,9 @@ assets, compiled server modules and the existing legacy pages. No secrets are pa
 `dist/pages` is served only through explicit Express page routes. Only
 `dist/client/assets` is mounted at `/react-assets/assets`, **after** the maintenance
 gate. The Vite manifest, TypeScript sources and generated server code are not public routes.
+The exact `/react-assets/map-catalog.json` route also stays behind the same gate,
+with `private, no-store`; it does not expose the build directory. Docker's build
+stage includes the data-adapter sources; the runtime needs only its generated JSON.
 
 `scripts/migrations/react-content.mjs` was used once for mechanical content conversion.
 It is not part of the build. Edit `frontend/pages` and `frontend/content/messages.ts`

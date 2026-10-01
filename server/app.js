@@ -477,7 +477,9 @@ export function createApp({ database, config, mailer = null, exchangeRates = cre
         res.vary("Cookie");
         res.json({ tools: isSiteOwner(req.auth, siteAccess) ? [{ id: "opportunity-map", href: "/owner/map.html" }] : [] });
     });
-    app.get("/owner/map.html", (_req, res) => res.sendFile(join(projectRoot, "server", "owner-map", "map.html"), { cacheControl: false }));
+    const mapDocument = join(projectRoot, "dist", "pages", "map.html");
+    if (config.isProduction && (!existsSync(mapDocument) || !existsSync(join(projectRoot, "dist", "data", "opportunity-catalog.json")))) throw new Error("React map is not built; run pnpm build");
+    app.get("/owner/map.html", (_req, res) => res.sendFile(mapDocument, { cacheControl: false, etag: false, lastModified: false }));
     app.use("/owner/map-assets", express.static(join(projectRoot, "server", "owner-map", "assets"), {
         index: false, dotfiles: "deny", fallthrough: false, etag: false, lastModified: false, cacheControl: false
     }));
@@ -490,7 +492,8 @@ export function createApp({ database, config, mailer = null, exchangeRates = cre
         next();
     };
     app.get("/api/map-access", mapNoStore, (_req, res) => res.json({ available: true }));
-    app.get("/map.html", mapNoStore, (_req, res) => res.sendFile(join(projectRoot, "server", "owner-map", "map.html"), { cacheControl: false, etag: false, lastModified: false }));
+    app.get("/map.html", mapNoStore, (_req, res) => res.sendFile(mapDocument, { cacheControl: false, etag: false, lastModified: false }));
+    app.get("/react-assets/map-catalog.json", mapNoStore, (_req, res) => res.sendFile(join(projectRoot, "dist", "data", "opportunity-catalog.json"), { cacheControl: false, etag: false, lastModified: false }));
     app.use("/map-assets", mapNoStore, express.static(join(projectRoot, "server", "owner-map", "assets"), {
         index: false, dotfiles: "deny", fallthrough: false, etag: false, lastModified: false, cacheControl: false
     }));
