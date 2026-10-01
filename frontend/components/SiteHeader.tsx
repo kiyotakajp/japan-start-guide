@@ -12,13 +12,14 @@ const links: readonly { href: string; key: MessageKey }[] = [
   { href: 'account.html', key: 'navAccount' },
 ];
 
-export function SiteHeader({ page }: { page: string }) {
+export function SiteHeader({ page, skipTarget = 'siteMain', rootLinks = false }: { page: string; skipTarget?: string; rootLinks?: boolean }) {
   const { language, theme, setLanguage, toggleTheme, t } = usePreferences();
   const [open, setOpen] = useState(false);
   const [ready, setReady] = useState(false);
   const header = useRef<HTMLElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
   const pointerActive = useRef(false);
+  const href = (file: string) => rootLinks ? `/${file}` : file;
 
   useEffect(() => {
     setReady(true);
@@ -44,7 +45,7 @@ export function SiteHeader({ page }: { page: string }) {
   }, []);
 
   return <>
-    <a className="site-skip-link" href="#siteMain">{t('uiSkip')}</a>
+    <a className="site-skip-link" href={`#${skipTarget}`}>{t('uiSkip')}</a>
     <header ref={header} className={`header${ready ? ' menu-ready' : ''}${open ? ' is-menu-open' : ''}`}
       onKeyDown={event => {
         if (event.key === 'Escape' && open) {
@@ -55,13 +56,13 @@ export function SiteHeader({ page }: { page: string }) {
         if (!pointerActive.current && event.relatedTarget instanceof Node && !event.currentTarget.contains(event.relatedTarget)) setOpen(false);
       }}>
       <div className="container header-inner">
-        <a className="logo" href="index.html">Japan Start Guide<span className="site-brand-dot" aria-hidden="true">.</span></a>
+        <a className="logo" href={href('index.html')}>Japan Start Guide<span className="site-brand-dot" aria-hidden="true">.</span></a>
         <button ref={toggle} className="site-menu-toggle" type="button" aria-controls="siteNavigation" aria-expanded={open} onClick={() => setOpen(value => !value)}>
           <span>{t(open ? 'uiCloseMenu' : 'uiMenu')}</span>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
         </button>
         <nav className="nav" id="siteNavigation" aria-label={t('uiNavigation')}>
-          {links.map(link => <a key={link.href} href={link.href} className={link.href === page ? 'active' : undefined} aria-current={link.href === page ? 'page' : undefined} onClick={() => setOpen(false)}>{t(link.key)}</a>)}
+          {links.map(link => <a key={link.href} href={href(link.href)} className={link.href === page ? 'active' : undefined} aria-current={link.href === page ? 'page' : undefined} onClick={() => setOpen(false)}>{t(link.key)}</a>)}
         </nav>
         <div className="header-controls">
           <div className="lang-buttons" role="group" aria-label={t('uiLanguage')}>

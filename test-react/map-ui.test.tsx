@@ -5,6 +5,7 @@ import { JSDOM, VirtualConsole } from 'jsdom';
 import { StrictMode } from 'react';
 import { renderToString } from 'react-dom/server';
 import { MapApp } from '../frontend/map/MapApp';
+import { App } from '../frontend/App';
 import { MapCanvas } from '../frontend/map/MapCanvas';
 import { mapTranslate } from '../frontend/map/copy';
 import { catalogSchema } from '../frontend/map/catalog';
@@ -77,10 +78,10 @@ test('city details, language/theme, removed chips, same-city pricing and back/fo
   assert.equal(view.container.querySelector('#cityDetailTitle')?.textContent, 'Киото');
   assert.ok(!w.location.search.includes('region='));
   assert.match(view.container.querySelector('#cityDetails')?.textContent ?? '', /12 месяцев/);
-  fireEvent.click(button(view.container, '[data-language="en"]'));
+  fireEvent.click(button(view.container, '[data-lang="en"]'));
   assert.equal(view.container.querySelector('#cityDetailTitle')?.textContent, 'Kyoto'); assert.equal(w.localStorage.getItem('siteLanguage'), 'en');
-  fireEvent.click(button(view.container, '#mapTheme')); assert.equal(document.documentElement.dataset.theme, 'dark');
-  fireEvent.click(button(view.container, '[data-language="jp"]')); assert.equal(view.container.querySelector('#cityDetailTitle')?.textContent, '京都');
+  fireEvent.click(button(view.container, '.theme-toggle')); assert.equal(document.documentElement.dataset.theme, 'dark');
+  fireEvent.click(button(view.container, '[data-lang="jp"]')); assert.equal(view.container.querySelector('#cityDetailTitle')?.textContent, '京都');
   fireEvent.click(button(view.container, '#activeFilters button')); assert.equal(document.activeElement?.id, 'resultsTitle');
   w.history.replaceState(null, '', '/map.html?path=college&city=osaka');
   act(() => w.dispatchEvent(new w.PopStateEvent('popstate')));
@@ -107,6 +108,28 @@ test('mobile filters use a modal, Escape restores focus and breakpoint changes r
   compact = false; phone = false;
   act(() => media.get('(max-width: 1199px)')?.dispatchEvent(new w.Event('change')));
   assert.equal(dialog.open, true); assert.equal(modals.has(dialog), false);
+});
+
+test('map reuses the same header geometry and navigation as home, including the owner alias and mobile menu', async () => {
+  const home = new JSDOM(renderToString(<App page="home" />));
+  w.history.replaceState(null, '', '/owner/map.html');
+  const view = render(<MapApp mapFactory={fakeMap} />); await ready(view.container);
+  assert.equal(view.container.querySelectorAll('header').length, 1);
+  assert.equal(view.container.querySelector('.om-header'), null);
+  for (const selector of ['.header-inner', '.logo', '.nav', '.header-controls', '.lang-buttons', '.theme-toggle']) {
+    assert.equal(view.container.querySelector(selector)?.className, home.window.document.querySelector(selector)?.className, selector);
+  }
+  const links = Array.from(view.container.querySelectorAll('#siteNavigation a'));
+  assert.deepEqual(links.map(link => link.textContent), Array.from(home.window.document.querySelectorAll('#siteNavigation a'), link => link.textContent));
+  assert.ok(links.every(link => link.getAttribute('href')?.startsWith('/') && !link.getAttribute('href')?.startsWith('/owner/')));
+  assert.equal(view.container.querySelector('[aria-current="page"]')?.getAttribute('href'), '/map.html');
+  assert.equal(view.container.querySelector('.site-skip-link')?.getAttribute('href'), '#mapMain');
+  const menu = button(view.container, '.site-menu-toggle');
+  fireEvent.click(menu); assert.equal(menu.getAttribute('aria-expanded'), 'true');
+  fireEvent.keyDown(menu, { key: 'Escape' });
+  assert.equal(menu.getAttribute('aria-expanded'), 'false'); assert.equal(document.activeElement, menu);
+  assert.equal(view.container.querySelector('#resultCount')?.textContent, '16');
+  home.window.close();
 });
 
 test('catalogue and map failures offer retries without fake zero prices or losing filter answers', async () => {

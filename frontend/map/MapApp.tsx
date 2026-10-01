@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ErrorBoundary } from '../components/ErrorBoundary';
+import { SiteHeader } from '../components/SiteHeader';
 import { PreferencesProvider, usePreferences } from '../lib/i18n';
 import { mapTranslate } from './copy';
 import { cities, explore, normalize, queryString, readLocation, teachingChoices, toggleTeaching } from './model';
@@ -14,7 +15,7 @@ export function MapApp({ mapFactory }: { mapFactory?: MapFactory }) {
   return <ErrorBoundary><PreferencesProvider><OpportunityMap {...(mapFactory ? { mapFactory } : {})} /></PreferencesProvider></ErrorBoundary>;
 }
 function OpportunityMap({ mapFactory }: { mapFactory?: MapFactory }) {
-  const { language, theme, setLanguage, toggleTheme } = usePreferences();
+  const { language, theme } = usePreferences();
   const t = mapTranslate(language);
   const resource = useCatalog(), catalog = resource.catalog;
   const [state, setState] = useState<Filters>(normalize), [selected, setSelected] = useState<CityId | null>(null);
@@ -41,8 +42,7 @@ function OpportunityMap({ mapFactory }: { mapFactory?: MapFactory }) {
   const remove = (next: Filters) => { setState(next); setFocusTarget('resultsTitle'); };
   if (resource.status === 'locked') return <div id="mapSessionNotice" role="alert"><p>{t('expired')}</p><a href="/index.html">{t('home')}</a></div>;
   return <>
-    <a className="site-skip-link" href="#mapMain">{t('skip')}</a>
-    <header className="om-header"><a className="logo" href="/index.html">Japan Start Guide<span className="site-brand-dot">.</span></a><nav aria-label={t('navigation')}><a href="/index.html">{t('home')}</a><span className="om-current" aria-current="page">{t('navMap')}</span><a href="/account.html">{t('cabinet')}</a></nav><div className="om-header-controls"><div className="om-languages" role="group" aria-label={t('languageLabel')}>{(['ru', 'en', 'jp'] as const).map(lang => <button type="button" key={lang} data-language={lang} aria-pressed={lang === language} onClick={() => setLanguage(lang)}>{lang.toUpperCase()}</button>)}</div><button type="button" id="mapTheme" className="om-icon-button" aria-label={t('theme')} onClick={toggleTheme}>◐</button></div></header>
+    <SiteHeader page="map.html" skipTarget="mapMain" rootLinks />
     <main id="mapMain" className="om-main" tabIndex={-1}>
       <div className="om-heading"><div><p className="om-eyebrow">{t('eyebrow')}</p><h1>{t('title')}</h1><p>{t('intro')}</p></div></div>
       <div className="om-mobile-tools"><button type="button" id="openFilters" ref={opener} aria-haspopup="dialog" aria-expanded={filtersOpen} aria-controls="filtersPanel" onClick={() => setFiltersOpen(true)}>{t('filters')}</button><div className="om-view-switch" role="group" aria-label={t('viewLabel')}>{(['map', 'list'] as const).map(mode => <button type="button" key={mode} data-view={mode} aria-pressed={view === mode} onClick={() => setView(mode)}>{t(mode)}{mode === 'list' && <span id="mobileCount"> ({catalog ? matches.length : '—'})</span>}</button>)}</div></div>
