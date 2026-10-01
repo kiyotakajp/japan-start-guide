@@ -119,6 +119,11 @@ test('restored secondary fields stay discoverable, with full accessible labels a
   const engineering = view.getByRole('button', {name:'Инженерия и производство'});
   assert.equal(engineering.textContent, 'Инженерия');
   assert.ok(engineering.querySelector('svg[aria-hidden=true]'));
+  for (const [name,label] of [['IT и разработка','IT'],['Гостиницы и общепит','Сервис'],['Строительство','Стройка']] as const) {
+    const button = view.getByRole('button', {name});
+    assert.equal(button.textContent, label);
+    assert.equal(button.getAttribute('title'), name);
+  }
   assert.equal(view.container.querySelector<HTMLDetailsElement>('.wr-city-kept')!.open, false);
 });
 
@@ -133,8 +138,11 @@ test('compact styles wrap field labels, retain touch targets and scope their fon
     const view = render(<WorkRegionPicker language="ru" value={{field:'engineering',specialty:'any'}} city="" onChange={()=>{}} onPick={()=>{}}/>);
     const button = view.container.querySelector<HTMLButtonElement>('[data-work-field=engineering]')!;
     assert.equal(w.getComputedStyle(button).fontSize, '12.8px');
-    assert.equal(w.getComputedStyle(button).minHeight, '58px');
+    assert.equal(w.getComputedStyle(button).minHeight, '68px');
     assert.equal(w.getComputedStyle(button).whiteSpace, 'normal');
-    assert.equal(w.getComputedStyle(view.container.querySelector('.wr-field-options')!).gridTemplateColumns, 'repeat(2, minmax(0, 1fr))');
+    assert.equal(w.getComputedStyle(button).overflowWrap, 'normal');
+    assert.equal(w.getComputedStyle(button).flexDirection, 'column');
+    assert.equal(w.getComputedStyle(button.querySelector('span')!).whiteSpace, 'nowrap');
+    assert.equal(w.getComputedStyle(view.container.querySelector('.wr-field-options')!).gridTemplateColumns, 'repeat(auto-fit, minmax(min(100%, 7rem), 1fr))');
   } finally { style.remove(); document.body.className = ''; }
 });

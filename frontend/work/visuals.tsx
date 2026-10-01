@@ -6,13 +6,13 @@ import type { WorkField, WorkRegion } from './regions';
 // Presentation only: concise labels do not change matching or source evidence.
 export const fieldLabels = {
   undecided: text('Пока не знаю', 'Not sure yet', 'まだ未定'),
-  software: text('IT / разработка', 'Software / IT', 'IT・開発'),
+  software: text('IT', 'IT', 'IT'),
   engineering: text('Инженерия', 'Engineering', '工学・製造'),
-  creative: text('Игры / анимация', 'Games / animation', 'ゲーム・アニメ'),
-  science: text('Био / фарма', 'Biotech / pharma', 'バイオ・医薬'),
-  hospitality: text('Отели / общепит', 'Hotels / dining', '宿泊・外食'),
+  creative: text('Игры / аниме', 'Games / anime', 'ゲーム・アニメ'),
+  science: text('Био / фарма', 'Bio / pharma', 'バイオ・医薬'),
+  hospitality: text('Сервис', 'Hospitality', '宿泊・外食'),
   care: text('Уход', 'Care', '介護'),
-  construction: text('Строительство', 'Construction', '建設'),
+  construction: text('Стройка', 'Building', '建設'),
   other: text('Другое', 'Other', 'その他'),
 } satisfies Record<WorkField, ReturnType<typeof text>>;
 export const primaryFields: WorkField[] = ['undecided', 'software', 'engineering', 'creative', 'science'];
