@@ -18,11 +18,12 @@
     <meta name="theme-color" content="#f4f6fc">
     <link rel="icon" href="assets/images/ui/favicon.svg" type="image/svg+xml">
 
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <link rel="stylesheet" href="/map-assets/leaflet.css">
     <link rel="stylesheet" href="assets/css/style.css?v=production-v5">
 <link rel="stylesheet" href="assets/css/site-ui.css?v=move-layout-v2">
 <link rel="stylesheet" href="assets/css/visitor-tools.css?v=visitor-inline-v2">
 <link rel="stylesheet" href="assets/css/route-cards.css?v=routes-v2">
+<link rel="stylesheet" href="assets/css/travel-map.css?v=travel-explorer-v1">
 </head>
 <body class="site-refresh travel-page">
 
@@ -275,37 +276,6 @@
         </div>
     </section>
 
-    <section class="section ready-routes-section travel-planner-content hidden-content" id="readyRoutes">
-        <div class="container">
-            <div class="travel-routes-head">
-                <div>
-<h2 data-i18n="readyRoutesTitle">
-                        Маршруты для первого путешествия
-                    </h2>
-
-                    <p class="section-text" data-i18n="readyRoutesText">
-                        Выбери стиль поездки: классика, культура, еда, шопинг, аниме или природа. Каждый маршрут можно открыть и посмотреть по дням.
-                    </p>
-                </div>
-
-                <div class="routes-source-note" data-i18n="readyRoutesNote">
-                    Основано на популярных маршрутах Tokyo → Kyoto → Osaka и частых советах для новичков.
-                </div>
-            </div>
-
-            <div class="route-filter-buttons" role="group" aria-label="Готовые маршруты" data-i18n-aria-label="readyRoutesFilterAria">
-                <button class="route-filter-btn active" type="button" data-route-filter="all" data-i18n="routeFilterAll">Все</button>
-                <button class="route-filter-btn" type="button" data-route-filter="classic" data-i18n="routeFilterClassic">Первый раз</button>
-                <button class="route-filter-btn" type="button" data-route-filter="culture" data-i18n="routeFilterCulture">Культура</button>
-                <button class="route-filter-btn" type="button" data-route-filter="food" data-i18n="routeFilterFood">Еда</button>
-                <button class="route-filter-btn" type="button" data-route-filter="shopping" data-i18n="routeFilterShopping">Шопинг</button>
-                <button class="route-filter-btn" type="button" data-route-filter="nature" data-i18n="routeFilterNature">Природа</button>
-            </div>
-
-            <div id="readyRoutesGrid" class="ready-routes-grid"></div>
-        </div>
-    </section>
-
     <section class="section travel-map-wrapper hidden-content" id="travelMapSection">
         <div class="container">
             <div class="map-section">
@@ -350,8 +320,37 @@
 
                 <div id="customPlacesList" class="custom-places-list"></div>
 
-                <div id="japanMap"></div>
+                <div class="travel-map-workspace">
+                    <aside class="tm-panel tm-sidebar" aria-labelledby="travelMapRoutesTitle"><div id="travelMapChoices"></div></aside>
+                    <div class="tm-canvas">
+                        <div id="japanMap"></div>
+                        <button type="button" class="tm-fit" id="travelMapFit">Вся Япония</button>
+                        <div id="travelMapStatus" class="travel-map-status" role="status" aria-live="polite" hidden></div>
+                    </div>
+                    <aside class="tm-panel tm-itinerary" aria-labelledby="travelMapStopsTitle"><div id="travelMapItinerary"></div></aside>
+                </div>
+                <p id="travelMapNote" class="tm-map-note"></p>
             </div>
+        </div>
+    </section>
+    <section class="section ready-routes-section travel-planner-content hidden-content" id="readyRoutes">
+        <div class="container">
+            <div class="travel-routes-head">
+                <div>
+                    <h2 data-i18n="readyRoutesTitle">Маршруты для первого путешествия</h2>
+                    <p class="section-text" data-i18n="readyRoutesText">Выбери стиль поездки: классика, культура, еда, шопинг, аниме или природа. Каждый маршрут можно открыть и посмотреть по дням.</p>
+                </div>
+                <div class="routes-source-note" data-i18n="readyRoutesNote">Основано на популярных маршрутах Tokyo → Kyoto → Osaka и частых советах для новичков.</div>
+            </div>
+            <div class="route-filter-buttons" role="group" aria-label="Готовые маршруты" data-i18n-aria-label="readyRoutesFilterAria">
+                <button class="route-filter-btn active" type="button" data-route-filter="all" data-i18n="routeFilterAll">Все</button>
+                <button class="route-filter-btn" type="button" data-route-filter="classic" data-i18n="routeFilterClassic">Первый раз</button>
+                <button class="route-filter-btn" type="button" data-route-filter="culture" data-i18n="routeFilterCulture">Культура</button>
+                <button class="route-filter-btn" type="button" data-route-filter="food" data-i18n="routeFilterFood">Еда</button>
+                <button class="route-filter-btn" type="button" data-route-filter="shopping" data-i18n="routeFilterShopping">Шопинг</button>
+                <button class="route-filter-btn" type="button" data-route-filter="nature" data-i18n="routeFilterNature">Природа</button>
+            </div>
+            <div id="readyRoutesGrid" class="ready-routes-grid"></div>
         </div>
     </section>
 <section class="section"><div class="container"><div class="card"><h2 data-i18n="videoGuideTitle">Есть вопрос? Посмотри мой видеоответ</h2><p class="section-text" data-i18n="videoGuideText">Переезд, выбор школы, расходы и жизнь в Японии — реальные выпуски Max in Japan, собранные по темам.</p><a class="btn btn-primary" href="videos.html?topic=travel" data-i18n="videoTravelOpen">Видео перед поездкой →</a></div></div></section>
@@ -359,13 +358,14 @@
 
 <footer class="footer"><div class="container site-footer-inner"><a class="site-footer-brand" href="index.html">Japan Start Guide</a><p data-i18n="uiFooterNote">Личный опыт. Понятные шаги. Твоя Япония.</p><nav aria-label="Ссылки внизу страницы" data-i18n-aria-label="uiFooterNav"><a href="index.html#contacts" data-i18n="navContacts">Контакты</a><a href="https://www.youtube.com/@muss0n" target="_blank" rel="noopener noreferrer">YouTube ↗</a></nav><span>© 2026</span></div></footer>
 
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="assets/js/script.js?v=map-integration-v1"></script>
+<script src="/map-assets/leaflet.js"></script>
+<script src="assets/js/script.js?v=travel-explorer-v1"></script>
 <script src="assets/js/account-sync.js?v=security-polish-v1"></script>
 <script src="assets/js/guide-catalog.js?v=catalog-september-v1"></script>
 <script src="assets/js/trip-rates.js?v=trip-plan-v1"></script>
 <script src="assets/js/trip-budget.js?v=trip-plan-v1"></script>
-<script src="assets/js/travel.js?v=trip-plan-v1"></script>
+<script src="assets/js/travel-map.js?v=travel-explorer-v1"></script>
+<script src="assets/js/travel.js?v=travel-explorer-v1"></script>
 <script src="assets/js/site-ui.js?v=visitor-tools-v1"></script>
 <script src="assets/js/visitor-tools.js?v=visitor-inline-v2"></script>
 </body>

@@ -119,10 +119,10 @@ test("all seven pages share navigation, one main target, unique IDs and valid lo
         else assert.equal(currentLink, null);
         const styles = [...d.querySelectorAll('link[rel="stylesheet"]')].map((link) => link.getAttribute("href"));
         assert.ok(styles.some((path) => path.includes("site-ui.css")));
-        assert.match(styles.at(-1), page === "index" ? /home-start.css/ : page === "account" ? /account-workspace.css/ : page === "personal-route" ? /housing-guide.css/ : page === "travel" ? /route-cards.css/ : page === "move" ? /institution-facts.css/ : /visitor-tools.css/);
+        assert.match(styles.at(-1), page === "index" ? /home-start.css/ : page === "account" ? /account-workspace.css/ : page === "personal-route" ? /housing-guide.css/ : page === "travel" ? /travel-map.css/ : page === "move" ? /institution-facts.css/ : /visitor-tools.css/);
         for (const asset of d.querySelectorAll('script[src],link[rel="stylesheet"],img[src]')) {
             const path = asset.getAttribute("src") || asset.getAttribute("href");
-            if (!/^(https?:|data:)/.test(path)) await read(path.split("?")[0]);
+            if (!/^(https?:|data:)/.test(path)) await read(path.split("?")[0].replace(/^\/map-assets\//, "server/owner-map/assets/"));
         }
         for (const node of d.querySelectorAll('[data-i18n^="ui"]')) {
             for (const language of ["ru", "en", "jp"]) assert.ok(w.uiTranslations[language][node.dataset.i18n], `${page}: ${language}: ${node.dataset.i18n}`);

@@ -3157,13 +3157,13 @@ if (typeof changeLanguage === "function") {
 
 /* v119: map description update for routes */
 Object.assign(translations.ru, {
-    mapText: "Нажимай на маркеры городов, отмечай свои места и включай готовые маршруты — выбранный маршрут появится на карте линией и номерами."
+    mapText: "Выбери путешествие — на карте появятся города и порядок остановок. В карточках — фотографии, достопримечательности и переход к расчёту поездки."
 });
 Object.assign(translations.en, {
-    mapText: "Click city markers, save your own places, and turn on ready-made routes — the selected route will appear on the map as a line with numbered stops."
+    mapText: "Choose a trip to see its cities and stops on the map. Explore photos, sights and the trip budget in its cards."
 });
 Object.assign(translations.jp, {
-    mapText: "都市マーカーを押して場所を保存できます。モデルコースを選ぶと、地図に線と番号つきでルートが表示されます。"
+    mapText: "コースを選ぶと、地図に都市と訪れる順番が表示されます。カードでは写真、観光スポット、旅費計算を確認できます。"
 });
 if (typeof changeLanguage === "function") {
     changeLanguage(currentLanguage);

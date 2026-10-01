@@ -8,6 +8,7 @@ let activeRouteId = "";
 let currentTravelMode = "";
 let cityPlaceLayer = null;
 let routeMapLayer = null;
+let travelMapExplorer = null;
 
 const expandedRouteIds = new Set();
 
@@ -1804,6 +1805,7 @@ function getRouteCities(route) {
 }
 
 function updateActiveRoutePanel() {
+    travelMapExplorer?.render();
     const panel = document.getElementById("activeRouteMapPanel");
     const titleElement = document.getElementById("activeRouteMapTitle");
     const textElement = document.getElementById("activeRouteMapText");
@@ -1862,8 +1864,8 @@ function renderActiveRouteOnMap(shouldFitBounds) {
 
     if (coords.length > 1) {
         L.polyline(coords, {
-            color: "#ef4444",
-            weight: 5,
+            color: "#8076e8",
+            weight: 4,
             opacity: 0.88,
             dashArray: "10 8",
             lineCap: "round",
@@ -1872,10 +1874,16 @@ function renderActiveRouteOnMap(shouldFitBounds) {
     }
 
     routeCities.forEach(function (city, index) {
+        const cityLabel = routeCityNames[city.id]?.[["ru", "en", "jp"].indexOf(getLang())] || city.name;
         const marker = L.marker([city.lat, city.lng], {
             icon: createRouteNumberIcon(index),
+            title: `${index + 1}. ${cityLabel}`,
+            alt: `${index + 1}. ${cityLabel}`,
             zIndexOffset: 900
         });
+        const tooltip = document.createElement("span");
+        tooltip.textContent = cityLabel;
+        marker.bindTooltip(tooltip, { permanent: japanMap.getZoom() >= 6, direction: city.id === "osaka" ? "left" : city.id === "nara" ? "bottom" : "top", offset: [0, -8], className: "tm-city-label" });
 
         marker.bindPopup(`
             <div class="map-popup route-map-popup">
@@ -2531,6 +2539,7 @@ function showRouteSide(card, showBack) {
     card.scrollIntoView({ block: "nearest", behavior: "auto" });
 }
 function renderReadyRoutes() {
+    travelMapExplorer?.render();
     const grid = document.getElementById("readyRoutesGrid");
     if (!grid) return;
     // Capture native disclosure state before language/filter/map rerenders.
@@ -2748,7 +2757,7 @@ function activateTravelMode(mode, options) {
     invalidateTravelMapSoon();
 
     if (settings.scroll !== false) {
-        target.scrollIntoView({
+        (mode === "routes" && travelMapExplorer ? mapWrapper : target).scrollIntoView({
             behavior: "smooth",
             block: "start"
         });
@@ -3469,18 +3478,19 @@ function initJapanMap() {
         return;
     }
 
-    japanMap = L.map("japanMap").setView([37.5, 137.5], 5);
+    const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    japanMap = L.map("japanMap", { minZoom: 4, maxZoom: 15, zoomSnap: .25, zoomControl: false, scrollWheelZoom: false,
+        maxBounds: [[20,117],[50,154]], maxBoundsViscosity: .8, zoomAnimation: !reduceMotion, fadeAnimation: !reduceMotion }).setView([37.5, 137.5], 5);
+    L.control.zoom({ position: "bottomright" }).addTo(japanMap);
+    // CSS-backed markers avoid external PNG dependencies and keep saved places.
+    L.Marker.prototype.options.icon = L.divIcon({ className: "tm-point", html: '<span></span>', iconSize: [30,30], iconAnchor: [15,15] });
 
     routeMapLayer = L.layerGroup().addTo(japanMap);
     cityPlaceLayer = L.layerGroup().addTo(japanMap);
 
-    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-        maxZoom: 18,
-        attribution: "© OpenStreetMap contributors"
-    }).addTo(japanMap);
 
     cities.forEach(function (city) {
-        const marker = L.marker([city.lat, city.lng]).addTo(japanMap);
+        const marker = L.marker([city.lat, city.lng], { title: city.name, alt: city.name }).addTo(japanMap);
 
         marker.bindPopup(createPopupContent(city));
         mapMarkers[city.id] = marker;
@@ -3499,6 +3509,37 @@ function initJapanMap() {
     });
 
     isMapReady = true;
+
+    travelMapExplorer = window.JSGTravelMap.attach(japanMap, {
+        getState: () => ({ routes: readyRoutes, cities, activeRouteId, filter: currentRouteFilter, language: getLang() }),
+        markers: mapMarkers,
+        chooseRoute: activateRouteOnMap,
+        clearRoute: clearActiveRouteMap,
+        chooseFilter: filter => {
+            currentRouteFilter = filter;
+            document.querySelectorAll(".route-filter-btn").forEach(button => {
+                button.classList.toggle("active", button.dataset.routeFilter === filter);
+                button.setAttribute("aria-pressed", String(button.dataset.routeFilter === filter));
+            });
+            renderReadyRoutes();
+        },
+        showCity: selectCity,
+        getPlaces: cityId => cityPlaces[cityId] || [],
+        showBudget: openRouteBudget,
+        showRouteDetails: routeId => {
+            const route = getRouteById(routeId);
+            if (!route) return;
+            // A filter may exclude the selected route; make its detail card available.
+            currentRouteFilter = "all";
+            document.querySelectorAll(".route-filter-btn").forEach(button => {
+                button.classList.toggle("active", button.dataset.routeFilter === "all");
+                button.setAttribute("aria-pressed", String(button.dataset.routeFilter === "all"));
+            });
+            renderReadyRoutes();
+            const card = document.querySelector(`[data-route-card="${route.id}"]`);
+            if (card) { showRouteSide(card, true); card.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" }); }
+        }
+    });
 
     refreshMapPopups();
     refreshCustomMarkers();
@@ -3625,7 +3666,8 @@ if (recommendedRoute) {
     currentRouteFilter = "all";
     expandedRouteIds.add(recommendedRoute.id);
     activateTravelMode("routes", { scroll: false });
+    activateRouteOnMap(recommendedRoute.id);
     renderReadyRoutes();
     const card = document.querySelector(`[data-route-card="${recommendedRoute.id}"]`);
-    card?.scrollIntoView({ block: "start", behavior: "auto" });
+    (travelMapExplorer ? document.getElementById("travelMapSection") : card)?.scrollIntoView({ block: "start", behavior: "auto" });
 }

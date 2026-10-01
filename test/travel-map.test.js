@@ -1,0 +1,107 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { JSDOM } from "jsdom";
+import { runInContext } from "node:vm";
+const read = path => readFile(new URL(`../${path}`, import.meta.url), "utf8");
+const html = await read("travel.html");
+const sources = await Promise.all(["server/owner-map/assets/leaflet.js", "assets/js/script.js", "assets/js/guide-catalog.js", "assets/js/trip-rates.js", "assets/js/trip-budget.js", "assets/js/travel-map.js", "assets/js/travel.js"].map(read));
+const geography = JSON.parse(await read("server/owner-map/assets/geography.json"));
+const tick = async () => { for (let i = 0; i < 3; i++) await new Promise(setImmediate); };
+async function fixture(t, { fail = false, query = "" } = {}) {
+    const dom = new JSDOM(html, { url: `https://example.test/travel.html${query}`, runScripts: "outside-only", pretendToBeVisual: true });
+    const w = dom.window, d = w.document, requests = [], errors = [];
+    t.after(() => { runInContext("japanMap?.remove()", dom.getInternalVMContext()); w.close(); });
+    w.matchMedia = () => ({ matches: true, addEventListener() {} });
+    w.HTMLElement.prototype.scrollIntoView = function () {};
+    w.addEventListener("error", event => errors.push(event.error));
+    w.fetch = async url => { requests.push(url); return { ok: !fail, json: async () => geography }; };
+    w.localStorage.setItem("japanPlaceStatuses", JSON.stringify({ tokyo: "favorite" }));
+    w.localStorage.setItem("customJapanPlaces", JSON.stringify([{ id: "kept-place", name: "My saved place", lat: 35.7, lng: 139.8, status: "want", note: "Keep me" }]));
+    const saved = [w.localStorage.getItem("japanPlaceStatuses"), w.localStorage.getItem("customJapanPlaces")];
+    for (let i = 0; i < sources.length; i++) { runInContext(sources[i], dom.getInternalVMContext()); if (i === 0) w.L.Browser.svg = true; }
+    await tick();
+    assert.deepEqual(errors, []);
+    return { w, d, requests, errors, saved, recover: () => { fail = false; } };
+}
+
+test("travel map uses local geometry and Leaflet, never tile images, preserving saved places", async t => {
+    const { w, d, requests, saved } = await fixture(t);
+    assert.deepEqual(requests, ["/map-assets/geography.json"]);
+    assert.ok(d.querySelector('#japanMap .leaflet-overlay-pane svg path'));
+    assert.equal(d.querySelectorAll('.leaflet-tile').length, 0);
+    assert.equal(d.querySelectorAll('[data-tm-route]').length, 14);
+    assert.equal(d.querySelectorAll('[data-tm-city]').length, 10);
+    assert.equal(d.querySelectorAll('.tm-photo img').length, 10);
+    assert.equal(d.querySelectorAll('#japanMap img').length, 0);
+    assert.ok(d.getElementById('travelMapStatus').hidden);
+    assert.deepEqual([w.localStorage.getItem("japanPlaceStatuses"), w.localStorage.getItem("customJapanPlaces")], saved);
+    for (const img of d.querySelectorAll('.tm-photo img')) assert.ok((await readFile(new URL(`../${img.getAttribute('src')}`, import.meta.url))).length);
+    assert.doesNotMatch(html, /unpkg\.com\/leaflet/);
+    assert.doesNotMatch(sources.at(-1), /tileLayer|tile\.openstreetmap/);
+});
+
+test("route selection synchronizes numbered stops, budget and city focus without resetting itinerary", async t => {
+    const { w, d, errors, saved } = await fixture(t);
+    d.querySelector('[data-tm-route="golden-10"]').click();
+    assert.equal(w.eval('activeRouteId'), 'golden-10');
+    assert.equal(d.getElementById('tripRouteSelect').value, 'golden-10');
+    assert.deepEqual([...d.querySelectorAll('[data-tm-city]')].map(b => b.dataset.tmCity), ['tokyo', 'hakone', 'kyoto', 'nara', 'osaka']);
+    assert.equal(d.querySelectorAll('.route-map-number-marker').length, 5);
+    d.querySelector('[data-tm-places="kyoto"]').click();
+    assert.equal(d.querySelector('[data-tm-stop="kyoto"] details').open, true);
+    assert.ok(d.querySelectorAll('[data-tm-stop="kyoto"] details li').length > 0);
+    assert.equal(w.eval('activeRouteId'), 'golden-10');
+    d.querySelector('[data-tm-city="kyoto"]').click();
+    assert.equal(w.eval('activeRouteId'), 'golden-10');
+    assert.equal(w.eval('japanMap.getCenter().lat'), 35.0116);
+    assert.equal(d.querySelector('[data-tm-stop="kyoto"]').classList.contains('is-focused'), true);
+    d.getElementById('tripRouteSelect').value = 'first-time-7';
+    d.querySelector('[data-tm-action="budget"]').click();
+    assert.equal(d.getElementById('tripBudgetDetails').open, true);
+    assert.equal(d.getElementById('tripRouteSelect').value, 'golden-10');
+    d.querySelector('[data-tm-filter="nature"]').click();
+    assert.equal(w.eval('currentRouteFilter'), 'nature');
+    assert.equal(d.querySelector('[data-route-filter="nature"]').getAttribute('aria-pressed'), 'true');
+    assert.equal(w.eval('activeRouteId'), 'golden-10');
+    assert.ok(d.querySelectorAll('[data-tm-route]').length < 14);
+    d.querySelector('[data-tm-action="details"]').click();
+    assert.equal(d.querySelector('[data-route-card="golden-10"] .route-side-back').hidden, false);
+    d.querySelector('[data-tm-action="all"]').click();
+    assert.equal(w.eval('activeRouteId'), '');
+    assert.equal(w.eval('currentRouteFilter'), 'all');
+    assert.equal(d.querySelectorAll('.route-map-number-marker').length, 0);
+    assert.deepEqual([w.localStorage.getItem("japanPlaceStatuses"), w.localStorage.getItem("customJapanPlaces")], saved);
+    assert.deepEqual(errors, []);
+});
+
+test("travel map supports route deep links, all languages and changing themes", async t => {
+    const { w, d, errors } = await fixture(t, { query: '?route=first-time-7' });
+    assert.equal(d.querySelector('[data-tm-route="first-time-7"]').getAttribute('aria-pressed'), 'true');
+    assert.equal(d.getElementById('travelMapSection').classList.contains('hidden-content'), false);
+    const path = d.querySelector('#japanMap .leaflet-overlay-pane path[fill="#fdfdff"]');
+    assert.ok(path);
+    d.documentElement.dataset.theme = 'dark';
+    await tick();
+    assert.equal(path.getAttribute('fill'), '#384761');
+    for (const language of ['en', 'jp', 'ru']) {
+        w.appI18n.changeLanguage(language);
+        assert.equal(d.querySelectorAll('[data-tm-city]').length, 3);
+        if (language !== 'ru') assert.doesNotMatch(d.querySelector('.travel-map-workspace').textContent, /[А-Яа-яЁё]/);
+        assert.doesNotMatch(d.querySelector('.travel-map-workspace').textContent, /undefined|NaN/);
+    }
+    assert.deepEqual(errors, []);
+});
+
+test("geography failure has a manual retry; routes still work, no external fallback", async t => {
+    const { d, requests, recover } = await fixture(t, { fail: true });
+    assert.equal(d.getElementById('travelMapStatus').hidden, false);
+    assert.equal(requests.length, 1);
+    d.querySelector('[data-tm-route="hokkaido-sapporo-snow"]').click();
+    assert.equal(d.querySelectorAll('[data-tm-city]').length, 1);
+    recover();
+    d.querySelector('#travelMapStatus button').click();
+    await tick();
+    assert.equal(d.getElementById('travelMapStatus').hidden, true);
+    assert.deepEqual(requests, ['/map-assets/geography.json', '/map-assets/geography.json']);
+});

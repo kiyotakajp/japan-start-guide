@@ -44,7 +44,7 @@ test("normal map entry is public only in explicit public mode, with no account l
 
 test("maintenance protects the normal map and every asset even from existing subscriber sessions", async () => {
     const f = fixture("owner-only",true);
-    const paths = ["/map.html", "/map.html?owner=true", "/map-assets/map.js", "/map-assets/model.js", "/map-assets/map.css", "/map-assets/geography.json", "/map-assets/photos.js", "/map-assets/cities/nagano.jpg", "/api/map-access"];
+    const paths = ["/map.html", "/map.html?owner=true", "/map-assets/map.js", "/map-assets/model.js", "/map-assets/map.css", "/map-assets/geography.json", "/map-assets/photos.js", "/map-assets/cities/nagano.jpg", "/api/map-access", "/travel.html", "/assets/js/travel-map.js", "/assets/css/travel-map.css", "/map-assets/leaflet.js", "/map-assets/leaflet.css"];
     for(const path of paths) {
         const owner = await request(f.app).get(path).set("Cookie",`jsg_session=${ownerToken}`).expect(200);
         assert.match(owner.headers["cache-control"],/private, no-store/);
