@@ -153,7 +153,7 @@ test("owner preview cannot be reached through static paths, casing, spoofed role
     await request(privateApp).get("/owner/map.html").set("Cookie", `jsg_session=${ownerToken}`).expect(200);
 });
 
-function fixture(mode = "owner-only", production = false) {
+function fixture(mode = "owner-only", production = false, exchangeRates = async () => ({ available: true })) {
     const calls = [], emails = [], sessions = new Map();
     const owner = { id: "11111111-1111-4111-8111-111111111111", email: ownerEmail, email_verified_at: new Date().toISOString(), language: "ru", display_name: "Owner", password_hash: passwordHash };
     const subscriber = { ...owner, id: "22222222-2222-4222-8222-222222222222", email: "subscriber@example.test" };
@@ -193,7 +193,7 @@ function fixture(mode = "owner-only", production = false) {
     const config = { isProduction: production, trustProxy: 0, appOrigin: "http://localhost:3000", sessionDays: 30, bcryptRounds: 10, passwordResetMinutes: 30,
         siteAccess: { mode, ownerEmail }, videoEditorEmails: [subscriber.email] };
     const mailer = { configured: true, async sendPasswordReset(data) { emails.push(data); }, async sendPasswordChanged(data) { emails.push(data); } };
-    const app = createApp({ database, config, mailer, exchangeRates: async () => ({ available: true }) });
+    const app = createApp({ database, config, mailer, exchangeRates });
     const post = (path, body, token) => { const req = request(app).post(path).set("Origin", config.appOrigin); if (token) req.set("Cookie", `jsg_session=${token}`); return req.send(body); };
     return { app, config, calls, emails, sessions, owner, subscriber, post, setRecoveryAccount: value => { recoveryAccount = value; } };
 }
@@ -254,6 +254,53 @@ test("verified owner can read pages/assets/APIs without private cache leaks and 
     assert.equal(f.calls.filter(({ sql }) => sql.includes("FROM sessions s")).length, count + 1);
     f.sessions.delete(digest(ownerToken));
     assert.equal((await request(f.app).get("/index.html").set("Cookie", `jsg_session=${ownerToken}`)).status, 503);
+});
+
+test("currency converter uses the owner session through maintenance without exposing rates or sending amounts upstream", async t => {
+    let providerCalls = 0;
+    const f = fixture('owner-only', true, async (...args) => {
+        providerCalls++;
+        assert.equal(args.length, 0, 'the provider receives no amounts or account details');
+        return {base:'JPY', rates:{USD:{rate:0.006, date:'2026-10-01'}}, stale:false};
+    });
+    for (const token of [null, guestToken]) {
+        const req = request(f.app).get('/api/exchange-rates');
+        if (token) req.set('Cookie', `jsg_session=${token}`);
+        const response = await req.expect(503);
+        assert.equal(response.body.error.code, 'SITE_PRIVATE');
+    }
+    assert.equal(providerCalls, 0);
+    const dom = new JSDOM('<html lang="ru"><body><main><strong>2538441 JPY</strong></main></body></html>', {url:`${f.config.appOrigin}/personal-route.html`, runScripts:'outside-only'});
+    t.after(() => dom.window.close());
+    const w = dom.window, d = w.document;
+    w.localStorage.setItem('jsg-currency-v1', 'USD');
+    w.HTMLDialogElement.prototype.showModal = function () { this.open = true; };
+    w.HTMLDialogElement.prototype.close = function () { this.open = false; };
+    let pending;
+    const requests = [];
+    // Bridge browser credential semantics to the real Express maintenance gate.
+    w.fetch = (path, options) => pending = (async () => {
+        requests.push({path, options});
+        const url = new URL(path, w.location.href);
+        assert.equal(url.origin, f.config.appOrigin);
+        const req = request(f.app).get(url.pathname + url.search);
+        if (options.credentials === 'same-origin' || options.credentials === 'include') req.set('Cookie', `jsg_session=${ownerToken}`);
+        const response = await req;
+        return {ok:response.status === 200, status:response.status, json:async () => response.body};
+    })();
+    w.eval(await readFile(new URL('../assets/js/visitor-tools.js', import.meta.url), 'utf8'));
+    d.querySelector('.visitor-price').click();
+    await pending; await new Promise(setImmediate);
+    assert.equal(d.querySelector('[name=yen]').value, '2538441');
+    const amount = new Intl.NumberFormat('ru-RU', {style:'currency', currency:'USD', maximumFractionDigits:2}).format(2538441 * 0.006);
+    assert.equal(d.querySelector('.visitor-result').textContent, `≈ ${amount}`);
+    assert.match(d.querySelector('.visitor-rate-status').textContent, /2026-10-01/);
+    assert.equal(providerCalls, 1);
+    assert.equal(requests.length, 1);
+    assert.equal(requests[0].path, '/api/exchange-rates');
+    assert.equal(requests[0].options.credentials, 'same-origin');
+    assert.equal(requests[0].options.body, undefined);
+    assert.equal((await request(f.app).get('/personal-route.html')).status, 503);
 });
 
 test("only existing verified owner credentials can create a private-site session; Origin, CSRF and rate limits stay enforced", async () => {

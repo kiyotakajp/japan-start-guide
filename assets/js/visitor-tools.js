@@ -48,7 +48,9 @@
         loading = true; failed = false; update();
         const controller = new AbortController(), timer = setTimeout(() => controller.abort(), 12_000);
         try {
-            const response = await fetch("/api/exchange-rates", { credentials: "omit", signal: controller.signal });
+            // The site's maintenance gate needs the owner's session. Cookies
+            // stay on our origin; the server sends no user data to the provider.
+            const response = await fetch("/api/exchange-rates", { credentials: "same-origin", signal: controller.signal });
             if (!response.ok) throw new Error("Unavailable");
             const data = await response.json();
             if (data.base !== "JPY" || !data.rates || typeof data.rates !== "object") throw new Error("Invalid rates");
