@@ -63,7 +63,7 @@ test('React map hydrates without mismatches, owns filters, preserves focus and u
   assert.match(rootNode.querySelector('#cityDetails')?.textContent ?? '', /Стоимость выбранной программы уточни/);
   const programme = rootNode.querySelector('.om-programme'); assert.ok(programme);
   assert.doesNotMatch(programme.closest('article')?.textContent ?? '', /¥/);
-  assert.equal(rootNode.querySelector('.om-detail-cta a')?.getAttribute('href'), '/personal-route.html?mapCity=osaka&mapPath=language-university');
+  assert.equal(rootNode.querySelector('.om-detail-cta a')?.getAttribute('href'), '/personal-route.html?mapCity=osaka&mapPath=language-university&mapTeaching=both');
   fireEvent.click(button(rootNode, '.om-back'));
   assert.equal(document.activeElement?.id, 'city-osaka');
   assert.equal(errors.length, 0);

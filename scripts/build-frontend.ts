@@ -12,6 +12,11 @@ import { buildMapCatalog } from './map-catalog';
 
 await buildMapCatalog();
 await build();
+// A small React island for the legacy planner; no second owner of the form or saved answers.
+await build({ configFile: false, publicDir: false, define: { 'process.env.NODE_ENV': JSON.stringify('production') }, build: {
+  outDir: 'dist/client', emptyOutDir: false, target: 'es2022',
+  lib: { entry: 'frontend/route/language-entry.tsx', name: 'JSGRouteLanguages', formats: ['iife'], fileName: () => 'assets/route-languages.js' },
+} });
 const manifest = JSON.parse(await readFile('dist/client/.vite/manifest.json', 'utf8')) as Manifest;
 const entry = manifest['frontend/main.tsx'];
 if (!entry?.isEntry) throw new Error('React build entrypoint is missing');

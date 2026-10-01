@@ -1,0 +1,63 @@
+import { createRoot } from 'react-dom/client';
+import type { Root } from 'react-dom/client';
+import { flushSync } from 'react-dom';
+import { z } from 'zod';
+import { copy, considersEnglish, exploresEnglish, isField, normalize, options, question } from './languages';
+import type { Answers, Language } from './languages';
+
+export { copy, considersEnglish, exploresEnglish, normalize, options, question };
+const roots = new WeakMap<Element, Root>();
+function render(host: Element, content: React.ReactNode) {
+  let root = roots.get(host);
+  if (!root) { root = createRoot(host); roots.set(host, root); }
+  // Legacy callers expect a fully updated field before validation/focus.
+  flushSync(() => root.render(content));
+}
+export function unmount(host: Element | null) {
+  if (!host) return;
+  roots.get(host)?.unmount(); roots.delete(host);
+}
+export function choices(host: HTMLElement, select: HTMLSelectElement, lang: Language, onChoose: (value: string) => void): boolean {
+  if (!isField(select.name)) return false;
+  render(host, <>{copy[lang].options[select.name].map(([value, label]) => <button type="button" className="quiz-option" key={value}
+    data-quiz-value={value} aria-pressed={select.value === value} onClick={() => onChoose(value)}>{label}</button>)}</>);
+  return true;
+}
+const safeLink = z.string().url().refine(value => new URL(value).protocol === 'https:');
+const programmeSchema = z.object({ id: z.string(), schoolId: z.string(), name: z.string(), cities: z.array(z.string()),
+  summary: z.object({ ru: z.string(), en: z.string(), jp: z.string() }), admissions: safeLink,
+  teaching: z.literal('english'), degree: z.literal('bachelor') });
+export function matchingProgrammes(value: unknown, answers: Answers) {
+  if (!Array.isArray(value) || !considersEnglish(answers) || answers.studyTarget === 'college') return [];
+  return value.flatMap((item: unknown) => {
+    const parsed = programmeSchema.safeParse(item);
+    return parsed.success && (answers.city === 'any' || parsed.data.cities.some(city => city.toLowerCase() === answers.city)) ? [parsed.data] : [];
+  });
+}
+export function recommendation(answers: Answers, lang: Language) {
+  const c = copy[lang];
+  const level = normalize(answers).english;
+  return [c.title, c.explanation, [level === 'unknown' || level === 'beginner' ? c.preparation : c.assessment, c.fees],
+    [[c.map, 'map.html'], [c.admissions, 'https://www.studyinjapan.go.jp/en/planning/learn-about-schools/universities/'], [c.feesAction, '#route-english-title']]];
+}
+export function programmes(host: HTMLElement, answers: Answers, lang: Language, catalogue: unknown, schoolNames: Record<string, string>, onJapanese: () => void) {
+  const c = copy[lang], matches = matchingProgrammes(catalogue, answers);
+  const card = (item: typeof matches[number]) => <article className="route-catalog-card" key={item.id} data-english-programme={item.id}>
+    <p className="route-catalog-meta">{schoolNames[item.schoolId] ?? item.schoolId} · {item.cities.join(' · ')}</p>
+    <h4>{item.name}</h4><p>{item.summary[lang]}</p>
+    <a className="btn btn-secondary" href={item.admissions} target="_blank" rel="noopener noreferrer">{c.admissions}</a>
+  </article>;
+  render(host, <section className="route-catalog" aria-labelledby="route-english-title">
+    <h3 id="route-english-title">{c.programmes}</h3><p>{c.scope}</p>
+    <details className="flow-details"><summary>{c.saved}</summary><dl>{(['japanese', 'english', 'studyTeaching'] as const).map(field =>
+      <div key={field}><dt>{c.questions[field][0]}</dt><dd>{c.options[field].find(([value]) => value === answers[field])?.[1] ?? c.options[field].at(-1)?.[1]}</dd></div>
+    )}</dl></details>
+    {normalize(answers).studyTeaching === 'both' && <p>{c.both}</p>}
+    <p>{c.fees}</p>
+    {matches.length ? <div className="route-catalog-grid">{matches.slice(0, 3).map(card)}</div> : <p role="status">{c.empty}</p>}
+    {matches.length > 3 && <details className="flow-details"><summary>{c.more} · {matches.length - 3}</summary><div className="route-catalog-grid">{matches.slice(3).map(card)}</div></details>}
+    <div className="route-catalog-actions"><a className="btn btn-secondary" href="map.html">{c.map}</a>
+      {normalize(answers).studyTeaching === 'both' && <button type="button" className="btn btn-secondary" onClick={onJapanese}>{c.japanese}</button>}
+    </div>
+  </section>);
+}

@@ -65,20 +65,28 @@
         host.replaceChildren(); host.hidden = answers.goal === "travel" || !answers.japanese;
         if (host.hidden) return;
         const c = copy[lang] || copy.ru, m = root.JSGRouteMatcher;
-        host.append(node("h3", m.needsLanguage(answers) ? c.recommend : c.ready));
+        const english = root.JSGRouteLanguages?.considersEnglish(answers);
+        const lc = root.JSGRouteLanguages?.copy[lang] || root.JSGRouteLanguages?.copy.ru;
+        host.append(node("h3", english ? lc.title : answers.japanese === 'unknown' ? lc?.unknownJapanese || c.ready : m.needsLanguage(answers) ? c.recommend : c.ready));
         const targets = answers.goal === "study" ? (["college", "university", "language"].includes(answers.studyTarget) ? [answers.studyTarget] : ["university", "college"]) : [answers.goal];
-        for (const target of [...new Set([...targets, "language"])]) {
+        if (english) {
+            host.append(node('p', lc.explanation), node('p', lc.assessment));
+            if (['unknown', 'beginner'].includes(root.JSGRouteLanguages.normalize(answers).english)) host.append(node('p', lc.preparation));
+            if (root.JSGRouteLanguages.normalize(answers).studyTeaching === 'both') host.append(node('p', lc.both));
+            if (answers.languagePath === 'school') host.append(node('p', lc.schoolOnly));
+        }
+        for (const target of english ? [] : [...new Set([...targets, "language"])]) {
             host.append(node("p", target === "work" && root.JSGWorkGuide ? root.JSGWorkGuide.languageAdvice(answers,lang) : c[target]));
         }
         host.append(node("p", c.optional));
         const controls = node("div", "", "route-path-actions");
         for (const [value, label] of [["school", c.school], ["skip", c.skip]]) {
-            const button = node("button", label, value === "school" ? "btn btn-primary" : "btn btn-secondary");
+            const button = node("button", label, value === (english ? "skip" : "school") ? "btn btn-primary" : "btn btn-secondary");
             button.type = "button"; button.dataset.languagePath = value;
             button.setAttribute("aria-pressed", String(value === "school" ? m.languagePath(answers) : answers.languagePath === "skip"));
             button.addEventListener("click", () => onChoose(value)); controls.append(button);
         }
-        host.append(controls, node("p", answers.languagePath === "skip" ? c.skipped : m.languagePath(answers) ? c.chosen : c.cost, "route-path-status"));
+        host.append(controls, node("p", answers.languagePath === "skip" ? c.skipped : m.languagePath(answers) ? c.chosen : english ? lc.scope : c.cost, "route-path-status"));
         const links = node("div", "", "route-path-sources");
         for (const key of [...new Set([...targets.filter(x => sources[x]), "language"])]) {
             const a = node("a", `${c.source} · ${key === "language" ? "ISI" : key === "work" || key === "move" ? "ISA" : "Study in Japan"} ↗`);
@@ -94,6 +102,7 @@
         extra.append(links); controls.before(extra);
     }
     function calendar(answers, state) {
+        if (root.JSGRouteLanguages?.considersEnglish(answers)) return null;
         if (answers.goal !== "study" || answers.studyTarget === "language" || !String(state?.school).startsWith("language-")) return null;
         if (!/^20\d{2}-(0[1-9]|1[0-2])$/.test(state.start) || ![6,12,15,18,21,24,36,48,60,72].includes(Number(state.months))) return null;
         const [year, month] = state.start.split("-").map(Number), start = year * 12 + month - 1, end = start + Number(state.months);

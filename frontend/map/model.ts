@@ -103,7 +103,7 @@ export function matchCity(city: City, state: Filters, catalog: Catalog): CityRes
 }
 export const explore = (state: Filters, catalog: Catalog): CityResult[] => cities.map(city => matchCity(city, state, catalog));
 export const fee = (item: MatchedSchool, city: City) => item.english.length ? null : item.campuses[city.key]?.fee ?? null;
-export const routeUrl = (city: City, state: Filters) => `/personal-route.html?${new URLSearchParams({ mapCity: city.id, mapPath: state.path })}`;
+export const routeUrl = (city: City, state: Filters) => `/personal-route.html?${new URLSearchParams({ mapCity: city.id, mapPath: state.path, ...(state.teaching !== 'any' ? { mapTeaching: state.teaching } : {}) })}`;
 export function readLocation(search: string): { filters: Filters; selected: CityId | null } {
   const query = new URLSearchParams(search);
   // Retired region/JLPT controls cannot silently filter an old shared URL.

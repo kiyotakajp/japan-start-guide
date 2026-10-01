@@ -8,7 +8,7 @@
         return values.length ? [Math.min(...values), Math.max(...values)] : null;
     }
     // N3 is still a preparation milestone, not a universal admission threshold.
-    const needsLanguage = a => a.goal !== "travel" && (a.goal === "work" && a.workTarget === "ssw" ? ["none", "n5"] : ["none", "n5", "n3"]).includes(a.japanese);
+    const needsLanguage = a => a.goal !== "travel" && !root.JSGRouteLanguages?.considersEnglish(a) && (a.goal === "work" && a.workTarget === "ssw" ? ["none", "n5"] : ["none", "n5", "n3"]).includes(a.japanese);
     const languagePath = a => a.goal !== "travel" && a.languagePath !== "skip" &&
         (a.languagePath === "school" || a.goal === "study" && (a.studyTarget === "language" || needsLanguage(a)));
     const studyType = a => languagePath(a) ? "language" : a.goal !== "study" ? null :

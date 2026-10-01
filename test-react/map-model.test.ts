@@ -61,7 +61,7 @@ test('URL round trips, invalid and retired controls, and teaching OR toggles sta
   assert.deepEqual(readLocation('?path=bad&teaching=bad&city=bad&region=kanto&japanese=n2').filters, normalize());
   assert.equal(toggleTeaching(toggleTeaching('any', 'english'), 'japanese'), 'both');
   assert.equal(toggleTeaching('both', 'english'), 'japanese');
-  assert.equal(routeUrl(cities.find(city => city.id === 'kyoto')!, state), '/personal-route.html?mapCity=kyoto&mapPath=study-work');
+  assert.equal(routeUrl(cities.find(city => city.id === 'kyoto')!, state), '/personal-route.html?mapCity=kyoto&mapPath=study-work&mapTeaching=both');
   for (const input of [null, 5, 'bad', [], { fields: 'it' }]) assert.deepEqual(normalize(input), normalize());
 });
 

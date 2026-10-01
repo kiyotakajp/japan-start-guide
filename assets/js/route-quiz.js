@@ -70,7 +70,7 @@
     function mount(form, getLanguage) {
         let key = "goal", lastLanguage = "";
         const c = () => copy[getLanguage()] || copy.ru;
-        const question = name => c().questions[name] || root.JSGWorkGuide.questions(getLanguage())[name];
+        const question = name => root.JSGRouteLanguages.question(name, getLanguage()) || c().questions[name] || root.JSGWorkGuide.questions(getLanguage())[name];
         const field = name => form.elements[name];
         const wrappers = new Map();
         const skips = new Map();
@@ -84,7 +84,8 @@
             const goal = field("goal").value;
             const profile = goal === "travel" ? ["travelStyle", "tripDays"] : [
                 ...(goal === "work" ? ["workTarget", ...(field("workTarget").value === "ssw" ? ["workSector"] : [])] : []),
-                ...(goal === "study" ? ["studyTarget"] : []), "japanese", "education",
+                ...(goal === "study" ? ["studyTarget"] : []), "japanese",
+                ...(goal === "study" && field("studyTarget").value !== "language" ? ["studyTeaching", "english"] : []), "education",
                 ...(goal === "study" ? [] : ["experience"]), "age"
             ];
             return ["goal", ...profile, "city", "targetDate", "budget", "companions"];
@@ -120,6 +121,9 @@
                     group.setAttribute("role", "group"); select.closest("label").after(group); wrappers.set(select.name, group);
                 }
                 group.setAttribute("aria-label", question(select.name)[0]);
+                if(root.JSGRouteLanguages.choices(group,select,getLanguage(),value=>{
+                    select.value=value;select.dispatchEvent(new Event("change",{bubbles:true}));
+                }))continue;
                 if(root.JSGWorkExplorer?.quizOptions(group,select,getLanguage(),value=>{
                     select.value=value;select.dispatchEvent(new Event("change",{bubbles:true}));
                 }))continue;
@@ -144,6 +148,9 @@
             for (const label of form.querySelectorAll(".route-fields label")) label.hidden = !label.contains(element) || element.tagName === "SELECT";
             for (const [name, group] of wrappers) {
                 group.hidden = name !== key;
+                if(root.JSGRouteLanguages.choices(group,field(name),getLanguage(),value=>{
+                    field(name).value=value;field(name).dispatchEvent(new Event("change",{bubbles:true}));
+                }))continue;
                 for (const button of group.querySelectorAll("button[data-quiz-value]")) button.setAttribute("aria-pressed", String(button.dataset.quizValue === field(name).value));
                 for (const card of group.querySelectorAll("[data-work-option]")) card.dataset.selected=String(card.dataset.workOption===field(name).value);
                 const chosen=group.querySelector("[data-work-selection]");
@@ -165,7 +172,8 @@
             }
             shortcuts.hidden = key !== "targetDate";
             for (const button of shortcuts.children) button.textContent = c().months.replace("{n}", button.dataset.quizMonths);
-            advice.classList.toggle("quiz-off", key !== "japanese");
+            // Ask about teaching language before suggesting preparation for a degree.
+            advice.classList.toggle("quiz-off", !(["studyTeaching", "english"].includes(key) || key === "japanese" && (field("goal").value !== "study" || field("studyTarget").value === "language")));
             const text = `${c().question} ${index + 1} ${c().of} ${list.length}`;
             document.getElementById("routeProgressText").textContent = text;
             document.getElementById("routeProgressName").textContent = key === "goal" ? "" : form.querySelector("[name=goal]:checked")?.closest("label").querySelector("strong").textContent || "";

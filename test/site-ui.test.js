@@ -122,7 +122,7 @@ test("all seven pages share navigation, one main target, unique IDs and valid lo
         assert.match(styles.at(-1), page === "index" ? /home-start.css/ : page === "account" ? /account-workspace.css/ : page === "personal-route" ? /housing-guide.css/ : page === "travel" ? /travel-map.css/ : page === "move" ? /institution-facts.css/ : /visitor-tools.css/);
         for (const asset of d.querySelectorAll('script[src],link[rel="stylesheet"],img[src]')) {
             const path = asset.getAttribute("src") || asset.getAttribute("href");
-            if (!/^(https?:|data:)/.test(path)) await read(path.split("?")[0].replace(/^\/map-assets\//, "server/owner-map/assets/"));
+            if (!/^(https?:|data:)/.test(path)) await read(path.split("?")[0].replace(/^\/map-assets\//, "server/owner-map/assets/").replace(/^\/react-assets\/assets\//, "dist/client/assets/"));
         }
         for (const node of d.querySelectorAll('[data-i18n^="ui"]')) {
             for (const language of ["ru", "en", "jp"]) assert.ok(w.uiTranslations[language][node.dataset.i18n], `${page}: ${language}: ${node.dataset.i18n}`);

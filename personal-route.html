@@ -84,6 +84,8 @@
 <label><span id="routeWorkSectorLabel">Какая сфера 特定技能 интересует?</span><select name="workSector" data-route-options="workSector" aria-labelledby="routeWorkSectorLabel"><option value="undecided">Пока выбираю сферу</option></select></label>
 <label><span data-route-copy="educationLabel">Образование</span><select name="education" required data-route-options="education"></select></label>
 <label><span data-route-copy="japaneseLabel">Японский язык</span><select name="japanese" required data-route-options="japanese"></select></label>
+<label><span id="routeTeachingLabel">Язык обучения</span><select name="studyTeaching" aria-labelledby="routeTeachingLabel" data-route-options="studyTeaching"></select></label>
+<label><span id="routeEnglishLabel">Английский язык</span><select name="english" aria-labelledby="routeEnglishLabel" data-route-options="english"></select></label>
 <label data-study-target><span id="routeStudyTargetLabel">К чему хочешь прийти после подготовки?</span><select name="studyTarget" aria-labelledby="routeStudyTargetLabel"><option value="undecided">Пока выбираю учебный путь</option><option value="language">Изучать только японский</option><option value="college">Поступить в колледж</option><option value="university">Поступить в университет</option></select></label>
 <label><span data-route-copy="experienceLabel">Опыт работы</span><select name="experience" required data-route-options="experience"></select></label>
 </div>
@@ -120,14 +122,14 @@
 <script src="assets/js/college-data.js?v=colleges-v1"></script>
 <script src="assets/js/work-explorer.js?v=study-career-v1"></script>
 <script src="assets/js/work-guide.js?v=beginner-plan-v1"></script>
-<script src="assets/js/route-matcher.js?v=journey-check-v1"></script>
-<script src="assets/js/route-path.js?v=work-paths-v1"></script>
+<script src="assets/js/route-matcher.js?v=language-profile-v1"></script>
+<script src="assets/js/route-path.js?v=language-profile-v1"></script>
 <script src="assets/js/school-fees.js?v=school-fees-v1"></script>
 <script src="assets/js/school-fees-ui.js?v=quick-v1"></script>
 <script src="assets/js/school-inquiry.js?v=route-clarity-v1"></script>
 <script src="assets/js/housing-data.js?v=housing-costs-v2"></script>
 <script src="assets/js/housing-guide.js?v=housing-costs-v2"></script>
-<script src="assets/js/study-plan.js?v=route-clarity-v1"></script>
+<script src="assets/js/study-plan.js?v=language-profile-v1"></script>
 <script src="assets/js/school-profiles.js?v=institutions-v1"></script>
 <script src="assets/js/tuition-estimate.js?v=route-clarity-v1"></script>
 <script src="assets/js/route-budget.js?v=unified-budget-v1"></script>
@@ -143,8 +145,10 @@
 <script src="assets/js/work-readiness.js?v=work-next-v2"></script>
 <script src="assets/js/work-plan.js?v=work-next-v2"></script>
 <script src="assets/js/route-flow.js?v=route-clarity-v1"></script>
-<script src="assets/js/route-quiz.js?v=work-beginner-v2"></script>
-<script src="assets/js/personal-route.js?v=owner-map-entry-v1"></script>
+<script src="assets/js/english-programs.js?v=language-profile-v1"></script>
+<script src="/react-assets/assets/route-languages.js?v=language-profile-v1"></script>
+<script src="assets/js/route-quiz.js?v=language-profile-v1"></script>
+<script src="assets/js/personal-route.js?v=language-profile-v1"></script>
 <script src="assets/js/site-ui.js?v=visitor-tools-v1"></script>
 <script src="assets/js/visitor-tools.js?v=visitor-inline-v2"></script>
 </body>

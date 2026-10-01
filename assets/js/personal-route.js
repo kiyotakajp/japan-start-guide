@@ -114,7 +114,7 @@
     function validAnswers(data) {
         if (!data || typeof data !== "object" || !["study", "work", "move", "travel"].includes(data.goal)) return false;
         const groups = ["city", "companions", ...(data.goal === "travel" ? ["travelStyle"] : ["age", "education", "japanese", ...(data.goal === "study" ? [] : ["experience"])])];
-        return groups.every((group) => localeData.en.options[group].some(([key]) => key === data[group]))
+        return groups.every((group) => (JSGRouteLanguages.options(group, "en") || localeData.en.options[group]).some(([key]) => key === data[group]))
             && (data.budget === null && data.budgetUnknown === true || Number.isSafeInteger(data.budget) && data.budget >= 0 && data.budget <= 50000000)
             && (data.targetDate === "" && data.targetUnknown === true || typeof data.targetDate === "string" && /^20\d{2}-(0[1-9]|1[0-2])$/.test(data.targetDate))
             && (data.goal !== "travel" || Number.isInteger(data.tripDays) && data.tripDays >= 1 && data.tripDays <= 60);
@@ -137,7 +137,7 @@
     function populateSelect(select) {
         const value = select.value;
         const group = select.dataset.routeOptions;
-        const choices = copy().options[group] || JSGWorkGuide.options(language())[group];
+        const choices = JSGRouteLanguages.options(group, language()) || copy().options[group] || JSGWorkGuide.options(language())[group];
         select.replaceChildren(new Option(copy().select, ""), ...choices.map(([key, label]) => new Option(label, key)));
         if ([...select.options].some((option) => option.value === value)) select.value = value;
     }
@@ -153,6 +153,7 @@
         document.querySelector('[data-route-copy="planText"]').textContent = catalogCopy[language()].budgetNote;
         updateLanguageAdvice();
         for (const [name, id] of [["workTarget", "routeWorkTargetLabel"], ["workSector", "routeWorkSectorLabel"]]) document.getElementById(id).textContent = JSGWorkGuide.questions(language())[name][0];
+        for (const [name, id] of [["english", "routeEnglishLabel"], ["studyTeaching", "routeTeachingLabel"]]) document.getElementById(id).textContent = JSGRouteLanguages.question(name, language())[0];
         quiz.refresh();
         if (currentAnswers) renderResult(currentAnswers, false);
     }
@@ -182,6 +183,10 @@
         form.elements.experience.required = !form.elements.experience.disabled;
         form.elements.age.disabled = travel;
         form.elements.age.required = !travel;
+        for (const name of ["studyTeaching", "english"]) {
+            form.elements[name].disabled = target.disabled || target.value === "language";
+            form.elements[name].required = !form.elements[name].disabled;
+        }
         updateLanguageAdvice();
     }
 
@@ -220,6 +225,7 @@
             age: values.age,
             education: values.education || "",
             japanese: values.japanese || "",
+            ...JSGRouteLanguages.normalize(values),
             studyTarget: values.studyTarget || "undecided",
             ...JSGWorkGuide.normalize({workTarget: values.workTarget, workSector: values.workSector}),
             languagePath: ["school", "skip"].includes(values.languagePath) ? values.languagePath : "",
@@ -305,6 +311,13 @@
                 plan = [plan[0], JSGWorkGuide.languageAdvice(data, language()), plan[2], plan[3]];
             }
         }
+        if (JSGRouteLanguages.exploresEnglish(data)) {
+            planKey = "studyEnglish";
+            plan = JSGRouteLanguages.recommendation(data, language());
+        } else if (JSGRouteLanguages.considersEnglish(data)) {
+            const lc = JSGRouteLanguages.copy[language()];
+            plan = [plan[0], lc.schoolOnly, [lc.explanation, lc.schoolOnly], plan[3]];
+        }
         if (data.goal === "travel" && (data.tripDays < 6 || ["fukuoka", "sapporo", "okinawa"].includes(data.city))) {
             const city = selectedLabel("city", data.city === "any" ? "tokyo" : data.city);
             const localPlans = {
@@ -337,6 +350,7 @@
     };
 
     function renderCatalog(data) {
+        if (JSGRouteLanguages.exploresEnglish(data)) return;
         if (!window.JSGRouteMatcher || !window.JSGGuideCatalog) return;
         if (data.goal === "work" && !JSGRouteMatcher.languagePath(data)) return;
         if ((data.goal === "study" || JSGRouteMatcher.languagePath(data)) && data.studyPlan) data = { ...data, city: data.studyPlan.city?.toLowerCase() || "any" };
@@ -388,7 +402,9 @@
         if (!validAnswers(data)) return;
         const tripStep = data.goal === "travel" ? Number(result.querySelector(".trip-plan")?.dataset.tripStep) : null;
         const workStep = data.goal === "work" ? Number(result.querySelector(".work-plan")?.dataset.workStep) : null;
-        data = { ...data, ...JSGWorkGuide.normalize(data.goal === "work" ? data : {}) };
+        data = { ...data, ...JSGRouteLanguages.normalize(data), ...JSGWorkGuide.normalize(data.goal === "work" ? data : {}) };
+        const englishRoute = JSGRouteLanguages.exploresEnglish(data);
+        if (englishRoute) delete data.studyPlan;
         if(data.goal==="study")data.careerPlan=JSGStudyCareer.normalize(data.careerPlan);
         else delete data.careerPlan;
         flowController = null;
@@ -400,6 +416,7 @@
         const rec = recommendation(data);
         const readiness = 100;
         const source = officialSource(data.goal);
+        JSGRouteLanguages.unmount(result.querySelector('[data-language-programmes]'));
         const facts = [[c.factDate, dateLabel(data.targetDate)], [c.factCity, data.studyPlan?.city || (data.city === "any" ? c.anyCity : selectedLabel("city", data.city))], [c.factBudget, formatBudget(data.budget)], [c.factContext, rec.context]];
         result.innerHTML = `<div class="route-result-head"><div><span class="route-result-kicker">${escapeHtml(c.resultKicker)}</span><h2>${escapeHtml(rec.title)}</h2><p class="route-result-summary">${escapeHtml(rec.summary)}</p></div><div class="route-score"><span>${escapeHtml(c.scoreLabel)}</span><strong>3 / 3</strong><progress class="route-score-progress" max="100" value="${readiness}"></progress><small>${escapeHtml(c.scoreHint)}</small></div></div><div class="route-facts">${facts.map(([label, value]) => `<div class="route-fact"><span>${escapeHtml(label)}</span><strong>${escapeHtml(value)}</strong></div>`).join("")}</div><div class="route-result-grid"><section class="route-reasons"><h3>${escapeHtml(c.why)}</h3><ul>${rec.reasons.map((reason) => `<li>${escapeHtml(reason)}</li>`).join("")}</ul></section><section class="route-next"><h3>${escapeHtml(c.nextActions)}</h3><ol>${rec.actions.map(([title, href]) => `<li><a href="${escapeHtml(href)}"><span>${escapeHtml(title)}</span><b aria-hidden="true">→</b></a></li>`).join("")}</ol></section></div><p class="route-source-note">${escapeHtml(c.source)} <a href="${escapeHtml(source[1])}" target="_blank" rel="noopener noreferrer">${escapeHtml(source[0])} ↗</a></p><div class="route-result-actions"><button class="btn btn-primary" type="button" data-save-route>${escapeHtml(c.saveAccount)}</button><button class="btn btn-secondary" type="button" data-restart-route>${escapeHtml(c.restart)}</button><a class="route-login-link" href="account.html#saved" hidden>${escapeHtml(c.login)}</a><p class="route-save-status" role="status">${escapeHtml(c.localSaved)}</p></div>`;
         form.hidden = true;
@@ -429,7 +446,7 @@
         }
         renderCatalog(data);
         compareController = null;
-        studyController = window.JSGStudyPlan?.mount(result, data, language(), (state, message, storageError) => {
+        studyController = !englishRoute && window.JSGStudyPlan?.mount(result, data, language(), (state, message, storageError) => {
             const cityChanged = currentAnswers.studyPlan?.city !== state.city;
             const dateChanged = currentAnswers.studyPlan?.start !== state.start;
             currentAnswers = { ...currentAnswers, studyPlan: state };
@@ -474,6 +491,15 @@
                 flowController?.go(1);
             }, language(), () => saving, JSGRouteMatcher.languagePath(data) ? "language" : data.languagePath === "skip" || ["college", "university"].includes(data.studyTarget) ? JSGRouteMatcher.studyType(data) : null) || null;
         }
+        if (englishRoute) {
+            const host = document.createElement('div'); host.dataset.languageProgrammes = '';
+            result.querySelector('.route-result-grid').before(host);
+            JSGRouteLanguages.programmes(host, data, language(), JSGEnglishPrograms.programmes, Object.fromEntries(JSGStudyPlan.schools(JSGGuideCatalog).map(s => [s.id, s.name])), () => {
+                if (saving) return;
+                form.elements.studyTeaching.value = 'japanese'; form.elements.languagePath.value = '';
+                renderResult({ ...currentAnswers, studyTeaching: 'japanese', languagePath: '' });
+            });
+        }
         document.querySelector(".route-progress-wrap").hidden = true;
         result.hidden = false;
         result.querySelector("[data-save-route]").addEventListener("click", saveToAccount);
@@ -495,6 +521,9 @@
             flowController = tripController;
         } else if (data.goal === "work" && !studyController && window.JSGWorkPlan) {
             result.classList.remove("route-guided", "route-calm"); delete result.dataset.flowStage;
+            window.JSGRouteFlow?.reset();
+        } else if (englishRoute) {
+            result.classList.remove('route-guided', 'route-calm'); delete result.dataset.flowStage;
             window.JSGRouteFlow?.reset();
         } else flowController = window.JSGRouteFlow?.mount(result, studyController, language(), () => saving, currentAnswers, (studyPlan, message) => {
             if (saving) return;
@@ -546,6 +575,7 @@
             // a saved study route cannot force the visitor back to work.
             const routeUrl = new URL(location.href);
             routeUrl.searchParams.delete("work");
+            for (const key of ['mapCity', 'mapPath', 'mapTeaching']) routeUrl.searchParams.delete(key);
             routeUrl.hash = "result";
             history.replaceState(null, "", routeUrl.pathname + routeUrl.search + routeUrl.hash);
         }
@@ -604,6 +634,7 @@
         }
         if (window.JSGRouteMatcher && window.JSGGuideCatalog) metadata.recommendations = JSGRouteMatcher.match(currentAnswers, JSGGuideCatalog).items.map(item => ({ id: item.id, kind: item.kind }));
         if (studyController) metadata.recommendations = [{ id: snapshot.studyPlan.school, kind: "school" }];
+        if (JSGRouteLanguages.exploresEnglish(snapshot)) metadata.recommendations = [];
         if (tripController) {
             const trip = JSGTripBudget.calculate(snapshot.tripPlan);
             metadata.tripBudget = { version: trip.version, total: trip.total, totalLow: trip.totalLow, complete: trip.complete, missing: trip.missing };
@@ -680,6 +711,7 @@
             if (hasMapEntry) {
                 form.elements.goal.value = "study";
                 form.elements.city.value = mapCity;
+                form.elements.studyTeaching.value = JSGRouteLanguages.normalize({ studyTeaching: mapParams.get('mapTeaching') }).studyTeaching;
                 form.elements.studyTarget.value = mapPath.includes("university") ? "university" : mapPath.includes("college") ? "college" : mapPath === "language" ? "language" : "undecided";
                 form.elements.languagePath.value = mapPath.startsWith("language") || mapPath === "study-work" ? "school" : "";
                 updateProfiles(); quiz.restore("japanese");
@@ -758,6 +790,7 @@
         localStorage.removeItem(resultKey);
         currentAnswers = null;
         result.hidden = true;
+        JSGRouteLanguages.unmount(result.querySelector('[data-language-programmes]'));
         result.replaceChildren();
         form.hidden = false;
         document.querySelector(".route-progress-wrap").hidden = false;
@@ -778,9 +811,9 @@
         if (["budget", "targetDate"].includes(event.target.name)) {
             form.elements[event.target.name === "budget" ? "budgetUnknown" : "targetUnknown"].value = "false";
         }
-        if (["goal", "japanese", "studyTarget", "workTarget", "workSector"].includes(event.target.name)) form.elements.languagePath.value = "";
+        if (["goal", "japanese", "studyTarget", "studyTeaching", "workTarget", "workSector"].includes(event.target.name)) form.elements.languagePath.value = "";
         if (event.target.name === "workTarget") form.elements.workSector.value = "undecided";
-        if (["goal", "workTarget"].includes(event.target.name)) updateProfiles();
+        if (["goal", "studyTarget", "workTarget"].includes(event.target.name)) updateProfiles();
         else updateLanguageAdvice();
         updateStep();
         saveDraft();

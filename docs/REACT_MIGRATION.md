@@ -29,6 +29,7 @@ Status: **in progress, not a whole-site rewrite yet** (2026-10-01).
 | Regression coverage | Existing feature tests plus actual React interactions and hydration tests |
 | Opportunity map | Real React filters, city list/details, mobile dialog, typed matching model and Leaflet lifecycle; `/map.html` and `/owner/map.html` keep their existing access rules |
 | Map catalogue contract | Validated build-time JSON from the same 59 institutions, 14 English programmes and 11 credited photographs; no second hand-maintained catalogue |
+| Planner language profile | Strict TS preference model and isolated React choices/programme shortlist; Japanese proficiency, English proficiency and teaching language are separate. The surrounding planner is still legacy JS, not a migrated page |
 
 The existing CSS is deliberately reused: this is a behavior-preserving migration,
 not a redesign. `frontend/react.css` only handles the root layout and React hidden states.
@@ -53,6 +54,15 @@ hydration, actual React interactions, mobile modal transitions, failed requests,
 session races, plus actual Leaflet initialization, keyboard selection and cleanup.
 
 ## Still to migrate
+
+The planner's language island is built as a classic IIFE for its synchronous legacy
+host. React alone owns each language choice group's children and the English
+programme panel. The host owns form values, question progression and saving;
+it unmounts React results before replacement. Missing profile fields normalize to
+`unknown`/`any`, preserving old routes. English programme exploration never reuses
+generic faculty tuition or invents admission eligibility. Its full programme budget
+and post-degree career builder remain follow-up work. Existing Japanese-language
+study, work and travel calculators are unchanged.
 
 1. Personal route: questionnaire, recommendations, study/work/travel state, budgets,
    continuation/career, comparisons and saving. Preserve incomplete estimates and unknown dates.
