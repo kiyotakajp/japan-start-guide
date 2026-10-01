@@ -6,8 +6,8 @@
     const checked = "2026-09-26";
     const text = (ru, en, jp) => ({ ru, en, jp });
     const programmes = [];
-    function add(schoolId, id, name, cities, fields, summary, source, admissions = source, additionalSources = []) {
-        programmes.push({ schoolId, id, name, cities, fields, summary, source, admissions, additionalSources, checked, degree: "bachelor", teaching: "english" });
+    function add(schoolId, id, name, cities, fields, summary, source, admissions = source, additionalSources = [], checkedDate = checked) {
+        programmes.push({ schoolId, id, name, cities, fields, summary, source, admissions, additionalSources, checked: checkedDate, degree: "bachelor", teaching: "english" });
     }
     const ritsu = "https://en.ritsumei.ac.jp/e-ug/";
     const ritsuApply = "https://en.ritsumei.ac.jp/e-ug/apply/howto.html/";
@@ -43,6 +43,20 @@
         text("Естественные науки на английском. Здесь показан бакалаврский этап ISP, не смешанная программа MJSP.", "Natural sciences in English. This listing covers the undergraduate ISP stage, not the bilingual MJSP.", "英語で学ぶ自然科学。ISPの学部段階であり、日英併用のMJSPではありません。"), "https://www.oia.hokudai.ac.jp/isp/");
     add("university-17", "hiroshima-igs", "Integrated Global Studies (IGS)", ["Higashihiroshima"], ["international", "science"],
         text("Общество, культура и окружающая среда. Четырёхлетний бакалавриат; кампус в Хигасихиросиме.", "Society, culture and the environment. Four-year bachelor's degree at Higashihiroshima Campus.", "社会・文化・環境。東広島キャンパスで学ぶ4年制学士課程。"), "https://www.hiroshima-u.ac.jp/en/igs", "https://www.hiroshima-u.ac.jp/en/igs/admissions");
+    add("university-20", "kuas-engineering", "Bachelor of Engineering", ["Kyoto"], ["engineering", "it"],
+        text("Механические и электрические системы. Английский, 4 года, Uzumasa; сентябрьский набор.", "Mechanical and electrical systems. English, four years, Uzumasa; September intake.", "機械・電気システム。英語・4年制、太秦、9月入学。"),
+        "https://www.kuas.ac.jp/en/academics/eng/", "https://www.kuas.ac.jp/en/admission/ug/", [], "2026-10-01");
+    const tiu = "https://www.tiu.ac.jp/etrack/academics/";
+    const tiuAdmissions = "https://www.tiu.ac.jp/etrack/admissions/faq/";
+    const tiuCampus = "https://www.tiu.ac.jp/etrack/life/facilities/";
+    add("university-21", "tiu-be", "E-Track · Business Economics", ["Tokyo"], ["business"],
+        text("Бизнес и экономика на английском. E-Track, Токио.", "Business and economics in English. E-Track, Tokyo.", "英語で学ぶ経営・経済。東京のE-Track。"), tiu, tiuAdmissions, [tiuCampus], "2026-10-01");
+    add("university-21", "tiu-ir", "E-Track · International Relations", ["Tokyo"], ["international"],
+        text("Международные отношения на английском. E-Track, Токио.", "International relations in English. E-Track, Tokyo.", "英語で学ぶ国際関係。東京のE-Track。"), tiu, tiuAdmissions, [tiuCampus], "2026-10-01");
+    add("university-21", "tiu-dbi", "E-Track · Digital Business & Innovation", ["Tokyo"], ["business", "it"],
+        text("Цифровой бизнес и инновации на английском. E-Track, Токио.", "Digital business and innovation in English. E-Track, Tokyo.", "英語で学ぶデジタルビジネス。東京のE-Track。"), tiu, tiuAdmissions, [tiuCampus], "2026-10-01");
+    add("university-21", "tiu-dsai", "E-Track · Data Science & AI", ["Tokyo"], ["it", "science"],
+        text("Анализ данных и искусственный интеллект на английском. Проверь набор 2027.", "Data science and artificial intelligence in English. Check the 2027 intake.", "英語で学ぶデータサイエンス・AI。2027年募集を確認。"), "https://www.tiu.ac.jp/etrack/academics/dsai/", tiuAdmissions, [tiuCampus], "2026-10-01");
     const forSchool = id => programmes.filter(programme => programme.schoolId === id);
     root.JSGEnglishPrograms = Object.freeze({ programmes, forSchool, checked });
 })(globalThis);

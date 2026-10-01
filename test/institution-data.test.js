@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { JSDOM } from "jsdom";
 import { runInContext } from "node:vm";
@@ -13,15 +14,16 @@ function fixture(t) {
     return dom.window;
 }
 
-test("all 21 language schools, 19 universities and 19 colleges have trilingual sourced fee profiles", t => {
+test("all 24 language schools, 22 universities and 22 colleges have trilingual sourced fee profiles", t => {
     const w = fixture(t), data = w.JSGInstitutionData;
-    assert.equal(Object.keys(data.records).length, 59);
-    assert.deepEqual(["language", "university", "college"].map(type => w.JSGGuideCatalog.study[type].institutions.length), [21,19,19]);
+    assert.equal(Object.keys(data.records).length, 68);
+    assert.deepEqual(["language", "university", "college"].map(type => w.JSGGuideCatalog.study[type].institutions.length), [24,22,22]);
     for (const type of ["language", "university", "college"]) for (const [index, school] of w.JSGGuideCatalog.study[type].institutions.entries()) {
         const record = data.get(school.name);
         assert.equal(record.id, `${type}-${index}`);
         const oldCount = { language:17, university:16, college:17 }[type];
-        assert.equal(record.source.checked, index >= oldCount ? "2026-09-25" : type === "college" ? "2026-09-12" : "2026-09-08");
+        const octoberStart = { language:21, university:19, college:19 }[type];
+        assert.equal(record.source.checked, index >= octoberStart ? "2026-10-01" : index >= oldCount ? "2026-09-25" : type === "college" ? "2026-09-12" : "2026-09-08");
         assert.match(record.source.url, /^https:\/\//);
         assert.ok(record.source.edition);
         assert.equal(data.get(school.name, "Made-up city"), null);
@@ -39,6 +41,13 @@ test("all 21 language schools, 19 universities and 19 colleges have trilingual s
             for (const lang of ["ru", "en", "jp"]) assert.ok(row.label[lang]);
         }
     }
+});
+
+test("October expansion preserves all 59 existing school identities and links", t => {
+    const w = fixture(t);
+    const entries = ["language", "university", "college"].map(type => [type,
+        Array.from(w.JSGGuideCatalog.study[type].institutions).slice(0, { language:21, university:19, college:19 }[type]).map(({name,city,url}) => ({name,city,url}))]);
+    assert.equal(createHash("sha256").update(JSON.stringify(entries)).digest("hex"), "869f525cedd99e7a1683470bca77cd0eac38bb9776f5c7c473e89f319f1c6877");
 });
 
 test("September additions use stable IDs, exact cities and documented course totals", t => {
@@ -69,6 +78,42 @@ test("September additions use stable IDs, exact cities and documented course tot
     for (const [city,type] of [["sapporo","language"],["nagoya","college"],["kobe","university"],["kanazawa","university"],["higashihiroshima","university"]]) {
         const matched = w.JSGRouteMatcher.match({goal:"study",studyTarget:type,japanese:"n2",education:"school",city,budget:null},catalogue);
         assert.ok(matched.items.length > 0,city);
+        assert.ok(matched.items.every(item => item.type === type && item.campusCity.toLowerCase() === city));
+    }
+});
+
+test("October additions preserve identity, full-course totals and first-year-only degree prices", t => {
+    const w = fixture(t), catalogue = w.JSGGuideCatalog, estimate = w.JSGTuitionEstimate.get;
+    const expected = [
+        ["language",21,"Sendai International School of Japanese","Sendai",24,1392000,1392000],
+        ["language",22,"Hiroshima YMCA College — Japanese Course","Hiroshima",18,1181500,1181500],
+        ["language",23,"International Academy IAY — Japanese Course","Sapporo",21,1547500,1547500],
+        ["university",19,"Kyoto Seika University","Kyoto",12,1319660,1812660],
+        ["university",20,"Kyoto University of Advanced Science — Engineering","Kyoto",12,2294500,2294500],
+        ["university",21,"Tokyo International University — E-Track","Tokyo",12,1710000,2010000],
+        ["college",19,"Sendai Design & Technology College","Sendai",12,1550000,1550000],
+        ["college",21,"Sapporo Manga, Anime & Voice Actor College","Sapporo",12,1310000,1350000]
+    ];
+    for (const [type,index,name,city,months,low,high] of expected) {
+        const school = catalogue.study[type].institutions[index], quote = estimate(name,city,months);
+        assert.equal(school.name,name);
+        assert.deepEqual(Array.from(catalogue.schoolCities(school)),[city]);
+        assert.equal(quote.low,low); assert.equal(quote.high,high);
+        assert.equal(quote.firstYear,type !== "language");
+        assert.equal(estimate(name,"Other city",months).status,"unknown");
+        if (type !== "language") assert.equal(estimate(name,city,24).status,"unknown");
+        for (const lang of ["en","jp"]) for (const value of Object.values(school.i18n[lang])) assert.doesNotMatch(String(value),/[А-Яа-яЁё]/);
+    }
+    const fukuoka = catalogue.study.college.institutions[20];
+    assert.equal(fukuoka.name,"Fukuoka College of Design & Technology");
+    for (const months of [12,15,18,21,24]) assert.equal(estimate(fukuoka.name,"Fukuoka",months).status,"unknown");
+    assert.equal(estimate(expected[0][2],"Sendai",15).status,"unknown","conflicting 15-month source totals are not guessed");
+    assert.equal(estimate(expected[2][2],"Sapporo",12).status,"unknown","IAY has no one-year course");
+    assert.equal(estimate(expected[1][2],"Higashihiroshima",18).status,"unknown","Hiroshima city is not Higashihiroshima");
+    assert.equal(Boolean(estimate(expected[1][2],"Hiroshima",18).insurance),false,"private school insurance is not Minsai's included national health insurance");
+    for (const [city,type] of [["sendai","language"],["sendai","college"],["hiroshima","language"],["sapporo","college"],["fukuoka","college"]]) {
+        const matched = w.JSGRouteMatcher.match({goal:"study",studyTarget:type,japanese:"n2",education:"school",city,budget:null},catalogue);
+        assert.ok(matched.items.length > 0,`${city}:${type}`);
         assert.ok(matched.items.every(item => item.type === type && item.campusCity.toLowerCase() === city));
     }
 });

@@ -24,16 +24,33 @@ test('typed model has full parity with the old filter model over 1,092 combinati
 });
 
 test('catalogue contains stable identities, local photos, same-city chains and campus-specific English programmes', () => {
-  assert.equal(catalog.schools.length, 59); assert.equal(catalog.programmes.length, 14); assert.equal(Object.keys(catalog.photos).length, 11);
-  assert.equal(explore(normalize(), catalog).filter(row => row.matches).length, 16);
-  assert.equal(explore(normalize({ path: 'language-university' }), catalog).filter(row => row.matches).length, 7);
+  assert.equal(catalog.schools.length, 68); assert.equal(catalog.programmes.length, 19); assert.equal(Object.keys(catalog.photos).length, 11);
+  assert.equal(explore(normalize(), catalog).filter(row => row.matches).length, 17);
+  assert.equal(explore(normalize({ path: 'language-university' }), catalog).filter(row => row.matches).length, 8);
   const english = explore(normalize({ path: 'language-university', teaching: 'english', fields: ['it'] }), catalog);
-  assert.equal(english.find(row => row.city.id === 'kyoto')?.matches, false);
+  assert.deepEqual(english.find(row => row.city.id === 'kyoto')?.stageItems[1]?.flatMap(item => item.english.map(programme => programme.id)), ['kuas-engineering']);
   const osaka = english.find(row => row.city.id === 'osaka')!;
   assert.equal(osaka.matches, true); assert.ok(osaka.stageItems[0]?.length);
   assert.deepEqual(osaka.stageItems[1]?.flatMap(item => item.english.map(programme => programme.id)), ['ritsu-isse']);
   assert.equal(fee(osaka.stageItems[1]![0]!, osaka.city), null, 'Do not pass general faculty prices off as an English programme fee');
   assert.equal(explore(normalize({ path: 'language-college', teaching: 'english' }), catalog).filter(row => row.matches).length, 0);
+});
+
+test('October regional additions unlock same-city chains without inventing neighbouring campuses', () => {
+  const rows = explore(normalize({ path: 'language-college', teaching: 'japanese' }), catalog);
+  for (const id of ['sendai', 'sapporo', 'fukuoka']) {
+    const row = rows.find(item => item.city.id === id)!;
+    assert.equal(row.matches, true, id);
+    assert.ok(row.stageItems.every(stage => stage.length > 0));
+  }
+  const university = explore(normalize({ path: 'language-university' }), catalog);
+  assert.equal(university.find(row => row.city.id === 'sendai')?.matches, true);
+  assert.equal(university.find(row => row.city.id === 'hiroshima')?.matches, false);
+  assert.equal(university.find(row => row.city.id === 'higashihiroshima')?.matches, false);
+  const english = explore(normalize({ path: 'university', teaching: 'english', fields: ['it'] }), catalog);
+  const tokyo = english.find(row => row.city.id === 'tokyo')!;
+  assert.deepEqual(tokyo.stageItems[0]?.flatMap(item => item.english.map(programme => programme.id)), ['tiu-dbi', 'tiu-dsai']);
+  assert.ok(!english.some(row => row.stageItems.flat().some(item => item.id === 'university-19')), 'Seika is not an English-taught programme');
 });
 
 test('every migrated campus fee equals the legacy source, including unknowns and included insurance', () => {

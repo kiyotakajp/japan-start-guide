@@ -20,10 +20,10 @@ function fixture(t, query = "", language = "ru") {
 }
 const ids = rows => Array.from(rows.filter(row=>row.matches),row=>row.city.id);
 
-test("map uses all 59 stable catalogue identities without inventing city-level campuses", t=>{
+test("map uses all 68 stable catalogue identities without inventing city-level campuses", t=>{
     const {M} = fixture(t);
-    assert.equal(M.schools().length,59);
-    assert.equal(new Set(M.schools().map(s=>s.id)).size,59);
+    assert.equal(M.schools().length,68);
+    assert.equal(new Set(M.schools().map(s=>s.id)).size,68);
     assert.equal(M.cities.length,20);
     assert.ok(!M.cities.some(c=>["kanagawa","shiga","oita","aichi"].includes(c.id)));
     const y = M.explore({}).find(r=>r.city.id==="yokohama");
@@ -36,16 +36,17 @@ test("chains require both stages in the same catalogue city; today's Japanese is
     const rows = M.explore({path:"language-university"});
     assert.ok(ids(rows).includes("kyoto"));
     assert.ok(!ids(rows).includes("beppu"));
-    assert.ok(!ids(rows).includes("sendai"));
+    assert.ok(ids(rows).includes("sendai"));
     for (const row of rows.filter(r=>r.matches)) assert.ok(row.stageItems.every(stage=>stage.length));
     assert.deepEqual(ids(M.explore({path:"language-university",japanese:"none"})),ids(rows));
     const colleges = ids(M.explore({path:"language-college"}));
-    assert.ok(colleges.includes("osaka")); assert.ok(!colleges.includes("sapporo"));
+    assert.ok(colleges.includes("osaka")); assert.ok(colleges.includes("sapporo"));
 });
 test("English + fields + city match one programme, without excluding Japanese preparation", t=>{
     const {M} = fixture(t);
     const rows = M.explore({path:"language-university",teaching:"english",fields:["it"]});
-    assert.ok(ids(rows).includes("osaka")); assert.ok(!ids(rows).includes("kyoto"));
+    assert.ok(ids(rows).includes("osaka")); assert.ok(ids(rows).includes("kyoto"));
+    assert.deepEqual(Array.from(rows.find(r=>r.city.id==="kyoto").stageItems[1].flatMap(s=>s.english.map(p=>p.id))),["kuas-engineering"]);
     const osaka = rows.find(r=>r.city.id==="osaka");
     assert.ok(osaka.stageItems[0].length);
     assert.deepEqual(Array.from(osaka.stageItems[1].flatMap(s=>s.english.map(p=>p.id))),["ritsu-isse"]);
@@ -85,7 +86,7 @@ test("visible teaching toggles support both, independent removal, focus, URL res
     const button = value => d.querySelector(`[data-teaching="${value}"]`);
     assert.equal(d.querySelectorAll('#mapForm select, .om-more').length,0);
     assert.equal(d.querySelectorAll('[data-teaching]').length,2);
-    assert.equal(d.querySelector("#resultCount").textContent,"16");
+    assert.equal(d.querySelector("#resultCount").textContent,"17");
     assert.equal(w.location.search,"");
     button("japanese").focus(); button("japanese").click();
     assert.equal(d.activeElement,button("japanese"));
@@ -104,7 +105,7 @@ test("visible teaching toggles support both, independent removal, focus, URL res
     button("english").click(); button("japanese").click();
     d.querySelector('#mapForm button[type="reset"]').click();
     assert.equal(d.querySelectorAll('[data-teaching][aria-pressed="true"]').length,0);
-    assert.equal(d.querySelector("#resultCount").textContent,"16");
+    assert.equal(d.querySelector("#resultCount").textContent,"17");
 });
 
 test("map corner credit is disabled but sources remain; selected squares have no check glyph", async()=>{
@@ -142,7 +143,7 @@ test("English fees stay unknown and ordinary estimates remain campus-scoped with
 test("map stays usable without the map library: filters, city details, reset and official links", t=>{
     const {d,start} = fixture(t); start();
     assert.equal(d.querySelector("#mapError").hidden,false);
-    assert.equal(d.querySelectorAll(".om-city-row").length,16);
+    assert.equal(d.querySelectorAll(".om-city-row").length,17);
     d.querySelector('[data-path="language-university"]').click();
     d.querySelector('[data-city="kyoto"]').click();
     assert.equal(d.querySelector("#cityDetails").hidden,false);
@@ -153,7 +154,7 @@ test("map stays usable without the map library: filters, city details, reset and
     d.querySelector("[data-back]").click();
     assert.equal(d.querySelector("#cityList").hidden,false);
     d.querySelector("#mapForm").dispatchEvent(new d.defaultView.Event("reset",{cancelable:true}));
-    assert.equal(d.querySelectorAll(".om-city-row").length,16);
+    assert.equal(d.querySelectorAll(".om-city-row").length,17);
 });
 test("active conditions can be removed and impossible English-college combinations recover", t=>{
     const {w,d,start} = fixture(t,"?path=language-college&teaching=english"); start();
@@ -207,7 +208,7 @@ test("public map does not require owner capability or sign-in, and retains filte
 
 test("all mapped cities have local photos; new photographs retain their source, author and licence", async t=>{
     const {w,d,M,start} = fixture(t); start();
-    assert.equal(d.querySelectorAll(".om-city-row img").length,16);
+    assert.equal(d.querySelectorAll(".om-city-row img").length,17);
     assert.equal(d.querySelectorAll(".om-city-illustration").length,0);
     assert.equal(d.querySelectorAll("#photoCredits li").length,11);
     for (const city of M.cities) {
@@ -229,12 +230,12 @@ test("all mapped cities have local photos; new photographs retain their source, 
 
 test("fixed results action reflects filters, focuses results and keeps native form reset working", t=>{
     const {d,start} = fixture(t); start();
-    assert.equal(d.querySelector("#filterResultCount").textContent,"16");
+    assert.equal(d.querySelector("#filterResultCount").textContent,"17");
     d.querySelector('[data-path="language-university"]').click();
-    assert.equal(d.querySelector("#filterResultCount").textContent,"7");
+    assert.equal(d.querySelector("#filterResultCount").textContent,"8");
     d.querySelector("#applyMobileFilters").click();
     assert.equal(d.activeElement.id,"resultsTitle");
     d.querySelector('#mapForm button[type="reset"]').click();
-    assert.equal(d.querySelector("#filterResultCount").textContent,"16");
+    assert.equal(d.querySelector("#filterResultCount").textContent,"17");
     assert.equal(d.querySelector("#filtersPanel").open,true);
 });

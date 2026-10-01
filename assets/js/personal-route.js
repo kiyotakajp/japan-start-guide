@@ -94,7 +94,7 @@
     // Destinations added with the shared study catalogue must also be selectable
     // in the first questionnaire, not only after a route has been generated.
     for (const [lang, copy] of Object.entries(localeData)) {
-        for (const city of ["Nagoya", "Kobe", "Kanazawa", "Higashihiroshima", "Yokohama", "Tsukuba", "Nagano", "Okazaki", "Sendai", "Beppu"]) {
+        for (const city of ["Nagoya", "Kobe", "Kanazawa", "Hiroshima", "Higashihiroshima", "Yokohama", "Tsukuba", "Nagano", "Okazaki", "Sendai", "Beppu"]) {
             copy.options.city.push([city.toLowerCase(), JSGGuideCatalog.cityLabel(city, lang)]);
         }
     }

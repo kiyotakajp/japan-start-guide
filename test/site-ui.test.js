@@ -740,8 +740,8 @@ test("explorer combines alternative fields and Japanese levels with EJU, city an
 test("English programmes use explicit undergraduate records and retain source/campus identity",async t=>{
     const {w,d}=await fixture(t,'move',{feature:true});
     const programmes=w.JSGEnglishPrograms.programmes;
-    assert.equal(programmes.length,14);
-    assert.equal(new Set(programmes.map(p=>p.schoolId)).size,9);
+    assert.equal(programmes.length,19);
+    assert.equal(new Set(programmes.map(p=>p.schoolId)).size,11);
     assert.equal(new Set(programmes.map(p=>p.id)).size,programmes.length);
     const schools=w.JSGGuideCatalog.study.university.institutions;
     for(const p of programmes) {
@@ -749,17 +749,17 @@ test("English programmes use explicit undergraduate records and retain source/ca
         assert.ok(schools[Number(p.schoolId.split('-')[1])]);
         assert.ok(p.cities.length); assert.ok(p.fields.length);
         for(const lang of ['ru','en','jp']) assert.ok(p.summary[lang]);
-        assert.match(p.checked,/^2026-09-26$/);
+        assert.equal(p.checked, ['university-20','university-21'].includes(p.schoolId) ? '2026-10-01' : '2026-09-26');
         for(const url of [p.source,p.admissions,...p.additionalSources]) {
             assert.equal(new URL(url).protocol,'https:');
-            assert.match(new URL(url).hostname,/(waseda\.jp|(?:ritsumei|doshisha|sophia|nagoya-u|apu|osaka-u|hokudai|hiroshima-u)\.ac\.jp)$/);
+            assert.match(new URL(url).hostname,/(waseda\.jp|(?:ritsumei|doshisha|sophia|nagoya-u|apu|osaka-u|hokudai|hiroshima-u|kuas|tiu)\.ac\.jp)$/);
         }
     }
     assert.deepEqual([...w.JSGEnglishPrograms.forSchool('university-0')],[],'Kyoto iUP is not falsely all-English');
     assert.deepEqual([...w.JSGEnglishPrograms.forSchool('university-1')],[],'no obsolete PEAK recruitment claim');
     d.querySelector('[data-goal="study"]').click();d.querySelector('[data-study="university"]').click();
     d.getElementById('institutionTeachingEnglish').click();
-    assert.equal(d.querySelectorAll('.institution-tile').length,9);
+    assert.equal(d.querySelectorAll('.institution-tile').length,11);
     assert.doesNotMatch(d.getElementById('institutionFilters').textContent,/Английский как бонус/);
 });
 
@@ -770,15 +770,16 @@ test("English filtering matches field and campus on one programme and never borr
     const select=(id,value)=>{const node=d.getElementById(id);node.value=value;node.dispatchEvent(new w.Event('change'));};
     chip('level','n2').click(); chip('extra','eju').click(); select('institutionSortSelect','priceAsc');
     d.getElementById('institutionTeachingEnglish').click();
-    assert.equal(d.querySelectorAll('.institution-tile').length,9,'general Japanese requirements do not reject English programmes');
+    assert.equal(d.querySelectorAll('.institution-tile').length,11,'general Japanese requirements do not reject English programmes');
     assert.equal(d.getElementById('institutionAdvanced'),null);
     assert.equal(d.getElementById('institutionSortSelect').value,'default');
     assert.equal(d.querySelector('#institutionSortSelect option[value="priceAsc"]').disabled,true);
     select('institutionCitySelect','kyoto');chip('field','it').click();
-    assert.equal(d.querySelectorAll('.institution-tile').length,0,'ISSE must not leak from Osaka into Kyoto');
+    assert.equal(d.querySelectorAll('.institution-tile').length,1,'Kyoto now has KUAS Engineering; ISSE must not leak from Osaka');
+    assert.equal(d.querySelector('#institutionGrid [data-english-programme]').dataset.englishProgramme,'kuas-engineering');
     chip('field','international').click();
     const programs=()=>[...d.querySelectorAll('#institutionGrid [data-english-programme]')].map(e=>e.dataset.englishProgramme).sort();
-    assert.deepEqual(programs(),['doshisha-ila','ritsu-gs']);
+    assert.deepEqual(programs(),['doshisha-ila','kuas-engineering','ritsu-gs']);
     chip('field','international').click();select('institutionCitySelect','osaka');
     assert.deepEqual(programs(),['ritsu-isse']);
     for(const lang of ['en','jp','ru']) {
@@ -818,16 +819,16 @@ test("search updates immediately, keeps caret and IME, escapes text, and resets 
     assert.equal(d.querySelector('#institutionFilters img'),null);
     assert.equal(d.getElementById('institutionSearchInput').value,'<img src=x onerror=alert(1)>');
     d.getElementById('institutionEmptyReset').click();
-    assert.equal(d.querySelectorAll('.institution-tile').length,19);
+    assert.equal(d.querySelectorAll('.institution-tile').length,22);
     assert.equal(d.activeElement.id,'institutionSearchInput');
     d.querySelector('[data-study="college"]').click();d.getElementById('institutionTeachingEnglish').click();
     assert.equal(d.querySelectorAll('.institution-tile').length,0);
     assert.ok(d.getElementById('institutionShowEnglish'));
     d.getElementById('institutionShowEnglish').click();
-    assert.equal(d.querySelectorAll('.institution-tile').length,9);
+    assert.equal(d.querySelectorAll('.institution-tile').length,11);
     assert.equal(d.getElementById('institutionTeachingEnglish').getAttribute('aria-pressed'),'true');
     d.querySelector('[data-study="language"]').click();
-    assert.equal(d.querySelectorAll('.institution-tile').length,21);
+    assert.equal(d.querySelectorAll('.institution-tile').length,24);
     assert.equal(d.getElementById('institutionTeachingAll').getAttribute('aria-pressed'),'true');
     assert.deepEqual(errors,[]);
 });
@@ -838,7 +839,7 @@ test("filter chip counts reflect other groups and explorer CSS includes responsi
     d.getElementById('institutionTeachingEnglish').click();
     const city=d.getElementById('institutionCitySelect');city.value='kyoto';city.dispatchEvent(new w.Event('change'));
     const it=d.querySelector('[data-filter-group="field"][data-filter-value="it"]');
-    assert.equal(it.querySelector('small').textContent,'0');
+    assert.equal(it.querySelector('small').textContent,'1');
     const international=d.querySelector('[data-filter-group="field"][data-filter-value="international"]');
     assert.equal(international.querySelector('small').textContent,'2');
     international.click();

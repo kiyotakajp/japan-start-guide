@@ -701,6 +701,64 @@ appendInstitution("college", "Nagoya Mode Gakuen", "Nagoya", "https://www.mode.a
     audience: catalogueText("Для прикладной творческой специальности в Нагое; у каждого курса свои дополнительные расходы.", "For a practical creative major in Nagoya; extra costs differ by course.", "名古屋で実践的なクリエイティブ分野を学ぶ人に。追加費用は学科別。"),
     tags: catalogueText(["Nagoya", "fashion", "дизайн"], ["Nagoya", "fashion", "design"], ["名古屋", "ファッション", "デザイン"])
 });
+// October expansion: append only to preserve saved type/index identities.
+appendInstitution("language", "Sendai International School of Japanese", "Sendai", "https://www.sjls.ac.jp/eng/", {
+    level: catalogueText("Начальный японский; документы и подготовку проверь в правилах набора.", "Beginner Japanese; check preparation and documents in the intake guidelines.", "初級日本語。学習歴・書類は募集要項で確認。"), cost: coursePriceNote,
+    direction: catalogueText("Японский и подготовка к дальнейшей учёбе в Сендае", "Japanese and preparation for further study in Sendai", "仙台での日本語・進学準備"),
+    audience: catalogueText("Для языкового этапа на севере Хонсю; срок зависит от набора.", "For a language-school stage in northern Honshu; duration depends on intake.", "本州北部で日本語を学ぶ人に。期間は入学期によります。"),
+    tags: catalogueText(["Sendai", "японский", "подготовка"], ["Sendai", "Japanese", "preparation"], ["仙台", "日本語", "進学"])
+});
+appendInstitution("language", "Hiroshima YMCA College — Japanese Course", "Hiroshima", "https://www.hymca.jp/en/", {
+    level: catalogueText("Японский курс; требования к предыдущей учёбе уточни по набору.", "Japanese course; confirm prior-study requirements for your intake.", "日本語科。学習歴などの条件は入学期別に確認。"), cost: coursePriceNote,
+    direction: catalogueText("Японский для дальнейшей учёбы и повседневной жизни", "Japanese for further study and everyday life", "進学・日常生活のための日本語"),
+    audience: catalogueText("Для учёбы в городе Хиросима. Это не кампус Hiroshima University в Хигасихиросиме.", "For study in Hiroshima city, not Hiroshima University's Higashihiroshima campus.", "広島市で学ぶ人に。広島大学の東広島キャンパスとは別。"),
+    tags: catalogueText(["Hiroshima", "японский"], ["Hiroshima", "Japanese"], ["広島", "日本語"])
+});
+appendInstitution("language", "International Academy IAY — Japanese Course", "Sapporo", "https://international-academy.jp/", {
+    level: catalogueText("24/21 мес.: N5 или подтверждённые часы; 18 мес.: N4 или часы. Условия отличаются.", "24/21 months: N5 or documented study hours; 18 months: N4 or hours. Conditions differ.", "24/21か月はN5相当または学習時間、18か月はN4相当または学習時間。条件は課程別。"), cost: coursePriceNote,
+    direction: catalogueText("Японский и подготовка к колледжу; курсы на 18, 21 и 24 месяца", "Japanese and vocational-college preparation; 18-, 21- and 24-month courses", "日本語・専門学校進学準備。18・21・24か月課程"),
+    audience: catalogueText("Для длительной подготовки в Саппоро. Годового курса нет.", "For long-term preparation in Sapporo. No one-year course.", "札幌で長期準備をしたい人に。1年課程はありません。"),
+    tags: catalogueText(["Sapporo", "японский", "подготовка"], ["Sapporo", "Japanese", "preparation"], ["札幌", "日本語", "進学"])
+});
+appendInstitution("university", "Kyoto Seika University", "Kyoto", "https://www.kyoto-seika.ac.jp/eng/", {
+    level: catalogueText("Обучение на японском: N2 или принятый эквивалент; есть творческий/предметный отбор.", "Japanese-taught: N2 or an accepted equivalent; creative/academic selection also applies.", "日本語で学修。N2または認められる同等資格のほか、実技・学科選抜があります。"), cost: degreePriceNote, entrance: universityEntrance,
+    direction: catalogueText("Искусство, дизайн, манга, медиа и гуманитарные науки", "Art, design, manga, media and humanities", "芸術・デザイン・マンガ・メディア・人文"),
+    audience: catalogueText("Для творческого бакалавриата в Киото, не краткого курса рисования.", "For a creative bachelor's degree in Kyoto, not a short drawing course.", "京都でクリエイティブ分野の学士を目指す人に。短期の絵画講座ではありません。"),
+    tags: catalogueText(["Kyoto", "дизайн", "манга"], ["Kyoto", "design", "manga"], ["京都", "デザイン", "マンガ"])
+});
+appendInstitution("university", "Kyoto University of Advanced Science — Engineering", "Kyoto", "https://www.kuas.ac.jp/en/academics/eng/", {
+    level: catalogueText("Бакалавриат на английском; английский и академическую подготовку проверяет вуз.", "English-taught bachelor's degree; English and academic preparation assessed by the university.", "英語による学士課程。英語力・学力は大学の要件に従います。"), cost: degreePriceNote, entrance: universityEntrance,
+    direction: catalogueText("Инженерия: механические и электрические системы, робототехника, IT", "Engineering: mechanical and electrical systems, robotics, IT", "工学：機械・電気システム・ロボット・IT"),
+    audience: catalogueText("Для инженерного бакалавриата на английском в кампусе Uzumasa, Киото; начало в сентябре.", "For English-taught engineering at Uzumasa Campus, Kyoto; September intake.", "京都太秦キャンパスで英語の工学課程を学ぶ人に。9月入学。"),
+    tags: catalogueText(["Kyoto", "инженерия", "английский"], ["Kyoto", "engineering", "English"], ["京都", "工学", "英語"])
+});
+appendInstitution("university", "Tokyo International University — E-Track", "Tokyo", "https://www.tiu.ac.jp/etrack/", {
+    level: catalogueText("Бакалавриат E-Track на английском; проверь языковой сертификат и правила подачи.", "English-taught E-Track bachelor's degrees; check English certification and application rules.", "英語で学ぶE-Track学士課程。英語資格と出願条件を確認。"), cost: degreePriceNote, entrance: universityEntrance,
+    direction: catalogueText("Бизнес и экономика, международные отношения, цифровой бизнес, IT и анализ данных", "Business economics, international relations, digital business, IT and data science", "経営経済・国際関係・デジタルビジネス・IT・データサイエンス"),
+    audience: catalogueText("Для англоязычного E-Track в Токио. Японский также изучают во время программы.", "For English-taught E-Track in Tokyo. Japanese is also studied during the programme.", "東京の英語課程E-Trackを希望する人に。課程内で日本語も学びます。"),
+    tags: catalogueText(["Tokyo", "английский", "бизнес", "IT"], ["Tokyo", "English", "business", "IT"], ["東京", "英語", "ビジネス", "IT"])
+});
+const octoberCollegeLevel = catalogueText("Обучение на японском: N2/N1 или другой принятый школой способ подтвердить язык. Проверь условия курса.", "Japanese-taught: N2/N1 or another accepted way to demonstrate Japanese. Check course requirements.", "日本語で授業。N2/N1または学校が認める別の日本語証明。課程別要件を確認。" );
+const octoberCollegeEntrance = catalogueText("Образование, японский, документы и отбор — по правилам приёма иностранных студентов.", "Education, Japanese, documents and selection follow international admissions rules.", "学歴・日本語・書類・選考は留学生募集要項に従います。" );
+appendInstitution("college", "Sendai Design & Technology College", "Sendai", "https://www.sca.ac.jp/abroad/", {
+    level: octoberCollegeLevel, cost: degreePriceNote, entrance: octoberCollegeEntrance,
+    direction: catalogueText("IT, AI, игры, CG, дизайн и анимация; профессиональные программы на 3–4 года", "IT, AI, games, CG, design and animation; 3–4-year vocational programmes", "IT・AI・ゲーム・CG・デザイン・アニメの3〜4年専門課程"),
+    audience: catalogueText("Для технической или творческой специальности в Сендае.", "For a technical or creative vocational major in Sendai.", "仙台で技術・クリエイティブ分野を学ぶ人に。"),
+    tags: catalogueText(["Sendai", "IT", "игры", "дизайн"], ["Sendai", "IT", "games", "design"], ["仙台", "IT", "ゲーム", "デザイン"])
+});
+appendInstitution("college", "Fukuoka College of Design & Technology", "Fukuoka", "https://www.fca.ac.jp/visitor/abroad-en/", {
+    level: octoberCollegeLevel,
+    cost: catalogueText("Полный тариф выбранной специальности нужно запросить у колледжа.", "Request the complete fee schedule for your chosen major from the college.", "希望専攻の学費総額は学校へ問い合わせてください。"), entrance: octoberCollegeEntrance,
+    direction: catalogueText("IT, AI, игры, CG, дизайн, иллюстрация и анимация", "IT, AI, games, CG, design, illustration and animation", "IT・AI・ゲーム・CG・デザイン・イラスト・アニメ"),
+    audience: catalogueText("Для профессиональной учёбы в Фукуоке. Английская страница сайта не означает обучение на английском.", "For vocational study in Fukuoka. An English website does not mean English-taught classes.", "福岡での専門学習に。英語版サイトがあっても英語授業とは限りません。"),
+    tags: catalogueText(["Fukuoka", "IT", "игры", "дизайн"], ["Fukuoka", "IT", "games", "design"], ["福岡", "IT", "ゲーム", "デザイン"])
+});
+appendInstitution("college", "Sapporo Manga, Anime & Voice Actor College", "Sapporo", "https://www.smg.ac.jp/td/for-foreign/", {
+    level: octoberCollegeLevel, cost: degreePriceNote, entrance: octoberCollegeEntrance,
+    direction: catalogueText("Манга, комикс-иллюстрация, анимация, озвучка; двухлетние программы", "Manga, comic illustration, animation and voice acting; two-year programmes", "マンガ・コミックイラスト・アニメ・声優の2年課程"),
+    audience: catalogueText("Для творческого профессионального образования в Саппоро.", "For creative vocational education in Sapporo.", "札幌でクリエイティブ分野の専門教育を受けたい人に。"),
+    tags: catalogueText(["Sapporo", "манга", "аниме", "дизайн"], ["Sapporo", "manga", "anime", "design"], ["札幌", "マンガ", "アニメ", "デザイン"])
+});
 const readyRoutes = [
     {
         id: "first-time-7",

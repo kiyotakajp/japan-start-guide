@@ -40,20 +40,21 @@ const fakeMap: MapFactory = async () => {
   return { update(state) { item.updates.push(state); }, fit() {}, resize() { item.resizes++; }, destroy() { item.destroyed = true; } };
 };
 afterEach(() => { cleanup(); globalThis.fetch = fetchData; w.localStorage.clear(); w.history.replaceState(null, '', '/map.html'); compact = false; phone = false; media.clear(); mapInstances.length = 0; });
-const ready = async (container: HTMLElement) => waitFor(() => assert.equal(container.querySelector('#resultCount')?.textContent, '16'));
+const ready = async (container: HTMLElement) => waitFor(() => assert.equal(container.querySelector('#resultCount')?.textContent, '17'));
 const button = (container: HTMLElement, selector: string) => { const node = container.querySelector<HTMLButtonElement>(selector); assert.ok(node, selector); return node; };
 
-test('React map hydrates without mismatches, owns filters, preserves focus and updates both map and URL', async () => {
+test('React map hydrates without mismatches, owns filters, preserves focus and updates both map and URL', async t => {
   const rootNode = document.createElement('div'); rootNode.innerHTML = renderToString(<MapApp mapFactory={fakeMap} />); document.body.append(rootNode);
   const errors: unknown[] = [];
-  let root: ReturnType<typeof hydrateRoot>;
+  let root: ReturnType<typeof hydrateRoot> | undefined;
+  t.after(async () => { if (root) await act(async () => root!.unmount()); rootNode.remove(); });
   await act(async () => { root = hydrateRoot(rootNode, <StrictMode><MapApp mapFactory={fakeMap} /></StrictMode>, { onRecoverableError: error => errors.push(error) }); });
   await ready(rootNode);
   const fields = button(rootNode, '[data-field="it"]'); fields.focus(); fireEvent.click(fields);
   assert.equal(document.activeElement, fields);
   fireEvent.click(button(rootNode, '[data-path="language-university"]'));
   fireEvent.click(button(rootNode, '[data-teaching="english"]'));
-  assert.ok(rootNode.querySelector('[data-city="osaka"]')); assert.equal(rootNode.querySelector('[data-city="kyoto"]'), null);
+  assert.ok(rootNode.querySelector('[data-city="osaka"]')); assert.ok(rootNode.querySelector('[data-city="kyoto"]'), 'KUAS adds an English engineering/IT pathway in Kyoto');
   assert.equal(new URLSearchParams(w.location.search).get('teaching'), 'english');
   assert.equal(mapInstances.at(-1)?.updates.at(-1)?.results.find(row => row.city.id === 'osaka')?.matches, true);
   fireEvent.click(button(rootNode, '[data-teaching="japanese"]'));
@@ -67,7 +68,7 @@ test('React map hydrates without mismatches, owns filters, preserves focus and u
   fireEvent.click(button(rootNode, '.om-back'));
   assert.equal(document.activeElement?.id, 'city-osaka');
   assert.equal(errors.length, 0);
-  await act(async () => root!.unmount()); rootNode.remove();
+  await act(async () => root!.unmount()); root = undefined; rootNode.remove();
   assert.ok(mapInstances.every(item => item.destroyed));
 });
 
@@ -128,7 +129,7 @@ test('map reuses the same header geometry and navigation as home, including the 
   fireEvent.click(menu); assert.equal(menu.getAttribute('aria-expanded'), 'true');
   fireEvent.keyDown(menu, { key: 'Escape' });
   assert.equal(menu.getAttribute('aria-expanded'), 'false'); assert.equal(document.activeElement, menu);
-  assert.equal(view.container.querySelector('#resultCount')?.textContent, '16');
+  assert.equal(view.container.querySelector('#resultCount')?.textContent, '17');
   home.window.close();
 });
 

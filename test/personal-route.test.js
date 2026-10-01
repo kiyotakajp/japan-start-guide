@@ -401,7 +401,7 @@ test('English preference, both proficiencies and exact-city programmes save and 
         assert.match(result.querySelector('[data-result-block=cost]').textContent, /Не рассчитано|Not calculated|未計算/);
         result.querySelector('[data-result-next]').click();
         assert.ok(d.activeElement.closest('[data-language-programmes]'));
-        assert.deepEqual([...result.querySelectorAll('[data-english-programme]')].map(node => node.dataset.englishProgramme), ['ritsu-gs', 'doshisha-ila']);
+        assert.deepEqual([...result.querySelectorAll('[data-english-programme]')].map(node => node.dataset.englishProgramme), ['ritsu-gs', 'doshisha-ila', 'kuas-engineering']);
         assert.equal(result.querySelectorAll('[data-study-school]').length, 0);
         assert.ok(result.querySelector('[data-language-programmes] a[href="https://en.ritsumei.ac.jp/e-ug/apply/howto.html/"]'));
         for (const nextLang of ['en', 'jp', 'ru']) {
@@ -495,7 +495,12 @@ test("map handoff prefills a validated city and study goal without saving a resu
 });
 
 test("new catalogue destinations and schools can be selected and restored in the personal route", async () => {
-    for (const [city,type,id] of [["sapporo","language","language-17"],["nagoya","college","college-17"],["higashihiroshima","university","university-17"]]) {
+    for (const [city,type,id] of [
+        ["sapporo","language","language-17"],["nagoya","college","college-17"],["higashihiroshima","university","university-17"],
+        ["sendai","language","language-21"],["hiroshima","language","language-22"],["sapporo","language","language-23"],
+        ["kyoto","university","university-19"],["kyoto","university","university-20"],["tokyo","university","university-21"],
+        ["sendai","college","college-19"],["fukuoka","college","college-20"],["sapporo","college","college-21"]
+    ]) {
         const ctx = await fixture();
         try {
             await completeRoute(ctx,{city,studyTarget:type,japanese:"n2",chooseSchool:false});

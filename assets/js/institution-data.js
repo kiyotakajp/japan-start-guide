@@ -230,6 +230,90 @@
             });
     }
 
+    // October expansion. New checks never re-date the older catalogue evidence.
+    {
+        const checked = "2026-10-01";
+        const fact = (url, value) => ({ source: url, checked, text: value, status: "checked" });
+        const add = (id, url, edition, summary, fees, options = {}) => {
+            records[id] = { id, source: { url, edition, checked, scope: "reference" }, summary: fact(url, summary), fees: fact(url, fees), prices: [], ...options };
+        };
+        const sjls = "https://www.sjls.ac.jp/eng/tuition_collection/index.html";
+        add("language-21", sjls, "web · 2026-10-01",
+            text("SJLS, Сендай: японский; срок привязан к набору.", "SJLS, Sendai: Japanese; duration depends on intake.", "仙台国際日本語学校。期間は入学期によります。"),
+            text("12 мес. ¥736 000; 18 — ¥1 064 000; 21 — ¥1 228 000; 24 — ¥1 392 000. Добавлен отбор ¥20 000. Страховка около ¥10 000 и жильё отдельно. 15 мес.: языковые версии тарифа расходятся, запроси счёт.", "12 months ¥736,000; 18 ¥1,064,000; 21 ¥1,228,000; 24 ¥1,392,000, including ¥20,000 screening. Insurance around ¥10,000 and housing extra. 15 months: translated fees conflict; request a quote.", "選考20,000円込み：12か月736,000円、18か月1,064,000円、21か月1,228,000円、24か月1,392,000円。保険約10,000円・住居別。15か月は言語版に相違があり要照会。"), {
+                prices: [[12,736000,4],[18,1064000,10],[21,1228000,7],[24,1392000,4]].map(([months, amount, start]) => price(months, amount, general, { cities: ["Sendai"], starts: [start] })),
+                deadline: fact(sjls, text("Апрель: подача осенью предыдущего года; июль, октябрь и январь — другие окна. Проверь календарь своего набора.", "April: apply the preceding autumn; July, October and January have different windows. Check your intake calendar.", "4月入学は前年秋に出願。7・10・1月は別日程。希望期の募集状況を確認。")),
+                additionalSources: ["https://www.sjls.ac.jp/tuition_collection/index.html"]
+            });
+        const ymca = "https://www.hymca.jp/en/files/ryugaku_visa.pdf?v=202608";
+        add("language-22", ymca, "2027 · student-visa course",
+            text("Японское отделение YMCA в городе Хиросима. Апрель: 12/24 месяца; октябрь: 18.", "YMCA Japanese department in Hiroshima city. April: 12/24 months; October: 18.", "広島市のYMCA日本語科。4月12/24か月、10月18か月。"),
+            text("2027: 12 мес. ¥827 500; 18 — ¥1 181 500; 24 — ¥1 535 000. Включены отбор, поступление, обучение, материалы, школьные сборы и указанная страховка. Жизнь отдельно; скидки не вычтены.", "2027: 12 months ¥827,500; 18 ¥1,181,500; 24 ¥1,535,000. Screening, admission, tuition, materials, facility charges and listed insurance included. Living extra; no discounts deducted.", "2027年：12か月827,500円、18か月1,181,500円、24か月1,535,000円。選考・入学・授業・教材・施設・記載保険込み。生活費別、割引未適用。"), {
+                prices: [[12,827500,4],[18,1181500,10],[24,1535000,4]].map(([months, amount, start]) => price(months, amount, general, { cities: ["Hiroshima"], starts: [start] })),
+                requirements: fact(ymca, text("Изучи правила для подачи из-за рубежа, документы об образовании, финансировании и поручителе. Сам выбор школы не подтверждает допуск.", "Check overseas application rules, education, funding and guarantor documents. Selecting the school does not confirm eligibility.", "海外出願・学歴・経費支弁・保証人の書類を確認。学校の選択だけで出願資格は確定しません。")),
+                additionalSources: ["https://www.hymca.jp/en/admissions.html"]
+            });
+        const iay = "https://international-academy.jp/studentvisa-j";
+        add("language-23", iay, "2027-04+ · published course totals",
+            text("IAY, Саппоро: подготовка к дальнейшей учёбе. Курса на 12 месяцев нет.", "IAY, Sapporo: preparation for further study. No 12-month course.", "IAY・札幌の進学準備。12か月課程はありません。"),
+            text("С апреля 2027: 18 мес. ¥1 340 000; 21 — ¥1 547 500; 24 — ¥1 750 000 за весь курс. Школьные расходы и студенческая страховка включены; жильё отдельно. Подтверди сумму и набор.", "From April 2027: full-course totals of ¥1,340,000 for 18 months, ¥1,547,500 for 21, ¥1,750,000 for 24. School charges/student insurance included; housing extra. Confirm amount and intake.", "2027年4月以降の全期間：18か月1,340,000円、21か月1,547,500円、24か月1,750,000円。諸費・留学生保険込み、住居別。金額・入学期は要確認。"), {
+                prices: [[18,1340000,10],[21,1547500,7],[24,1750000,4]].map(([months, amount, start]) => price(months, amount, general, { cities: ["Sapporo"], starts: [start] })),
+                requirements: fact(iay, text("24 мес.: N5/150 часов; 21: N5/250; 18: N4/350. Нужны 12 лет образования и другие условия школы; английский — дополнительное требование.", "24 months: N5/150 hours; 21: N5/250; 18: N4/350. Twelve-year education and other school conditions apply; English is an additional requirement.", "24か月N5/150時間、21か月N5/250時間、18か月N4/350時間。12年教育ほか条件・一定の英語力が必要。")),
+                additionalSources: ["https://international-academy.jp/"]
+            });
+        const seikaFees = "https://www.kyoto-seika.ac.jp/about/tuition-and-fee/index.html";
+        const seikaAdmission = "https://www.kyoto-seika.ac.jp/admissions/application_int.html";
+        add("university-19", seikaFees, "2026 · undergraduate reference",
+            text("Kyoto Seika: бакалавриат; стоимость зависит от факультета.", "Kyoto Seika undergraduate study; faculty-specific fees.", "京都精華大学の学部課程。学費は学部別。"),
+            text("Первый год по тарифам 2026: ¥1 319 660–1 812 660. Включены вступительный ¥200 000 и сборы иностранного студента ¥33 660. Экзамен, материалы и жизнь отдельно; суммы 2027 могут измениться.", "2026 first-year reference: ¥1,319,660–1,812,660, including ¥200,000 admission and ¥33,660 international-student charges. Exam, materials and living extra; 2027 may change.", "2026年度初年度参考：1,319,660〜1,812,660円。入学金200,000円・留学生諸費33,660円込み。検定・教材・生活費別。2027年度は変更の可能性あり。"), {
+                prices: [price(12,1319660,firstYear,{ high:1812660, firstYear:true, cities:["Kyoto"] })],
+                requirements: fact(seikaAdmission, text("Японский: JLPT N2+ либо EJU 220+ и письмо 25+. Также нужны образовательные документы и отбор факультета.", "Japanese: JLPT N2+ or EJU 220+ and writing 25+. Educational records and faculty selection also required.", "日本語はJLPT N2以上またはEJU220点以上・記述25点以上。学歴書類と学部の選考も必要。")),
+                additionalSources: ["https://www.kyoto-seika.ac.jp/eng/admissions/exam/international.html"]
+            });
+        const kuasFees = "https://www.kuas.ac.jp/en/admission/tuition/";
+        const kuasAdmission = "https://www.kuas.ac.jp/en/admission/ug/";
+        add("university-20", kuasFees, "2027+ · Engineering",
+            text("Только Engineering: англоязычный бакалавриат, Uzumasa, Киото. Другие факультеты не подменяются этим тарифом.", "Engineering only: English-taught undergraduate programme, Uzumasa, Kyoto. Not a fee for other faculties.", "京都太秦の英語工学学士課程のみ。他学部の料金ではありません。"),
+            text("С 2027: первый год ¥2 294 500 со вступительным и ассоциационными сборами. Это не цена четырёх лет. Отбор, жильё и личные расходы отдельно; стипендии не вычтены.", "From 2027: year 1 ¥2,294,500 including admission and association fees. Not a four-year total. Application, housing and personal costs extra; no scholarships deducted.", "2027年以降初年度2,294,500円、入学・会費込み。4年総額ではありません。出願・住居・個人費別、奨学金未控除。"), {
+                prices: [price(12,2294500,firstYear,{ firstYear:true, cities:["Kyoto"] })],
+                requirements: fact(kuasAdmission, text("Подтверждение английского и академической подготовки. Предварительный японский для англоязычного приёма не требуется.", "Evidence of English proficiency and academic preparation. Prior Japanese is not required for English-track admission.", "英語力と学力の証明が必要。英語課程入試では入学前の日本語力は不要。")),
+                deadline: fact(kuasAdmission, text("Сентябрь 2027: опубликован период 1 октября 2026 — 26 февраля 2027. Возможен ранний конец приёма; проверь календарь.", "September 2027: published window October 1, 2026–February 26, 2027. May close early; check the calendar.", "2027年9月入学は2026年10月1日〜2027年2月26日予定。早期終了の可能性があり要確認。")),
+                additionalSources: ["https://www.kuas.ac.jp/en/academics/eng/"]
+            });
+        const tiuFees = "https://www.tiu.ac.jp/etrack/admissions/tuition/";
+        const tiuFaq = "https://www.tiu.ac.jp/etrack/admissions/faq/";
+        add("university-21", tiuFees, "2027 · E-Track first-year entrants",
+            text("TIU E-Track: англоязычный бакалавриат, разные цены специальностей.", "TIU E-Track: English-taught bachelor's programmes with major-specific fees.", "TIU E-Track英語学士課程。料金は専攻別。"),
+            text("2027, первый год со сбором выпускников ¥40 000: BE/IR ¥1 710 000; DBI ¥1 910 000; Data Science & AI ¥2 010 000. Поступление включено, отбор и жильё отдельно. Без скидок; не цена всей степени.", "2027 year 1 including ¥40,000 alumni fee: BE/IR ¥1,710,000; DBI ¥1,910,000; Data Science & AI ¥2,010,000. Admission included; application/housing extra. No discounts; not a whole-degree total.", "2027初年度・同窓会費40,000円込み：BE/IR1,710,000円、DBI1,910,000円、DSAI2,010,000円。入学金込み、出願・住居別。減免前、学位総額ではありません。"), {
+                prices: [price(12,1710000,firstYear,{ high:2010000, firstYear:true, cities:["Tokyo"] })],
+                requirements: fact(tiuFaq, text("Четыре специальности на английском. Требования к английскому и образованию проверь до подачи; японский входит в учебный план.", "Four English-taught majors. Check English and education eligibility before applying; Japanese is part of the curriculum.", "4つの英語専攻。出願前に英語・学歴要件を確認。日本語もカリキュラムに含まれます。")),
+                additionalSources: ["https://www.tiu.ac.jp/etrack/academics/", "https://www.tiu.ac.jp/etrack/life/facilities/"]
+            });
+        const sendaiFees = "https://www.sca.ac.jp/cms/wp-content/themes/sca/assets/pdf/school/public_info/07/tuition_miscellaneous.pdf";
+        const sendaiAdmission = "https://www.sca.ac.jp/abroad/";
+        add("college-19", sendaiFees, "2026 · 3-/4-year vocational courses",
+            text("Sendai Design & Technology: профессиональные 3-/4-летние программы, не школьное отделение.", "Sendai Design & Technology: 3-/4-year vocational programmes, not the secondary-school division.", "仙台テックの3・4年専門課程。高等課程とは別。"),
+            text("Первый год по таблице 2026: ¥1 550 000. Дополнительно: материалы около ¥20 000–70 000, поездка ¥100 000, здоровье ¥19 250; отбор и жизнь отдельно. Для 2027 запроси новый счёт.", "2026 year-one table: ¥1,550,000. Extra: materials around ¥20,000–70,000, study trip ¥100,000, health ¥19,250; screening/living extra. Request a new quote for 2027.", "2026初年度表1,550,000円。別途教材約20,000〜70,000円、研修100,000円、健康19,250円。選考・生活費別。2027年度は新見積を依頼。"), {
+                prices: [price(12,1550000,firstYear,{ firstYear:true, cities:["Sendai"] })],
+                requirements: fact(sendaiAdmission, text("12 лет образования; N2/N1, EJU 200+, BJT 400+ либо другой указанный школой путь подтверждения японского.", "Twelve-year education; N2/N1, EJU 200+, BJT 400+ or another school-listed Japanese eligibility route.", "12年教育、N2/N1・EJU200点以上・BJT400点以上など学校指定の日本語要件。")),
+                additionalSources: ["https://www.sca.ac.jp/school/public_info/"]
+            });
+        const fukuokaAdmission = "https://www.fca.ac.jp/visitor/abroad-en/";
+        add("college-20", fukuokaAdmission, "2027 · international admissions; fee quote required",
+            text("Fukuoka Design & Technology: IT, игры, CG и творческие специальности на японском.", "Fukuoka Design & Technology: IT, games, CG and creative majors in Japanese.", "福岡テック：日本語でIT・ゲーム・CG・クリエイティブ分野を学習。"),
+            text("Сопоставимый полный тариф специальности не подтверждён. Запроси обучение, поступление, материалы и другие сборы. Указанный отбор ¥30 000 — не стоимость курса.", "A comparable full major-specific fee is unconfirmed. Request tuition, admission, materials and other charges. The listed ¥30,000 screening fee is not course tuition.", "専攻別総額は未確認。授業・入学・教材・諸費を照会。記載の選考料30,000円は学費総額ではありません。"), {
+                requirements: fact(fukuokaAdmission, text("12 лет образования; N2/N1, EJU 200+, BJT 400+ либо признанный школой альтернативный путь. Предусмотрены японский тест и собеседование.", "Twelve-year education; N2/N1, EJU 200+, BJT 400+ or a school-recognised alternative. Japanese test and interview apply.", "12年教育、N2/N1・EJU200点以上・BJT400点以上または学校指定の別条件。日本語試験・面接あり。"))
+            });
+        const sapporoAdmission = "https://www.smg.ac.jp/td/admission/";
+        add("college-21", sapporoAdmission, "2027 · two-year vocational courses",
+            text("Саппоро: манга, анимация и озвучка, двухлетние профессиональные программы.", "Sapporo: manga, animation and voice acting, two-year vocational programmes.", "札幌のマンガ・アニメ・声優の2年専門課程。"),
+            text("Первый год: база ¥1 120 000 + материалы/мероприятия около ¥170 000–210 000 + отбор ¥20 000 ≈ ¥1 310 000–1 350 000. Жизнь отдельно. Без скидок; второй год отличается.", "Year 1: ¥1,120,000 base + roughly ¥170,000–210,000 materials/activities + ¥20,000 screening ≈ ¥1,310,000–1,350,000. Living extra. No discounts; year 2 differs.", "初年度基本1,120,000円＋教材等約170,000〜210,000円＋選考20,000円＝概算1,310,000〜1,350,000円。生活費別・減免前。2年次は異なります。"), {
+                prices: [price(12,1310000,firstYear,{ high:1350000, firstYear:true, cities:["Sapporo"] })],
+                requirements: fact(sapporoAdmission, text("12 лет образования; N2, EJU 200+, BJT 400+ либо другой указанный способ подтвердить японский. Уточни документы и отбор.", "Twelve-year education; N2, EJU 200+, BJT 400+ or another listed Japanese eligibility route. Confirm documents and selection.", "12年教育、N2・EJU200点以上・BJT400点以上など日本語条件。書類・選考は要確認。")),
+                additionalSources: ["https://www.smg.ac.jp/td/for-foreign/"]
+            });
+    }
+
     function schoolRecord(name) {
         for (const type of ["language", "university", "college"]) {
             const index = root.JSGGuideCatalog?.study[type].institutions.findIndex(s => s.name === name);
