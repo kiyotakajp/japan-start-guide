@@ -117,6 +117,106 @@ async function completeRoute(context, answers = {}) {
     }
 }
 
+async function completeTripSummary(ctx) {
+    await completeRoute(ctx, {goal: 'travel', city: 'kyoto', targetDate: '2027-04', tripDays: 7});
+    for (const [name, value] of Object.entries({start:'2027-04-05', country:'russia', origin:'moscow', extra:'0'})) {
+        setValue(ctx.window, ctx.document.getElementById(`journey-${name}`), value);
+    }
+    ctx.document.querySelector('.trip-form').dispatchEvent(new ctx.window.Event('submit', {bubbles:true, cancelable:true}));
+    assert.equal(ctx.document.querySelector('.trip-plan').dataset.tripStep, '1');
+}
+
+test('complete trip action opens its saved route, survives language changes and returns to save after edits', async t => {
+    let release, saves = 0;
+    const ctx = await fixture('ru', {account:{ready:Promise.resolve(true), saveItem:() => { saves++; return new Promise(resolve => { release = resolve; }); }, saveChecklistItems:async () => true}});
+    t.after(() => ctx.dom.window.close());
+    const {document:d, window:w} = ctx;
+    await completeTripSummary(ctx);
+    const primary = () => d.querySelector('[data-result-next]');
+    primary().click(); await tick();
+    assert.equal(primary().disabled, true);
+    primary().click(); assert.equal(saves, 1);
+    // Replace the DOM while the request is still in flight.
+    w.appI18n.changeLanguage('en');
+    assert.equal(primary().disabled, true);
+    release(true); await tick();
+    for (const lang of ['en', 'jp', 'ru']) {
+        w.appI18n.changeLanguage(lang);
+        assert.equal(primary().textContent, w.JSGRouteLanguages.resultCopy[lang].openAccount);
+        assert.equal(primary().disabled, false);
+        assert.equal(d.querySelector('[data-save-route]').disabled, true);
+        const link = d.querySelector('.route-login-link');
+        assert.equal(link.getAttribute('href'), 'account.html?route=travel#overview');
+        let opened = false;
+        link.addEventListener('click', event => { event.preventDefault(); opened = true; }, {once:true});
+        primary().click();
+        assert.equal(opened, true);
+        assert.equal(saves, 1);
+    }
+    setValue(w, d.getElementById('journey-housing'), 'hostel');
+    assert.equal(primary().textContent, w.JSGRouteLanguages.resultCopy.ru.save);
+    assert.equal(d.querySelector('[data-save-route]').disabled, false);
+    assert.equal(d.querySelector('.route-login-link').hidden, true);
+    primary().click(); await tick(); release(false); await tick();
+    assert.equal(primary().disabled, false);
+    assert.equal(primary().textContent, w.JSGRouteLanguages.resultCopy.ru.save);
+    primary().click(); await tick(); release(true); await tick();
+    assert.equal(primary().textContent, w.JSGRouteLanguages.resultCopy.ru.openAccount);
+    assert.equal(saves, 3);
+    assert.deepEqual(ctx.errors, []);
+});
+
+test('a guest or partially failed trip save never claims the plan was saved to the account', async t => {
+    for (const signedIn of [false, true]) {
+        let saves = 0;
+        const ctx = await fixture('en', {account:{ready:Promise.resolve(signedIn), saveItem:async () => { saves++; return true; }, saveChecklistItems:async () => false}});
+        t.after(() => ctx.dom.window.close());
+        await completeTripSummary(ctx);
+        const d = ctx.document;
+        d.querySelector('[data-result-next]').click(); await tick();
+        assert.equal(d.querySelector('[data-result-next]').textContent, 'Save this plan');
+        assert.equal(d.querySelector('[data-result-next]').disabled, false);
+        assert.equal(d.querySelector('.route-login-link').hasAttribute('data-route-saved'), false);
+        if (!signedIn) {
+            assert.equal(d.querySelector('.route-login-link').getAttribute('href'), 'account.html?continue=route');
+            assert.equal(d.querySelector('.route-login-link').hidden, false);
+        }
+        assert.equal(saves, Number(signedIn));
+        assert.deepEqual(ctx.errors, []);
+    }
+});
+
+test('trip network errors remain retryable when language changes during saving', async t => {
+    let reject;
+    const ctx = await fixture('ru', {account:{ready:Promise.resolve(true), saveItem:() => new Promise((_, fail) => { reject = fail; })}});
+    t.after(() => ctx.dom.window.close());
+    await completeTripSummary(ctx);
+    const d = ctx.document;
+    d.querySelector('[data-result-next]').click(); await tick();
+    ctx.window.appI18n.changeLanguage('en');
+    reject(new Error('offline')); await tick();
+    assert.equal(d.querySelector('[data-result-next]').textContent, 'Save this plan');
+    assert.equal(d.querySelector('[data-result-next]').disabled, false);
+    assert.equal(d.querySelector('[data-save-route]').disabled, false);
+    assert.match(d.querySelector('.route-save-status').textContent, /could not|failed|couldn.t|unable/i);
+    assert.equal(d.querySelector('.route-login-link').hidden, true);
+    assert.deepEqual(ctx.errors, []);
+});
+
+test('move choice explains study versus work in every language without changing its goal', async t => {
+    const ctx = await fixture(); t.after(() => ctx.dom.window.close());
+    const hints = {ru:/между учёбой и работой/, en:/between study and work/, jp:/留学か就職か/};
+    assert.match(html, /data-route-copy="goalMoveHint">Хочу жить в Японии, но пока выбираю между учёбой и работой</);
+    for (const lang of ['ru','en','jp']) {
+        ctx.window.appI18n.changeLanguage(lang);
+        const choice = ctx.document.querySelector('[name=goal][value=move]').closest('label');
+        assert.match(choice.querySelector('small').textContent, hints[lang]);
+        choice.querySelector('input').click();
+        assert.equal(ctx.document.querySelector('[name=goal]:checked').value, 'move');
+    }
+    assert.deepEqual(ctx.errors, []);
+});
+
 test('compact study result uses existing totals, keeps details closed and survives updates and language changes', async t => {
     const ctx = await fixture(); t.after(() => ctx.dom.window.close());
     await completeRoute(ctx, { city: 'kyoto', targetDate: '' });

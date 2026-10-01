@@ -260,7 +260,22 @@ test("saved work recalculates from inputs, keeps six own tasks and prefills a re
     const housing=w.JSGAccountHousing.model(route,"ru",[]);assert.equal(housing.city,"Kyoto");assert.equal(housing.start,"2027-04");assert.equal(housing.work.months,3);
     assert.equal(w.JSGAccountRoute.routeTasks(route,w.testAccount.state.checklistItems).expected,6);
     host.querySelector('[data-route-focus="goal"]').click();const form=d.getElementById("planForm");assert.equal(form.elements.planType.value,"move");assert.equal(Number(form.elements.targetAmount.value),data.total);assert.equal(form.elements.targetDate.value,"2027-04-01");assert.equal(writes(),before);
-    for(const lang of ["en","jp"]){w.testAccount.changeLanguage(lang);assert.doesNotMatch(host.querySelector(".work-plan-summary").textContent,/[А-Яа-яЁё]/);}
+    const original = JSON.stringify(route);
+    for(const lang of ["en","jp","ru"]){
+        w.testAccount.changeLanguage(lang);
+        const expected = `${w.JSGWorkExplorer.pathLabel('ssw',lang)} · ${w.JSGGuideCatalog.cityLabel('Kyoto',lang)}`;
+        assert.equal(host.querySelector('.account-destination-copy h3').textContent, expected);
+        assert.ok([...d.querySelectorAll('#savedList .account-list-copy > strong')].some(el => el.textContent === expected));
+        const search = d.getElementById('savedSearch');
+        search.value = expected; search.dispatchEvent(new w.Event('input', {bubbles:true}));
+        assert.equal(d.querySelectorAll('#savedList > article').length, 1);
+        search.value = ''; search.dispatchEvent(new w.Event('input', {bubbles:true}));
+        if (lang !== 'ru') assert.doesNotMatch(host.querySelector('.work-plan-summary').textContent,/[А-Яа-яЁё]/);
+        assert.equal(JSON.stringify(route), original);
+        assert.equal(writes(), before);
+    }
+    assert.equal(w.JSGAccountRoute.displayTitle({...route,itemKey:'custom-work',title:'Мой собственный заголовок'},'en'),'Мой собственный заголовок');
+    assert.equal(w.JSGAccountRoute.displayTitle({...route,metadata:{...route.metadata,answers:{...answers,languagePath:'school'}}},'en'),route.title);
     answers.workPlan.flight=null;w.JSGAccountRoute.render();assert.equal(host.querySelector('[data-route-focus="goal"]'),null);assert.deepEqual(ctx.errors,[]);
 });
 

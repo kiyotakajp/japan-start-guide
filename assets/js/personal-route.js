@@ -10,7 +10,7 @@
     const localeData = {
         ru: {
             eyebrow: "ТВОЙ ПУТЬ", title: "Собери персональный маршрут в Японию", intro: "Ответь на несколько вопросов. Сайт подберёт понятную отправную точку и три ближайших действия.", privacy: "Ответы остаются в этом браузере. В аккаунт они попадут только после твоего нажатия.",
-            goalTitle: "Что ты хочешь сделать в Японии?", goalText: "Выбери главную цель. Её всегда можно изменить позже.", goalLegend: "Главная цель", goalStudy: "Учиться", goalStudyHint: "Школа, колледж или университет", goalWork: "Работать", goalWorkHint: "Подготовка к поиску работы", goalMove: "Переехать", goalMoveHint: "Сначала выбрать реалистичную основу", goalTravel: "Путешествовать", goalTravelHint: "Маршрут, даты и бюджет",
+            goalTitle: "Что ты хочешь сделать в Японии?", goalText: "Выбери главную цель. Её всегда можно изменить позже.", goalLegend: "Главная цель", goalStudy: "Учиться", goalStudyHint: "Школа, колледж или университет", goalWork: "Работать", goalWorkHint: "Подготовка к поиску работы", goalMove: "Переехать", goalMoveHint: "Хочу жить в Японии, но пока выбираю между учёбой и работой", goalTravel: "Путешествовать", goalTravelHint: "Маршрут, даты и бюджет",
             profileTitle: "Какая у тебя исходная ситуация?", profileText: "Возраст — только контекст. Рекомендация строится по сочетанию ответов.", ageLabel: "Возрастная группа", educationLabel: "Образование", japaneseLabel: "Японский язык", experienceLabel: "Опыт работы", travelStyleLabel: "Что интереснее всего?", tripDaysLabel: "Сколько дней?",
             planTitle: "Какие у тебя условия?", planText: "Это ориентир для первого плана, а не проверка права на визу или поступление.", budgetLabel: "Доступный бюджет, ¥", targetLabel: "Когда хочешь приехать?", cityLabel: "Предпочтительный город", companionsLabel: "С кем планируешь?", back: "Назад", next: "Продолжить", build: "Показать мой маршрут",
             select: "Выбери вариант", steps: ["Цель", "Исходная ситуация", "Сроки и бюджет"], error: "Заполни отмеченные поля, чтобы продолжить.", resultKicker: "РЕКОМЕНДОВАННАЯ ОТПРАВНАЯ ТОЧКА", scoreLabel: "План собран", scoreHint: "Три следующих действия — ниже. Требования нужно проверить отдельно.", why: "Почему такой маршрут", nextActions: "Три ближайших действия", source: "Сверь актуальные требования в официальном источнике:", saveAccount: "Сохранить в кабинет", restart: "Пройти заново", localSaved: "Маршрут сохранён на этом устройстве.", accountSaved: "Маршрут и три задачи добавлены в кабинет.", saveFailed: "Не удалось сохранить в кабинет. Маршрут остался на этом устройстве.", login: "Войти или зарегистрироваться →", saving: "Сохраняем…",
@@ -41,7 +41,7 @@
         },
         en: {
             eyebrow: "YOUR PATH", title: "Build your personal route to Japan", intro: "Answer a few questions. The guide will suggest a clear starting point and three next actions.", privacy: "Answers stay in this browser. They are added to your account only when you choose to save them.",
-            goalTitle: "What do you want to do in Japan?", goalText: "Choose your main goal. You can change it later.", goalLegend: "Main goal", goalStudy: "Study", goalStudyHint: "Language school, college or university", goalWork: "Work", goalWorkHint: "Prepare for a job search", goalMove: "Move", goalMoveHint: "Choose a realistic basis first", goalTravel: "Travel", goalTravelHint: "Route, dates and budget",
+            goalTitle: "What do you want to do in Japan?", goalText: "Choose your main goal. You can change it later.", goalLegend: "Main goal", goalStudy: "Study", goalStudyHint: "Language school, college or university", goalWork: "Work", goalWorkHint: "Prepare for a job search", goalMove: "Move", goalMoveHint: "I want to live in Japan, but have not chosen between study and work", goalTravel: "Travel", goalTravelHint: "Route, dates and budget",
             profileTitle: "What is your starting point?", profileText: "Age is context only. The recommendation combines all your answers.", ageLabel: "Age group", educationLabel: "Education", japaneseLabel: "Japanese level", experienceLabel: "Work experience", travelStyleLabel: "What interests you most?", tripDaysLabel: "How many days?",
             planTitle: "What are your constraints?", planText: "This is a planning guide, not a visa or admission eligibility check.", budgetLabel: "Available budget, ¥", targetLabel: "When do you want to arrive?", cityLabel: "Preferred city", companionsLabel: "Who are you going with?", back: "Back", next: "Continue", build: "Show my route",
             select: "Select an option", steps: ["Goal", "Starting point", "Timing and budget"], error: "Complete the highlighted fields to continue.", resultKicker: "RECOMMENDED STARTING POINT", scoreLabel: "Plan assembled", scoreHint: "Your next three actions are below. Check eligibility separately.", why: "Why this route", nextActions: "Your next three actions", source: "Check current requirements at the official source:", saveAccount: "Save to account", restart: "Start again", localSaved: "Route saved on this device.", accountSaved: "Route and three tasks added to your account.", saveFailed: "Could not save to your account. The route is still on this device.", login: "Sign in or create an account →", saving: "Saving…",
@@ -66,7 +66,7 @@
         },
         jp: {
             eyebrow: "あなたのルート", title: "自分に合う日本へのルートを作る", intro: "いくつかの質問に答えると、出発点と次の3つの行動がわかります。", privacy: "回答はこのブラウザに保存されます。自分で保存を選ぶまで、アカウントには追加されません。",
-            goalTitle: "日本で何をしたいですか？", goalText: "一番大切な目的を選んでください。後で変更できます。", goalLegend: "主な目的", goalStudy: "留学", goalStudyHint: "日本語学校・専門学校・大学", goalWork: "就職", goalWorkHint: "仕事探しの準備", goalMove: "移住", goalMoveHint: "現実的な在留の基盤を選ぶ", goalTravel: "旅行", goalTravelHint: "ルート・日程・予算",
+            goalTitle: "日本で何をしたいですか？", goalText: "一番大切な目的を選んでください。後で変更できます。", goalLegend: "主な目的", goalStudy: "留学", goalStudyHint: "日本語学校・専門学校・大学", goalWork: "就職", goalWorkHint: "仕事探しの準備", goalMove: "移住", goalMoveHint: "日本に住みたいけれど、留学か就職かはまだ未定", goalTravel: "旅行", goalTravelHint: "ルート・日程・予算",
             profileTitle: "現在の状況を教えてください", profileText: "年齢だけで判断しません。すべての回答を組み合わせて提案します。", ageLabel: "年齢層", educationLabel: "最終学歴", japaneseLabel: "日本語レベル", experienceLabel: "職歴", travelStyleLabel: "一番興味があること", tripDaysLabel: "旅行日数",
             planTitle: "希望する条件を教えてください", planText: "計画の目安であり、ビザや入学資格の判定ではありません。", budgetLabel: "利用できる予算・円", targetLabel: "来日の希望時期", cityLabel: "希望する都市", companionsLabel: "同行者", back: "戻る", next: "次へ", build: "ルートを見る",
             select: "選択してください", steps: ["目的", "現在の状況", "時期と予算"], error: "続けるには、必要な項目を入力してください。", resultKicker: "おすすめの出発点", scoreLabel: "計画ができました", scoreHint: "次の3つの行動を確認しましょう。応募・在留条件は別途確認が必要です。", why: "このルートを勧める理由", nextActions: "次の3つの行動", source: "最新の条件は公式サイトで確認してください：", saveAccount: "マイページに保存", restart: "もう一度作る", localSaved: "この端末にルートを保存しました。", accountSaved: "ルートと3つのタスクをマイページに追加しました。", saveFailed: "マイページに保存できませんでした。ルートはこの端末に残っています。", login: "ログイン・新規登録 →", saving: "保存中…",
@@ -405,6 +405,8 @@
 
     function renderResult(data, persist = true) {
         if (!validAnswers(data)) return;
+        // A language-only render keeps the successful save; changed answers do not.
+        const savedTripHref = !persist && data.goal === "travel" ? result.querySelector('.route-login-link[data-route-saved="true"]')?.getAttribute("href") : null;
         const tripStep = data.goal === "travel" ? Number(result.querySelector(".trip-plan")?.dataset.tripStep) : null;
         const workStep = data.goal === "work" ? Number(result.querySelector(".work-plan")?.dataset.workStep) : null;
         data = { ...data, ...JSGRouteLanguages.normalize(data), ...JSGWorkGuide.normalize(data.goal === "work" ? data : {}) };
@@ -428,6 +430,13 @@
         result.classList.remove('route-short-result');
         const facts = [[c.factDate, dateLabel(data.targetDate)], [c.factCity, data.studyPlan?.city || (data.city === "any" ? c.anyCity : selectedLabel("city", data.city))], [c.factBudget, formatBudget(data.budget)], [c.factContext, rec.context]];
         result.innerHTML = `<div class="route-result-head"><div><span class="route-result-kicker">${escapeHtml(c.resultKicker)}</span><h2>${escapeHtml(rec.title)}</h2><p class="route-result-summary">${escapeHtml(rec.summary)}</p></div><div class="route-score"><span>${escapeHtml(c.scoreLabel)}</span><strong>3 / 3</strong><progress class="route-score-progress" max="100" value="${readiness}"></progress><small>${escapeHtml(c.scoreHint)}</small></div></div><div class="route-facts">${facts.map(([label, value]) => `<div class="route-fact"><span>${escapeHtml(label)}</span><strong>${escapeHtml(value)}</strong></div>`).join("")}</div><div class="route-result-grid"><section class="route-reasons"><h3>${escapeHtml(c.why)}</h3><ul>${rec.reasons.map((reason) => `<li>${escapeHtml(reason)}</li>`).join("")}</ul></section><section class="route-next"><h3>${escapeHtml(c.nextActions)}</h3><ol>${rec.actions.map(([title, href]) => `<li><a href="${escapeHtml(href)}"><span>${escapeHtml(title)}</span><b aria-hidden="true">→</b></a></li>`).join("")}</ol></section></div><p class="route-source-note">${escapeHtml(c.source)} <a href="${escapeHtml(source[1])}" target="_blank" rel="noopener noreferrer">${escapeHtml(source[0])} ↗</a></p><div class="route-result-actions"><button class="btn btn-primary" type="button" data-save-route>${escapeHtml(c.saveAccount)}</button><button class="btn btn-secondary" type="button" data-restart-route>${escapeHtml(c.restart)}</button><a class="route-login-link" href="account.html#saved" hidden>${escapeHtml(c.login)}</a><p class="route-save-status" role="status">${escapeHtml(c.localSaved)}</p></div>`;
+        if (savedTripHref) {
+            const link = result.querySelector(".route-login-link");
+            link.href = savedTripHref; link.dataset.routeSaved = "true"; link.hidden = false;
+            link.textContent = JSGRouteLanguages.resultCopy[language()].openAccount;
+            result.querySelector("[data-save-route]").disabled = true;
+            result.querySelector(".route-save-status").textContent = JSGTripPlan.copy[language()].saveDone;
+        }
         form.hidden = true;
         quiz.hideNote();
         if (window.JSGRoutePath) {
@@ -523,7 +532,7 @@
         result.hidden = false;
         result.querySelector("[data-save-route]").addEventListener("click", saveToAccount);
         result.querySelector("[data-restart-route]").addEventListener("click", requestRestart);
-        result.querySelector("[data-save-route]").disabled = saving;
+        result.querySelector("[data-save-route]").disabled = saving || Boolean(savedTripHref);
         result.querySelector("[data-restart-route]").disabled = saving;
         result.querySelector(".route-score-progress").setAttribute("aria-label", c.scoreLabel);
         if (data.goal === "travel" && window.JSGTripPlan) {
@@ -535,6 +544,7 @@
                 result.querySelector(".route-save-status").textContent = stored ? message : storageError;
                 result.querySelector("[data-save-route]").disabled = saving;
                 result.querySelector(".route-login-link").hidden = true;
+                delete result.querySelector(".route-login-link").dataset.routeSaved;
             }, () => saving, tripStep);
             currentAnswers = { ...currentAnswers, tripPlan: tripController.state() };
             flowController = tripController;
@@ -672,6 +682,7 @@
         const tasksSaved = routeSaved && await account.saveChecklistItems(taskItems);
         if (routeSaved && tasksSaved) {
             loginLink.href = `account.html?route=${encodeURIComponent(snapshot.goal)}#overview`;
+            loginLink.dataset.routeSaved = "true";
             loginLink.textContent = { ru: "Перейти к моему маршруту в кабинете →", en: "Open my route in the account →", jp: "アカウントでマイルートを見る →" }[language()];
             loginLink.hidden = false;
             status.textContent = tripController ? JSGTripPlan.copy[language()].saveDone : studyController ? { ru: "Учебный план, расчёт и шесть этапов добавлены в кабинет.", en: "Study plan, budget and six stages saved to your account.", jp: "留学プラン、費用計算、6つのステップを保存しました。" }[language()] : copy().accountSaved;
@@ -683,21 +694,25 @@
             button.disabled = false;
         }
         } catch {
-            result.querySelector(".route-save-status").textContent = copy().saveFailed;
-            result.querySelector("[data-save-route]").disabled = false;
+            status.textContent = copy().saveFailed;
+            button.disabled = false;
         } finally {
             saving = false;
-            tripController?.update();
-            workController?.update();
-            careerController?.update();
-            compareController?.update();
             result.querySelectorAll(".study-config fieldset, .study-continuation fieldset, [data-study-school]").forEach(field => { field.disabled = false; });
             const activeStatus = result.querySelector(".route-save-status");
             if (activeStatus !== status && activeStatus) {
                 activeStatus.textContent = status.textContent;
                 result.querySelector("[data-save-route]").disabled = button.disabled;
-                result.querySelector(".route-login-link").hidden = loginLink.hidden;
+                const activeLink = result.querySelector(".route-login-link");
+                activeLink.hidden = loginLink.hidden;
+                activeLink.setAttribute("href", loginLink.getAttribute("href"));
+                activeLink.textContent = loginLink.textContent;
+                if (loginLink.dataset.routeSaved) activeLink.dataset.routeSaved = "true";
             }
+            tripController?.update();
+            workController?.update();
+            careerController?.update();
+            compareController?.update();
             result.querySelector("[data-restart-route]").disabled = false;
         }
     }

@@ -150,13 +150,14 @@
             const preparation = node('details'); preparation.append(node('summary', c.tasks));
             const list=node("ol");for(const task of c.taskList)list.append(node("li",task));preparation.append(list);plan.append(preparation);
             const nextRefine = estimate.querySelector('[data-trip-refine]');
+            const savedLink = actions.querySelector('.route-login-link[data-route-saved="true"]');
             root.JSGRouteLanguages.summary(brief, {
                 language: lang,
                 paths: [{title: data.route?.title[lang] || c.custom, context: `${title.textContent} · ${timing.textContent}`}],
                 costs: [{label: `${data.complete ? c.total : c.partial} · ${data.travelers ?? '—'} ${c.group}`, value: range(data.totalLow, data.total, lang)}],
                 note: c.estimate,
                 pending: [data.invalid.length ? c.invalid : '', ...data.warnings.map(key => key === 'daysPending' ? compact.duration : c.warnings[key]), ...data.missing.map(key => c.missing[key])].filter(Boolean),
-                next: {label: nextRefine?.textContent || compact.save, description: data.complete ? c.taskList[0] : compact.incomplete, run: () => (nextRefine || actions.querySelector('[data-save-route]')).click()},
+                next: {label: nextRefine?.textContent || (savedLink ? compact.openAccount : compact.save), description: data.complete ? c.taskList[0] : compact.incomplete, run: () => (nextRefine || savedLink || actions.querySelector('[data-save-route]')).click()},
                 busy: busy(),
             });
         }
@@ -172,7 +173,8 @@
             const days=model.dateRange(nextState.start,nextState.end);if(days && days<=60)nextState.days=days;
             state=model.normalize(nextState,answers); populate();
             for(const [name,input] of Object.entries(controls))input.value=state[name]??"";
-            render(); onChange(state,c.saved,c.storage);
+            // Clear the previous save state before choosing the next action.
+            onChange(state,c.saved,c.storage); render();
         });
         populate();render();
         return {state:()=>({...state}), update:render, go, valid, title:()=>`${root.JSGGuideCatalog.cityLabel(state.city,lang)||c.title} · ${model.calculate(state).days??"—"} ${c.duration}`, tasks:()=>tasks(lang)};

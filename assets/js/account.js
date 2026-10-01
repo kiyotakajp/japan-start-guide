@@ -803,7 +803,8 @@ function savedItemDestination(saved) {
 
 function renderSavedItems() {
     window.JSGSavedNotes?.sync(accountState.user?.id || null, accountState.savedItems);
-    const items = JSGPlanner.saved(accountState.savedItems, plannerEl("savedFilter").value, plannerEl("savedSearch").value);
+    const displayItems = accountState.savedItems.map(saved => ({...saved, title: window.JSGAccountRoute?.displayTitle(saved, currentLanguage) ?? saved.title}));
+    const items = JSGPlanner.saved(displayItems, plannerEl("savedFilter").value, plannerEl("savedSearch").value);
     accountElements.savedList.replaceChildren();
     accountElements.savedCount.textContent = `${items.length} / ${accountState.savedItems.length}`;
     accountElements.savedEmpty.hidden = items.length > 0;

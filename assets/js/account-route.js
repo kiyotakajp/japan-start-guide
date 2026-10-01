@@ -83,7 +83,8 @@
         const image = window.JSGAccountVisuals?.cityImage(destination);
         if (image) destinationCard.append(image);
         const destinationCopy = document.createElement("div"); destinationCopy.className = "account-destination-copy";
-        destinationCopy.append(text("span", c.types[m.goal], "account-destination-type"), text("h3", route.title));
+        const routeTitle = displayTitle(route, currentLanguage);
+        destinationCopy.append(text("span", c.types[m.goal], "account-destination-type"), text("h3", routeTitle));
         destinationCopy.append(text("p", window.JSGGuideCatalog?.cityLabel(destination, currentLanguage) || c.unknown, "account-destination-city"));
         destinationCard.append(destinationCopy); host.append(destinationCard);
         // Recompute from the saved inputs, never trust a client-supplied total.
@@ -125,7 +126,7 @@
                 const school = JSGStudyPlan.schools(JSGGuideCatalog).find(s => s.id === second.school);
                 addStage(second.type, school ? JSGGuideCatalog.campusName(school, second.city) : v.nextStudy, `${second.months} ${c.month}`, second.city, second.start);
             }
-        } else addStage(m.goal, route.title, "", destination, work ? work.state.start : a.targetDate);
+        } else addStage(m.goal, routeTitle, "", destination, work ? work.state.start : a.targetDate);
         if (career) addStage("work", career.path, [career.sector, v.intention].filter(Boolean).join(" · "), a.careerPlan.city, null);
         const firstTitle = destinationCopy.querySelector("h3").textContent;
         const stageNote = text("p", "", "account-stage-note");
@@ -219,7 +220,7 @@
             goal.addEventListener("click", () => {
                 openPlanDialog(true);
                 const form = accountElements.planForm;
-                form.elements.name.value = route.title.slice(0, 100);
+                form.elements.name.value = routeTitle.slice(0, 100);
                 form.elements.planType.value = work ? "move" : trip ? "travel" : "study";
                 form.elements.currency.value = "JPY";
                 form.elements.targetAmount.value = budget.total;
@@ -259,6 +260,15 @@
         details.append(text("p", c.scope, "planner-muted"));
         if (priorFocus) ([...host.querySelectorAll("[data-route-focus]")].find(el => el.dataset.routeFocus === priorFocus) || progressLabel).focus();
     }
+    function displayTitle(route, lang) {
+        const answers = route.metadata?.answers;
+        // Only this generated route has a stable work target. Do not translate
+        // user-authored titles or overwrite the original saved record.
+        if (route.itemType !== "route" || route.itemKey !== "personal:work" || route.metadata?.goal !== "work" || !answers?.workPlan || answers.languagePath === "school" || !window.JSGWorkExplorer || !window.JSGWorkBudget) return route.title;
+        const {workTarget} = JSGWorkGuide.normalize(answers);
+        const city = JSGWorkBudget.normalize(answers.workPlan, answers).city;
+        return `${JSGWorkExplorer.pathLabel(workTarget, lang)} · ${window.JSGGuideCatalog?.cityLabel(city, lang) || copy[lang].unknown}`;
+    }
     window.addEventListener("languageChanged", () => { if (accountState.user) render(); });
-    window.JSGAccountRoute = Object.freeze({ render, routeTasks });
+    window.JSGAccountRoute = Object.freeze({ render, routeTasks, displayTitle });
 })();
