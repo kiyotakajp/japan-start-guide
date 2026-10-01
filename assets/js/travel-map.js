@@ -116,6 +116,9 @@
             if (focusKey) [...workspace.querySelectorAll(`[${focusKey}]`)].find(node => node.getAttribute(focusKey) === focusValue)?.focus({ preventScroll: true });
             fit.textContent = text.fit;
             document.getElementById("travelMapNote").textContent = text.note;
+            const sourceLabels = { ru: ["Источники карты", "Лицензия Leaflet"], en: ["Map sources", "Leaflet licence"], jp: ["地図の出典", "Leaflet のライセンス"] }[language()];
+            document.getElementById("travelMapSourcesTitle").textContent = sourceLabels[0];
+            document.getElementById("travelMapLicence").textContent = sourceLabels[1];
             for (const city of state.cities) {
                 const marker = api.markers[city.id];
                 if (!marker) continue;
@@ -158,7 +161,6 @@
         map.on("zoomend moveend", updateLabels);
         workspace.addEventListener("click", handleClick);
         fit.addEventListener("click", fitJapan);
-        map.attributionControl.addAttribution('<a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener noreferrer">Natural Earth</a>');
         function destroy() {
             disposed = true; controller?.abort(); observer.disconnect(); resizeObserver?.disconnect();
             window.removeEventListener("resize", resize); map.off("zoomend moveend", updateLabels);

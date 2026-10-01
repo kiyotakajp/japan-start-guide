@@ -3479,7 +3479,7 @@ function initJapanMap() {
     }
 
     const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-    japanMap = L.map("japanMap", { minZoom: 4, maxZoom: 15, zoomSnap: .25, zoomControl: false, scrollWheelZoom: false,
+    japanMap = L.map("japanMap", { attributionControl: false, minZoom: 4, maxZoom: 15, zoomSnap: .25, zoomControl: false, scrollWheelZoom: false,
         maxBounds: [[20,117],[50,154]], maxBoundsViscosity: .8, zoomAnimation: !reduceMotion, fadeAnimation: !reduceMotion }).setView([37.5, 137.5], 5);
     L.control.zoom({ position: "bottomright" }).addTo(japanMap);
     // CSS-backed markers avoid external PNG dependencies and keep saved places.

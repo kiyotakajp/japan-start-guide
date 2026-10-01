@@ -34,6 +34,10 @@ test("travel map uses local geometry and Leaflet, never tile images, preserving 
     assert.equal(d.querySelectorAll('[data-tm-city]').length, 10);
     assert.equal(d.querySelectorAll('.tm-photo img').length, 10);
     assert.equal(d.querySelectorAll('#japanMap img').length, 0);
+    assert.equal(d.querySelector('#japanMap .leaflet-control-attribution'), null);
+    assert.equal(d.querySelector('.tm-map-sources').open, false);
+    assert.ok(d.querySelector('.tm-map-sources a[href="https://www.naturalearthdata.com/about/terms-of-use/"]'));
+    assert.ok(d.querySelector('.tm-map-sources a[href="/map-assets/LEAFLET-LICENSE.txt"]'));
     assert.ok(d.getElementById('travelMapStatus').hidden);
     assert.deepEqual([w.localStorage.getItem("japanPlaceStatuses"), w.localStorage.getItem("customJapanPlaces")], saved);
     for (const img of d.querySelectorAll('.tm-photo img')) assert.ok((await readFile(new URL(`../${img.getAttribute('src')}`, import.meta.url))).length);

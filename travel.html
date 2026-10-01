@@ -23,7 +23,7 @@
 <link rel="stylesheet" href="assets/css/site-ui.css?v=move-layout-v2">
 <link rel="stylesheet" href="assets/css/visitor-tools.css?v=visitor-inline-v2">
 <link rel="stylesheet" href="assets/css/route-cards.css?v=routes-v2">
-<link rel="stylesheet" href="assets/css/travel-map.css?v=travel-explorer-v1">
+<link rel="stylesheet" href="assets/css/travel-map.css?v=travel-map-clean-v1">
 </head>
 <body class="site-refresh travel-page">
 
@@ -330,6 +330,10 @@
                     <aside class="tm-panel tm-itinerary" aria-labelledby="travelMapStopsTitle"><div id="travelMapItinerary"></div></aside>
                 </div>
                 <p id="travelMapNote" class="tm-map-note"></p>
+                <details class="tm-map-sources">
+                    <summary id="travelMapSourcesTitle">Источники карты</summary>
+                    <p><a href="https://www.naturalearthdata.com/about/terms-of-use/" target="_blank" rel="noopener noreferrer">Natural Earth</a> · <a href="https://leafletjs.com" target="_blank" rel="noopener noreferrer">Leaflet</a> · <a id="travelMapLicence" href="/map-assets/LEAFLET-LICENSE.txt" target="_blank" rel="noopener noreferrer">Лицензия Leaflet</a></p>
+                </details>
             </div>
         </div>
     </section>
@@ -364,8 +368,8 @@
 <script src="assets/js/guide-catalog.js?v=catalog-september-v1"></script>
 <script src="assets/js/trip-rates.js?v=trip-plan-v1"></script>
 <script src="assets/js/trip-budget.js?v=trip-plan-v1"></script>
-<script src="assets/js/travel-map.js?v=travel-explorer-v1"></script>
-<script src="assets/js/travel.js?v=travel-explorer-v1"></script>
+<script src="assets/js/travel-map.js?v=travel-map-clean-v1"></script>
+<script src="assets/js/travel.js?v=travel-map-clean-v1"></script>
 <script src="assets/js/site-ui.js?v=visitor-tools-v1"></script>
 <script src="assets/js/visitor-tools.js?v=visitor-inline-v2"></script>
 </body>

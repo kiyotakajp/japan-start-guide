@@ -1,6 +1,6 @@
 # Travel map (2026-10-01)
 
-The travel page now reuses the study/opportunity map's locally hosted Leaflet 1.9.4 and Natural Earth geography. `/map-assets/leaflet.js`, `leaflet.css` and `geography.json` remain behind the whole-site maintenance gate. There are no OSM tile requests, external map keys, or proxy workarounds. Attribution stays visible on the map. Geography licensing and source provenance remain in `server/owner-map/assets/SOURCES.json` and `LEAFLET-LICENSE.txt`.
+The travel page now reuses the study/opportunity map's locally hosted Leaflet 1.9.4 and Natural Earth geography. `/map-assets/leaflet.js`, `leaflet.css` and `geography.json` remain behind the whole-site maintenance gate. There are no OSM tile requests, external map keys, or proxy workarounds. At the owner's request, corner attribution is disabled; source and licence links are retained in a collapsed disclosure below the map. Geography licensing and source provenance remain in `server/owner-map/assets/SOURCES.json` and `LEAFLET-LICENSE.txt`.
 
 `assets/js/travel-map.js` provides the route explorer around the existing `travel.js` state. The catalogue remains the sole route source: 14 routes, 10 mapped destinations. Photos reuse existing local travel assets. No account data, saved city statuses or saved custom places are migrated or deleted.
 
