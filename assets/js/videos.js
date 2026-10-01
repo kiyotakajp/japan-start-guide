@@ -121,7 +121,13 @@
             return button;
         }));
         const poster = node("button", "", "video-poster"); poster.type = "button"; poster.setAttribute("aria-label", `${t("play")}: ${view.question}`);
-        const thumbnail = node("img"); thumbnail.src = `https://i.ytimg.com/vi/${item.videoId}/hqdefault.jpg`; thumbnail.alt = view.title; thumbnail.referrerPolicy = "no-referrer";
+        const thumbnail = node("img"); thumbnail.src = `https://i.ytimg.com/vi/${item.videoId}/maxresdefault.jpg`; thumbnail.alt = view.title; thumbnail.referrerPolicy = "no-referrer";
+        thumbnail.width = 1280; thumbnail.height = 720; thumbnail.decoding = "async";
+        const fallback = () => {
+            if (thumbnail.src.endsWith("/maxresdefault.jpg")) thumbnail.src = `https://i.ytimg.com/vi/${item.videoId}/hqdefault.jpg`;
+        };
+        thumbnail.addEventListener("error", fallback, { once: true });
+        thumbnail.addEventListener("load", () => { if (thumbnail.naturalWidth > 0 && thumbnail.naturalWidth <= 120) fallback(); }, { once: true });
         poster.append(thumbnail, node("span", t("play"), "video-play-label"));
         poster.addEventListener("click", () => openPlayer(0)); el("videoPlayer").replaceChildren(poster);
         notice(""); el("videoLogin").hidden = true; el("videoShare").disabled = false;

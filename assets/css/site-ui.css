@@ -227,8 +227,8 @@ html body.site-refresh .journey-link {
 }
 /* The localized label already contains its arrow. */
 html body.site-refresh .journey-link::after { content: none; display: none; }
-.ui-feature-grid { display: grid; grid-template-columns: .95fr 1fr; align-items: center; gap: 56px; }
-.ui-video-preview { display: block; position: relative; overflow: hidden; border-radius: 16px; background: var(--ui-surface); border: 1px solid var(--ui-line); }
+.ui-feature-grid { display: grid; grid-template-columns: minmax(0, 440px) minmax(0, 1fr); align-items: center; gap: 40px; }
+.ui-video-preview { display: block; position: relative; width: 100%; max-width: 440px; overflow: hidden; border-radius: 16px; background: var(--ui-surface); border: 1px solid var(--ui-line); }
 .ui-video-preview img { display: block; width: 100%; height: auto; aspect-ratio: 16/9; object-fit: cover; }
 .ui-preview-play { position: absolute; top: calc(50% - 21px); left: 50%; transform: translate(-50%,-50%); color: #fff; background: #b6332b; padding: 11px 22px; border-radius: 10px; font-size: 22px; }
 .ui-preview-caption { display: block; padding: 13px 17px; color: var(--ui-muted); font-size: 12px; }
@@ -453,6 +453,8 @@ html body.site-refresh :is(.move-choice-card,.work-path-card,.service-card,.trav
     html body.site-refresh .journey-card .journey-link { grid-column: 2; grid-row: 1 / 4; align-self: center; margin: 0; }
     html body.site-refresh .journey-card > p { margin-bottom: 0; }
     .ui-feature-grid, .ui-about-grid { gap: 30px; }
+    .ui-feature-grid { grid-template-columns: 1fr; }
+    .ui-video-preview { justify-self: center; }
     .ui-account-banner { align-items: flex-start; flex-direction: column; gap: 20px; }
     html body.site-refresh .services-hero-grid, html body.site-refresh .trip-budget-layout { grid-template-columns: 1fr; }
     html body.site-refresh .services-hero-card { display: none; }

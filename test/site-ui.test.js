@@ -966,7 +966,7 @@ test("glass stylesheet parses and preserves reduced-transparency and high-contra
     assert.match(css, /@media\(forced-colors:active\)/);
     assert.match(css, /--ui-glass: var\(--ui-surface\)/);
     assert.doesNotMatch(css, /#(?:2c5542|24392f|b4d6ad|171e1a)\b/i);
-    for (const page of pages) assert.ok(markup[page].includes("site-ui.css?v=move-layout-v2"));
+    for (const page of pages) assert.ok(markup[page].includes(`site-ui.css?v=${page === "index" ? "video-preview-v2" : "move-layout-v2"}`));
     assert.match(css, /url\("\.\.\/images\/ui\/site-background\.webp"\)/);
     assert.match(css, /linear-gradient\(rgb\(244 246 252 \/ 70%\), rgb\(244 246 252 \/ 78%\)\)/);
     assert.match(css, /html\[data-theme="dark"\] body\.site-refresh\s*\{[\s\S]*?rgb\(16 19 32 \/ 72%\)/);

@@ -1,5 +1,9 @@
 import { usePreferences } from '../lib/i18n';
 
+function fallbackVideoPreview(image: HTMLImageElement) {
+  if (image.src.endsWith('/maxresdefault.jpg')) image.src = 'https://i.ytimg.com/vi/PptECX9lbSs/hqdefault.jpg';
+}
+
 export function HomePage() {
   const { t } = usePreferences();
   return (
@@ -71,7 +75,9 @@ export function HomePage() {
     <section className="section ui-video-feature">
       <div className="container ui-feature-grid">
         <a href="videos.html#student-budget" className="ui-video-preview" aria-label={t("uiVideoImage")}>
-          <img src="https://i.ytimg.com/vi/PptECX9lbSs/hqdefault.jpg" width="480" height="360" alt={t("uiVideoImage")} loading="lazy" decoding="async" />
+          <img src="https://i.ytimg.com/vi/PptECX9lbSs/maxresdefault.jpg" width="1280" height="720" alt={t("uiVideoImage")} loading="lazy" decoding="async"
+            onError={event => fallbackVideoPreview(event.currentTarget)}
+            onLoad={event => { if (event.currentTarget.naturalWidth > 0 && event.currentTarget.naturalWidth <= 120) fallbackVideoPreview(event.currentTarget); }} />
           <span className="ui-preview-play" aria-hidden="true">
             {"▶"}
           </span>

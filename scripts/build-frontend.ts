@@ -28,7 +28,7 @@ function stylesFor(key: string, visited = new Set<string>()): string[] {
   return [...new Set([...(chunk.imports ?? []).flatMap(dependency => stylesFor(dependency, visited)), ...(chunk.css ?? [])])];
 }
 const escape = (text: string) => text.replace(/[&<>"']/g, value => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[value] ?? value);
-const commonStyles = ['style.css?v=production-v5', 'site-ui.css?v=move-layout-v2', 'visitor-tools.css?v=visitor-inline-v2'];
+const commonStyles = ['style.css?v=production-v5', 'site-ui.css?v=video-preview-v2', 'visitor-tools.css?v=visitor-inline-v2'];
 await mkdir('dist/pages', { recursive: true });
 for (const name of Object.keys(pageConfig)) {
   if (!isPage(name)) throw new Error('Invalid page');

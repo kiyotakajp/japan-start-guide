@@ -213,6 +213,23 @@ test("question deep links and chapter selection create one privacy-enhanced play
     assert.match(d.getElementById("videoWatch").href, /t=219s$/);
     d.querySelector('[data-question="choose-school"]').click(); assert.equal(d.querySelector("iframe"), null);
 });
+
+test("video posters prefer HD, fall back once on missing images, and still open only on request", async t => {
+    for (const failure of ["error", "placeholder"]) {
+        const { w, d } = await domFixture(t, { url: "https://guide.example/videos.html#student-budget" });
+        const image = d.querySelector(".video-poster img");
+        assert.match(image.src, /PptECX9lbSs\/maxresdefault\.jpg$/);
+        assert.equal(image.width, 1280); assert.equal(image.height, 720);
+        if (failure === "placeholder") {
+            Object.defineProperty(image, "naturalWidth", { value: 120 }); image.dispatchEvent(new w.Event("load"));
+        } else image.dispatchEvent(new w.Event("error"));
+        assert.match(image.src, /PptECX9lbSs\/hqdefault\.jpg$/);
+        image.dispatchEvent(new w.Event("error")); assert.match(image.src, /\/hqdefault\.jpg$/);
+        assert.equal(d.querySelector("iframe"), null);
+        d.querySelector(".video-poster").click();
+        assert.match(d.querySelector("iframe").src, /youtube-nocookie\.com\/embed\/PptECX9lbSs/);
+    }
+});
 test("guests get a login path, signed-in users save once with CSRF and failures remain retryable", async (t) => {
     const guest = await domFixture(t); guest.d.getElementById("videoSave").click(); await tick();
     assert.equal(guest.d.getElementById("videoLogin").hidden, false);

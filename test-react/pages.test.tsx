@@ -21,6 +21,28 @@ const { render, cleanup, fireEvent, act } = await import('@testing-library/react
 const { hydrateRoot } = await import('react-dom/client');
 afterEach(() => { cleanup(); w.localStorage.clear(); w.history.replaceState(null, '', '/services.html'); });
 
+test('home video preview is bounded, uses a sharp source and falls back without losing its link', async () => {
+  for (const failure of ['error', 'placeholder'] as const) {
+    const view = render(<App page="home" />);
+    const link = view.container.querySelector<HTMLAnchorElement>('.ui-video-preview')!;
+    const image = link.querySelector<HTMLImageElement>('img')!;
+    assert.match(image.src, /PptECX9lbSs\/maxresdefault\.jpg$/);
+    assert.equal(image.width, 1280); assert.equal(image.height, 720);
+    if (failure === 'placeholder') {
+      Object.defineProperty(image, 'naturalWidth', {value:120}); fireEvent.load(image);
+    } else fireEvent.error(image);
+    assert.match(image.src, /PptECX9lbSs\/hqdefault\.jpg$/);
+    fireEvent.error(image); assert.match(image.src, /\/hqdefault\.jpg$/);
+    assert.equal(link.getAttribute('href'), 'videos.html#student-budget');
+    assert.equal(view.container.querySelector('iframe'), null);
+    view.unmount();
+  }
+  const css = await readFile('assets/css/site-ui.css', 'utf8');
+  assert.match(css, /\.ui-video-preview\s*\{[^}]*width: 100%;[^}]*max-width: 440px/);
+  assert.match(css, /\.ui-video-preview img\s*\{[^}]*aspect-ratio: 16\/9;[^}]*object-fit: cover/);
+  assert.match(css, /@media\(max-width:820px\)[\s\S]*?\.ui-feature-grid\s*\{\s*grid-template-columns: 1fr/);
+});
+
 test('React pages preserve visible copy, navigation, local links and unique IDs', async () => {
   for (const [page, file] of [['home', 'index'], ['services', 'services']] as const) {
     const current = new JSDOM(renderToString(createElement(App, { page })));
