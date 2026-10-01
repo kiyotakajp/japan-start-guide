@@ -5,6 +5,12 @@ import {runInContext} from 'node:vm';
 import {JSDOM} from 'jsdom';
 
 const read=path=>readFile(new URL(`../${path}`,import.meta.url),'utf8');
+test('production builder includes the shared stylesheet imported by the work map', async () => {
+  const docker = await read('Dockerfile');
+  const builder = docker.split('AS builder')[1].split('AS runtime')[0];
+  assert.match(await read('frontend/map-main.tsx'), /import '\.\.\/assets\/css\/work-regions\.css'/);
+  assert.match(builder, /COPY assets\/css \.\/assets\/css[\s\S]*RUN pnpm build/);
+});
 const html=await read('personal-route.html');
 const files=['script','guide-catalog','institution-data','college-data','@react','english-programs','work-explorer','work-guide','route-matcher','route-path','school-fees','school-fees-ui','study-plan','housing-data','housing-guide','school-profiles','tuition-estimate','route-budget','school-inquiry','study-continuation','study-career','route-overview','route-affordability','trip-rates','trip-budget','trip-plan','work-budget','work-readiness','work-plan','school-compare','route-flow','route-quiz','personal-route'];
 const scripts=await Promise.all(files.map(name=>read(name==='@react'?'dist/client/assets/route-languages.js':`assets/js/${name}.js`)));
