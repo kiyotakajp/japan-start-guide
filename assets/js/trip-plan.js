@@ -84,10 +84,14 @@
         field("reserve", c.reserve, "number", null, more); field("funds", c.funds, "number", null, more); field("extra", c.other, "number", null, more);
         more.append(node("p", c.otherNote, "trip-note trip-wide"), node("p", c.assumptions, "trip-note trip-wide"));
         const next = node("button", c.next, "btn btn-primary"); next.type = "submit"; fields.append(next);
-        const estimate = node("div"); section.append(estimate);
+        const compact = root.JSGRouteLanguages.resultCopy[lang];
+        const brief = node('div'); section.append(brief);
+        const costDetails = node('details', undefined, 'result-details'); costDetails.append(node('summary', compact.costDetails)); section.append(costDetails);
+        const estimate = node("div"); costDetails.append(estimate);
         const plan = node("div", undefined, "trip-itinerary"); section.append(plan);
         const print = node("button", c.print, "btn btn-secondary"); print.type = "button"; print.addEventListener("click", () => { if (!busy()) {document.body.classList.add("trip-summary-print");window.print();} }); section.append(print);
         const actions = result.querySelector(".route-result-actions"); section.append(actions);
+        brief.after(actions);
         result.prepend(section);
         // The integrated plan replaces the legacy travel-only summary and catalogue.
         for (const element of result.children) if (element !== section) element.hidden = true;
@@ -107,11 +111,15 @@
         function go(value, validate = true) { if (busy() || value === 1 && validate && !valid()) return; step=value; render(); if(validate){title.tabIndex=-1;title.focus({preventScroll:true});section.scrollIntoView({block:"start",behavior:"auto"});} }
         function render() {
             const data = model.calculate(state);
+            const changedStep = section.dataset.tripStep !== String(step);
             title.textContent = root.JSGGuideCatalog.cityLabel(state.city,lang) || c.select;
             const dateText = value => model.day(value)!==null ? new Intl.DateTimeFormat(locale(lang)).format(new Date(`${value}T12:00:00`)) : state.month ? new Intl.DateTimeFormat(locale(lang),{year:"numeric",month:"long"}).format(new Date(`${state.month}-01T12:00:00`)) : c.select;
             timing.textContent = `${dateText(state.start)}${state.end ? ` → ${dateText(state.end)}` : ""} · ${data.days ?? "—"} ${c.duration}`;
             const imagePath = root.JSGRouteOverview?.cityImage(state.city); image.hidden = !imagePath; if (imagePath) image.src = imagePath;
             section.dataset.tripStep = String(step); form.hidden=step===1; plan.hidden=step===0; print.hidden=step===0; actions.hidden=step===0;
+            brief.hidden = step === 0;
+            if (changedStep) costDetails.open = step === 0;
+            costDetails.querySelector(':scope > summary').hidden = step === 0;
             buttons.forEach((button,index)=>{button.setAttribute("aria-current",index===step?"step":"false");button.disabled=busy();}); fields.disabled=busy();
             controls.days.disabled=Boolean(model.dateRange(state.start,state.end));
             manual.hidden=state.flightMode!=="manual"; controls.flight.disabled=state.flightMode!=="manual";
@@ -139,7 +147,18 @@
                 for (const item of data.route.plan[lang]) {const row=node("li");row.append(node("strong",item.day),node("p",item.text));list.append(row);}detail.append(list);plan.append(detail);
                 const link=node("a",c.routeLink,"btn btn-secondary");link.href=`travel.html?route=${encodeURIComponent(data.route.id)}#readyRoutes`;plan.append(link);
             }
-            plan.append(node("h3",c.tasks));const list=node("ol");for(const task of c.taskList)list.append(node("li",task));plan.append(list);
+            const preparation = node('details'); preparation.append(node('summary', c.tasks));
+            const list=node("ol");for(const task of c.taskList)list.append(node("li",task));preparation.append(list);plan.append(preparation);
+            const nextRefine = estimate.querySelector('[data-trip-refine]');
+            root.JSGRouteLanguages.summary(brief, {
+                language: lang,
+                paths: [{title: data.route?.title[lang] || c.custom, context: `${title.textContent} · ${timing.textContent}`}],
+                costs: [{label: `${data.complete ? c.total : c.partial} · ${data.travelers ?? '—'} ${c.group}`, value: range(data.totalLow, data.total, lang)}],
+                note: c.estimate,
+                pending: [data.invalid.length ? c.invalid : '', ...data.warnings.map(key => key === 'daysPending' ? compact.duration : c.warnings[key]), ...data.missing.map(key => c.missing[key])].filter(Boolean),
+                next: {label: nextRefine?.textContent || compact.save, description: data.complete ? c.taskList[0] : compact.incomplete, run: () => (nextRefine || actions.querySelector('[data-save-route]')).click()},
+                busy: busy(),
+            });
         }
         form.addEventListener("change", event => {
             if (busy() || !event.target.name) return;

@@ -31,7 +31,10 @@
         fold(result.querySelector(".route-facts"), c.facts);
         if (!controller) {
             stage = null;
-            fold(result.querySelector(".route-reasons"), c.reasons);
+            result.classList.add('route-short-result');
+            fold(result.querySelector(".route-result-grid"), c.reasons);
+            fold(result.querySelector('.route-path-advice'), c.choice);
+            fold(result.querySelector('.route-source-note'), c.sources);
             const overview = root.JSGRouteOverview?.mount(result, null, language, answers, busy);
             if (overview) overview.section.after(result.querySelector(".route-result-actions"));
             return { update() { overview?.update(); }, go() {} };

@@ -117,6 +117,86 @@ async function completeRoute(context, answers = {}) {
     }
 }
 
+test('compact study result uses existing totals, keeps details closed and survives updates and language changes', async t => {
+    const ctx = await fixture(); t.after(() => ctx.dom.window.close());
+    await completeRoute(ctx, { city: 'kyoto', targetDate: '' });
+    const d = ctx.document, w = ctx.window;
+    w.JSGRouteFlow.go(2);
+    const brief = d.querySelector('#route-overview [data-result-summary]');
+    assert.deepEqual([...brief.querySelectorAll('[data-result-block]')].map(el => el.dataset.resultBlock), ['path','cost','pending','next']);
+    assert.deepEqual([...brief.querySelectorAll('dd > span')].map(el => el.textContent), [...d.querySelectorAll('.overview-money dd')].map(el => el.textContent));
+    const detail = d.querySelector('#route-overview > .result-details');
+    assert.equal(detail.open, false);
+    detail.open = true;
+    setValue(w, d.querySelector('#study-flight'), '234567');
+    assert.equal(detail.open, true);
+    assert.deepEqual([...brief.querySelectorAll('dd > span')].map(el => el.textContent), [...d.querySelectorAll('.overview-money dd')].map(el => el.textContent));
+    const state = JSON.parse(w.localStorage.getItem('jsgPersonalRouteResultV1'));
+    for (const lang of ['en','jp','ru']) {
+        w.appI18n.changeLanguage(lang);
+        assert.equal(d.querySelectorAll('[data-result-summary]').length, 1);
+        const current = d.querySelector('[data-result-summary]');
+        assert.equal(current.querySelectorAll('[data-result-next]').length, 1);
+        if (lang !== 'ru') assert.doesNotMatch(current.textContent, /[А-Яа-яЁё]/);
+        assert.deepEqual(JSON.parse(w.localStorage.getItem('jsgPersonalRouteResultV1')).studyPlan, state.studyPlan);
+    }
+    assert.deepEqual(ctx.errors, []);
+});
+
+test('summary currency controls reuse the converter without letting legacy decorators change React nodes', async t => {
+    const ctx = await fixture(); t.after(() => ctx.dom.window.close());
+    await completeRoute(ctx, { city: 'kyoto' });
+    const d=ctx.document, w=ctx.window;
+    w.JSGRouteFlow.go(2);
+    w.fetch=async()=>({ok:false});
+    const brief=d.querySelector('[data-result-summary]'), markup=brief.innerHTML;
+    runInContext(await read('assets/js/visitor-tools.js'), ctx.dom.getInternalVMContext());
+    await new Promise(resolve=>setTimeout(resolve,25));
+    assert.equal(brief.innerHTML,markup);
+    const open = () => {
+        const button=brief.querySelector('.visitor-price');
+        const values=w.JSGVisitorTools.parseYen(button.closest('dd').querySelector('span').textContent);
+        button.click();
+        assert.equal(d.getElementById('currencyConverter').open,true);
+        assert.equal(Number(d.querySelector('#currencyConverter [name=yen]').value),values.at(-1));
+        d.getElementById('currencyConverter').close();
+        assert.equal(d.activeElement,button);
+    };
+    open(); setValue(w,d.getElementById('study-flight'),'245678');
+    await new Promise(resolve=>setTimeout(resolve,25));
+    open();
+    assert.equal(brief.querySelectorAll('.visitor-price').length,brief.querySelectorAll('dd').length);
+    assert.deepEqual(ctx.errors,[]);
+});
+
+test('compact travel and work results guide to real controls without saving or replacing the plan', async t => {
+    const trip = await fixture(); t.after(() => trip.dom.window.close());
+    await completeRoute(trip, { goal: 'travel', tripDays: null, city: 'any', companions: 'unknown', budget: null, targetDate: '' });
+    const d = trip.document;
+    d.querySelector('.trip-tabs button:nth-child(2)').click();
+    const host = d.querySelector('[data-summary-root]');
+    assert.equal(host.hidden, false);
+    assert.equal(host.querySelectorAll('[data-result-block]').length, 4);
+    assert.equal(d.querySelector('.trip-plan > .result-details').open, false);
+    assert.equal(host.nextElementSibling.className, 'route-result-actions');
+    host.querySelector('[data-result-next]').click();
+    assert.equal(d.querySelector('.trip-plan').dataset.tripStep, '0');
+    assert.equal(d.activeElement.id, 'journey-days');
+    assert.equal(JSON.parse(trip.window.localStorage.getItem('jsgPersonalRouteResultV1')).tripPlan.days, null);
+    const work = await fixture(); t.after(() => work.dom.window.close());
+    await completeRoute(work, { goal: 'work', workTarget: 'company', japanese: 'unknown', education: 'unknown', experience: 'unknown' });
+    const wd = work.document;
+    wd.querySelector('.work-plan .trip-tabs button:nth-child(3)').click();
+    const wb = wd.querySelector('[data-result-summary]');
+    assert.equal(wb.closest('.work-plan-screen').hidden, false);
+    assert.equal(wb.querySelectorAll('[data-result-block]').length, 4);
+    assert.match(wb.querySelector('[data-result-block=cost]').textContent, /расчёт ещё неполный/);
+    wb.querySelector('[data-result-next]').click();
+    assert.equal(wd.querySelector('.work-plan').dataset.workStep, '0');
+    assert.equal(wd.activeElement.closest('details').open, true);
+    assert.deepEqual(trip.errors, []); assert.deepEqual(work.errors, []);
+});
+
 test('uncertain education stays a preliminary study choice, saves and restores without picking a college', async t => {
     for (const lang of ['ru', 'en', 'jp']) {
         const saved = [], taskSets = [];
@@ -217,7 +297,10 @@ test('English preference, both proficiencies and exact-city programmes save and 
         await completeRoute(ctx, { studyTarget: 'university', japanese: 'none', english: 'advanced', studyTeaching: 'english', city: 'kyoto' });
         const d = ctx.document, result = d.getElementById('routeResult');
         assert.equal(result.querySelector('.study-plan'), null);
-        assert.equal(result.querySelector('.route-overview'), null);
+        assert.equal(result.querySelectorAll('[data-result-block]').length, 4);
+        assert.match(result.querySelector('[data-result-block=cost]').textContent, /Не рассчитано|Not calculated|未計算/);
+        result.querySelector('[data-result-next]').click();
+        assert.ok(d.activeElement.closest('[data-language-programmes]'));
         assert.deepEqual([...result.querySelectorAll('[data-english-programme]')].map(node => node.dataset.englishProgramme), ['ritsu-gs', 'doshisha-ila']);
         assert.equal(result.querySelectorAll('[data-study-school]').length, 0);
         assert.ok(result.querySelector('[data-language-programmes] a[href="https://en.ritsumei.ac.jp/e-ug/apply/howto.html/"]'));

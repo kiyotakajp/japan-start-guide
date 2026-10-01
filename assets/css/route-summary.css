@@ -1,0 +1,37 @@
+/* A short decision surface; detailed models stay in their existing disclosures. */
+.route-summary { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; margin: 18px 0; }
+.route-summary > section { min-width: 0; padding: 20px; border: 1px solid var(--ui-line); border-radius: 14px; background: var(--ui-surface); }
+.route-summary .result-path, .route-summary .result-next { grid-column: 1 / -1; }
+.route-summary h3 { display: flex; align-items: baseline; gap: 10px; margin: 0 0 14px; font-size: 1.125rem; line-height: 1.5; }
+.route-summary h3 > span { color: var(--ui-accent); font-size: .875rem; font-variant-numeric: tabular-nums; }
+.route-summary p, .route-summary li { font-size: 1rem; line-height: 1.65; overflow-wrap: anywhere; }
+.route-summary p { margin: 6px 0 0; }
+.route-summary ul { margin: 0; padding-left: 1.2em; }
+.route-summary li + li { margin-top: 8px; }
+.route-summary .result-path ol { display: flex; flex-wrap: wrap; gap: 16px 24px; margin: 0; padding: 0; list-style: none; }
+.route-summary .result-path li { flex: 1 1 230px; min-width: 0; margin: 0; padding-left: 12px; border-left: 3px solid var(--ui-accent); }
+.route-summary .result-path p { color: var(--ui-muted); }
+.route-summary dl { display: grid; gap: 16px; margin: 0; }
+.route-summary dt { color: var(--ui-muted); font-size: .875rem; line-height: 1.5; }
+.route-summary dd { margin: 4px 0 0; font-size: clamp(1.25rem, 2vw, 1.65rem); line-height: 1.45; font-weight: 700; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.route-summary .result-cost-note { margin-top: 14px; color: var(--ui-muted); font-size: .875rem; }
+.route-summary .result-next { display: flex; align-items: center; flex-wrap: wrap; gap: 16px 24px; background: var(--ui-soft); }
+.route-summary .result-next > div { flex: 1 1 260px; min-width: 0; }
+.route-summary .result-next h3 { margin-bottom: 0; }
+.route-summary .btn { min-height: 44px; height: auto; max-width: 100%; white-space: normal; overflow-wrap: anywhere; line-height: 1.5; }
+.route-summary summary, .result-details > summary { min-height: 44px; padding: 10px 0; cursor: pointer; font-size: .875rem; line-height: 1.6; overflow-wrap: anywhere; }
+.route-summary :is(button, summary):focus-visible, .result-details > summary:focus-visible { outline: 3px solid var(--ui-accent); outline-offset: 3px; }
+.result-details { min-width: 0; margin: 14px 0; border-top: 1px solid var(--ui-line); }
+.result-details > summary { font-size: 1rem; }
+.route-result .route-score { display: none; }
+.route-short-result > .route-result-head { display: none; }
+@media (max-width: 680px) {
+  .route-summary { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .route-summary > section { padding: 16px; }
+  .route-summary .result-next .btn { width: 100%; }
+}
+@media print {
+  [data-summary-root] { display: none !important; }
+  .result-details > summary { display: none !important; }
+  .result-details { border: 0; }
+}

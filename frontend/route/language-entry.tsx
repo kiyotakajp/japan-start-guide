@@ -6,8 +6,10 @@ import { copy, considersEnglish, exploresEnglish, isField, normalize, options as
 import type { Answers, Language } from './languages';
 import { isProfileField, profileOptions, profileQuestion, profileCopy, profileNotes, needsStudyChoice as pendingStudyChoice } from './optional-answers';
 import type { ProfileAnswers } from './optional-answers';
+import { ResultSummary, resultCopy } from './result-summary';
+import type { ResultSummaryProps } from './result-summary';
 
-export { copy, considersEnglish, exploresEnglish, normalize, profileCopy, profileNotes };
+export { copy, considersEnglish, exploresEnglish, normalize, profileCopy, profileNotes, resultCopy };
 export const options = (name: string, lang: Language, base?: readonly (readonly [string, string])[]) => languageOptions(name, lang) ?? profileOptions(name, lang, base);
 export const question = (name: string, lang: Language) => languageQuestion(name, lang) ?? profileQuestion(name, lang);
 export const needsStudyChoice = (answers: Answers & ProfileAnswers, preparation: boolean) => !considersEnglish(answers) && pendingStudyChoice(answers, preparation);
@@ -25,6 +27,13 @@ function render(host: Element, content: React.ReactNode) {
 export function unmount(host: Element | null) {
   if (!host) return;
   roots.get(host)?.unmount(); roots.delete(host);
+}
+export function summary(host: HTMLElement, props: ResultSummaryProps) {
+  host.dataset.summaryRoot = '';
+  render(host, <ResultSummary {...props} />);
+}
+export function unmountSummaries(container: Element) {
+  container.querySelectorAll('[data-summary-root]').forEach(unmount);
 }
 export function choices(host: HTMLElement, select: HTMLSelectElement, lang: Language, onChoose: (value: string) => void): boolean {
   if (!isField(select.name) && !isProfileField(select.name)) return false;

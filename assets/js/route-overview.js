@@ -88,10 +88,17 @@
         const section = node("section", undefined, "route-overview"); section.id = "route-overview"; section.setAttribute("aria-labelledby", "route-overview-heading");
         const title = node("h2", c.title); title.id = "route-overview-heading"; title.tabIndex = -1; section.append(title);
         const content = node("div", undefined, "overview-content"); section.append(content);
+        const brief = root.JSGRouteLanguages?.summary ? node('div') : null;
+        const compact = root.JSGRouteLanguages?.resultCopy[language];
+        let detail;
+        if (brief) {
+            detail = node('details', undefined, 'result-details'); detail.append(node('summary', compact.details), content);
+            section.append(brief, detail);
+        }
         const actions = node("div", undefined, "overview-actions");
         const next = node("button", "", controller ? "btn btn-secondary" : "btn btn-primary"); next.type = "button"; next.dataset.overviewNext = "";
         const print = node("button", c.print, "btn btn-secondary"); print.type = "button"; print.dataset.overviewPrint = "";
-        actions.append(next, print); section.append(actions);
+        actions.append(next, print); (detail || section).append(actions);
         const stage = result.querySelector(".study-plan");
         (stage || result).prepend(section);
         const money = value => typeof value !== "number" || !Number.isFinite(value) ? c.unknown : new Intl.NumberFormat(language === "jp" ? "ja-JP" : language === "en" ? "en-US" : "ru-RU", { style: "currency", currency: "JPY", maximumFractionDigits: 0 }).format(value);
@@ -112,6 +119,7 @@
             else if (data.action === "second") reveal(result.querySelector(data.path?.status === "overlap" || data.path?.status === "invalid" ? '[name="continuation-start"]' : data.path?.status === "choose" ? '[name="continuation-school"]' : '.continuation-costs'));
             else if (data.action === "expenses") reveal(result.querySelector(`[name="${data.budget.missing[0]}"], [name="budget-${data.budget.missing[0]}"]`) || result.querySelector("[data-flow-expenses]"));
             else if (data.action === "request") reveal(result.querySelector(".school-inquiry"));
+            else if (result.querySelector('[data-study-choice], [data-language-programmes]')) reveal(result.querySelector('[data-study-choice] button, [data-language-programmes] a'));
             else result.querySelector(".route-next a")?.click();
         });
         print.addEventListener("click", () => {
@@ -124,11 +132,12 @@
             const state = controller?.state(); data = model(state, answers);
             section.hidden = Boolean(controller && !controller.selected());
             const preliminary = data.budget && !data.budget.dateKnown;
-            const actionText = preliminary && data.action === "dates" ? dateCopy[language].later : data.generic ? result.querySelector(".route-next a span")?.textContent || c.genericNext : c[data.action];
+            const actionText = preliminary && data.action === "dates" ? dateCopy[language].later : data.generic ? (result.querySelector('[data-study-choice], [data-language-programmes]') ? compact?.explore : result.querySelector(".route-next a span")?.textContent) || c.genericNext : c[data.action];
             next.disabled = print.disabled = busy(); next.textContent = actionText;
             const fragment = document.createDocumentFragment();
             const purpose = node("p", c[data.goal] || c.study, "overview-purpose"); fragment.append(purpose);
             const legs = node("ol", undefined, "overview-legs");
+            const paths = [], compactCosts = [];
             legs.setAttribute("aria-label", v.stages);
             const leg = ({name, city, start, end, months, url, type, edit, career}) => {
                 const row = node("li", undefined, career ? "overview-leg overview-career" : "overview-leg");
@@ -166,6 +175,7 @@
                 }
                 if (url && /^https:\/\//.test(url)) { const link = node("a", language === "ru" ? "Сайт учебного заведения ↗" : language === "jp" ? "学校公式サイト ↗" : "Institution website ↗"); link.href = url; link.target = "_blank"; link.rel = "noopener noreferrer"; links.append(link); }
                 if (links.childNodes.length) body.append(links);
+                paths.push({ title: name, context: [root.JSGGuideCatalog?.cityLabel(city, language) || city || c.any, dates.textContent, months ? `${months} ${c.month}` : ''].filter(Boolean).join(' · ') });
                 legs.append(row); return row;
             };
             if (data.first) {
@@ -177,7 +187,7 @@
                 }
             } else {
                 leg({name: result.querySelector(".route-result-head h2")?.textContent || c[data.goal], city: answers.city === "any" ? c.any : answers.city, start: answers.targetDate, type: data.goal});
-                if (answers.goal === "travel") fragment.append(node("p", `${answers.tripDays} ${c.days}`));
+                if (answers.goal === "travel" && Number.isInteger(answers.tripDays)) fragment.append(node("p", `${answers.tripDays} ${c.days}`));
             }
             const career=root.JSGStudyCareer?.summary(state,answers,language);
             if(career) {
@@ -187,8 +197,8 @@
             fragment.append(legs);
             if (preliminary) fragment.append(node("strong", dateCopy[language].preliminary, "overview-note"), node("p", dateCopy[language].note, "overview-note"));
             const costs = node("dl", undefined, "overview-money");
-            const cost = (label, value) => { const cell = node("div"); cell.append(node("dt", label), node("dd", value)); costs.append(cell); };
-            if (data.generic) cost(c.available, money(answers.budget));
+            const cost = (label, value) => { const cell = node("div"); cell.append(node("dt", label), node("dd", value)); costs.append(cell); compactCosts.push({label, value}); };
+            if (data.generic) { cost(c.total, c.unknown); if (answers.budget !== null && Number.isFinite(answers.budget)) cost(c.available, money(answers.budget)); }
             else { cost(data.budget&&!data.budget.complete?clarity[language].start:c.start, amount(data.budget?.startupLow, data.budget?.startup)); cost(data.complete ? career?root.JSGStudyCareer.copy[language].studyMoney:c.total : c.partial, amount(data.totalLow, data.total)); }
             fragment.append(costs);
             if (data.budget?.tuition.status === "unknown") {
@@ -233,6 +243,18 @@
             issues.append(node("li", data.generic ? c.generic : c.source)); clarifications.append(issues);
             fragment.append(clarifications, node("h3", c.next), node("p", actionText, "overview-next-print"));
             content.replaceChildren(fragment);
+            if (brief) root.JSGRouteLanguages.summary(brief, {
+                language, paths, costs: compactCosts,
+                note: data.generic ? c.generic : [clarity[language][data.complete ? 'estimate' : 'partial'], career?.note].filter(Boolean).join(' '),
+                pending: [
+                    data.path && data.path.status !== 'ready' ? data.path.status === 'overlap' ? c.overlap : data.path.status === 'invalid' ? c.invalid : data.path.status === 'dates' ? dateCopy[language].path : c.chooseSecond : '',
+                    data.budget?.tuition.status === 'unknown' ? content.querySelector('.overview-missing-tuition')?.textContent : '',
+                    ...[...issues.children].map(item => item.textContent),
+                    preliminary ? dateCopy[language].preliminary : '',
+                    ...(!state ? root.JSGRouteLanguages.profileNotes(answers, language) : []),
+                ].filter(Boolean),
+                next: { label: actionText, description: data.complete ? undefined : compact.incomplete, run: () => next.click() }, busy: busy(),
+            });
         }
         update(); return { section, update, copy: c };
     }

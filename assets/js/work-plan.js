@@ -65,6 +65,7 @@
         const nav=node("nav",undefined,"trip-tabs");nav.setAttribute("aria-label",c.title);
         const tabs=c.tabs.map((label,i)=>{const b=node("button",`${i+1}. ${label}`);b.type="button";b.addEventListener("click",()=>go(i));nav.append(b);return b;});section.append(nav);
         const screens=c.tabs.map(()=>node("div",undefined,"work-plan-screen"));screens.forEach(el=>section.append(el));
+        const compact = root.JSGRouteLanguages.resultCopy[lang], brief = node('div'); screens[2].append(brief);
         const profile=node("dl",undefined,"work-plan-profile");
         ["japanese","education","experience"].forEach((key,i)=>{const item=node("div"),select=document.querySelector(`#routeForm [name="${key}"]`);item.append(node("dt",c.profile[i]),node("dd",[...(select?.options||[])].find(option=>option.value===answers[key])?.textContent||c.unknown));profile.append(item);});
         const profileDetails=node("details",undefined,"work-plan-fold");profileDetails.append(node("summary",help.answers),profile);screens[0].append(profileDetails);
@@ -99,14 +100,16 @@
         const finish=node("button",c.finish,"btn btn-primary");finish.type="submit";fields.append(finish);
         const estimate=node("div");costs.append(estimate);
         const first=node("div",undefined,"work-plan-next");first.append(node("h3",help.next),node("strong",readiness.first.title),node("p",readiness.first.body));
-        const nextLink=node("button",help.open,"btn btn-secondary");nextLink.type="button";nextLink.dataset.workFirst=readiness.first.target;nextLink.addEventListener("click",()=>openHelp(readiness.first.target));first.append(nextLink);screens[2].append(first);
+        const nextLink=node("button",help.open,"btn btn-secondary");nextLink.type="button";nextLink.dataset.workFirst=readiness.first.target;nextLink.addEventListener("click",()=>openHelp(readiness.first.target));first.append(nextLink);
+        const firstDetails=node('details',undefined,'result-details');firstDetails.append(node('summary',help.next),first);screens[2].append(firstDetails);
         if(answers.workTarget==="baito"){const warn=node("p",c.baito,"trip-note"),a=node("a",c.study,"btn btn-secondary");a.href="move.html#study";screens[2].append(warn,a);}
-        const finalEstimate=node("div");screens[2].append(finalEstimate);goButton(screens[2],c.edit,1);
-        screens[2].append(node("h3",c.preparation));const taskList=node("ol");tasks(answers,lang).forEach(task=>taskList.append(node("li",task.title)));screens[2].append(taskList);
+        const finalEstimate=node("div"), costDetails=node('details',undefined,'result-details');costDetails.append(node('summary',compact.costDetails),finalEstimate);screens[2].append(costDetails);goButton(costDetails,c.edit,1);
+        const taskDetails=node('details',undefined,'result-details');taskDetails.append(node('summary',c.preparation));const taskList=node("ol");tasks(answers,lang).forEach(task=>taskList.append(node("li",task.title)));taskDetails.append(taskList);screens[2].append(taskDetails);
         const resources=node("div");screens[2].append(resources);
         for(const id of ["work-search","work-documents","work-offer","work-more"]) {const el=guide?.querySelector(`#${id}`);if(el)resources.append(el);}
         guide?.querySelector(".work-steps")?.remove();
         const actions=result.querySelector(".route-result-actions");screens[2].append(actions);
+        brief.after(actions);
         result.prepend(section);for(const child of result.children)if(child!==section)child.hidden=true;
         const status=actions.querySelector(".route-save-status");
         const alert=node("p",undefined,"trip-error");alert.setAttribute("role","alert");alert.hidden=true;section.insertBefore(alert,screens[0]);
@@ -137,6 +140,13 @@
                 if(missing.length){const buttons=node("div",undefined,"trip-refinements");buttons.setAttribute("aria-label",help.costs);
                     for(const key of new Set(missing)){if(!controls[key])continue;const b=node("button",`${help.revise}: ${c.labels[key]||c[key]||c.mode}`,"btn btn-secondary");b.type="button";b.dataset.workRefine=key;b.addEventListener("click",()=>{if(busy())return;go(1,false);advanced.open ||= advanced.contains(controls[key]);controls[key].focus();controls[key].scrollIntoView({block:"center",behavior:"auto"});});buttons.append(b);}host.append(buttons);}
             }
+            root.JSGRouteLanguages.summary(brief, {
+                language:lang, paths:[{title:root.JSGWorkExplorer.pathLabel(answers.workTarget,lang),context:destination.textContent}],
+                costs:[{label:`${data.complete?c.total:c.partial} · ${state.months??'—'} ${c.monthUnit}`,value:range(data.totalLow,data.total,lang)}],
+                note:c.note,
+                pending:[...(!state.city?[compact.city]:[]),...(!state.start?[compact.date]:[]),...data.missing.map(key=>c.labels[key]),...readiness.items.map(item=>item.title)],
+                next:{label:readiness.first.title,description:readiness.first.body,run:()=>nextLink.click()},busy:busy(),
+            });
             section.querySelectorAll("button").forEach(button=>{if(!button.closest(".route-result-actions"))button.disabled=busy();});}
         form.addEventListener("change",event=>{if(busy()||!event.target.name)return;const el=event.target;if(!el.validity.valid){el.setAttribute("aria-invalid","true");estimate.replaceChildren(node("p",c.invalid,"trip-error"));alert.textContent=c.invalid;alert.hidden=false;return;}el.removeAttribute("aria-invalid");alert.hidden=true;
             let next={...state,[el.name]:el.value};

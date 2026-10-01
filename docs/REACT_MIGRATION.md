@@ -29,7 +29,7 @@ Status: **in progress, not a whole-site rewrite yet** (2026-10-01).
 | Regression coverage | Existing feature tests plus actual React interactions and hydration tests |
 | Opportunity map | Real React filters, city list/details, mobile dialog, typed matching model and Leaflet lifecycle; `/map.html` and `/owner/map.html` keep their existing access rules |
 | Map catalogue contract | Validated build-time JSON from the same 59 institutions, 14 English programmes and 11 credited photographs; no second hand-maintained catalogue |
-| Planner profile | Strict TS preference model and isolated React choices/programme shortlist; separate language abilities/teaching preference, optional personal context and an explicit study-type chooser for unspecified education. The surrounding planner is still legacy JS, not a migrated page |
+| Planner profile and result | Strict TS preferences, isolated React choices/programme shortlist and a shared four-block result summary. Separate language abilities, optional context and explicit study-type choice. The surrounding planner is still legacy JS, not a migrated page |
 
 The existing CSS is deliberately reused: this is a behavior-preserving migration,
 not a redesign. `frontend/react.css` only handles the root layout and React hidden states.
@@ -64,13 +64,21 @@ generic faculty tuition or invents admission eligibility. Its full programme bud
 and post-degree career builder remain follow-up work. Existing Japanese-language
 study, work and travel calculators are unchanged.
 
-The next slice adds explicit unknown/other/still-studying answers without changing
+The optional-answers slice adds explicit unknown/other/still-studying answers without changing
 existing IDs. Missing education must not select a vocational college or SSW by
 default. Unknown experience is distinct from no experience; `up2` now covers all
 experience below three years to remove the previous 2–3-year gap. Travel duration
 can be `null` with `tripDaysUnknown: true`; an explicit null in saved trip settings
 must not fall back to old questionnaire days. Missing duration is a pending input,
 not zero cost or a validation error. Invalid entered durations remain errors.
+
+`ResultSummary` presents path, costs, pending questions and one next action for
+study, work, travel and preliminary English/undecided plans. Legacy controllers
+provide formatted values from the existing models; React does not recalculate
+money or eligibility. Detailed calculations, sources, printing and preparation
+remain in native disclosures. Summary roots are unmounted before replacement;
+the currency converter uses an explicit event instead of mutating React's DOM.
+Existing saved-record formats and server access rules are unchanged.
 
 1. Personal route: questionnaire, recommendations, study/work/travel state, budgets,
    continuation/career, comparisons and saving. Preserve incomplete estimates and unknown dates.

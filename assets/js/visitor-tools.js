@@ -93,7 +93,7 @@
     function priceShortcuts() {
         for (const [node, action] of prices) if (!node.isConnected || !node.contains(action)) { action.remove(); prices.delete(node); }
         for (const node of main.querySelectorAll("strong, b, dd, output, .yen-range, .yen-amount, .route-cost, .price-value, .summary-value, .tuition-amount")) {
-            if (node.closest("button,a,label,select,textarea,[contenteditable],.visitor-tools,.visitor-reading,.planner-saved-note,.saved-note,.saved-item-note")) continue;
+            if (node.closest("button,a,label,select,textarea,[contenteditable],[data-summary-root],.visitor-tools,.visitor-reading,.planner-saved-note,.saved-note,.saved-item-note")) continue;
             if (node.matches('.yen-amount') && node.closest('.yen-range')) continue;
             if ([...node.children].some(child => !child.matches(".visitor-price,.yen-amount,.yen-separator"))) continue;
             const raw = [...node.childNodes].filter(child => child.nodeType === 3 || child.nodeType === 1 && child.matches('.yen-amount,.yen-separator')).map(child => child.textContent).join("");
@@ -137,7 +137,7 @@
         const nodes = [];
         while (walker.nextNode()) {
             const node = walker.currentNode;
-            if (annotated.has(node) || node.parentElement?.closest("script,style,textarea,input,option:not([value]),[contenteditable],[aria-hidden=true],.visitor-tools,.visitor-price,.visitor-term,.planner-saved-note,.saved-note,.saved-item-note")) continue;
+            if (annotated.has(node) || node.parentElement?.closest("script,style,textarea,input,option:not([value]),[contenteditable],[data-summary-root],[aria-hidden=true],.visitor-tools,.visitor-price,.visitor-term,.planner-saved-note,.saved-note,.saved-item-note")) continue;
             nodes.push(node);
         }
         for (const node of nodes) {
@@ -172,6 +172,13 @@
     });
     function observe() { observer.observe(main, { childList: true, subtree: true, characterData: true }); }
     window.addEventListener("languageChanged", () => { localize(); observer.disconnect(); priceShortcuts(); readings(); observe(); });
+    // React owns the summary DOM; reuse the converter through an explicit event.
+    window.addEventListener('jsg:convert-yen', event => {
+        const {text, trigger} = event.detail || {};
+        if (typeof text !== 'string' || !(trigger instanceof HTMLButtonElement) || !trigger.isConnected || !trigger.closest('[data-summary-root]') || trigger.disabled) return;
+        const values = parseYen(text);
+        if (values) open({currentTarget:trigger}, values.at(-1), values[0]);
+    });
     localize(); priceShortcuts(); readings(); observe();
     window.JSGVisitorTools = Object.freeze({ parseYen });
 })();

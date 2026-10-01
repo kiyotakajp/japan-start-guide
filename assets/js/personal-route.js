@@ -424,6 +424,8 @@
         const source = officialSource(data.goal);
         JSGRouteLanguages.unmount(result.querySelector('[data-language-programmes]'));
         JSGRouteLanguages.unmount(result.querySelector('[data-study-choice]'));
+        JSGRouteLanguages.unmountSummaries(result);
+        result.classList.remove('route-short-result');
         const facts = [[c.factDate, dateLabel(data.targetDate)], [c.factCity, data.studyPlan?.city || (data.city === "any" ? c.anyCity : selectedLabel("city", data.city))], [c.factBudget, formatBudget(data.budget)], [c.factContext, rec.context]];
         result.innerHTML = `<div class="route-result-head"><div><span class="route-result-kicker">${escapeHtml(c.resultKicker)}</span><h2>${escapeHtml(rec.title)}</h2><p class="route-result-summary">${escapeHtml(rec.summary)}</p></div><div class="route-score"><span>${escapeHtml(c.scoreLabel)}</span><strong>3 / 3</strong><progress class="route-score-progress" max="100" value="${readiness}"></progress><small>${escapeHtml(c.scoreHint)}</small></div></div><div class="route-facts">${facts.map(([label, value]) => `<div class="route-fact"><span>${escapeHtml(label)}</span><strong>${escapeHtml(value)}</strong></div>`).join("")}</div><div class="route-result-grid"><section class="route-reasons"><h3>${escapeHtml(c.why)}</h3><ul>${rec.reasons.map((reason) => `<li>${escapeHtml(reason)}</li>`).join("")}</ul></section><section class="route-next"><h3>${escapeHtml(c.nextActions)}</h3><ol>${rec.actions.map(([title, href]) => `<li><a href="${escapeHtml(href)}"><span>${escapeHtml(title)}</span><b aria-hidden="true">→</b></a></li>`).join("")}</ol></section></div><p class="route-source-note">${escapeHtml(c.source)} <a href="${escapeHtml(source[1])}" target="_blank" rel="noopener noreferrer">${escapeHtml(source[0])} ↗</a></p><div class="route-result-actions"><button class="btn btn-primary" type="button" data-save-route>${escapeHtml(c.saveAccount)}</button><button class="btn btn-secondary" type="button" data-restart-route>${escapeHtml(c.restart)}</button><a class="route-login-link" href="account.html#saved" hidden>${escapeHtml(c.login)}</a><p class="route-save-status" role="status">${escapeHtml(c.localSaved)}</p></div>`;
         form.hidden = true;
@@ -542,6 +544,7 @@
         } else if (englishRoute || studyChoice) {
             result.classList.remove('route-guided', 'route-calm'); delete result.dataset.flowStage;
             window.JSGRouteFlow?.reset();
+            flowController = JSGRouteFlow.mount(result, null, language(), () => saving, currentAnswers);
         } else flowController = window.JSGRouteFlow?.mount(result, studyController, language(), () => saving, currentAnswers, (studyPlan, message) => {
             if (saving) return;
             const next = { ...currentAnswers, studyPlan };
@@ -809,6 +812,7 @@
         result.hidden = true;
         JSGRouteLanguages.unmount(result.querySelector('[data-language-programmes]'));
         JSGRouteLanguages.unmount(result.querySelector('[data-study-choice]'));
+        JSGRouteLanguages.unmountSummaries(result);
         result.replaceChildren();
         form.hidden = false;
         document.querySelector(".route-progress-wrap").hidden = false;
