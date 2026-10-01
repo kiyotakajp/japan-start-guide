@@ -88,7 +88,20 @@ test("reading wrappers preserve text, keep short words intact and unwrap cleanly
 test("public guide navigation serves HTML directly without auth/DB or loading redirects", async () => {
     const database={query:()=>{throw new Error("Public pages must not need DB");}};
     const app=createApp({database,config:{isProduction:false,trustProxy:0},exchangeRates:async()=>({base:"JPY",rates:{RUB:rows[0]}})});
-    for(const page of ["index","move","travel"]) {const response=await request(app).get(`/${page}.html`); assert.equal(response.status,200); assert.match(response.headers['content-type'],/text\/html/); assert.equal(response.headers.location,undefined); assert.match(response.text,/visitor-tools.js/); assert.doesNotMatch(response.text,/Please wait while we wake|Your service is starting/i);}
+    for(const page of ["index","move","travel"]) {
+        const response=await request(app).get(`/${page}.html`);
+        assert.equal(response.status,200);
+        assert.match(response.headers['content-type'],/text\/html/);
+        assert.equal(response.headers.location,undefined);
+        // The React homepage has no yen amounts/kanji requiring DOM enhancement;
+        // it must not load the legacy MutationObserver alongside React.
+        if(page === "index") {
+            assert.match(response.text,/id="react-root"/);
+            assert.match(response.text,/Подобрать личный маршрут/);
+            assert.doesNotMatch(response.text,/visitor-tools.js/);
+        } else assert.match(response.text,/visitor-tools.js/);
+        assert.doesNotMatch(response.text,/Please wait while we wake|Your service is starting/i);
+    }
     const rate=await request(app).get('/api/exchange-rates'); assert.equal(rate.status,200); assert.equal(rate.body.rates.RUB.rate,0.5); assert.match(rate.headers['cache-control'],/no-store/);
     const failed=createApp({database,config:{isProduction:false,trustProxy:0},exchangeRates:async()=>{throw new Error("private upstream details");}}); const error=await request(failed).get('/api/exchange-rates'); assert.equal(error.status,503); assert.equal(error.body.error.code,"RATES_UNAVAILABLE"); assert.doesNotMatch(error.text,/private upstream/);
 });

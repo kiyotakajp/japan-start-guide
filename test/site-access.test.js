@@ -18,6 +18,30 @@ const ownerToken = "o".repeat(43), guestToken = "g".repeat(43);
 const resetToken = "r".repeat(43);
 const row = rows => ({ rows, rowCount: rows.length });
 
+test("React HTML and bundles stay behind the same owner gate, including HEAD and cache probes", async () => {
+    const manifest = JSON.parse(await readFile(new URL('../dist/client/.vite/manifest.json', import.meta.url), 'utf8'));
+    const entry = manifest['frontend/main.tsx'];
+    const paths = ['/', '/index.html', '/services.html', `/react-assets/${entry.file}`, ...entry.css.map(file => `/react-assets/${file}`)];
+    const privateSite = fixture('owner-only', true);
+    for (const path of paths) {
+        const owner = await request(privateSite.app).get(path).set('Cookie', `jsg_session=${ownerToken}`).expect(200);
+        assert.match(owner.headers['cache-control'], /private, no-store/);
+        for (const token of [null, guestToken]) for (const method of ['get', 'head']) {
+            const req = request(privateSite.app)[method](path).set('If-None-Match', owner.headers.etag || '"owner-cache"');
+            if (token) req.set('Cookie', `jsg_session=${token}`);
+            const response = await req.expect(503);
+            assert.match(response.headers['cache-control'], /private, no-store/);
+            if (method === 'get') assert.doesNotMatch(response.text, /id="react-root"|hydrateRoot|serviceRequestFormElement/);
+        }
+    }
+    const publicSite = fixture('public', true);
+    for (const path of paths) await request(publicSite.app).get(path).expect(200);
+    assert.equal(publicSite.calls.length, 0, 'public React pages must not read or write accounts');
+    for (const path of ['/react-assets/.vite/manifest.json', '/dist/pages/index.html', '/frontend/main.tsx', '/server/typed/config.ts', '/react-assets/assets/../../server/config.js']) {
+        await request(publicSite.app).get(path).expect(404);
+    }
+});
+
 test("maintenance release stays closed by default until an explicit reopening", () => {
     assert.equal(defaultSiteAccessMode,"owner-only");
     assert.match(privateAccessPage,/<h1>Технические работы<\/h1>/);

@@ -4,15 +4,21 @@
   "private": true,
   "description": "RU/EN/JP guide and secure personal planner for moving to and traveling in Japan.",
   "type": "module",
+  "packageManager": "pnpm@11.19.0",
   "engines": {
-    "node": ">=22"
+    "node": ">=22.12.0"
   },
   "scripts": {
-    "dev": "node --watch server/index.js",
+    "dev": "pnpm build && node --watch server/index.js",
+    "dev:client": "tsx watch --include frontend/** --include vite.config.ts scripts/build-frontend.ts",
+    "build": "pnpm typecheck && tsc -p tsconfig.server.json && tsx scripts/build-frontend.ts",
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.server.json --noEmit",
     "start": "node server/index.js",
     "db:migrate": "node server/migrate.js",
     "check:js": "node scripts/check-js.js",
-    "test": "node --test"
+    "test": "node --test test/*.test.js",
+    "test:react": "tsx --test test-react/*.test.ts test-react/*.test.tsx",
+    "verify": "pnpm build && pnpm check:js && pnpm test && pnpm test:react"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
@@ -20,14 +26,28 @@
     "cookie-parser": "^1.4.7",
     "dotenv": "^17.4.2",
     "express": "^5.2.1",
-    "express-rate-limit": "^8.6.2",
+    "express-rate-limit": "^8.7.0",
     "helmet": "^8.3.0",
-    "nodemailer": "^9.1.1",
+    "nodemailer": "^10.0.13",
     "pg": "^8.23.0",
+    "react": "^19.3.0",
+    "react-dom": "^19.3.0",
     "zod": "^4.4.3"
   },
   "devDependencies": {
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.7",
+    "@types/jsdom": "^30.0.0",
+    "@types/node": "^26.6.3",
+    "@types/pg": "^8.23.1",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@types/supertest": "^7.2.1",
+    "@vitejs/plugin-react": "^6.1.1",
     "jsdom": "^30.0.1",
-    "supertest": "^7.2.2"
+    "supertest": "^7.2.2",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.1"
   }
 }

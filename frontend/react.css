@@ -1,0 +1,9 @@
+/* The original visual system is retained. React only adds a layout root. */
+#react-root { display: flex; flex-direction: column; min-height: 100svh; width: 100%; min-width: 0; }
+#react-root > main { flex: 1 0 auto; width: 100%; min-width: 0; }
+#react-root > .header, #react-root > .footer { flex-shrink: 0; }
+#react-root [hidden] { display: none !important; }
+#react-root .service-request-status a { display: block; margin-top: .5rem; }
+@media (prefers-reduced-motion: reduce) {
+  #react-root *, #react-root *::before, #react-root *::after { scroll-behavior: auto !important; }
+}

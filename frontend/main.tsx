@@ -1,0 +1,14 @@
+import { StrictMode } from 'react';
+import { hydrateRoot } from 'react-dom/client';
+import { App } from './App';
+import { isPage } from './pages';
+import './react.css';
+
+const root = document.getElementById('react-root');
+const page = root?.dataset.page;
+if (root && isPage(page)) {
+  hydrateRoot(root, <StrictMode><App page={page} /></StrictMode>);
+} else {
+  // Never destroy a usable prerendered page on a missing/invalid entrypoint.
+  console.error('Missing React page root');
+}

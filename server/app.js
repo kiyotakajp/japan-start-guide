@@ -1,6 +1,7 @@
 import { randomBytes, createHash, timingSafeEqual, randomUUID } from "node:crypto";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { existsSync } from "node:fs";
 import express from "express";
 import helmet from "helmet";
 import compression from "compression";
@@ -1045,6 +1046,16 @@ export function createApp({ database, config, mailer = null, exchangeRates = cre
         res.status(204).end();
     }));
 
+    // Deliberately AFTER the maintenance/session gate. A secret URL or a cached
+    // bundle must never bypass owner-only access during the React migration.
+    app.use("/react-assets/assets", express.static(join(projectRoot, "dist", "client", "assets"), {
+        fallthrough: false,
+        immutable: config.isProduction && !privateMode,
+        maxAge: config.isProduction && !privateMode ? "1y" : 0,
+        setHeaders: privateMode ? (res) => { res.setHeader("Cache-Control", "private, no-store"); } : undefined,
+        index: false,
+        dotfiles: "deny"
+    }));
     app.use("/assets", express.static(join(projectRoot, "assets"), {
         fallthrough: false,
         immutable: config.isProduction && !privateMode,
@@ -1066,9 +1077,17 @@ export function createApp({ database, config, mailer = null, exchangeRates = cre
         ["/videos.html", "videos.html"],
         ["/personal-route.html", "personal-route.html"]
     ]);
+    const reactPages = new Set(["index.html", "services.html"]);
+    // Local source-only tooling may use the old documents until the first build.
+    // Production must never silently deploy an unbuilt migration.
+    if (config.isProduction && [...reactPages].some(page => !existsSync(join(projectRoot, "dist", "pages", page)))) {
+        throw new Error("React pages are missing. Run pnpm build before starting production.");
+    }
     app.get([...pages.keys()], (req, res) => {
         res.setHeader("Cache-Control", privateMode ? "private, no-store" : "no-cache");
-        res.sendFile(join(projectRoot, pages.get(req.path)));
+        const page = pages.get(req.path);
+        const builtPage = join(projectRoot, "dist", "pages", page);
+        res.sendFile(reactPages.has(page) && existsSync(builtPage) ? builtPage : join(projectRoot, page));
     });
     app.get("/.well-known/security.txt", (_req, res) => {
         res.type("text/plain").send(`Contact: mailto:khek.khek123@gmail.com\nPreferred-Languages: ru, en, ja\nCanonical: ${config.appOrigin}/.well-known/security.txt\n`);
