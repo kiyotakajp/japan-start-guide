@@ -68,9 +68,16 @@
         const c=copy[lang]||copy.ru,{workTarget,workSector}=root.JSGWorkGuide.normalize(answers);
         const field=root.JSGWorkExplorer.sectors.find(item=>item.id===workSector);
         const beginner=answers.japanese!=="n2";
-        let language=answers.japanese==="n2"?c.higherLanguage:answers.japanese==="none"||!answers.japanese?c.unknownLanguage:c.basicLanguage;
-        if(workTarget==="ssw")language=answers.japanese==="n5"?c.sswBasic:answers.japanese==="none"||!answers.japanese?c.unknownLanguage:c.sswLanguage;
+        let language=answers.japanese==="n2"?c.higherLanguage:answers.japanese==="unknown"||!answers.japanese?c.unknownLanguage:c.basicLanguage;
+        if(workTarget==="ssw")language=answers.japanese==="n5"?c.sswBasic:answers.japanese==="unknown"||!answers.japanese?c.unknownLanguage:c.sswLanguage;
         let qualification=["bachelor","master"].includes(answers.education)?c.degree:c.noDegree;
+        const pending = {
+            ru: ['Уточнить образование и опыт', 'Ты пока не сопоставил(а) образование со списком. Это не означает отсутствие диплома: уточни свой документ и требования выбранной работы.', 'Стаж не указан — это не значит, что опыта нет. Уточни длительность, обязанности и документы, которыми сможешь его подтвердить.'],
+            en: ['Clarify qualifications and experience', 'Your education has not been matched to the list. This does not mean you have no qualification: identify your document and the job requirements.', 'Experience is unspecified, not necessarily absent. Clarify the duration, duties and available evidence.'],
+            jp: ['学歴と経験を確認', '学歴が一覧と照合されていません。資格がないという意味ではなく、持っている書類と仕事の条件を確認してください。', '職歴は未回答であり、未経験とは限りません。期間・業務・証明書類を確認しましょう。']
+        }[lang] || ['Clarify qualifications', 'Check your qualification.', 'Check your experience.'];
+        if(['unknown','other','studying'].includes(answers.education))qualification=[pending[0],pending[1]];
+        if(answers.experience==='unknown')qualification=[qualification[0],`${qualification[1]} ${pending[2]}`];
         if(workTarget==="company"&&!["bachelor","master"].includes(answers.education))qualification=[qualification[0],`${qualification[1]} ${answers.experience==="3plus"?c.experience:answers.experience==="none"?c.noExperience:""}`.trim()];
         let target="requirements";
         if(workTarget==="ssw"){

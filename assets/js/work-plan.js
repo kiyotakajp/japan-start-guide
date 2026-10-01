@@ -66,7 +66,7 @@
         const tabs=c.tabs.map((label,i)=>{const b=node("button",`${i+1}. ${label}`);b.type="button";b.addEventListener("click",()=>go(i));nav.append(b);return b;});section.append(nav);
         const screens=c.tabs.map(()=>node("div",undefined,"work-plan-screen"));screens.forEach(el=>section.append(el));
         const profile=node("dl",undefined,"work-plan-profile");
-        ["japanese","education","experience"].forEach((key,i)=>{const item=node("div"),select=document.querySelector(`#routeForm [name="${key}"]`);item.append(node("dt",c.profile[i]),node("dd",select?.selectedOptions[0]?.textContent||c.unknown));profile.append(item);});
+        ["japanese","education","experience"].forEach((key,i)=>{const item=node("div"),select=document.querySelector(`#routeForm [name="${key}"]`);item.append(node("dt",c.profile[i]),node("dd",[...(select?.options||[])].find(option=>option.value===answers[key])?.textContent||c.unknown));profile.append(item);});
         const profileDetails=node("details",undefined,"work-plan-fold");profileDetails.append(node("summary",help.answers),profile);screens[0].append(profileDetails);
         const readinessHost=node("section");screens[0].append(readinessHost);
         const readiness=root.JSGWorkReadiness.mount(readinessHost,answers,lang,openHelp);

@@ -122,7 +122,7 @@
         requirements.append(node("h4",chosen ? c.requirements : c.compare)); host.append(requirements);
         function picker(parent) {
             const grid=node("div",undefined,"work-route-options"); parent.append(grid);
-            const recommended=["bachelor","master"].includes(a.education)?"company":"ssw";
+            const recommended=["unknown","other","studying"].includes(a.education)?null:["bachelor","master"].includes(a.education)?"company":"ssw";
             for(const id of targets.filter(id=>id!=="undecided"&&!settings.excludeTargets?.includes(id))) {
                 const p=c.paths[id], card=node("article"); card.append(node("h4",root.JSGWorkExplorer.pathLabel(id,lang)),node("p",p[1]));
                 if(!chosen && id===recommended) card.append(node("p",id==="company"?c.suggestedDegree:c.suggestedPractical,"work-note"));

@@ -66,6 +66,7 @@
 <form id="routeForm" novalidate>
 <input type="hidden" name="budgetUnknown" value="false">
 <input type="hidden" name="targetUnknown" value="false">
+<input type="hidden" name="tripDaysUnknown" value="false">
 <section class="route-step" data-route-step="1">
 <header class="route-step-heading"><span>01</span><div><h2 id="routeStepTitle" tabindex="-1" data-route-copy="goalTitle">Что ты хочешь сделать в Японии?</h2><p data-route-copy="goalText">Выбери главную цель. Её всегда можно изменить позже.</p></div></header>
 <fieldset class="route-choice-grid route-choice-grid-goals"><legend class="site-sr-only" data-route-copy="goalLegend">Главная цель</legend>
@@ -91,7 +92,7 @@
 </div>
 <div data-travel-profile class="route-fields-subgrid" hidden>
 <label><span data-route-copy="travelStyleLabel">Что интереснее всего?</span><select name="travelStyle" required data-route-options="travelStyle" disabled></select></label>
-<label><span data-route-copy="tripDaysLabel">Сколько дней?</span><input name="tripDays" type="number" min="1" max="60" inputmode="numeric" value="7" required disabled></label>
+<label><span data-route-copy="tripDaysLabel">Сколько дней?</span><input name="tripDays" type="number" min="1" max="60" inputmode="numeric" required disabled></label>
 </div>
 </div>
 <input type="hidden" name="languagePath" value="">
@@ -121,8 +122,8 @@
 <script src="assets/js/institution-data.js?v=catalog-september-v1"></script>
 <script src="assets/js/college-data.js?v=colleges-v1"></script>
 <script src="assets/js/work-explorer.js?v=study-career-v1"></script>
-<script src="assets/js/work-guide.js?v=beginner-plan-v1"></script>
-<script src="assets/js/route-matcher.js?v=language-profile-v1"></script>
+<script src="assets/js/work-guide.js?v=optional-answers-v1"></script>
+<script src="assets/js/route-matcher.js?v=optional-answers-v1"></script>
 <script src="assets/js/route-path.js?v=language-profile-v1"></script>
 <script src="assets/js/school-fees.js?v=school-fees-v1"></script>
 <script src="assets/js/school-fees-ui.js?v=quick-v1"></script>
@@ -139,16 +140,16 @@
 <script src="assets/js/route-affordability.js?v=affordable-plan-v1"></script>
 <script src="assets/js/route-overview.js?v=route-clarity-v1"></script>
 <script src="assets/js/trip-rates.js?v=trip-plan-v1"></script>
-<script src="assets/js/trip-budget.js?v=trip-plan-v1"></script>
-<script src="assets/js/trip-plan.js?v=trip-plan-v1"></script>
+<script src="assets/js/trip-budget.js?v=optional-answers-v1"></script>
+<script src="assets/js/trip-plan.js?v=optional-answers-v1"></script>
 <script src="assets/js/work-budget.js?v=work-plan-v1"></script>
-<script src="assets/js/work-readiness.js?v=work-next-v2"></script>
-<script src="assets/js/work-plan.js?v=work-next-v2"></script>
+<script src="assets/js/work-readiness.js?v=optional-answers-v1"></script>
+<script src="assets/js/work-plan.js?v=optional-answers-v1"></script>
 <script src="assets/js/route-flow.js?v=route-clarity-v1"></script>
 <script src="assets/js/english-programs.js?v=language-profile-v1"></script>
-<script src="/react-assets/assets/route-languages.js?v=language-profile-v1"></script>
-<script src="assets/js/route-quiz.js?v=language-profile-v1"></script>
-<script src="assets/js/personal-route.js?v=language-profile-v1"></script>
+<script src="/react-assets/assets/route-languages.js?v=optional-answers-v1"></script>
+<script src="assets/js/route-quiz.js?v=optional-answers-v1"></script>
+<script src="assets/js/personal-route.js?v=optional-answers-v1"></script>
 <script src="assets/js/site-ui.js?v=visitor-tools-v1"></script>
 <script src="assets/js/visitor-tools.js?v=visitor-inline-v2"></script>
 </body>

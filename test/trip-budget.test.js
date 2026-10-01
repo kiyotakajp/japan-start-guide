@@ -46,3 +46,14 @@ test("untrusted values cannot forge totals, prices, cities or a complete estimat
     assert.equal(result.total,null);assert.equal(result.complete,false);assert.equal(result.state.city,"");assert.equal(result.state.flight,null);
     assert.equal(api.calculate({...valid,total:1,totalLow:1}).total,api.calculate(valid).total);
 });
+
+test('missing duration is pending, not zero days or an invalid draft; exact dates can supply it', () => {
+    const result = api.calculate({ ...valid, days: null, start: '', end: '' });
+    assert.equal(result.days, null); assert.equal(result.total, null); assert.equal(result.complete, false);
+    assert.equal(result.invalid.length, 0); assert.ok(result.warnings.includes('daysPending'));
+    assert.equal(api.normalize({ days: null }, { tripDays: 7 }).days, null);
+    assert.equal(api.calculate({ ...valid, days: null }).days, 7);
+    assert.equal(api.calculate({ ...valid, days: null }).complete, true);
+    const state = api.normalize(undefined, { goal: 'travel', city: 'kyoto', tripDays: null, tripDaysUnknown: true, travelStyle: 'any' });
+    assert.equal(state.routeId, 'custom');
+});

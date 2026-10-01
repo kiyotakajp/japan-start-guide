@@ -12,6 +12,7 @@
     const languagePath = a => a.goal !== "travel" && a.languagePath !== "skip" &&
         (a.languagePath === "school" || a.goal === "study" && (a.studyTarget === "language" || needsLanguage(a)));
     const studyType = a => languagePath(a) ? "language" : a.goal !== "study" ? null :
+        root.JSGRouteLanguages?.needsStudyChoice(a, false) ? null :
         ["language", "college", "university"].includes(a.studyTarget) ? a.studyTarget :
         ["bachelor", "master"].includes(a.education) ? "university" : "college";
     function match(answers, catalog) {
@@ -20,14 +21,15 @@
             const ranked = catalog.routes.map(route => {
                 const range = moneyRange(route.budget.en);
                 const city = answers.city === "any" || route.cityIds.includes(answers.city);
-                const days = route.days <= answers.tripDays;
+                const knownDays = Number.isInteger(answers.tripDays) && answers.tripDays > 0 && !answers.tripDaysUnknown;
+                const days = knownDays ? route.days <= answers.tripDays : null;
                 const budget = range && Number.isFinite(answers.budget) ? answers.budget >= range[1] : null;
                 const interest = route.category === answers.travelStyle;
                 const seasonal = Boolean(route.preferredMonths?.length);
                 const season = seasonal && month !== null ? route.preferredMonths.includes(month) : null;
                 return { kind: "route", id: route.id, title: route.title, days: route.days, cityIds: route.cityIds, range,
-                    city, duration: days, budget, interest, season, seasonal, fits: city && days && budget !== false && season !== false,
-                    score: (city ? 60 : 0) + (days ? 40 : -40) + (interest ? 30 : 0) + (budget === true ? 20 : budget === false ? -20 : 0) + (season === false ? -80 : 0) - Math.abs(route.days - answers.tripDays),
+                    city, duration: days, budget, interest, season, seasonal, fits: city && days !== false && budget !== false && season !== false,
+                    score: (city ? 60 : 0) + (days === true ? 40 : days === false ? -40 : 0) + (interest ? 30 : 0) + (budget === true ? 20 : budget === false ? -20 : 0) + (season === false ? -80 : 0) - (knownDays ? Math.abs(route.days - answers.tripDays) : 0),
                     href: `travel.html?route=${encodeURIComponent(route.id)}#readyRoutes` };
             }).sort((a, b) => Number(b.fits) - Number(a.fits) || b.score - a.score || a.id.localeCompare(b.id));
             const fitting = ranked.filter(item => item.fits);

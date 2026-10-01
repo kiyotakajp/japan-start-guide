@@ -90,13 +90,14 @@
             ];
             return ["goal", ...profile, "city", "targetDate", "budget", "companions"];
         };
-        const unknown = name => field(name === "budget" ? "budgetUnknown" : "targetUnknown").value === "true";
-        for (const name of ["budget", "targetDate"]) {
+        const unknownFlag = name => ({budget:'budgetUnknown', targetDate:'targetUnknown', tripDays:'tripDaysUnknown'})[name];
+        const unknown = name => field(unknownFlag(name)).value === "true";
+        for (const name of ["budget", "targetDate", "tripDays"]) {
             const button = node("button", "", "quiz-skip"); button.type = "button"; button.dataset.quizUnknown = name;
             field(name).closest("label").after(button); skips.set(name, button);
             button.addEventListener("click", () => {
                 field(name).value = "";
-                field(name === "budget" ? "budgetUnknown" : "targetUnknown").value = "true";
+                field(unknownFlag(name)).value = "true";
                 field(name).required = false;
                 // A dedicated event must not be confused with typing a new amount/date.
                 form.dispatchEvent(new Event("change", { bubbles: true }));
@@ -191,7 +192,7 @@
             for (const name of list.slice(0, index)) {
                 let value;
                 if (name === "goal") value = form.querySelector("[name=goal]:checked")?.closest("label").querySelector("strong").textContent;
-                else if (["budget", "targetDate"].includes(name) && unknown(name)) value = c().unknown;
+                else if (["budget", "targetDate", "tripDays"].includes(name) && unknown(name)) value = c().unknown;
                 else if (field(name).tagName === "SELECT") value = field(name).selectedOptions[0]?.textContent;
                 else value = field(name).value;
                 const button = node("button"); button.type = "button"; button.dataset.quizEdit = name;

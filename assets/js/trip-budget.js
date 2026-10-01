@@ -29,11 +29,11 @@
         const origin = choice(s.origin, Object.keys(rates.origins[country]?.cities || {}));
         const suggestedArrival = city === "kyoto" || city === "nara" ? "osaka" : city === "hakone" ? "tokyo" : Object.hasOwn(rates.arrivals, city) ? city : "";
         const initialRoute = root.JSGRouteMatcher && root.JSGGuideCatalog ? root.JSGRouteMatcher.match({...answers, goal: "travel"}, root.JSGGuideCatalog) : null;
-        const proposed = initialRoute && !initialRoute.alternatives && city ? initialRoute.items[0]?.id : "custom";
+        const proposed = initialRoute && !initialRoute.alternatives && city && count(answers.tripDays, 60) && !answers.tripDaysUnknown ? initialRoute.items[0]?.id : "custom";
         const routeId = choice(s.routeId ?? proposed, ["custom", ...(root.JSGGuideCatalog?.routes || []).map(r => r.id)], "custom");
         return { version: 1, city, routeId,
             month: typeof (s.month ?? answers.targetDate) === "string" && /^20\d{2}-(0[1-9]|1[0-2])$/.test(s.month ?? answers.targetDate) ? s.month ?? answers.targetDate : "",
-            days: count(s.days ?? answers.tripDays, 60),
+            days: count(Object.hasOwn(s, 'days') ? s.days : answers.tripDaysUnknown ? null : answers.tripDays, 60),
             start: typeof s.start === "string" ? s.start.slice(0, 10) : "", end: typeof s.end === "string" ? s.end.slice(0, 10) : "",
             travelers: count(Object.hasOwn(s, "travelers") ? s.travelers : answers.companions === "solo" ? 1 : answers.companions === "partner" ? 2 : null, 8),
             country, origin, arrival: choice(s.arrival ?? suggestedArrival, Object.keys(rates.arrivals)),
@@ -58,11 +58,12 @@
         const actualDays = dateRange(s.start, s.end);
         const invalid = [];
         if ((s.start || s.end) && (!actualDays || actualDays > 60)) invalid.push("dates");
-        if (!s.days) invalid.push("days");
+        const enteredDays = Object.hasOwn(input || {}, 'days') ? input.days : answers.tripDaysUnknown ? null : answers.tripDays;
+        if (!actualDays && enteredDays !== null && enteredDays !== undefined && enteredDays !== '' && !s.days) invalid.push("days");
         const days = actualDays || s.days, nights = days === null ? null : Math.max(0, days - 1), people = s.travelers;
         const missing = [], lines = [];
         const add = (key, values) => { lines.push({ key, low: values?.[0] ?? null, high: values?.[1] ?? null }); if (!values) missing.push(key); };
-        const usable = !invalid.length && people !== null;
+        const usable = !invalid.length && people !== null && days !== null;
         const origin = rates.origins[s.country]?.cities[s.origin], arrival = rates.arrivals[s.arrival];
         const cityKey = s.city === "kyoto" || s.city === "nara" ? "osaka" : s.city === "hakone" ? "tokyo" : s.city;
         const cityMultiplier = rates.cityMultipliers[cityKey] ?? (s.city === "kanazawa" ? 1 : null);
@@ -87,11 +88,12 @@
         const total = totalLow === null ? null : known.reduce((sum, line) => sum + line.high, 0);
         const complete = total !== null && !missing.length && Boolean(actualDays && s.city);
         const warnings = [];
-        if (!s.start && !s.end) warnings.push("datesPending");
+        if (days === null) warnings.push('daysPending');
+        else if (!s.start && !s.end) warnings.push("datesPending");
         if (!people) warnings.push("peoplePending");
         if (!s.city) warnings.push("cityPending");
         const route = root.JSGGuideCatalog?.routes.find(r => r.id === s.routeId) || null;
-        if (route && route.days !== days) warnings.push("durationMismatch");
+        if (route && days !== null && route.days !== days) warnings.push("durationMismatch");
         if (route && s.city && !route.cityIds.includes(s.city)) warnings.push("cityMismatch");
         const month = s.start ? Number(s.start.slice(5, 7)) : s.month ? Number(s.month.slice(5)) : null;
         if (route?.preferredMonths && month && !route.preferredMonths.includes(month)) warnings.push("seasonMismatch");

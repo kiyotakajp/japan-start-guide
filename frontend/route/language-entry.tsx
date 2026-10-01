@@ -2,10 +2,19 @@ import { createRoot } from 'react-dom/client';
 import type { Root } from 'react-dom/client';
 import { flushSync } from 'react-dom';
 import { z } from 'zod';
-import { copy, considersEnglish, exploresEnglish, isField, normalize, options, question } from './languages';
+import { copy, considersEnglish, exploresEnglish, isField, normalize, options as languageOptions, question as languageQuestion } from './languages';
 import type { Answers, Language } from './languages';
+import { isProfileField, profileOptions, profileQuestion, profileCopy, profileNotes, needsStudyChoice as pendingStudyChoice } from './optional-answers';
+import type { ProfileAnswers } from './optional-answers';
 
-export { copy, considersEnglish, exploresEnglish, normalize, options, question };
+export { copy, considersEnglish, exploresEnglish, normalize, profileCopy, profileNotes };
+export const options = (name: string, lang: Language, base?: readonly (readonly [string, string])[]) => languageOptions(name, lang) ?? profileOptions(name, lang, base);
+export const question = (name: string, lang: Language) => languageQuestion(name, lang) ?? profileQuestion(name, lang);
+export const needsStudyChoice = (answers: Answers & ProfileAnswers, preparation: boolean) => !considersEnglish(answers) && pendingStudyChoice(answers, preparation);
+export function studyChoicePlan(lang: Language) {
+  const c = profileCopy[lang];
+  return [c.chooseTitle, c.chooseText, [c.notes.education], [[c.map, 'map.html'], [c.documents, 'move.html#study'], [c.costs, 'move.html#study']]];
+}
 const roots = new WeakMap<Element, Root>();
 function render(host: Element, content: React.ReactNode) {
   let root = roots.get(host);
@@ -18,10 +27,20 @@ export function unmount(host: Element | null) {
   roots.get(host)?.unmount(); roots.delete(host);
 }
 export function choices(host: HTMLElement, select: HTMLSelectElement, lang: Language, onChoose: (value: string) => void): boolean {
-  if (!isField(select.name)) return false;
-  render(host, <>{copy[lang].options[select.name].map(([value, label]) => <button type="button" className="quiz-option" key={value}
+  if (!isField(select.name) && !isProfileField(select.name)) return false;
+  const available = languageOptions(select.name, lang) ?? [...select.options].filter(option => option.value).map(option => [option.value, option.textContent] as const);
+  render(host, <>{available.map(([value, label]) => <button type="button" className="quiz-option" key={value}
     data-quiz-value={value} aria-pressed={select.value === value} onClick={() => onChoose(value)}>{label}</button>)}</>);
   return true;
+}
+export function studyChoice(host: HTMLElement, lang: Language, onChoose: (value: 'college' | 'university') => void) {
+  const c = profileCopy[lang];
+  render(host, <section className="route-catalog" aria-labelledby="route-study-choice-title">
+    <h3 id="route-study-choice-title">{c.chooseTitle}</h3><p>{c.chooseText}</p>
+    <div className="route-catalog-actions">{(['college', 'university'] as const).map(value =>
+      <button key={value} type="button" className="btn btn-secondary" data-study-target={value} onClick={() => onChoose(value)}>{c[value]}</button>
+    )}</div>
+  </section>);
 }
 const safeLink = z.string().url().refine(value => new URL(value).protocol === 'https:');
 const programmeSchema = z.object({ id: z.string(), schoolId: z.string(), name: z.string(), cities: z.array(z.string()),

@@ -114,10 +114,10 @@
     function validAnswers(data) {
         if (!data || typeof data !== "object" || !["study", "work", "move", "travel"].includes(data.goal)) return false;
         const groups = ["city", "companions", ...(data.goal === "travel" ? ["travelStyle"] : ["age", "education", "japanese", ...(data.goal === "study" ? [] : ["experience"])])];
-        return groups.every((group) => (JSGRouteLanguages.options(group, "en") || localeData.en.options[group]).some(([key]) => key === data[group]))
+        return groups.every((group) => (JSGRouteLanguages.options(group, "en", localeData.en.options[group]) || localeData.en.options[group]).some(([key]) => key === data[group]))
             && (data.budget === null && data.budgetUnknown === true || Number.isSafeInteger(data.budget) && data.budget >= 0 && data.budget <= 50000000)
             && (data.targetDate === "" && data.targetUnknown === true || typeof data.targetDate === "string" && /^20\d{2}-(0[1-9]|1[0-2])$/.test(data.targetDate))
-            && (data.goal !== "travel" || Number.isInteger(data.tripDays) && data.tripDays >= 1 && data.tripDays <= 60);
+            && (data.goal !== "travel" || data.tripDays === null && data.tripDaysUnknown === true || Number.isInteger(data.tripDays) && data.tripDays >= 1 && data.tripDays <= 60);
     }
 
     function storeLocally(key, value) {
@@ -132,12 +132,12 @@
     function copy() { return localeData[language()]; }
     function escapeHtml(value) { return String(value).replace(/[&<>'"]/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" })[character]); }
     function interpolate(text, values) { return text.replace(/\{\{(\w+)\}\}/g, (_match, key) => values[key] || ""); }
-    function selectedLabel(group, value) { return copy().options[group]?.find(([key]) => key === value)?.[1] || value; }
+    function selectedLabel(group, value) { return (JSGRouteLanguages.options(group, language(), copy().options[group]) || copy().options[group])?.find(([key]) => key === value)?.[1] || value; }
 
     function populateSelect(select) {
         const value = select.value;
         const group = select.dataset.routeOptions;
-        const choices = JSGRouteLanguages.options(group, language()) || copy().options[group] || JSGWorkGuide.options(language())[group];
+        const choices = JSGRouteLanguages.options(group, language(), copy().options[group]) || copy().options[group] || JSGWorkGuide.options(language())[group];
         select.replaceChildren(new Option(copy().select, ""), ...choices.map(([key, label]) => new Option(label, key)));
         if ([...select.options].some((option) => option.value === value)) select.value = value;
     }
@@ -199,7 +199,7 @@
             form.elements.languagePath.value = value;
             // "Japanese only" and "skip Japanese school" must not contradict.
             if (value === "skip" && form.elements.studyTarget.value === "language") form.elements.studyTarget.value = "undecided";
-            updateLanguageAdvice(); saveDraft();
+            updateProfiles(); quiz.render(); saveDraft();
         });
     }
 
@@ -231,7 +231,8 @@
             languagePath: ["school", "skip"].includes(values.languagePath) ? values.languagePath : "",
             experience: values.experience || "",
             travelStyle: values.travelStyle || "",
-            tripDays: Number(values.tripDays || 0),
+            tripDays: values.tripDaysUnknown === "true" ? null : Number(values.tripDays || 0),
+            tripDaysUnknown: values.tripDaysUnknown === "true",
             budget: values.budgetUnknown === "true" ? null : Number(values.budget || 0),
             budgetUnknown: values.budgetUnknown === "true",
             targetDate: values.targetUnknown === "true" ? "" : values.targetDate,
@@ -253,7 +254,7 @@
     }
 
     function choosePlan(data) {
-        if (data.goal === "travel") return `travel${(data.travelStyle || "classic")[0].toUpperCase()}${(data.travelStyle || "classic").slice(1)}`;
+        if (data.goal === "travel") { const style = data.travelStyle === 'any' ? 'classic' : data.travelStyle || 'classic'; return `travel${style[0].toUpperCase()}${style.slice(1)}`; }
         if (window.JSGRouteMatcher?.languagePath(data)) return "studyLanguage";
         if (data.goal === "move") return "moveFoundation";
         if (data.goal === "study") {
@@ -262,7 +263,7 @@
             return ["bachelor", "master"].includes(data.education) ? "studyAcademic" : "studyVocational";
         }
         if (data.japanese === "n2" && data.experience === "3plus") return "workCompany";
-        if (["n2", "n3"].includes(data.japanese) && data.experience !== "none") return "workSkilled";
+        if (["n2", "n3"].includes(data.japanese) && ["up2", "3plus"].includes(data.experience)) return "workSkilled";
         return "workPrep";
     }
 
@@ -318,7 +319,10 @@
             const lc = JSGRouteLanguages.copy[language()];
             plan = [plan[0], lc.schoolOnly, [lc.explanation, lc.schoolOnly], plan[3]];
         }
-        if (data.goal === "travel" && (data.tripDays < 6 || ["fukuoka", "sapporo", "okinawa"].includes(data.city))) {
+        if (JSGRouteLanguages.needsStudyChoice(data, JSGRouteMatcher.languagePath(data))) {
+            planKey = 'studyExplore'; plan = JSGRouteLanguages.studyChoicePlan(language());
+        }
+        if (data.goal === "travel" && (Number.isInteger(data.tripDays) && data.tripDays < 6 || ["fukuoka", "sapporo", "okinawa"].includes(data.city))) {
             const city = selectedLabel("city", data.city === "any" ? "tokyo" : data.city);
             const localPlans = {
                 ru: [`${city}: один регион без спешки`, "Построй поездку вокруг одного города и ближайших мест. Выбранные интересы помогут наполнить дни.", ["Короткой поездке или выбранному удалённому региону подходит меньше дальних переездов.", `Тема поездки: ${selectedLabel("travelStyle", data.travelStyle)}.`]],
@@ -327,10 +331,11 @@
             };
             plan = [...localPlans[language()], plan[3]];
         }
-        const context = data.goal === "travel" ? `${data.tripDays} ${language() === "jp" ? "日" : language() === "en" ? "days" : "дн."}` : selectedLabel("age", data.age);
+        const context = data.goal === "travel" ? data.tripDaysUnknown ? quiz.copy().unknown : `${data.tripDays} ${language() === "jp" ? "日" : language() === "en" ? "days" : "дн."}` : selectedLabel("age", data.age);
         const companionKey = data.companions;
         const reasons = [...plan[2], !data.targetDate ? quiz.copy().datePending : monthsUntil(data.targetDate) < 6 ? copy().paceSoon : copy().paceNormal, data.budget === null ? quiz.copy().budgetPending : copy().budgetOk];
-        if (companionKey !== "solo") reasons.push(interpolate(copy().companionsReason, { companions: copy()[companionKey] }));
+        if (!["solo", "unknown"].includes(companionKey)) reasons.push(interpolate(copy().companionsReason, { companions: copy()[companionKey] }));
+        reasons.push(...JSGRouteLanguages.profileNotes(data, language()));
         const actions = plan[3].map(action => [...action]);
         if (window.JSGRouteMatcher && window.JSGGuideCatalog) {
             const selection = JSGRouteMatcher.match(data, JSGGuideCatalog);
@@ -350,7 +355,7 @@
     };
 
     function renderCatalog(data) {
-        if (JSGRouteLanguages.exploresEnglish(data)) return;
+        if (JSGRouteLanguages.exploresEnglish(data) || JSGRouteLanguages.needsStudyChoice(data, JSGRouteMatcher.languagePath(data))) return;
         if (!window.JSGRouteMatcher || !window.JSGGuideCatalog) return;
         if (data.goal === "work" && !JSGRouteMatcher.languagePath(data)) return;
         if ((data.goal === "study" || JSGRouteMatcher.languagePath(data)) && data.studyPlan) data = { ...data, city: data.studyPlan.city?.toLowerCase() || "any" };
@@ -364,7 +369,7 @@
             const reasons = [data.city === "any" ? copy().anyCity : item.city ? c.city : c.otherCity];
             const duration = `${c.days}: ${item.days} ${language() === "jp" ? "日" : language() === "en" ? "days" : "дн."}`;
             if (item.kind === "route") {
-                if (!item.duration) reasons.push(c.long);
+                if (item.duration === false) reasons.push(c.long);
                 if (item.interest) reasons.push(c.interest);
                 if (item.seasonal) reasons.push({
                     ru: item.season === false ? "Сезон маршрута не совпадает с выбранным месяцем" : item.season === true ? "Месяц соответствует сезону маршрута; погоду и природные события уточни отдельно" : "Сезонный маршрут: сначала уточни месяц поездки",
@@ -404,7 +409,8 @@
         const workStep = data.goal === "work" ? Number(result.querySelector(".work-plan")?.dataset.workStep) : null;
         data = { ...data, ...JSGRouteLanguages.normalize(data), ...JSGWorkGuide.normalize(data.goal === "work" ? data : {}) };
         const englishRoute = JSGRouteLanguages.exploresEnglish(data);
-        if (englishRoute) delete data.studyPlan;
+        const studyChoice = JSGRouteLanguages.needsStudyChoice(data, JSGRouteMatcher.languagePath(data));
+        if (englishRoute || studyChoice) delete data.studyPlan;
         if(data.goal==="study")data.careerPlan=JSGStudyCareer.normalize(data.careerPlan);
         else delete data.careerPlan;
         flowController = null;
@@ -417,6 +423,7 @@
         const readiness = 100;
         const source = officialSource(data.goal);
         JSGRouteLanguages.unmount(result.querySelector('[data-language-programmes]'));
+        JSGRouteLanguages.unmount(result.querySelector('[data-study-choice]'));
         const facts = [[c.factDate, dateLabel(data.targetDate)], [c.factCity, data.studyPlan?.city || (data.city === "any" ? c.anyCity : selectedLabel("city", data.city))], [c.factBudget, formatBudget(data.budget)], [c.factContext, rec.context]];
         result.innerHTML = `<div class="route-result-head"><div><span class="route-result-kicker">${escapeHtml(c.resultKicker)}</span><h2>${escapeHtml(rec.title)}</h2><p class="route-result-summary">${escapeHtml(rec.summary)}</p></div><div class="route-score"><span>${escapeHtml(c.scoreLabel)}</span><strong>3 / 3</strong><progress class="route-score-progress" max="100" value="${readiness}"></progress><small>${escapeHtml(c.scoreHint)}</small></div></div><div class="route-facts">${facts.map(([label, value]) => `<div class="route-fact"><span>${escapeHtml(label)}</span><strong>${escapeHtml(value)}</strong></div>`).join("")}</div><div class="route-result-grid"><section class="route-reasons"><h3>${escapeHtml(c.why)}</h3><ul>${rec.reasons.map((reason) => `<li>${escapeHtml(reason)}</li>`).join("")}</ul></section><section class="route-next"><h3>${escapeHtml(c.nextActions)}</h3><ol>${rec.actions.map(([title, href]) => `<li><a href="${escapeHtml(href)}"><span>${escapeHtml(title)}</span><b aria-hidden="true">→</b></a></li>`).join("")}</ol></section></div><p class="route-source-note">${escapeHtml(c.source)} <a href="${escapeHtml(source[1])}" target="_blank" rel="noopener noreferrer">${escapeHtml(source[0])} ↗</a></p><div class="route-result-actions"><button class="btn btn-primary" type="button" data-save-route>${escapeHtml(c.saveAccount)}</button><button class="btn btn-secondary" type="button" data-restart-route>${escapeHtml(c.restart)}</button><a class="route-login-link" href="account.html#saved" hidden>${escapeHtml(c.login)}</a><p class="route-save-status" role="status">${escapeHtml(c.localSaved)}</p></div>`;
         form.hidden = true;
@@ -446,7 +453,7 @@
         }
         renderCatalog(data);
         compareController = null;
-        studyController = !englishRoute && window.JSGStudyPlan?.mount(result, data, language(), (state, message, storageError) => {
+        studyController = !englishRoute && !studyChoice && window.JSGStudyPlan?.mount(result, data, language(), (state, message, storageError) => {
             const cityChanged = currentAnswers.studyPlan?.city !== state.city;
             const dateChanged = currentAnswers.studyPlan?.start !== state.start;
             currentAnswers = { ...currentAnswers, studyPlan: state };
@@ -500,6 +507,16 @@
                 renderResult({ ...currentAnswers, studyTeaching: 'japanese', languagePath: '' });
             });
         }
+        if (studyChoice) {
+            const host = document.createElement('div'); host.dataset.studyChoice = '';
+            result.querySelector('.route-result-grid').before(host);
+            JSGRouteLanguages.studyChoice(host, language(), value => {
+                if (saving) return;
+                form.elements.studyTarget.value = value;
+                renderResult({ ...currentAnswers, studyTarget: value });
+                result.querySelector('#study-school')?.focus();
+            });
+        }
         document.querySelector(".route-progress-wrap").hidden = true;
         result.hidden = false;
         result.querySelector("[data-save-route]").addEventListener("click", saveToAccount);
@@ -522,7 +539,7 @@
         } else if (data.goal === "work" && !studyController && window.JSGWorkPlan) {
             result.classList.remove("route-guided", "route-calm"); delete result.dataset.flowStage;
             window.JSGRouteFlow?.reset();
-        } else if (englishRoute) {
+        } else if (englishRoute || studyChoice) {
             result.classList.remove('route-guided', 'route-calm'); delete result.dataset.flowStage;
             window.JSGRouteFlow?.reset();
         } else flowController = window.JSGRouteFlow?.mount(result, studyController, language(), () => saving, currentAnswers, (studyPlan, message) => {
@@ -791,6 +808,7 @@
         currentAnswers = null;
         result.hidden = true;
         JSGRouteLanguages.unmount(result.querySelector('[data-language-programmes]'));
+        JSGRouteLanguages.unmount(result.querySelector('[data-study-choice]'));
         result.replaceChildren();
         form.hidden = false;
         document.querySelector(".route-progress-wrap").hidden = false;
@@ -808,8 +826,8 @@
     }
 
     form.addEventListener("change", (event) => {
-        if (["budget", "targetDate"].includes(event.target.name)) {
-            form.elements[event.target.name === "budget" ? "budgetUnknown" : "targetUnknown"].value = "false";
+        if (["budget", "targetDate", "tripDays"].includes(event.target.name)) {
+            form.elements[{budget:'budgetUnknown',targetDate:'targetUnknown',tripDays:'tripDaysUnknown'}[event.target.name]].value = "false";
         }
         if (["goal", "japanese", "studyTarget", "studyTeaching", "workTarget", "workSector"].includes(event.target.name)) form.elements.languagePath.value = "";
         if (event.target.name === "workTarget") form.elements.workSector.value = "undecided";
@@ -820,8 +838,8 @@
         error.hidden = true;
     });
     form.addEventListener("input", (event) => {
-        if (["budget", "targetDate"].includes(event.target.name)) {
-            form.elements[event.target.name === "budget" ? "budgetUnknown" : "targetUnknown"].value = "false";
+        if (["budget", "targetDate", "tripDays"].includes(event.target.name)) {
+            form.elements[{budget:'budgetUnknown',targetDate:'targetUnknown',tripDays:'tripDaysUnknown'}[event.target.name]].value = "false";
             quiz.render();
         }
         saveDraft();

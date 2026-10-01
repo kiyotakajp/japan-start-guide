@@ -39,7 +39,8 @@
         if (data.gap !== null) host.append(node("p", data.gap ? `${c.shortfall}: ${money(data.gap, lang)}` : c.enough, "trip-note"));
         if (data.invalid.length) host.append(node("p", c.invalid, "trip-error"));
         if (data.missing.length) host.append(node("p", `${c.pending}: ${data.missing.map(key => c.missing[key]).join(", ")}.`, "trip-note"));
-        for (const warning of data.warnings) host.append(node("p", c.warnings[warning], "trip-note"));
+        const daysPending = {ru:'Укажи число дней или точные даты, когда определишься. Пока длительность неизвестна, итоговую стоимость поездки не рассчитываем.',en:'Enter a duration or exact dates when you decide. We do not calculate a whole-trip cost while the duration is unknown.',jp:'決まったら日数か日付を入力してください。日数が未定の間は旅行総費用を計算しません。'};
+        for (const warning of data.warnings) host.append(node("p", warning === 'daysPending' ? daysPending[lang] : c.warnings[warning], "trip-note"));
         host.append(node("p", c.estimate, "trip-note"));
         const assumptions=node("details",undefined,"trip-assumptions");assumptions.append(node("summary",{ru:"Как считаем",en:"How we estimate",jp:"計算の前提"}[lang]),node("p",c.assumptions,"trip-note"));host.append(assumptions);
     }
@@ -115,12 +116,13 @@
             controls.days.disabled=Boolean(model.dateRange(state.start,state.end));
             manual.hidden=state.flightMode!=="manual"; controls.flight.disabled=state.flightMode!=="manual";
             controls.country.disabled=controls.origin.disabled=state.flightMode!=="estimate"; controls.origin.disabled ||= !state.country;
-            routeNote.textContent = `${c.recommended} ${c.transport}: ${c.transportOptions[state.transport]}.`;
+            const unchosen = {ru:'Идея маршрута пока не выбрана. Можно посмотреть варианты и уточнить длительность позже; выбор идеи сам по себе не задаёт твои даты и расходы.',en:'No route idea is selected. Explore options and decide on the duration later; choosing an idea does not set your dates or costs.',jp:'ルート案は未選択です。案を見て日数は後で決められます。案を選んでも日付や費用は自動確定しません。'};
+            routeNote.textContent = `${state.routeId === 'custom' ? unchosen[lang] : c.recommended} ${c.transport}: ${c.transportOptions[state.transport]}.`;
             arrivalNote.hidden=!["kyoto","nara"].includes(state.city);
             summary(estimate,data,lang);
             if (data.missing.length || data.warnings.includes("datesPending") || data.invalid.length) {
                 const refinements = node("div",undefined,"trip-refinements");
-                const targets = !state.travelers ? ["travelers"] : [...(!state.city ? ["city"] : []), ...(!state.start || !state.end || data.invalid.length ? ["start"] : []), ...data.missing.map(key=>key==="flight" ? state.flightMode==="manual" ? "flight" : !state.country ? "country" : !state.origin ? "origin" : "arrival" : key==="other" ? "extra" : key==="stay" || key==="food" ? "city" : key)];
+                const targets = !data.days ? ['days'] : !state.travelers ? ["travelers"] : [...(!state.city ? ["city"] : []), ...(!state.start || !state.end || data.invalid.length ? ["start"] : []), ...data.missing.map(key=>key==="flight" ? state.flightMode==="manual" ? "flight" : !state.country ? "country" : !state.origin ? "origin" : "arrival" : key==="other" ? "extra" : key==="stay" || key==="food" ? "city" : key)];
                 for(const key of new Set(targets)) {
                     if(!controls[key])continue;
                     const label=key==="extra" ? c.other : c[key] || c.select;
