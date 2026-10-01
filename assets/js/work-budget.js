@@ -9,6 +9,7 @@
         input = input && typeof input === "object" ? input : {};
         const initial = !Object.hasOwn(input, "version");
         return {version: 1, city: root.JSGHousingData.cityKey(input.city ?? answers.city),
+            regions: root.JSGRouteLanguages?.normalizeWorkRegions(input.regions) ?? {field:"undecided",specialty:"any"},
             start: month(input.start ?? answers.targetDate), months: integer(input.months === undefined && initial ? 3 : input.months, 1, 12),
             housing: ["apartment", "share", "employer"].includes(input.housing) ? input.housing : "apartment",
             housingMode: input.housingMode === "manual" || input.housing === "employer" ? "manual" : "reference",

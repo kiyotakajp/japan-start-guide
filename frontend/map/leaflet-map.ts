@@ -4,6 +4,7 @@ import { z } from 'zod';
 import type { Language } from '../lib/i18n';
 import type { CityId, CityResult } from './model';
 import { mapTranslate } from './copy';
+import { translate as workTranslate } from '../work/copy';
 
 // Local, static geography only. Never request third-party map tiles.
 const position = z.array(z.number().finite()).min(2);
@@ -14,7 +15,7 @@ const geometry = z.discriminatedUnion('type', [
 const geography = z.object({ type: z.literal('FeatureCollection'), features: z.array(z.object({
   type: z.literal('Feature'), properties: z.object({ name: z.string() }).passthrough(), geometry,
 })).max(300) });
-export interface MapState { results: CityResult[]; selected: CityId | null; language: Language }
+export interface MapState { results: CityResult[]; selected: CityId | null; language: Language; kind?: 'work' }
 export interface MapController {
   update(state: MapState): void;
   fit(): void;
@@ -60,10 +61,11 @@ export const createMap: MapFactory = async (element, initial, select, signal) =>
       for (const group of groups) {
         const first = group[0]; if (!first) continue;
         const cluster = group.length > 1, matches = group.filter(row => row.matches).length;
-        const status = matches ? 'match' : group.some(row => row.available.length) ? 'other' : 'empty';
+        const status = matches ? 'match' : group.some(row => state.kind === 'work' ? row.hasWorkProfile : row.available.length) ? 'other' : 'empty';
         const selected = group.some(row => row.city.id === state.selected);
         const label = group.map(row => row.city[state.language]).join(' · ');
-        const title = `${label} — ${t(status === 'match' ? 'legendMatch' : status === 'other' ? 'legendOther' : 'legendEmpty')}${cluster ? ` (${matches}/${group.length})` : ''}`;
+        const description = state.kind === 'work' ? workTranslate(state.language)(status === 'match' ? 'match' : status === 'other' ? 'other' : 'noData') : t(status === 'match' ? 'legendMatch' : status === 'other' ? 'legendOther' : 'legendEmpty');
+        const title = `${label} — ${description}${cluster ? ` (${matches}/${group.length})` : ''}`;
         const core = textNode(cluster ? String(matches) : '', cluster ? 'om-cluster-core' : 'om-marker-core');
         if (cluster) { const total = document.createElement('small'); total.textContent = `/${group.length}`; core.append(total); }
         const marker = L.marker([group.reduce((n, row) => n + row.city.lat, 0) / group.length, group.reduce((n, row) => n + row.city.lng, 0) / group.length], {

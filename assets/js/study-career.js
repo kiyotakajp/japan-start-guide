@@ -6,7 +6,7 @@
         en:{title:"Next: work after study",enable:"Add a work stage to my route",intro:"Plan work after language school, vocational college or university without changing your study settings. This is an intention, not confirmation of work eligibility.",choice:"Choose a work route",change:"Change work route",city:"Where would you like to look for work?",any:"City not chosen yet",field:"Specified Skilled Worker field",details:"Requirements, job search and documents",after:"Planned end of study",unknownDate:"Confirm study dates and the next stage first",timing:"This is the boundary of your planned study period, not a job start date. Explore vacancies and prepare while studying; check recruitment timelines with companies and your career centre.",planned:"A selected college or university is a plan, not a degree already earned. Requirements use only the education you entered as currently held. Graduation guarantees neither employment nor a qualifying residence status.",budget:"The amount above covers the study portion of your route. Job hunting, living after graduation and a possible move for work are not calculated; future salary is not deducted from your budget.",changeStatus:"Before full-time employment, check the change from Student to an appropriate work status. If there is no job at graduation, confirm job-search and residence conditions separately; no automatic extension is assumed.",languageOnly:"Completing language school alone does not replace a relevant qualification, experience or work-route tests. Check what your situation requires.",partTime:"Part-time work during classes belongs to the study period, not the post-graduation work stage.",saved:"Work stage changed. Save the whole route to your account.",storage:"Could not save in this browser. Save the route to your account.",summary:"Work after study",studyMoney:"For the study portion",tasks:["During study, check work-route requirements and preparation","Prepare a resume and look for employers before graduation","Check the contract and permitted status before full-time work"],sources:"Official graduate employment guidance",statusSource:"Changing from study to a work status",accountSaved:"Study route and work preparation saved to your account.",chooseSchool:"Choose a school in your study route first."},
         jp:{title:"次の段階：留学後の就職",enable:"マイルートに就職の段階を追加",intro:"日本語学校・専門学校・大学の後の就職を、留学設定を変えずに計画できます。ここでの選択は希望であり、就労資格の確認ではありません。",choice:"就職ルートを選ぶ",change:"就職ルートを変更",city:"仕事を探したい都市",any:"都市は未定",field:"特定技能の分野",details:"条件・求人探し・書類",after:"学習期間の終了目安",unknownDate:"まず留学日程と次の段階を確認",timing:"選択した学習期間の境界で、就職日ではありません。在学中から求人を調べて準備し、採用日程は企業やキャリアセンターで確認しましょう。",planned:"選択した専門学校や大学は予定で、取得済みの学位ではありません。条件には現在持っていると回答した学歴だけを使います。卒業は就職や在留資格を保証しません。",budget:"上の金額は留学部分の費用です。就職活動・卒業後の生活・勤務地への転居は未計算で、将来の給与を予算から差し引きません。",changeStatus:"フルタイム勤務の前に「留学」から適切な就労資格への変更を確認してください。卒業時に未内定なら、就職活動や在留の条件を別途確認。自動更新は想定しません。",languageOnly:"日本語学校の修了だけで、専門の学歴・職歴・就労ルートの試験を代用できるわけではありません。自分の条件を確認してください。",partTime:"在学中のアルバイトは留学期間の話で、卒業後の就職段階とは別です。",saved:"就職の段階を変更しました。ルート全体をアカウントに保存してください。",storage:"このブラウザに保存できません。アカウントに保存してください。",summary:"留学後の就職",studyMoney:"留学部分の費用",tasks:["在学中に就職ルートの条件と準備を確認","履歴書を用意して卒業前から企業を探す","フルタイム勤務前に契約と在留資格を確認"],sources:"卒業後の就職の公式案内",statusSource:"留学から就労資格への変更",accountSaved:"留学ルートと就職準備をアカウントに保存しました。",chooseSchool:"まず留学ルートで学校を選択してください。"}
     };
-    const cityMap={tokyo:"Tokyo",osaka:"Osaka",kyoto:"Kyoto",fukuoka:"Fukuoka",sapporo:"Sapporo",okinawa:"Okinawa"};
+    const cityMap=Object.fromEntries(root.JSGHousingData.cities.map(city=>[city.toLowerCase(),city]));
     const targets=["undecided","company","ssw","transfer","hsp"];
     const contextTitles={ru:"Как связаны учёба и работа: сроки и важные условия",en:"How study connects to work: timing and important conditions",jp:"留学から就職へ：日程と大切な条件"};
     const nextCopy={
@@ -18,7 +18,7 @@
     const text=lang=>copy[lang]||copy.ru;
     function normalize(value) {
         const workTarget=targets.includes(value?.workTarget)?value.workTarget:"undecided";
-        return {version:1,enabled:value?.enabled===true,...root.JSGWorkGuide.normalize({workTarget,workSector:value?.workSector}),city:Object.hasOwn(cityMap,value?.city)?value.city:"any"};
+        return {version:1,enabled:value?.enabled===true,...root.JSGWorkGuide.normalize({workTarget,workSector:value?.workSector}),city:Object.hasOwn(cityMap,value?.city)?value.city:"any",regions:root.JSGRouteLanguages?.normalizeWorkRegions(value?.regions)??{field:"undecided",specialty:"any"}};
     }
     const month=value=>/^20\d{2}-(0[1-9]|1[0-2])$/.test(value||"");
     function summary(first,answers,lang) {
@@ -34,7 +34,8 @@
     }
     function accountNote(answers,lang) {
         const value=summary(answers.studyPlan,answers,lang);if(!value)return "";
-        return `${value.title}: ${value.path}${value.sector?` · ${value.sector}`:""} · ${value.city}. ${value.note}`;
+        const profession=root.JSGRouteLanguages?.workLabel(value.career.regions,lang);
+        return `${value.title}: ${value.path}${value.sector?` · ${value.sector}`:""}${profession?` · ${profession}`:""} · ${value.city}. ${value.note}`;
     }
     function tasks(answers,lang) {
         const career=normalize(answers?.careerPlan);if(answers?.goal!=="study"||!career.enabled)return [];
@@ -69,6 +70,7 @@
         const sectorHint=node("p",next.sector,"work-note");content.append(sectorHint);
         const cityLabel=node("label",c.city),city=node("select");city.dataset.careerCity="";city.add(new Option(c.any,"any"));
         for(const [id,name]of Object.entries(cityMap))city.add(new Option(root.JSGGuideCatalog.cityLabel(name,lang),id));city.value=state.city;cityLabel.append(city);content.append(cityLabel);
+        const regionHost=node("div");cityLabel.before(regionHost);
         const context=node("details",undefined,"career-context");context.append(node("summary",contextTitles[lang]||contextTitles.ru));
         const note=node("p",c.planned,"work-note"), qualification=node("p",c.languageOnly,"work-caution");context.append(timing,note,qualification,node("p",c.budget,"work-note"),node("p",c.changeStatus));
         const refs=node("div",undefined,"work-links");refs.append(external(sources.employment,c.sources),external(sources.status,c.statusSource));context.append(refs);content.append(context);
@@ -88,6 +90,12 @@
         function update() {
             state=normalize(getAnswers().careerPlan);toggle.checked=state.enabled;toggle.disabled=busy()||!controller.selected();content.hidden=!state.enabled;
             host.hidden=!controller.selected();city.disabled=busy();city.value=state.city;select.value=state.workTarget;
+            root.JSGRouteLanguages.workRegions(regionHost,{
+                language:lang,value:state.regions,city:cityMap[state.city]||"",profile:getAnswers(),study:true,disabled:busy(),
+                rents:root.JSGHousingData.cities.flatMap(city=>root.JSGHousingData.get(city).examples).filter(item=>item.type==="apartment"&&item.high!==null).map(item=>({...item,area:item.area[{ru:0,en:1,jp:2}[lang]]})),
+                onChange:value=>{if(busy())return;state=normalize({...state,regions:value});changed();},
+                onPick:(region,preferences)=>{if(busy())return;state=normalize({...state,city:region.cityId,regions:preferences});changed();}
+            });
             const hasNextStudy=root.JSGStudyContinuation.eligible(controller.state());
             if(continuation)continuation.hidden=!hasNextStudy;
             future.hidden=!controller.selected();

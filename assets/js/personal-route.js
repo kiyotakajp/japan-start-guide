@@ -109,6 +109,7 @@
     let flowController = null;
     let tripController = null;
     let workController = null;
+    let updateWorkRegions = () => {};
     const quiz = window.JSGRouteQuiz.mount(form, language);
 
     function validAnswers(data) {
@@ -418,6 +419,7 @@
         flowController = null;
         tripController = null;
         workController = null;
+        updateWorkRegions = () => {};
         careerController = null;
         currentAnswers = data;
         const c = copy();
@@ -598,6 +600,21 @@
             currentAnswers = {...currentAnswers, workPlan: workController.state()};
             flowController = workController;
         }
+        // A worker who chooses language preparation still needs a future work city.
+        // Keep that city in workPlan, never in the selected school/campus settings.
+        if (data.goal === "work" && studyController) {
+            currentAnswers = {...currentAnswers,workPlan:JSGWorkBudget.normalize(currentAnswers.workPlan,{...currentAnswers,city:""})};
+            const wrap=document.createElement("details");wrap.className="flow-details";wrap.dataset.flowAt="2";wrap.classList.toggle("flow-off",result.dataset.flowStage!=="2");
+            const heading=document.createElement("summary");heading.textContent={ru:"Где работать после языковой подготовки?",en:"Where to work after language preparation?",jp:"日本語学習後、どこで働く？"}[language()];
+            const host=document.createElement("div");wrap.append(heading,host);result.querySelector(".route-result-actions").after(wrap);
+            const change=patch=>{if(saving)return;currentAnswers={...currentAnswers,workPlan:JSGWorkBudget.normalize({...currentAnswers.workPlan,...patch})};const stored=storeLocally(resultKey,currentAnswers);storeLocally(draftKey,currentAnswers);result.querySelector(".route-save-status").textContent=stored?copy().localSaved:JSGWorkPlan.copy[language()].storage;result.querySelector("[data-save-route]").disabled=false;result.querySelector(".route-login-link").hidden=true;updateWorkRegions();};
+            updateWorkRegions=()=>JSGRouteLanguages.workRegions(host,{
+                language:language(),value:currentAnswers.workPlan.regions,city:currentAnswers.workPlan.city,profile:currentAnswers,study:true,disabled:saving,
+                rents:JSGHousingData.cities.flatMap(city=>JSGHousingData.get(city).examples).filter(item=>item.type==="apartment"&&item.high!==null).map(item=>({...item,area:item.area[{ru:0,en:1,jp:2}[language()]]})),
+                onChange:regions=>change({regions}),onPick:(region,regions)=>change({city:region.city,regions,...(region.city!==currentAnswers.workPlan.city?Object.fromEntries(JSGWorkBudget.housingKeys.map(key=>[key,null])):{})})
+            });
+            updateWorkRegions();
+        }
         if (persist) {
             storeLocally(resultKey, currentAnswers);
             storeLocally(draftKey, currentAnswers);
@@ -631,6 +648,7 @@
         saving = true;
         tripController?.update();
         workController?.update();
+        updateWorkRegions();
         careerController?.update();
         compareController?.update();
         const button = event.currentTarget;
@@ -653,6 +671,7 @@
         const rec = recommendation(snapshot);
         const metadata = { url: `personal-route.html?saved=${snapshot.goal}#result`, goal: snapshot.goal, planKey: rec.planKey, answers: snapshot, generatedAt: new Date().toISOString() };
         if(snapshot.goal==="study"&&snapshot.careerPlan?.enabled)metadata.note=JSGStudyCareer.accountNote(snapshot,language());
+        if(snapshot.goal==="work"&&studyController&&snapshot.workPlan?.city)metadata.note=[JSGRouteLanguages.workLabel(snapshot.workPlan.regions,language()),JSGGuideCatalog.cityLabel(snapshot.workPlan.city,language()),JSGStudyCareer.copy[language()].budget].filter(Boolean).join(" · ");
         if (studyController) metadata.studyBudget = window.JSGRouteBudget
             ? JSGRouteBudget.calculate(snapshot.studyPlan, JSGStudyPlan.schools(JSGGuideCatalog).find(school => school.id === snapshot.studyPlan.school))
             : JSGStudyPlan.calculate(snapshot.studyPlan);
@@ -711,6 +730,7 @@
             }
             tripController?.update();
             workController?.update();
+            updateWorkRegions();
             careerController?.update();
             compareController?.update();
             result.querySelector("[data-restart-route]").disabled = false;
@@ -824,6 +844,7 @@
         compareController = null;
         localStorage.removeItem(resultKey);
         currentAnswers = null;
+        updateWorkRegions = () => {};
         result.hidden = true;
         JSGRouteLanguages.unmount(result.querySelector('[data-language-programmes]'));
         JSGRouteLanguages.unmount(result.querySelector('[data-study-choice]'));

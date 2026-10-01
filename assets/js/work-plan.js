@@ -76,6 +76,7 @@
         const guide=result.querySelector(".work-guide"),guideDetails=node("details",undefined,"work-plan-fold");guideDetails.append(node("summary",help.guide));guideDetails.open=answers.workTarget==="undecided";if(guide)guideDetails.append(guide);screens[0].append(guideDetails);
         // Keep existing cautions visible even when the long reference is collapsed.
         if(guide){const cautions=guide.querySelectorAll(".work-requirements .work-caution");for(const caution of cautions)screens[0].insertBefore(caution.cloneNode(true),guideDetails);}
+        const regionHost=node("div");screens[0].insertBefore(regionHost,profileDetails);
         const goButton=(parent,label,to)=>{const b=node("button",label,"btn btn-primary");b.type="button";b.addEventListener("click",()=>go(to));parent.append(b);return b;};
         goButton(screens[0],c.next,1);
         const costs=node("div",undefined,"work-plan-costs");screens[1].append(costs);
@@ -128,6 +129,12 @@
         function valid(){const bad=[...form.elements].find(el=>el.tagName==="INPUT"&&!el.disabled&&!el.validity.valid);if(bad){go(1,false);advanced.open ||= advanced.contains(bad);bad.focus();bad.reportValidity();status.textContent=c.invalid;alert.textContent=c.invalid;alert.hidden=false;return false;}alert.hidden=true;return true;}
         function go(value,validate=true){if(busy()||value===2&&validate&&!valid())return;step=[0,1,2].includes(value)?value:0;render();if(validate){title.focus({preventScroll:true});section.scrollIntoView({block:"start",behavior:"auto"});}}
         function render(){section.dataset.workStep=String(step);screens.forEach((screen,i)=>screen.hidden=i!==step);tabs.forEach((b,i)=>{b.setAttribute("aria-current",i===step?"step":"false");b.disabled=busy();});fields.disabled=busy();
+            root.JSGRouteLanguages.workRegions(regionHost,{
+                language:lang,value:state.regions,city:state.city,profile:answers,disabled:busy(),
+                rents:root.JSGHousingData.cities.flatMap(city=>root.JSGHousingData.get(city).examples).filter(item=>item.type==="apartment"&&item.high!==null).map(item=>({...item,area:item.area[{ru:0,en:1,jp:2}[lang]]})),
+                onChange:value=>{if(busy())return;state=model.normalize({...state,regions:value},answers);render();onChange(state,c.saved,c.storage);},
+                onPick:(region,preferences)=>{if(busy())return;const next={...state,city:region.city,regions:preferences};if(next.city!==state.city)for(const key of model.housingKeys)next[key]=null;state=model.normalize(next,answers);for(const [key,control]of Object.entries(controls))control.value=state[key]??"";render();onChange(state,c.saved,c.storage);}
+            });
             const city=root.JSGGuideCatalog.cityLabel(state.city,lang)||c.unknown;
             destination.textContent=`${city} · ${state.start?new Intl.DateTimeFormat({ru:"ru-RU",en:"en-US",jp:"ja-JP"}[lang],{year:"numeric",month:"long"}).format(new Date(`${state.start}-01T12:00:00`)):c.choose}`;
             const searchCity=resources.querySelector("#work-search > p");if(searchCity)searchCity.textContent=state.city?root.JSGWorkGuide.copy[lang].city.replace("{city}",city):root.JSGWorkGuide.copy[lang].anyCity;
@@ -141,7 +148,7 @@
                     for(const key of new Set(missing)){if(!controls[key])continue;const b=node("button",`${help.revise}: ${c.labels[key]||c[key]||c.mode}`,"btn btn-secondary");b.type="button";b.dataset.workRefine=key;b.addEventListener("click",()=>{if(busy())return;go(1,false);advanced.open ||= advanced.contains(controls[key]);controls[key].focus();controls[key].scrollIntoView({block:"center",behavior:"auto"});});buttons.append(b);}host.append(buttons);}
             }
             root.JSGRouteLanguages.summary(brief, {
-                language:lang, paths:[{title:root.JSGWorkExplorer.pathLabel(answers.workTarget,lang),context:destination.textContent}],
+                language:lang, paths:[{title:[root.JSGWorkExplorer.pathLabel(answers.workTarget,lang),root.JSGRouteLanguages.workLabel(state.regions,lang)].filter(Boolean).join(" · "),context:destination.textContent}],
                 costs:[{label:`${data.complete?c.total:c.partial} · ${state.months??'—'} ${c.monthUnit}`,value:range(data.totalLow,data.total,lang)}],
                 note:c.note,
                 pending:[...(!state.city?[compact.city]:[]),...(!state.start?[compact.date]:[]),...data.missing.map(key=>c.labels[key]),...readiness.items.map(item=>item.title)],
@@ -153,7 +160,7 @@
             // Changing the housing context must not reuse a quote for another city/type.
             if(["city","housing"].includes(el.name)){for(const key of model.housingKeys)next[key]=null;if(el.name==="housing")next.housingMode=next.housing==="employer"?"manual":"reference";}
             state=model.normalize(next,answers);for(const [key,control] of Object.entries(controls))control.value=state[key]??"";render();onChange(state,c.saved,c.storage);});
-        render();return {state:()=>({...state}),update:render,go,valid,title:()=>`${root.JSGWorkExplorer.pathLabel(answers.workTarget,lang)} · ${root.JSGGuideCatalog.cityLabel(state.city,lang)||c.choose}`,tasks:()=>tasks(answers,lang)};
+        render();return {state:()=>({...state}),update:render,go,valid,title:()=>[root.JSGWorkExplorer.pathLabel(answers.workTarget,lang),root.JSGRouteLanguages.workLabel(state.regions,lang),root.JSGGuideCatalog.cityLabel(state.city,lang)||c.choose].filter(Boolean).join(" · "),tasks:()=>tasks(answers,lang)};
     }
     root.JSGWorkPlan=Object.freeze({copy,tasks,summary,mount});
 })(window);

@@ -10,9 +10,15 @@ import { MapFilters, PathIcon } from './MapFilters';
 import { MapCanvas } from './MapCanvas';
 import { CityCounts, CityDetails, CityPhoto, ExternalLink, PhotoCredit } from './CityResults';
 import { useCatalog } from './use-catalog';
+import { WorkMap, WorkModeSwitch } from '../work/WorkMap';
 
 export function MapApp({ mapFactory }: { mapFactory?: MapFactory }) {
-  return <ErrorBoundary><PreferencesProvider><OpportunityMap {...(mapFactory ? { mapFactory } : {})} /></PreferencesProvider></ErrorBoundary>;
+  return <ErrorBoundary><PreferencesProvider><MapMode {...(mapFactory ? { mapFactory } : {})} /></PreferencesProvider></ErrorBoundary>;
+}
+function MapMode(props: { mapFactory?: MapFactory }) {
+  const [work,setWork] = useState(false);
+  useEffect(() => { const restore = () => setWork(new URLSearchParams(location.search).get('mode') === 'work'); restore(); window.addEventListener('popstate',restore); return () => window.removeEventListener('popstate',restore); },[]);
+  return work ? <WorkMap {...props}/> : <OpportunityMap {...props}/>;
 }
 function OpportunityMap({ mapFactory }: { mapFactory?: MapFactory }) {
   const { language, theme } = usePreferences();
@@ -45,6 +51,7 @@ function OpportunityMap({ mapFactory }: { mapFactory?: MapFactory }) {
     <SiteHeader page="map.html" skipTarget="mapMain" rootLinks />
     <main id="mapMain" className="om-main" tabIndex={-1}>
       <div className="om-heading"><div><p className="om-eyebrow">{t('eyebrow')}</p><h1>{t('title')}</h1><p>{t('intro')}</p></div></div>
+      <WorkModeSwitch mode="study"/>
       <div className="om-mobile-tools"><button type="button" id="openFilters" ref={opener} aria-haspopup="dialog" aria-expanded={filtersOpen} aria-controls="filtersPanel" onClick={() => setFiltersOpen(true)}>{t('filters')}</button><div className="om-view-switch" role="group" aria-label={t('viewLabel')}>{(['map', 'list'] as const).map(mode => <button type="button" key={mode} data-view={mode} aria-pressed={view === mode} onClick={() => setView(mode)}>{t(mode)}{mode === 'list' && <span id="mobileCount"> ({catalog ? matches.length : '—'})</span>}</button>)}</div></div>
       <div className="om-workspace" data-view={view} id="workspace">
         <MapFilters state={state} setState={setState} reset={reset} catalog={catalog} count={matches.length} t={t} open={filtersOpen} close={() => setFiltersOpen(false)} opener={opener} showResults={() => { setFiltersOpen(false); setView('list'); setFocusTarget('resultsTitle'); }} />

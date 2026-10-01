@@ -8,6 +8,14 @@ import { isProfileField, profileOptions, profileQuestion, profileCopy, profileNo
 import type { ProfileAnswers } from './optional-answers';
 import { ResultSummary, resultCopy } from './result-summary';
 import type { ResultSummaryProps } from './result-summary';
+import { WorkRegionPicker } from '../work/WorkRegionPicker';
+import type { PickerProps } from '../work/WorkRegionPicker';
+import { fields as workFields, normalizePreferences, specialties } from '../work/regions';
+export { normalizePreferences as normalizeWorkRegions, workCities } from '../work/regions';
+export function workLabel(value: unknown, language: Language): string {
+  const prefs=normalizePreferences(value);
+  return prefs.field === 'undecided' ? '' : `${workFields[prefs.field][language]}${prefs.specialty === 'any' ? '' : ` · ${specialties[prefs.specialty][language]}`}`;
+}
 
 export { copy, considersEnglish, exploresEnglish, normalize, profileCopy, profileNotes, resultCopy };
 export const options = (name: string, lang: Language, base?: readonly (readonly [string, string])[]) => languageOptions(name, lang) ?? profileOptions(name, lang, base);
@@ -33,7 +41,11 @@ export function summary(host: HTMLElement, props: ResultSummaryProps) {
   render(host, <ResultSummary {...props} />);
 }
 export function unmountSummaries(container: Element) {
-  container.querySelectorAll('[data-summary-root]').forEach(unmount);
+  container.querySelectorAll('[data-summary-root], [data-work-regions-root]').forEach(unmount);
+}
+export function workRegions(host: HTMLElement, props: PickerProps) {
+  host.dataset.workRegionsRoot = '';
+  render(host, <WorkRegionPicker {...props} />);
 }
 export function choices(host: HTMLElement, select: HTMLSelectElement, lang: Language, onChoose: (value: string) => void): boolean {
   if (!isField(select.name) && !isProfileField(select.name)) return false;

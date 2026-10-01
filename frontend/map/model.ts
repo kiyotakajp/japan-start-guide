@@ -73,6 +73,7 @@ export interface MatchedSchool extends School { english: Programme[] }
 export type Failure = 'region' | 'no-data' | 'missing-language' | 'missing-university' | 'missing-college' | 'missing-study';
 export interface CityResult {
   city: City; available: School[]; stageItems: MatchedSchool[][]; failures: Failure[];
+  hasWorkProfile?: boolean;
   matches: boolean; counts: Record<InstitutionType, number>; allCounts: Record<InstitutionType, number>;
 }
 const hasJapanese = (item: School) => item.type === 'language' || /Обучение на японском|Японская программа|японский и английский треки/.test(item.level) || (item.type === 'college' && /N2\/N1/.test(item.level));

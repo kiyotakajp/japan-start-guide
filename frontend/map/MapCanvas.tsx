@@ -19,7 +19,7 @@ export function MapCanvas({ t, theme, visible, enabled, factory = loadMap, ...st
     }).catch(() => { if (!abort.signal.aborted) setError(true); });
     return () => { abort.abort(); controller.current?.destroy(); controller.current = null; };
   }, [factory, attempt, enabled]);
-  useEffect(() => { controller.current?.update(latest.current); }, [state.results, state.selected, state.language, theme]);
+  useEffect(() => { controller.current?.update(latest.current); }, [state.results, state.selected, state.language, state.kind, theme]);
   useEffect(() => { if (visible) controller.current?.resize(); }, [visible]);
   return <section className="om-map-panel" aria-label={t('mapAria')}>
     <div id="opportunityMap" ref={element} aria-label={t('mapAria')} />

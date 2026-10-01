@@ -10,7 +10,8 @@
         chugoku: [26000, "Chugoku", "中国地方"], kyushu: [29000, "Kyushu", "九州"]
     };
     const cityRegions = { Tokyo: "tokyo", Kyoto: "kinki", Osaka: "kinki", Fukuoka: "kyushu", Sapporo: "hokkaido", Nagoya: "chubu", Nagano: "chubu", Aichi: "chubu", Okazaki: "chubu", Yokohama: "kanto", Kobe: "kinki", Nara: "kinki", Shiga: "kinki", Hyogo: "kinki", Chiba: "kanto", Saitama: "kanto", Sendai: "tohoku", Hiroshima: "chugoku" };
-    const cities = [...Object.keys(cityRegions), "Okinawa"].sort();
+    // Kumamoto is a supported work destination; no borrowed student/rental figure.
+    const cities = [...Object.keys(cityRegions), "Okinawa", "Kumamoto"].sort();
     const cityKey = value => cities.find(city => city.toLowerCase() === String(value || "").trim().toLowerCase()) || "";
     const apartment = (city, low, high, area, url, method) => ({ id: `${city.toLowerCase()}-apartment`, city, type: "apartment", low, high, area, url, method, utilities: null, checked });
     const examples = [

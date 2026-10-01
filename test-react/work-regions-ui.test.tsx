@@ -1,0 +1,78 @@
+import test, { afterEach } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { JSDOM, VirtualConsole } from 'jsdom';
+import { useState } from 'react';
+import { WorkRegionPicker } from '../frontend/work/WorkRegionPicker';
+import { normalizePreferences, regions } from '../frontend/work/regions';
+import { clearPending, readPending, savePending } from '../frontend/work/pending';
+import { MapApp } from '../frontend/map/MapApp';
+import type { MapFactory, MapState } from '../frontend/map/leaflet-map';
+
+const dom=new JSDOM('<!doctype html><html><body></body></html>',{url:'https://guide.example/map.html',pretendToBeVisual:true,virtualConsole:new VirtualConsole()});
+const w=dom.window;
+for(const key of ['window','document','HTMLElement','HTMLButtonElement','Element','Node','Event','CustomEvent','navigator','history','location','localStorage'] as const)Object.defineProperty(globalThis,key,{value:key==='window'?w:w[key],configurable:true,writable:true});
+Object.assign(globalThis,{IS_REACT_ACT_ENVIRONMENT:true,requestAnimationFrame:w.requestAnimationFrame.bind(w),cancelAnimationFrame:w.cancelAnimationFrame.bind(w)});
+w.matchMedia=()=>({matches:false,addEventListener(){},removeEventListener(){}} as unknown as MediaQueryList);
+Object.defineProperty(globalThis,'matchMedia',{value:w.matchMedia,configurable:true});
+w.HTMLElement.prototype.scrollIntoView=function(){};
+w.HTMLDialogElement.prototype.show=function(){this.open=true;};w.HTMLDialogElement.prototype.showModal=function(){this.open=true;};w.HTMLDialogElement.prototype.close=function(){this.open=false;};
+const {render,cleanup,fireEvent,waitFor,act}=await import('@testing-library/react');
+const catalog=JSON.parse(await readFile('dist/data/opportunity-catalog.json','utf8')) as unknown;
+const fetchData: typeof fetch=async input=>new Response(JSON.stringify(String(input).includes('map-access')?{available:true}:catalog));
+globalThis.fetch=fetchData;
+afterEach(()=>{cleanup();w.localStorage.clear();w.history.replaceState(null,'','/map.html');globalThis.fetch=fetchData;});
+const click=(container:HTMLElement,selector:string)=>{const el=container.querySelector<HTMLElement>(selector);assert.ok(el,selector);fireEvent.click(el);};
+
+test('picker progressively reveals three regions, compares three at most, and handles unresearched fields honestly',()=>{
+  function Harness(){const [value,setValue]=useState(()=>normalizePreferences(null));const [city,setCity]=useState('');return <WorkRegionPicker language="ru" value={value} city={city} profile={{japanese:'none',english:'advanced',experience:'none',budget:500000}} onChange={setValue} onPick={(row,prefs)=>{setCity(row.city);setValue(prefs);}}/>;}
+  const view=render(<Harness/>);
+  assert.equal(view.container.querySelectorAll('[data-work-region]').length,0);
+  click(view.container,'[data-work-field=software]');assert.equal(view.container.querySelectorAll('[data-work-region]').length,3);
+  assert.match(view.container.textContent!,/Английский учтён/);
+  const button=view.getByText('Другие регионы · 2');fireEvent.click(button);assert.equal(view.container.querySelectorAll('[data-work-region]').length,5);
+  const checks=view.container.querySelectorAll<HTMLInputElement>('.wr-compare input');
+  for(const node of [...checks].slice(0,3))fireEvent.click(node);
+  assert.equal(checks[3]!.disabled,true);assert.equal(view.container.querySelectorAll('.wr-comparison .wr-card').length,3);
+  click(view.container,'[data-work-specialty=embedded]');assert.equal(view.container.querySelectorAll('[data-work-region]').length,2);assert.equal(view.container.querySelector('.wr-comparison'),null);
+  click(view.container,'[data-work-pick=aichi]');assert.match(view.container.querySelector('[data-work-pick=aichi]')!.textContent!,/Выбран/);
+  click(view.container,'[data-work-field=care]');assert.match(view.container.textContent!,/Это не значит, что работы нет/);assert.match(view.container.textContent!,/Твой город сохранён/);
+});
+test('map transfer is explicit, validates stored data, expires, and never silently changes a route',async()=>{
+  const target=regions.find(row=>row.id==='kumamoto')!;
+  assert.equal(savePending(target,{field:'engineering',specialty:'chips'}),true);
+  const picks:unknown[]=[];
+  const view=render(<WorkRegionPicker language="ru" value={{field:'software',specialty:'web'}} city="Tokyo" study onChange={()=>assert.fail('No silent preference change')} onPick={(row,prefs)=>picks.push([row.id,prefs])}/>);
+  await waitFor(()=>assert.match(view.container.textContent!,/На карте выбран регион/));assert.deepEqual(picks,[]);
+  fireEvent.click(view.getByText('Применить выбор с карты'));assert.deepEqual(picks,[['kumamoto',{field:'engineering',specialty:'chips'}]]);assert.equal(readPending(),null);
+  w.localStorage.setItem('jsg.work-region-choice.v1',JSON.stringify({region:'<script>',savedAt:Date.now()}));assert.equal(readPending(),null);
+  w.localStorage.setItem('jsg.work-region-choice.v1',JSON.stringify({region:'tokyo',savedAt:Date.now()-8*86400000}));assert.equal(readPending(),null);
+  clearPending();assert.equal(readPending(),null);
+});
+test('RU EN JP cards keep source scope, busy controls and translated empty states',()=>{
+  for(const language of ['ru','en','jp'] as const){
+    const view=render(<WorkRegionPicker language={language} value={{field:'engineering',specialty:'chips'}} city="" disabled onChange={()=>assert.fail()} onPick={()=>assert.fail()}/>);
+    assert.equal(view.container.querySelectorAll('[data-work-region]').length,3);
+    for(const b of view.container.querySelectorAll<HTMLButtonElement>('[data-work-pick]'))assert.equal(b.disabled,true);
+    if(language!=='ru')assert.doesNotMatch(view.container.textContent!,/[А-Яа-яЁё]/);
+    for(const a of view.container.querySelectorAll<HTMLAnchorElement>('a[target=_blank]'))assert.match(a.rel,/noopener/);
+    view.unmount();
+  }
+});
+test('work map uses work evidence, keeps filters in URL and saves only an explicit pending choice',async()=>{
+  w.history.replaceState(null,'','/map.html?mode=work&field=software&specialty=embedded');
+  const updates:MapState[]=[];let destroyed=false;
+  const factory:MapFactory=async()=>({update(value){updates.push(value);},fit(){},resize(){},destroy(){destroyed=true;}});
+  const view=render(<MapApp mapFactory={factory}/>);
+  await waitFor(()=>assert.ok(updates.length));
+  assert.equal(updates.at(-1)?.kind,'work');assert.equal(updates.at(-1)?.results.filter(row=>row.matches).length,2);
+  assert.equal(w.location.search.includes('mode=work'),true);
+  assert.equal(view.container.querySelector('[data-lang=ru]')!==null,true);
+  click(view.container,'[data-work-pick=aichi]');assert.equal(readPending()?.region.id,'aichi');
+  assert.match(view.container.textContent!,/Выбор подготовлен/);
+  assert.equal(w.localStorage.getItem('jsgPersonalRouteResultV1'),null);
+  click(view.container,'[data-work-field=creative]');await waitFor(()=>assert.equal(updates.at(-1)?.results.filter(row=>row.matches).length,2));
+  assert.match(w.location.search,/field=creative/);
+  globalThis.fetch=async()=>new Response('',{status:503});await act(async()=>{w.dispatchEvent(new w.Event('pageshow'));await new Promise(setImmediate);});
+  await waitFor(()=>assert.equal(Boolean(view.container.querySelector('.work-regions')),false));assert.equal(destroyed,true);
+});
