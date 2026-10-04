@@ -6,9 +6,9 @@ export function GuideLinks({ language, kind }: { language: Language; kind: 'stud
     ['jlpt', { ru: 'JLPT и уровни языка', en: 'JLPT levels', jp: 'JLPTのレベル' }],
     ['eju', { ru: 'Что такое EJU', en: 'What is EJU?', jp: 'EJUとは' }],
   ] as const : [
-    ['jlpt', { ru: 'JLPT и уровни языка', en: 'JLPT levels', jp: 'JLPTのレベル' }],
-    ['arrival', { ru: 'После переезда', en: 'After moving', jp: '来日後' }],
-    ['daily-life', { ru: 'Банк, связь и жильё', en: 'Bank, phone & housing', jp: '銀行・携帯・住まい' }],
+    ['job-search', { ru: 'Где искать работу', en: 'Where to find work', jp: '仕事の探し方' }],
+    ['resume', { ru: 'Японское резюме', en: 'Japanese CV', jp: '応募書類' }],
+    ['job-offer', { ru: 'Проверка договора', en: 'Check employment terms', jp: '雇用条件の確認' }],
   ] as const;
   return <nav className="route-guide-links" aria-label={guideCopy[language].contextual}><strong>{guideCopy[language].contextual}</strong><div>{links.map(([id, title]) => <a href={`guide.html#${id}`} key={id}>{title[language]} ↗</a>)}</div></nav>;
 }

@@ -161,6 +161,8 @@
         for(const [key,description]of boards){const item=node("div",undefined,"work-search-item");item.append(link(key),node("p",description));search.append(item);}
         const docs=fold(c.documents,"work-documents");docs.append(node("p",c.docText),node("p",state.workTarget==="baito"?c.paths.baito[2][0]:c.process),link(state.workTarget==="baito"?"baito":"procedure"));
         const offer=fold(c.offer,"work-offer");offer.append(node("p",c.offerText),node("p",c.safety,"work-caution"),link("conditions"),link("foreign"));
+        const guideTitles={ru:["Где искать работу: памятка","Как подготовить японское резюме","Что проверить в договоре"],en:["Job-search guide","Preparing a Japanese CV","Check employment terms"],jp:["仕事探しのガイド","日本の応募書類を準備","雇用条件を確認"]}[lang];
+        [[search,"job-search"],[docs,"resume"],[offer,"job-offer"]].forEach(([host,id],index)=>{const a=node("a",guideTitles[index]+" ↗","btn btn-secondary");a.href="guide.html#"+id;host.append(a);});
         const more=fold(c.more,"work-more");more.append(node("p",c.moreText),link("statuses"));
         if(chosen){const steps=node("section",undefined,"work-steps");steps.append(node("h4",c.steps));const ol=node("ol");chosen[3].forEach(step=>ol.append(node("li",step)));steps.append(ol);host.append(steps);}
         // With optional language preparation, the career destination stays in the

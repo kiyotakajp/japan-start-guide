@@ -1,22 +1,25 @@
 import type { Language } from '../lib/i18n';
+import { workGuides } from './work-content';
 
 export type Localized = Record<Language, string>;
 const l = (ru: string, en: string, jp: string): Localized => ({ ru, en, jp });
-export type Category = 'study' | 'language' | 'arrival';
+export type Category = 'study' | 'language' | 'arrival' | 'work';
 export const categories = {
   study: l('Поступление', 'Admissions', '出願'),
   language: l('Японский и экзамены', 'Language & exams', '日本語・試験'),
   arrival: l('После приезда', 'After arrival', '来日後'),
+  work: l('Работа', 'Work', '仕事'),
 };
-export const guideIds = ['admission', 'coe', 'jlpt', 'eju', 'arrival', 'daily-life'] as const;
+export const guideIds = ['admission', 'coe', 'jlpt', 'eju', 'arrival', 'daily-life', 'job-search', 'resume', 'job-offer'] as const;
 export type GuideId = typeof guideIds[number];
 export const isGuideId = (value: unknown): value is GuideId => typeof value === 'string' && (guideIds as readonly string[]).includes(value);
 export const guideHref = (id: GuideId) => `guide.html#${id}`;
 export interface Guide {
   id: GuideId; category: Category; image: string;
   title: Localized; summary: Localized; audience: Localized;
-  steps: { title: Localized; text: Localized }[];
+  steps: { title: Localized; text: Localized; links?: { title: string; url: string }[] }[];
   detail: { title: Localized; text: Localized };
+  examples?: { title: Localized; note: Localized; items: { title: Localized; japanese: string; romaji: string; meaning: Localized }[] };
   caution: Localized; sources: { title: string; url: string }[];
   related: GuideId[]; action: { title: Localized; href: string };
   checked: string;
@@ -112,11 +115,12 @@ export const guides: readonly Guide[] = [
     caution: l('Это список для подготовки вопросов, не обещание открытия счёта, подключения тарифа или одобрения аренды.', 'This is a question checklist, not a promise of account opening, a phone contract or rental approval.', '確認事項のリストであり、口座開設・携帯契約・入居審査の承認を保証するものではありません。'),
     sources: [living, { title: 'JASSO · Accommodation', url: 'https://www.studyinjapan.go.jp/en/life/accomodation/' }, { title: 'FSA · Bank accounts for foreign residents', url: 'https://www.fsa.go.jp/en/user/livinginjapan.html' }], related: ['arrival', 'admission'], action: { title: l('Сохранения и мои заметки', 'Saved items and my notes', '保存項目とメモ'), href: 'account.html#saved' },
   },
+  ...workGuides,
 ];
 
 const normalize = (value: string) => value.toLocaleLowerCase().replaceAll('ё', 'е').trim();
 export function filterGuides(query: string, category: Category | 'all', language: Language) {
   const tokens = normalize(query).split(/\s+/).filter(Boolean);
   return guides.filter(guide => (category === 'all' || guide.category === category) && tokens.every(token =>
-    normalize([guide.title[language], guide.summary[language], guide.audience[language], ...guide.steps.flatMap(step => [step.title[language], step.text[language]]), guide.detail.text[language], guide.id].join(' ')).includes(token)));
+    normalize([guide.title[language], guide.summary[language], guide.audience[language], ...guide.steps.flatMap(step => [step.title[language], step.text[language]]), guide.detail.text[language], ...(guide.examples?.items.flatMap(item => [item.title[language], item.japanese, item.romaji, item.meaning[language]]) ?? []), guide.id].join(' ')).includes(token)));
 }

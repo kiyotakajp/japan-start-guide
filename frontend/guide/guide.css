@@ -43,6 +43,8 @@
 .guide-steps li { display: grid; grid-template-columns: 34px minmax(0,1fr); gap: 14px; padding: 20px 0; border-bottom: 1px solid var(--ui-line); }
 .guide-steps li > span { display: grid; place-items: center; width: 34px; height: 34px; background: var(--ui-soft); color: var(--ui-accent); border-radius: 50%; font-weight: 700; }
 .guide-steps p { color: var(--ui-muted); margin-top: 6px; line-height: 1.7; }
+.guide-step-links { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 8px; font-size: 14px; }
+.guide-step-links a { display: inline-flex; align-items: center; min-height: 44px; }
 .guide-detail { background: var(--ui-surface); border: 1px solid var(--ui-line); border-radius: 12px; padding: 16px 18px; }
 .guide-detail summary { cursor: pointer; font-weight: 650; min-height: 24px; }
 .guide-detail p { margin-top: 12px; color: var(--ui-muted); line-height: 1.7; }
@@ -50,6 +52,15 @@
 .guide-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .guide-actions .btn { max-width: 100%; white-space: normal; }
 .guide-save-status { font-size: 14px; margin-top: 12px; }
+.guide-examples, .guide-feedback { margin-top: 16px; }
+.guide-examples section { border-top: 1px solid var(--ui-line); margin-top: 18px; padding-top: 18px; }
+.guide-examples .guide-example-reading { font-size: 13px; color: var(--ui-accent); }
+.guide-feedback { font-size: 14px; }
+.guide-feedback form, .guide-feedback-draft { display: grid; gap: 12px; margin-top: 16px; }
+.guide-feedback form > button { justify-self: start; white-space: normal; }
+.guide-feedback label { font-weight: 650; }
+.guide-feedback textarea { box-sizing: border-box; width: 100%; min-width: 0; resize: vertical; border: 1px solid var(--ui-line); border-radius: 10px; background: var(--ui-soft); color: var(--ui-ink); padding: 12px; font: inherit; line-height: 1.6; }
+.guide-feedback-draft a:not(.btn) { overflow-wrap: anywhere; }
 .guide-aside { border-left: 1px solid var(--ui-line); padding-left: 24px; }
 .guide-aside h2 { font-size: 16px; margin-bottom: 12px; }
 .guide-related { display: flex; align-items: center; gap: 12px; padding: 12px 0; text-decoration: none; font-size: 14px; font-weight: 650; }

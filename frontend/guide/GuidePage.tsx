@@ -5,6 +5,7 @@ import type { Category, Guide } from './content';
 import { guideCopy } from './copy';
 import { saveGuide } from './save';
 import type { SaveResult } from './save';
+import { GuideFeedback } from './GuideFeedback';
 
 function Article({ guide }: { guide: Guide }) {
   const { language } = usePreferences();
@@ -36,14 +37,22 @@ function Article({ guide }: { guide: Guide }) {
       <div>
         <h2>{c.steps}</h2>
         <ol className="guide-steps">{guide.steps.map((step, index) => <li key={index}>
-          <span aria-hidden="true">{index + 1}</span><div><h3>{step.title[language]}</h3><p>{step.text[language]}</p></div>
+          <span aria-hidden="true">{index + 1}</span><div><h3>{step.title[language]}</h3><p>{step.text[language]}</p>
+            {step.links && <div className="guide-step-links">{step.links.map(link => <a href={link.url} key={link.url} target="_blank" rel="noopener noreferrer">{link.title} ↗</a>)}</div>}
+          </div>
         </li>)}</ol>
         <details className="guide-detail"><summary>{guide.detail.title[language]}</summary><p>{guide.detail.text[language]}</p></details>
+        {guide.examples && <details className="guide-detail guide-examples"><summary>{guide.examples.title[language]}</summary>
+          <p>{guide.examples.note[language]}</p>
+          {guide.examples.items.map((item, index) => <section key={index}><h3>{item.title[language]}</h3><p lang="ja">{item.japanese}</p>
+            {language !== 'jp' && <p className="guide-example-reading" lang="ja-Latn">{item.romaji}</p>}<p>{item.meaning[language]}</p></section>)}
+        </details>}
         <p className="guide-caution">{guide.caution[language]}</p>
         <div className="guide-actions"><a className="btn btn-primary" href={guide.action.href}>{guide.action.title[language]} →</a>
           <button className="btn btn-secondary" type="button" disabled={status === 'saving' || status === 'saved'} onClick={save}>{status === 'saving' ? c.saving : status === 'saved' ? c.saved : c.save}</button>
         </div>
         <div className="guide-save-status" role="status" aria-live="polite">{status && status !== 'saving' && <p>{c[status]} {status !== 'failed' && <a href="account.html#saved">{c.account} →</a>}</p>}</div>
+        <GuideFeedback guide={guide} />
       </div>
       <aside className="guide-aside">
         <h2>{c.related}</h2>

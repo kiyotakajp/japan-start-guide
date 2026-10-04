@@ -42,7 +42,8 @@
     function saved(items, type = "all", search = "") {
         const groups = { schools: ["school", "study"], places: ["city", "place", "route"], services: ["service"], videos: ["video"] };
         const term = search.trim().toLocaleLowerCase();
-        return items.filter((item) => (type === "all" || groups[type]?.includes(item.itemType))
+        const isGuide = item => item.itemType === "study" && /^guide:(admission|coe|jlpt|eju|arrival|daily-life|job-search|resume|job-offer)$/.test(item.itemKey);
+        return items.filter((item) => (type === "all" || (type === "guides" ? isGuide(item) : groups[type]?.includes(item.itemType) && !isGuide(item)))
             && `${item.title} ${typeof item.metadata?.city === "string" ? item.metadata.city : ""} ${typeof item.personalNote === "string" ? item.personalNote : ""}`.toLocaleLowerCase().includes(term));
     }
 

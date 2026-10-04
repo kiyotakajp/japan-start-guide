@@ -3,7 +3,7 @@ export const messages = {
   "ru": {
     "navGuide": "Гид",
     "pageTitleGuide": "Гид по Японии | Japan Start Guide",
-    "metaDescriptionGuide": "Поступление, COE, JLPT и EJU, первые шаги после переезда. Короткие памятки с официальными источниками.",
+    "metaDescriptionGuide": "Учёба, работа и переезд в Японию: документы, экзамены, резюме, договор и первые шаги на месте. Памятки с официальными источниками.",
     "contactsText": "Видео, новости проекта и связь со мной — выбирай удобный способ.",
     "contactsTitle": "Контакты",
     "heroBtnStart": "Подобрать личный маршрут",
@@ -156,7 +156,7 @@ export const messages = {
   "en": {
     "navGuide": "Guide",
     "pageTitleGuide": "Japan guide | Japan Start Guide",
-    "metaDescriptionGuide": "Admissions, COE, JLPT and EJU, and your first steps after moving. Short guides with official sources.",
+    "metaDescriptionGuide": "Study, work and moving to Japan: documents, exams, CVs, employment terms and settling in. Guides with official sources.",
     "contactsText": "Videos, project updates and ways to get in touch — choose what works for you.",
     "contactsTitle": "Contacts",
     "heroBtnStart": "Build my personal route",
@@ -309,7 +309,7 @@ export const messages = {
   "jp": {
     "navGuide": "ガイド",
     "pageTitleGuide": "日本ガイド | Japan Start Guide",
-    "metaDescriptionGuide": "出願、COE、JLPT・EJU、来日後の手続き。公式情報と一緒に確認する短いガイド。",
+    "metaDescriptionGuide": "留学・仕事・来日の準備。書類、試験、応募書類、雇用条件、来日後の手続きを公式情報と確認するガイド。",
     "contactsText": "動画、プロジェクトの最新情報、お問い合わせはこちら。",
     "contactsTitle": "連絡先",
     "heroBtnStart": "自分のルートを作る",

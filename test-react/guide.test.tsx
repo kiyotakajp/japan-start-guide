@@ -7,6 +7,8 @@ import { App } from '../frontend/App';
 import { categories, filterGuides, guideIds, guides, isGuideId } from '../frontend/guide/content';
 import { guideCopy } from '../frontend/guide/copy';
 import { saveGuide } from '../frontend/guide/save';
+import { GuideLinks } from '../frontend/guide/GuideLinks';
+import { feedbackCopy, feedbackEmail, feedbackLimit, prepareFeedback } from '../frontend/guide/feedback';
 
 const dom = new JSDOM('<!doctype html><html><head><title></title></head><body></body></html>', { url: 'https://guide.example/guide.html', pretendToBeVisual: true, virtualConsole: new VirtualConsole() });
 const w = dom.window;
@@ -21,7 +23,7 @@ afterEach(() => { cleanup(); w.localStorage.clear(); w.history.replaceState(null
 const go = async (hash: string) => act(async () => { w.history.pushState(null, '', `/guide.html#${hash}`); w.dispatchEvent(new w.HashChangeEvent('hashchange')); });
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
 
-test('six guides have distinct IDs, complete localized copy, assets, dates and official sources', async () => {
+test('nine guides have distinct IDs, complete localized copy, assets, dates and official sources', async () => {
   assert.deepEqual(guides.map(g => g.id), [...guideIds]);
   for (const guide of guides) {
     assert.match(guide.checked, /^\d{4}-\d{2}-\d{2}$/);
@@ -35,7 +37,7 @@ test('six guides have distinct IDs, complete localized copy, assets, dates and o
     for (const source of guide.sources) {
       const url = new URL(source.url);
       assert.equal(url.protocol, 'https:');
-      assert.ok(['www.studyinjapan.go.jp', 'www.jlpt.jp', 'www.jasso.go.jp', 'www.mofa.go.jp', 'www.moj.go.jp', 'www.fsa.go.jp'].includes(url.hostname));
+      assert.ok(['www.studyinjapan.go.jp', 'www.jlpt.jp', 'www.jasso.go.jp', 'www.mofa.go.jp', 'www.moj.go.jp', 'www.fsa.go.jp', 'www.mhlw.go.jp', 'www.hellowork.mhlw.go.jp', 'www.check-roudou.mhlw.go.jp'].includes(url.hostname));
     }
   }
 });
@@ -53,7 +55,7 @@ test('guide artwork is unique per topic, lightweight and displayed without cropp
     total += asset.length;
     assert.equal(manifest.assets.find((entry: { id: string }) => entry.id === guide.id)?.file, `${guide.id}-v1.webp`);
   }
-  assert.ok(total < 350_000);
+  assert.ok(total < 400_000);
   const view = render(<App page="guide" />);
   for (const image of view.container.querySelectorAll('.guide-card > img')) {
     assert.equal(image.getAttribute('width'), '1200');
@@ -68,7 +70,7 @@ test('guide artwork is unique per topic, lightweight and displayed without cropp
 });
 
 test('search ANDs words, combines categories, accepts ё/е and never interprets markup', () => {
-  assert.equal(filterGuides('', 'all', 'ru').length, 6);
+  assert.equal(filterGuides('', 'all', 'ru').length, 9);
   assert.equal(filterGuides('', 'language', 'ru').length, 2);
   assert.deepEqual(filterGuides('банк связь', 'arrival', 'ru').map(g => g.id), ['daily-life']);
   assert.equal(filterGuides('банк связь', 'language', 'ru').length, 0);
@@ -80,7 +82,7 @@ test('search ANDs words, combines categories, accepts ё/е and never interprets
 test('hub filtering, no-results and reset work without network requests or writes', () => {
   globalThis.fetch = async () => { throw new Error('No browsing-time network requests allowed'); };
   const view = render(<App page="guide" />);
-  assert.equal(view.container.querySelectorAll('.guide-card').length, 6);
+  assert.equal(view.container.querySelectorAll('.guide-card').length, 9);
   fireEvent.click(view.getByRole('button', { name: 'После приезда' }));
   assert.equal(view.container.querySelectorAll('.guide-card').length, 2);
   fireEvent.change(view.getByRole('searchbox'), { target: { value: 'банк' } });
@@ -89,7 +91,7 @@ test('hub filtering, no-results and reset work without network requests or write
   assert.equal(view.container.querySelectorAll('.guide-card').length, 0);
   assert.ok(view.getByText(guideCopy.ru.empty));
   fireEvent.click(view.getAllByRole('button', { name: 'Сбросить фильтры' })[0]!);
-  assert.equal(view.container.querySelectorAll('.guide-card').length, 6);
+  assert.equal(view.container.querySelectorAll('.guide-card').length, 9);
 });
 
 test('deep links, language changes and Back preserve the selected guide and hub filters', async () => {
@@ -184,4 +186,102 @@ test('production guide has real content and no legacy scripts or inline handlers
   for (const guide of guides) assert.ok(html.includes(guide.title.ru));
   assert.doesNotMatch(html, /<script(?![^>]*\bsrc=)[^>]*>|\bon(?:click|change|submit)=/i);
   assert.doesNotMatch(html, /assets\/js\/(script|site-ui|account)\.js/);
+});
+
+test('work guides filter together and resume examples have original text and romaji', async () => {
+  assert.deepEqual(filterGuides('', 'work', 'ru').map(g => g.id), ['job-search', 'resume', 'job-offer']);
+  const view = render(<App page="guide" />);
+  fireEvent.click(view.getByRole('button', { name: 'Работа' }));
+  assert.equal(view.container.querySelectorAll('.guide-card').length, 3);
+  fireEvent.change(view.getByRole('searchbox'), { target: { value: 'резюме' } });
+  assert.equal(view.container.querySelectorAll('.guide-card').length, 1);
+  await go('resume');
+  const examples = view.container.querySelector<HTMLDetailsElement>('.guide-examples')!;
+  assert.equal(examples.open, false);
+  assert.equal(examples.querySelectorAll('section').length, 2);
+  assert.equal(examples.querySelectorAll('[lang="ja-Latn"]').length, 2);
+  for (const item of guides.find(g => g.id === 'resume')!.examples!.items) {
+    assert.ok(item.japanese); assert.ok(item.romaji);
+    for (const language of ['ru', 'en', 'jp'] as const) assert.ok(item.meaning[language] && item.title[language]);
+  }
+  fireEvent.click(view.getByRole('button', { name: '日本語' }));
+  assert.equal(examples.querySelectorAll('[lang="ja-Latn"]').length, 0);
+});
+
+test('work route links lead to the matching guides at summary and individual stages', async () => {
+  const view = render(<GuideLinks language="ru" kind="work" />);
+  assert.deepEqual([...view.container.querySelectorAll('a')].map(a => a.getAttribute('href')), ['guide.html#job-search', 'guide.html#resume', 'guide.html#job-offer']);
+  const source = await readFile('assets/js/work-guide.js', 'utf8');
+  assert.ok(source.includes('[[search,"job-search"],[docs,"resume"],[offer,"job-offer"]]'));
+});
+
+test('job-search channels are direct HTTPS links with safe new-tab attributes', () => {
+  w.history.replaceState(null, '', '/guide.html#job-search');
+  const view = render(<App page="guide" />);
+  const links = [...view.container.querySelectorAll<HTMLAnchorElement>('.guide-step-links a')];
+  assert.deepEqual(links.map(a => new URL(a.href).hostname), ['www.careercross.com', 'www.daijob.com', 'www.hellowork.mhlw.go.jp']);
+  for (const link of links) {
+    assert.equal(new URL(link.href).protocol, 'https:');
+    assert.equal(link.target, '_blank');
+    assert.equal(link.rel, 'noopener noreferrer');
+  }
+});
+
+test('feedback is bounded and encoded with a fixed recipient and no private page URL', () => {
+  const guide = guides.find(g => g.id === 'job-offer')!;
+  assert.equal(prepareFeedback(guide, 'ru', '   \n'), null);
+  const hostile = 'Вопрос? &bcc=other@example.test\r\nBcc: injected@example.test <img src=x>';
+  const draft = prepareFeedback(guide, 'ru', hostile)!;
+  const uri = new URL(draft.href);
+  assert.equal(uri.protocol, 'mailto:');
+  assert.equal(uri.pathname, feedbackEmail);
+  assert.deepEqual([...uri.searchParams.keys()], ['subject', 'body']);
+  assert.ok(uri.searchParams.get('body')!.endsWith(hostile));
+  assert.ok(draft.body.includes('/guide.html#job-offer'));
+  assert.doesNotMatch(draft.body, /127\.0\.0\.1|token=|updated=/);
+  const long = prepareFeedback(guide, 'en', 'x'.repeat(feedbackLimit - 1) + '😀tail')!;
+  assert.ok(long.body.endsWith('x'.repeat(feedbackLimit - 1) + '\uFFFD'));
+});
+
+test('feedback prepares but never sends; editing invalidates the draft and navigation clears it', async () => {
+  let requests = 0;
+  globalThis.fetch = async () => { requests++; throw new Error('No automatic submissions'); };
+  w.history.replaceState(null, '', '/guide.html#resume');
+  const view = render(<App page="guide" />);
+  const details = view.container.querySelector<HTMLDetailsElement>('.guide-feedback')!;
+  assert.equal(details.open, false);
+  details.open = true;
+  fireEvent.click(view.getByRole('button', { name: feedbackCopy.ru.prepare }));
+  assert.ok(view.getByText(feedbackCopy.ru.empty));
+  const question = view.getByLabelText(feedbackCopy.ru.label);
+  fireEvent.change(question, { target: { value: 'Как описать учебный проект?' } });
+  fireEvent.click(view.getByRole('button', { name: feedbackCopy.ru.prepare }));
+  assert.ok(view.getByText(feedbackCopy.ru.ready));
+  assert.ok(view.getByRole('link', { name: /Открыть почту/ }).getAttribute('href')!.startsWith('mailto:' + feedbackEmail));
+  assert.ok(view.getByLabelText(feedbackCopy.ru.draft));
+  await act(async () => fireEvent.click(view.getByRole('button', { name: feedbackCopy.ru.copy })));
+  assert.ok(view.getByText(feedbackCopy.ru.fallback));
+  fireEvent.click(view.getByRole('button', { name: 'English' }));
+  assert.equal((view.getByLabelText(feedbackCopy.en.label) as HTMLTextAreaElement).value, 'Как описать учебный проект?');
+  assert.ok(view.getByText(feedbackCopy.en.ready));
+  fireEvent.change(view.getByLabelText(feedbackCopy.en.label), { target: { value: 'Changed question' } });
+  assert.equal(view.queryByRole('link', { name: /Open email/ }), null);
+  assert.equal(requests, 0);
+  assert.ok(![...Array(w.localStorage.length)].some((_, i) => w.localStorage.getItem(w.localStorage.key(i)!)?.includes('Changed question')));
+  await go('job-offer');
+  (view.container.querySelector('.guide-feedback') as HTMLDetailsElement).open = true;
+  assert.equal((view.getByLabelText(feedbackCopy.en.label) as HTMLTextAreaElement).value, '');
+});
+
+test('all guide IDs are in the dedicated account filter, separate from schools', async () => {
+  const { default: vm } = await import('node:vm');
+  const sandbox: { JSGPlanner?: { saved: (items: unknown[], type?: string, search?: string) => { itemKey: string }[] } } = {};
+  vm.runInNewContext(await readFile('assets/js/planner-model.js', 'utf8'), sandbox);
+  const saved = sandbox.JSGPlanner!.saved;
+  const items = [...guideIds.map(id => ({ itemType: 'study', itemKey: 'guide:' + id, title: id })), { itemType: 'study', itemKey: 'university:x', title: 'School' }, { itemType: 'school', itemKey: 'x', title: 'Language school' }];
+  assert.equal(saved(items).length, 11);
+  assert.equal(saved(items, 'guides').length, 9);
+  assert.equal(saved(items, 'schools').length, 2);
+  assert.equal(saved(items, 'guides', 'resume')[0]!.itemKey, 'guide:resume');
+  assert.equal(saved([{ itemType: 'study', itemKey: 'guide:unknown', title: 'Fake' }], 'guides').length, 0);
 });
