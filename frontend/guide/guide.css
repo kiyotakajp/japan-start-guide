@@ -25,7 +25,7 @@
 .guide-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 20px; }
 .guide-card { display: flex; flex-direction: column; min-width: 0; border: 1px solid var(--ui-line); border-radius: 18px; overflow: hidden; background: var(--ui-surface); text-decoration: none; box-shadow: var(--ui-shadow); transition: border-color .15s ease; }
 .guide-card:hover { border-color: var(--ui-accent); }
-.guide-card > img { width: 100%; height: 138px; object-fit: cover; object-position: center 48%; }
+.guide-card > img { width: 100%; height: 138px; object-fit: contain; object-position: center; background: #1c2237; }
 .guide-card > div { display: flex; flex-direction: column; flex: 1; padding: 20px; gap: 10px; }
 .guide-card h2 { font-size: 20px; overflow-wrap: normal; word-break: normal; }
 .guide-card p { color: var(--ui-muted); font-size: 14px; line-height: 1.6; }
@@ -35,7 +35,7 @@
 .guide-empty { padding: 36px 0; display: grid; gap: 16px; justify-items: start; }
 .guide-article-head { display: grid; grid-template-columns: minmax(0,1fr) 250px; gap: 36px; align-items: center; margin: 20px 0 32px; }
 .guide-article-head h1 { margin: 10px 0 16px; max-width: 800px; }
-.guide-article-head img { width: 100%; height: 172px; border-radius: 18px; object-fit: cover; }
+.guide-article-head img { width: 100%; height: 172px; border-radius: 18px; object-fit: contain; background: #1c2237; }
 .guide-main .guide-summary { color: var(--ui-ink); font-size: 18px; line-height: 1.6; margin-bottom: 12px; max-width: 740px; }
 .guide-reading { display: grid; grid-template-columns: minmax(0,1fr) 280px; gap: 32px; align-items: start; padding: 28px; border: 1px solid var(--ui-line); border-radius: 18px; background: var(--ui-surface); }
 .guide-reading > div { min-width: 0; }
@@ -53,7 +53,7 @@
 .guide-aside { border-left: 1px solid var(--ui-line); padding-left: 24px; }
 .guide-aside h2 { font-size: 16px; margin-bottom: 12px; }
 .guide-related { display: flex; align-items: center; gap: 12px; padding: 12px 0; text-decoration: none; font-size: 14px; font-weight: 650; }
-.guide-related img { flex: 0 0 70px; width: 70px; height: 54px; object-fit: cover; border-radius: 8px; }
+.guide-related img { flex: 0 0 70px; width: 70px; height: 54px; object-fit: contain; background: #1c2237; border-radius: 8px; }
 .guide-aside .guide-sources { margin: 0 0 18px; padding-left: 18px; font-size: 13px; overflow-wrap: anywhere; }
 .guide-sources li { margin-bottom: 10px; }
 .guide-aside h2:not(:first-child) { margin-top: 30px; }

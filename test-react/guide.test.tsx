@@ -40,6 +40,33 @@ test('six guides have distinct IDs, complete localized copy, assets, dates and o
   }
 });
 
+test('guide artwork is unique per topic, lightweight and displayed without cropping', async () => {
+  const manifest = JSON.parse(await readFile('assets/images/guide/manifest.json', 'utf8'));
+  assert.equal(new Set(guides.map(guide => guide.image)).size, guides.length);
+  let total = 0;
+  for (const guide of guides) {
+    assert.equal(guide.image, `assets/images/guide/${guide.id}-v1.webp`);
+    const asset = await readFile(guide.image);
+    assert.equal(asset.toString('ascii', 0, 4), 'RIFF');
+    assert.equal(asset.toString('ascii', 8, 12), 'WEBP');
+    assert.ok(asset.length < 100_000);
+    total += asset.length;
+    assert.equal(manifest.assets.find((entry: { id: string }) => entry.id === guide.id)?.file, `${guide.id}-v1.webp`);
+  }
+  assert.ok(total < 350_000);
+  const view = render(<App page="guide" />);
+  for (const image of view.container.querySelectorAll('.guide-card > img')) {
+    assert.equal(image.getAttribute('width'), '1200');
+    assert.equal(image.getAttribute('height'), '400');
+    assert.equal(image.getAttribute('alt'), '');
+  }
+  const css = await readFile('frontend/guide/guide.css', 'utf8');
+  for (const selector of ['.guide-card > img', '.guide-article-head img', '.guide-related img']) {
+    const rule = css.slice(css.indexOf(selector)).split('}')[0]!;
+    assert.match(rule, /object-fit: contain/);
+  }
+});
+
 test('search ANDs words, combines categories, accepts ё/е and never interprets markup', () => {
   assert.equal(filterGuides('', 'all', 'ru').length, 6);
   assert.equal(filterGuides('', 'language', 'ru').length, 2);

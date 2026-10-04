@@ -30,7 +30,7 @@ function Article({ guide }: { guide: Guide }) {
         <p className="guide-summary">{guide.summary[language]}</p>
         <p className="guide-meta">{guide.audience[language]} · {c.checked}: <time dateTime={guide.checked}>{guide.checked.split('-').reverse().join('.')}</time></p>
       </div>
-      <img src={guide.image} alt="" width="768" height="512" />
+      <img src={guide.image} alt="" width="1200" height="400" />
     </header>
     <div className="guide-reading">
       <div>
@@ -47,7 +47,7 @@ function Article({ guide }: { guide: Guide }) {
       </div>
       <aside className="guide-aside">
         <h2>{c.related}</h2>
-        {guide.related.map(id => { const item = guides.find(g => g.id === id)!; return <a className="guide-related" href={guideHref(id)} key={id}><img src={item.image} alt="" width="90" height="60" /><span>{item.title[language]} <span aria-hidden="true">↗</span></span></a>; })}
+        {guide.related.map(id => { const item = guides.find(g => g.id === id)!; return <a className="guide-related" href={guideHref(id)} key={id}><img src={item.image} alt="" width="90" height="30" /><span>{item.title[language]} <span aria-hidden="true">↗</span></span></a>; })}
         <h2>{c.sources}</h2>
         <ul className="guide-sources">{guide.sources.map(source => <li key={source.url}><a href={source.url} target="_blank" rel="noopener noreferrer">{source.title} ↗</a></li>)}</ul>
         <p className="guide-meta">{c.note}</p>
@@ -92,7 +92,7 @@ export function GuidePage() {
       </section>
       <p className="guide-count" role="status" aria-live="polite">{c.found} {items.length}</p>
       <div className="guide-grid" id="guides">{items.map(guide => <a className={`guide-card guide-card-${guide.category}`} href={guideHref(guide.id)} key={guide.id}>
-        <img src={guide.image} alt="" width="768" height="512" loading="lazy" decoding="async" />
+        <img src={guide.image} alt="" width="1200" height="400" loading="lazy" decoding="async" />
         <div><span className="guide-kicker">{categories[guide.category][language]}</span><h2>{guide.title[language]}</h2><p>{guide.summary[language]}</p><span className="guide-card-action">{c.read} <span aria-hidden="true">→</span></span></div>
       </a>)}</div>
       {!items.length && <div className="guide-empty"><p>{c.empty}</p><button className="btn btn-secondary" type="button" onClick={reset}>{c.reset}</button></div>}

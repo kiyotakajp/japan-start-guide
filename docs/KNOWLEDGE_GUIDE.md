@@ -3,8 +3,12 @@
 Entry: `guide.html`. React + TypeScript, prerendered through the existing build.
 Six original guides cover admissions, COE/visa/status, JLPT, EJU, arrival and
 everyday services. RU/EN/JP copy lives in `frontend/guide/content.ts` and `copy.ts`.
-No EasyTravel text or images have been imported. Existing project illustrations
-are reused. Official links and editorial check dates are attached to each guide.
+No EasyTravel text or images have been imported. Six original, topic-specific
+editorial illustrations live in `assets/images/guide/`; their built-in image_gen
+prompts are recorded in `manifest.json`. The 1200 × 400 WebP banners total about
+242 KB and use contain-fit in cards, article headers and related links so that
+the objects are not cropped. Route-goal artwork is unchanged. Official links
+and editorial check dates are attached to each guide.
 
 ## Content policy
 
