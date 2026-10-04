@@ -209,6 +209,7 @@
         form.addEventListener("submit", event => event.preventDefault());
         confirm.addEventListener("click", () => { state.confirmed = Boolean(state.school); update(); onChange({ ...state }, c.changed, c.storage); });
         section.querySelector("[data-print-plan]").addEventListener("click", () => root.print());
+        root.JSGRouteLanguages?.guideLinks?.(section, lang, "study");
         schoolLink();
         update();
         return { state: () => ({ ...state }), selected: () => Boolean(state.school && state.confirmed), title: () => `${displayName(currentSchool())} · ${state.months} ${c.month}`.slice(0, 180), tasks: () => c.stages.map(title => `${title} — ${displayName(currentSchool())}`.slice(0, 200)), selectSchool(id) { const school = list.find(x => x.id === id && x.id); if (!school) return; section.scrollIntoView({ block: "start", behavior: "auto" }); if (!cities(school).includes(state.city)) { form.elements.city.focus(); picker.textContent = choices.city; return; } form.elements.school.value = id; changed({ target: form.elements.school }); form.elements.school.focus(); }, label: c.choose };

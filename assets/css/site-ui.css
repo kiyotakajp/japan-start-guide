@@ -1,4 +1,8 @@
 /* Shared visual system. Loaded last; legacy feature layouts stay intact. */
+.route-guide-links { border-top: 1px solid var(--ui-line); padding-top: 18px; margin-top: 24px; font-size: 14px; }
+.route-guide-links strong { color: var(--ui-ink); display: block; margin-bottom: 8px; }
+.route-guide-links > div { display: flex; flex-wrap: wrap; gap: 8px 20px; }
+.route-guide-links a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ui-accent); text-underline-offset: 4px; }
 .account-sync-notice { position: fixed; z-index: 3000; inset-inline: 16px; bottom: max(16px, env(safe-area-inset-bottom)); margin-inline: auto; width: fit-content; max-width: min(540px, calc(100% - 32px)); box-sizing: border-box; padding: 18px; border: 1px solid var(--ui-line); border-radius: 14px; background: var(--ui-surface); color: var(--ui-ink); box-shadow: 0 8px 32px rgb(0 0 0 / .2); font-size: .875rem; line-height: 1.6; overflow-wrap: anywhere; }
 .account-sync-notice p { margin: 0 0 10px; }
 .account-sync-notice { max-height: calc(100dvh - 32px); overflow-y: auto; }

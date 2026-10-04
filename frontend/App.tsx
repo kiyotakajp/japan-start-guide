@@ -5,6 +5,7 @@ import { SiteFooter } from './components/SiteFooter';
 import { PreferencesProvider, usePreferences } from './lib/i18n';
 import { HomePage } from './pages/HomePage';
 import { ServicesPage } from './pages/ServicesPage';
+import { GuidePage } from './guide/GuidePage';
 import { pageConfig } from './pages';
 import type { Page } from './pages';
 
@@ -26,7 +27,7 @@ export function App({ page }: { page: Page }) {
   return <ErrorBoundary><PreferencesProvider>
     <Metadata page={page} />
     <SiteHeader page={pageConfig[page].file} />
-    {page === 'home' ? <HomePage /> : <ServicesPage />}
+    {page === 'home' ? <HomePage /> : page === 'guide' ? <GuidePage /> : <ServicesPage />}
     <SiteFooter />
   </PreferencesProvider></ErrorBoundary>;
 }

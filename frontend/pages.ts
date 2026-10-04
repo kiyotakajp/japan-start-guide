@@ -1,6 +1,7 @@
 import type { MessageKey } from './lib/i18n';
 
 export const pageConfig = {
+  guide: { file: 'guide.html', bodyClass: 'site-refresh guide-page', title: 'pageTitleGuide', description: 'metaDescriptionGuide', styles: [] },
   home: { file: 'index.html', bodyClass: 'site-refresh index-page', title: 'pageTitleHome', description: 'metaDescriptionHome', styles: ['home-start.css'] },
   services: { file: 'services.html', bodyClass: 'site-refresh services-page', title: 'pageTitleServices', description: 'metaDescriptionServices', styles: [] },
 } as const satisfies Record<string, { file: string; bodyClass: string; title: MessageKey; description: MessageKey; styles: readonly string[] }>;

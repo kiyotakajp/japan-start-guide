@@ -795,6 +795,7 @@ function renderEntries() {
 
 // One destination policy for the full collection and its dashboard shortcuts.
 function savedItemDestination(saved) {
+    if (saved.itemType === "study" && /^guide:(admission|coe|jlpt|eju|arrival|daily-life)$/.test(saved.itemKey)) return { href: `guide.html#${saved.itemKey.slice(6)}`, key: "openGuide" };
     if (saved.itemType === "route" && /^personal:(study|work|move|travel)$/.test(saved.itemKey)) return { href: `personal-route.html?saved=${encodeURIComponent(saved.itemKey.slice(9))}#result`, key: "openSavedRoute" };
     if (saved.itemType === "video") return { href: `videos.html#${encodeURIComponent(saved.itemKey)}`, key: "openVideo" };
     const external = JSGPlanner.safeLink(saved.metadata?.url);
@@ -832,7 +833,9 @@ function renderSavedItems() {
         const title = document.createElement("strong");
         title.textContent = saved.title;
         const meta = document.createElement("small");
-        const typeLabel = accountT(`savedType${saved.itemType[0].toUpperCase()}${saved.itemType.slice(1)}`);
+        const typeLabel = saved.itemType === "study" && /^guide:(admission|coe|jlpt|eju|arrival|daily-life)$/.test(saved.itemKey)
+            ? ({ ru: "Памятка", en: "Guide", jp: "ガイド" }[currentLanguage] || "Guide")
+            : accountT(`savedType${saved.itemType[0].toUpperCase()}${saved.itemType.slice(1)}`);
         meta.textContent = [typeLabel, typeof savedCity === "string" ? window.JSGGuideCatalog?.cityLabel(savedCity, currentLanguage) || savedCity : ""].filter((value) => typeof value === "string" && value).join(" · ");
         copy.append(title, meta);
         if (typeof saved.metadata?.note === "string" && saved.metadata.note) {

@@ -3,6 +3,7 @@ import { hydrateRoot } from 'react-dom/client';
 import { App } from './App';
 import { isPage } from './pages';
 import './react.css';
+import './guide/guide.css';
 
 const root = document.getElementById('react-root');
 const page = root?.dataset.page;

@@ -1,6 +1,9 @@
 // Copy preserved from the existing RU/EN/JP pages. Edit this file for React pages.
 export const messages = {
   "ru": {
+    "navGuide": "Гид",
+    "pageTitleGuide": "Гид по Японии | Japan Start Guide",
+    "metaDescriptionGuide": "Поступление, COE, JLPT и EJU, первые шаги после переезда. Короткие памятки с официальными источниками.",
     "contactsText": "Видео, новости проекта и связь со мной — выбирай удобный способ.",
     "contactsTitle": "Контакты",
     "heroBtnStart": "Подобрать личный маршрут",
@@ -151,6 +154,9 @@ export const messages = {
     "videoTitle": "Проект от человека, который сам прошёл этот путь"
   },
   "en": {
+    "navGuide": "Guide",
+    "pageTitleGuide": "Japan guide | Japan Start Guide",
+    "metaDescriptionGuide": "Admissions, COE, JLPT and EJU, and your first steps after moving. Short guides with official sources.",
     "contactsText": "Videos, project updates and ways to get in touch — choose what works for you.",
     "contactsTitle": "Contacts",
     "heroBtnStart": "Build my personal route",
@@ -301,6 +307,9 @@ export const messages = {
     "videoTitle": "A project by someone who has walked this path"
   },
   "jp": {
+    "navGuide": "ガイド",
+    "pageTitleGuide": "日本ガイド | Japan Start Guide",
+    "metaDescriptionGuide": "出願、COE、JLPT・EJU、来日後の手続き。公式情報と一緒に確認する短いガイド。",
     "contactsText": "動画、プロジェクトの最新情報、お問い合わせはこちら。",
     "contactsTitle": "連絡先",
     "heroBtnStart": "自分のルートを作る",

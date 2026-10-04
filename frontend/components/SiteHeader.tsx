@@ -7,6 +7,7 @@ const links: readonly { href: string; key: MessageKey }[] = [
   { href: 'move.html', key: 'navMove' },
   { href: 'map.html', key: 'navMap' },
   { href: 'travel.html', key: 'navTravel' },
+  { href: 'guide.html', key: 'navGuide' },
   { href: 'videos.html', key: 'navVideos' },
   { href: 'services.html', key: 'navServices' },
   { href: 'account.html', key: 'navAccount' },

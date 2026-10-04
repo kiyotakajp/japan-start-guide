@@ -1,11 +1,13 @@
 import { usePreferences } from '../lib/i18n';
+import { guideCopy } from '../guide/copy';
 
 function fallbackVideoPreview(image: HTMLImageElement) {
   if (image.src.endsWith('/maxresdefault.jpg')) image.src = 'https://i.ytimg.com/vi/PptECX9lbSs/hqdefault.jpg';
 }
 
 export function HomePage() {
-  const { t } = usePreferences();
+  const { t, language } = usePreferences();
+  const guide = guideCopy[language];
   return (
   <main id="siteMain" tabIndex={-1}>
     <section className="hero ui-home-hero">
@@ -70,6 +72,7 @@ export function HomePage() {
             <span className="journey-link">{t("pathTravelBtn")}</span>
           </a>
         </div>
+        <div className="home-knowledge-link"><div><h3>{guide.title}</h3><p>{guide.homeText}</p></div><a href="guide.html">{guide.open} →</a></div>
       </div>
     </section>
     <section className="section ui-video-feature">

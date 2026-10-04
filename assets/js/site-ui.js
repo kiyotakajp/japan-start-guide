@@ -4,6 +4,14 @@
     const header = document.querySelector(".site-refresh .header");
     const toggle = header?.querySelector(".site-menu-toggle");
     if (!header || !toggle) return;
+    // Legacy pages share the same guide entry as the React header.
+    const guideNav = header.querySelector('.nav a[href="guide.html"]') || document.createElement("a");
+    guideNav.href = "guide.html";
+    if (!guideNav.parentElement) header.querySelector('.nav a[href="videos.html"]')?.before(guideNav);
+    const guideLabels = { ru: "Гид", en: "Guide", jp: "ガイド" };
+    const syncGuideLabel = () => { guideNav.textContent = guideLabels[document.documentElement.lang === "ja" ? "jp" : document.documentElement.lang] || guideLabels.ru; };
+    syncGuideLabel();
+    window.addEventListener("languageChanged", syncGuideLabel);
     const mobile = window.matchMedia?.("(max-width: 1100px)");
     const text = (key) => window.appI18n?.t(key) || key;
     function syncLabel() {

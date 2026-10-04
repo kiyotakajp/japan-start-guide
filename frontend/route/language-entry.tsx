@@ -9,6 +9,7 @@ import type { ProfileAnswers } from './optional-answers';
 import { ResultSummary, resultCopy } from './result-summary';
 import type { ResultSummaryProps } from './result-summary';
 import { WorkRegionPicker } from '../work/WorkRegionPicker';
+import { GuideLinks } from '../guide/GuideLinks';
 import type { PickerProps } from '../work/WorkRegionPicker';
 import { fields as workFields, normalizePreferences, specialties } from '../work/regions';
 export { normalizePreferences as normalizeWorkRegions, workCities } from '../work/regions';
@@ -39,6 +40,12 @@ export function unmount(host: Element | null) {
 export function summary(host: HTMLElement, props: ResultSummaryProps) {
   host.dataset.summaryRoot = '';
   render(host, <ResultSummary {...props} />);
+}
+export function guideLinks(container: HTMLElement, language: Language, kind: 'study' | 'work') {
+  const host = document.createElement('div');
+  host.dataset.summaryRoot = '';
+  container.append(host);
+  render(host, <GuideLinks language={language} kind={kind} />);
 }
 export function unmountSummaries(container: Element) {
   container.querySelectorAll('[data-summary-root], [data-work-regions-root]').forEach(unmount);
