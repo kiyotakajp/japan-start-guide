@@ -7,8 +7,13 @@ RU/EN/JP copy lives in `frontend/guide/content.ts`, `work-content.ts` and `copy.
 No EasyTravel text or images have been imported. Nine original, topic-specific
 editorial illustrations live in `assets/images/guide/`; their built-in image_gen
 prompts are recorded in `manifest.json`. The 1200 × 400 WebP banners total about
-349 KB and use contain-fit in cards, article headers and related links so that
-the objects are not cropped. Route-goal artwork is unchanged. Official links
+547 KB and use contain-fit in cards, article headers and related links so that
+the subjects are not cropped. Each guide owns one unique v2 scene: campus gate,
+airport, language study, exam room, municipal counter, new apartment, employers
+in a city, CV on a laptop, and employment-terms discussion. Compositions vary
+instead of repeating a stationery still life. SHA-256 checks reject identical
+image data even when filenames differ. Previous v1 files/prompts are preserved
+in `manifest-v1.json`. Route-goal artwork is unchanged. Official links
 and editorial check dates are attached to each guide.
 
 ## Content policy

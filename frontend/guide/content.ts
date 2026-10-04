@@ -32,7 +32,7 @@ const living = { title: 'ISA · Living and Working Guidebook', url: 'https://www
 const checked = '2026-10-04';
 export const guides: readonly Guide[] = [
   {
-    id: 'admission', category: 'study', image: 'assets/images/guide/admission-v1.webp', checked,
+    id: 'admission', category: 'study', image: 'assets/images/guide/admission-v2.webp', checked,
     title: l('Школа выбрана. Как поступить?', 'School chosen. What next?', '学校を選んだら、何をする？'),
     summary: l('Сначала получи правила конкретной программы. Потом готовь документы и бюджет — не наоборот.', 'Get the programme’s admission rules first. Then prepare your documents and budget.', 'まず志望課程の募集要項を入手し、その後に書類と予算を準備しましょう。'),
     audience: l('Для тех, кто планирует учёбу', 'For prospective students', '留学を計画している方へ'),
@@ -46,7 +46,7 @@ export const guides: readonly Guide[] = [
     sources: [timeline, immigration], related: ['coe', 'eju'], action: { title: l('Вернуться к подбору', 'Build my route', 'ルートを作る'), href: 'personal-route.html' },
   },
   {
-    id: 'coe', category: 'study', image: 'assets/images/guide/coe-v1.webp', checked,
+    id: 'coe', category: 'study', image: 'assets/images/guide/coe-v2.webp', checked,
     title: l('COE, виза и статус: в чём разница?', 'COE, visa and residence status', 'COE・ビザ・在留資格の違い'),
     summary: l('Это разные этапы. COE помогает при визовой заявке, но не гарантирует выдачу визы.', 'These are different stages. A COE supports a visa application but does not guarantee a visa.', 'それぞれ別の手続きです。COEは査証申請を円滑にしますが、発給を保証しません。'),
     audience: l('Для поступающих из-за рубежа', 'For applicants outside Japan', '海外から出願する方へ'),
@@ -60,7 +60,7 @@ export const guides: readonly Guide[] = [
     sources: [immigration, { title: 'MOFA · Student visa', url: 'https://www.mofa.go.jp/j_info/visit/visa/long/visa6.html' }], related: ['admission', 'arrival'], action: { title: l('Посмотреть учебные варианты', 'Explore study options', '留学先を探す'), href: 'move.html#study' },
   },
   {
-    id: 'jlpt', category: 'language', image: 'assets/images/guide/jlpt-v1.webp', checked,
+    id: 'jlpt', category: 'language', image: 'assets/images/guide/jlpt-v2.webp', checked,
     title: l('JLPT: что означают N5–N1?', 'JLPT: what do N5–N1 mean?', 'JLPTのN5〜N1とは？'),
     summary: l('Пять уровней: N5 — самый простой, N1 — самый сложный. Сертификат не заменяет разговорную практику.', 'Five levels: N5 is the easiest, N1 the most difficult. A certificate does not replace speaking practice.', 'N5が最も易しく、N1が最も難しい5段階の試験です。合格証は会話練習の代わりにはなりません。'),
     audience: l('Для учёбы, работы и своего плана языка', 'For study, work and language planning', '進学・就職・学習計画に'),
@@ -74,7 +74,7 @@ export const guides: readonly Guide[] = [
     sources: [jlpt, { title: 'JLPT · Sample questions', url: 'https://www.jlpt.jp/e/samples/forlearners.html' }], related: ['eju', 'admission'], action: { title: l('Найти языковую школу', 'Find a language school', '日本語学校を探す'), href: 'move.html#study' },
   },
   {
-    id: 'eju', category: 'language', image: 'assets/images/guide/eju-v1.webp', checked,
+    id: 'eju', category: 'language', image: 'assets/images/guide/eju-v2.webp', checked,
     title: l('EJU или JLPT: что нужно для вуза?', 'EJU or JLPT for university?', '大学進学にはEJU？ JLPT？'),
     summary: l('EJU оценивает готовность к учёбе: японский и базовые академические знания. Набор предметов определяет вуз.', 'EJU assesses Japanese and basic academic skills for study. The university specifies the required subjects.', 'EJUは日本語力と基礎学力を測る試験。必要な科目は大学が指定します。'),
     audience: l('Для будущих абитуриентов вузов', 'For prospective university applicants', '大学進学を考える方へ'),
@@ -88,7 +88,7 @@ export const guides: readonly Guide[] = [
     sources: [eju, { title: 'JASSO · Examinations', url: 'https://www.studyinjapan.go.jp/en/planning/examination/' }], related: ['jlpt', 'admission'], action: { title: l('Сравнить учебные города', 'Compare study cities', '留学先の都市を比較'), href: 'map.html' },
   },
   {
-    id: 'arrival', category: 'arrival', image: 'assets/images/guide/arrival-v1.webp', checked,
+    id: 'arrival', category: 'arrival', image: 'assets/images/guide/arrival-v2.webp', checked,
     title: l('Первые шаги после переезда', 'First steps after moving', '来日後の最初の手続き'),
     summary: l('Начни с документов и регистрации адреса. Бытовые дела удобнее решать после этого.', 'Start with residence documents and address registration, then organise everyday services.', '在留書類と住所登録から始め、その後に生活の手続きを進めましょう。'),
     audience: l('Для переезда, не туристической поездки', 'For residents, not tourist visits', '居住目的で来日する方へ（観光を除く）'),
@@ -102,7 +102,7 @@ export const guides: readonly Guide[] = [
     sources: [immigration, living, { title: 'JASSO · Insurance', url: 'https://www.studyinjapan.go.jp/en/life/insurance/' }], related: ['daily-life', 'coe'], action: { title: l('Открыть мой кабинет', 'Open my account', 'マイページを開く'), href: 'account.html#tasks' },
   },
   {
-    id: 'daily-life', category: 'arrival', image: 'assets/images/guide/daily-life-v1.webp', checked,
+    id: 'daily-life', category: 'arrival', image: 'assets/images/guide/daily-life-v2.webp', checked,
     title: l('Жильё, телефон и банк: без спешки', 'Housing, phone and bank essentials', '住まい・携帯・銀行の準備'),
     summary: l('Короткий список вопросов перед оформлением услуг. Не всё обязательно решать в первый день.', 'Questions to ask before signing up for everyday services. Not everything needs to happen on day one.', '契約前に確認したいことを整理。すべてを初日に済ませる必要はありません。'),
     audience: l('Для обустройства на месте', 'For settling in', '生活を整えるために'),

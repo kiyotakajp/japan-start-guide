@@ -8,7 +8,7 @@ const conditions = { title: 'MHLW · Working conditions / multilingual', url: 'h
 
 export const workGuides: readonly Guide[] = [
   {
-    id: 'job-search', category: 'work', image: 'assets/images/guide/job-search-v1.webp', checked,
+    id: 'job-search', category: 'work', image: 'assets/images/guide/job-search-v2.webp', checked,
     title: l('Где искать работу в Японии?', 'Where to look for work in Japan', '日本で仕事を探すには'),
     summary: l('Три канала поиска и короткая проверка вакансии перед откликом.', 'Three search channels and a quick check before applying.', '3つの探し方と、応募前の確認事項。'),
     audience: l('Для студентов и тех, кто планирует работу', 'For students and prospective workers', '留学生・就職を考えている方へ'),
@@ -23,7 +23,7 @@ export const workGuides: readonly Guide[] = [
     related: ['resume', 'job-offer'], action: { title: l('Сравнить регионы для работы', 'Compare work regions', '仕事の地域を比較'), href: 'map.html?mode=work' },
   },
   {
-    id: 'resume', category: 'work', image: 'assets/images/guide/resume-v1.webp', checked,
+    id: 'resume', category: 'work', image: 'assets/images/guide/resume-v2.webp', checked,
     title: l('Японское резюме: что подготовить?', 'Preparing a Japanese CV', '日本の応募書類を準備する'),
     summary: l('履歴書 (rirekisho) — общие сведения. 職務経歴書 (shokumu keirekisho) — опыт и навыки подробнее.', 'Rirekisho covers your basic history; shokumu keirekisho explains your experience and skills in detail.', '履歴書は基本情報や経歴、職務経歴書は詳しい経験やスキルを伝える書類です。'),
     audience: l('Перед откликом на вакансию', 'Before applying for a job', '求人への応募前に'),
@@ -45,7 +45,7 @@ export const workGuides: readonly Guide[] = [
     sources: [resume, { title: 'Hello Work · Career history guide (PDF)', url: 'https://www.hellowork.mhlw.go.jp/doc/syokurekisyo_pamphlet.pdf' }, hunting], related: ['job-search', 'job-offer'], action: { title: l('Проверить будущий договор', 'Check a future job offer', '雇用条件を確認する'), href: 'guide.html#job-offer' },
   },
   {
-    id: 'job-offer', category: 'work', image: 'assets/images/guide/job-offer-v1.webp', checked,
+    id: 'job-offer', category: 'work', image: 'assets/images/guide/job-offer-v2.webp', checked,
     title: l('Предложили работу: что проверить?', 'Job offer: what should I check?', '内定後に確認したいこと'),
     summary: l('Сначала письменные условия: деньги, время и обязанности. Потом — решение и расходы на переезд.', 'Get pay, hours and duties in writing before deciding or spending on a move.', '給与・時間・業務を書面で確認してから、就職の判断と転居の支出を考えましょう。'),
     audience: l('До согласия на условия работы', 'Before accepting employment terms', '雇用条件に同意する前に'),

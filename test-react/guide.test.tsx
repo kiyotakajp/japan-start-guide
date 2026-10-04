@@ -1,6 +1,7 @@
 import test, { afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
 import { JSDOM, VirtualConsole } from 'jsdom';
 import { renderToString } from 'react-dom/server';
 import { App } from '../frontend/App';
@@ -45,17 +46,20 @@ test('nine guides have distinct IDs, complete localized copy, assets, dates and 
 test('guide artwork is unique per topic, lightweight and displayed without cropping', async () => {
   const manifest = JSON.parse(await readFile('assets/images/guide/manifest.json', 'utf8'));
   assert.equal(new Set(guides.map(guide => guide.image)).size, guides.length);
+  const hashes = new Set<string>();
   let total = 0;
   for (const guide of guides) {
-    assert.equal(guide.image, `assets/images/guide/${guide.id}-v1.webp`);
+    assert.equal(guide.image, `assets/images/guide/${guide.id}-v2.webp`);
     const asset = await readFile(guide.image);
     assert.equal(asset.toString('ascii', 0, 4), 'RIFF');
     assert.equal(asset.toString('ascii', 8, 12), 'WEBP');
     assert.ok(asset.length < 100_000);
     total += asset.length;
-    assert.equal(manifest.assets.find((entry: { id: string }) => entry.id === guide.id)?.file, `${guide.id}-v1.webp`);
+    hashes.add(createHash('sha256').update(asset).digest('hex'));
+    assert.equal(manifest.assets.find((entry: { id: string }) => entry.id === guide.id)?.file, `${guide.id}-v2.webp`);
   }
-  assert.ok(total < 400_000);
+  assert.equal(hashes.size, guides.length, 'No duplicate image data under different filenames');
+  assert.ok(total < 650_000);
   const view = render(<App page="guide" />);
   for (const image of view.container.querySelectorAll('.guide-card > img')) {
     assert.equal(image.getAttribute('width'), '1200');
