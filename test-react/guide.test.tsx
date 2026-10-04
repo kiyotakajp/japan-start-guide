@@ -10,6 +10,8 @@ import { guideCopy } from '../frontend/guide/copy';
 import { saveGuide } from '../frontend/guide/save';
 import { GuideLinks } from '../frontend/guide/GuideLinks';
 import { feedbackCopy, feedbackEmail, feedbackLimit, prepareFeedback } from '../frontend/guide/feedback';
+import { guideReading, readingCopy, readingFields } from '../frontend/guide/expanded-content';
+import { referenceChecked, sources } from '../frontend/guide/reference-model';
 
 const dom = new JSDOM('<!doctype html><html><head><title></title></head><body></body></html>', { url: 'https://guide.example/guide.html', pretendToBeVisual: true, virtualConsole: new VirtualConsole() });
 const w = dom.window;
@@ -43,7 +45,7 @@ test('nine guides have distinct IDs, complete localized copy, assets, dates and 
   }
 });
 
-test('guide artwork is unique per topic, lightweight and displayed without cropping', async () => {
+test('guide artwork is unique, lightweight and covers its frame without letterboxing', async () => {
   const manifest = JSON.parse(await readFile('assets/images/guide/manifest.json', 'utf8'));
   assert.equal(new Set(guides.map(guide => guide.image)).size, guides.length);
   const hashes = new Set<string>();
@@ -69,8 +71,10 @@ test('guide artwork is unique per topic, lightweight and displayed without cropp
   const css = await readFile('frontend/guide/guide.css', 'utf8');
   for (const selector of ['.guide-card > img', '.guide-article-head img', '.guide-related img']) {
     const rule = css.slice(css.indexOf(selector)).split('}')[0]!;
-    assert.match(rule, /object-fit: contain/);
+    assert.match(rule, /object-fit: cover/);
   }
+  // Fixed equal-width columns overlapped EJU's long subject name at 320px.
+  assert.match(css, /\.guide-table \{[^}]*table-layout: auto/);
 });
 
 test('search ANDs words, combines categories, accepts ё/е and never interprets markup', () => {
@@ -81,6 +85,86 @@ test('search ANDs words, combines categories, accepts ё/е and never interprets
   assert.deepEqual(filterGuides('жильё', 'all', 'ru'), filterGuides('жилье', 'all', 'ru'));
   assert.equal(filterGuides('<img src=x>', 'all', 'ru').length, 0);
   assert.equal(isGuideId('../account.html'), false);
+});
+
+test('every guide has four factual sections, three key facts and complete searchable translations', async () => {
+  assert.deepEqual(Object.keys(guideReading), [...guideIds]);
+  for (const id of guideIds) {
+    const reading = guideReading[id];
+    assert.equal(reading.sections.length, 4);
+    assert.equal(reading.facts.length, 3);
+    assert.equal(new Set(reading.sections.map(section => section.id)).size, 4);
+    assert.equal(reading.checklist.length, 3);
+    for (const section of reading.sections) {
+      assert.match(section.id, /^[a-z][a-z-]+$/);
+      assert.ok(section.sources.length > 0);
+      if (section.table) for (const row of section.table.rows) assert.equal(row.length, section.table.headers.length);
+    }
+    for (const language of ['ru', 'en', 'jp'] as const) {
+      const fields = readingFields(reading);
+      fields.forEach(field => assert.ok(field[language].trim().length > 0));
+      assert.ok(fields.map(field => field[language]).join(' ').length > (language === 'jp' ? 600 : 1500), `${id}/${language} needs substantive answers`);
+      assert.ok(filterGuides(reading.sections[0]!.title[language], 'all', language).some(guide => guide.id === id));
+    }
+  }
+  w.history.replaceState(null, '', '/guide.html#admission');
+  const view = render(<App page="guide" />);
+  assert.equal(view.container.querySelectorAll('.guide-reference-section').length, 4);
+  assert.equal(view.container.querySelectorAll('.guide-facts dd').length, 3);
+  assert.equal(view.container.querySelectorAll('.guide-review li').length, 3);
+  assert.ok(view.getByRole('heading', { name: readingCopy.ru.overview }));
+  fireEvent.click(view.getByRole('button', { name: 'English' }));
+  assert.ok(view.getByText(guideReading.admission.intro.en));
+  fireEvent.click(view.getByRole('button', { name: '日本語' }));
+  assert.ok(view.getByText(guideReading.admission.intro.jp));
+  await go('resume');
+  assert.ok(view.getByText(guideReading.resume.intro.jp));
+});
+
+test('reference sources are primary HTTPS links and review dates are editorial', () => {
+  assert.equal(referenceChecked, '2026-10-05');
+  const hosts = ['www.studyinjapan.go.jp', 'www.jlpt.jp', 'info.jees-jlpt.jp', 'www.jasso.go.jp', 'www.mofa.go.jp', 'www.moj.go.jp', 'www.nenkin.go.jp', 'www.fsa.go.jp', 'www.mhlw.go.jp', 'www.hellowork.mhlw.go.jp', 'www.check-roudou.mhlw.go.jp'];
+  for (const source of Object.values(sources)) {
+    const url = new URL(source.url);
+    assert.equal(url.protocol, 'https:');
+    assert.ok(hosts.includes(url.hostname));
+  }
+});
+
+test('exam tables preserve official thresholds and durations', () => {
+  const jlpt = guideReading.jlpt.sections.find(section => section.id === 'scores')!.table!;
+  assert.deepEqual(jlpt.rows.map(row => row[1]!.en), ['100 / 180', '90 / 180', '95 / 180', '90 / 180', '80 / 180']);
+  assert.match(jlpt.rows[2]![2]!.en, /19 \/ 60/);
+  assert.equal(jlpt.rows[4]![2]!.en, '38 / 120 + 19 / 60');
+  const eju = guideReading.eju.sections.find(section => section.id === 'subjects')!.table!;
+  assert.equal(eju.rows[0]![1]!.en, '125');
+  assert.equal(eju.rows[0]![2]!.en, '0–400 + writing 0–50');
+  assert.deepEqual(eju.rows.slice(1).map(row => row[1]!.en), ['80', '80', '80']);
+  assert.ok(filterGuides('38 / 120', 'language', 'ru').some(guide => guide.id === 'jlpt'));
+  assert.deepEqual(filterGuides('shikikin', 'all', 'ru').map(guide => guide.id), ['daily-life']);
+});
+
+test('contents move keyboard focus without changing article hash and facts remain visible', async () => {
+  w.history.replaceState(null, '', '/guide.html#jlpt');
+  const view = render(<App page="guide" />);
+  for (const section of guideReading.jlpt.sections) {
+    fireEvent.click(view.getByRole('button', { name: section.title.ru }));
+    assert.equal(w.location.hash, '#jlpt');
+    assert.equal(w.document.activeElement?.id, `guide-section-${section.id}`);
+    const element = view.container.querySelector(`#guide-section-${section.id}`)!;
+    assert.equal(element.closest('details'), null);
+  }
+  assert.equal(view.container.querySelectorAll('.guide-table caption').length, 2);
+  assert.equal(view.container.querySelector<HTMLDetailsElement>('.guide-next')!.open, false);
+  for (const link of view.container.querySelectorAll<HTMLAnchorElement>('.guide-section-sources a')) {
+    assert.equal(link.target, '_blank');
+    assert.equal(link.rel, 'noopener noreferrer');
+  }
+  await go('resume');
+  const resumeSection = guideReading.resume.sections[0]!;
+  fireEvent.click(view.getByRole('button', { name: resumeSection.title.ru }));
+  assert.equal(w.location.hash, '#resume');
+  assert.equal(w.document.activeElement?.id, `guide-section-${resumeSection.id}`);
 });
 
 test('hub filtering, no-results and reset work without network requests or writes', () => {
@@ -198,7 +282,7 @@ test('work guides filter together and resume examples have original text and rom
   fireEvent.click(view.getByRole('button', { name: 'Работа' }));
   assert.equal(view.container.querySelectorAll('.guide-card').length, 3);
   fireEvent.change(view.getByRole('searchbox'), { target: { value: 'резюме' } });
-  assert.equal(view.container.querySelectorAll('.guide-card').length, 1);
+  assert.deepEqual([...view.container.querySelectorAll('.guide-card')].map(a => a.getAttribute('href')), ['guide.html#resume']);
   await go('resume');
   const examples = view.container.querySelector<HTMLDetailsElement>('.guide-examples')!;
   assert.equal(examples.open, false);

@@ -6,10 +6,20 @@ import { guideCopy } from './copy';
 import { saveGuide } from './save';
 import type { SaveResult } from './save';
 import { GuideFeedback } from './GuideFeedback';
+import { guideReading, readingCopy } from './expanded-content';
+import { referenceChecked } from './reference-model';
 
 function Article({ guide }: { guide: Guide }) {
   const { language } = usePreferences();
   const c = guideCopy[language];
+  const reading = guideReading[guide.id];
+  const r = readingCopy[language];
+  const references = [...new Map([...reading.sections.flatMap(section => section.sources), ...guide.sources].map(source => [source.url, source])).values()];
+  function jumpTo(id: string) {
+    const heading = document.getElementById(`guide-section-${id}`);
+    heading?.focus({ preventScroll: true });
+    heading?.scrollIntoView({ block: 'start', behavior: 'auto' });
+  }
   const [status, setStatus] = useState<SaveResult | 'saving' | null>(null);
   const controller = useRef<AbortController | null>(null);
   useEffect(() => () => controller.current?.abort(), []);
@@ -28,19 +38,44 @@ function Article({ guide }: { guide: Guide }) {
     <header className="guide-article-head">
       <div><p className="guide-kicker">{categories[guide.category][language]}</p>
         <h1 id="guide-heading" tabIndex={-1}>{guide.title[language]}</h1>
-        <p className="guide-summary">{guide.summary[language]}</p>
-        <p className="guide-meta">{guide.audience[language]} · {c.checked}: <time dateTime={guide.checked}>{guide.checked.split('-').reverse().join('.')}</time></p>
+        <p className="guide-summary">{reading.intro[language]}</p>
+        <p className="guide-meta">{guide.audience[language]} · {c.checked}: <time dateTime={referenceChecked}>{referenceChecked.split('-').reverse().join('.')}</time></p>
       </div>
       <img src={guide.image} alt="" width="1200" height="400" />
     </header>
     <div className="guide-reading">
       <div>
-        <h2>{c.steps}</h2>
+        <section className="guide-overview" aria-labelledby="guide-overview-title">
+          <h2 id="guide-overview-title">{r.overview}</h2>
+          <dl className="guide-facts">{reading.facts.map((fact, index) => <div key={index}><dt>{fact.label[language]}</dt><dd>{fact.value[language]}</dd></div>)}</dl>
+        </section>
+        <nav className="guide-toc" aria-label={r.contents}>
+          <p className="guide-kicker">{r.contents}</p>
+          <ol>{reading.sections.map((section, index) => <li key={section.id}><button type="button" onClick={() => jumpTo(section.id)}><span aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>{section.title[language]}</button></li>)}</ol>
+        </nav>
+        {reading.sections.map((section, index) => <section className="guide-reference-section" key={section.id} aria-labelledby={`guide-section-${section.id}`}>
+          <h2 id={`guide-section-${section.id}`} tabIndex={-1}><span aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>{section.title[language]}</h2>
+          {section.lead && <p className="guide-reference-lead">{section.lead[language]}</p>}
+          {section.table && <div className="guide-table-wrap" role="region" aria-label={section.title[language]} tabIndex={0}><table className="guide-table">
+            <caption className="guide-visually-hidden">{section.title[language]}</caption>
+            <thead><tr>{section.table.headers.map((cell, i) => <th scope="col" key={i}>{cell[language]}</th>)}</tr></thead>
+            <tbody>{section.table.rows.map((row, i) => <tr key={i}>{row.map((cell, j) => j === 0 ? <th scope="row" key={j}>{cell[language]}</th> : <td key={j}>{cell[language]}</td>)}</tr>)}</tbody>
+          </table></div>}
+          {section.rows && <dl className="guide-definitions">{section.rows.map((row, i) => <div key={i}><dt>{row.term[language]}</dt><dd>{row.text[language]}</dd></div>)}</dl>}
+          {section.example && <div className="guide-worked-example"><h3>{r.example}</h3><p>{section.example[language]}</p></div>}
+          <div className="guide-section-sources"><span>{r.source}:</span>{section.sources.map(source => <a href={source.url} key={source.url} target="_blank" rel="noopener noreferrer">{source.title} ↗</a>)}</div>
+        </section>)}
+        <details className="guide-detail guide-next"><summary>{r.next}</summary>
         <ol className="guide-steps">{guide.steps.map((step, index) => <li key={index}>
           <span aria-hidden="true">{index + 1}</span><div><h3>{step.title[language]}</h3><p>{step.text[language]}</p>
             {step.links && <div className="guide-step-links">{step.links.map(link => <a href={link.url} key={link.url} target="_blank" rel="noopener noreferrer">{link.title} ↗</a>)}</div>}
           </div>
-        </li>)}</ol>
+        </li>)}</ol></details>
+        <section className="guide-review" aria-labelledby="guide-review-title">
+          <h2 id="guide-review-title">{r.checklist}</h2>
+          <p className="guide-meta">{r.checklistNote}</p>
+          <ul>{reading.checklist.map((item, index) => <li key={index}>{item[language]}</li>)}</ul>
+        </section>
         <details className="guide-detail"><summary>{guide.detail.title[language]}</summary><p>{guide.detail.text[language]}</p></details>
         {guide.examples && <details className="guide-detail guide-examples"><summary>{guide.examples.title[language]}</summary>
           <p>{guide.examples.note[language]}</p>
@@ -57,8 +92,7 @@ function Article({ guide }: { guide: Guide }) {
       <aside className="guide-aside">
         <h2>{c.related}</h2>
         {guide.related.map(id => { const item = guides.find(g => g.id === id)!; return <a className="guide-related" href={guideHref(id)} key={id}><img src={item.image} alt="" width="90" height="30" /><span>{item.title[language]} <span aria-hidden="true">↗</span></span></a>; })}
-        <h2>{c.sources}</h2>
-        <ul className="guide-sources">{guide.sources.map(source => <li key={source.url}><a href={source.url} target="_blank" rel="noopener noreferrer">{source.title} ↗</a></li>)}</ul>
+        <details className="guide-source-list"><summary>{c.sources} · {references.length}</summary><ul className="guide-sources">{references.map(source => <li key={source.url}><a href={source.url} target="_blank" rel="noopener noreferrer">{source.title} ↗</a></li>)}</ul></details>
         <p className="guide-meta">{c.note}</p>
       </aside>
     </div>
@@ -68,6 +102,7 @@ function Article({ guide }: { guide: Guide }) {
 export function GuidePage() {
   const { language } = usePreferences();
   const c = guideCopy[language];
+  const r = readingCopy[language];
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState<Category | 'all'>('all');
   const [selected, setSelected] = useState('');
@@ -102,7 +137,7 @@ export function GuidePage() {
       <p className="guide-count" role="status" aria-live="polite">{c.found} {items.length}</p>
       <div className="guide-grid" id="guides">{items.map(guide => <a className={`guide-card guide-card-${guide.category}`} href={guideHref(guide.id)} key={guide.id}>
         <img src={guide.image} alt="" width="1200" height="400" loading="lazy" decoding="async" />
-        <div><span className="guide-kicker">{categories[guide.category][language]}</span><h2>{guide.title[language]}</h2><p>{guide.summary[language]}</p><span className="guide-card-action">{c.read} <span aria-hidden="true">→</span></span></div>
+        <div><span className="guide-kicker">{categories[guide.category][language]}</span><h2>{guide.title[language]}</h2><p className="guide-card-topics">{guideReading[guide.id].topics[language]}</p><span className="guide-card-count">{guideReading[guide.id].sections.length} {r.sections}</span><span className="guide-card-action">{r.read} <span aria-hidden="true">→</span></span></div>
       </a>)}</div>
       {!items.length && <div className="guide-empty"><p>{c.empty}</p><button className="btn btn-secondary" type="button" onClick={reset}>{c.reset}</button></div>}
       <p className="guide-meta guide-disclaimer">{c.note}</p>

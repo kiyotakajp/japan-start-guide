@@ -1,5 +1,6 @@
 import type { Language } from '../lib/i18n';
 import { workGuides } from './work-content';
+import { readingSearchText } from './expanded-content';
 
 export type Localized = Record<Language, string>;
 const l = (ru: string, en: string, jp: string): Localized => ({ ru, en, jp });
@@ -71,7 +72,7 @@ export const guides: readonly Guide[] = [
     ],
     detail: { title: l('Нужно ли сдавать все уровни по порядку?', 'Must I pass every level in order?', '下のレベルから順に受ける必要は？'), text: l('Можно выбрать подходящий уровень без предварительной сдачи предыдущих. Самооценка в нашей анкете — предпочтение для подбора, а не выданный сертификат.', 'You can choose a level without first passing the preceding ones. A self-assessed level in our questionnaire is not a certificate.', '下位レベルに合格していなくても受験レベルを選べます。サイトの自己申告レベルは資格証明ではありません。') },
     caution: l('JLPT не равен EJU. Если цель — поступление, сначала проверь, какой экзамен принимает выбранная программа.', 'JLPT and EJU are different. For admission, check which examination your programme accepts.', 'JLPTとEJUは別の試験です。進学の場合は志望課程が受け付ける試験を確認しましょう。'),
-    sources: [jlpt, { title: 'JLPT · Sample questions', url: 'https://www.jlpt.jp/e/samples/forlearners.html' }], related: ['eju', 'admission'], action: { title: l('Найти языковую школу', 'Find a language school', '日本語学校を探す'), href: 'move.html#study' },
+    sources: [jlpt, { title: 'JLPT · Levels N1–N5', url: 'https://www.jlpt.jp/e/about/levelsummary.html' }, { title: 'JLPT · Sample questions', url: 'https://www.jlpt.jp/e/samples/forlearners.html' }], related: ['eju', 'admission'], action: { title: l('Найти языковую школу', 'Find a language school', '日本語学校を探す'), href: 'move.html#study' },
   },
   {
     id: 'eju', category: 'language', image: 'assets/images/guide/eju-v2.webp', checked,
@@ -104,7 +105,7 @@ export const guides: readonly Guide[] = [
   {
     id: 'daily-life', category: 'arrival', image: 'assets/images/guide/daily-life-v2.webp', checked,
     title: l('Жильё, телефон и банк: без спешки', 'Housing, phone and bank essentials', '住まい・携帯・銀行の準備'),
-    summary: l('Короткий список вопросов перед оформлением услуг. Не всё обязательно решать в первый день.', 'Questions to ask before signing up for everyday services. Not everything needs to happen on day one.', '契約前に確認したいことを整理。すべてを初日に済ませる必要はありません。'),
+    summary: l('Платежи за аренду, виды SIM и документы для банка: что означают условия и где возникают дополнительные расходы.', 'Rental charges, SIM types and bank documents: understand the terms and additional costs.', '賃貸費用・SIMの種類・銀行の書類。条件の意味と追加費用を整理します。'),
     audience: l('Для обустройства на месте', 'For settling in', '生活を整えるために'),
     steps: [
       { title: l('Жильё: спроси полную стоимость', 'Housing: ask for the full cost', '住まい：総費用を確認'), text: l('Сравни стартовые платежи, ежемесячную сумму, условия гаранта и выезда. Попроси объяснить непонятные пункты до подписания договора.', 'Compare move-in charges, monthly costs, guarantor requirements and move-out terms. Ask for unclear clauses to be explained before signing.', '初期費用・月額費用・保証人の条件・退去時の条件を比較し、不明な条項は契約前に説明を求めましょう。') },
@@ -112,7 +113,7 @@ export const guides: readonly Guide[] = [
       { title: l('Банк: сначала узнай условия', 'Bank: check eligibility first', '銀行：口座開設条件を確認'), text: l('Спроси у выбранного банка, какие документы и контакты нужны в твоей ситуации. Уточни ограничения переводов и правила пользования счётом.', 'Ask your chosen bank which documents and contact details it needs for your situation. Check transfer restrictions and account conditions.', '希望する銀行に自分の状況で必要な書類や連絡先を確認し、送金制限と口座の利用条件も確かめます。') },
     ],
     detail: { title: l('Что сохранить для себя?', 'What should I keep?', '何を保管する？'), text: l('Контакты школы и арендодателя, копии договоров, даты платежей и номера заявок. В кабинет сайта можно сохранить эту памятку; пароли, паспорт и My Number сюда не загружай.', 'Keep school and landlord contacts, contracts, payment dates and application references. Save this guide in your account, but do not upload passwords, passports or My Number.', '学校・貸主の連絡先、契約書、支払日、受付番号を保管。このガイドは保存できますが、パスワード・旅券・マイナンバーは送らないでください。') },
-    caution: l('Это список для подготовки вопросов, не обещание открытия счёта, подключения тарифа или одобрения аренды.', 'This is a question checklist, not a promise of account opening, a phone contract or rental approval.', '確認事項のリストであり、口座開設・携帯契約・入居審査の承認を保証するものではありません。'),
+    caution: l('Общие правила не гарантируют одобрение конкретной аренды, тарифа или счёта. Суммы в расчётном примере вымышлены и не являются рыночными ценами.', 'General guidance does not guarantee approval of a rental, phone plan or account. Worked-example amounts are fictional, not market prices.', '一般的な案内であり、入居・携帯契約・口座の審査承認を保証しません。計算例の金額は架空で、市場価格ではありません。'),
     sources: [living, { title: 'JASSO · Accommodation', url: 'https://www.studyinjapan.go.jp/en/life/accomodation/' }, { title: 'FSA · Bank accounts for foreign residents', url: 'https://www.fsa.go.jp/en/user/livinginjapan.html' }], related: ['arrival', 'admission'], action: { title: l('Сохранения и мои заметки', 'Saved items and my notes', '保存項目とメモ'), href: 'account.html#saved' },
   },
   ...workGuides,
@@ -122,5 +123,5 @@ const normalize = (value: string) => value.toLocaleLowerCase().replaceAll('ё', 
 export function filterGuides(query: string, category: Category | 'all', language: Language) {
   const tokens = normalize(query).split(/\s+/).filter(Boolean);
   return guides.filter(guide => (category === 'all' || guide.category === category) && tokens.every(token =>
-    normalize([guide.title[language], guide.summary[language], guide.audience[language], ...guide.steps.flatMap(step => [step.title[language], step.text[language]]), guide.detail.text[language], ...(guide.examples?.items.flatMap(item => [item.title[language], item.japanese, item.romaji, item.meaning[language]]) ?? []), guide.id].join(' ')).includes(token)));
+    normalize([guide.title[language], guide.summary[language], guide.audience[language], ...guide.steps.flatMap(step => [step.title[language], step.text[language]]), guide.detail.text[language], ...(guide.examples?.items.flatMap(item => [item.title[language], item.japanese, item.romaji, item.meaning[language]]) ?? []), readingSearchText(guide.id, language), guide.id].join(' ')).includes(token)));
 }
