@@ -46,7 +46,13 @@ export function SiteHeader({ page, skipTarget = 'siteMain', rootLinks = false }:
   }, []);
 
   return <>
-    <a className="site-skip-link" href={`#${skipTarget}`}>{t('uiSkip')}</a>
+    <a className="site-skip-link" href={`#${skipTarget}`} onClick={event => {
+      // Guide hashes identify articles; skipping navigation must not replace them.
+      if (page !== 'guide.html') return;
+      const target = document.getElementById(skipTarget);
+      if (!target) return;
+      event.preventDefault(); target.focus({ preventScroll: true }); target.scrollIntoView({ block: 'start' });
+    }}>{t('uiSkip')}</a>
     <header ref={header} className={`header${ready ? ' menu-ready' : ''}${open ? ' is-menu-open' : ''}`}
       onKeyDown={event => {
         if (event.key === 'Escape' && open) {

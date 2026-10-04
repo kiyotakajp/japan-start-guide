@@ -83,6 +83,16 @@ test('deep links, language changes and Back preserve the selected guide and hub 
   assert.equal(view.container.querySelectorAll('.guide-article').length, 0);
 });
 
+test('skip navigation preserves the guide deep link and moves keyboard focus to main', () => {
+  w.history.replaceState(null, '', '/guide.html#jlpt');
+  const view = render(<App page="guide" />);
+  const skip = view.container.querySelector<HTMLAnchorElement>('.site-skip-link')!;
+  assert.equal(fireEvent.click(skip), false);
+  assert.equal(w.location.hash, '#jlpt');
+  assert.equal(w.document.activeElement?.id, 'siteMain');
+  assert.equal(view.getByRole('heading', { level: 1 }).textContent, guides[2]!.title.ru);
+});
+
 test('a direct link hydrates without mismatch even with saved language and theme', async () => {
   w.history.replaceState(null, '', '/guide.html#eju');
   w.localStorage.setItem('siteLanguage', 'en'); w.localStorage.setItem('siteTheme', 'dark');
