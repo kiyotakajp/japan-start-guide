@@ -12,6 +12,7 @@ import { GuideLinks } from '../frontend/guide/GuideLinks';
 import { feedbackCopy, feedbackEmail, feedbackLimit, prepareFeedback } from '../frontend/guide/feedback';
 import { guideReading, readingCopy, readingFields } from '../frontend/guide/expanded-content';
 import { referenceChecked, sources } from '../frontend/guide/reference-model';
+import { resumeFiles, resumeDownloadCopy } from '../frontend/guide/ResumeDownloads';
 
 const dom = new JSDOM('<!doctype html><html><head><title></title></head><body></body></html>', { url: 'https://guide.example/guide.html', pretendToBeVisual: true, virtualConsole: new VirtualConsole() });
 const w = dom.window;
@@ -180,6 +181,43 @@ test('hub filtering, no-results and reset work without network requests or write
   assert.ok(view.getByText(guideCopy.ru.empty));
   fireEvent.click(view.getAllByRole('button', { name: 'Сбросить фильтры' })[0]!);
   assert.equal(view.container.querySelectorAll('.guide-card').length, 9);
+});
+
+test('CV offers two distinct local editable files with explicit downloads in all languages', async () => {
+  const hashes = new Set<string>();
+  const visualQA = JSON.parse(await readFile('docs/resume-qa.json', 'utf8')) as { files: Array<{ path: string; pages: number; sha256: string }> };
+  assert.deepEqual(visualQA.files.map(file => file.path), resumeFiles.map(file => file.href));
+  for (const file of resumeFiles) {
+    assert.match(file.href, /^assets\/downloads\/japan-resume-(template|example)-v1\.docx$/);
+    const bytes = await readFile(file.href);
+    assert.equal(bytes.subarray(0, 4).toString('hex'), '504b0304');
+    assert.ok(bytes.length > 10_000 && bytes.length < 200_000);
+    const hash = createHash('sha256').update(bytes).digest('hex');
+    hashes.add(hash);
+    const reviewed = visualQA.files.find(item => item.path === file.href)!;
+    assert.equal(reviewed.sha256, hash, 'Changed Word files need a fresh render and visual review');
+    assert.equal(reviewed.pages, 3);
+  }
+  assert.equal(hashes.size, 2);
+  let requests = 0;
+  globalThis.fetch = async () => { requests++; throw new Error('No automatic document requests'); };
+  w.history.replaceState(null, '', '/guide.html#resume');
+  const view = render(<App page="guide" />);
+  for (const language of ['ru', 'en', 'jp'] as const) {
+    fireEvent.click(view.getByRole('button', { name: { ru: 'Русский', en: 'English', jp: '日本語' }[language] }));
+    assert.ok(view.getByText(resumeDownloadCopy[language].intro));
+    assert.ok(view.getByText(resumeDownloadCopy[language].note));
+    assert.equal(view.container.querySelectorAll('.guide-download[download]').length, 2);
+    assert.deepEqual([...view.container.querySelectorAll('.guide-download')].map(a => a.getAttribute('href')), resumeFiles.map(file => file.href));
+    assert.equal(view.container.querySelector('input[type="file"]'), null);
+    fireEvent.click(view.getByRole('button', { name: new RegExp(readingCopy[language].documents) }));
+    assert.equal(w.location.hash, '#resume');
+    assert.equal(w.document.activeElement?.id, 'guide-section-downloads');
+    assert.equal(w.document.activeElement?.closest('details'), null);
+  }
+  assert.equal(requests, 0);
+  await go('job-search');
+  assert.equal(view.container.querySelector('.guide-downloads'), null);
 });
 
 test('deep links, language changes and Back preserve the selected guide and hub filters', async () => {

@@ -52,10 +52,21 @@ and editorial check dates are attached to each guide.
 
 ## Interaction and integration
 
-- Editable CV files are not included in this release. Two original DOCX drafts
-  and their download component remain local until all pages pass visual QA;
-  the available runtime has no LibreOffice. The live CV article provides factual
-  guidance and original Japanese examples, without links to unverified files.
+- The CV article offers two original editable DOCX files near its contents:
+  a blank template and a completed fictional example. Each has Russian guidance,
+  a Japanese rirekisho and a shokumu keirekisho. These are not official forms;
+  the employer's required format takes priority. Labels are RU/EN/JP, while the
+  documents contain Japanese fields and Russian instructions, disclosed in EN/JP.
+- `scripts/build-resume-docs.py` reproduces the documents. All six pages passed
+  visual review on 2026-10-08 using `documents/render_docx.py` at 150 dpi and a
+  separate, user-authorized LibreOffice 26.8.0 extraction. The original files
+  overflowed to four pages: title-style borders, CJK font metrics and paragraph
+  page breaks were corrected without shrinking text. Final hashes/page counts
+  are recorded in `docs/resume-qa.json`; any binary change requires fresh review.
+- Downloads are ordinary same-origin links, with no automatic fetch, upload,
+  macros, external document resources or editing restrictions. Guests and
+  non-owner sessions cannot GET or HEAD the files while maintenance is enabled.
+  Users edit their own copies; their entered data is not sent to the site.
 
 - Search ANDs words, combines search with category, and normalizes Russian ё.
 - Hash links identify guides by a fixed allowlist. Unknown/malformed links show

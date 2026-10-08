@@ -1,0 +1,9 @@
+{
+  "reviewed": "2026-10-08",
+  "renderer": "LibreOffice 26.8.0 with documents/render_docx.py at 150 dpi",
+  "review": "Every page visually inspected. No blank overflow pages, clipped text, title rules or broken tables. Layout may change after user edits or font substitution.",
+  "files": [
+    { "path": "assets/downloads/japan-resume-template-v1.docx", "pages": 3, "sha256": "08b5e12272af4612d46c93086a2e1a6c57727a737aeefe1449016f00fc142666" },
+    { "path": "assets/downloads/japan-resume-example-v1.docx", "pages": 3, "sha256": "ba42607bd4607ade87bd32d8ddd436ebe7041dab2eea0e173263842214a7a113" }
+  ]
+}

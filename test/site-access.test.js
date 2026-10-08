@@ -47,6 +47,26 @@ test("maintenance release stays closed by default until an explicit reopening", 
     assert.match(privateAccessPage,/<h1>Технические работы<\/h1>/);
 });
 
+test("Word guide downloads are real documents and cannot bypass maintenance", async () => {
+    const privateSite = fixture('owner-only', true);
+    const publicSite = fixture('public', true);
+    for (const path of ['/assets/downloads/japan-resume-template-v1.docx', '/assets/downloads/japan-resume-example-v1.docx']) {
+        const expected = await readFile(new URL('..' + path, import.meta.url));
+        const owner = await request(privateSite.app).get(path).set('Cookie', `jsg_session=${ownerToken}`).expect(200);
+        assert.match(owner.headers['content-type'], /application\/vnd\.openxmlformats-officedocument\.wordprocessingml\.document/);
+        assert.match(owner.headers['cache-control'], /private, no-store/);
+        assert.equal(Number(owner.headers['content-length']), expected.length);
+        for (const token of [null, guestToken]) for (const method of ['get', 'head']) {
+            const req = request(privateSite.app)[method](path).set('If-None-Match', owner.headers.etag || '"cached-word"');
+            if (token) req.set('Cookie', `jsg_session=${token}`);
+            const response = await req.expect(503);
+            assert.match(response.headers['cache-control'], /private, no-store/);
+        }
+        await request(publicSite.app).head(path).expect(200);
+    }
+    assert.equal(publicSite.calls.length, 0, 'downloads must never read or write personal data');
+});
+
 test("normal map entry is public only in explicit public mode, with no account lookup", async () => {
     const f = fixture("public");
     const paths = ["/map.html", "/map-assets/map.js", "/map-assets/map.css", "/map-assets/model.js", "/map-assets/copy.js", "/map-assets/photos.js", "/map-assets/geography.json", "/map-assets/leaflet.js", "/map-assets/leaflet.css", "/map-assets/cities/nagano.jpg", "/api/map-access"];

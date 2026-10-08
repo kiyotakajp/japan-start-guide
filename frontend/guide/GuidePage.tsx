@@ -8,6 +8,7 @@ import type { SaveResult } from './save';
 import { GuideFeedback } from './GuideFeedback';
 import { guideReading, readingCopy } from './expanded-content';
 import { referenceChecked } from './reference-model';
+import { ResumeDownloads } from './ResumeDownloads';
 
 function Article({ guide }: { guide: Guide }) {
   const { language } = usePreferences();
@@ -52,7 +53,9 @@ function Article({ guide }: { guide: Guide }) {
         <nav className="guide-toc" aria-label={r.contents}>
           <p className="guide-kicker">{r.contents}</p>
           <ol>{reading.sections.map((section, index) => <li key={section.id}><button type="button" onClick={() => jumpTo(section.id)}><span aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>{section.title[language]}</button></li>)}</ol>
+          {guide.id === 'resume' && <button type="button" className="guide-toc-download" onClick={() => jumpTo('downloads')}>↓ {r.documents}</button>}
         </nav>
+        {guide.id === 'resume' && <ResumeDownloads />}
         {reading.sections.map((section, index) => <section className="guide-reference-section" key={section.id} aria-labelledby={`guide-section-${section.id}`}>
           <h2 id={`guide-section-${section.id}`} tabIndex={-1}><span aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>{section.title[language]}</h2>
           {section.lead && <p className="guide-reference-lead">{section.lead[language]}</p>}
