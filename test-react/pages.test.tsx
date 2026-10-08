@@ -191,6 +191,7 @@ test('production documents contain actual content and no legacy runtime or inlin
     assert.doesNotMatch(html, /assets\/js\/(?:script|site-ui|services|visitor-tools)\.js/);
     assert.doesNotMatch(html, /<script(?![^>]*\bsrc=)[^>]*>|\bon(?:click|change|submit)=/i);
     assert.match(html, /type="module" src="\/react-assets\/assets\/main-[\w-]+\.js"/);
+    assert.equal(html.includes('/assets/css/home-design.css?v=home-reference-v1'), file === 'index');
   }
 });
 
