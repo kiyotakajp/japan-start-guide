@@ -177,10 +177,12 @@ html body.site-refresh.account-reference .planner-content { padding-top: 0; }
 .dashboard-welcome span { color: var(--ui-muted); }
 .account-reference .planner-avatar { width: 52px; height: 52px; flex: 0 0 52px; border-radius: 50%; border-color: var(--ui-accent); background: var(--ui-soft); }
 .account-reference #view-overview { gap: 14px; }
-.dashboard-top-row, .dashboard-middle-row, .dashboard-bottom-row { display: grid; align-items: start; gap: 14px; min-width: 0; }
+.dashboard-top-row, .dashboard-middle-row, .dashboard-bottom-row { display: grid; align-items: stretch; gap: 14px; min-width: 0; }
 .dashboard-top-row { grid-template-columns: minmax(0,.95fr) minmax(0,1.05fr); }
 .dashboard-middle-row { grid-template-columns: minmax(0,1.15fr) minmax(0,1fr) minmax(0,.95fr); align-items: stretch; }
 .dashboard-bottom-row { grid-template-columns: minmax(0,.9fr) minmax(0,1.1fr); align-items: stretch; }
+/* Grid gap owns spacing here. Legacy adjacent-card margins apply only to stacked views. */
+.account-reference #view-overview .planner-card { margin: 0; height: auto; min-height: auto; min-width: 0; }
 .account-reference .planner-card { padding: 20px; border-radius: 16px; background: var(--ui-surface); border: 1px solid var(--ui-line); box-shadow: inset 0 1px 0 rgb(170 185 235 / .06); }
 html[data-theme="dark"] .account-reference .planner-card { background: linear-gradient(130deg, rgb(27 39 66 / .97), rgb(15 27 49 / .97)); }
 .account-reference .planner-card h2 { font-size: 1.0625rem; line-height: 1.4; }
@@ -188,7 +190,7 @@ html[data-theme="dark"] .account-reference .planner-card { background: linear-gr
 .account-reference .planner-card-head h2, .account-reference .planner-card-head p { margin: 0; }
 .account-reference .planner-card-head p { margin-top: 4px; }
 .account-reference #view-overview .planner-link { font-size: .75rem; min-height: 36px; padding-block: 4px; }
-.account-reference .account-route { margin: 0; gap: 12px; }
+.account-reference .account-route { margin: 0; gap: 12px; align-content: start; }
 .account-reference .account-route-destination { grid-template-columns: 130px minmax(0,1fr); background: transparent; border: 0; }
 .account-reference .account-route .account-city-image { border-radius: 10px; min-height: 132px; max-height: 172px; }
 .account-reference .account-route .account-destination-copy { padding: 0 0 0 16px; }
@@ -200,7 +202,6 @@ html[data-theme="dark"] .account-reference .planner-card { background: linear-gr
 .account-reference .account-route-empty { grid-template-columns: 120px minmax(0,1fr); gap: 16px; }
 .account-reference .account-route-empty img { width: 120px; height: 144px; object-position: 72% center; }
 .account-reference .account-route-empty p { font-size: .875rem; line-height: 1.6; }
-.dashboard-progress { min-height: 100%; }
 .dashboard-metrics { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 10px; }
 .dashboard-metrics button { display: flex; flex-direction: column; align-items: start; gap: 4px; min-width: 0; padding: 12px; border: 1px solid var(--ui-line); border-radius: 11px; background: var(--ui-soft); color: var(--ui-ink); text-align: start; font: inherit; cursor: pointer; }
 .dashboard-metrics strong { font-size: 1.1875rem; line-height: 1.4; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
@@ -212,8 +213,8 @@ html[data-theme="dark"] .dashboard-metric-icon[data-tone="mint"] { color: #7ad5a
 html[data-theme="dark"] .dashboard-metric-icon[data-tone="pink"] { color: #f57bb8; }
 .dashboard-progress-caption { display: flex; justify-content: space-between; gap: 10px; font-size: .75rem; margin-top: 14px; }
 .account-reference .dashboard-progress .planner-progress { height: 10px; margin-top: 6px; margin-bottom: 0; }
-.account-reference .planner-overview-top { display: block; min-width: 0; }
-.account-reference .planner-next-card { display: flex; flex-direction: column; align-items: stretch; gap: 8px; height: 100%; }
+.account-reference .planner-overview-top { display: grid; grid-template-columns: minmax(0,1fr); min-width: 0; }
+.account-reference .planner-next-card { display: flex; flex-direction: column; align-items: stretch; gap: 8px; height: auto; }
 .account-reference .planner-next-card .planner-card-head { align-items: start; }
 .account-reference .planner-next-summary { min-width: 0; }
 .account-reference #overviewTasks { display: grid; gap: 6px; }
@@ -254,7 +255,7 @@ html[data-theme="dark"] .dashboard-metric-icon[data-tone="pink"] { color: #f57bb
 .dashboard-document-rail small { font-size: .6875rem; color: var(--ui-muted); }
 .dashboard-material-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; }
 .dashboard-material-grid a { display: flex; flex-direction: column; min-width: 0; overflow: hidden; border: 1px solid var(--ui-line); border-radius: 10px; color: var(--ui-ink); text-decoration: none; background: var(--ui-soft); }
-.dashboard-material-grid img { display: block; width: 100%; height: 76px; object-fit: cover; }
+.dashboard-material-grid img { display: block; width: 100%; max-width: 100%; min-width: 0; height: 76px; object-fit: cover; flex-shrink: 0; }
 .dashboard-material-grid strong { font-size: .75rem; line-height: 1.5; padding: 10px 10px 4px; font-weight: 600; }
 .dashboard-material-grid span { color: var(--ui-muted); padding: 0 10px 10px; font-size: .6875rem; margin-top: auto; }
 .account-reference #documentsList { margin-top: 20px; }
