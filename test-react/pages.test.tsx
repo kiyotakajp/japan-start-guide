@@ -5,6 +5,7 @@ import { readFile } from 'node:fs/promises';
 import { createElement, StrictMode } from 'react';
 import { renderToString } from 'react-dom/server';
 import { App } from '../frontend/App';
+import { homeCopy } from '../frontend/pages/home-copy';
 import { messages } from '../frontend/content/messages';
 import { readServiceRequest, requestMailto } from '../frontend/pages/services-model';
 
@@ -51,7 +52,8 @@ test('React pages preserve visible copy, navigation, local links and unique IDs'
     const ids = Array.from(doc.querySelectorAll('[id]'), node => node.id);
     assert.equal(new Set(ids).size, ids.length);
     assert.equal(doc.querySelectorAll('main').length, 1);
-    for (const node of legacy.window.document.querySelectorAll('main [data-i18n]')) {
+    // Services still mirror the legacy page; home now has its own redesigned composition.
+    for (const node of legacy.window.document.querySelectorAll(page === 'services' ? 'main [data-i18n]' : 'main .ui-about-details li[data-i18n]')) {
       const key = node.getAttribute('data-i18n') as keyof typeof messages.ru;
       assert.ok(doc.querySelector('main')?.textContent?.includes(messages.ru[key]), key);
     }
@@ -185,9 +187,46 @@ test('production documents contain actual content and no legacy runtime or inlin
   for (const file of ['index', 'services']) {
     const html = await readFile(`dist/pages/${file}.html`, 'utf8');
     assert.match(html, /id="react-root"/);
-    assert.match(html, /<h1>/);
+    assert.match(html, /<h1\b/);
     assert.doesNotMatch(html, /assets\/js\/(?:script|site-ui|services|visitor-tools)\.js/);
     assert.doesNotMatch(html, /<script(?![^>]*\bsrc=)[^>]*>|\bon(?:click|change|submit)=/i);
     assert.match(html, /type="module" src="\/react-assets\/assets\/main-[\w-]+\.js"/);
   }
+});
+
+test('redesigned home keeps working destinations, distinct art and an explicitly illustrative account preview', async () => {
+  const view = render(<App page="home" />);
+  for (const [label, language] of [['Русский','ru'],['English','en'],['日本語','jp']] as const) {
+    fireEvent.click(view.getByRole('button', {name: label}));
+    const main = view.container.querySelector('main')!;
+    assert.equal(main.querySelector('h1')?.textContent, messages[language].heroTitle);
+    assert.equal(main.querySelectorAll('.home-hero a[href="personal-route.html"]').length, 1);
+    const start = main.querySelector('.home-hero a[href="personal-route.html"]')!;
+    for (const id of start.getAttribute('aria-describedby')!.split(' ')) assert.ok(main.querySelector(`#${id}`)?.textContent);
+    assert.deepEqual([...main.querySelectorAll('.home-path')].map(link => link.getAttribute('href')), ['move.html#study','move.html#work','travel.html']);
+    assert.equal(main.querySelectorAll('.home-plan-steps li').length, 3);
+    assert.equal(main.querySelector('.home-account-demo figcaption')?.textContent, homeCopy[language].demo);
+    assert.equal(main.querySelectorAll('.home-account-demo button,.home-account-demo input,.home-account-demo a').length, 0);
+    assert.equal(main.querySelectorAll('.home-demo-plan .is-done').length, 2);
+    assert.equal(main.querySelectorAll('.home-demo-plan li').length, 4);
+    for (const destination of ['map.html','guide.html','videos.html','account.html']) assert.ok(main.querySelector(`a[href="${destination}"]`));
+    for (const a of main.querySelectorAll('a[href^="#"]')) assert.ok(main.querySelector(a.getAttribute('href')!));
+    if (language !== 'ru') assert.doesNotMatch(main.textContent || '', /[А-Яа-яЁё]/);
+  }
+  const images = [...view.container.querySelectorAll('.home-path > img')];
+  assert.equal(new Set(images.map(img => img.getAttribute('src'))).size, 3);
+  const hero = view.container.querySelector('.home-hero-art')!;
+  assert.equal(hero.getAttribute('fetchPriority')?.toLowerCase(), 'high');
+  assert.equal(hero.getAttribute('alt'), '');
+  const image = await readFile(hero.getAttribute('src')!);
+  assert.ok(image.length < 300_000, 'Hero should remain lightweight');
+  const css = await readFile('assets/css/home-design.css','utf8');
+  const errors: string[] = [];
+  const console = new VirtualConsole(); console.on('jsdomError', e => errors.push(e.message));
+  const styled = new JSDOM(`<style>${css}</style>`, {virtualConsole: console});
+  assert.deepEqual(errors, []); styled.window.close();
+  assert.match(css, /@media \(max-width: 600px\)/);
+  assert.match(css, /@media \(forced-colors: active\)/);
+  assert.match(css, /prefers-reduced-motion/);
+  assert.doesNotMatch(css, /\.header\s*\{|\.header-inner\s*\{|@keyframes/);
 });
