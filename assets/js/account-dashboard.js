@@ -6,6 +6,9 @@
             dashboardJourney: "Твоя Япония начинается здесь", dashboardGreeting: "Привет, {name}", dashboardWelcome: "Маршрут продолжается!",
             dashboardProgress: "Твой прогресс", dashboardDoneLabel: "Готово", dashboardDeadlinesLabel: "Со сроком", dashboardOverall: "Общий прогресс",
             dashboardCountScope: "Счётчики сохранений — по загруженным записям.", dashboardOpen: "Открыть →",
+            dashboardStagePreparation: "Маршрут и подготовка", dashboardStageDocuments: "Документы", dashboardStageArrival: "Жильё и адаптация", dashboardStagePersonal: "Личные дела",
+            dashboardStageEmpty: "Пока нет дел", dashboardStageValue: "Готово {done} из {total} · {percent}%", dashboardStageScope: "Выполненные дела по направлениям · все твои маршруты",
+            dashboardExplore: "С чего начать", dashboardExploreCity: "Выбрать город", dashboardExploreCityHint: "Сравнить варианты на карте", dashboardExploreHousing: "Разобраться с жильём", dashboardExploreHousingHint: "Варианты и первые расходы", dashboardExploreDocs: "Подготовить документы", dashboardExploreDocsHint: "Твой список готовности",
             dashboardBudgetEmpty: "Добавь расходы — здесь появится разбивка по категориям.", dashboardBudgetScope: "Расходы в последних 250 операциях. Не прогноз стоимости переезда.",
             dashboardMaterials: "Полезные материалы", dashboardAllMaterials: "Весь гид →", dashboardSchoolGuide: "Как поступить в школу", dashboardStepGuide: "Пошаговый гид",
             dashboardArrivalGuide: "Первые шаги в Японии", dashboardArrivalHint: "После переезда", dashboardVideoGuide: "Ответы в видео", dashboardVideoHint: "Личный опыт",
@@ -21,6 +24,9 @@
             dashboardJourney: "Your Japan journey starts here", dashboardGreeting: "Hi, {name}", dashboardWelcome: "Your journey continues!",
             dashboardProgress: "Your progress", dashboardDoneLabel: "Done", dashboardDeadlinesLabel: "With a due date", dashboardOverall: "Overall progress",
             dashboardCountScope: "Saved counts include loaded records only.", dashboardOpen: "Open →",
+            dashboardStagePreparation: "Route and preparation", dashboardStageDocuments: "Documents", dashboardStageArrival: "Housing and settling in", dashboardStagePersonal: "Personal tasks",
+            dashboardStageEmpty: "No tasks yet", dashboardStageValue: "{done} of {total} done · {percent}%", dashboardStageScope: "Completed tasks by area · across all your routes",
+            dashboardExplore: "Where to start", dashboardExploreCity: "Choose a city", dashboardExploreCityHint: "Compare options on the map", dashboardExploreHousing: "Explore housing", dashboardExploreHousingHint: "Options and initial costs", dashboardExploreDocs: "Prepare documents", dashboardExploreDocsHint: "Your preparation checklist",
             dashboardBudgetEmpty: "Record expenses to see a category breakdown here.", dashboardBudgetScope: "Expenses in the latest 250 transactions. Not a moving-cost estimate.",
             dashboardMaterials: "Useful guides", dashboardAllMaterials: "All guides →", dashboardSchoolGuide: "Applying to a school", dashboardStepGuide: "Step by step",
             dashboardArrivalGuide: "Your first days in Japan", dashboardArrivalHint: "After moving", dashboardVideoGuide: "Answers in videos", dashboardVideoHint: "Personal experience",
@@ -36,6 +42,9 @@
             dashboardJourney: "ここから始まる、日本への一歩", dashboardGreeting: "こんにちは、{name}さん", dashboardWelcome: "次の一歩を進めましょう。",
             dashboardProgress: "準備の進み具合", dashboardDoneLabel: "完了", dashboardDeadlinesLabel: "期限あり", dashboardOverall: "全体の進捗",
             dashboardCountScope: "保存件数は読み込み済みの項目のみです。", dashboardOpen: "開く →",
+            dashboardStagePreparation: "ルートと準備", dashboardStageDocuments: "書類", dashboardStageArrival: "住まいと新生活", dashboardStagePersonal: "個人のタスク",
+            dashboardStageEmpty: "まだタスクがありません", dashboardStageValue: "{total}件中{done}件完了・{percent}%", dashboardStageScope: "分野別の完了タスク・すべてのルートが対象",
+            dashboardExplore: "ここから始めよう", dashboardExploreCity: "都市を選ぶ", dashboardExploreCityHint: "地図で候補を比較", dashboardExploreHousing: "住まいを調べる", dashboardExploreHousingHint: "選択肢と初期費用", dashboardExploreDocs: "書類を準備する", dashboardExploreDocsHint: "自分の準備チェックリスト",
             dashboardBudgetEmpty: "支出を記録すると、カテゴリー別の内訳が表示されます。", dashboardBudgetScope: "直近250件の取引に含まれる支出。移住費用の見積もりではありません。",
             dashboardMaterials: "役立つガイド", dashboardAllMaterials: "すべて見る →", dashboardSchoolGuide: "学校への出願", dashboardStepGuide: "手順ガイド",
             dashboardArrivalGuide: "来日後の最初の一歩", dashboardArrivalHint: "引っ越し後", dashboardVideoGuide: "動画で答える", dashboardVideoHint: "実体験から",
@@ -59,6 +68,32 @@
     let importing = false;
     let linking = false;
 
+    function renderStageProgress(tasks) {
+        // Each existing task belongs to exactly one group; never infer readiness from saves or visits.
+        const groups = [
+            { name: "Preparation", categories: ["personal-route", "starter"] },
+            { name: "Documents", categories: ["documents"] },
+            { name: "Arrival", categories: ["housing", "arrival"] },
+            { name: "Personal", categories: [] }
+        ];
+        const known = new Set(groups.flatMap(group => group.categories));
+        const host = el("dashboardStageProgress"); host.replaceChildren();
+        for (const group of groups) {
+            const items = tasks.filter(task => group.categories.length ? group.categories.includes(task.category) : !known.has(task.category));
+            const done = items.filter(task => task.completed).length;
+            const percent = items.length ? Math.floor(done / items.length * 100) : 0;
+            const row = text("div", "", "dashboard-stage-row"); row.dataset.stage = group.name.toLowerCase();
+            row.dataset.empty = String(!items.length);
+            const label = text("label", accountT(`dashboardStage${group.name}`));
+            label.htmlFor = `dashboardStage${group.name}`;
+            const count = text("span", items.length ? `${done} / ${items.length}` : accountT("dashboardStageEmpty"));
+            const progress = document.createElement("progress"); progress.id = label.htmlFor;
+            progress.max = 100; progress.value = percent;
+            progress.setAttribute("aria-valuetext", items.length ? accountT("dashboardStageValue", { done, total: items.length, percent }) : accountT("dashboardStageEmpty"));
+            row.append(label, count, progress); host.append(row);
+        }
+    }
+
     function renderMetrics() {
         const tasks = accountState.checklistItems;
         const done = tasks.filter(task => task.completed).length;
@@ -70,6 +105,7 @@
         el("dashboardDeadlines").textContent = tasks.filter(task => !task.completed && task.dueDate).length;
         el("dashboardPercent").textContent = `${percent}%`;
         el("dashboardProgressBar").value = percent;
+        renderStageProgress(tasks);
         el("dashboardCountScope").hidden = !accountState.savedCursor;
     }
 

@@ -18,7 +18,7 @@
 <link rel="stylesheet" href="assets/css/visitor-tools.css?v=visitor-inline-v2">
 <link rel="stylesheet" href="assets/css/housing-guide.css?v=housing-costs-v2">
     <link rel="stylesheet" href="assets/css/account-visuals.css?v=account-actions-v2">
-    <link rel="stylesheet" href="assets/css/account-workspace.css?v=route-budget-link-v1">
+    <link rel="stylesheet" href="assets/css/account-workspace.css?v=dashboard-stages-v1">
 <meta name="theme-color" content="#f4f6fc">
 </head>
 <body class="account-page account-reference site-refresh">
@@ -207,6 +207,7 @@
                         </div>
                         <div class="dashboard-progress-caption"><label for="dashboardProgressBar" data-i18n="dashboardOverall">Общий прогресс</label><strong id="dashboardPercent">0%</strong></div>
                         <progress id="dashboardProgressBar" class="planner-progress" max="100" value="0"></progress>
+                        <div class="dashboard-stage-section"><p class="dashboard-stage-scope" id="dashboardStageScope" data-i18n="dashboardStageScope">Выполненные дела по направлениям · все твои маршруты</p><div id="dashboardStageProgress" class="dashboard-stage-progress" role="group" aria-labelledby="dashboardStageScope"></div></div>
                         <p id="dashboardCountScope" class="planner-muted" hidden data-i18n="dashboardCountScope">Счётчики сохранений — по загруженным записям.</p>
                     </article>
                     </div>
@@ -217,7 +218,14 @@
                     <article class="account-panel planner-card planner-recent">
                         <div class="planner-card-head"><div><h2 data-i18n="recentSaved">Под рукой</h2><p data-i18n="recentSavedHint">Последние сохранённые школы, места и видео.</p></div><button type="button" class="planner-link" data-go-view="saved" data-i18n="allSaved">Все сохранения</button></div>
                         <div id="overviewSaved" class="planner-recent-list"></div>
-                        <div id="overviewSavedEmpty" hidden><p data-i18n="saveFirstHint">Нашёл полезное на сайте? Нажми «Сохранить» — и оно будет здесь.</p></div>
+                        <div id="overviewSavedEmpty" hidden>
+                            <p data-i18n="saveFirstHint">Нашёл полезное на сайте? Нажми «Сохранить» — и оно будет здесь.</p>
+                            <div class="dashboard-explore" role="group" data-i18n-aria-label="dashboardExplore" aria-label="С чего начать">
+                                <a class="dashboard-explore-item" href="map.html"><img src="assets/images/route-goals/travel-v1.webp" width="768" height="512" alt="" loading="lazy"><span><strong data-i18n="dashboardExploreCity">Выбрать город</strong><small data-i18n="dashboardExploreCityHint">Сравнить варианты на карте</small></span><span class="dashboard-explore-arrow" aria-hidden="true">→</span></a>
+                                <button class="dashboard-explore-item" type="button" data-go-view="housing"><img src="assets/images/route-goals/move-v1.webp" width="768" height="512" alt="" loading="lazy"><span><strong data-i18n="dashboardExploreHousing">Разобраться с жильём</strong><small data-i18n="dashboardExploreHousingHint">Варианты и первые расходы</small></span><span class="dashboard-explore-arrow" aria-hidden="true">→</span></button>
+                                <button class="dashboard-explore-item" type="button" data-go-view="documents"><img src="assets/images/guide/coe-v2.webp" width="1024" height="576" alt="" loading="lazy"><span><strong data-i18n="dashboardExploreDocs">Подготовить документы</strong><small data-i18n="dashboardExploreDocsHint">Твой список готовности</small></span><span class="dashboard-explore-arrow" aria-hidden="true">→</span></button>
+                            </div>
+                        </div>
                         <div class="planner-quick-actions"><a href="move.html#study" class="btn btn-secondary" data-i18n="findSchool">Найти школу</a><a href="videos.html" class="btn btn-secondary" data-i18n="findVideos">Найти видео</a></div>
                     </article>
                     <article class="account-panel planner-card dashboard-budget">
@@ -384,7 +392,7 @@
 <script src="assets/js/work-plan.js?v=clear-result-v1"></script>
 <script src="assets/js/account-route.js?v=route-budget-link-v1"></script>
 <script src="assets/js/account-housing.js?v=account-helper-v1"></script>
-<script src="assets/js/account-dashboard.js?v=route-budget-link-v1"></script>
+<script src="assets/js/account-dashboard.js?v=dashboard-stages-v1"></script>
 <script src="assets/js/account-planner.js?v=dashboard-reference-v1"></script>
 <script src="assets/js/saved-notes.js?v=saved-notes-v1"></script>
 <script src="assets/js/account.js?v=route-budget-link-v1"></script>

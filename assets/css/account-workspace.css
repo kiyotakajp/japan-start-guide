@@ -213,6 +213,23 @@ html[data-theme="dark"] .dashboard-metric-icon[data-tone="mint"] { color: #7ad5a
 html[data-theme="dark"] .dashboard-metric-icon[data-tone="pink"] { color: #f57bb8; }
 .dashboard-progress-caption { display: flex; justify-content: space-between; gap: 10px; font-size: .75rem; margin-top: 14px; }
 .account-reference .dashboard-progress .planner-progress { height: 10px; margin-top: 6px; margin-bottom: 0; }
+.dashboard-stage-section { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--ui-line); }
+.account-reference .dashboard-stage-scope { margin: 0 0 14px; color: var(--ui-muted); font-size: .6875rem; line-height: 1.6; }
+.dashboard-stage-progress { display: grid; gap: 14px; }
+.dashboard-stage-row { --stage-color: var(--ui-accent); display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: baseline; gap: 6px 12px; min-width: 0; font-size: .75rem; line-height: 1.5; }
+.dashboard-stage-row label { font-weight: 500; overflow-wrap: anywhere; }
+.dashboard-stage-row > span { color: var(--ui-muted); font-variant-numeric: tabular-nums; text-align: end; }
+.dashboard-stage-row progress { grid-column: 1/-1; display: block; width: 100%; min-width: 0; height: 6px; border: 0; border-radius: 6px; overflow: hidden; background: var(--ui-soft); color: var(--stage-color); accent-color: var(--stage-color); }
+.dashboard-stage-row progress::-webkit-progress-bar { background: var(--ui-soft); border-radius: 6px; }
+.dashboard-stage-row progress::-webkit-progress-value { background: var(--stage-color); border-radius: 6px; }
+.dashboard-stage-row progress::-moz-progress-bar { background: var(--stage-color); border-radius: 6px; }
+.dashboard-stage-row[data-stage="documents"] { --stage-color: #cb5b98; }
+.dashboard-stage-row[data-stage="arrival"] { --stage-color: #368b71; }
+.dashboard-stage-row[data-stage="personal"] { --stage-color: #a57a23; }
+html[data-theme="dark"] .dashboard-stage-row[data-stage="documents"] { --stage-color: #f57bb8; }
+html[data-theme="dark"] .dashboard-stage-row[data-stage="arrival"] { --stage-color: #7ad5ab; }
+html[data-theme="dark"] .dashboard-stage-row[data-stage="personal"] { --stage-color: #edc36b; }
+.dashboard-stage-row[data-empty="true"] label { color: var(--ui-muted); }
 .account-reference .planner-overview-top { display: grid; grid-template-columns: minmax(0,1fr); min-width: 0; }
 .account-reference .planner-next-card { display: flex; flex-direction: column; align-items: stretch; gap: 8px; height: auto; }
 .account-reference .planner-next-card .planner-card-head { align-items: start; }
@@ -232,6 +249,21 @@ html[data-theme="dark"] .dashboard-metric-icon[data-tone="pink"] { color: #f57bb
 .account-reference .planner-recent .planner-quick-actions { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; margin-top: 12px; }
 .account-reference .planner-recent .btn { padding: 8px; font-size: .75rem; line-height: 1.5; min-height: 44px; text-align: center; }
 .account-reference .planner-recent #overviewSavedEmpty > p { font-size: .8125rem; }
+.dashboard-explore { display: grid; gap: 8px; margin-top: 14px; }
+.account-reference .dashboard-explore-item { display: grid; grid-template-columns: 56px minmax(0,1fr) auto; align-items: center; gap: 10px; width: 100%; min-width: 0; padding: 7px; border: 1px solid var(--ui-line); border-radius: 10px; background: var(--ui-soft); color: var(--ui-ink); font: inherit; text-align: start; text-decoration: none; cursor: pointer; }
+.dashboard-explore-item img { display: block; width: 56px; height: 56px; object-fit: cover; border-radius: 6px; }
+.dashboard-explore-item > span { min-width: 0; }
+.dashboard-explore-item strong, .dashboard-explore-item small { display: block; overflow-wrap: anywhere; line-height: 1.5; }
+.dashboard-explore-item strong { font-size: .8125rem; font-weight: 600; }
+.dashboard-explore-item small { font-size: .6875rem; color: var(--ui-muted); margin-top: 3px; }
+.dashboard-explore-arrow { color: var(--ui-accent); padding-inline-end: 3px; }
+@media (hover:hover) { .account-reference .dashboard-explore-item:hover { border-color: var(--ui-accent); } }
+@media (max-width:380px) {
+    .dashboard-stage-row { grid-template-columns: minmax(0,1fr); gap: 3px; }
+    .dashboard-stage-row > span { text-align: start; }
+    .dashboard-stage-row progress { margin-top: 3px; }
+}
+@media (forced-colors:active) { .dashboard-stage-row progress { border: 1px solid CanvasText; } }
 .dashboard-budget-total { display: block; font-size: clamp(1.25rem,2vw,1.7rem); line-height: 1.4; margin: 4px 0 16px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .account-reference #dashboardBudgetCaption { margin: 0; font-size: .75rem; }
 .dashboard-expenses { display: grid; gap: 12px; }

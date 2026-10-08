@@ -63,3 +63,16 @@ test("overview artwork has a constrained box and never stretches its source prop
         assert.equal(style.minWidth, "0px");
     }
 });
+
+test("illustrated empty shortcuts keep thumbnails fixed and stage bars use a fluid grid", t => {
+    const {document:d, computed} = fixture(t);
+    assert.equal(computed(d.querySelector(".dashboard-stage-progress")).display, "grid");
+    for (const item of d.querySelectorAll(".dashboard-explore-item")) {
+        assert.equal(computed(item).display, "grid");
+        assert.equal(computed(item).minWidth, "0px");
+        const image = computed(item.querySelector("img"));
+        assert.equal(image.width, "56px"); assert.equal(image.height, "56px");
+        assert.equal(image.objectFit, "cover");
+    }
+    assert.equal(computed(d.getElementById("overviewSavedEmpty")).display, "none");
+});

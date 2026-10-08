@@ -7,6 +7,82 @@ const html = await readFile(new URL("../account.html", import.meta.url), "utf8")
 const sources = await Promise.all(["script", "planner-model", "guide-catalog", "institution-data", "college-data", "school-fees", "school-profiles", "tuition-estimate", "housing-data", "housing-guide", "study-plan", "route-budget", "study-continuation", "work-explorer", "work-guide", "study-career", "account-visuals", "trip-rates", "trip-budget", "trip-plan", "work-budget", "work-plan", "account-route", "account-housing", "account-dashboard", "account-planner", "saved-notes", "account"].map((name) => readFile(new URL(`../assets/js/${name}.js`, import.meta.url), "utf8")));
 const tick = async () => { for (let i = 0; i < 4; i++) await new Promise(setImmediate); };
 
+test("dashboard stage bars partition actual tasks and update after completion without invented progress", async t => {
+    const { w, document: d, calls, data } = await fixture(t, {empty:true});
+    const categories = ["personal-route", "starter", "documents", "documents", "arrival", "housing", "personal", "saved", "unknown", undefined];
+    const tasks = categories.map((category, i) => ({ id:`stage-${i}`, title:`Task ${i}`, category, completed:i % 2 === 0, dueDate:null }));
+    w.testAccount.state.checklistItems = tasks;
+    data.checklistItems = tasks;
+    w.testAccount.renderAccount();
+    const rows = [...d.querySelectorAll(".dashboard-stage-row")];
+    assert.equal(rows.length, 4);
+    assert.deepEqual(rows.map(row => row.querySelector("span").textContent), ["1 / 2", "1 / 2", "1 / 2", "2 / 4"]);
+    assert.equal(d.getElementById("dashboardDone").textContent, "5 / 10");
+    for (const row of rows) {
+        const progress = row.querySelector("progress");
+        assert.equal(progress.value, 50); assert.equal(progress.max, 100);
+        assert.equal(row.querySelector("label").htmlFor, progress.id);
+        assert.match(progress.getAttribute("aria-valuetext"), /50%/);
+    }
+    assert.equal(calls.filter(c => ["POST","PATCH","DELETE"].includes(c.method)).length, 0);
+    // Use the real checklist action: a successful update refreshes the overview too.
+    d.querySelector('#overviewTasks input[aria-label="Task 1"]').click(); await tick();
+    assert.equal(d.getElementById("dashboardStagePreparation").value, 100);
+    assert.equal(d.getElementById("dashboardProgressBar").value, 60);
+    assert.equal(calls.filter(c => c.method === "PATCH").length, 1);
+    for (const lang of ["en", "jp"]) {
+        w.testAccount.changeLanguage(lang); await tick();
+        assert.doesNotMatch(d.querySelector(".dashboard-stage-section").textContent, /[А-Яа-яЁё]/);
+        assert.equal(d.getElementById("dashboardStagePreparation").value, 100);
+    }
+});
+
+test("empty stage groups stay honest and do not count savings or saved items as readiness", async t => {
+    const ctx = await fixture(t, {empty:true}); const { w, document: d, calls } = ctx;
+    addPersonalRoute(ctx);
+    w.testAccount.state.checklistItems = [];
+    w.testAccount.renderAccount();
+    assert.equal(d.querySelectorAll('.dashboard-stage-row[data-empty="true"]').length, 4);
+    for (const bar of d.querySelectorAll("#dashboardStageProgress progress")) {
+        assert.equal(bar.value, 0);
+        assert.equal(bar.getAttribute("aria-valuetext"), "Пока нет дел");
+    }
+    assert.equal(d.getElementById("dashboardDone").textContent, "0 / 0");
+    assert.equal(calls.filter(c => ["POST","PATCH","DELETE"].includes(c.method)).length, 0);
+});
+
+test("empty saved panel offers distinct illustrated shortcuts and yields to real saves", async t => {
+    const ctx = await fixture(t, {empty:true}); const {w,document:d,calls} = ctx;
+    addPersonalRoute(ctx);
+    const empty = d.getElementById("overviewSavedEmpty");
+    assert.equal(empty.hidden, false); // A route has its own card, not a saved-school placeholder.
+    const images = [...empty.querySelectorAll("img")];
+    assert.equal(images.length, 3);
+    assert.equal(new Set(images.map(img => img.getAttribute("src"))).size, 3);
+    for (const img of images) {
+        assert.equal(img.alt, ""); assert.equal(img.getAttribute("loading"), "lazy");
+        assert.ok((await readFile(new URL(`../${img.getAttribute("src")}`, import.meta.url))).length > 0);
+    }
+    assert.equal(empty.querySelector("a").getAttribute("href"), "map.html");
+    for (const view of ["housing", "documents"]) {
+        empty.querySelector(`[data-go-view="${view}"]`).click();
+        assert.equal(d.getElementById(`view-${view}`).hidden, false);
+        assert.equal(d.activeElement.id, "plannerViewTitle");
+    }
+    for (const lang of ["en", "jp"]) {
+        w.testAccount.changeLanguage(lang); await tick();
+        assert.doesNotMatch(empty.textContent, /[А-Яа-яЁё]/);
+        assert.doesNotMatch(empty.querySelector('[role="group"]').getAttribute("aria-label"), /[А-Яа-яЁё]/);
+    }
+    w.testAccount.state.savedItems.push({id:"actual-save",itemType:"school",itemKey:"school-1",title:"My school",metadata:{}});
+    w.testAccount.renderAccount();
+    assert.equal(empty.hidden, true);
+    assert.match(d.getElementById("overviewSaved").textContent, /My school/);
+    w.testAccount.state.savedItems.pop(); w.testAccount.renderAccount();
+    assert.equal(empty.hidden, false);
+    assert.equal(calls.filter(c => ["POST","PATCH","DELETE"].includes(c.method)).length, 0);
+});
+
 test("reference dashboard shows real totals and useful empty states without writes", async t => {
     const { w, document: d, calls } = await fixture(t);
     assert.equal(d.getElementById("dashboardDone").textContent, "1 / 2");
