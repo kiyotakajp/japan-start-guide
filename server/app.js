@@ -309,6 +309,7 @@ function mapPlan(row) {
         name: row.name,
         planType: row.plan_type,
         currency: row.currency,
+        routeKey: row.route_key || null,
         targetAmount: Number(row.target_amount),
         startDate: row.start_date,
         targetDate: row.target_date,
@@ -834,8 +835,9 @@ export function createApp({ database, config, mailer = null, exchangeRates = cre
         const data = parseBody(planSchema, req.body);
         const result = await withTransaction(database, async (client) => {
             // Entry creation takes the same lock, so currency changes cannot race with it.
-            const current = await client.query("SELECT currency FROM budget_plans WHERE id = $1 AND user_id = $2 FOR UPDATE", [planId, req.auth.user_id]);
+            const current = await client.query("SELECT currency, route_key FROM budget_plans WHERE id = $1 AND user_id = $2 FOR UPDATE", [planId, req.auth.user_id]);
             if (!current.rowCount) throw new HttpError(404, "NOT_FOUND", "Plan not found");
+            if (current.rows[0].route_key && data.currency !== "JPY") throw new HttpError(409, "ROUTE_CURRENCY_MISMATCH", "Unlink the route before changing currency");
             if (current.rows[0].currency !== data.currency) {
                 const entries = await client.query("SELECT 1 FROM budget_entries WHERE plan_id = $1 AND user_id = $2 LIMIT 1", [planId, req.auth.user_id]);
                 if (entries.rowCount) throw new HttpError(409, "CURRENCY_LOCKED", "Create a separate plan for another currency");
@@ -848,6 +850,27 @@ export function createApp({ database, config, mailer = null, exchangeRates = cre
             );
         });
         res.json({ plan: mapPlan(result.rows[0]) });
+    }));
+
+    app.patch("/api/budget-plans/:planId/route", ...protectWrite, asyncRoute(async (req, res) => {
+        const planId = parseBody(uuidSchema, req.params.planId);
+        const { routeKey } = parseBody(z.object({ routeKey: z.enum(["personal:study", "personal:work", "personal:move", "personal:travel"]).nullable() }).strict(), req.body);
+        await withTransaction(database, async client => {
+            // Serialize associations per owner, including simultaneous links from two tabs.
+            await client.query("SELECT id FROM users WHERE id = $1 FOR UPDATE", [req.auth.user_id]);
+            const current = await client.query("SELECT currency, route_key FROM budget_plans WHERE id = $1 AND user_id = $2 FOR UPDATE", [planId, req.auth.user_id]);
+            if (!current.rowCount) throw new HttpError(404, "NOT_FOUND", "Plan not found");
+            if (routeKey) {
+                if (current.rows[0].currency !== "JPY") throw new HttpError(409, "ROUTE_CURRENCY_MISMATCH", "Route estimates use JPY");
+                if (current.rows[0].route_key && current.rows[0].route_key !== routeKey) throw new HttpError(409, "BUDGET_ALREADY_LINKED", "Unlink the existing route first");
+                const route = await client.query("SELECT id FROM saved_items WHERE user_id = $1 AND item_type = 'route' AND item_key = $2 AND metadata->>'goal' = $3", [req.auth.user_id, routeKey, routeKey.slice(9)]);
+                if (!route.rowCount) throw new HttpError(404, "NOT_FOUND", "Saved route not found");
+                const linked = await client.query("SELECT id FROM budget_plans WHERE user_id = $1 AND route_key = $2 AND id <> $3", [req.auth.user_id, routeKey, planId]);
+                if (linked.rowCount) throw new HttpError(409, "BUDGET_ALREADY_LINKED", "Route already has a budget");
+            }
+            await client.query("UPDATE budget_plans SET route_key = $1 WHERE id = $2 AND user_id = $3", [routeKey, planId, req.auth.user_id]);
+        });
+        res.json({ routeKey });
     }));
 
     app.delete("/api/budget-plans/:planId", ...protectWrite, asyncRoute(async (req, res) => {

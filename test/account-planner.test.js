@@ -14,22 +14,120 @@ test("reference dashboard shows real totals and useful empty states without writ
     assert.equal(d.getElementById("dashboardSaved").textContent, "2");
     assert.equal(d.getElementById("dashboardVideos").textContent, "0");
     assert.equal(d.getElementById("dashboardDeadlines").textContent, "1");
-    assert.equal(d.querySelector("#dashboardExpenses progress").value, 35000);
-    assert.equal(d.querySelector("#dashboardExpenses progress").max, 35000);
+    assert.equal(d.getElementById("dashboardSavingsProgress").value, 25);
+    assert.match(d.getElementById("dashboardExpenseTotal").textContent, /800/);
     assert.equal(d.querySelectorAll('#dashboardDocuments [data-state="missing"]').length, 4);
     assert.equal(d.getElementById("documentsCount").textContent, "0/0");
     assert.equal(d.querySelectorAll('input[type="file"]').length, 0);
     w.testAccount.state.entries = [{entryType:"expense",amount:10,category:"<img src=x onerror=alert(1)>"}, {entryType:"income",amount:500,category:"Income"}];
     w.testAccount.renderAccount();
-    assert.equal(d.querySelector("#dashboardExpenses progress").value, 10);
-    assert.equal(d.querySelectorAll("#dashboardExpenses img").length, 0);
-    assert.match(d.querySelector("#dashboardExpenses span").textContent, /<img/);
+    assert.equal(d.getElementById("dashboardSavingsProgress").value, 25);
+    assert.equal(d.querySelectorAll(".dashboard-budget img").length, 0);
+    assert.match(d.getElementById("dashboardExpenseTotal").textContent, /800/); // expenses are not the goal
     assert.equal(calls.filter(c => ["POST","PATCH","DELETE"].includes(c.method)).length, 0);
     const empty = await fixture(t, {empty:true});
     assert.equal(empty.document.getElementById("dashboardExpenseTotal").textContent, "—");
     assert.equal(empty.document.getElementById("dashboardBudgetEmpty").hidden, false);
     assert.equal(empty.document.getElementById("dashboardDone").textContent, "0 / 0");
     assert.equal(empty.document.getElementById("dashboardProgressBar").value, 0);
+});
+
+test("route budget links explicitly, uses confirmed savings once and survives a reload", async t => {
+    const ctx=await fixture(t); const route=addPersonalRoute(ctx);
+    const {w,document:d,calls,data}=ctx;
+    const number=id=>Number(d.getElementById(id).textContent.replace(/[^\d]/g,""));
+    const total=w.JSGAccountRoute.currentBudget().budget.total;
+    assert.equal(number("dashboardExpenseTotal"),total);
+    assert.notEqual(total,route.metadata.studyBudget.total); // recomputed, not the saved client total
+    assert.equal(d.getElementById("dashboardSavings").hidden,true);
+    assert.equal(calls.filter(c=>c.method==="PATCH").length,0);
+    d.getElementById("dashboardLinkBudget").click(); await tick();
+    const write=calls.find(c=>c.path.endsWith("/route")&&c.method==="PATCH");
+    assert.deepEqual(write.body,{routeKey:"personal:study"});
+    assert.equal(write.headers["X-CSRF-Token"],"csrf-test");
+    assert.equal(number("dashboardSavedMoney"),200000); // NOT +500000 from the questionnaire
+    assert.equal(number("dashboardRemainingMoney"),total-200000);
+    assert.equal(data.plans[0].targetAmount,800000);
+    assert.equal(data.entries["plan-1"].length,2);
+    assert.equal(d.getElementById("dashboardSavings").hidden,false);
+    await w.testAccount.loadAccountData();
+    assert.equal(number("dashboardRemainingMoney"),total-200000);
+    w.testAccount.state.plans[0].savedTotal=total+100;
+    w.testAccount.renderAccount();
+    assert.equal(number("dashboardRemainingMoney"),0);
+    assert.equal(d.getElementById("dashboardSavingsProgress").value,100);
+    d.getElementById("dashboardUnlinkBudget").click(); await tick();
+    assert.equal(data.plans[0].routeKey,null);
+    assert.equal(d.getElementById("dashboardSavings").hidden,true);
+    assert.equal(data.entries["plan-1"].length,2);
+});
+
+test("partial routes never show a false remaining amount and route selection refreshes the card", async t => {
+    const ctx=await fixture(t); addPersonalRoute(ctx,{missing:true});
+    const {w,document:d}=ctx;
+    w.testAccount.state.plans[0].routeKey="personal:study";
+    w.testAccount.renderAccount();
+    assert.equal(d.getElementById("dashboardRemainingMoney").textContent,"—");
+    assert.equal(d.getElementById("dashboardSavingsProgress").hidden,true);
+    assert.match(d.getElementById("dashboardBudgetStatus").textContent,/неполный/);
+    w.testAccount.state.savedItems.push({id:"other-route",itemType:"route",itemKey:"personal:work",title:"Other route",metadata:{goal:"work",answers:{city:"Tokyo"}}});
+    w.testAccount.renderAccount();
+    const select=d.querySelector("#accountRoute select"); select.value="personal:work"; select.dispatchEvent(new w.Event("change"));
+    assert.equal(d.getElementById("dashboardBudgetCaption").textContent,"Other route");
+    assert.equal(d.getElementById("dashboardExpenseTotal").textContent,"—");
+    assert.equal(d.getElementById("dashboardSavings").hidden,true);
+    assert.equal(d.getElementById("dashboardLinkBudget").disabled,true); // remaining budget is USD
+    assert.match(d.getElementById("dashboardRouteBudgetLink").href,/saved=work#result$/);
+    for(const lang of ["en","jp"]) { w.testAccount.changeLanguage(lang); assert.doesNotMatch(d.querySelector(".dashboard-budget").textContent,/[А-Яа-яЁё]/); }
+});
+
+test("budget links ignore failed or late writes and block double clicks", async t => {
+    const ctx=await fixture(t); addPersonalRoute(ctx);
+    const {w,document:d}=ctx; const original=w.fetch;
+    let release,count=0;
+    w.fetch=(path,options)=>path.endsWith("/route") ? (++count,new Promise(resolve=>{release=resolve;})) : original(path,options);
+    const button=d.getElementById("dashboardLinkBudget"); button.click(); button.click();
+    assert.equal(count,1); assert.equal(button.disabled,true);
+    release({ok:false,status:503,json:async()=>({})}); await tick();
+    assert.equal(button.disabled,false); assert.equal(w.testAccount.state.plans[0].routeKey,undefined);
+    assert.equal(d.getElementById("dashboardSavings").hidden,true);
+    button.click(); d.getElementById("logoutBtn").click(); await tick();
+    release({ok:true,status:200,json:async()=>({routeKey:"personal:study"})}); await tick();
+    assert.equal(w.testAccount.state.user,null); assert.equal(w.testAccount.state.plans.length,0);
+});
+
+test("opening a linked budget selects its ledger and non-JPY plans are never offered for linking", async t => {
+    const ctx=await fixture(t); addPersonalRoute(ctx);
+    const {w,document:d,data}=ctx;
+    assert.deepEqual([...d.querySelectorAll("#dashboardBudgetSelect option")].map(o=>o.value),["plan-1"]);
+    d.getElementById("dashboardLinkBudget").click(); await tick();
+    d.getElementById("planSelect").value="plan-2";
+    d.getElementById("planSelect").dispatchEvent(new w.Event("change")); await tick();
+    assert.equal(w.testAccount.state.selectedPlanId,"plan-2");
+    d.getElementById("dashboardBudgetOpen").click(); await tick();
+    assert.equal(w.testAccount.state.selectedPlanId,"plan-1");
+    assert.equal(d.getElementById("view-budget").hidden,false);
+    assert.equal(w.testAccount.state.entries.length,data.entries["plan-1"].length);
+});
+
+test("travel and work cards use their own estimates, currency and upper-range funding gap", async t => {
+    const {w,document:d}=await fixture(t);
+    const number=id=>Number(d.getElementById(id).textContent.replace(/[^\d]/g,""));
+    const tripPlan={city:"kyoto",routeId:"culture-kyoto-nara",month:"2027-04",days:7,start:"2027-04-05",end:"2027-04-11",travelers:2,country:"russia",origin:"moscow",arrival:"osaka",housing:"business",style:"standard",transport:"regional",reserve:30000,extra:0,funds:200000};
+    const workPlan={city:"Kyoto",months:2,housingMode:"manual",rent:60000,utilities:10000,management:5000,fees:80000,deposit:60000,living:40000,transport:5000,insurance:20000,flight:100000,documents:20000,reserve:50000};
+    w.testAccount.state.savedItems=[{id:"t",itemType:"route",itemKey:"personal:travel",title:"Travel",metadata:{goal:"travel",answers:{tripPlan}}},{id:"w",itemType:"route",itemKey:"personal:work",title:"Work",metadata:{goal:"work",answers:{workPlan}}}];
+    w.testAccount.state.plans[0].routeKey="personal:travel";
+    w.testAccount.renderAccount();
+    const trip=w.JSGTripBudget.calculate(tripPlan,{tripPlan});
+    assert.equal(number("dashboardExpenseTotal"),trip.total);
+    assert.equal(number("dashboardRemainingMoney"),Math.max(0,trip.total-200000));
+    assert.equal(d.getElementById("dashboardRemainingLabel").textContent,w.testAccount.translations.ru.dashboardRangeRemaining);
+    const select=d.querySelector("#accountRoute select"); select.value="personal:work"; select.dispatchEvent(new w.Event("change"));
+    assert.equal(number("dashboardExpenseTotal"),w.JSGWorkBudget.calculate(workPlan,{workPlan}).total);
+    assert.equal(d.getElementById("dashboardSavings").hidden,true);
+    w.testAccount.state.plans[0].routeKey="personal:work"; w.testAccount.renderAccount();
+    assert.equal(number("dashboardRemainingMoney"),Math.max(0,w.JSGWorkBudget.calculate(workPlan,{workPlan}).total-200000));
+    assert.equal(w.testAccount.state.plans[0].targetAmount,800000);
 });
 
 test("dashboard links open actual filtered views and counts reflect loaded saves", async t => {
@@ -317,6 +415,9 @@ async function fixture(t, { signedIn = true, empty = false, failLoad = false, sa
             const planId = path.split("/")[3];
             if (method === "GET") result = { entries: data.entries[planId] || [] };
             else { (data.entries[planId] ||= []).unshift({ ...body, id: `entry-${nextId++}` }); result = { entry: data.entries[planId][0] }; }
+        } else if (/^\/api\/budget-plans\/[^/]+\/route$/.test(path) && method === "PATCH") {
+            const plan = data.plans.find(p => p.id === path.split("/")[3]);
+            plan.routeKey = body.routeKey; result = {routeKey:body.routeKey};
         } else if (path.startsWith("/api/budget-plans") && ["POST", "PATCH"].includes(method)) {
             const plan = method === "POST" ? { id: `plan-${nextId++}`, ...body } : Object.assign(data.plans.find((p) => path.endsWith(p.id)), body);
             if (method === "POST") data.plans.push(plan);

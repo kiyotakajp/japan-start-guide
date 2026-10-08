@@ -43,6 +43,23 @@
         }
         return { expected: keys.length, keys, items: keys.map(key => tasks.find(task => task.category === "personal-route" && task.itemKey === key)).filter(Boolean) };
     }
+    function budgetContext(route) {
+        if (!route) return null;
+        const m = route.metadata, a = m.answers || {}, state = a.studyPlan;
+        const trip = m.goal === "travel" && a.tripPlan && window.JSGTripBudget ? JSGTripBudget.calculate(a.tripPlan, a) : null;
+        const study = (m.goal === "study" || ["work", "move"].includes(m.goal) && a.languagePath === "school") && state;
+        const work = m.goal === "work" && !study && a.workPlan && window.JSGWorkBudget ? JSGWorkBudget.calculate(a.workPlan, a) : null;
+        const firstBudget = study ? state.budgetOptions && window.JSGRouteBudget
+            ? JSGRouteBudget.calculate(state, JSGStudyPlan.schools(JSGGuideCatalog).find(school => school.id === state.school))
+            : window.JSGStudyPlan?.calculate(state) : null;
+        const path = study && window.JSGStudyContinuation ? JSGStudyContinuation.calculate(state) : null;
+        const budget = work || trip || (path && firstBudget ? { ...firstBudget, total: path.total, totalLow: path.totalLow ?? path.total, complete: path.complete, gap: path.gap ?? null } : firstBudget);
+        return { route, m, a, state, trip, study, work, path, budget };
+    }
+    function currentBudget() {
+        const routes = accountState.savedItems.filter(item => item.itemType === "route" && Object.hasOwn(copy.ru.types, item.metadata?.goal) && item.itemKey === `personal:${item.metadata.goal}`);
+        return budgetContext(routes.find(item => item.itemKey === selectedKey) || routes.find(item => item.itemKey === requestedKey) || routes[0]);
+    }
     function render() {
         const host = document.getElementById("accountRoute");
         if (!host) return;
@@ -71,13 +88,10 @@
         const label = text("label", c.choose, "account-field");
         const select = document.createElement("select"); select.dataset.routeFocus = "select";
         for (const item of routes) { const option = text("option", c.types[item.metadata.goal]); option.value = item.itemKey; option.selected = item === route; select.append(option); }
-        select.addEventListener("change", () => { selectedKey = select.value; render(); });
+        select.addEventListener("change", () => { selectedKey = select.value; render(); window.JSGAccountDashboard?.renderBudget(); });
         label.hidden = routes.length === 1;
         label.append(select); host.append(label);
-        const m = route.metadata, a = m.answers || {}, state = a.studyPlan;
-        const trip = m.goal === "travel" && a.tripPlan && window.JSGTripBudget ? JSGTripBudget.calculate(a.tripPlan, a) : null;
-        const study = (m.goal === "study" || ["work", "move"].includes(m.goal) && a.languagePath === "school") && state;
-        const work = m.goal === "work" && !study && a.workPlan && window.JSGWorkBudget ? JSGWorkBudget.calculate(a.workPlan, a) : null;
+        const { m, a, state, trip, study, work, path, budget } = budgetContext(route);
         const destination = work ? work.state.city : trip ? trip.state.city : study ? state.city : a.city;
         const destinationCard = document.createElement("div"); destinationCard.className = "account-route-destination";
         const image = window.JSGAccountVisuals?.cityImage(destination);
@@ -88,11 +102,6 @@
         destinationCopy.append(text("p", window.JSGGuideCatalog?.cityLabel(destination, currentLanguage) || c.unknown, "account-destination-city"));
         destinationCard.append(destinationCopy); host.append(destinationCard);
         // Recompute from the saved inputs, never trust a client-supplied total.
-        const firstBudget = study ? state.budgetOptions && window.JSGRouteBudget
-            ? JSGRouteBudget.calculate(state, JSGStudyPlan.schools(JSGGuideCatalog).find(school => school.id === state.school))
-            : window.JSGStudyPlan?.calculate(state) : null;
-        const path = study && window.JSGStudyContinuation ? JSGStudyContinuation.calculate(state) : null;
-        const budget = work || trip || (path && firstBudget ? { ...firstBudget, total: path.total, totalLow: path.totalLow ?? path.total, complete: path.complete, gap: path.gap ?? null } : firstBudget);
         const pathCopy = window.JSGStudyContinuation?.copy[currentLanguage] || window.JSGStudyContinuation?.copy.en;
         const career = study ? window.JSGStudyCareer?.summary(state, {...a, goal:m.goal}, currentLanguage) : null;
         const amount = value => typeof value === "number" && Number.isFinite(value) && value >= 0 ? formatMoney(value, "JPY") : c.unknown;
@@ -270,5 +279,5 @@
         return `${JSGWorkExplorer.pathLabel(workTarget, lang)} · ${window.JSGGuideCatalog?.cityLabel(city, lang) || copy[lang].unknown}`;
     }
     window.addEventListener("languageChanged", () => { if (accountState.user) render(); });
-    window.JSGAccountRoute = Object.freeze({ render, routeTasks, displayTitle });
+    window.JSGAccountRoute = Object.freeze({ render, routeTasks, displayTitle, currentBudget });
 })();

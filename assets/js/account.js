@@ -488,6 +488,7 @@ function localizedError(error) {
         VALIDATION_ERROR: "validationError",
         AUTH_REQUIRED: "sessionExpiredError",
         CURRENCY_LOCKED: "currencyLockedError",
+        ROUTE_CURRENCY_MISMATCH: "dashboardLinkCurrency",
         SAVED_LIMIT_REACHED: "savedLimitError"
     };
     return accountT(errors[error.code] || "genericError");

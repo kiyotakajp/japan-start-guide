@@ -18,7 +18,7 @@
 <link rel="stylesheet" href="assets/css/visitor-tools.css?v=visitor-inline-v2">
 <link rel="stylesheet" href="assets/css/housing-guide.css?v=housing-costs-v2">
     <link rel="stylesheet" href="assets/css/account-visuals.css?v=account-actions-v2">
-    <link rel="stylesheet" href="assets/css/account-workspace.css?v=dashboard-grid-v2">
+    <link rel="stylesheet" href="assets/css/account-workspace.css?v=route-budget-link-v1">
 <meta name="theme-color" content="#f4f6fc">
 </head>
 <body class="account-page account-reference site-refresh">
@@ -221,10 +221,13 @@
                         <div class="planner-quick-actions"><a href="move.html#study" class="btn btn-secondary" data-i18n="findSchool">Найти школу</a><a href="videos.html" class="btn btn-secondary" data-i18n="findVideos">Найти видео</a></div>
                     </article>
                     <article class="account-panel planner-card dashboard-budget">
-                        <div class="planner-card-head"><h2 data-i18n="viewBudget">Бюджет</h2><button type="button" class="planner-link" data-go-view="budget" data-i18n="dashboardOpen">Открыть →</button></div>
+                        <div class="planner-card-head"><h2 data-i18n="viewBudget">Бюджет</h2><button id="dashboardBudgetOpen" type="button" class="planner-link" data-i18n="dashboardOpen">Открыть →</button></div>
                         <p class="planner-muted" id="dashboardBudgetCaption"></p><strong class="dashboard-budget-total" id="dashboardExpenseTotal">—</strong>
-                        <div id="dashboardExpenses" class="dashboard-expenses"></div><p class="planner-muted" id="dashboardBudgetEmpty" data-i18n="dashboardBudgetEmpty">Добавь расходы — здесь появится разбивка по категориям.</p>
-                        <p class="dashboard-budget-scope" data-i18n="dashboardBudgetScope">Расходы в последних 250 операциях. Не прогноз стоимости переезда.</p>
+                        <p id="dashboardBudgetStatus" class="planner-muted"></p>
+                        <div id="dashboardSavings" hidden><dl class="dashboard-money-facts"><div><dt data-i18n="dashboardSavedMoney">Накоплено</dt><dd id="dashboardSavedMoney">—</dd></div><div><dt id="dashboardRemainingLabel"></dt><dd id="dashboardRemainingMoney">—</dd></div></dl><progress id="dashboardSavingsProgress" class="planner-progress" value="0" max="100" data-i18n-aria-label="dashboardSavingsProgress" aria-label="Прогресс накоплений"></progress></div>
+                        <p class="planner-muted" id="dashboardBudgetEmpty"></p>
+                        <a id="dashboardRouteBudgetLink" class="btn btn-secondary" href="personal-route.html" data-i18n="dashboardBuildBudget">Рассчитать маршрут</a>
+                        <details id="dashboardBudgetSettings" class="planner-disclosure" hidden><summary data-i18n="dashboardBudgetSettings">Связать накопления</summary><p class="planner-muted" id="dashboardLinkedBudget"></p><label class="account-field" id="dashboardBudgetChoice"><span data-i18n="dashboardChooseBudget">Бюджет накоплений · JPY</span><select id="dashboardBudgetSelect"></select></label><button id="dashboardLinkBudget" type="button" class="btn btn-secondary" data-i18n="dashboardLinkBudget">Связать с маршрутом</button><button id="dashboardUnlinkBudget" type="button" class="planner-link" data-i18n="dashboardUnlinkBudget" hidden>Отвязать бюджет</button><button id="dashboardNewBudget" type="button" class="planner-link" data-i18n="dashboardNewBudget">Создать отдельный бюджет</button><p class="dashboard-budget-scope" data-i18n="dashboardLinkNote">Связь не меняет операции и финансовую цель. Деньги из анкеты не прибавляются к накоплениям.</p></details>
                     </article>
                     </div>
                     <div class="dashboard-bottom-row">
@@ -379,12 +382,12 @@
 <script src="assets/js/work-budget.js?v=work-plan-v1"></script>
 <script src="assets/js/work-readiness.js?v=optional-answers-v1"></script>
 <script src="assets/js/work-plan.js?v=clear-result-v1"></script>
-<script src="assets/js/account-route.js?v=route-followup-v1"></script>
+<script src="assets/js/account-route.js?v=route-budget-link-v1"></script>
 <script src="assets/js/account-housing.js?v=account-helper-v1"></script>
-<script src="assets/js/account-dashboard.js?v=dashboard-reference-v1"></script>
+<script src="assets/js/account-dashboard.js?v=route-budget-link-v1"></script>
 <script src="assets/js/account-planner.js?v=dashboard-reference-v1"></script>
 <script src="assets/js/saved-notes.js?v=saved-notes-v1"></script>
-<script src="assets/js/account.js?v=route-followup-v1"></script>
+<script src="assets/js/account.js?v=route-budget-link-v1"></script>
 <script src="assets/js/site-ui.js?v=visitor-tools-v1"></script>
 <script src="assets/js/visitor-tools.js?v=currency-session-v1"></script>
 </body>

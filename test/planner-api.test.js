@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
+import { readFile } from "node:fs/promises";
 import request from "supertest";
 import { createApp } from "../server/app.js";
 
@@ -110,4 +111,68 @@ test("planner imports and writes still require authentication, trusted Origin an
     assert.equal((await request(app).post(path).set("Origin", config.appOrigin).send({ items: [] })).status, 401);
     assert.equal((await request(app).post(path).set("Origin", config.appOrigin).set("Cookie", "jsg_session=test-session").send({ items: [] })).status, 403);
     assert.equal((await request(app).post(path).set("Origin", "https://foreign.example").set("Cookie", "jsg_session=test-session").set("X-CSRF-Token", token).send({ items: [] })).status, 403);
+});
+
+test("route links persist for the owner, are repeatable and never change goals or money", async () => {
+    let routeKey = null;
+    const {write,calls,app} = fixture((sql,params) => {
+        if (sql === "SELECT id FROM users WHERE id = $1 FOR UPDATE") { assert.deepEqual(params,[owner]); return {rowCount:1,rows:[{id:owner}]}; }
+        if (sql.startsWith("SELECT currency")) { assert.deepEqual(params,[planId,owner]); return {rowCount:1,rows:[{currency:"JPY",route_key:routeKey}]}; }
+        if (sql.startsWith("SELECT id FROM saved_items")) { assert.deepEqual(params,[owner,"personal:study","study"]); return {rowCount:1,rows:[{id:planId}]}; }
+        if (sql.startsWith("SELECT id FROM budget_plans")) { assert.deepEqual(params,[owner,"personal:study",planId]); return {rowCount:0,rows:[]}; }
+        if (sql.startsWith("UPDATE budget_plans SET route_key")) { assert.deepEqual(params.slice(1),[planId,owner]); routeKey=params[0]; return {rowCount:1,rows:[]}; }
+        if (sql.includes("SELECT p.*")) return {rowCount:1,rows:[{id:planId,route_key:routeKey,currency:"JPY",target_amount:800000,saved_total:200000}]};
+        throw new Error(`Unexpected query: ${sql}`);
+    });
+    const path=`/api/budget-plans/${planId}/route`;
+    for (let i=0;i<2;i++) assert.equal((await write("patch",path).send({routeKey:"personal:study"})).status,200);
+    const get=await request(app).get("/api/budget-plans").set("Cookie","jsg_session=test-session");
+    assert.equal(get.body.plans[0].routeKey,"personal:study");
+    assert.equal(get.body.plans[0].savedTotal,200000);
+    assert.equal(get.body.plans[0].targetAmount,800000);
+    assert.equal((await write("patch",path).send({routeKey:null})).status,200);
+    assert.equal(routeKey,null);
+    assert.ok(calls.filter(c=>c.sql.startsWith("UPDATE")).every(c=>c.sql.startsWith("UPDATE budget_plans SET route_key")));
+});
+
+test("route links reject foreign plans, missing routes, currencies and conflicting associations", async () => {
+    for (const scenario of ["foreign","missing","currency","plan-linked","route-linked"]) {
+        const {write,calls}=fixture((sql,params)=>{
+            if (sql.startsWith("SELECT id FROM users")) return {rowCount:1,rows:[{id:owner}]};
+            if (sql.startsWith("SELECT currency")) return scenario==="foreign" ? {rowCount:0,rows:[]} : {rowCount:1,rows:[{currency:scenario==="currency"?"USD":"JPY",route_key:scenario==="plan-linked"?"personal:travel":null}]};
+            if (sql.startsWith("SELECT id FROM saved_items")) { assert.equal(params[0],owner); return {rowCount:scenario==="missing"?0:1,rows:[]}; }
+            if (sql.startsWith("SELECT id FROM budget_plans")) return {rowCount:scenario==="route-linked"?1:0,rows:[]};
+            throw new Error(`Unexpected write in ${scenario}: ${sql}`);
+        });
+        const r=await write("patch",`/api/budget-plans/${planId}/route`).send({routeKey:"personal:study"});
+        assert.equal(r.status,["foreign","missing"].includes(scenario)?404:409,scenario);
+        assert.ok(!calls.some(c=>c.sql.startsWith("UPDATE")),scenario);
+        assert.equal(calls.at(-1).sql,"ROLLBACK");
+    }
+});
+
+test("route association endpoint validates input and preserves auth, Origin and CSRF", async () => {
+    const {app,write}=fixture(()=>{throw new Error("Should not reach database");});
+    const path=`/api/budget-plans/${planId}/route`;
+    assert.equal((await request(app).patch(path).set("Origin",config.appOrigin).send({routeKey:null})).status,401);
+    assert.equal((await request(app).patch(path).set("Origin",config.appOrigin).set("Cookie","jsg_session=test-session").send({routeKey:null})).status,403);
+    assert.equal((await request(app).patch(path).set("Origin","https://foreign.example").set("Cookie","jsg_session=test-session").set("X-CSRF-Token",token).send({routeKey:null})).status,403);
+    for (const body of [{routeKey:"personal:foreign"},{routeKey:"personal:study",userId:owner},{},{routeKey:"javascript:alert(1)"}]) assert.equal((await write("patch",path).send(body)).status,400);
+});
+
+test("linked budgets cannot change currency even without entries", async () => {
+    const {write}=fixture(sql=>{
+        assert.match(sql,/SELECT currency, route_key/);
+        return {rowCount:1,rows:[{currency:"JPY",route_key:"personal:study"}]};
+    });
+    const r=await write("patch",`/api/budget-plans/${planId}`).send({...plan,currency:"USD"});
+    assert.equal(r.status,409); assert.equal(r.body.error.code,"ROUTE_CURRENCY_MISMATCH");
+});
+
+test("route link migration is additive and protects uniqueness and currency at database level", async () => {
+    const sql=await readFile(new URL("../db/migrations/005_budget_route_link.sql",import.meta.url),"utf8");
+    assert.match(sql,/ADD COLUMN route_key/);
+    assert.match(sql,/route_key IS NULL OR currency = 'JPY'/);
+    assert.match(sql,/UNIQUE INDEX[^;]+\(user_id, route_key\)[^;]+WHERE route_key IS NOT NULL/);
+    assert.doesNotMatch(sql,/\b(DROP|DELETE|TRUNCATE|UPDATE)\b/);
 });

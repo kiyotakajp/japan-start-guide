@@ -30,6 +30,7 @@ if (process.argv.includes("--account-fixture")) {
 const executeQuery = async (sql, parameters = []) => {
     if (sql.includes("FROM video_answers")) return { rows: [], rowCount: 0 };
     if (["BEGIN", "COMMIT", "ROLLBACK"].includes(sql)) return { rows: [], rowCount: 0 };
+    if (sql === "SELECT id FROM users WHERE id = $1 FOR UPDATE") return {rows: state.user?.id === parameters[0] ? [state.user] : [], rowCount: state.user?.id === parameters[0] ? 1 : 0};
     if (sql.includes("INSERT INTO users")) {
         state.user = {
             id: randomUUID(), email: parameters[0], password_hash: parameters[1], display_name: parameters[2],
@@ -84,6 +85,23 @@ const executeQuery = async (sql, parameters = []) => {
             expense_total: state.entries.filter((entry) => entry.plan_id === plan.id && entry.entry_type === "expense").reduce((sum, entry) => sum + Number(entry.amount), 0),
             saved_total: state.entries.filter((entry) => entry.plan_id === plan.id && entry.entry_type === "saving").reduce((sum, entry) => sum + Number(entry.amount), 0)
         })), rowCount: state.plans.length };
+    }
+    if (sql.startsWith("SELECT currency, route_key FROM budget_plans")) {
+        const plan = state.plans.find(item => item.id === parameters[0] && item.user_id === parameters[1]);
+        return {rows:plan ? [plan] : [], rowCount:plan ? 1 : 0};
+    }
+    if (sql.startsWith("SELECT id FROM saved_items WHERE user_id") && sql.includes("metadata->>'goal'")) {
+        const rows = state.savedItems.filter(item => item.user_id === parameters[0] && item.item_type === "route" && item.item_key === parameters[1] && item.metadata.goal === parameters[2]);
+        return {rows, rowCount:rows.length};
+    }
+    if (sql.startsWith("SELECT id FROM budget_plans WHERE user_id") && sql.includes("route_key")) {
+        const rows = state.plans.filter(item => item.user_id === parameters[0] && item.route_key === parameters[1] && item.id !== parameters[2]);
+        return {rows, rowCount:rows.length};
+    }
+    if (sql.startsWith("UPDATE budget_plans SET route_key")) {
+        const plan = state.plans.find(item => item.id === parameters[1] && item.user_id === parameters[2]);
+        if (plan) plan.route_key = parameters[0];
+        return {rows:[], rowCount:plan ? 1 : 0};
     }
     if (sql.includes("UPDATE budget_plans SET")) {
         const plan = state.plans.find((item) => item.id === parameters[6] && item.user_id === parameters[7]);

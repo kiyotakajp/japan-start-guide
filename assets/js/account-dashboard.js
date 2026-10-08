@@ -48,10 +48,16 @@
         }
     };
     Object.entries(copy).forEach(([lang, values]) => Object.assign(translations[lang], values));
+    Object.entries({
+        ru: { dashboardSavedMoney:"Накоплено", dashboardSavingsProgress:"Прогресс накоплений", dashboardRemaining:"Ещё нужно", dashboardRangeRemaining:"До верхней оценки", dashboardBuildBudget:"Рассчитать маршрут", dashboardEditBudget:"Открыть расчёт →", dashboardBudgetSettings:"Связать накопления", dashboardChooseBudget:"Бюджет накоплений · JPY", dashboardLinkBudget:"Связать с маршрутом", dashboardUnlinkBudget:"Отвязать бюджет", dashboardNewBudget:"Создать отдельный бюджет", dashboardLinkNote:"Связь не меняет операции и финансовую цель. Деньги из анкеты не прибавляются к накоплениям.", dashboardNoRoute:"Сохрани маршрут — здесь появятся его бюджет и прогресс накоплений.", dashboardEstimate:"На весь маршрут", dashboardUpperEstimate:"На весь маршрут · верхняя оценка", dashboardPartial:"Расчёт неполный — уточни расходы в маршруте.", dashboardNoEstimate:"В маршруте пока нет расчёта расходов.", dashboardLinkHint:"Выбери бюджет накоплений — покажем, сколько осталось собрать.", dashboardLinked:"Накопления из бюджета: {name}", dashboardManualGoal:"Твоя финансовая цель", dashboardNoJPY:"Нет свободного бюджета в енах", dashboardLinkedSuccess:"Бюджет связан с маршрутом. Операции и цель не изменены.", dashboardUnlinkedSuccess:"Связь убрана. Накопления и записи сохранены.", dashboardLinkConflict:"Этот бюджет или маршрут уже связан. Обнови страницу и проверь связь.", dashboardLinkCurrency:"Расчёт маршрута — в енах. Нужен отдельный бюджет JPY; конвертация не выполняется." },
+        en: { dashboardSavedMoney:"Saved", dashboardSavingsProgress:"Savings progress", dashboardRemaining:"Still needed", dashboardRangeRemaining:"To upper estimate", dashboardBuildBudget:"Calculate a route", dashboardEditBudget:"Open estimate →", dashboardBudgetSettings:"Link savings", dashboardChooseBudget:"Savings budget · JPY", dashboardLinkBudget:"Link to this route", dashboardUnlinkBudget:"Unlink budget", dashboardNewBudget:"Create a separate budget", dashboardLinkNote:"Linking does not change transactions or your savings target. Funds entered in the questionnaire are not added to savings.", dashboardNoRoute:"Save a route to see its cost estimate and savings progress here.", dashboardEstimate:"Whole-route estimate", dashboardUpperEstimate:"Whole route · upper estimate", dashboardPartial:"Incomplete estimate — add missing costs in your route.", dashboardNoEstimate:"This route has no cost estimate yet.", dashboardLinkHint:"Choose a savings budget to see how much more you need.", dashboardLinked:"Savings from: {name}", dashboardManualGoal:"Your savings target", dashboardNoJPY:"No available JPY budget", dashboardLinkedSuccess:"Budget linked. Transactions and savings target are unchanged.", dashboardUnlinkedSuccess:"Unlinked. Savings and records are unchanged.", dashboardLinkConflict:"This budget or route is already linked. Refresh to check its association.", dashboardLinkCurrency:"Route estimates use yen. Choose a separate JPY budget; no currency conversion is performed." },
+        jp: { dashboardSavedMoney:"貯金済み", dashboardSavingsProgress:"貯金の進捗", dashboardRemaining:"あと必要", dashboardRangeRemaining:"概算上限まで", dashboardBuildBudget:"ルートを計算", dashboardEditBudget:"概算を開く →", dashboardBudgetSettings:"貯金を連携", dashboardChooseBudget:"貯金用の予算・JPY", dashboardLinkBudget:"このルートに連携", dashboardUnlinkBudget:"連携を解除", dashboardNewBudget:"別の予算を作成", dashboardLinkNote:"連携しても取引や貯金目標は変更しません。質問で入力した手元資金は貯金に加算しません。", dashboardNoRoute:"ルートを保存すると、費用の概算と貯金の進捗を確認できます。", dashboardEstimate:"ルート全体の概算", dashboardUpperEstimate:"ルート全体・概算上限", dashboardPartial:"未入力の費用があります。ルートで確認してください。", dashboardNoEstimate:"このルートにはまだ費用の概算がありません。", dashboardLinkHint:"貯金用の予算を選ぶと、あと必要な金額が表示されます。", dashboardLinked:"貯金元：{name}", dashboardManualGoal:"自分の貯金目標", dashboardNoJPY:"連携できる円予算がありません", dashboardLinkedSuccess:"予算を連携しました。取引や目標は変更していません。", dashboardUnlinkedSuccess:"連携を解除しました。貯金・記録は保存されています。", dashboardLinkConflict:"この予算かルートは既に連携されています。再読み込みして確認してください。", dashboardLinkCurrency:"ルートの概算は円です。JPYの予算を選んでください。通貨換算は行いません。" }
+    }).forEach(([lang, values]) => Object.assign(translations[lang], values));
     const documents = ["Passport", "Finance", "Form", "Photo"].map(name => ({ name, key: `preparation-v1-${name.toLowerCase()}` }));
     const el = id => document.getElementById(id);
     const text = (tag, value, className) => { const node = document.createElement(tag); node.textContent = value; if (className) node.className = className; return node; };
     let importing = false;
+    let linking = false;
 
     function renderMetrics() {
         const tasks = accountState.checklistItems;
@@ -67,30 +73,67 @@
         el("dashboardCountScope").hidden = !accountState.savedCursor;
     }
 
+    const linkedPlan = context => context ? accountState.plans.find(plan => plan.routeKey === context.route.itemKey && plan.currency === "JPY") : selectedPlan();
     function renderBudget() {
-        const plan = selectedPlan();
-        el("dashboardBudgetCaption").textContent = plan?.name || accountT("noPlans");
-        const categories = new Map();
-        for (const entry of plan ? accountState.entries : []) {
-            const amount = Number(entry.amount);
-            if (entry.entryType === "expense" && Number.isFinite(amount) && amount > 0) categories.set(entry.category, (categories.get(entry.category) || 0) + amount);
-        }
-        const total = [...categories.values()].reduce((sum, amount) => sum + amount, 0);
-        el("dashboardExpenseTotal").textContent = plan ? formatMoney(total, plan.currency) : "—";
-        el("dashboardBudgetEmpty").hidden = total > 0;
-        const host = el("dashboardExpenses");
-        host.replaceChildren();
-        // A compact preview only; the full breakdown remains in Budget.
-        for (const [index, [category, amount]] of [...categories].sort((a, b) => b[1] - a[1]).slice(0, 4).entries()) {
-            const row = document.createElement("div");
-            row.dataset.spendingTone = index;
-            const label = text("span", category);
-            const value = text("strong", formatMoney(amount, plan.currency));
-            const bar = document.createElement("progress");
-            bar.max = total; bar.value = amount;
-            bar.setAttribute("aria-label", category);
-            row.append(label, value, bar); host.append(row);
-        }
+        const context = window.JSGAccountRoute?.currentBudget();
+        const plan = linkedPlan(context), budget = context?.budget;
+        const total = context ? budget?.total : plan?.targetAmount;
+        const known = typeof total === "number" && Number.isFinite(total) && total > 0;
+        const complete = known && (!context || budget.complete === true);
+        const range = context && Number.isFinite(budget?.totalLow) && budget.totalLow < total;
+        const currency = context ? "JPY" : plan?.currency;
+        const goal = JSGPlanner.goal({targetAmount:complete ? total : 0, savedTotal:plan?.savedTotal}, todayLocal());
+        el("dashboardBudgetCaption").textContent = context ? JSGAccountRoute.displayTitle(context.route, currentLanguage) : plan?.name || accountT("dashboardBuildBudget");
+        el("dashboardExpenseTotal").textContent = known ? formatMoney(total, currency) : "—";
+        el("dashboardBudgetStatus").textContent = context ? complete ? accountT(range ? "dashboardUpperEstimate" : "dashboardEstimate") : accountT(known ? "dashboardPartial" : "dashboardNoEstimate") : known ? accountT("dashboardManualGoal") : "";
+        el("dashboardBudgetEmpty").hidden = Boolean(context && plan);
+        el("dashboardBudgetEmpty").textContent = accountT(context ? "dashboardLinkHint" : "dashboardNoRoute");
+        el("dashboardSavings").hidden = !plan || (!context && !known);
+        el("dashboardSavedMoney").textContent = plan ? formatMoney(goal.saved, currency) : "—";
+        el("dashboardRemainingLabel").textContent = accountT(range ? "dashboardRangeRemaining" : "dashboardRemaining");
+        el("dashboardRemainingMoney").textContent = plan && complete ? formatMoney(goal.remaining, currency) : "—";
+        el("dashboardSavingsProgress").hidden = !complete;
+        el("dashboardSavingsProgress").value = goal.progress;
+        const link = el("dashboardRouteBudgetLink");
+        link.href = context ? `personal-route.html?saved=${context.m.goal}${context.study ? "&edit=study" : ""}#result` : "personal-route.html";
+        link.textContent = accountT(context ? "dashboardEditBudget" : "dashboardBuildBudget");
+        link.removeAttribute("data-i18n");
+        const settings = el("dashboardBudgetSettings");
+        settings.hidden = !context && !plan?.routeKey;
+        el("dashboardLinkedBudget").textContent = plan && (context || plan.routeKey) ? accountT("dashboardLinked", {name:plan.name}) : "";
+        const choices = accountState.plans.filter(item => item.currency === "JPY" && !item.routeKey);
+        const select = el("dashboardBudgetSelect"), prior = select.value;
+        select.replaceChildren();
+        for (const item of choices) { const option = text("option", item.name); option.value = item.id; select.append(option); }
+        if (choices.some(item => item.id === prior)) select.value = prior;
+        else if (choices.some(item => item.id === accountState.selectedPlanId)) select.value = accountState.selectedPlanId;
+        if (!choices.length) { const option = text("option", accountT("dashboardNoJPY")); option.value = ""; select.append(option); }
+        el("dashboardBudgetChoice").hidden = !context || Boolean(plan);
+        select.disabled = linking || !choices.length;
+        el("dashboardLinkBudget").hidden = !context || Boolean(plan);
+        el("dashboardLinkBudget").disabled = linking || !choices.length;
+        el("dashboardUnlinkBudget").hidden = !plan?.routeKey;
+        el("dashboardUnlinkBudget").disabled = linking;
+        el("dashboardNewBudget").hidden = Boolean(plan) || !context;
+        el("dashboardNewBudget").disabled = linking;
+    }
+
+    async function changeBudgetLink(unlink = false) {
+        if (linking || !accountState.user) return;
+        const context = window.JSGAccountRoute?.currentBudget();
+        const plan = unlink ? linkedPlan(context) : accountState.plans.find(item => item.id === el("dashboardBudgetSelect").value && item.currency === "JPY" && !item.routeKey);
+        if (!plan || (!unlink && !context)) return;
+        const userId = accountState.user.id, routeKey = unlink ? null : context.route.itemKey;
+        linking = true; renderBudget();
+        try {
+            await accountApi(`/api/budget-plans/${encodeURIComponent(plan.id)}/route`, {method:"PATCH", body:{routeKey}});
+            if (accountState.user?.id !== userId) return;
+            plan.routeKey = routeKey;
+            renderBudget();
+            showAccountNotice(accountT(unlink ? "dashboardUnlinkedSuccess" : "dashboardLinkedSuccess"));
+        } catch (error) {
+            if (accountState.user?.id === userId) showAccountNotice(accountT(error.code === "BUDGET_ALREADY_LINKED" ? "dashboardLinkConflict" : error.code === "ROUTE_CURRENCY_MISMATCH" ? "dashboardLinkCurrency" : "genericError"), true);
+        } finally { linking = false; if (accountState.user?.id === userId) renderBudget(); }
     }
 
     function renderDocuments() {
@@ -138,6 +181,25 @@
 
     function initialize() {
         el("addDocumentsBtn").addEventListener("click", addDocuments);
+        el("dashboardLinkBudget").addEventListener("click", () => changeBudgetLink());
+        el("dashboardUnlinkBudget").addEventListener("click", () => changeBudgetLink(true));
+        el("dashboardBudgetOpen").addEventListener("click", () => {
+            const plan = linkedPlan(window.JSGAccountRoute?.currentBudget());
+            if (plan && plan.id !== accountState.selectedPlanId) {
+                const select = el("planSelect"); select.value = plan.id; select.dispatchEvent(new Event("change"));
+            }
+            setPlannerView("budget", true);
+        });
+        el("dashboardNewBudget").addEventListener("click", () => {
+            const context = window.JSGAccountRoute?.currentBudget();
+            openPlanDialog(true);
+            const form = el("planForm");
+            if (context) {
+                form.elements.name.value = JSGAccountRoute.displayTitle(context.route, currentLanguage).slice(0,100);
+                form.elements.currency.value = "JPY";
+                if (context.budget?.complete && Number.isFinite(context.budget.total)) form.elements.targetAmount.value = context.budget.total;
+            }
+        });
         // Local line icons, matching the site's icon system; no remote font or image dependency.
         const icons = {
             overview: "M4 4h16v16H4z M4 9h16 M9 4v16 M14 9v11 M4 14h16",
@@ -159,5 +221,5 @@
         document.querySelectorAll(".planner-nav [data-view]").forEach(button => addIcon(button.firstElementChild, button.dataset.view));
         document.querySelectorAll(".dashboard-metric-icon").forEach((host, index) => addIcon(host, ["tasks", "saved", "video", "calendar"][index]));
     }
-    window.JSGAccountDashboard = Object.freeze({ renderMetrics, render: () => { renderMetrics(); renderBudget(); renderDocuments(); }, initialize });
+    window.JSGAccountDashboard = Object.freeze({ renderMetrics, renderBudget, render: () => { renderMetrics(); renderBudget(); renderDocuments(); }, initialize });
 })();
