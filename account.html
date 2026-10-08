@@ -18,10 +18,10 @@
 <link rel="stylesheet" href="assets/css/visitor-tools.css?v=visitor-inline-v2">
 <link rel="stylesheet" href="assets/css/housing-guide.css?v=housing-costs-v2">
     <link rel="stylesheet" href="assets/css/account-visuals.css?v=account-actions-v2">
-    <link rel="stylesheet" href="assets/css/account-workspace.css?v=saved-notes-v1">
+    <link rel="stylesheet" href="assets/css/account-workspace.css?v=dashboard-reference-v1">
 <meta name="theme-color" content="#f4f6fc">
 </head>
-<body class="account-page site-refresh">
+<body class="account-page account-reference site-refresh">
 <a class="site-skip-link" href="#accountMain" data-i18n="uiSkip">Перейти к содержимому</a>
 <header class="header">
 <div class="container header-inner">
@@ -32,6 +32,7 @@
 <a href="move.html" data-i18n="navMove">Переезд</a>
 <a href="map.html" data-i18n="navMap">Карта</a>
 <a href="travel.html" data-i18n="navTravel">Путешествие</a>
+<a href="guide.html" data-i18n="navGuide">Гид</a>
 <a href="videos.html" data-i18n="navVideos">Вопросы и видео</a>
 <a href="services.html" data-i18n="navServices">Услуги</a>
 <a href="account.html" data-i18n="navAccount" class="active" aria-current="page">Кабинет</a>
@@ -171,36 +172,75 @@
             <aside class="planner-sidebar">
                 <div class="planner-brand"><span class="planner-mark" aria-hidden="true">日</span><div>Japan Start<small data-i18n="plannerSubtitle">Мой путь в Японию</small></div></div>
                 <label class="account-field planner-mobile-nav"><span data-i18n="plannerNavigation">Разделы кабинета</span><select id="plannerSectionSelect">
-                    <option value="overview" data-i18n="viewOverview">Обзор</option><option value="budget" data-i18n="viewBudget">Бюджет</option><option value="tasks" data-i18n="viewTasks">Подготовка</option><option value="housing" data-i18n="viewHousing">Жильё и переезд</option><option value="saved" data-i18n="viewSaved">Сохранённое</option><option value="profile" data-i18n="viewProfile">Профиль</option>
+                    <option value="overview" data-i18n="viewOverview">Мой план</option><option value="budget" data-i18n="viewBudget">Бюджет</option><option value="tasks" data-i18n="viewTasks">Мои дела</option><option value="documents" data-i18n="viewDocuments">Документы</option><option value="housing" data-i18n="viewHousing">Жильё и переезд</option><option value="saved" data-i18n="viewSaved">Сохранённое</option><option value="profile" data-i18n="viewProfile">Настройки</option>
                 </select></label>
                 <nav class="planner-nav" data-i18n-aria-label="plannerNavigation" aria-label="Разделы кабинета">
                     <button type="button" data-view="overview" aria-current="page" aria-controls="view-overview"><span aria-hidden="true">▦</span><span data-i18n="viewOverview">Обзор</span></button>
                     <button type="button" data-view="saved" aria-controls="view-saved"><span aria-hidden="true">☆</span><span data-i18n="workspaceSaved">Сохранено</span></button>
                     <button type="button" data-view="tasks" aria-controls="view-tasks"><span aria-hidden="true">☑</span><span data-i18n="viewTasks">Мои дела</span></button>
+                    <button type="button" data-view="budget" aria-controls="view-budget"><span aria-hidden="true">◴</span><span data-i18n="viewBudget">Бюджет</span></button>
+                    <button type="button" data-view="documents" aria-controls="view-documents"><span aria-hidden="true">▤</span><span data-i18n="viewDocuments">Документы</span></button>
+                    <button type="button" data-view="profile" aria-controls="view-profile"><span aria-hidden="true">⚙</span><span data-i18n="viewProfile">Настройки</span></button>
                 </nav>
                 <details class="planner-more" id="plannerMore"><summary data-i18n="moreTools">Ещё</summary><nav class="planner-nav" data-i18n-aria-label="moreTools" aria-label="Ещё">
-                    <button type="button" data-view="budget" aria-controls="view-budget"><span aria-hidden="true">¥</span><span data-i18n="viewBudget">Бюджет</span></button>
                     <button type="button" data-view="housing" aria-controls="view-housing"><span aria-hidden="true">⌂</span><span data-i18n="viewHousing">Жильё и переезд</span></button>
-                    <button type="button" data-view="profile" aria-controls="view-profile"><span aria-hidden="true">⚙</span><span data-i18n="viewProfile">Профиль</span></button>
                 </nav></details>
                 <div class="planner-sidebar-bottom"><a href="map.html" class="planner-link" data-i18n="mapExploreLink">Карта возможностей →</a><p class="planner-sidebar-note" data-i18n="cloudStorageNote">Твои планы сохраняются в аккаунте и доступны на других устройствах.</p><a href="index.html" class="planner-link" data-i18n="backToGuide">← К путеводителю</a></div>
+                <div class="dashboard-sidebar-art"><img src="assets/images/home/japan-dusk-v1.webp" width="1536" height="1024" alt="" loading="lazy"><p data-i18n="dashboardJourney">Твоя Япония начинается здесь</p></div>
             </aside>
             <div class="planner-content">
                 <div class="planner-page-heading">
                     <div><span class="account-panel-kicker" data-i18n="plannerSubtitle">Мой путь в Японию</span><h1 id="plannerViewTitle" tabindex="-1" data-i18n="viewOverview">Обзор</h1><p id="plannerViewDescription"></p></div>
-                    <button type="button" class="planner-avatar" id="plannerAvatar" data-go-view="profile" data-i18n-aria-label="viewProfile" aria-label="Профиль">日</button>
+                    <div class="dashboard-welcome"><button type="button" class="planner-avatar" id="plannerAvatar" data-go-view="profile" data-i18n-aria-label="viewProfile" aria-label="Настройки">日</button><div><strong id="dashboardGreeting"></strong><span data-i18n="dashboardWelcome">Маршрут продолжается!</span></div></div>
                 </div>
 
                 <section class="planner-view" id="view-overview" aria-labelledby="plannerViewTitle">
+                    <div class="dashboard-top-row">
                     <article class="account-panel planner-card account-route" id="accountRoute" aria-labelledby="accountRouteHeading"></article>
+                    <article class="account-panel planner-card dashboard-progress">
+                        <div class="planner-card-head"><h2 data-i18n="dashboardProgress">Твой прогресс</h2><button type="button" class="planner-link" data-go-view="tasks" data-i18n="allTasks">Все задачи</button></div>
+                        <div class="dashboard-metrics">
+                            <button type="button" data-go-view="tasks"><span class="dashboard-metric-icon" data-tone="mint" aria-hidden="true">✓</span><strong id="dashboardDone">0 / 0</strong><span data-i18n="dashboardDoneLabel">Готово</span></button>
+                            <button type="button" data-go-view="saved"><span class="dashboard-metric-icon" data-tone="pink" aria-hidden="true">☆</span><strong id="dashboardSaved">0</strong><span data-i18n="workspaceSaved">Сохранено</span></button>
+                            <button type="button" data-go-view="saved" data-saved-filter="videos"><span class="dashboard-metric-icon" aria-hidden="true">▷</span><strong id="dashboardVideos">0</strong><span data-i18n="savedVideos">Видео</span></button>
+                            <button type="button" data-go-view="tasks" data-task-filter="open"><span class="dashboard-metric-icon" aria-hidden="true">▦</span><strong id="dashboardDeadlines">0</strong><span data-i18n="dashboardDeadlinesLabel">Со сроком</span></button>
+                        </div>
+                        <div class="dashboard-progress-caption"><label for="dashboardProgressBar" data-i18n="dashboardOverall">Общий прогресс</label><strong id="dashboardPercent">0%</strong></div>
+                        <progress id="dashboardProgressBar" class="planner-progress" max="100" value="0"></progress>
+                        <p id="dashboardCountScope" class="planner-muted" hidden data-i18n="dashboardCountScope">Счётчики сохранений — по загруженным записям.</p>
+                    </article>
+                    </div>
+                    <div class="dashboard-middle-row">
                     <div class="planner-overview-top">
                         <article class="account-panel planner-card planner-next-card"><div class="planner-card-head"><div class="planner-next-summary"><div id="overviewTaskRing" class="planner-task-ring" aria-hidden="true" hidden><strong id="overviewTaskPercent"></strong></div><div><h2 data-i18n="nextSteps">Следующий шаг</h2><p id="overviewTaskProgress"></p></div></div><button type="button" class="planner-link" data-go-view="tasks" data-i18n="allTasks">Все задачи</button></div><div id="overviewTasks"></div><button id="overviewQuickTask" type="button" class="planner-link" data-go-view="tasks" data-focus="checklistTitleInput" data-i18n="quickTask">+ Добавить задачу</button></article>
                     </div>
                     <article class="account-panel planner-card planner-recent">
                         <div class="planner-card-head"><div><h2 data-i18n="recentSaved">Под рукой</h2><p data-i18n="recentSavedHint">Последние сохранённые школы, места и видео.</p></div><button type="button" class="planner-link" data-go-view="saved" data-i18n="allSaved">Все сохранения</button></div>
                         <div id="overviewSaved" class="planner-recent-list"></div>
-                        <div id="overviewSavedEmpty" hidden><p data-i18n="saveFirstHint">Нашёл полезное на сайте? Нажми «Сохранить» — и оно будет здесь.</p><div class="planner-quick-actions"><a href="move.html#study" class="btn btn-secondary" data-i18n="findSchool">Найти школу</a><a href="videos.html" class="btn btn-secondary" data-i18n="findVideos">Найти видео</a></div></div>
+                        <div id="overviewSavedEmpty" hidden><p data-i18n="saveFirstHint">Нашёл полезное на сайте? Нажми «Сохранить» — и оно будет здесь.</p></div>
+                        <div class="planner-quick-actions"><a href="move.html#study" class="btn btn-secondary" data-i18n="findSchool">Найти школу</a><a href="videos.html" class="btn btn-secondary" data-i18n="findVideos">Найти видео</a></div>
                     </article>
+                    <article class="account-panel planner-card dashboard-budget">
+                        <div class="planner-card-head"><h2 data-i18n="viewBudget">Бюджет</h2><button type="button" class="planner-link" data-go-view="budget" data-i18n="dashboardOpen">Открыть →</button></div>
+                        <p class="planner-muted" id="dashboardBudgetCaption"></p><strong class="dashboard-budget-total" id="dashboardExpenseTotal">—</strong>
+                        <div id="dashboardExpenses" class="dashboard-expenses"></div><p class="planner-muted" id="dashboardBudgetEmpty" data-i18n="dashboardBudgetEmpty">Добавь расходы — здесь появится разбивка по категориям.</p>
+                        <p class="dashboard-budget-scope" data-i18n="dashboardBudgetScope">Расходы в последних 250 операциях. Не прогноз стоимости переезда.</p>
+                    </article>
+                    </div>
+                    <div class="dashboard-bottom-row">
+                    <article class="account-panel planner-card dashboard-documents">
+                        <div class="planner-card-head"><h2 data-i18n="viewDocuments">Документы</h2><button type="button" class="planner-link" data-go-view="documents" data-i18n="dashboardOpen">Открыть →</button></div>
+                        <p class="planner-muted" id="dashboardDocumentsProgress"></p><ol id="dashboardDocuments" class="dashboard-document-rail"></ol>
+                    </article>
+                    <article class="account-panel planner-card dashboard-materials">
+                        <div class="planner-card-head"><h2 data-i18n="dashboardMaterials">Полезные материалы</h2><a class="planner-link" href="guide.html" data-i18n="dashboardAllMaterials">Весь гид →</a></div>
+                        <div class="dashboard-material-grid">
+                            <a href="guide.html#admission"><img src="assets/images/guide/admission-v2.webp" width="1024" height="576" alt="" loading="lazy"><strong data-i18n="dashboardSchoolGuide">Как поступить в школу</strong><span data-i18n="dashboardStepGuide">Пошаговый гид</span></a>
+                            <a href="guide.html#arrival"><img src="assets/images/guide/arrival-v2.webp" width="1024" height="576" alt="" loading="lazy"><strong data-i18n="dashboardArrivalGuide">Первые шаги в Японии</strong><span data-i18n="dashboardArrivalHint">После переезда</span></a>
+                            <a href="videos.html"><img src="assets/images/guide/daily-life-v2.webp" width="1024" height="576" alt="" loading="lazy"><strong data-i18n="dashboardVideoGuide">Ответы в видео</strong><span data-i18n="dashboardVideoHint">Личный опыт</span></a>
+                        </div>
+                    </article>
+                    </div>
                 </section>
 
                 <section class="planner-view" id="view-budget" aria-labelledby="plannerViewTitle" hidden>
@@ -248,6 +288,15 @@
                     </article>
                 </section>
 
+                <section class="planner-view" id="view-documents" aria-labelledby="plannerViewTitle" hidden>
+                    <article class="account-panel planner-card">
+                        <div class="planner-card-head"><h2 data-i18n="dashboardDocumentList">Подготовка документов</h2><span id="documentsCount" class="account-counter">0/0</span></div>
+                        <p class="planner-muted" data-i18n="dashboardDocumentHint">Личный список подготовки, не универсальный пакет для визы. Требования зависят от твоей программы и ситуации. Здесь хранятся только отметки — не загружай паспорт и другие личные документы.</p>
+                        <button id="addDocumentsBtn" class="btn btn-secondary" type="button" data-i18n="dashboardAddDocuments">Добавить список подготовки</button>
+                        <div id="documentsList" class="account-list account-checklist"></div>
+                        <a href="guide.html#coe" class="planner-link" data-i18n="dashboardDocumentGuide">COE, виза и статус: разобраться →</a>
+                    </article>
+                </section>
                 <section class="planner-view" id="view-housing" aria-labelledby="plannerViewTitle" hidden><div id="housingPreparation"></div></section>
                 <section class="planner-view" id="view-tasks" aria-labelledby="plannerViewTitle" hidden>
                     <article class="account-panel planner-card">
@@ -332,7 +381,8 @@
 <script src="assets/js/work-plan.js?v=clear-result-v1"></script>
 <script src="assets/js/account-route.js?v=route-followup-v1"></script>
 <script src="assets/js/account-housing.js?v=account-helper-v1"></script>
-<script src="assets/js/account-planner.js?v=security-polish-v1"></script>
+<script src="assets/js/account-dashboard.js?v=dashboard-reference-v1"></script>
+<script src="assets/js/account-planner.js?v=dashboard-reference-v1"></script>
 <script src="assets/js/saved-notes.js?v=saved-notes-v1"></script>
 <script src="assets/js/account.js?v=route-followup-v1"></script>
 <script src="assets/js/site-ui.js?v=visitor-tools-v1"></script>

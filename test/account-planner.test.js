@@ -4,8 +4,117 @@ import { readFile } from "node:fs/promises";
 import { JSDOM } from "jsdom";
 
 const html = await readFile(new URL("../account.html", import.meta.url), "utf8");
-const sources = await Promise.all(["script", "planner-model", "guide-catalog", "institution-data", "college-data", "school-fees", "school-profiles", "tuition-estimate", "housing-data", "housing-guide", "study-plan", "route-budget", "study-continuation", "work-explorer", "work-guide", "study-career", "account-visuals", "trip-rates", "trip-budget", "trip-plan", "work-budget", "work-plan", "account-route", "account-housing", "account-planner", "saved-notes", "account"].map((name) => readFile(new URL(`../assets/js/${name}.js`, import.meta.url), "utf8")));
+const sources = await Promise.all(["script", "planner-model", "guide-catalog", "institution-data", "college-data", "school-fees", "school-profiles", "tuition-estimate", "housing-data", "housing-guide", "study-plan", "route-budget", "study-continuation", "work-explorer", "work-guide", "study-career", "account-visuals", "trip-rates", "trip-budget", "trip-plan", "work-budget", "work-plan", "account-route", "account-housing", "account-dashboard", "account-planner", "saved-notes", "account"].map((name) => readFile(new URL(`../assets/js/${name}.js`, import.meta.url), "utf8")));
 const tick = async () => { for (let i = 0; i < 4; i++) await new Promise(setImmediate); };
+
+test("reference dashboard shows real totals and useful empty states without writes", async t => {
+    const { w, document: d, calls } = await fixture(t);
+    assert.equal(d.getElementById("dashboardDone").textContent, "1 / 2");
+    assert.equal(d.getElementById("dashboardProgressBar").value, 50);
+    assert.equal(d.getElementById("dashboardSaved").textContent, "2");
+    assert.equal(d.getElementById("dashboardVideos").textContent, "0");
+    assert.equal(d.getElementById("dashboardDeadlines").textContent, "1");
+    assert.equal(d.querySelector("#dashboardExpenses progress").value, 35000);
+    assert.equal(d.querySelector("#dashboardExpenses progress").max, 35000);
+    assert.equal(d.querySelectorAll('#dashboardDocuments [data-state="missing"]').length, 4);
+    assert.equal(d.getElementById("documentsCount").textContent, "0/0");
+    assert.equal(d.querySelectorAll('input[type="file"]').length, 0);
+    w.testAccount.state.entries = [{entryType:"expense",amount:10,category:"<img src=x onerror=alert(1)>"}, {entryType:"income",amount:500,category:"Income"}];
+    w.testAccount.renderAccount();
+    assert.equal(d.querySelector("#dashboardExpenses progress").value, 10);
+    assert.equal(d.querySelectorAll("#dashboardExpenses img").length, 0);
+    assert.match(d.querySelector("#dashboardExpenses span").textContent, /<img/);
+    assert.equal(calls.filter(c => ["POST","PATCH","DELETE"].includes(c.method)).length, 0);
+    const empty = await fixture(t, {empty:true});
+    assert.equal(empty.document.getElementById("dashboardExpenseTotal").textContent, "—");
+    assert.equal(empty.document.getElementById("dashboardBudgetEmpty").hidden, false);
+    assert.equal(empty.document.getElementById("dashboardDone").textContent, "0 / 0");
+    assert.equal(empty.document.getElementById("dashboardProgressBar").value, 0);
+});
+
+test("dashboard links open actual filtered views and counts reflect loaded saves", async t => {
+    const { w, document: d } = await fixture(t);
+    w.testAccount.state.savedItems.push({id:"v",itemType:"video",itemKey:"student-budget",title:"Video",metadata:{}});
+    w.testAccount.state.savedCursor = "next";
+    w.testAccount.renderAccount();
+    assert.equal(d.getElementById("dashboardVideos").textContent, "1");
+    assert.equal(d.getElementById("dashboardCountScope").hidden, false);
+    d.querySelector('[data-saved-filter="videos"]').click();
+    assert.equal(d.getElementById("view-saved").hidden, false);
+    assert.equal(d.getElementById("savedFilter").value, "videos");
+    assert.equal(d.querySelectorAll("#savedList article").length, 1);
+    d.querySelector('.dashboard-metrics [data-go-view="saved"]:not([data-saved-filter])').click();
+    assert.equal(d.getElementById("savedFilter").value, "all");
+    assert.equal(d.querySelectorAll("#savedList article").length, 3);
+    d.querySelector('.dashboard-documents [data-go-view="documents"]').click();
+    assert.equal(w.location.hash, "#documents");
+    assert.equal(d.getElementById("view-documents").hidden, false);
+    assert.deepEqual([...d.querySelectorAll('.dashboard-material-grid a')].map(a=>a.getAttribute('href')), ['guide.html#admission','guide.html#arrival','videos.html']);
+    for (const language of ["ru","en","jp"]) {
+        w.testAccount.changeLanguage(language);
+        assert.equal(d.getElementById("plannerViewTitle").textContent, w.testAccount.translations[language].viewDocuments);
+        for (const element of d.querySelectorAll('#view-overview [data-i18n^="dashboard"]')) assert.equal(element.textContent, w.testAccount.translations[language][element.dataset.i18n]);
+    }
+});
+
+test("document preparation is explicit, idempotent, editable and persists through the checklist API", async t => {
+    const { w, document: d, calls, data } = await fixture(t);
+    const button = d.getElementById("addDocumentsBtn");
+    assert.equal(calls.filter(c=>c.path.includes("/import")).length, 0);
+    button.click(); button.click(); await tick();
+    const writes = calls.filter(c=>c.path === "/api/checklist-items/import");
+    assert.equal(writes.length, 1);
+    assert.equal(writes[0].headers["X-CSRF-Token"], "csrf-test");
+    assert.equal(writes[0].body.items.length, 4);
+    assert.equal(button.hidden, true);
+    assert.equal(d.getElementById("documentsCount").textContent, "0/4");
+    const checkbox = d.querySelector('#documentsList input[type="checkbox"]');
+    checkbox.checked = true; checkbox.dispatchEvent(new w.Event("change")); await tick();
+    assert.equal(d.querySelectorAll('#dashboardDocuments [data-state="done"]').length, 1);
+    assert.equal(d.getElementById("documentsCount").textContent, "1/4");
+    assert.equal(d.getElementById("dashboardDone").textContent, "2 / 6");
+    await w.testAccount.loadAccountData();
+    assert.equal(d.querySelector('#documentsList input[type="checkbox"]').checked, true);
+    const edited = data.checklistItems.find(task=>task.category === "documents");
+    edited.title = "My own wording";
+    data.checklistItems = data.checklistItems.filter(task=>task.itemKey !== "preparation-v1-photo");
+    await w.testAccount.loadAccountData();
+    assert.equal(button.hidden, false);
+    button.click(); await tick();
+    assert.equal(calls.filter(c=>c.path === "/api/checklist-items/import").at(-1).body.items.length, 1);
+    assert.equal(data.checklistItems.find(task=>task.id === edited.id).title, "My own wording");
+    assert.equal(data.checklistItems.find(task=>task.id === edited.id).completed, true);
+});
+
+test("failed document imports retry without fake completion and ignore responses after logout", async t => {
+    const {w,document:d} = await fixture(t);
+    const original = w.fetch;
+    let release, requests=0;
+    w.fetch = (path, options) => path === "/api/checklist-items/import" ? (++requests,new Promise(resolve=>{release=resolve;})) : original(path, options);
+    const button=d.getElementById("addDocumentsBtn");
+    button.click(); button.click();
+    assert.equal(requests,1); assert.equal(button.disabled,true);
+    release({ok:false,status:503,json:async()=>({})}); await tick();
+    assert.equal(button.disabled,false); assert.equal(d.getElementById("documentsCount").textContent,"0/0");
+    button.click();
+    d.getElementById("logoutBtn").click(); await tick();
+    release({ok:true,status:200,json:async()=>({imported:4})}); await tick();
+    assert.equal(w.testAccount.state.user,null);
+    assert.equal(w.testAccount.state.checklistItems.length,0);
+    assert.equal(d.getElementById("accountDashboard").hidden,true);
+});
+
+test("document toggle failures restore confirmed state in the rail and overview", async t => {
+    const {w,document:d} = await fixture(t);
+    d.getElementById("addDocumentsBtn").click(); await tick();
+    const original=w.fetch;
+    w.fetch=async(path,options)=>options?.method === "PATCH" ? {ok:false,status:503,json:async()=>({})} : original(path,options);
+    const checkbox=d.querySelector('#documentsList input[type="checkbox"]');
+    checkbox.checked=true; checkbox.dispatchEvent(new w.Event("change")); await tick();
+    assert.equal(d.querySelector('#documentsList input[type="checkbox"]').checked,false);
+    assert.equal(d.querySelectorAll('#dashboardDocuments [data-state="done"]').length,0);
+    assert.equal(d.getElementById("dashboardDone").textContent,"1 / 6");
+});
 
 test("saved guides have a localized dedicated filter and allowlisted links without changing records", async (t) => {
     const { w, document: d, calls } = await fixture(t);
@@ -861,7 +970,7 @@ test("helper workspace prioritizes saves, reveals secondary tools and preserves 
     const ctx = await fixture(t); const {w,document:d,calls,data} = ctx;
     addPersonalRoute(ctx);
     const before = JSON.stringify(data);
-    assert.equal(d.querySelectorAll('.planner-sidebar > .planner-nav > [data-view]').length, 3);
+    assert.equal(d.querySelectorAll('.planner-sidebar > .planner-nav > [data-view]').length, 6);
     assert.equal(d.querySelector('#view-overview .planner-goal-card'), null);
     assert.ok(d.querySelector('#view-budget .planner-goal-card'));
     assert.equal(d.querySelector('#plannerMore').open, false);
@@ -903,11 +1012,11 @@ test("helper empty state has no pointless saved filters and restores them when i
     assert.equal(d.getElementById('savedList').children.length, 5);
 });
 
-test("compact overview keeps one next task and mobile navigation in sync without writes", async (t) => {
+test("compact overview keeps three next tasks and mobile navigation in sync without writes", async (t) => {
     const ctx = await fixture(t); addPersonalRoute(ctx);
     const {w,document:d,calls} = ctx;
     const before = JSON.stringify(ctx.data);
-    assert.equal(d.querySelectorAll("#overviewTasks input[type=checkbox]").length, 1);
+    assert.equal(d.querySelectorAll("#overviewTasks input[type=checkbox]").length, 3);
     assert.equal(d.querySelector("#overviewTasks input").getAttribute("aria-label"), "Уточнить сроки школы");
     assert.ok(d.querySelector("#overviewQuickTask").hidden);
     assert.ok(d.querySelector("#view-budget #planSelect"));
@@ -916,7 +1025,7 @@ test("compact overview keeps one next task and mobile navigation in sync without
     const nav = d.getElementById("plannerSectionSelect");
     for (const lang of ["ru","en","jp"]) {
         w.testAccount.changeLanguage(lang);
-        for (const view of ["budget","tasks","housing","saved","profile","overview"]) {
+        for (const view of ["budget","tasks","documents","housing","saved","profile","overview"]) {
             nav.value=view; nav.dispatchEvent(new w.Event("change"));
             assert.equal(w.location.hash, `#${view}`);
             assert.equal(d.getElementById(`view-${view}`).hidden,false);

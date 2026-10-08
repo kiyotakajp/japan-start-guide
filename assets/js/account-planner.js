@@ -88,16 +88,16 @@ const plannerText = (id, text) => { plannerEl(id).textContent = text; };
 
 function setPlannerView(view, focus = false) {
     if (view === "preparation") view = "tasks"; // Keep older shared video links useful.
-    if (!["overview", "budget", "tasks", "housing", "saved", "profile"].includes(view)) view = "overview";
+    if (!["overview", "budget", "tasks", "documents", "housing", "saved", "profile"].includes(view)) view = "overview";
     plannerUi.view = view;
-    plannerEl("plannerMore").open = ["budget", "housing", "profile"].includes(view);
+    plannerEl("plannerMore").open = view === "housing";
     plannerEl("plannerSectionSelect").value = view;
     document.querySelectorAll(".planner-view").forEach((section) => { section.hidden = section.id !== `view-${view}`; });
     document.querySelectorAll(".planner-nav [data-view]").forEach((button) => {
         if (button.dataset.view === view) button.setAttribute("aria-current", "page");
         else button.removeAttribute("aria-current");
     });
-    const titleKey = { overview: "viewOverview", budget: "viewBudget", tasks: "viewTasks", housing: "viewHousing", saved: "viewSaved", profile: "viewProfile" }[view];
+    const titleKey = { overview: "viewOverview", budget: "viewBudget", tasks: "viewTasks", documents: "viewDocuments", housing: "viewHousing", saved: "viewSaved", profile: "viewProfile" }[view];
     plannerEl("plannerViewTitle").dataset.i18n = titleKey;
     plannerText("plannerViewTitle", accountT(titleKey));
     plannerText("plannerViewDescription", accountT(`${view}Description`, { name: accountState.user?.displayName || "" }));
@@ -168,7 +168,7 @@ function renderPlannerOverview() {
     plannerText("overviewTaskProgress", accountT("checklistProgress", { done, total }));
     plannerEl("overviewTaskProgress").title = accountT("nextScope");
     plannerEl("checklistProgress").value = total ? done / total * 100 : 0;
-    const next = JSGPlanner.tasks(accountState.checklistItems, "open", todayLocal()).slice(0, 1);
+    const next = JSGPlanner.tasks(accountState.checklistItems, "open", todayLocal()).slice(0, 3);
     plannerEl("overviewQuickTask").hidden = next.length > 0;
     const list = plannerEl("overviewTasks");
     list.replaceChildren();
@@ -179,9 +179,11 @@ function renderPlannerOverview() {
         list.append(empty);
     }
     next.forEach((task) => list.append(createPlannerTask(task, true)));
+    window.JSGAccountDashboard?.render();
 }
 
 function renderRecentSaved() {
+    window.JSGAccountDashboard?.renderMetrics();
     const host = plannerEl("overviewSaved");
     host.replaceChildren();
     // Personal routes already have their own card. API order is newest saves first.
@@ -389,6 +391,15 @@ function initializePlanner() {
     });
     document.querySelectorAll("[data-view], [data-go-view]").forEach((button) => button.addEventListener("click", () => {
         setPlannerView(button.dataset.view || button.dataset.goView, true);
+        if (button.dataset.goView === "saved") {
+            plannerEl("savedFilter").value = button.dataset.savedFilter || "all";
+            plannerEl("savedSearch").value = "";
+            renderSavedItems();
+        }
+        if (button.dataset.taskFilter) {
+            plannerEl("taskFilter").value = button.dataset.taskFilter;
+            renderChecklist();
+        }
         if (button.dataset.focus) {
             const input = plannerEl(button.dataset.focus);
             const disclosure = input?.closest("details");
@@ -413,6 +424,7 @@ function initializePlanner() {
     plannerEl("savedSearch").addEventListener("input", renderSavedItems);
     plannerEl("taskFilter").addEventListener("change", renderChecklist);
     plannerEl("addStarterBtn").addEventListener("click", addStarterTasks);
+    window.JSGAccountDashboard?.initialize();
     plannerEl("exportEntriesBtn").addEventListener("click", exportPlannerEntries);
     plannerEl("taskEditForm").addEventListener("submit", async (event) => {
         event.preventDefault();
