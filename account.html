@@ -18,7 +18,7 @@
 <link rel="stylesheet" href="assets/css/visitor-tools.css?v=visitor-inline-v2">
 <link rel="stylesheet" href="assets/css/housing-guide.css?v=housing-costs-v2">
     <link rel="stylesheet" href="assets/css/account-visuals.css?v=account-actions-v2">
-    <link rel="stylesheet" href="assets/css/account-workspace.css?v=dashboard-stages-v1">
+    <link rel="stylesheet" href="assets/css/account-workspace.css?v=route-progress-v2">
 <meta name="theme-color" content="#f4f6fc">
 </head>
 <body class="account-page account-reference site-refresh">
@@ -199,6 +199,7 @@
                     <article class="account-panel planner-card account-route" id="accountRoute" aria-labelledby="accountRouteHeading"></article>
                     <article class="account-panel planner-card dashboard-progress">
                         <div class="planner-card-head"><h2 data-i18n="dashboardProgress">Твой прогресс</h2><button type="button" class="planner-link" data-go-view="tasks" data-i18n="allTasks">Все задачи</button></div>
+                        <div id="dashboardTaskScope" class="dashboard-task-scope" role="group" aria-label="Прогресс и следующий шаг"><button type="button" data-task-scope="route" aria-pressed="true">Этот маршрут</button><button type="button" data-task-scope="all" aria-pressed="false">Все дела</button></div>
                         <div class="dashboard-metrics">
                             <button type="button" data-go-view="tasks"><span class="dashboard-metric-icon" data-tone="mint" aria-hidden="true">✓</span><strong id="dashboardDone">0 / 0</strong><span data-i18n="dashboardDoneLabel">Готово</span></button>
                             <button type="button" data-go-view="saved"><span class="dashboard-metric-icon" data-tone="pink" aria-hidden="true">☆</span><strong id="dashboardSaved">0</strong><span data-i18n="workspaceSaved">Сохранено</span></button>
@@ -207,13 +208,14 @@
                         </div>
                         <div class="dashboard-progress-caption"><label for="dashboardProgressBar" data-i18n="dashboardOverall">Общий прогресс</label><strong id="dashboardPercent">0%</strong></div>
                         <progress id="dashboardProgressBar" class="planner-progress" max="100" value="0"></progress>
-                        <div class="dashboard-stage-section"><p class="dashboard-stage-scope" id="dashboardStageScope" data-i18n="dashboardStageScope">Выполненные дела по направлениям · все твои маршруты</p><div id="dashboardStageProgress" class="dashboard-stage-progress" role="group" aria-labelledby="dashboardStageScope"></div></div>
+                        <div class="dashboard-stage-section"><p class="dashboard-stage-scope" id="dashboardStageScope">Выполненные дела по направлениям · все твои маршруты</p><div id="dashboardStageProgress" class="dashboard-stage-progress" role="group" aria-labelledby="dashboardStageScope"></div></div>
+                        <p id="dashboardMissingSteps" class="planner-muted" hidden></p><p id="dashboardSavedScope" class="dashboard-stage-scope"></p>
                         <p id="dashboardCountScope" class="planner-muted" hidden data-i18n="dashboardCountScope">Счётчики сохранений — по загруженным записям.</p>
                     </article>
                     </div>
                     <div class="dashboard-middle-row">
                     <div class="planner-overview-top">
-                        <article class="account-panel planner-card planner-next-card"><div class="planner-card-head"><div class="planner-next-summary"><div id="overviewTaskRing" class="planner-task-ring" aria-hidden="true" hidden><strong id="overviewTaskPercent"></strong></div><div><h2 data-i18n="nextSteps">Следующий шаг</h2><p id="overviewTaskProgress"></p></div></div><button type="button" class="planner-link" data-go-view="tasks" data-i18n="allTasks">Все задачи</button></div><div id="overviewTasks"></div><button id="overviewQuickTask" type="button" class="planner-link" data-go-view="tasks" data-focus="checklistTitleInput" data-i18n="quickTask">+ Добавить задачу</button></article>
+                        <article class="account-panel planner-card planner-next-card"><div class="planner-card-head"><div class="planner-next-summary"><div id="overviewTaskRing" class="planner-task-ring" aria-hidden="true" hidden><strong id="overviewTaskPercent"></strong></div><div><h2 data-i18n="nextSteps">Следующий шаг</h2><p id="overviewTaskProgress"></p></div></div><button type="button" class="planner-link" data-go-view="tasks" data-i18n="allTasks">Все задачи</button></div><div id="overviewRecommendation" class="dashboard-next-action"></div><div id="overviewTasks"></div><button id="overviewQuickTask" type="button" class="planner-link" data-go-view="tasks" data-focus="checklistTitleInput" data-i18n="quickTask">+ Добавить задачу</button></article>
                     </div>
                     <article class="account-panel planner-card planner-recent">
                         <div class="planner-card-head"><div><h2 data-i18n="recentSaved">Под рукой</h2><p data-i18n="recentSavedHint">Последние сохранённые школы, места и видео.</p></div><button type="button" class="planner-link" data-go-view="saved" data-i18n="allSaved">Все сохранения</button></div>
@@ -390,10 +392,10 @@
 <script src="assets/js/work-budget.js?v=work-plan-v1"></script>
 <script src="assets/js/work-readiness.js?v=optional-answers-v1"></script>
 <script src="assets/js/work-plan.js?v=clear-result-v1"></script>
-<script src="assets/js/account-route.js?v=route-budget-link-v1"></script>
+<script src="assets/js/account-route.js?v=route-progress-v2"></script>
 <script src="assets/js/account-housing.js?v=account-helper-v1"></script>
-<script src="assets/js/account-dashboard.js?v=dashboard-stages-v1"></script>
-<script src="assets/js/account-planner.js?v=dashboard-reference-v1"></script>
+<script src="assets/js/account-dashboard.js?v=route-progress-v2"></script>
+<script src="assets/js/account-planner.js?v=route-progress-v2"></script>
 <script src="assets/js/saved-notes.js?v=saved-notes-v1"></script>
 <script src="assets/js/account.js?v=route-budget-link-v1"></script>
 <script src="assets/js/site-ui.js?v=visitor-tools-v1"></script>

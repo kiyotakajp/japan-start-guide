@@ -7,6 +7,112 @@ const html = await readFile(new URL("../account.html", import.meta.url), "utf8")
 const sources = await Promise.all(["script", "planner-model", "guide-catalog", "institution-data", "college-data", "school-fees", "school-profiles", "tuition-estimate", "housing-data", "housing-guide", "study-plan", "route-budget", "study-continuation", "work-explorer", "work-guide", "study-career", "account-visuals", "trip-rates", "trip-budget", "trip-plan", "work-budget", "work-plan", "account-route", "account-housing", "account-dashboard", "account-planner", "saved-notes", "account"].map((name) => readFile(new URL(`../assets/js/${name}.js`, import.meta.url), "utf8")));
 const tick = async () => { for (let i = 0; i < 4; i++) await new Promise(setImmediate); };
 
+test("dashboard scopes route tasks and exact housing keys without borrowing shared or old-school progress", async t => {
+    const ctx = await fixture(t, {empty:true}); const {w,document:d,calls} = ctx;
+    addPersonalRoute(ctx);
+    w.testAccount.state.checklistItems.push(
+        {id:"own-home",category:"housing",itemKey:"personal:study:housing-v1:1",title:"Housing",completed:true},
+        {id:"other-home",category:"housing",itemKey:"personal:travel:housing-v1:1",title:"Other housing",completed:true},
+        {id:"docs",category:"documents",itemKey:"preparation-v1-passport",title:"Shared passport",completed:true},
+        {id:"fake-home",category:"personal",itemKey:"personal:study:housing-v1:2",title:"Personal",completed:true}
+    );
+    w.testAccount.renderAccount();
+    assert.equal(d.getElementById("dashboardDone").textContent, "2 / 7");
+    assert.equal(d.getElementById("dashboardStageArrival").value, 100);
+    assert.equal(d.getElementById("dashboardStageDocuments").value, 0);
+    assert.doesNotMatch(d.getElementById("overviewTasks").textContent, /Other housing|Shared passport|Old school/);
+    const state = JSON.stringify(w.testAccount.state);
+    d.querySelector('[data-task-scope="all"]').click();
+    assert.equal(d.getElementById("dashboardDone").textContent, "6 / 11");
+    assert.equal(d.querySelector('[data-task-scope="all"]').getAttribute("aria-pressed"), "true");
+    assert.equal(JSON.stringify(w.testAccount.state), state);
+    d.querySelector('[data-task-scope="route"]').click();
+    assert.equal(d.getElementById("dashboardDone").textContent, "2 / 7");
+    assert.equal(calls.filter(c => ["POST","PATCH","DELETE"].includes(c.method)).length, 0);
+});
+
+test("route selection refreshes progress and next action; removal and a new user cannot retain stale scope", async t => {
+    const ctx = await fixture(t, {empty:true}); const {w,document:d} = ctx;
+    addPersonalRoute(ctx);
+    w.testAccount.state.savedItems.push({id:"work-route",itemType:"route",itemKey:"personal:work",title:"Work",metadata:{goal:"work",planKey:"workDirect",answers:{}}});
+    w.testAccount.state.checklistItems.push({id:"work-task",category:"personal-route",itemKey:"personal-route:work:workDirect:1",title:"Work task",completed:true});
+    w.testAccount.renderAccount();
+    const select = d.querySelector('#accountRoute select');
+    select.value = "personal:work"; select.dispatchEvent(new w.Event("change"));
+    assert.equal(d.getElementById("dashboardDone").textContent, "1 / 3");
+    assert.equal(d.getElementById("dashboardMissingSteps").hidden, false);
+    assert.match(d.querySelector("#overviewRecommendation a").getAttribute("href"), /saved=work/);
+    assert.doesNotMatch(d.getElementById("overviewTasks").textContent, /Stage/);
+    d.querySelector('[data-task-scope="all"]').click();
+    w.testAccount.state.user = {...w.testAccount.state.user,id:"different-user"};
+    w.testAccount.renderAccount();
+    assert.equal(d.querySelector('[data-task-scope="route"]').getAttribute("aria-pressed"), "true");
+    w.testAccount.state.savedItems = [];
+    w.testAccount.renderAccount();
+    assert.equal(d.querySelector('[data-task-scope="route"]').disabled, true);
+    assert.equal(d.querySelector('[data-task-scope="all"]').getAttribute("aria-pressed"), "true");
+    assert.equal(d.getElementById("dashboardDone").textContent, "3 / 8");
+});
+
+test("next step identifies missing housing or tuition, accepts zero, and keeps missing route tasks pending", async t => {
+    const ctx = await fixture(t, {empty:true}); const {w,document:d,calls} = ctx;
+    const route = addPersonalRoute(ctx), state = route.metadata.answers.studyPlan;
+    state.rent = null; w.testAccount.renderAccount();
+    assert.match(d.querySelector("#overviewRecommendation h3").textContent, /стоимость жилья/);
+    assert.equal(d.querySelector("#overviewRecommendation a").getAttribute("href"), "personal-route.html?saved=study&edit=study#result");
+    for (const lang of ["en","jp"]) {
+        w.testAccount.changeLanguage(lang); await tick();
+        assert.doesNotMatch(d.getElementById("overviewRecommendation").textContent, /[А-Яа-яЁё]/);
+        assert.doesNotMatch(d.getElementById("dashboardTaskScope").textContent, /[А-Яа-яЁё]/);
+    }
+    w.testAccount.changeLanguage("ru"); state.rent = 0; w.testAccount.renderAccount();
+    assert.equal(d.getElementById("overviewRecommendation").dataset.kind, "task");
+    state.tuition = null; w.testAccount.renderAccount();
+    assert.match(d.querySelector("#overviewRecommendation h3").textContent, /стоимость обучения/);
+    state.tuition = 800000;
+    w.testAccount.state.checklistItems = w.testAccount.state.checklistItems.filter(task => task.id !== "route-task-1");
+    w.testAccount.renderAccount();
+    assert.equal(d.getElementById("overviewRecommendation").dataset.kind, "missing");
+    assert.equal(d.getElementById("dashboardDone").textContent, "1 / 6");
+    assert.equal(calls.filter(c => ["POST","PATCH","DELETE"].includes(c.method)).length, 0);
+});
+
+test("overdue route task outranks an incomplete estimate and opens its exact row without changing data", async t => {
+    const ctx = await fixture(t, {empty:true}); const {w,document:d,calls} = ctx;
+    addPersonalRoute(ctx, {missing:true});
+    const task = w.testAccount.state.checklistItems.find(task => task.id === "route-task-2");
+    task.dueDate = "2000-01-01";
+    w.testAccount.renderAccount();
+    assert.equal(d.getElementById("overviewRecommendation").dataset.kind, "task");
+    assert.match(d.getElementById("overviewRecommendation").textContent, /Срок этого дела прошёл/);
+    assert.equal(d.querySelector("#overviewTasks input").getAttribute("aria-label"), task.title);
+    d.getElementById("taskFilter").value = "done";
+    d.querySelector("#overviewRecommendation button").click();
+    assert.equal(d.getElementById("view-tasks").hidden, false);
+    assert.equal(d.activeElement.dataset.taskId, task.id);
+    assert.equal(d.getElementById("taskFilter").value, "all");
+    assert.equal(calls.filter(c => ["POST","PATCH","DELETE"].includes(c.method)).length, 0);
+});
+
+test("completing a scoped next task updates all progress and recommendations without completing missing steps", async t => {
+    const ctx = await fixture(t, {empty:true}); const {w,document:d,calls} = ctx;
+    addPersonalRoute(ctx);
+    d.querySelector('#overviewTasks input[aria-label="Stage 2"]').click(); await tick();
+    assert.equal(d.getElementById("dashboardDone").textContent, "2 / 6");
+    assert.equal(d.getElementById("dashboardProgressBar").value, 33);
+    assert.equal(d.querySelector("#overviewTasks input").getAttribute("aria-label"), "Stage 3");
+    w.testAccount.state.checklistItems.forEach(task => { task.completed = true; });
+    w.testAccount.renderAccount();
+    assert.equal(d.getElementById("overviewRecommendation").dataset.kind, "done");
+    assert.equal(d.getElementById("dashboardProgressBar").value, 100);
+    w.testAccount.state.checklistItems.pop(); // remove the old-school task only
+    w.testAccount.state.checklistItems.pop(); // a missing step is not a completed step
+    w.testAccount.renderAccount();
+    assert.equal(d.getElementById("dashboardDone").textContent, "5 / 6");
+    assert.equal(d.getElementById("overviewRecommendation").dataset.kind, "missing");
+    assert.equal(calls.filter(c => c.method === "PATCH").length, 1);
+});
+
 test("dashboard stage bars partition actual tasks and update after completion without invented progress", async t => {
     const { w, document: d, calls, data } = await fixture(t, {empty:true});
     const categories = ["personal-route", "starter", "documents", "documents", "arrival", "housing", "personal", "saved", "unknown", undefined];
@@ -42,6 +148,9 @@ test("empty stage groups stay honest and do not count savings or saved items as 
     addPersonalRoute(ctx);
     w.testAccount.state.checklistItems = [];
     w.testAccount.renderAccount();
+    assert.equal(d.getElementById("dashboardDone").textContent, "0 / 6");
+    assert.equal(d.getElementById("dashboardMissingSteps").hidden, false);
+    d.querySelector('[data-task-scope="all"]').click();
     assert.equal(d.querySelectorAll('.dashboard-stage-row[data-empty="true"]').length, 4);
     for (const bar of d.querySelectorAll("#dashboardStageProgress progress")) {
         assert.equal(bar.value, 0);
@@ -1193,6 +1302,8 @@ test("compact overview keeps three next tasks and mobile navigation in sync with
     const ctx = await fixture(t); addPersonalRoute(ctx);
     const {w,document:d,calls} = ctx;
     const before = JSON.stringify(ctx.data);
+    assert.equal(d.querySelector("#overviewTasks input").getAttribute("aria-label"), "Stage 2");
+    d.querySelector('[data-task-scope="all"]').click();
     assert.equal(d.querySelectorAll("#overviewTasks input[type=checkbox]").length, 3);
     assert.equal(d.querySelector("#overviewTasks input").getAttribute("aria-label"), "Уточнить сроки школы");
     assert.ok(d.querySelector("#overviewQuickTask").hidden);

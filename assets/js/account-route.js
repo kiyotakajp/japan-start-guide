@@ -88,7 +88,7 @@
         const label = text("label", c.choose, "account-field");
         const select = document.createElement("select"); select.dataset.routeFocus = "select";
         for (const item of routes) { const option = text("option", c.types[item.metadata.goal]); option.value = item.itemKey; option.selected = item === route; select.append(option); }
-        select.addEventListener("change", () => { selectedKey = select.value; render(); window.JSGAccountDashboard?.renderBudget(); });
+        select.addEventListener("change", () => { selectedKey = select.value; renderPlannerOverview(); });
         label.hidden = routes.length === 1;
         label.append(select); host.append(label);
         const { m, a, state, trip, study, work, path, budget } = budgetContext(route);

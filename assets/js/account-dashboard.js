@@ -67,8 +67,79 @@
     const text = (tag, value, className) => { const node = document.createElement(tag); node.textContent = value; if (className) node.className = className; return node; };
     let importing = false;
     let linking = false;
+    let scopeOwner, taskScope = "route";
+    const nextCopy = {
+        ru: { route:"Этот маршрут", all:"Все дела", scope:"Прогресс и следующий шаг", shared:"Общие документы и личные дела — во «Всех делах».", saved:"Сохранения и видео — по всему аккаунту.", missing:"Не все шаги добавлены в дела: {count}. Они пока не считаются выполненными.", rent:"Укажи стоимость жилья", rentWhy:"В расчёте маршрута не заполнено жильё. Без него сумма расходов неполная.", tuition:"Уточни стоимость обучения", tuitionWhy:"В расчёте не указана стоимость обучения. Добавь сумму для выбранной программы.", budget:"Дополни расчёт маршрута", budgetWhy:"В сохранённом расчёте есть пропуски или незавершённый этап. Проверь параметры — неизвестные суммы не считаем нулём.", edit:"Открыть расчёт →", restore:"Добавь недостающие шаги", restoreWhy:"Открой сохранённый маршрут и снова сохрани его в аккаунт. Существующие отметки останутся.", openRoute:"Открыть маршрут →", due:"Срок этого дела — {date}. Начни с него или уточни дату, если планы изменились.", overdue:"Срок этого дела прошёл: {date}. Проверь, актуально ли оно, и обнови отметку или срок.", ordered:"Первое незавершённое дело в этом маршруте. Выполни его и отметь здесь.", personal:"Ближайшее незавершённое дело. Задачи со сроком идут первыми.", openTask:"Открыть дело →", start:"Собери свой маршрут", startWhy:"Выбери цель и сохрани план — здесь появятся связанные с ним шаги и расчёт.", startAction:"Подобрать маршрут →", done:"Добавленные шаги выполнены", doneWhy:"Проверь, не изменились ли условия и планы. Отметки отражают твои дела, а не решение школы или визового ведомства.", empty:"Выбери следующее дело", emptyWhy:"Добавь личную задачу или собери маршрут, чтобы продолжить подготовку." },
+        en: { route:"This route", all:"All tasks", scope:"Progress and next step", shared:"Shared documents and personal tasks are under All tasks.", saved:"Saved items and videos cover your whole account.", missing:"{count} route steps have not been added yet. They are not counted as completed.", rent:"Add your housing cost", rentWhy:"Housing is missing from your route estimate, so the total is incomplete.", tuition:"Confirm tuition costs", tuitionWhy:"Tuition is missing from the estimate. Add the amount for your selected programme.", budget:"Complete your route estimate", budgetWhy:"The saved estimate has missing inputs or an unfinished stage. Review it; unknown amounts are not treated as zero.", edit:"Open estimate →", restore:"Add the missing steps", restoreWhy:"Open your saved route and save it to your account again. Existing completion marks are retained.", openRoute:"Open route →", due:"This task is due {date}. Start here, or adjust the date if plans have changed.", overdue:"This task was due {date}. Check whether it is still relevant and update its status or date.", ordered:"The first unfinished task in this route. Complete it and mark it here.", personal:"Your next unfinished task. Tasks with due dates come first.", openTask:"Open task →", start:"Build your route", startWhy:"Choose your goal and save a plan to see its steps and cost estimate here.", startAction:"Find my route →", done:"Added steps completed", doneWhy:"Check whether requirements or plans have changed. These marks track your tasks, not a school or visa decision.", empty:"Choose your next task", emptyWhy:"Add a personal task or build a route to continue preparing." },
+        jp: { route:"このルート", all:"すべてのタスク", scope:"進捗と次の一歩", shared:"共通の書類・個人のタスクは「すべてのタスク」にあります。", saved:"保存と動画の件数はアカウント全体です。", missing:"未追加のルートの手順が{count}件あります。完了には数えません。", rent:"住居費を入力する", rentWhy:"ルートの概算に住居費が未入力のため、合計は未完成です。", tuition:"学費を確認する", tuitionWhy:"概算に学費が未入力です。選択したプログラムの金額を入力してください。", budget:"ルートの概算を完成させる", budgetWhy:"保存した概算に未入力の項目か未完成の段階があります。不明な金額はゼロとして扱いません。", edit:"概算を開く →", restore:"未追加の手順を追加する", restoreWhy:"保存したルートを開き、アカウントに再保存してください。既存の完了記録は保持されます。", openRoute:"ルートを開く →", due:"このタスクの期限は{date}です。ここから始めるか、予定が変わった場合は日付を更新しましょう。", overdue:"このタスクの期限（{date}）は過ぎています。内容を確認し、状態か期限を更新しましょう。", ordered:"このルートで最初の未完了タスクです。終わったらここで完了にしましょう。", personal:"次の未完了タスクです。期限のあるタスクが先に表示されます。", openTask:"タスクを開く →", start:"自分のルートを作る", startWhy:"目的を選んでプランを保存すると、手順と費用の概算がここに表示されます。", startAction:"ルートを選ぶ →", done:"追加した手順は完了です", doneWhy:"条件や予定に変更がないか確認しましょう。これは自分のタスクの記録であり、学校や査証の審査結果ではありません。", empty:"次のタスクを選ぶ", emptyWhy:"個人のタスクを追加するか、ルートを作成して準備を進めましょう。" }
+    };
+    const nextT = (key, values = {}) => Object.entries(values).reduce((result, [name,value]) => result.replaceAll(`{${name}}`, String(value)), (nextCopy[currentLanguage] || nextCopy.ru)[key]);
 
-    function renderStageProgress(tasks) {
+    function taskContext() {
+        if (scopeOwner !== accountState.user?.id) { scopeOwner = accountState.user?.id; taskScope = "route"; }
+        const context = window.JSGAccountRoute?.currentBudget();
+        const scoped = taskScope === "route" && Boolean(context);
+        if (!scoped) return { context, scoped, tasks:accountState.checklistItems, missing:0, total:accountState.checklistItems.length };
+        const preparation = JSGAccountRoute.routeTasks(context.route, accountState.checklistItems);
+        // Only explicitly associated housing tasks; shared documents stay in All tasks.
+        const housing = window.JSGAccountHousing?.model(context.route, currentLanguage, accountState.checklistItems).steps.map(step => step.task).filter(Boolean) || [];
+        const tasks = [...preparation.items, ...housing];
+        const missing = Math.max(0, preparation.expected - preparation.items.length);
+        return { context, scoped, tasks, missing, total:tasks.length + missing };
+    }
+
+    function renderNextStep() {
+        const scope = taskContext(), { tasks, total, context, scoped, missing } = scope;
+        const done = tasks.filter(task => task.completed).length;
+        el("overviewTaskProgress").textContent = accountT("checklistProgress", { done, total });
+        el("overviewTaskProgress").title = scoped ? JSGAccountRoute.displayTitle(context.route, currentLanguage) : nextT("all");
+        const next = JSGPlanner.tasks(tasks, "open", todayLocal()).slice(0,3);
+        const task = next[0], due = task?.dueDate && JSGPlanner.day(task.dueDate);
+        const urgent = due && due <= todayLocal();
+        const routeLink = context ? `personal-route.html?saved=${context.m.goal}${context.study ? "&edit=study" : ""}#result` : "personal-route.html";
+        let kind, title, why, label, href;
+        if (scoped && !urgent && context.budget?.complete !== true) {
+            kind = "budget";
+            // Continuation stages can have their own missing costs; do not mislabel those as first-stage rent.
+            const absent = context.path ? [] : context.budget?.missing || [];
+            const field = absent.includes("rent") ? "rent" : absent.includes("tuition") ? "tuition" : "budget";
+            title = nextT(field); why = nextT(`${field}Why`); label = nextT("edit"); href = routeLink;
+        } else if (scoped && !urgent && missing) {
+            kind = "missing"; title = nextT("restore"); why = nextT("restoreWhy"); label = nextT("openRoute"); href = routeLink;
+        } else if (task) {
+            kind = "task"; title = task.title;
+            why = due ? nextT(due < todayLocal() ? "overdue" : "due", {date:formatDate(task.dueDate)}) : nextT(scoped ? "ordered" : "personal");
+            label = nextT("openTask");
+        } else if (!context && !total) {
+            kind = "start"; title = nextT("start"); why = nextT("startWhy"); label = nextT("startAction"); href = "personal-route.html";
+        } else {
+            kind = total ? "done" : "empty"; title = nextT(kind); why = nextT(`${kind}Why`);
+            if (scoped) { label = nextT("openRoute"); href = routeLink; }
+        }
+        const host = el("overviewRecommendation"); host.replaceChildren(); host.dataset.kind = kind;
+        // A task's own checkbox supplies its title; don't repeat it in the recommendation.
+        if (kind !== "task") host.append(text("h3", title));
+        host.append(text("p", why));
+        if (label) {
+            const action = text(href ? "a" : "button", label, "btn ghost");
+            if (href) action.href = href;
+            else {
+                action.type = "button";
+                action.addEventListener("click", () => {
+                    el("taskFilter").value = "all";
+                    renderChecklist(); setPlannerView("tasks", true);
+                    const row = [...el("checklistList").children].find(node => node.dataset.taskId === String(task.id));
+                    row?.focus();
+                });
+            }
+            host.append(action);
+        }
+        const list = el("overviewTasks"); list.replaceChildren();
+        next.forEach(task => list.append(createPlannerTask(task, true)));
+        el("overviewQuickTask").hidden = scoped || next.length > 0;
+    }
+
+    function renderStageProgress(tasks, missing = 0) {
         // Each existing task belongs to exactly one group; never infer readiness from saves or visits.
         const groups = [
             { name: "Preparation", categories: ["personal-route", "starter"] },
@@ -81,31 +152,43 @@
         for (const group of groups) {
             const items = tasks.filter(task => group.categories.length ? group.categories.includes(task.category) : !known.has(task.category));
             const done = items.filter(task => task.completed).length;
-            const percent = items.length ? Math.floor(done / items.length * 100) : 0;
+            const total = items.length + (group.name === "Preparation" ? missing : 0);
+            const percent = total ? Math.floor(done / total * 100) : 0;
             const row = text("div", "", "dashboard-stage-row"); row.dataset.stage = group.name.toLowerCase();
-            row.dataset.empty = String(!items.length);
+            row.dataset.empty = String(!total);
             const label = text("label", accountT(`dashboardStage${group.name}`));
             label.htmlFor = `dashboardStage${group.name}`;
-            const count = text("span", items.length ? `${done} / ${items.length}` : accountT("dashboardStageEmpty"));
+            const count = text("span", total ? `${done} / ${total}` : accountT("dashboardStageEmpty"));
             const progress = document.createElement("progress"); progress.id = label.htmlFor;
             progress.max = 100; progress.value = percent;
-            progress.setAttribute("aria-valuetext", items.length ? accountT("dashboardStageValue", { done, total: items.length, percent }) : accountT("dashboardStageEmpty"));
+            progress.setAttribute("aria-valuetext", total ? accountT("dashboardStageValue", { done, total, percent }) : accountT("dashboardStageEmpty"));
             row.append(label, count, progress); host.append(row);
         }
     }
 
     function renderMetrics() {
-        const tasks = accountState.checklistItems;
+        const { tasks, total, missing, context, scoped } = taskContext();
         const done = tasks.filter(task => task.completed).length;
-        const percent = tasks.length ? Math.floor(done / tasks.length * 100) : 0;
+        const percent = total ? Math.floor(done / total * 100) : 0;
         el("dashboardGreeting").textContent = accountT("dashboardGreeting", { name: accountState.user?.displayName || "" });
-        el("dashboardDone").textContent = `${done} / ${tasks.length}`;
+        el("dashboardDone").textContent = `${done} / ${total}`;
         el("dashboardSaved").textContent = accountState.savedItems.length;
         el("dashboardVideos").textContent = accountState.savedItems.filter(item => item.itemType === "video").length;
         el("dashboardDeadlines").textContent = tasks.filter(task => !task.completed && task.dueDate).length;
         el("dashboardPercent").textContent = `${percent}%`;
         el("dashboardProgressBar").value = percent;
-        renderStageProgress(tasks);
+        el("dashboardTaskScope").setAttribute("aria-label", nextT("scope"));
+        for (const button of el("dashboardTaskScope").querySelectorAll("button")) {
+            const route = button.dataset.taskScope === "route";
+            button.textContent = nextT(route ? "route" : "all");
+            button.disabled = route && !context;
+            button.setAttribute("aria-pressed", String(route === scoped));
+        }
+        el("dashboardStageScope").textContent = scoped ? `${JSGAccountRoute.displayTitle(context.route, currentLanguage)} · ${nextT("shared")}` : accountT("dashboardStageScope");
+        el("dashboardSavedScope").textContent = nextT("saved");
+        el("dashboardMissingSteps").hidden = !missing;
+        el("dashboardMissingSteps").textContent = missing ? nextT("missing", {count:missing}) : "";
+        renderStageProgress(tasks, missing);
         el("dashboardCountScope").hidden = !accountState.savedCursor;
     }
 
@@ -216,6 +299,10 @@
     }
 
     function initialize() {
+        el("dashboardTaskScope").querySelectorAll("button").forEach(button => button.addEventListener("click", () => {
+            taskScope = button.dataset.taskScope;
+            renderMetrics(); renderNextStep();
+        }));
         el("addDocumentsBtn").addEventListener("click", addDocuments);
         el("dashboardLinkBudget").addEventListener("click", () => changeBudgetLink());
         el("dashboardUnlinkBudget").addEventListener("click", () => changeBudgetLink(true));
@@ -257,5 +344,5 @@
         document.querySelectorAll(".planner-nav [data-view]").forEach(button => addIcon(button.firstElementChild, button.dataset.view));
         document.querySelectorAll(".dashboard-metric-icon").forEach((host, index) => addIcon(host, ["tasks", "saved", "video", "calendar"][index]));
     }
-    window.JSGAccountDashboard = Object.freeze({ renderMetrics, renderBudget, render: () => { renderMetrics(); renderBudget(); renderDocuments(); }, initialize });
+    window.JSGAccountDashboard = Object.freeze({ taskContext, renderMetrics, renderBudget, render: () => { renderMetrics(); renderNextStep(); renderBudget(); renderDocuments(); }, initialize });
 })();

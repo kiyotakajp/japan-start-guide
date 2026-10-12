@@ -369,6 +369,15 @@ html[data-theme="dark"] .dashboard-stage-row[data-stage="personal"] { --stage-co
     .account-reference .account-route .account-destination-copy { padding: 12px 0 0; }
 }
 @media (prefers-reduced-motion:reduce) { .account-reference * { scroll-behavior: auto; } }
+.account-reference .dashboard-task-scope { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 16px; }
+.account-reference .dashboard-task-scope button { min-height: 44px; min-width: 0; padding: 8px 12px; border: 1px solid var(--ui-line); border-radius: 10px; background: transparent; color: var(--ui-muted); font: inherit; font-size: .8125rem; white-space: normal; }
+.account-reference .dashboard-task-scope button[aria-pressed="true"] { background: var(--ui-soft); color: var(--ui-accent); border-color: var(--ui-accent); }
+.account-reference .dashboard-task-scope button:disabled { opacity: .5; cursor: not-allowed; }
+.account-reference .dashboard-next-action { margin-bottom: 16px; padding-bottom: 16px; border-bottom: 1px solid var(--ui-line); }
+.account-reference .dashboard-next-action h3 { margin: 0 0 8px; font-size: 1rem; line-height: 1.45; }
+.account-reference .dashboard-next-action p { margin: 0 0 12px; color: var(--ui-muted); font-size: .8125rem; line-height: 1.6; }
+.account-reference .dashboard-next-action .btn { min-height: 44px; max-width: 100%; padding: 10px 14px; font-size: .8125rem; white-space: normal; }
+.account-reference #checklistList > article:focus { outline: 2px solid var(--ui-accent); outline-offset: 3px; }
 @media (forced-colors:active) {
     .dashboard-metrics button, .dashboard-material-grid a, .dashboard-document-marker { border: 1px solid CanvasText; }
     .dashboard-expenses progress { accent-color: Highlight; }

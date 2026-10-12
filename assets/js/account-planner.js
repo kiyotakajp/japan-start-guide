@@ -159,26 +159,15 @@ function renderPlannerOverview() {
     plannerText("monthlySavingHint", goal.monthly === null ? accountT(goal.days !== null && goal.days < 0 ? "pastGoal" : "setTargetHint") : accountT("monthlyHint", { months: goal.months }));
     plannerText("goalCountdown", goal.days === null ? "—" : goal.days < 0 ? accountT("pastGoal") : goal.days === 0 ? accountT("todayGoal") : accountT("daysLeft", { days: goal.days }));
     plannerText("goalDateHint", plan?.targetDate ? formatDate(plan.targetDate) : accountT("noGoalDate"));
-    const total = accountState.checklistItems.length;
-    const done = accountState.checklistItems.filter((task) => task.completed).length;
+    const {tasks, total} = JSGAccountDashboard.taskContext();
+    const done = tasks.filter((task) => task.completed).length;
     const taskPercent = total ? Math.floor(done / total * 100) : 0;
     plannerEl("overviewTaskRing").hidden = !total;
     plannerEl("overviewTaskRing").style.setProperty("--task-progress", `${taskPercent}%`);
     plannerText("overviewTaskPercent", `${taskPercent}%`);
     plannerText("overviewTaskProgress", accountT("checklistProgress", { done, total }));
     plannerEl("overviewTaskProgress").title = accountT("nextScope");
-    plannerEl("checklistProgress").value = total ? done / total * 100 : 0;
-    const next = JSGPlanner.tasks(accountState.checklistItems, "open", todayLocal()).slice(0, 3);
-    plannerEl("overviewQuickTask").hidden = next.length > 0;
-    const list = plannerEl("overviewTasks");
-    list.replaceChildren();
-    if (!next.length) {
-        const empty = document.createElement("p");
-        empty.className = "account-empty";
-        empty.textContent = accountT(total ? "allTasksDone" : "nextEmpty");
-        list.append(empty);
-    }
-    next.forEach((task) => list.append(createPlannerTask(task, true)));
+    plannerEl("checklistProgress").value = accountState.checklistItems.length ? accountState.checklistItems.filter(task => task.completed).length / accountState.checklistItems.length * 100 : 0;
     window.JSGAccountDashboard?.render();
 }
 
@@ -210,6 +199,8 @@ function renderRecentSaved() {
 function createPlannerTask(task, compact = false) {
     const item = document.createElement("article");
     item.className = `account-list-item${task.completed ? " is-complete" : ""}`;
+    item.dataset.taskId = task.id;
+    if (!compact) item.tabIndex = -1;
     const toggle = document.createElement("input");
     toggle.type = "checkbox";
     toggle.className = "account-check-toggle";
