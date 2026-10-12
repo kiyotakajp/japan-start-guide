@@ -52,7 +52,7 @@ export function normalize(input: unknown = {}): Filters {
     region: member(['any', 'north', 'kanto', 'chubu', 'kansai', 'west', 'south'], value.region, 'any'),
     japanese: member(['unknown', 'none', 'n5', 'n3', 'n2'], value.japanese, 'unknown'),
     ...(value.goal === 'work' || value.goal === 'move' ? { goal: value.goal } : {}),
-    ...(value.path === 'all' && (value.preparation === 'school' || value.preparation === 'skip') ? { preparation: value.preparation } : {}),
+    ...(member(paths, value.path, 'all') === 'all' && (value.preparation === 'school' || value.preparation === 'skip') ? { preparation: value.preparation } : {}),
   };
 }
 export function teachingChoices(value: Teaching): TeachingChoice[] {
