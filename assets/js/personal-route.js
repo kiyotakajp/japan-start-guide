@@ -356,17 +356,27 @@
     };
 
     function refreshStudyLinks() {
-        if (!currentAnswers || currentAnswers.goal === "travel") return;
-        const context = JSGRouteLanguages.studyContext.fromAnswers({ ...currentAnswers, languagePath: JSGRouteMatcher.languagePath(currentAnswers) ? "school" : currentAnswers.languagePath });
-        for (const link of result.querySelectorAll("a[href]")) {
+        const selected = form.hidden ? currentAnswers : getAnswers();
+        if (!selected || selected.goal === "travel" || selected.goal === "work" && !JSGRouteMatcher.languagePath(selected)) {
+            for (const link of document.querySelectorAll('#siteNavigation a[data-study-navigation]')) link.href = link.dataset.studyNavigation;
+            return;
+        }
+        const context = JSGRouteLanguages.studyContext.fromAnswers({ ...selected, languagePath: JSGRouteMatcher.languagePath(selected) ? "school" : selected.languagePath });
+        for (const link of document.querySelectorAll('#routeResult a[href], #siteNavigation a[href]')) {
             const url = new URL(link.href, location.href);
             if (url.origin !== location.origin) continue;
+            if (link.closest('#siteNavigation') && ['/map.html', '/move.html'].includes(url.pathname)) {
+                link.dataset.studyNavigation = url.pathname;
+                link.href = url.pathname === '/map.html' ? JSGRouteLanguages.studyContext.mapUrl(context) : JSGRouteLanguages.studyContext.catalogueUrl(context);
+                continue;
+            }
             if (url.pathname === "/map.html" && !url.searchParams.has("mode")) link.href = JSGRouteLanguages.studyContext.mapUrl(context);
             if (url.pathname === "/move.html" && (url.hash === "#study" || url.searchParams.has("school"))) link.href = JSGRouteLanguages.studyContext.catalogueUrl(context, url.searchParams.get("school"));
         }
     }
     // Also covers React islands and links re-rendered after a school/city change.
     result.addEventListener("click", refreshStudyLinks, true);
+    document.getElementById("siteNavigation")?.addEventListener("click", refreshStudyLinks, true);
 
     function renderCatalog(data) {
         if (JSGRouteLanguages.exploresEnglish(data) || JSGRouteLanguages.needsStudyChoice(data, JSGRouteMatcher.languagePath(data))) return;
@@ -879,13 +889,15 @@
         if (["budget", "targetDate", "tripDays"].includes(event.target.name)) {
             form.elements[{budget:'budgetUnknown',targetDate:'targetUnknown',tripDays:'tripDaysUnknown'}[event.target.name]].value = "false";
         }
-        if (["goal", "japanese", "studyTarget", "studyTeaching", "workTarget", "workSector"].includes(event.target.name)) form.elements.languagePath.value = "";
+        // Changing proficiency or teaching language must not erase an explicit preparation choice.
+        if (["goal", "studyTarget", "workTarget", "workSector"].includes(event.target.name)) form.elements.languagePath.value = "";
         if (event.target.name === "workTarget") form.elements.workSector.value = "undecided";
         if (["goal", "studyTarget", "workTarget"].includes(event.target.name)) updateProfiles();
         else updateLanguageAdvice();
         updateStep();
         saveDraft();
         error.hidden = true;
+        refreshStudyLinks();
     });
     form.addEventListener("input", (event) => {
         if (["budget", "targetDate", "tripDays"].includes(event.target.name)) {
@@ -918,5 +930,5 @@
 
     renderCopy();
     setDefaultTarget();
-    restore();
+    restore().then(refreshStudyLinks);
 })();

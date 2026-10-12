@@ -500,6 +500,10 @@ test("handoff with undecided city clears stale draft city but never writes saved
     const form=ctx.document.getElementById("routeForm");
     assert.equal(form.elements.city.value,"any"); assert.equal(form.elements.studyTeaching.value,"both");
     assert.equal(form.elements.studyTarget.value,"university"); assert.equal(form.elements.languagePath.value,"skip");
+    setValue(ctx.window,form.elements.japanese,"n5");
+    assert.equal(form.elements.languagePath.value,"skip", "proficiency answer must not replace direct entry with preparation");
+    const mapLink=[...ctx.document.querySelectorAll('#siteNavigation a')].find(link=>new URL(link.href).pathname==='/map.html');
+    assert.equal(new URL(mapLink.href).searchParams.get('teaching'),'both');
     assert.equal(ctx.document.getElementById("routeResult").hidden,true);
     assert.equal(ctx.window.localStorage.getItem("jsgPersonalRouteResultV1"),null); assert.equal(writes,0);
 });

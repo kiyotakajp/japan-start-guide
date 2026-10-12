@@ -3822,7 +3822,7 @@ function renderInstitutionFilters(type, resultCount) {
             <button id="institutionTeachingEnglish" class="institution-teaching-option" type="button" data-teaching="english" aria-pressed="${state.teaching === "english"}">
                 <span class="institution-teaching-symbol" aria-hidden="true">EN</span><span><strong>${filterText("teachingEnglish")}</strong><small>${filterText("teachingEnglishHint")}</small></span><span class="institution-mode-count" aria-hidden="true">${englishCount}</span>
             </button>
-            ${["japanese", "both"].map(mode => `<button id="institutionTeaching-${mode}" class="institution-teaching-option" type="button" data-teaching="${mode}" aria-pressed="${state.teaching === mode}"><span class="institution-teaching-symbol" aria-hidden="true">${mode === "japanese" ? "JP" : "JP/EN"}</span><span><strong>${studyContextCopy()[mode]}</strong></span></button>`).join("")}
+            ${["japanese", "both"].map(mode => `<button id="institutionTeaching-${mode}" class="institution-teaching-option" type="button" data-teaching="${mode}" aria-pressed="${state.teaching === mode}"><span class="institution-teaching-symbol" aria-hidden="true">${mode === "japanese" ? "JP" : "↔"}</span><span><strong>${studyContextCopy()[mode]}</strong></span></button>`).join("")}
         </div>
         ${isLanguagePreparation(type) ? `<p class="institution-filter-hint">${studyContextCopy().first}</p>` : ""}
         <div class="route-catalog-actions institution-handoff"><a class="btn btn-secondary" data-study-map href="${escapeInstitutionHtml(JSGStudyContext.mapUrl(currentStudyContext()))}">${studyContextCopy().map}</a><a class="btn btn-secondary" data-study-route href="${escapeInstitutionHtml(JSGStudyContext.routeUrl(currentStudyContext()))}">${studyContextCopy().route}</a></div>
@@ -4078,6 +4078,9 @@ function updateInstitutionResults(type) {
     }
     if (url.searchParams.has("school") && !filteredInstitutions.some(school => `${type}-${school.originalIndex}` === url.searchParams.get("school"))) url.searchParams.delete("school");
     history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
+    for (const link of document.querySelectorAll('#siteNavigation a[href]')) {
+        if (new URL(link.href, location.href).pathname === '/map.html') link.href = JSGStudyContext.mapUrl(currentStudyContext());
+    }
     if (focused) {
         const target = (focused.id ? document.getElementById(focused.id) : [...institutionFilters.querySelectorAll("[data-filter-group]")].find(button => button.dataset.filterGroup === focused.group && button.dataset.filterValue === focused.value)) || document.getElementById("institutionSearchInput");
         target?.focus({ preventScroll: true });

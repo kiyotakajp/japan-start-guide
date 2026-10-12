@@ -11,6 +11,7 @@ import { MapCanvas } from './MapCanvas';
 import { CityCounts, CityDetails, CityPhoto, ExternalLink, PhotoCredit } from './CityResults';
 import { useCatalog } from './use-catalog';
 import { WorkMap, WorkModeSwitch } from '../work/WorkMap';
+import { catalogueUrl, mapUrl } from '../route/study-context';
 
 export function MapApp({ mapFactory }: { mapFactory?: MapFactory }) {
   return <ErrorBoundary><PreferencesProvider><MapMode {...(mapFactory ? { mapFactory } : {})} /></PreferencesProvider></ErrorBoundary>;
@@ -48,7 +49,7 @@ function OpportunityMap({ mapFactory }: { mapFactory?: MapFactory }) {
   const remove = (next: Filters) => { setState(next); setFocusTarget('resultsTitle'); };
   if (resource.status === 'locked') return <div id="mapSessionNotice" role="alert"><p>{t('expired')}</p><a href="/index.html">{t('home')}</a></div>;
   return <>
-    <SiteHeader page="map.html" skipTarget="mapMain" rootLinks />
+    <SiteHeader page="map.html" skipTarget="mapMain" rootLinks studyLinks={{ map: mapUrl({ ...state, city: selected ?? 'any' }), catalogue: catalogueUrl({ ...state, city: selected ?? 'any' }) }} />
     <main id="mapMain" className="om-main" tabIndex={-1}>
       <div className="om-heading"><div><p className="om-eyebrow">{t('eyebrow')}</p><h1>{t('title')}</h1><p>{t('intro')}</p></div></div>
       <WorkModeSwitch mode="study"/>

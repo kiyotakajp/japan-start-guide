@@ -13,14 +13,14 @@ const links: readonly { href: string; key: MessageKey }[] = [
   { href: 'account.html', key: 'navAccount' },
 ];
 
-export function SiteHeader({ page, skipTarget = 'siteMain', rootLinks = false }: { page: string; skipTarget?: string; rootLinks?: boolean }) {
+export function SiteHeader({ page, skipTarget = 'siteMain', rootLinks = false, studyLinks }: { page: string; skipTarget?: string; rootLinks?: boolean; studyLinks?: { map: string; catalogue: string } }) {
   const { language, theme, setLanguage, toggleTheme, t } = usePreferences();
   const [open, setOpen] = useState(false);
   const [ready, setReady] = useState(false);
   const header = useRef<HTMLElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
   const pointerActive = useRef(false);
-  const href = (file: string) => rootLinks ? `/${file}` : file;
+  const href = (file: string) => studyLinks && file === 'map.html' ? studyLinks.map : studyLinks && file === 'move.html' ? studyLinks.catalogue : rootLinks ? `/${file}` : file;
 
   useEffect(() => {
     setReady(true);
