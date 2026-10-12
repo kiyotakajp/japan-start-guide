@@ -15,6 +15,7 @@ const institutionSource = await read("assets/js/institution-data.js");
 const collegeSource = await read("assets/js/college-data.js");
 const profilesSource = await read("assets/js/school-profiles.js");
 const englishSource = await read("assets/js/english-programs.js");
+const studyContextSource = await read("dist/client/assets/study-context.js");
 const matcherSource = await read("assets/js/route-matcher.js");
 const workSource = await read("assets/js/work-guide.js");
 const explorerSource = await read("assets/js/work-explorer.js");
@@ -60,7 +61,7 @@ async function fixture(t, page = "index", { feature = false, hash = "" } = {}) {
     w.fetch = () => { throw new Error("Presentation tests must not access external services"); };
     // Separate classic script evaluations preserve browser load order and avoid
     // hoisting a feature's t() wrapper into the shared script's initialization.
-    for (const source of [scripts.script, catalogSource, institutionSource, collegeSource, profilesSource, englishSource, explorerSource, workSource, matcherSource, ...tripSources, feature && page === "move" && scripts["move-detail-copy"], feature && scripts[page], scripts["site-ui"]].filter(Boolean)) runInContext(source, dom.getInternalVMContext());
+    for (const source of [scripts.script, catalogSource, institutionSource, collegeSource, profilesSource, englishSource, studyContextSource, explorerSource, workSource, matcherSource, ...tripSources, feature && page === "move" && scripts["move-detail-copy"], feature && scripts[page], scripts["site-ui"]].filter(Boolean)) runInContext(source, dom.getInternalVMContext());
     runInContext("window.uiTranslations = translations;", dom.getInternalVMContext());
     if (feature && page === "move") runInContext("window.moveQA = { data: moveData, getRequirementInfo, getLocalizedRequirements, getLocalizedInstitution };", dom.getInternalVMContext());
     await tick();
@@ -102,6 +103,58 @@ test("school details link directly to an estimate without inventing a campus", a
     d.getElementById("institutionDialog").close();
     d.querySelector('[data-institution-id="language-10"]').click();
     assert.equal(new URL(d.querySelector('#institutionDialog .institution-cost-link').href).searchParams.get("quickCity"),"");
+});
+
+test("map handoff keeps English, city and path in catalogue, its details and both return links", async t => {
+    const {w,d,errors} = await fixture(t, "move", {feature:true, hash:"?path=university&teaching=english&city=kyoto&school=university-11#study"});
+    for (const lang of ["ru", "en", "jp"]) {
+        w.appI18n.changeLanguage(lang);
+        assert.equal(d.getElementById("institutionCitySelect").value,"kyoto");
+        assert.equal(d.getElementById("institutionTeachingEnglish").getAttribute("aria-pressed"),"true");
+        assert.ok(d.querySelectorAll(".institution-tile").length > 0);
+        assert.equal(d.getElementById("institutionDialog").open,true);
+        for (const selector of ["[data-study-map]", "[data-study-route]", "#institutionDialog .institution-cost-link"]) {
+            const q = new URL(d.querySelector(selector).href).searchParams;
+            assert.equal(q.get("city"),"kyoto"); assert.equal(q.get("teaching"),"english"); assert.equal(q.get("path"),"university");
+        }
+    }
+    d.getElementById("institutionDialog").close();
+    d.getElementById("institutionTeaching-both").click();
+    assert.equal(new URL(d.querySelector("[data-study-map]").href).searchParams.get("teaching"),"both");
+    d.getElementById("institutionResetFilters").click();
+    assert.equal(new URL(d.querySelector("[data-study-map]").href).searchParams.has("city"),false);
+    assert.equal(new URL(w.location.href).searchParams.get("teaching"),"any");
+    assert.deepEqual(errors,[]);
+});
+
+test("language-school stage keeps the following English programme preference without hiding preparation schools", async t => {
+    const {w,d} = await fixture(t, "move", {feature:true, hash:"?path=language-university&teaching=english&city=kyoto&school=language-5#study"});
+    assert.equal(d.getElementById("institutionDialog").open,true);
+    const q=new URL(d.querySelector(".institution-cost-link").href).searchParams;
+    assert.equal(q.get("path"),"language-university"); assert.equal(q.get("teaching"),"english"); assert.equal(q.get("quickCity"),"Kyoto");
+    assert.match(d.getElementById("institutionFilters").textContent,/подготовка в языковой школе/);
+    d.getElementById("institutionDialog").close();
+    d.querySelector('[data-study="university"]').click();
+    assert.equal(d.getElementById("institutionCitySelect").value,"kyoto");
+    assert.equal(new URL(w.location.href).searchParams.get("path"),"language-university");
+    assert.ok(d.querySelectorAll(".institution-tile").length > 0);
+});
+
+test("zero-result city stays visible instead of reverting to all cities; Japanese and both are genuine filters", async t => {
+    const {w,d}=await fixture(t,"move",{feature:true,hash:"?path=college&teaching=japanese&city=beppu#study"});
+    assert.equal(d.getElementById("institutionCitySelect").value,"beppu");
+    assert.equal(d.querySelectorAll(".institution-tile").length,0);
+    assert.equal(new URL(d.querySelector("[data-study-route]").href).searchParams.get("city"),"beppu");
+    const context = w.JSGStudyContext;
+    assert.equal(context.read(w.location.search).teaching,"japanese");
+    d.getElementById("institutionResetFilters").click();
+    d.querySelector('[data-study="university"]').click();
+    d.getElementById("institutionTeaching-japanese").click();
+    const japaneseIds = [...d.querySelectorAll("[data-institution-toggle]")].map(el => el.dataset.institutionId);
+    d.getElementById("institutionTeachingEnglish").click();
+    const englishIds = [...d.querySelectorAll("[data-institution-toggle]")].map(el => el.dataset.institutionId);
+    d.getElementById("institutionTeaching-both").click();
+    assert.deepEqual([...d.querySelectorAll("[data-institution-toggle]")].map(el => el.dataset.institutionId).sort(), [...new Set([...japaneseIds,...englishIds])].sort());
 });
 
 test("all seven pages share navigation, one main target, unique IDs and valid local assets", async (t) => {
@@ -828,8 +881,8 @@ test("search updates immediately, keeps caret and IME, escapes text, and resets 
     assert.equal(d.querySelectorAll('.institution-tile').length,11);
     assert.equal(d.getElementById('institutionTeachingEnglish').getAttribute('aria-pressed'),'true');
     d.querySelector('[data-study="language"]').click();
-    assert.equal(d.querySelectorAll('.institution-tile').length,24);
-    assert.equal(d.getElementById('institutionTeachingAll').getAttribute('aria-pressed'),'true');
+    assert.equal(d.querySelectorAll('.institution-tile').length,0);
+    assert.equal(d.getElementById('institutionTeachingEnglish').getAttribute('aria-pressed'),'true', 'switching category must not silently clear teaching language');
     assert.deepEqual(errors,[]);
 });
 

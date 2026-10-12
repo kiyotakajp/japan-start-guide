@@ -94,7 +94,7 @@
     // Destinations added with the shared study catalogue must also be selectable
     // in the first questionnaire, not only after a route has been generated.
     for (const [lang, copy] of Object.entries(localeData)) {
-        for (const city of ["Nagoya", "Kobe", "Kanazawa", "Hiroshima", "Higashihiroshima", "Yokohama", "Tsukuba", "Nagano", "Okazaki", "Sendai", "Beppu"]) {
+        for (const city of ["Nagoya", "Kobe", "Kanazawa", "Hiroshima", "Higashihiroshima", "Yokohama", "Tsukuba", "Nagano", "Okazaki", "Sendai", "Beppu", "Nara", "Kumamoto", "Kagoshima"]) {
             copy.options.city.push([city.toLowerCase(), JSGGuideCatalog.cityLabel(city, lang)]);
         }
     }
@@ -355,6 +355,19 @@
         jp: { title: "カタログから選んだ候補", alternative: "条件に近い別の候補", note: "都市と日数・予算を優先し、次に興味を比較します。カタログからの提案であり、入学や空き状況の保証ではありません。", none: "すべての条件に合う候補はありません。予算・都市・日数の調整が必要な候補を表示しています。", work: "このカタログには最新の求人はありません。次の行動で企業探しを準備しましょう。日本語学校は必須ではありません。", move: "まず留学か就職かを選びましょう。その後、具体的な学校を提案できます。", open: "この候補を見る →", city: "希望都市がルート・キャンパスに含まれます", otherCity: "別の都市です。希望条件の変更が必要です", interest: "興味に合うテーマです", days: "日数", long: "希望の日数より長いルートです", fitsBudget: "入力予算は概算の上限を満たしています", overBudget: "入力予算は概算の上限を下回っています", unknown: "比較できる年間学費がありません。学校に確認してください", travelCost: "1人分・航空券を除くカタログの概算です。旅行日の料金を確認してください。", schoolCost: "初年度の学費のみ。住居・生活費を含みません。学校に最新の金額を確認してください。", language: "日本語学校", university: "大学", college: "専門学校", budgetLabel: "1人分の予算・円", budgetNote: "旅行は全日程、留学は初年度の資金です。家族分の費用は別に計算してください。" }
     };
 
+    function refreshStudyLinks() {
+        if (!currentAnswers || currentAnswers.goal === "travel") return;
+        const context = JSGRouteLanguages.studyContext.fromAnswers({ ...currentAnswers, languagePath: JSGRouteMatcher.languagePath(currentAnswers) ? "school" : currentAnswers.languagePath });
+        for (const link of result.querySelectorAll("a[href]")) {
+            const url = new URL(link.href, location.href);
+            if (url.origin !== location.origin) continue;
+            if (url.pathname === "/map.html" && !url.searchParams.has("mode")) link.href = JSGRouteLanguages.studyContext.mapUrl(context);
+            if (url.pathname === "/move.html" && (url.hash === "#study" || url.searchParams.has("school"))) link.href = JSGRouteLanguages.studyContext.catalogueUrl(context, url.searchParams.get("school"));
+        }
+    }
+    // Also covers React islands and links re-rendered after a school/city change.
+    result.addEventListener("click", refreshStudyLinks, true);
+
     function renderCatalog(data) {
         if (JSGRouteLanguages.exploresEnglish(data) || JSGRouteLanguages.needsStudyChoice(data, JSGRouteMatcher.languagePath(data))) return;
         if (!window.JSGRouteMatcher || !window.JSGGuideCatalog) return;
@@ -480,6 +493,7 @@
                 result.querySelectorAll(".route-fact strong")[1].textContent = state.city || copy().anyCity;
                 result.querySelector(".route-catalog")?.remove();
                 renderCatalog({ ...currentAnswers, city: state.city.toLowerCase() || "any" });
+                refreshStudyLinks();
                 result.querySelectorAll("[data-study-school]").forEach(button => button.addEventListener("click", () => selectStudySchool(button.dataset.studySchool)));
             }
             const stored = storeLocally(resultKey, currentAnswers);
@@ -622,10 +636,11 @@
             // a saved study route cannot force the visitor back to work.
             const routeUrl = new URL(location.href);
             routeUrl.searchParams.delete("work");
-            for (const key of ['mapCity', 'mapPath', 'mapTeaching']) routeUrl.searchParams.delete(key);
+            for (const key of ['mapCity', 'mapPath', 'mapTeaching', 'path', 'teaching', 'city', 'goal', 'preparation']) routeUrl.searchParams.delete(key);
             routeUrl.hash = "result";
             history.replaceState(null, "", routeUrl.pathname + routeUrl.search + routeUrl.hash);
         }
+        refreshStudyLinks();
     }
 
     async function saveToAccount(event) {
@@ -760,15 +775,10 @@
             // Explicit handoff from the owner map: only validated catalogue cities
             // and enumerated goals. No saved result/account record is overwritten.
             const mapParams = new URLSearchParams(location.search);
-            const mapCity = mapParams.get("mapCity"), mapPath = mapParams.get("mapPath");
-            const mapPaths = ["all", "language", "language-university", "language-college", "study-work", "university", "college"];
-            const hasMapEntry = mapPaths.includes(mapPath) && localeData.en.options.city.some(([key]) => key !== "any" && key === mapCity) && !mapParams.has("saved") && !mapParams.has("work");
+            const entry = JSGRouteLanguages.studyContext.read(location.search);
+            const hasMapEntry = Boolean(entry) && !mapParams.has("saved") && !mapParams.has("work");
             if (hasMapEntry) {
-                form.elements.goal.value = "study";
-                form.elements.city.value = mapCity;
-                form.elements.studyTeaching.value = JSGRouteLanguages.normalize({ studyTeaching: mapParams.get('mapTeaching') }).studyTeaching;
-                form.elements.studyTarget.value = mapPath.includes("university") ? "university" : mapPath.includes("college") ? "college" : mapPath === "language" ? "language" : "undecided";
-                form.elements.languagePath.value = mapPath.startsWith("language") || mapPath === "study-work" ? "school" : "";
+                for (const [name, value] of Object.entries(JSGRouteLanguages.studyContext.answers(entry))) form.elements[name].value = value;
                 updateProfiles(); quiz.restore("japanese");
             }
             const requestedWork = new URLSearchParams(location.search).get("work");

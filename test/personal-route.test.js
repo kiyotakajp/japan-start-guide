@@ -478,6 +478,42 @@ test('map teaching preference is validated and consumed after route completion',
     assert.equal(new URL(ctx.window.location.href).searchParams.has('mapCity'), false);
 });
 
+test("English route opens the map with current preferences, including both languages and no chosen city", async t => {
+    for (const teaching of ["english","both"]) for (const city of ["kyoto","any"]) {
+        const ctx=await fixture(); t.after(()=>ctx.dom.window.close());
+        await completeRoute(ctx,{studyTarget:"university",studyTeaching:teaching,japanese:"none",city,chooseSchool:false});
+        const links=[...ctx.document.querySelectorAll('#routeResult a[href]')].filter(link=>new URL(link.href).pathname==="/map.html");
+        assert.ok(links.length>0);
+        for (const link of links) {
+            const q=new URL(link.href).searchParams;
+            assert.equal(q.get("teaching"),teaching); assert.equal(q.get("path"),"university"); assert.equal(q.get("city"),city==="any"?null:city);
+            assert.equal(q.has("budget"),false);
+        }
+        assert.deepEqual(ctx.errors,[]);
+    }
+});
+
+test("handoff with undecided city clears stale draft city but never writes saved results or accounts", async t => {
+    let writes=0;
+    const ctx=await fixture("ru",{url:"https://guide.example/personal-route.html?path=university&teaching=both", storage:{jsgPersonalRouteDraftV1:{city:"tokyo",studyTeaching:"japanese"}}, account:{ready:Promise.resolve(true), saveItem:()=>{writes++;}}});
+    t.after(()=>ctx.dom.window.close());
+    const form=ctx.document.getElementById("routeForm");
+    assert.equal(form.elements.city.value,"any"); assert.equal(form.elements.studyTeaching.value,"both");
+    assert.equal(form.elements.studyTarget.value,"university"); assert.equal(form.elements.languagePath.value,"skip");
+    assert.equal(ctx.document.getElementById("routeResult").hidden,true);
+    assert.equal(ctx.window.localStorage.getItem("jsgPersonalRouteResultV1"),null); assert.equal(writes,0);
+});
+
+test("updated calculator city is used in catalogue links and explicit work entry takes precedence", async t => {
+    const ctx=await fixture(); t.after(()=>ctx.dom.window.close());
+    await completeRoute(ctx,{studyTarget:"language",city:"tokyo",chooseSchool:false});
+    setValue(ctx.window,ctx.document.getElementById("study-city"),"Kyoto"); await tick();
+    for (const link of ctx.document.querySelectorAll('.route-catalog a[href*="move.html"]')) assert.equal(new URL(link.href).searchParams.get("city"),"kyoto");
+    const work=await fixture("ru",{url:"https://guide.example/personal-route.html?path=university&teaching=english&city=kyoto&work=company"});
+    t.after(()=>work.dom.window.close());
+    assert.equal(work.document.getElementById("routeForm").elements.goal.value,"work");
+});
+
 test("map handoff prefills a validated city and study goal without saving a result or changing account data", async t => {
     for (const [city,path,target] of [["kyoto","language-university","university"],["yokohama","language-college","college"],["beppu","university","university"]]) {
         const context = await fixture("ru",{url:`https://guide.example/personal-route.html?mapCity=${city}&mapPath=${path}`});

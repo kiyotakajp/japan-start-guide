@@ -1,4 +1,6 @@
 import { createRoot } from 'react-dom/client';
+import * as studyContext from './study-context';
+export { studyContext };
 import type { Root } from 'react-dom/client';
 import { flushSync } from 'react-dom';
 import { z } from 'zod';
@@ -103,7 +105,7 @@ export function programmes(host: HTMLElement, answers: Answers, lang: Language, 
     <p>{c.fees}</p>
     {matches.length ? <div className="route-catalog-grid">{matches.slice(0, 3).map(card)}</div> : <p role="status">{c.empty}</p>}
     {matches.length > 3 && <details className="flow-details"><summary>{c.more} · {matches.length - 3}</summary><div className="route-catalog-grid">{matches.slice(3).map(card)}</div></details>}
-    <div className="route-catalog-actions"><a className="btn btn-secondary" href="map.html">{c.map}</a>
+    <div className="route-catalog-actions"><a className="btn btn-secondary" href={studyContext.mapUrl(studyContext.fromAnswers(answers))}>{c.map}</a>
       {normalize(answers).studyTeaching === 'both' && <button type="button" className="btn btn-secondary" onClick={onJapanese}>{c.japanese}</button>}
     </div>
   </section>);

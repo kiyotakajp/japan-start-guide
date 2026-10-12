@@ -1,4 +1,5 @@
 import { fieldIds, institutionTypes } from './catalog';
+import * as studyContext from '../route/study-context';
 import type { Catalog, Field, InstitutionType, Programme, School } from './catalog';
 
 const cityRows = [
@@ -30,7 +31,7 @@ export const paths = ['all', 'language', 'language-university', 'language-colleg
 export type Path = typeof paths[number];
 export type Teaching = 'any' | 'japanese' | 'english' | 'both';
 export type TeachingChoice = 'japanese' | 'english';
-export interface Filters { path: Path; teaching: Teaching; fields: Field[]; region: City['region'] | 'any'; japanese: 'unknown' | 'none' | 'n5' | 'n3' | 'n2' }
+export interface Filters { path: Path; teaching: Teaching; fields: Field[]; region: City['region'] | 'any'; japanese: 'unknown' | 'none' | 'n5' | 'n3' | 'n2'; goal?: 'work' | 'move'; preparation?: 'school' | 'skip' }
 export const fieldPatterns: Record<Field, RegExp> = {
   it: /\bit\b|computer|software|information|информ|программ|情報/i,
   engineering: /engineer|инжен|robot|робот|工学/i,
@@ -50,6 +51,8 @@ export function normalize(input: unknown = {}): Filters {
     fields: [...new Set(Array.isArray(value.fields) ? value.fields.filter(isField) : [])],
     region: member(['any', 'north', 'kanto', 'chubu', 'kansai', 'west', 'south'], value.region, 'any'),
     japanese: member(['unknown', 'none', 'n5', 'n3', 'n2'], value.japanese, 'unknown'),
+    ...(value.goal === 'work' || value.goal === 'move' ? { goal: value.goal } : {}),
+    ...(value.path === 'all' && (value.preparation === 'school' || value.preparation === 'skip') ? { preparation: value.preparation } : {}),
   };
 }
 export function teachingChoices(value: Teaching): TeachingChoice[] {
@@ -76,7 +79,7 @@ export interface CityResult {
   hasWorkProfile?: boolean;
   matches: boolean; counts: Record<InstitutionType, number>; allCounts: Record<InstitutionType, number>;
 }
-const hasJapanese = (item: School) => item.type === 'language' || /Обучение на японском|Японская программа|японский и английский треки/.test(item.level) || (item.type === 'college' && /N2\/N1/.test(item.level));
+const hasJapanese = (item: School) => studyContext.hasJapanese(item.type, item.level);
 const counts = (items: School[]): Record<InstitutionType, number> => ({ language: items.filter(item => item.type === 'language').length, university: items.filter(item => item.type === 'university').length, college: items.filter(item => item.type === 'college').length });
 export function matchCity(city: City, state: Filters, catalog: Catalog): CityResult {
   const required = stages(state);
@@ -104,11 +107,11 @@ export function matchCity(city: City, state: Filters, catalog: Catalog): CityRes
 }
 export const explore = (state: Filters, catalog: Catalog): CityResult[] => cities.map(city => matchCity(city, state, catalog));
 export const fee = (item: MatchedSchool, city: City) => item.english.length ? null : item.campuses[city.key]?.fee ?? null;
-export const routeUrl = (city: City, state: Filters) => `/personal-route.html?${new URLSearchParams({ mapCity: city.id, mapPath: state.path, ...(state.teaching !== 'any' ? { mapTeaching: state.teaching } : {}) })}`;
+export const routeUrl = (city: City, state: Filters) => `/personal-route.html?${new URLSearchParams({ mapCity: city.id, mapPath: state.path, ...(state.teaching !== 'any' ? { mapTeaching: state.teaching } : {}), ...(state.goal ? { goal: state.goal } : {}), ...(state.preparation && state.path === 'all' ? { preparation: state.preparation } : {}) })}`;
 export function readLocation(search: string): { filters: Filters; selected: CityId | null } {
   const query = new URLSearchParams(search);
   // Retired region/JLPT controls cannot silently filter an old shared URL.
-  return { filters: normalize({ path: query.get('path'), teaching: query.get('teaching'), fields: query.getAll('field') }), selected: cities.find(city => city.id === query.get('city'))?.id ?? null };
+  return { filters: normalize({ path: query.get('path'), teaching: query.get('teaching'), fields: query.getAll('field'), goal: query.get('goal'), preparation: query.get('preparation') }), selected: cities.find(city => city.id === query.get('city'))?.id ?? null };
 }
 export function queryString(filters: Filters, selected: CityId | null): string {
   const query = new URLSearchParams();
@@ -116,5 +119,7 @@ export function queryString(filters: Filters, selected: CityId | null): string {
   if (filters.teaching !== 'any') query.set('teaching', filters.teaching);
   filters.fields.forEach(field => query.append('field', field));
   if (selected) query.set('city', selected);
+  if (filters.goal) query.set('goal', filters.goal);
+  if (filters.preparation && filters.path === 'all') query.set('preparation', filters.preparation);
   return query.size ? `?${query}` : '';
 }

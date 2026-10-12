@@ -6,6 +6,7 @@ import { fee, routeUrl, stages } from './model';
 import type { Language } from '../lib/i18n';
 import type { MapKey, MapTranslate } from './copy';
 import { PathIcon } from './MapFilters';
+import { catalogueUrl } from '../route/study-context';
 
 export function ExternalLink({ href, children }: PropsWithChildren<{ href: string }>) {
   return <a href={href} target="_blank" rel="noopener noreferrer">{children}</a>;
@@ -25,14 +26,14 @@ export function CityPhoto({ city, catalog, language, t, cover = false }: { city:
 export function CityCounts({ row, t }: { row: CityResult; t: MapTranslate }) {
   return <span className="om-city-counts">{([['language', 'schoolsLabel'], ['university', 'universitiesLabel'], ['college', 'collegesLabel']] as const).map(([type, label]) => <span key={type}>{t(label)}: <b>{row.counts[type]}</b></span>)}</span>;
 }
-function SchoolCard({ item, city, language, t }: { item: MatchedSchool; city: City; language: Language; t: MapTranslate }) {
+function SchoolCard({ item, city, state, language, t }: { item: MatchedSchool; city: City; state: Filters; language: Language; t: MapTranslate }) {
   const price = fee(item, city), campus = item.campuses[city.key];
   const money = (value: number) => `¥${new Intl.NumberFormat(language === 'jp' ? 'ja-JP' : language).format(value)}`;
   return <article className="om-school" data-school={item.id}>
     <span className="om-school-name">{campus?.name ?? item.name}</span>
     {item.english.map(programme => <div key={programme.id} className="om-programme"><strong>{programme.name}</strong><p>{programme.summary[language]}</p><ExternalLink href={programme.admissions}>{t('programme')}</ExternalLink></div>)}
     {price ? <><p className="om-small">{t('feeLabel')}</p><p className="om-fee">{money(price.low)}{price.high !== price.low ? `–${money(price.high)}` : ''}</p><p>{t('feeHint')}</p><p>{t('feePeriod')}</p>{price.insurance && <p>{t('feeInsurance')}</p>}</> : <p className="om-fee">{t('feeUnknown')}</p>}
-    <div className="om-school-links"><a href={`/move.html?school=${item.id}#study`}>{t('details')}</a>{campus?.url && <ExternalLink href={campus.url}>{t('source')}</ExternalLink>}{price?.source && <ExternalLink href={price.source}>{t('feesSource')}</ExternalLink>}</div>
+    <div className="om-school-links"><a href={catalogueUrl({ ...state, city: city.id }, item.id)}>{t('details')}</a>{campus?.url && <ExternalLink href={campus.url}>{t('source')}</ExternalLink>}{price?.source && <ExternalLink href={price.source}>{t('feesSource')}</ExternalLink>}</div>
   </article>;
 }
 export function CityDetails({ row, state, catalog, language, t, back, reset }: { row: CityResult; state: Filters; catalog: Catalog; language: Language; t: MapTranslate; back: () => void; reset: () => void }) {
@@ -48,8 +49,8 @@ export function CityDetails({ row, state, catalog, language, t, back, reset }: {
     <h3 tabIndex={-1} id="cityDetailTitle">{row.city[language]}</h3><p className="om-small">{t(row.city.region)}</p>
     {row.matches ? <><p className="om-match-note"><span className="om-live-dot" />{t(chain ? 'chainMatch' : 'oneMatch')}</p><div className="om-detail-cta"><a className="om-primary" href={routeUrl(row.city, state)}>{t('build')}</a></div><p className="om-small">{t('buildHint')}</p></> : <div className="om-advice"><strong>{t('whyNot')}</strong>{row.failures.map(key => <p key={key}>{t(key)}</p>)}<button type="button" className="om-reset" onClick={reset}>{t('reset')}</button></div>}
     {row.stageItems.map((items, index) => items.length > 0 && <section className="om-stage" key={index}><h4>{t(chain ? index ? 'secondStage' : 'firstStage' : 'options')} · {items.length}</h4>
-      {items.slice(0, 2).map(item => <SchoolCard key={item.id} item={item} city={row.city} language={language} t={t} />)}
-      {items.length > 2 && <details className="om-stage-more"><summary>{t('moreSchools')} (+{items.length - 2})</summary>{items.slice(2).map(item => <SchoolCard key={item.id} item={item} city={row.city} language={language} t={t} />)}</details>}
+      {items.slice(0, 2).map(item => <SchoolCard key={item.id} item={item} city={row.city} state={state} language={language} t={t} />)}
+      {items.length > 2 && <details className="om-stage-more"><summary>{t('moreSchools')} (+{items.length - 2})</summary>{items.slice(2).map(item => <SchoolCard key={item.id} item={item} city={row.city} state={state} language={language} t={t} />)}</details>}
     </section>)}
     {warnings.length > 0 && <div className="om-advice"><strong>{t('adviceTitle')}</strong>{warnings.map(key => <p key={key}>{t(key)}</p>)}</div>}
   </div>;

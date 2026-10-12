@@ -12,6 +12,10 @@ import { buildMapCatalog } from './map-catalog';
 
 await buildMapCatalog();
 await build();
+await build({ configFile: false, publicDir: false, build: {
+  outDir: 'dist/client', emptyOutDir: false, target: 'es2022',
+  lib: { entry: 'frontend/route/study-context.ts', name: 'JSGStudyContext', formats: ['iife'], fileName: () => 'assets/study-context.js' },
+} });
 // A small React island for the legacy planner; no second owner of the form or saved answers.
 await build({ configFile: false, publicDir: false, define: { 'process.env.NODE_ENV': JSON.stringify('production') }, build: {
   outDir: 'dist/client', emptyOutDir: false, target: 'es2022',
