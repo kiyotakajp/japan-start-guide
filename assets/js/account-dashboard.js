@@ -108,7 +108,7 @@
             kind = "missing"; title = nextT("restore"); why = nextT("restoreWhy"); label = nextT("openRoute"); href = routeLink;
         } else if (task) {
             kind = "task"; title = task.title;
-            why = due ? nextT(due < todayLocal() ? "overdue" : "due", {date:formatDate(task.dueDate)}) : nextT(scoped ? "ordered" : "personal");
+            why = due ? nextT(due < todayLocal() ? "overdue" : "due", {date:formatDate(task.dueDate).replace(/\.$/, "")}) : nextT(scoped ? "ordered" : "personal");
             label = nextT("openTask");
         } else if (!context && !total) {
             kind = "start"; title = nextT("start"); why = nextT("startWhy"); label = nextT("startAction"); href = "personal-route.html";
