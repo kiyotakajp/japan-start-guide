@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { JSDOM } from "jsdom";
 import { runInContext } from "node:vm";
+import { seedVideos } from "../server/video-catalog.js";
+import { createHash } from "node:crypto";
 
 const read = path => readFile(new URL(`../${path}`, import.meta.url), "utf8");
 const html = await read("travel.html");
@@ -127,7 +129,7 @@ test("compact Plan and tips opens full content; map, language and calculator ret
 
 test("travel presentation assets are local and CSS remains page-scoped with mobile and accessibility modes", async t => {
     const { d } = await fixture(t);
-    for (const img of d.querySelectorAll('.tl-hero img,.travel-mode-card img,.tl-video img,.route-cover-media img')) {
+    for (const img of d.querySelectorAll('.tl-hero img,.travel-mode-card img,.route-cover-media img')) {
         const file = await readFile(new URL(`../${img.getAttribute('src')}`, import.meta.url));
         assert.equal(file.subarray(0,4).toString(),'RIFF');
         assert.ok(Number(img.getAttribute('width')) > 0);
@@ -165,15 +167,21 @@ test("compact layout wins the legacy stylesheet cascade without revealing the hi
     assert.equal(style('.travel-mode-image').position,'relative');
     assert.equal(style('.travel-mode-content').minHeight,'0px');
     assert.equal(style('.route-visual-card').display,'grid');
+    assert.equal(style('.ready-routes-grid').alignItems,'stretch');
+    assert.equal(style('.route-visual-card').alignSelf,'stretch');
+    assert.equal(style('.route-visual-card').gridTemplateRows,'auto 1fr auto');
+    assert.equal(style('.route-side-front > .route-card-content').gridTemplateRows,'auto 1fr auto');
     assert.equal(style('.route-side-front').display,'contents');
     assert.equal(style('.route-cover-media').gridRow,'1 / 4');
     assert.equal(style('.route-cover h3').fontSize,'17px');
     assert.equal(style('.route-card-footer').gridColumn,'2');
+    assert.equal(style('.route-card-footer').gridRow,'3');
     assert.equal(style('.route-action-primary').gridColumn,'auto');
     assert.equal(style('.route-card-actions').gridTemplateColumns,'repeat(2,minmax(0,1fr))');
     for (const language of ['ru','en','jp']) {
         w.appI18n.changeLanguage(language);
         for (const card of d.querySelectorAll('[data-route-card]')) {
+            assert.equal(w.getComputedStyle(card).alignSelf,'stretch');
             for (const button of card.querySelectorAll('[data-route-details],[data-route-map]')) {
                 const computed = w.getComputedStyle(button);
                 assert.equal(computed.width,'100%');
@@ -188,4 +196,68 @@ test("compact layout wins the legacy stylesheet cascade without revealing the hi
     assert.equal(style('.route-side-front').display,'none');
     assert.notEqual(style('.route-side-back').display,'none');
     assert.equal(style('.route-card-footer').gridColumn,'1 / -1');
+    const cards = d.querySelectorAll('[data-route-card]');
+    assert.equal(w.getComputedStyle(cards[0]).alignSelf,'start');
+    assert.equal(w.getComputedStyle(cards[1]).alignSelf,'start');
+    assert.equal(w.getComputedStyle(cards[2]).alignSelf,'stretch');
+    cards[0].querySelector('[data-route-return]').click();
+    cards[1].querySelector('[data-route-details]').click();
+    assert.equal(w.getComputedStyle(cards[0]).alignSelf,'start');
+    assert.equal(w.getComputedStyle(cards[1]).alignSelf,'start');
+    cards[1].querySelector('[data-route-return]').click();
+    for (const card of cards) assert.equal(w.getComputedStyle(card).alignSelf,'stretch');
+    assert.equal(style('.tl-video-media').aspectRatio,'16 / 9');
+    assert.equal(style('.tl-video-cover img').objectFit,'contain');
+    assert.equal(style('#travelVideoCaption').position,'static');
+});
+
+test("travel video uses the author's actual episode thumbnail and direct episode link", async t => {
+    const { w, d } = await fixture(t);
+    const episode = seedVideos.find(item => item.id === 'when-to-travel');
+    assert.equal(episode.topic,'travel');
+    const cover = d.querySelector('.tl-video-cover');
+    const poster = cover.querySelector('img');
+    const url = new URL(cover.href);
+    assert.equal(url.hash,`#${episode.id}`);
+    assert.equal(url.searchParams.get('topic'),episode.topic);
+    assert.equal(poster.src,`https://i.ytimg.com/vi/${episode.videoId}/maxresdefault.jpg`);
+    assert.equal(poster.width,1280); assert.equal(poster.height,720);
+    assert.equal(poster.getAttribute('referrerpolicy'),'no-referrer');
+    assert.ok(cover.textContent.includes(episode.title));
+    assert.equal(cover.querySelector('iframe'),null);
+    poster.dispatchEvent(new w.Event('error'));
+    assert.equal(poster.src,`https://i.ytimg.com/vi/${episode.videoId}/hqdefault.jpg`);
+    poster.dispatchEvent(new w.Event('error'));
+    assert.equal(poster.src,`https://i.ytimg.com/vi/${episode.videoId}/hqdefault.jpg`);
+    const placeholder = await fixture(t);
+    const image = placeholder.d.querySelector('[data-travel-video-poster]');
+    Object.defineProperty(image,'naturalWidth',{value:120});
+    image.dispatchEvent(new placeholder.w.Event('load'));
+    assert.equal(image.src,`https://i.ytimg.com/vi/${episode.videoId}/hqdefault.jpg`);
+});
+
+test("every itinerary has a distinct lightweight portrait cover with correct intrinsic dimensions", async t => {
+    const { d } = await fixture(t);
+    const manifest = JSON.parse(await read('docs/design/travel-covers-v2.json'));
+    const paths = new Set(), hashes = new Set();
+    let totalBytes = 0;
+    for (const card of d.querySelectorAll('[data-route-card]')) {
+        const img = card.querySelector('.route-cover-image');
+        const path = img.getAttribute('src');
+        assert.equal(path,`assets/images/travel/ready-routes/portrait-v2/${card.dataset.routeCard}.webp`);
+        const asset = manifest.assets.find(item => item.routeId === card.dataset.routeCard);
+        assert.equal(asset.path,path); assert.ok(asset.prompt.length > 100);
+        const bytes = await readFile(new URL(`../${path}`,import.meta.url));
+        // These opaque, metadata-free WebP covers use the simple VP8 keyframe header.
+        assert.equal(bytes.toString('ascii',12,16),'VP8 ');
+        assert.equal(bytes.readUInt16LE(26) & 0x3fff,640);
+        assert.equal(bytes.readUInt16LE(28) & 0x3fff,960);
+        assert.equal(img.width,640); assert.equal(img.height,960);
+        assert.ok(bytes.length < 180_000,path);
+        paths.add(path); hashes.add(createHash('sha256').update(bytes).digest('hex'));
+        totalBytes += bytes.length;
+    }
+    assert.equal(paths.size,14); assert.equal(hashes.size,14);
+    assert.equal(manifest.assets.length,14);
+    assert.ok(totalBytes < 2_000_000);
 });

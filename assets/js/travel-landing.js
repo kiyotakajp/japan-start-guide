@@ -17,7 +17,7 @@
         videoEyebrow: ["Видео и личный опыт", "Videos and real experiences", "動画と実体験"],
         videoTitle: ["Есть вопрос? Посмотри мои видеоответы", "Have a question? Watch my video answers", "気になることは、動画でも確認"],
         videoText: ["Поездки, расходы и жизнь в Японии — реальные выпуски Max in Japan, собранные по темам.", "Travel, costs and daily life in Japan — real Max in Japan episodes organised by topic. Videos are in Russian.", "旅行、費用、日本での暮らし。Max in Japanの実体験をテーマ別に紹介します。動画はロシア語です。"],
-        videoCaption: ["Открыть видео о путешествиях", "Explore travel videos", "旅行の動画を見る"],
+        videoCaption: ["Когда и куда ехать в Японию? · Max in Japan", "When and where to travel in Japan · Max in Japan", "日本旅行はいつ、どこへ？ · Max in Japan"],
         shortcuts: ["Полезное для поездки", "Travel tools", "旅に役立つツール"],
         flights: ["Перелёт и бюджет", "Flights and budget", "航空券と予算"],
         stay: ["Жильё и расходы", "Stays and costs", "宿泊と費用"],
@@ -49,6 +49,20 @@
     }));
     window.addEventListener("hashchange", revealBuildLink);
     window.addEventListener("languageChanged", translate);
+    const poster = root.querySelector("[data-travel-video-poster]");
+    if (poster) {
+        const fallback = () => {
+            if (poster.src.endsWith("/maxresdefault.jpg")) poster.src = "https://i.ytimg.com/vi/L6GhfrR2G1A/hqdefault.jpg";
+        };
+        poster.addEventListener("error", fallback, { once: true });
+        const checkPreview = () => {
+            if (poster.naturalWidth > 0 && poster.naturalWidth <= 120) fallback();
+        };
+        poster.addEventListener("load", checkPreview, { once: true });
+        if (poster.complete) {
+            if (!poster.naturalWidth) fallback(); else checkPreview();
+        }
+    }
     translate();
     revealBuildLink();
 })();

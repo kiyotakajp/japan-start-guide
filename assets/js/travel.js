@@ -2474,13 +2474,13 @@ function initTripBudgetCalculator() {
 
 // Existing local artwork: each itinerary has an explicit, themed cover.
 const routeCovers = {
-    "first-time-7": "ready-routes/first-time-7.webp", "golden-10": "ready-routes/golden-10.webp",
-    "culture-kyoto-nara": "ready-routes/culture-kyoto-nara.webp", "food-night": "ready-routes/food-night.webp",
-    "shopping-anime": "ready-routes/shopping-anime.webp", "fuji-onsen-nature": "ready-routes/fuji-onsen-nature.webp",
-    "tokyo-hakone-slow": "hakone-card.webp", "kansai-short-3": "kyoto-card.webp",
-    "kanazawa-crafts": "kanazawa-card.webp", "west-hiroshima-fukuoka": "hiroshima-card.webp",
-    "hokkaido-sapporo-snow": "sapporo-card.webp", "okinawa-island-break": "okinawa-card.webp",
-    "autumn-gardens": "kyoto-card.webp", "grand-japan-14": "ready-routes/golden-10.webp"
+    "first-time-7": "ready-routes/portrait-v2/first-time-7.webp", "golden-10": "ready-routes/portrait-v2/golden-10.webp",
+    "culture-kyoto-nara": "ready-routes/portrait-v2/culture-kyoto-nara.webp", "food-night": "ready-routes/portrait-v2/food-night.webp",
+    "shopping-anime": "ready-routes/portrait-v2/shopping-anime.webp", "fuji-onsen-nature": "ready-routes/portrait-v2/fuji-onsen-nature.webp",
+    "tokyo-hakone-slow": "ready-routes/portrait-v2/tokyo-hakone-slow.webp", "kansai-short-3": "ready-routes/portrait-v2/kansai-short-3.webp",
+    "kanazawa-crafts": "ready-routes/portrait-v2/kanazawa-crafts.webp", "west-hiroshima-fukuoka": "ready-routes/portrait-v2/west-hiroshima-fukuoka.webp",
+    "hokkaido-sapporo-snow": "ready-routes/portrait-v2/hokkaido-sapporo-snow.webp", "okinawa-island-break": "ready-routes/portrait-v2/okinawa-island-break.webp",
+    "autumn-gardens": "ready-routes/portrait-v2/autumn-gardens.webp", "grand-japan-14": "ready-routes/portrait-v2/grand-japan-14.webp"
 };
 const expandedRouteSections = new Set(readyRoutes.map(route => route.id + ":plan"));
 const routeVisualCopy = {
@@ -2574,7 +2574,7 @@ function renderReadyRoutes() {
                 <div class="route-card-side route-side-front" id="route-front-${route.id}"${expanded ? " hidden" : ""}>
                 <div class="route-cover">
                     <div class="route-cover-media">
-                    <img class="route-cover-image" src="assets/images/travel/${routeCovers[route.id]}" alt="" width="${routeCovers[route.id].startsWith("ready-routes/") ? 1400 : 1200}" height="${routeCovers[route.id].startsWith("ready-routes/") ? 788 : 800}" loading="lazy" decoding="async">
+                    <img class="route-cover-image" src="assets/images/travel/${routeCovers[route.id]}" alt="" width="640" height="960" loading="lazy" decoding="async">
                     <div class="route-cover-top">
                         <span class="route-pill"><span aria-hidden="true">${route.icon}</span> ${getRouteCategoryLabel(route.category)}</span>
                         <span class="route-pill">${routeDuration(route.days)}</span>
