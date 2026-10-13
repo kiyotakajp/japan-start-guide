@@ -17,6 +17,8 @@ export function SiteHeader({ page, skipTarget = 'siteMain', rootLinks = false, s
   const { language, theme, setLanguage, toggleTheme, t } = usePreferences();
   const [open, setOpen] = useState(false);
   const [ready, setReady] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const scrollState = useRef(false);
   const header = useRef<HTMLElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
   const pointerActive = useRef(false);
@@ -31,7 +33,12 @@ export function SiteHeader({ page, skipTarget = 'siteMain', rootLinks = false, s
     const down = () => { pointerActive.current = true; };
     const up = () => { pointerActive.current = false; };
     const media = window.matchMedia('(max-width: 1240px)');
-    const syncScroll = () => header.current?.classList.toggle('is-scrolled', window.scrollY > 16);
+    const syncScroll = () => {
+      const next = window.scrollY > 16;
+      if (next === scrollState.current) return;
+      scrollState.current = next;
+      setScrolled(next);
+    };
     syncScroll();
     window.addEventListener('scroll', syncScroll, { passive: true });
     document.addEventListener('click', click);
@@ -57,7 +64,7 @@ export function SiteHeader({ page, skipTarget = 'siteMain', rootLinks = false, s
       if (!target) return;
       event.preventDefault(); target.focus({ preventScroll: true }); target.scrollIntoView({ block: 'start' });
     }}>{t('uiSkip')}</a>
-    <header ref={header} className={`header${ready ? ' menu-ready' : ''}${open ? ' is-menu-open' : ''}`}
+    <header ref={header} className={`header${ready ? ' menu-ready' : ''}${open ? ' is-menu-open' : ''}${scrolled ? ' is-scrolled' : ''}`}
       onKeyDown={event => {
         if (event.key === 'Escape' && open) {
           event.preventDefault(); setOpen(false); toggle.current?.focus();

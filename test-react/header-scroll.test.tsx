@@ -21,6 +21,12 @@ test('React header applies the same scroll state and cleans up listeners, includ
     assert.equal(scrollListeners.size, 1);
     Object.defineProperty(w, 'scrollY', { configurable: true, value: 300 }); fireEvent.scroll(window);
     assert.equal(header.classList.contains('is-scrolled'), true);
+    fireEvent.click(header.querySelector('.site-menu-toggle')!);
+    assert.equal(header.classList.contains('is-menu-open'), true);
+    assert.equal(header.classList.contains('is-scrolled'), true, 'opening the menu must retain the scroll effect');
+    fireEvent.keyDown(header, { key: 'Escape' });
+    assert.equal(header.classList.contains('is-menu-open'), false);
+    assert.equal(header.classList.contains('is-scrolled'), true);
     Object.defineProperty(w, 'scrollY', { configurable: true, value: 0 }); fireEvent.scroll(window);
     assert.equal(header.classList.contains('is-scrolled'), false);
     assert.equal(header.querySelectorAll('.nav a').length, 8);
