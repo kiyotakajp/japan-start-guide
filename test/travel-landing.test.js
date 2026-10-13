@@ -152,3 +152,27 @@ test("travel presentation assets are local and CSS remains page-scoped with mobi
         for(const id of (el.getAttribute(attribute) || '').split(/\s+/).filter(Boolean)) assert.ok(d.getElementById(id),id);
     }
 });
+
+test("compact layout wins the legacy stylesheet cascade without revealing the hidden face", async t => {
+    const { w, d } = await fixture(t);
+    for (const link of d.querySelectorAll('link[rel="stylesheet"]')) {
+        let path = link.getAttribute('href').split('?')[0];
+        if (/^https?:/.test(path)) continue;
+        path = path.replace(/^\/map-assets\//, 'server/owner-map/assets/');
+        const style = d.createElement('style'); style.textContent = await read(path); d.head.append(style);
+    }
+    const style = selector => w.getComputedStyle(d.querySelector(selector));
+    assert.equal(style('.travel-mode-image').position,'relative');
+    assert.equal(style('.travel-mode-content').minHeight,'0px');
+    assert.equal(style('.route-visual-card').display,'grid');
+    assert.equal(style('.route-side-front').display,'contents');
+    assert.equal(style('.route-cover-media').gridRow,'1 / 4');
+    assert.equal(style('.route-cover h3').fontSize,'17px');
+    assert.equal(style('.route-card-footer').gridColumn,'2');
+    assert.equal(style('.route-action-primary').gridColumn,'auto');
+    assert.equal(style('.route-side-back').display,'none');
+    d.querySelector('[data-route-details]').click();
+    assert.equal(style('.route-side-front').display,'none');
+    assert.notEqual(style('.route-side-back').display,'none');
+    assert.equal(style('.route-card-footer').gridColumn,'1 / -1');
+});
