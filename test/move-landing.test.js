@@ -105,3 +105,19 @@ test("landing styles and assets are page-scoped, responsive and do not replace t
     assert.equal(d.querySelectorAll('h1').length, 1);
     assert.equal(d.querySelectorAll(".move-roadmap-steps li").length, 4);
 });
+
+test("goal titles reserve room for the arrow instead of inheriting full-width text", async () => {
+    const dom = new JSDOM(html), d = dom.window.document;
+    try {
+        for (const link of d.querySelectorAll('link[rel="stylesheet"]')) {
+            const style = d.createElement("style");
+            style.textContent = await read(link.getAttribute("href").split("?")[0]);
+            d.head.append(style);
+        }
+        const heading = dom.window.getComputedStyle(d.querySelector(".move-goal-card h3"));
+        assert.equal(heading.width, "auto");
+        assert.equal(heading.marginRight, "42px");
+        assert.equal(heading.wordBreak, "normal");
+        assert.equal(dom.window.getComputedStyle(d.querySelector(".move-arrival-open")).minHeight, "44px");
+    } finally { dom.window.close(); }
+});
