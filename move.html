@@ -24,6 +24,7 @@
 <link rel="stylesheet" href="assets/css/institution-cards.css?v=study-handoff-v1">
 <link rel="stylesheet" href="assets/css/work-guide.css?v=work-beginner-v2">
 <link rel="stylesheet" href="assets/css/institution-facts.css?v=institutions-v1">
+<link rel="stylesheet" href="assets/css/move-landing.css?v=move-landing-v1">
 </head>
 <body class="site-refresh move-page">
 <a class="site-skip-link" href="#siteMain" data-i18n="uiSkip">Перейти к содержимому</a>
@@ -49,55 +50,51 @@
 </div>
 </header>
 <main id="siteMain" tabindex="-1">
-<section class="page-hero">
+<section class="move-landing-hero" aria-labelledby="moveLandingTitle">
 <div class="container">
-<h1 data-i18n="moveHeroTitle">Переезд в Японию</h1>
-<p class="page-hero-text" data-i18n="moveHeroText">
-                Выбери свою цель, а сайт покажет возможные пути: учёба, подработка, работа или подготовка к жизни в Японии. Подробности открываются постепенно.
-            </p>
+<div class="move-hero-surface">
+<div class="move-hero-copy">
+<p class="move-kicker" data-move-copy="eyebrow">Твоя новая глава начинается здесь</p>
+<h1 id="moveLandingTitle"><span data-move-copy="titleLead">Переезд</span><br><span data-move-copy="titleRest">в Японию</span></h1>
+<p class="move-hero-description" data-move-copy="heroText">От первой идеи до первых дней в новой стране. Выбери свой путь — учёба или работа — и узнай, с чего начать.</p>
+<div class="move-hero-actions">
+<button class="btn btn-primary" id="startGoalBtn" type="button"><span data-move-copy="choosePath">Выбрать свой путь</span><span aria-hidden="true">→</span></button>
+<a class="btn btn-secondary" href="guide.html"><span data-move-copy="openGuide">Узнать о переезде</span><span aria-hidden="true">↗</span></a>
+</div>
+<ul class="move-hero-benefits"><li data-move-copy="clearSteps">Понятные шаги</li><li data-move-copy="sources">Официальные источники</li><li data-move-copy="experience">Личный опыт</li></ul>
+</div>
+<span class="move-hero-signature" lang="ja" aria-hidden="true">日本で、新しいスタート。 ✦</span>
+</div>
 </div>
 </section>
-<section class="section move-trust-section" aria-labelledby="moveTrustTitle">
-<div class="container">
-<details class="ui-source-note"><summary data-i18n="uiOfficialSources">Официальные источники и важные оговорки</summary><div class="move-trust-card">
-<div class="move-trust-copy">
-<span class="move-trust-eyebrow" data-i18n="moveTrustEyebrow">Официальные источники</span>
-<h2 id="moveTrustTitle" data-i18n="moveTrustTitle">Проверяй требования и стипендии перед подачей</h2>
-<p data-i18n="moveTrustText">Правила, сроки и суммы могут меняться. Используй гид для плана, а финальные условия сверяй с государственными сайтами и учебным заведением.</p>
-<p class="move-trust-updated"><span data-i18n="moveTrustUpdatedLabel">Проверено:</span> <time datetime="2026-08-15" data-i18n="moveTrustDate">15 августа 2026</time></p>
-</div>
-<div class="move-trust-links" aria-label="Официальные ссылки" data-i18n-aria-label="moveTrustLinksAria">
-<a href="https://www.moj.go.jp/isa/applications/status/student.html" target="_blank" rel="noopener noreferrer" data-i18n="moveTrustVisaLink">Статус «Студент» и документы</a>
-<a href="https://www.jasso.go.jp/en/ryugaku/scholarship_j/kokuhi.html" target="_blank" rel="noopener noreferrer" data-i18n="moveTrustMextLink">Стипендия MEXT</a>
-<a href="https://www.jasso.go.jp/en/ryugaku/scholarship_j/" target="_blank" rel="noopener noreferrer" data-i18n="moveTrustJassoLink">Стипендии JASSO</a>
-</div>
-<p class="move-trust-disclaimer" data-i18n="moveTrustDisclaimer">Материалы сайта носят общий информационный характер и не заменяют консультацию учебного заведения, посольства или миграционной службы.</p>
-</div></details>
-</div>
-</section>
-<section class="section">
+<section class="section move-landing-section move-choices-section" aria-labelledby="moveGoalTitle">
 <div class="container">
 <div class="move-app">
 <div class="move-choice-area" id="goalOptions">
-<p class="ui-eyebrow" data-i18n="uiStepChoice">01 / Твоя цель</p>
-<h2 data-i18n="moveChooseGoalTitle">Выбери цель</h2>
+<div class="move-section-heading"><div><p class="move-kicker" data-move-copy="goalEyebrow">01 / Твоя цель</p>
+<h2 id="moveGoalTitle" tabindex="-1" data-move-copy="goalTitle">С чего начнём?</h2></div>
+<p data-move-copy="goalNote">Два направления — один понятный план. Выбирай то, что подходит именно тебе.</p></div>
 <div class="move-choice-grid">
-<button class="move-choice-card" data-goal="study" type="button">
+<button class="move-choice-card move-goal-card" data-goal="study" type="button" aria-controls="studyOptions" aria-expanded="false">
 <div class="move-choice-card-media">
-<img alt="Учёба в Японии" data-i18n-alt="moveGoalStudyAlt" src="assets/images/move/study-goal-card.webp" loading="lazy" decoding="async"/>
+<img alt="" src="assets/images/move/study-goal-card.webp" width="1200" height="800" loading="lazy" decoding="async"/>
+<span class="move-goal-badge" data-move-copy="education">Образование</span>
 </div>
 <div class="move-choice-card-body">
-<h3 data-i18n="moveGoalStudyTitle">Учёба</h3>
-<p data-i18n="moveGoalStudyText">Языковая школа, университет или колледж / 専門学校.</p>
+<h3 data-move-copy="studyTitle">Учёба в Японии</h3><span class="move-goal-arrow" aria-hidden="true">↗</span>
+<p data-move-copy="studyText">Языковые школы, университеты и профессиональные колледжи. От выбора программы до подготовки к поступлению.</p>
+<div class="move-goal-tags" aria-hidden="true"><span data-move-copy="programmes">Программы</span><span data-move-copy="admission">Поступление</span><span data-move-copy="visa">Виза</span><span data-move-copy="costs">Расходы</span></div>
 </div>
 </button>
-<button class="move-choice-card" data-goal="work" type="button">
+<button class="move-choice-card move-goal-card" data-goal="work" type="button" aria-controls="workEmptyBox" aria-expanded="false">
 <div class="move-choice-card-media">
-<img alt="Работа в Японии" data-i18n-alt="moveGoalWorkAlt" src="assets/images/move/work-goal-card.webp" loading="lazy" decoding="async"/>
+<img alt="" src="assets/images/move/work-goal-card.webp" width="1200" height="800" loading="lazy" decoding="async"/>
+<span class="move-goal-badge" data-move-copy="career">Карьера</span>
 </div>
 <div class="move-choice-card-body">
-<h3 data-i18n="moveGoalWorkTitle">Работа</h3>
-<p data-i18n="moveGoalWorkText">Подработка, 特定技能 и работа по рабочему статусу: правила, документы и важные подводные камни.</p>
+<h3 data-move-copy="workTitle">Работа в Японии</h3><span class="move-goal-arrow" aria-hidden="true">↗</span>
+<p data-move-copy="workText">Подработка, токутей гино или работа в компании. Разберись в требованиях и подготовься к следующему шагу.</p>
+<div class="move-goal-tags" aria-hidden="true"><span data-move-copy="jobSearch">Поиск работы</span><span data-move-copy="statuses">Статусы</span><span data-move-copy="documents">Документы</span><span data-move-copy="regions">Регионы</span></div>
 </div>
 </button>
 </div>
@@ -258,17 +255,40 @@
 </div>
 </div>
 </section>
-<section class="section student-life-section" id="student-life">
+<section class="section move-landing-section move-roadmap-section" aria-labelledby="moveRoadmapTitle">
+<div class="container"><div class="move-roadmap">
+<div class="move-roadmap-heading"><h2 id="moveRoadmapTitle" data-move-copy="roadmapTitle">Переезд — это путь. И у него есть план.</h2><p data-move-copy="roadmapNote">От идеи до новой жизни в Японии</p></div>
+<ol class="move-roadmap-steps">
+<li><a href="#goalOptions"><span class="move-step-number" aria-hidden="true">01</span><span><strong data-move-copy="stepGoal">Определи цель</strong><small data-move-copy="stepGoalNote">Учёба или работа</small></span></a></li>
+<li><a href="guide.html"><span class="move-step-number" aria-hidden="true">02</span><span><strong data-move-copy="stepRules">Изучи требования</strong><small data-move-copy="stepRulesNote">Визы, сроки, условия</small></span></a></li>
+<li><a href="personal-route.html"><span class="move-step-number" aria-hidden="true">03</span><span><strong data-move-copy="stepPrepare">Подготовься</strong><small data-move-copy="stepPrepareNote">Документы и бюджет</small></span></a></li>
+<li><a href="#student-life"><span class="move-step-number" aria-hidden="true">04</span><span><strong data-move-copy="stepArrive">Начни жизнь</strong><small data-move-copy="stepArriveNote">Первые дни в стране</small></span></a></li>
+</ol></div></div>
+</section>
+<section class="section student-life-section move-landing-section" id="student-life" aria-labelledby="moveArrivalTitle">
 <div class="container">
+<div class="move-section-heading"><div><p class="move-kicker" data-move-copy="arrivalEyebrow">02 / После приезда</p><h2 id="moveArrivalTitle" data-move-copy="arrivalTitle">Первые шаги на новом месте</h2></div><p data-move-copy="arrivalNote">Самое важное после прилёта — в удобном чек-листе, с подробностями по каждому шагу.</p></div>
 <div class="student-life-collapsible">
-<button aria-controls="studentLifePanel" aria-expanded="false" class="student-life-main-toggle" id="studentLifeToggle" type="button">
-<span class="student-life-toggle-left">
-<span aria-hidden="true" class="student-life-toggle-icon">🧭</span>
-<span data-i18n="studentLifeToggleTitle" id="studentLifeToggleText">Что сделать по приезду в Японию</span>
-</span>
-<span class="student-life-toggle-action" data-i18n="studentLifeToggleOpen" id="studentLifeToggleAction">Открыть</span>
+<div class="move-arrival-grid">
+<article class="move-arrival-preview" aria-labelledby="moveChecklistTitle">
+<div class="move-preview-heading"><h3 id="moveChecklistTitle" data-move-copy="checklistTitle">Что сделать по приезду?</h3><span class="move-preview-badge" data-move-copy="checklistBadge">Чек-лист</span></div>
+<p data-move-copy="checklistNote">Четыре главных дела. Отметки сохраняются в этом браузере; полный список — по кнопке рядом.</p>
+<div class="move-quick-checks">
+<label><input type="checkbox" data-move-arrival="zairyu-card"><span data-move-copy="checkResidence">Проверить карту резидента</span></label>
+<label><input type="checkbox" data-move-arrival="address-registration"><span data-move-copy="checkAddress">Зарегистрировать адрес</span></label>
+<label><input type="checkbox" data-move-arrival="health-insurance"><span data-move-copy="checkInsurance">Разобраться со страховкой</span></label>
+<label><input type="checkbox" data-move-arrival="phone-bank"><span data-move-copy="checkPhoneBank">Оформить связь и банк</span></label>
+</div><p class="move-checklist-status" aria-live="polite"><span data-move-copy="fullProgress">Полный список:</span> <span id="moveArrivalProgress">0 / 8</span></p>
+</article>
+<aside class="move-arrival-aside">
+<span class="move-arrival-jp" lang="ja" aria-hidden="true">新しい暮らし</span>
+<h3 data-move-copy="arrivalAsideTitle">Пусть начало будет проще</h3><p data-move-copy="arrivalAsideText">От регистрации адреса до бытовых мелочей: открой пошаговые инструкции и сохрани свой прогресс.</p>
+<button aria-controls="studentLifePanel" aria-expanded="false" class="student-life-main-toggle move-arrival-open" id="studentLifeToggle" type="button">
+<span class="site-sr-only" id="studentLifeToggleText">Что сделать по приезду в Японию</span>
+<span class="student-life-toggle-action" id="studentLifeToggleAction">Открыть чек-лист</span><span aria-hidden="true">↗</span>
 </button>
-<div class="student-life-collapsible-panel hidden-content" id="studentLifePanel">
+</aside></div>
+<div class="student-life-collapsible-panel hidden-content" id="studentLifePanel" tabindex="-1">
 <div class="student-life-intro">
 <h2 data-i18n="studentLifeTitle" id="studentLifeTitle">Важно сделать!</h2>
 <p class="section-text" data-i18n="studentLifeText" id="studentLifeText">
@@ -291,7 +311,15 @@
 </div>
 </div>
 </section>
-<section class="section"><div class="container"><div class="card"><h2 data-i18n="videoGuideTitle">Есть вопрос? Посмотри мой видеоответ</h2><p class="section-text" data-i18n="videoGuideText">Переезд, выбор школы, расходы и жизнь в Японии — реальные выпуски Max in Japan, собранные по темам.</p><a class="btn btn-primary" href="videos.html?topic=study" data-i18n="videoStudyOpen">Видео о переезде и учёбе →</a></div></div></section>
+<section class="section move-landing-section move-video-section" aria-labelledby="moveVideoTitle"><div class="container"><div class="move-video-banner">
+<div><p class="move-kicker" data-move-copy="videoEyebrow">03 / Видео и личный опыт</p><h2 id="moveVideoTitle" data-move-copy="videoTitle">Остались вопросы? Посмотри мои видеоответы</h2><p data-move-copy="videoText">Учёба, работа, расходы и жизнь в Японии — в реальных историях и полезных выпусках Max in Japan.</p><a class="btn btn-primary" href="videos.html"><span data-move-copy="videoAction">Смотреть видео по темам</span><span aria-hidden="true">→</span></a></div>
+<a class="move-video-art" href="videos.html?topic=move" aria-labelledby="moveVideoCaption"><span class="move-video-play" aria-hidden="true">▶</span><span id="moveVideoCaption" data-move-copy="videoCaption">Япония: от планов к жизни</span></a>
+</div></div></section>
+<section class="section move-trust-section move-landing-section" aria-labelledby="moveTrustTitle"><div class="container">
+<details class="ui-source-note"><summary data-i18n="uiOfficialSources">Официальные источники и важные оговорки</summary><div class="move-trust-card">
+<div class="move-trust-copy"><span class="move-trust-eyebrow" data-i18n="moveTrustEyebrow">Официальные источники</span><h2 id="moveTrustTitle" data-i18n="moveTrustTitle">Проверяй требования и стипендии перед подачей</h2><p data-i18n="moveTrustText">Правила, сроки и суммы могут меняться. Используй гид для плана, а финальные условия сверяй с государственными сайтами и учебным заведением.</p><p class="move-trust-updated"><span data-i18n="moveTrustUpdatedLabel">Проверено:</span> <time datetime="2026-08-15" data-i18n="moveTrustDate">15 августа 2026</time></p></div>
+<div class="move-trust-links" aria-label="Официальные ссылки" data-i18n-aria-label="moveTrustLinksAria"><a href="https://www.moj.go.jp/isa/applications/status/student.html" target="_blank" rel="noopener noreferrer" data-i18n="moveTrustVisaLink">Статус «Студент» и документы</a><a href="https://www.jasso.go.jp/en/ryugaku/scholarship_j/kokuhi.html" target="_blank" rel="noopener noreferrer" data-i18n="moveTrustMextLink">Стипендия MEXT</a><a href="https://www.jasso.go.jp/en/ryugaku/scholarship_j/" target="_blank" rel="noopener noreferrer" data-i18n="moveTrustJassoLink">Стипендии JASSO</a></div><p class="move-trust-disclaimer" data-i18n="moveTrustDisclaimer">Материалы сайта носят общий информационный характер и не заменяют консультацию учебного заведения, посольства или миграционной службы.</p>
+</div></details></div></section>
 </main>
 <dialog class="institution-dialog" id="institutionDialog" aria-labelledby="institutionDialogTitle"></dialog>
 <footer class="footer"><div class="container site-footer-inner"><a class="site-footer-brand" href="index.html">Japan Start Guide</a><p data-i18n="uiFooterNote">Личный опыт. Понятные шаги. Твоя Япония.</p><nav aria-label="Ссылки внизу страницы" data-i18n-aria-label="uiFooterNav"><a href="index.html#contacts" data-i18n="navContacts">Контакты</a><a href="https://www.youtube.com/@muss0n" target="_blank" rel="noopener noreferrer">YouTube ↗</a></nav><span>© 2026</span></div></footer>
@@ -307,6 +335,7 @@
 <script src="assets/js/english-programs.js?v=catalog-october-v1"></script>
 <script src="/react-assets/assets/study-context.js?v=study-handoff-v1"></script>
 <script src="assets/js/move.js?v=study-handoff-v1"></script>
+<script src="assets/js/move-landing.js?v=move-landing-v1"></script>
 <script src="assets/js/site-ui.js?v=sakura-header-v1"></script>
 <script src="assets/js/visitor-tools.js?v=currency-session-v1"></script>
 </body>
