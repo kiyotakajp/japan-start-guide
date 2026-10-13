@@ -148,8 +148,8 @@ html body.site-refresh.travel-page .tl-landing .route-card-price > strong { disp
 html body.site-refresh.travel-page .tl-landing .route-card-price > small { font-size: 10px; line-height: 1.45; color: var(--ui-muted); }
 html body.site-refresh.travel-page .tl-landing .route-card-price .visitor-price { margin: 0; min-height: 30px; padding: 4px 8px; border-radius: 7px; font-size: 10px; line-height: 1.4; font-weight: 500; }
 html body.site-refresh.travel-page .tl-landing .route-card-footer { grid-column: 2; grid-row: 3; padding: 0 2px 2px 0; }
-html body.site-refresh.travel-page .tl-landing .route-card-actions { grid-template-columns: minmax(0,1.35fr) minmax(0,1fr); gap: 5px 7px; }
-html body.site-refresh.travel-page .tl-landing .route-card-actions .route-action { min-height: 38px; padding: 7px 9px; font-size: 11px; line-height: 1.45; border-radius: 9px; white-space: normal; }
+html body.site-refresh.travel-page .tl-landing .route-card-actions { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 5px 7px; }
+html body.site-refresh.travel-page .tl-landing .route-card-actions .route-action { width: 100%; min-height: 48px; align-self: stretch; justify-content: center; padding: 7px 9px; font-size: 11px; line-height: 1.45; border-radius: 9px; white-space: normal; }
 html body.site-refresh.travel-page .tl-landing .route-card-actions .route-action-primary { grid-column: auto; color: #1c1e3c; background: linear-gradient(110deg,#b8aaff,#a4a7ff); border-color: #b6afff; }
 html body.site-refresh.travel-page .tl-landing .route-card-actions .route-action-primary:hover { background: #c5bdff; }
 html body.site-refresh.travel-page .tl-landing .route-card-actions .route-action-quiet { min-height: 30px; padding: 4px; border-color: transparent; background: transparent; color: var(--ui-accent); font-size: 10px; text-decoration: underline; text-underline-offset: 3px; }
@@ -172,6 +172,7 @@ html body.site-refresh.travel-page .tl-landing .route-visual-card.is-map-active 
   html body.site-refresh.travel-page .tl-landing .route-cover h3 { font-size: 16px !important; }
   html body.site-refresh.travel-page .tl-landing .route-card-actions { grid-template-columns: minmax(0,1fr); }
   html body.site-refresh.travel-page .tl-landing .route-card-actions .route-action,html body.site-refresh.travel-page .tl-landing .route-card-price .visitor-price { min-height: 44px; font-size: 12px; }
+  html body.site-refresh.travel-page .tl-landing .route-card-actions .route-action:not(.route-action-quiet) { min-height: 52px; }
   html body.site-refresh.travel-page .tl-landing .route-card-description { -webkit-line-clamp: 3; }
   html body.site-refresh.travel-page .tl-landing .route-card-price > strong { font-size: 17px; }
 }

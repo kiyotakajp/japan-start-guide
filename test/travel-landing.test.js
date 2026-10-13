@@ -170,6 +170,19 @@ test("compact layout wins the legacy stylesheet cascade without revealing the hi
     assert.equal(style('.route-cover h3').fontSize,'17px');
     assert.equal(style('.route-card-footer').gridColumn,'2');
     assert.equal(style('.route-action-primary').gridColumn,'auto');
+    assert.equal(style('.route-card-actions').gridTemplateColumns,'repeat(2,minmax(0,1fr))');
+    for (const language of ['ru','en','jp']) {
+        w.appI18n.changeLanguage(language);
+        for (const card of d.querySelectorAll('[data-route-card]')) {
+            for (const button of card.querySelectorAll('[data-route-details],[data-route-map]')) {
+                const computed = w.getComputedStyle(button);
+                assert.equal(computed.width,'100%');
+                assert.equal(computed.minHeight,'48px');
+                assert.equal(computed.alignSelf,'stretch');
+                assert.equal(computed.justifyContent,'center');
+            }
+        }
+    }
     assert.equal(style('.route-side-back').display,'none');
     d.querySelector('[data-route-details]').click();
     assert.equal(style('.route-side-front').display,'none');
