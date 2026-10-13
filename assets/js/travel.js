@@ -2484,9 +2484,9 @@ const routeCovers = {
 };
 const expandedRouteSections = new Set(readyRoutes.map(route => route.id + ":plan"));
 const routeVisualCopy = {
-    ru: { budget: "Рассчитать поездку", budgetHint: "Перелёт и твои даты — в калькуляторе", flipOpen: "План и советы ↻", flipBack: "← К обложке" },
-    en: { budget: "Calculate my trip", budgetHint: "Add flights and your dates in the calculator", flipOpen: "Plan & tips ↻", flipBack: "← Back to cover" },
-    jp: { budget: "旅行費用を計算", budgetHint: "航空券と旅行日程は計算ツールで", flipOpen: "日程とヒント ↻", flipBack: "← 表面に戻る" }
+    ru: { budget: "Рассчитать поездку", budgetHint: "Перелёт и твои даты — в калькуляторе", flipOpen: "Изучить маршрут ↗", tips: "План и советы", flipBack: "← К обложке" },
+    en: { budget: "Calculate my trip", budgetHint: "Add flights and your dates in the calculator", flipOpen: "Explore route ↗", tips: "Plan & tips", flipBack: "← Back to cover" },
+    jp: { budget: "旅行費用を計算", budgetHint: "航空券と旅行日程は計算ツールで", flipOpen: "ルートを見る ↗", tips: "日程とヒント", flipBack: "← 表面に戻る" }
 };
 const routeCityNames = {
     tokyo: ["Токио", "Tokyo", "東京"], kyoto: ["Киото", "Kyoto", "京都"],
@@ -2573,11 +2573,13 @@ function renderReadyRoutes() {
             <article class="ready-route-card route-visual-card${isMapActive ? " is-map-active" : ""}" data-route-card="${route.id}" data-route-side="${expanded ? "back" : "front"}" aria-labelledby="route-${expanded ? "back-title" : "title"}-${route.id}">
                 <div class="route-card-side route-side-front" id="route-front-${route.id}"${expanded ? " hidden" : ""}>
                 <div class="route-cover">
+                    <div class="route-cover-media">
                     <img class="route-cover-image" src="assets/images/travel/${routeCovers[route.id]}" alt="" width="${routeCovers[route.id].startsWith("ready-routes/") ? 1400 : 1200}" height="${routeCovers[route.id].startsWith("ready-routes/") ? 788 : 800}" loading="lazy" decoding="async">
                     <div class="route-cover-top">
                         <span class="route-pill"><span aria-hidden="true">${route.icon}</span> ${getRouteCategoryLabel(route.category)}</span>
                         <span class="route-pill">${routeDuration(route.days)}</span>
                         ${isMapActive ? '<span class="route-pill route-selected-pill">' + t("routeMapActiveBadge") + '</span>' : ""}
+                    </div>
                     </div>
                     <div class="route-cover-copy"><h3 id="route-title-${route.id}">${title}</h3></div>
                 </div>
@@ -2597,6 +2599,7 @@ function renderReadyRoutes() {
                         <h3 id="route-back-title-${route.id}">${title}</h3>
                     </div>
                     <div class="route-back-sections">
+                        <p class="route-back-summary">${getLocalizedValue(route.summary)}</p>
                         <details class="route-itinerary" data-route-plan="${route.id}" data-route-section="${route.id}:plan"${expandedRouteSections.has(route.id + ":plan") ? " open" : ""}>
                             <summary>${t("routePlanLabel")}<span class="route-disclosure-icon" aria-hidden="true">+</span></summary>
                             <ol class="route-itinerary-list">${planHtml}</ol>
@@ -2610,10 +2613,11 @@ function renderReadyRoutes() {
                 </div>
                 <div class="route-card-content route-card-footer">
                     <div class="route-card-actions">
-                        <button class="route-action route-action-primary" type="button" data-route-budget="${route.id}" aria-describedby="route-budget-hint-${route.id}">${visualText.budget}<span aria-hidden="true">↗</span></button>
-                        <span class="route-budget-hint" id="route-budget-hint-${route.id}">${visualText.budgetHint}</span>
-                        <button class="route-action" type="button" data-route-details="${route.id}" aria-controls="route-details-${route.id}" aria-expanded="${expanded}">${expanded ? visualText.flipBack : visualText.flipOpen}</button>
+                        <button class="route-action route-action-primary" type="button" data-route-details="${route.id}" aria-controls="route-details-${route.id}" aria-expanded="${expanded}">${expanded ? visualText.flipBack : visualText.flipOpen}</button>
                         <button class="route-action route-map-btn" type="button" data-route-map="${route.id}" aria-pressed="${isMapActive}">${t(isMapActive ? "routeClearMapBtn" : "routeMapBtn")}</button>
+                        <button class="route-action route-action-quiet" type="button" data-route-tips="${route.id}" aria-controls="route-details-${route.id}">${visualText.tips}</button>
+                        <button class="route-action route-action-quiet" type="button" data-route-budget="${route.id}" aria-describedby="route-budget-hint-${route.id}">${visualText.budget}</button>
+                        <span class="route-budget-hint" id="route-budget-hint-${route.id}">${visualText.budgetHint}</span>
                     </div>
                 </div>
             </article>`;
@@ -2626,6 +2630,17 @@ function renderReadyRoutes() {
     });
     grid.querySelectorAll("[data-route-return]").forEach(function (button) {
         button.addEventListener("click", function () { showRouteSide(button.closest("[data-route-card]"), false); });
+    });
+    grid.querySelectorAll("[data-route-tips]").forEach(function (button) {
+        button.addEventListener("click", function () {
+            const card = button.closest("[data-route-card]");
+            const id = button.dataset.routeTips;
+            ["plan", "advice"].forEach(function (section) {
+                card.querySelector('[data-route-section="' + id + ':' + section + '"]').open = true;
+                expandedRouteSections.add(id + ":" + section);
+            });
+            showRouteSide(card, true);
+        });
     });
     grid.querySelectorAll("[data-route-card]").forEach(function (card) {
         card.addEventListener("keydown", function (event) {

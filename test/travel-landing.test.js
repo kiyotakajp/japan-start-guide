@@ -1,0 +1,154 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { JSDOM } from "jsdom";
+import { runInContext } from "node:vm";
+
+const read = path => readFile(new URL(`../${path}`, import.meta.url), "utf8");
+const html = await read("travel.html");
+const css = await read("assets/css/travel-landing.css");
+const sources = await Promise.all([
+    "server/owner-map/assets/leaflet.js", "assets/js/script.js", "assets/js/guide-catalog.js",
+    "assets/js/trip-rates.js", "assets/js/trip-budget.js", "assets/js/travel-map.js",
+    "assets/js/travel.js", "assets/js/site-ui.js", "assets/js/visitor-tools.js", "assets/js/travel-landing.js"
+].map(read));
+const geography = JSON.parse(await read("server/owner-map/assets/geography.json"));
+const tick = () => new Promise(resolve => setTimeout(resolve, 25));
+
+async function fixture(t, hash = "") {
+    const dom = new JSDOM(html, { url: `https://example.test/travel.html${hash}`, runScripts: "outside-only", pretendToBeVisual: true });
+    const w = dom.window, d = w.document, errors = [], requests = [];
+    t.after(() => { runInContext("japanMap?.remove()", dom.getInternalVMContext()); w.close(); });
+    w.matchMedia = () => ({ matches: true, addEventListener() {} });
+    w.HTMLElement.prototype.scrollIntoView = function () {};
+    // Interaction-only DOM QA: browser layout and native dialog trapping are not modelled.
+    w.HTMLDialogElement.prototype.showModal = function () { this.open = true; };
+    w.HTMLDialogElement.prototype.close = function () { this.open = false; this.dispatchEvent(new w.Event("close")); };
+    w.addEventListener("error", event => errors.push(event.error));
+    w.fetch = async url => {
+        requests.push(url);
+        if (url === "/map-assets/geography.json") return { ok: true, json: async () => geography };
+        assert.equal(url, "/api/exchange-rates");
+        return { ok: true, json: async () => ({ base: "JPY", stale: false, rates: {
+            RUB: { base: "JPY", quote: "RUB", rate: 0.5, date: "2026-10-12" },
+            USD: { base: "JPY", quote: "USD", rate: 0.006, date: "2026-10-12" }
+        } }) };
+    };
+    for (const [i, source] of sources.entries()) {
+        runInContext(source, dom.getInternalVMContext());
+        if (i === 0) w.L.Browser.svg = true;
+    }
+    await tick();
+    assert.deepEqual(errors, []);
+    return { w, d, errors, requests };
+}
+
+test("travel landing keeps existing planner entry points, budget disclosure and return anchors", async t => {
+    const { w, d, errors } = await fixture(t, "#buildTripSection");
+    assert.equal(d.getElementById("buildTripSection").classList.contains("hidden-content"), false);
+    d.querySelector('[data-travel-target="readyRoutes"]').click();
+    assert.equal(d.getElementById("readyRoutes").classList.contains("hidden-content"), false);
+    d.querySelector('[data-travel-build-link]').click();
+    assert.equal(d.getElementById("buildTripSection").classList.contains("hidden-content"), false);
+    d.querySelector('.tl-shortcuts a[href="#readyRoutes"]').click();
+    assert.equal(d.getElementById("readyRoutes").classList.contains("hidden-content"), false);
+    d.querySelector('.tl-hero a[href="#tripBudgetCalculator"]').click();
+    await tick();
+    assert.equal(d.getElementById("tripBudgetDetails").open, true);
+    for (const link of d.querySelectorAll('.tl-hero a[href^="#"],.tl-shortcuts a[href^="#"]')) assert.ok(d.querySelector(link.getAttribute("href")));
+    assert.equal(new URL(d.querySelector('.tl-shortcuts a[href*="food-night"]').href).searchParams.get("route"), "food-night");
+    assert.equal(d.querySelector('.tl-hero a[href="account.html#saved"]').textContent.trim(), "Мои сохранения");
+    assert.equal(w.eval('readyRoutes.some(route=>route.id==="food-night")'), true);
+    assert.deepEqual(errors, []);
+});
+
+test("all route cards retain photos, cities, estimates and a single localized currency action", async t => {
+    const { w, d, requests, errors } = await fixture(t);
+    for (const lang of ["ru", "en", "jp"]) {
+        w.appI18n.changeLanguage(lang);
+        await tick();
+        const cards = [...d.querySelectorAll('[data-route-card]')];
+        assert.equal(cards.length, 14);
+        for (const card of cards) {
+            assert.ok(card.querySelector('.route-cover-media > img').getAttribute('src').startsWith('assets/images/travel/'));
+            assert.ok(card.querySelector('.route-cover h3').textContent.trim());
+            assert.ok(card.querySelectorAll('.route-city-trail li').length);
+            const buttons = card.querySelectorAll('.route-card-price .visitor-price');
+            assert.equal(buttons.length, 1);
+            assert.ok(Number(buttons[0].dataset.amount) > 0);
+            buttons[0].click();
+            await tick();
+            assert.equal(d.querySelector('.visitor-currency').open, true);
+            assert.equal(d.querySelector('[name=yen]').value, buttons[0].dataset.amount);
+            assert.notEqual(d.querySelector('.visitor-result').textContent, "—");
+            d.querySelector('.visitor-close').click();
+            assert.equal(d.activeElement, buttons[0]);
+            if (lang !== "ru") assert.doesNotMatch(card.textContent, /[А-Яа-яЁё]/);
+        }
+        for (const node of d.querySelectorAll('[data-travel-copy],[data-travel-label]')) {
+            assert.ok(node.textContent.trim() || node.getAttribute('aria-label'));
+            if (lang !== "ru") assert.doesNotMatch(node.textContent, /[А-Яа-яЁё]/);
+        }
+        d.querySelector('[data-route-filter="nature"]').click();
+        await tick();
+        assert.ok(d.querySelectorAll('[data-route-card]').length < 14);
+        for (const card of d.querySelectorAll('[data-route-card]')) assert.equal(card.querySelectorAll('.visitor-price').length, 1);
+        d.querySelector('[data-route-filter="all"]').click();
+        await tick();
+    }
+    assert.ok(requests.includes('/api/exchange-rates'));
+    assert.deepEqual(errors, []);
+});
+
+test("compact Plan and tips opens full content; map, language and calculator retain the itinerary", async t => {
+    const { w, d, errors } = await fixture(t);
+    const card = () => d.querySelector('[data-route-card="golden-10"]');
+    card().querySelector('[data-route-tips]').click();
+    assert.equal(card().querySelector('.route-side-front').hidden, true);
+    assert.equal(card().querySelector('.route-side-back').hidden, false);
+    for (const key of ['plan','advice']) assert.equal(card().querySelector(`[data-route-section="golden-10:${key}"]`).open, true);
+    assert.ok(card().querySelector('.route-back-summary').textContent.length > 20);
+    card().querySelector('[data-route-map]').click();
+    w.appI18n.changeLanguage('en');
+    await tick();
+    assert.equal(w.eval('activeRouteId'), 'golden-10');
+    assert.equal(card().querySelector('.route-side-back').hidden, false);
+    assert.equal(card().querySelector('[data-route-section="golden-10:advice"]').open, true);
+    card().querySelector('[data-route-budget]').click();
+    assert.equal(d.getElementById('tripRouteSelect').value,'golden-10');
+    assert.equal(d.getElementById('tripBudgetDetails').open,true);
+    card().dispatchEvent(new w.KeyboardEvent('keydown', { key:'Escape', bubbles:true }));
+    assert.equal(card().querySelector('.route-side-back').hidden,true);
+    assert.equal(d.activeElement,card().querySelector('[data-route-details]'));
+    card().querySelector('[data-route-details]').click();
+    assert.equal(card().querySelector('.route-side-back').hidden,false);
+    assert.deepEqual(errors, []);
+});
+
+test("travel presentation assets are local and CSS remains page-scoped with mobile and accessibility modes", async t => {
+    const { d } = await fixture(t);
+    for (const img of d.querySelectorAll('.tl-hero img,.travel-mode-card img,.tl-video img,.route-cover-media img')) {
+        const file = await readFile(new URL(`../${img.getAttribute('src')}`, import.meta.url));
+        assert.equal(file.subarray(0,4).toString(),'RIFF');
+        assert.ok(Number(img.getAttribute('width')) > 0);
+        assert.ok(Number(img.getAttribute('height')) > 0);
+    }
+    const style = d.createElement('style'); style.textContent = css; d.head.append(style);
+    assert.ok(style.sheet.cssRules.length > 80);
+    function check(rules) { for (const rule of rules) {
+        if (rule.selectorText) for (const selector of rule.selectorText.split(/,(?=html)/)) assert.match(selector,/body[^,{]*\.travel-page/);
+        if (rule.cssRules) check(rule.cssRules);
+    } }
+    check(style.sheet.cssRules);
+    assert.doesNotMatch(css, /\.header\b|\.nav\b|\.logo\b|\.lang-btn\b/);
+    assert.match(css, /max-width:380px/);
+    assert.match(css, /prefers-reduced-motion/);
+    assert.match(css, /forced-colors/);
+    assert.match(css, /object-fit: cover/);
+    const ids = [...d.querySelectorAll('[id]')].map(el=>el.id);
+    assert.equal(new Set(ids).size,ids.length);
+    for(const el of d.querySelectorAll('[aria-labelledby],[aria-controls],[aria-describedby]')) for (const attribute of ['aria-labelledby','aria-controls','aria-describedby']) {
+        if (el.closest('#japanMap')) continue; // Leaflet manages transient/offscreen tooltip IDs.
+        for(const id of (el.getAttribute(attribute) || '').split(/\s+/).filter(Boolean)) assert.ok(d.getElementById(id),id);
+    }
+});
