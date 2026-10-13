@@ -73,7 +73,7 @@ export function HomePage() {
     <section className="container home-video" aria-labelledby="homeVideoTitle">
       <a href="videos.html#student-budget" className="ui-video-preview home-video-preview" aria-label={t('uiVideoImage')}>
         <img src="https://i.ytimg.com/vi/PptECX9lbSs/maxresdefault.jpg" width="1280" height="720" alt={t('uiVideoImage')} loading="lazy" decoding="async" onError={event => fallbackVideoPreview(event.currentTarget)} onLoad={event => { if (event.currentTarget.naturalWidth > 0 && event.currentTarget.naturalWidth <= 120) fallbackVideoPreview(event.currentTarget); }}/>
-        <span className="ui-preview-play" aria-hidden="true">▶</span><span className="ui-preview-caption">{t('uiVideoCaption')}</span>
+        <span className="ui-preview-play" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" focusable="false"><path d="M8 5v14l11-7Z"/></svg></span><span className="ui-preview-caption">{t('uiVideoCaption')}</span>
       </a>
       <div><p className="home-eyebrow">MAX IN JAPAN</p><h2 id="homeVideoTitle">{t('uiVideoTitle')}</h2><p>{t('uiVideoText')}</p><a className="btn btn-primary home-primary" href="videos.html">{t('uiVideoLink')}</a></div>
       <ul className="home-video-benefits">{(['play', 'list', 'heart'] as const).map((icon, i) => <li key={icon}><Icon name={icon}/><span>{c.videoFeatures[i]}</span></li>)}</ul>

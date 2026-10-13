@@ -232,10 +232,12 @@ html body.site-refresh .journey-link {
 /* The localized label already contains its arrow. */
 html body.site-refresh .journey-link::after { content: none; display: none; }
 .ui-feature-grid { display: grid; grid-template-columns: minmax(0, 440px) minmax(0, 1fr); align-items: center; gap: 40px; }
-.ui-video-preview { display: block; position: relative; width: 100%; max-width: 440px; overflow: hidden; border-radius: 16px; background: var(--ui-surface); border: 1px solid var(--ui-line); }
-.ui-video-preview img { display: block; width: 100%; height: auto; aspect-ratio: 16/9; object-fit: cover; }
-.ui-preview-play { position: absolute; top: calc(50% - 21px); left: 50%; transform: translate(-50%,-50%); color: #fff; background: #b6332b; padding: 11px 22px; border-radius: 10px; font-size: 22px; }
-.ui-preview-caption { display: block; padding: 13px 17px; color: var(--ui-muted); font-size: 12px; }
+.ui-video-preview { display: grid; grid-template-columns: minmax(0,1fr); position: relative; width: 100%; max-width: 440px; overflow: hidden; border-radius: 16px; background: var(--ui-surface); border: 1px solid var(--ui-line); }
+.ui-video-preview img { grid-area: 1 / 1; display: block; width: 100%; height: auto; aspect-ratio: 16/9; object-fit: cover; }
+/* Overlay only the image row; caption wrapping must not move the play control. */
+.ui-preview-play { grid-area: 1 / 1; place-self: center; z-index: 1; display: grid; place-items: center; width: 64px; height: 46px; padding: 0; line-height: 1; color: #fff; background: #b6332b; border-radius: 10px; }
+.ui-preview-play svg { display: block; width: 22px; height: 22px; fill: currentColor; }
+.ui-preview-caption { grid-area: 2 / 1; display: block; padding: 13px 17px; color: var(--ui-muted); font-size: 12px; }
 html body.site-refresh .ui-account-section { padding-block: 20px; }
 .ui-account-banner { display: flex; align-items: center; justify-content: space-between; gap: 36px; background: var(--ui-soft); border: 1px solid var(--ui-line); border-radius: 16px; padding: 32px; }
 .ui-account-banner .btn { flex-shrink: 0; }

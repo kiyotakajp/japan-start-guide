@@ -75,7 +75,7 @@ html body.index-page .home-redesign .home-video h2 { font-size: 25px; }
 .home-redesign .home-video p:not(.home-eyebrow) { color: var(--ui-muted); font-size: 14px; margin: 12px 0 17px; }
 .home-redesign .home-video-preview { width: 100%; max-width: 335px; border-radius: 14px; align-self: center; }
 .home-redesign .home-video-preview .ui-preview-caption { font-size: 10px; padding: 8px 12px; }
-.home-redesign .home-video-preview .ui-preview-play { width: 53px; height: 39px; font-size: 20px; }
+.home-redesign .home-video-preview .ui-preview-play { width: 53px; height: 39px; }
 .home-redesign .home-video-benefits { display: grid; gap: 18px; list-style: none; margin: 0; padding: 12px 0 12px 22px; border-left: 1px solid var(--ui-line); }
 .home-redesign .home-video-benefits li { display: flex; align-items: center; gap: 13px; color: var(--ui-muted); font-size: 12px; line-height: 1.5; }
 .home-redesign .home-video-benefits svg { box-sizing: content-box; color: var(--ui-accent); padding: 10px; border-radius: 11px; background: var(--ui-soft); }

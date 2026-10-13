@@ -44,6 +44,42 @@ test('home video preview is bounded, uses a sharp source and falls back without 
   assert.match(css, /@media\(max-width:820px\)[\s\S]*?\.ui-feature-grid\s*\{\s*grid-template-columns: 1fr/);
 });
 
+test('home play icon stays centered in the image row without inherited padding', async () => {
+  const css = await readFile('assets/css/site-ui.css', 'utf8') + await readFile('assets/css/home-design.css', 'utf8');
+  for (const [html, width, height] of [
+    [renderToString(<App page="home" />), '53px', '39px'],
+    [await readFile('index.html', 'utf8'), '64px', '46px'],
+  ] as const) {
+    const preview = new JSDOM(html, { virtualConsole: new VirtualConsole() });
+    const doc = preview.window.document;
+    doc.body.classList.add('site-refresh', 'index-page');
+    const style = doc.createElement('style'); style.textContent = css; doc.head.append(style);
+    const link = doc.querySelector<HTMLAnchorElement>('.ui-video-preview')!;
+    const image = link.querySelector('img')!;
+    const play = link.querySelector<HTMLElement>('.ui-preview-play')!;
+    const caption = link.querySelector<HTMLElement>('.ui-preview-caption')!;
+    caption.textContent = 'A longer translated caption that can wrap onto multiple lines';
+    const computed = preview.window.getComputedStyle(play);
+    assert.equal(preview.window.getComputedStyle(link).display, 'grid');
+    assert.equal(preview.window.getComputedStyle(image).gridArea, '1 / 1');
+    assert.equal(computed.gridArea, '1 / 1');
+    assert.equal(preview.window.getComputedStyle(caption).gridArea, '2 / 1');
+    assert.equal(computed.placeSelf, 'center');
+    assert.equal(computed.display, 'grid');
+    assert.equal(computed.placeItems, 'center');
+    assert.equal(computed.padding, '0px');
+    assert.equal(computed.width, width); assert.equal(computed.height, height);
+    assert.notEqual(computed.position, 'absolute');
+    assert.ok(!computed.top.includes('calc('));
+    assert.equal(play.getAttribute('aria-hidden'), 'true');
+    assert.equal(play.querySelector('svg')?.getAttribute('viewBox'), '0 0 24 24');
+    assert.ok(Number(play.querySelector('svg')?.getAttribute('height')) < parseFloat(height));
+    assert.equal(play.textContent, '');
+    assert.equal(link.getAttribute('href'), 'videos.html#student-budget');
+    preview.window.close();
+  }
+});
+
 test('React pages preserve visible copy, navigation, local links and unique IDs', async () => {
   for (const [page, file] of [['home', 'index'], ['services', 'services']] as const) {
     const current = new JSDOM(renderToString(createElement(App, { page })));
