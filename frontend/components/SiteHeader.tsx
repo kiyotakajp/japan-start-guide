@@ -30,7 +30,10 @@ export function SiteHeader({ page, skipTarget = 'siteMain', rootLinks = false, s
     };
     const down = () => { pointerActive.current = true; };
     const up = () => { pointerActive.current = false; };
-    const media = window.matchMedia('(max-width: 1100px)');
+    const media = window.matchMedia('(max-width: 1240px)');
+    const syncScroll = () => header.current?.classList.toggle('is-scrolled', window.scrollY > 16);
+    syncScroll();
+    window.addEventListener('scroll', syncScroll, { passive: true });
     document.addEventListener('click', click);
     document.addEventListener('pointerdown', down, true);
     document.addEventListener('pointerup', up, true);
@@ -42,6 +45,7 @@ export function SiteHeader({ page, skipTarget = 'siteMain', rootLinks = false, s
       document.removeEventListener('pointerup', up, true);
       document.removeEventListener('pointercancel', up, true);
       media.removeEventListener('change', close);
+      window.removeEventListener('scroll', syncScroll);
     };
   }, []);
 

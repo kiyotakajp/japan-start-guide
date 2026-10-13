@@ -12,7 +12,10 @@
     const syncGuideLabel = () => { guideNav.textContent = guideLabels[document.documentElement.lang === "ja" ? "jp" : document.documentElement.lang] || guideLabels.ru; };
     syncGuideLabel();
     window.addEventListener("languageChanged", syncGuideLabel);
-    const mobile = window.matchMedia?.("(max-width: 1100px)");
+    const mobile = window.matchMedia?.("(max-width: 1240px)");
+    const syncScroll = () => header.classList.toggle("is-scrolled", window.scrollY > 16);
+    syncScroll();
+    window.addEventListener("scroll", syncScroll, { passive: true });
     const text = (key) => window.appI18n?.t(key) || key;
     function syncLabel() {
         const open = toggle.getAttribute("aria-expanded") === "true";

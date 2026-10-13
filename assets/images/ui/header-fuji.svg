@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 100" fill="none">
+  <defs>
+    <linearGradient id="mountain" x1="288" y1="12" x2="288" y2="104" gradientUnits="userSpaceOnUse"><stop stop-color="#8f87b0"/><stop offset=".45" stop-color="#494969"/><stop offset="1" stop-color="#18243d"/></linearGradient>
+    <linearGradient id="snow" x1="288" y1="10" x2="278" y2="57" gradientUnits="userSpaceOnUse"><stop stop-color="#e1d9f4"/><stop offset="1" stop-color="#9a9bcb"/></linearGradient>
+    <linearGradient id="mist" x1="230" y1="69" x2="230" y2="100" gradientUnits="userSpaceOnUse"><stop stop-color="#7881aa" stop-opacity="0"/><stop offset="1" stop-color="#394366" stop-opacity=".65"/></linearGradient>
+    <radialGradient id="halo"><stop stop-color="#c59fcf" stop-opacity=".18"/><stop offset="1" stop-color="#c59fcf" stop-opacity="0"/></radialGradient>
+    <path id="petal" d="M0 0C-6-7-2-12 2-13c4 3 3 9-2 13Z"/>
+    <g id="blossom" fill="#c080a8"><use href="#petal"/><use href="#petal" transform="rotate(72)"/><use href="#petal" transform="rotate(144)"/><use href="#petal" transform="rotate(216)"/><use href="#petal" transform="rotate(288)"/><circle r="2.1" fill="#f4bed0"/></g>
+  </defs>
+  <ellipse cx="294" cy="30" rx="150" ry="58" fill="url(#halo)"/>
+  <path d="m72 100 80-22 44-22 26-18 26-25 9-4 13 2 9-2 20 27 38 28 30 13 79 23Z" fill="url(#mountain)"/>
+  <path d="m187 80 53-42 19-26 4 4-24 43-6 23 28-33 14-31 9 22 39 34-33-19 32 38-52-30-1-31-21 36-31 13-37 14Z" fill="#65628b" opacity=".58"/>
+  <path d="m218 43 30-30 9-4 13 2 9-2 20 27 19 15-30-16-8-13-1 17-9-8-7 14-4-16-11 19 2-21-19 21 11-22Z" fill="url(#snow)"/>
+  <path d="m258 14-10 25m26-24 8 14m-20-13 3 10" stroke="#f6e2f0" stroke-opacity=".4" stroke-width="1.3"/>
+  <path d="m110 91 58-7 24 6 35-9 46 8 39-6 38 10 49-4 41 11H55Z" fill="#293853" opacity=".9"/>
+  <path d="M0 67h460v33H0Z" fill="url(#mist)"/>
+  <g stroke="#41405b" stroke-width="2" stroke-linecap="round"><path d="m460 8-53 9-37-8-30-9m67 17-25 17-39 7m82-27 11 23 24 12M460 85l-39-1-40 11-44 5m84-16-11-22-26-11"/></g>
+  <g opacity=".9"><use href="#blossom" transform="translate(404 16) scale(.7)"/><use href="#blossom" transform="translate(376 8) scale(.6)"/><use href="#blossom" transform="translate(351 1) scale(.65)"/><use href="#blossom" transform="translate(443 10) scale(.8)"/><use href="#blossom" transform="translate(436 39) scale(.65)"/><use href="#blossom" transform="translate(390 32) scale(.6)"/><use href="#blossom" transform="translate(361 41) scale(.45)"/><use href="#blossom" transform="translate(448 77) scale(.8)"/><use href="#blossom" transform="translate(420 86) scale(.65)"/><use href="#blossom" transform="translate(394 95) scale(.75)"/><use href="#blossom" transform="translate(402 62) scale(.5)"/><use href="#blossom" transform="translate(373 56) scale(.4)"/></g>
+  <g fill="#d894b8"><use href="#petal" transform="translate(51 15) rotate(24) scale(.5)"/><use href="#petal" transform="translate(94 43) rotate(110) scale(.4)"/><use href="#petal" transform="translate(119 22) rotate(-35) scale(.5)"/><use href="#petal" transform="translate(147 9) rotate(30) scale(.3)"/><use href="#petal" transform="translate(162 58) rotate(65) scale(.4)"/><use href="#petal" transform="translate(80 80) rotate(44) scale(.4)"/><use href="#petal" transform="translate(214 8) rotate(-30) scale(.3)"/><use href="#petal" transform="translate(330 19) rotate(100) scale(.4)"/><use href="#petal" transform="translate(340 79) rotate(20) scale(.45)"/><use href="#petal" transform="translate(42 93) rotate(110) scale(.3)"/></g>
+</svg>

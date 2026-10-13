@@ -434,7 +434,7 @@ html body.site-refresh .trip-budget-error { font-weight:650; }
 html body.site-refresh #tripBudgetCalculator [aria-invalid="true"] { outline:2px solid var(--ui-accent); outline-offset:2px; }
 html body.site-refresh :is(.move-choice-card,.work-path-card,.service-card,.travel-mode-card):hover { background: var(--ui-glass-strong); border-color: var(--ui-accent); }
 
-@media(max-width:1100px) {
+@media(max-width:1240px) {
     html body.site-refresh .header .container.header-inner { min-height: 68px; flex-direction: row !important; flex-wrap: wrap; gap: 12px !important; padding: 12px 0 !important; }
     html body.site-refresh .header .logo { order: 0 !important; font-size: 18px !important; }
     html body.site-refresh .site-menu-toggle { display: inline-flex; align-items: center; justify-content: center; gap: 9px; margin-left: auto; padding: 9px 12px; min-height: 42px; border: 1px solid var(--ui-line); border-radius: 8px; background: var(--ui-surface); color: var(--ui-ink); font: 600 13px/1.4 "Segoe UI",sans-serif; cursor: pointer; order: 1; }
@@ -587,6 +587,83 @@ html[lang="ja"] body.site-refresh :is(h1,h2,h3,h4) { letter-spacing: normal !imp
     html body.site-refresh .planner-nav button { display:grid; justify-items:center; align-content:start; text-align:center; gap:6px; padding:10px 6px; width:100%; }
     html body.site-refresh .planner-nav button > span:last-child { width:100%; overflow-wrap:normal; word-break:normal; hyphens:auto; }
 }
+/* Shared sakura header: half-strength halo, opaque text and a stable sticky height.
+   Decorative vectors are CSS backgrounds, so they add no focus or screen-reader noise. */
+html body.site-refresh .header {
+    --header-glow-opacity: .5;
+    --ui-ink: #f3f1ff; --ui-muted: #c0c8df; --ui-soft: #25304d; --ui-line: #485674; --ui-accent: #d6c5fa;
+    isolation: isolate; width: min(1440px, calc(100% - 40px));
+    border: 1px solid rgb(224 164 224 / var(--header-glow-opacity)); border-radius: 21px;
+    background: linear-gradient(105deg, rgb(11 23 44 / 96%), rgb(15 27 51 / 94%) 58%, rgb(21 27 51 / 95%));
+    box-shadow: 0 8px 28px rgb(3 7 20 / 18%), 0 0 18px rgb(205 144 232 / calc(var(--header-glow-opacity) * .28)), inset 0 0 12px rgb(192 153 227 / calc(var(--header-glow-opacity) * .14));
+    backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+    transition: background-color .2s ease, border-color .2s ease, box-shadow .2s ease;
+}
+html body.site-refresh .header::before {
+    content: ""; position: absolute; z-index: -1; inset: 0 168px 0 auto; width: 430px; max-width: 42%;
+    border-radius: inherit; background: url("../images/ui/header-fuji.svg") center / cover no-repeat; opacity: .68;
+    mask-image: linear-gradient(90deg, transparent, #000 30%, #000 88%, transparent);
+    pointer-events: none;
+}
+html body.site-refresh .header.is-scrolled {
+    background-color: #101b31;
+    box-shadow: 0 10px 30px rgb(3 7 20 / 28%), 0 0 22px rgb(205 144 232 / calc(var(--header-glow-opacity) * .38)), inset 0 0 14px rgb(192 153 227 / calc(var(--header-glow-opacity) * .16));
+}
+html body.site-refresh .header .container.header-inner {
+    max-width: none !important; width: calc(100% - 44px) !important; min-height: 76px; padding: 12px 0 !important;
+}
+html body.site-refresh .header .logo {
+    display: inline-flex; align-items: center; white-space: nowrap; color: #f3f1ff;
+}
+html body.site-refresh .header .logo::before {
+    content: ""; display: inline-block; position: static; flex: 0 0 36px; width: 36px; height: 36px; margin: 0 12px 0 0;
+    border-radius: 0; background: url("../images/ui/header-torii.svg") center / contain no-repeat; box-shadow: none; transform: none;
+}
+html body.site-refresh .header .site-brand-dot { color: #ef91b1; }
+html body.site-refresh .header .nav { flex-wrap: nowrap; }
+html body.site-refresh .header .nav a {
+    position: relative; color: #c0c8df; border-radius: 11px; white-space: nowrap; overflow-wrap: normal;
+    background: rgb(11 23 44 / 35%); min-height: 42px; display: inline-flex; align-items: center; justify-content: center;
+}
+html body.site-refresh .header .nav a[data-i18n="navAccount"] { border: 0; margin-left: 0; color: #c0c8df; }
+html body.site-refresh .header .nav a:hover { color: #fff; background: rgb(173 153 229 / 15%); }
+html body.site-refresh .header .nav a[aria-current="page"] { color: #ede6ff; background: #242d4b; }
+html body.site-refresh .header .nav a[aria-current="page"]::after {
+    content: ""; display: block; position: absolute; width: 4px; height: 4px; border-radius: 50%; left: calc(50% - 2px); bottom: 3px;
+    background: #ecacd9; box-shadow: 0 0 7px rgb(239 167 222 / 50%); transform: none;
+}
+html body.site-refresh .header .lang-buttons { border: 0; border-radius: 11px; background: rgb(12 21 40 / 55%); }
+html body.site-refresh .header .lang-btn { min-height: 36px; min-width: 36px; border-radius: 9px; color: #c0c8df; }
+html body.site-refresh .header .lang-btn.active { color: #f7f3ff; background: #39335f; }
+html body.site-refresh .header .theme-toggle {
+    border-color: rgb(230 173 234 / 65%) !important; border-radius: 14px !important; background: #1c2541 !important;
+    color: #f0e5ff; box-shadow: 0 0 12px rgb(208 153 234 / calc(var(--header-glow-opacity) * .4)), inset 0 0 9px rgb(218 166 241 / 8%);
+}
+html body.site-refresh .header :focus-visible { outline-color: #f1c5ef; }
+@media(min-width:1241px) and (max-width:1399px) {
+    html body.site-refresh .header .container.header-inner { gap: 14px !important; }
+    html body.site-refresh .header .nav a { padding-inline: 8px !important; font-size: 12px !important; }
+    html body.site-refresh .header::before { opacity: .3; }
+}
+@media(max-width:1240px) {
+    html body.site-refresh .header .container.header-inner { min-height: 66px; }
+    html body.site-refresh .header::before { right: 60px; width: 300px; max-width: 64%; height: 68px; opacity: .35; }
+    html body.site-refresh .header .site-menu-toggle { background: #212b46; color: #f3eaff; border-color: rgb(221 173 232 / 45%); border-radius: 11px; }
+    html body.site-refresh .header .nav a { white-space: normal; text-align: start; justify-content: flex-start; }
+    html body.site-refresh .header.is-menu-open { max-height: calc(100dvh - 24px); overflow-y: auto; overscroll-behavior: contain; }
+    html body.site-refresh .header .header-controls { padding-bottom: 6px; }
+}
+@media(max-width:600px) {
+    html body.site-refresh .header { width: calc(100% - 20px); border-radius: 17px; }
+    html body.site-refresh .header .container.header-inner { width: calc(100% - 24px) !important; }
+    html body.site-refresh .header .logo { white-space: nowrap; overflow-wrap: normal; }
+    html body.site-refresh .header .logo::before { flex-basis: 30px; width: 30px; height: 30px; margin-right: 8px; }
+}
+@media(max-width:420px) {
+    html body.site-refresh .header .logo { font-size: 16px !important; }
+    html body.site-refresh .header .logo::before { flex-basis: 27px; width: 27px; height: 30px; margin-right: 7px; }
+    html body.site-refresh .header .site-menu-toggle { padding-inline: 9px; gap: 6px; }
+}
 /* Japan panorama: the cool veil keeps the shared violet/blue system intact
    while allowing Fuji, the pagoda and sakura to appear between surfaces. */
 html body.site-refresh {
@@ -621,12 +698,18 @@ html[data-theme="dark"] body.site-refresh {
         --ui-glass: var(--ui-surface); --ui-glass-strong: var(--ui-surface);
         --ui-glass-soft: var(--ui-soft); --ui-glass-edge: var(--ui-line); --ui-blur: none;
     }
+    html body.site-refresh .header { background: #101b31; backdrop-filter: none; -webkit-backdrop-filter: none; }
+    html body.site-refresh .header::before { display: none; }
 }
 @media(forced-colors:active) {
     html body.site-refresh { background: Canvas; color: CanvasText; }
     .site-refresh *, .site-refresh *::before, .site-refresh *::after { box-shadow: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
     html body.site-refresh :is(.header,.card,.journey-card,.video-answer,.video-controls,.account-panel,.planner-sidebar,.planner-dialog) { background: Canvas; border-color: CanvasText; }
     html body.site-refresh .btn { background: ButtonFace; color: ButtonText; border-color: ButtonText; }
+    html body.site-refresh .header::before, html body.site-refresh .header .logo::before { display: none; }
+    html body.site-refresh .header :is(.logo,.nav a) { color: LinkText; background: Canvas; }
+    html body.site-refresh .header :is(.site-menu-toggle,.lang-btn,.theme-toggle) { background: ButtonFace !important; color: ButtonText; border-color: ButtonText !important; }
+    html body.site-refresh .header .nav a[aria-current="page"] { outline: 1px solid Highlight; }
 }
 @media(prefers-reduced-motion:reduce) {
     html { scroll-behavior: auto; }
