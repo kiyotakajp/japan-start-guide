@@ -12,6 +12,7 @@ import { GuideLinks } from '../frontend/guide/GuideLinks';
 import { feedbackCopy, feedbackEmail, feedbackLimit, prepareFeedback } from '../frontend/guide/feedback';
 import { guideReading, readingCopy, readingFields } from '../frontend/guide/expanded-content';
 import { referenceChecked, sources } from '../frontend/guide/reference-model';
+import { moneyChecked, moneyGuide, moneyReading, moneySources } from '../frontend/guide/money-guide';
 import { resumeFiles, resumeDownloadCopy } from '../frontend/guide/ResumeDownloads';
 
 const dom = new JSDOM('<!doctype html><html><head><title></title></head><body></body></html>', { url: 'https://guide.example/guide.html', pretendToBeVisual: true, virtualConsole: new VirtualConsole() });
@@ -27,7 +28,7 @@ afterEach(() => { cleanup(); w.localStorage.clear(); w.history.replaceState(null
 const go = async (hash: string) => act(async () => { w.history.pushState(null, '', `/guide.html#${hash}`); w.dispatchEvent(new w.HashChangeEvent('hashchange')); });
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
 
-test('nine guides have distinct IDs, complete localized copy, assets, dates and official sources', async () => {
+test('all guides have distinct IDs, complete localized copy, assets, dates and official sources', async () => {
   assert.deepEqual(guides.map(g => g.id), [...guideIds]);
   for (const guide of guides) {
     assert.match(guide.checked, /^\d{4}-\d{2}-\d{2}$/);
@@ -41,7 +42,7 @@ test('nine guides have distinct IDs, complete localized copy, assets, dates and 
     for (const source of guide.sources) {
       const url = new URL(source.url);
       assert.equal(url.protocol, 'https:');
-      assert.ok(['www.studyinjapan.go.jp', 'www.jlpt.jp', 'www.jasso.go.jp', 'www.mofa.go.jp', 'www.moj.go.jp', 'www.fsa.go.jp', 'www.mhlw.go.jp', 'www.hellowork.mhlw.go.jp', 'www.check-roudou.mhlw.go.jp'].includes(url.hostname));
+      assert.ok(['www.studyinjapan.go.jp', 'www.jlpt.jp', 'www.jasso.go.jp', 'www.mofa.go.jp', 'www.moj.go.jp', 'www.fsa.go.jp', 'www.mhlw.go.jp', 'www.hellowork.mhlw.go.jp', 'www.check-roudou.mhlw.go.jp', 'sbibankllc.ru', 'www.jp-bank.japanpost.jp', 'www.nta.go.jp'].includes(url.hostname));
     }
   }
 });
@@ -81,22 +82,22 @@ test('guide artwork is unique, lightweight and covers its frame without letterbo
 });
 
 test('search ANDs words, combines categories, accepts ё/е and never interprets markup', () => {
-  assert.equal(filterGuides('', 'all', 'ru').length, 9);
+  assert.equal(filterGuides('', 'all', 'ru').length, 10);
   assert.equal(filterGuides('', 'language', 'ru').length, 2);
-  assert.deepEqual(filterGuides('банк связь', 'arrival', 'ru').map(g => g.id), ['daily-life']);
-  assert.equal(filterGuides('банк связь', 'language', 'ru').length, 0);
+  assert.deepEqual(filterGuides('банк SIM', 'arrival', 'ru').map(g => g.id), ['daily-life']);
+  assert.equal(filterGuides('банк SIM', 'language', 'ru').length, 0);
   assert.deepEqual(filterGuides('жильё', 'all', 'ru'), filterGuides('жилье', 'all', 'ru'));
   assert.equal(filterGuides('<img src=x>', 'all', 'ru').length, 0);
   assert.equal(isGuideId('../account.html'), false);
 });
 
-test('every guide has four factual sections, three key facts and complete searchable translations', async () => {
+test('every guide has substantive sections, three key facts and complete searchable translations', async () => {
   assert.deepEqual(Object.keys(guideReading), [...guideIds]);
   for (const id of guideIds) {
     const reading = guideReading[id];
-    assert.equal(reading.sections.length, 4);
+    assert.equal(reading.sections.length, id === 'money-from-russia' ? 7 : 4);
     assert.equal(reading.facts.length, 3);
-    assert.equal(new Set(reading.sections.map(section => section.id)).size, 4);
+    assert.equal(new Set(reading.sections.map(section => section.id)).size, reading.sections.length);
     assert.equal(reading.checklist.length, 3);
     for (const section of reading.sections) {
       assert.match(section.id, /^[a-z][a-z-]+$/);
@@ -132,6 +133,68 @@ test('reference sources are primary HTTPS links and review dates are editorial',
     assert.equal(url.protocol, 'https:');
     assert.ok(hosts.includes(url.hostname));
   }
+});
+
+test('money guide separates verified rules from uncertain routes and cites primary sources', () => {
+  assert.equal(moneyChecked, '2026-10-14');
+  assert.equal(moneyReading.checked, moneyGuide.checked);
+  const byId = (id: string) => moneyReading.sections.find(section => section.id === id)!;
+  const channels = byId('transfer-channels');
+  assert.match(channels.table!.rows[1]![1]!.ru, /USD или EUR.*JPY не принимаются/);
+  assert.match(channels.table!.rows[2]![1]!.ru, /исходящие.*входящих.*риск незачисления/);
+  assert.match(channels.example!.ru, /АТБ.*подтвердить не удалось/);
+  assert.match(byId('bank-account').rows![0]!.text.ru, /меньше шести месяцев и не работают/);
+  assert.match(byId('cash-borders').table!.rows[0]![1]!.ru, /US\$10 000.*на человека/);
+  assert.match(byId('cash-borders').table!.rows[1]![1]!.ru, /превышает ¥1 000 000.*не разрешённый максимум/);
+  assert.match(byId('family-support').rows![1]!.text.ru, /налога на дарение.*по мере необходимости/);
+  assert.match(byId('family-support').rows![2]!.text.ru, /не становятся необлагаемыми/);
+  assert.match(byId('safe-plan').example!.ru, /не оценка цен.*¥240 000/);
+  const hosts = ['sbibankllc.ru', 'www.jp-bank.japanpost.jp', 'www.resonabank.co.jp', 'www.kdmid.ru', 'www.customs.go.jp', 'www.sevenbank.co.jp', 'wise.com', 'www.nta.go.jp'];
+  for (const source of Object.values(moneySources)) {
+    assert.equal(new URL(source.url).protocol, 'https:');
+    assert.ok(hosts.includes(new URL(source.url).hostname));
+    assert.ok(moneyReading.sections.some(section => section.sources.includes(source)));
+  }
+  for (const language of ['ru', 'en', 'jp'] as const) {
+    const text = readingFields(moneyReading).map(field => field[language]).join(' ');
+    assert.doesNotMatch(text, /Kuroi|Kurlyk|woddy|Naida|jpstonks|t\.me/i);
+    assert.ok(filterGuides('SWIFT', 'arrival', language).some(guide => guide.id === moneyGuide.id));
+  }
+});
+
+test('money article deep link, review date, translations and contents work without changing older review dates', async () => {
+  w.history.replaceState(null, '', '/guide.html#money-from-russia');
+  const view = render(<App page="guide" />);
+  for (const language of ['ru', 'en', 'jp'] as const) {
+    fireEvent.click(view.getByRole('button', { name: {ru:'Русский',en:'English',jp:'日本語'}[language] }));
+    assert.equal(view.getByRole('heading', { level: 1 }).textContent, moneyGuide.title[language]);
+    assert.equal(view.container.querySelector('time')?.dateTime, moneyChecked);
+    assert.equal(view.container.querySelectorAll('.guide-reference-section').length, 7);
+    assert.equal(view.container.querySelectorAll('.guide-table').length, 2);
+    assert.ok(view.getByRole('link', { name: new RegExp(moneyGuide.action.title[language]) }).getAttribute('href') === 'account.html#budget');
+    for (const section of moneyReading.sections) {
+      fireEvent.click(view.getByRole('button', { name: section.title[language] }));
+      assert.equal(w.document.activeElement?.id, `guide-section-${section.id}`);
+      assert.equal(w.location.hash, '#money-from-russia');
+    }
+  }
+  await go('daily-life');
+  assert.equal(view.container.querySelector('time')?.dateTime, referenceChecked);
+});
+
+test('money guide saves with its own allowlisted identifier and no sensitive fields', async () => {
+  const bodies: string[] = [];
+  globalThis.fetch = async (url, options) => {
+    if (String(url) === '/api/auth/me') return json({user:{},csrfToken:'test'});
+    bodies.push(String(options?.body));
+    return json({savedItem:{}}, 201);
+  };
+  assert.equal(await saveGuide(moneyGuide, 'ru'), 'saved');
+  assert.equal(bodies.length, 1);
+  assert.deepEqual(JSON.parse(bodies[0]!), {
+    itemType: 'study', itemKey: 'guide:money-from-russia', title: moneyGuide.title.ru,
+    metadata: {kind:'guide', note:moneyGuide.summary.ru, guideId:moneyGuide.id},
+  });
 });
 
 test('exam tables preserve official thresholds and durations', () => {
@@ -173,16 +236,16 @@ test('contents move keyboard focus without changing article hash and facts remai
 test('hub filtering, no-results and reset work without network requests or writes', () => {
   globalThis.fetch = async () => { throw new Error('No browsing-time network requests allowed'); };
   const view = render(<App page="guide" />);
-  assert.equal(view.container.querySelectorAll('.guide-card').length, 9);
+  assert.equal(view.container.querySelectorAll('.guide-card').length, 10);
   fireEvent.click(view.getByRole('button', { name: 'После приезда' }));
-  assert.equal(view.container.querySelectorAll('.guide-card').length, 2);
+  assert.equal(view.container.querySelectorAll('.guide-card').length, 3);
   fireEvent.change(view.getByRole('searchbox'), { target: { value: 'банк' } });
-  assert.equal(view.container.querySelectorAll('.guide-card').length, 1);
+  assert.equal(view.container.querySelectorAll('.guide-card').length, 2);
   fireEvent.change(view.getByRole('searchbox'), { target: { value: 'notfound' } });
   assert.equal(view.container.querySelectorAll('.guide-card').length, 0);
   assert.ok(view.getByText(guideCopy.ru.empty));
   fireEvent.click(view.getAllByRole('button', { name: 'Сбросить фильтры' })[0]!);
-  assert.equal(view.container.querySelectorAll('.guide-card').length, 9);
+  assert.equal(view.container.querySelectorAll('.guide-card').length, 10);
 });
 
 test('CV offers two distinct local editable files with explicit downloads in all languages', async () => {
@@ -407,8 +470,8 @@ test('all guide IDs are in the dedicated account filter, separate from schools',
   vm.runInNewContext(await readFile('assets/js/planner-model.js', 'utf8'), sandbox);
   const saved = sandbox.JSGPlanner!.saved;
   const items = [...guideIds.map(id => ({ itemType: 'study', itemKey: 'guide:' + id, title: id })), { itemType: 'study', itemKey: 'university:x', title: 'School' }, { itemType: 'school', itemKey: 'x', title: 'Language school' }];
-  assert.equal(saved(items).length, 11);
-  assert.equal(saved(items, 'guides').length, 9);
+  assert.equal(saved(items).length, 12);
+  assert.equal(saved(items, 'guides').length, 10);
   assert.equal(saved(items, 'schools').length, 2);
   assert.equal(saved(items, 'guides', 'resume')[0]!.itemKey, 'guide:resume');
   assert.equal(saved([{ itemType: 'study', itemKey: 'guide:unknown', title: 'Fake' }], 'guides').length, 0);

@@ -401,7 +401,7 @@ test("document toggle failures restore confirmed state in the rail and overview"
 
 test("saved guides have a localized dedicated filter and allowlisted links without changing records", async (t) => {
     const { w, document: d, calls } = await fixture(t);
-    for (const id of ["admission", "job-search", "resume", "job-offer"]) w.testAccount.state.savedItems.push({
+    for (const id of ["admission", "job-search", "resume", "job-offer", "money-from-russia"]) w.testAccount.state.savedItems.push({
         id: "guide-" + id, itemType: "study", itemKey: "guide:" + id, title: id,
         metadata: { kind: "guide", url: "javascript:alert(1)" }
     });
@@ -413,8 +413,8 @@ test("saved guides have a localized dedicated filter and allowlisted links witho
         assert.equal(filter.value, "guides");
         assert.equal(filter.querySelectorAll('option[value="guides"]').length, 1);
         assert.equal(filter.querySelector('option[value="guides"]').textContent, label);
-        assert.equal(d.querySelectorAll("#savedList .account-list-item").length, 4);
-        for (const id of ["admission", "job-search", "resume", "job-offer"]) assert.ok(d.querySelector('#savedList a[href="guide.html#' + id + '"]'));
+        assert.equal(d.querySelectorAll("#savedList .account-list-item").length, 5);
+        for (const id of ["admission", "job-search", "resume", "job-offer", "money-from-russia"]) assert.ok(d.querySelector('#savedList a[href="guide.html#' + id + '"]'));
     }
     filter.value = "schools"; filter.dispatchEvent(new w.Event("change"));
     assert.equal(d.querySelector('#savedList a[href^="guide.html#"]'), null);

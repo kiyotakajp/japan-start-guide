@@ -2,8 +2,16 @@
   "generator": "Built-in image_gen",
   "date": "2026-10-04",
   "version": 2,
-  "note": "One original scene per guide. Nine different subjects and compositions; shared navy/lavender editorial palette, no reused stationery still lifes. Conceptual illustrations, not photographs of real schools, offices, people or official procedures. Optimized to 1200 x 400 WebP without cropping; originals retained in Codex generated_images. Version 1 files and prompts are preserved in manifest-v1.json.",
+  "note": "One original scene per guide, with distinct subjects and compositions in a shared navy/lavender editorial palette. Conceptual illustrations, not photographs of real schools, offices, people or official procedures. Optimized to 1200 x 400 WebP; originals retained in Codex generated_images. Version 1 files and prompts are preserved in manifest-v1.json. Later additions have their own review/generation dates below.",
   "assets": [
+    {
+      "id": "money-from-russia",
+      "file": "money-from-russia-v2.webp",
+      "date": "2026-10-14",
+      "generator": "Built-in image_gen",
+      "note": "Original conceptual illustration, not a bank advertisement. Optimized to 1200 x 400 WebP; no existing cover replaced.",
+      "prompt": "Use case: stylized-concept. Asset type: wide editorial website article cover for a Japan living guide, final display 1200x400. Primary request: a calm illustration about arranging money and bank transfers when moving to Japan. Scene: modest Japanese apartment desk beside a window with a soft-focus Tokyo evening skyline. Subject: an open household budget notebook with abstract non-legible entries, calculator, plain bank envelope, neutral unbranded bank card and a small discreet fan of stylized yen notes. Style: polished painterly semi-realistic editorial illustration, soft natural detail, coherent navy lavender warm peach palette. Composition: panoramic 3:1 landscape, all essential objects within central horizontal band, generous space around the still life, designed to remain readable as small card thumbnail. Lighting: airy soft dusk with a warm desk light, not dark, not oversaturated. Constraints: no people, no legible lettering or numbers, no bank logos, no flags, no watermark, no charts, no promotional claims, no luxury piles of cash. This is only the cover illustration, no website UI or text."
+    },
     {
       "id": "admission",
       "file": "admission-v2.webp",

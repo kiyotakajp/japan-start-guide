@@ -4,8 +4,9 @@ import type { GuideReading } from './reference-model';
 import { studyReading } from './study-reference';
 import { lifeReading } from './life-reference';
 import { workReading } from './work-reference';
+import { moneyReading } from './money-guide';
 
-export const guideReading: Record<GuideId, GuideReading> = { ...studyReading, ...lifeReading, ...workReading };
+export const guideReading: Record<GuideId, GuideReading> = { ...studyReading, ...lifeReading, ...workReading, 'money-from-russia': moneyReading };
 
 // Shared inventory keeps search and translation-completeness checks in sync.
 export function readingFields(reading: GuideReading): Localized[] {

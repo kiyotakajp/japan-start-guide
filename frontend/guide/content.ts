@@ -1,5 +1,6 @@
 import type { Language } from '../lib/i18n';
 import { workGuides } from './work-content';
+import { moneyGuide } from './money-guide';
 import { readingSearchText } from './expanded-content';
 
 export type Localized = Record<Language, string>;
@@ -11,7 +12,7 @@ export const categories = {
   arrival: l('После приезда', 'After arrival', '来日後'),
   work: l('Работа', 'Work', '仕事'),
 };
-export const guideIds = ['admission', 'coe', 'jlpt', 'eju', 'arrival', 'daily-life', 'job-search', 'resume', 'job-offer'] as const;
+export const guideIds = ['admission', 'coe', 'jlpt', 'eju', 'arrival', 'daily-life', 'job-search', 'resume', 'job-offer', 'money-from-russia'] as const;
 export type GuideId = typeof guideIds[number];
 export const isGuideId = (value: unknown): value is GuideId => typeof value === 'string' && (guideIds as readonly string[]).includes(value);
 export const guideHref = (id: GuideId) => `guide.html#${id}`;
@@ -114,9 +115,10 @@ export const guides: readonly Guide[] = [
     ],
     detail: { title: l('Что сохранить для себя?', 'What should I keep?', '何を保管する？'), text: l('Контакты школы и арендодателя, копии договоров, даты платежей и номера заявок. В кабинет сайта можно сохранить эту памятку; пароли, паспорт и My Number сюда не загружай.', 'Keep school and landlord contacts, contracts, payment dates and application references. Save this guide in your account, but do not upload passwords, passports or My Number.', '学校・貸主の連絡先、契約書、支払日、受付番号を保管。このガイドは保存できますが、パスワード・旅券・マイナンバーは送らないでください。') },
     caution: l('Общие правила не гарантируют одобрение конкретной аренды, тарифа или счёта. Суммы в расчётном примере вымышлены и не являются рыночными ценами.', 'General guidance does not guarantee approval of a rental, phone plan or account. Worked-example amounts are fictional, not market prices.', '一般的な案内であり、入居・携帯契約・口座の審査承認を保証しません。計算例の金額は架空で、市場価格ではありません。'),
-    sources: [living, { title: 'JASSO · Accommodation', url: 'https://www.studyinjapan.go.jp/en/life/accomodation/' }, { title: 'FSA · Bank accounts for foreign residents', url: 'https://www.fsa.go.jp/en/user/livinginjapan.html' }], related: ['arrival', 'admission'], action: { title: l('Сохранения и мои заметки', 'Saved items and my notes', '保存項目とメモ'), href: 'account.html#saved' },
+    sources: [living, { title: 'JASSO · Accommodation', url: 'https://www.studyinjapan.go.jp/en/life/accomodation/' }, { title: 'FSA · Bank accounts for foreign residents', url: 'https://www.fsa.go.jp/en/user/livinginjapan.html' }], related: ['arrival', 'money-from-russia'], action: { title: l('Сохранения и мои заметки', 'Saved items and my notes', '保存項目とメモ'), href: 'account.html#saved' },
   },
   ...workGuides,
+  moneyGuide,
 ];
 
 const normalize = (value: string) => value.toLocaleLowerCase().replaceAll('ё', 'е').trim();

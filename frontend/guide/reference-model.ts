@@ -13,6 +13,7 @@ export interface ReferenceSection {
   sources: ReferenceSource[];
 }
 export interface GuideReading {
+  checked?: string;
   intro: Localized;
   topics: Localized;
   facts: { value: Localized; label: Localized }[];

@@ -15,6 +15,7 @@ function Article({ guide, status, onSave }: { guide: Guide; status: GuideSaveSta
   const { language } = usePreferences();
   const c = guideCopy[language];
   const reading = guideReading[guide.id];
+  const checked = reading.checked ?? referenceChecked;
   const r = readingCopy[language];
   const references = [...new Map([...reading.sections.flatMap(section => section.sources), ...guide.sources].map(source => [source.url, source])).values()];
   function jumpTo(id: string) {
@@ -28,7 +29,7 @@ function Article({ guide, status, onSave }: { guide: Guide; status: GuideSaveSta
       <div><p className="guide-kicker">{categories[guide.category][language]}</p>
         <h1 id="guide-heading" tabIndex={-1}>{guide.title[language]}</h1>
         <p className="guide-summary">{reading.intro[language]}</p>
-        <p className="guide-meta">{guide.audience[language]} · {c.checked}: <time dateTime={referenceChecked}>{referenceChecked.split('-').reverse().join('.')}</time></p>
+        <p className="guide-meta">{guide.audience[language]} · {c.checked}: <time dateTime={checked}>{checked.split('-').reverse().join('.')}</time></p>
       </div>
       <img src={guide.image} alt="" width="1200" height="400" />
     </header>
