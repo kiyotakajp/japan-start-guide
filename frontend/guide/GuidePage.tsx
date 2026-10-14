@@ -123,7 +123,7 @@ export function GuidePage() {
       {selected && <p role="status" className="guide-caution">{c.missing}</p>}
       <section className="guide-filters" aria-label={c.search}>
         <div className="guide-chips" role="group" aria-label={c.all}>{(['all', ...Object.keys(categories)] as const).map(key => <button key={key} type="button" aria-pressed={category === key} onClick={() => setCategory(key as Category | 'all')}>{key === 'all' ? c.all : categories[key as Category][language]}</button>)}</div>
-        <div className="guide-search-row"><label className="guide-visually-hidden" htmlFor="guide-search">{c.search}</label><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.7"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/></svg><input id="guide-search" type="search" autoComplete="off" maxLength={160} value={query} onChange={event => setQuery(event.target.value)} placeholder={c.placeholder} /></div>
+        <div className="guide-search-row"><label className="guide-visually-hidden" htmlFor="guide-search">{c.search}</label><input id="guide-search" type="search" autoComplete="off" maxLength={160} value={query} onChange={event => setQuery(event.target.value)} placeholder={c.placeholder} /></div>
       </section>
       <div className="guide-results-bar"><p className="guide-count" role="status" aria-live="polite">{c.found} {items.length}</p>{(query || category !== 'all') && <button className="guide-reset" type="button" onClick={reset}>{c.reset} <span aria-hidden="true">×</span></button>}</div>
       <div className="guide-grid" id="guides">{items.map(guide => <GuideCard key={guide.id} guide={guide} status={statuses[guide.id]} onSave={() => { void save(guide); }} />)}</div>

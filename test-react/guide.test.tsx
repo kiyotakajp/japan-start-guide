@@ -256,6 +256,8 @@ test('contents move keyboard focus without changing article hash and facts remai
 test('hub filtering, no-results and reset work without network requests or writes', () => {
   globalThis.fetch = async () => { throw new Error('No browsing-time network requests allowed'); };
   const view = render(<App page="guide" />);
+  assert.equal(view.container.querySelector('.guide-search-row svg'), null);
+  assert.ok(view.getByRole('searchbox', { name: guideCopy.ru.search }));
   assert.equal(view.container.querySelectorAll('.guide-card').length, 10);
   fireEvent.click(view.getByRole('button', { name: 'После приезда' }));
   assert.equal(view.container.querySelectorAll('.guide-card').length, 3);
@@ -586,5 +588,7 @@ test('guide presentation is compact, responsive, theme-aware and does not restyl
   assert.equal(computed('.guide-card-action').marginTop,'auto');
   assert.equal(computed('.guide-card-bookmark').position,'absolute');
   assert.equal(computed('.guide-search-row').minWidth,'220px');
+  assert.equal(computed('.guide-search-row input').paddingLeft,'12px');
+  assert.equal(computed('.guide-search-row input').paddingRight,'12px');
   preview.window.close();
 });
