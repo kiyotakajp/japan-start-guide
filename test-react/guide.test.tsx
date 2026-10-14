@@ -14,6 +14,9 @@ import { guideReading, readingCopy, readingFields } from '../frontend/guide/expa
 import { referenceChecked, sources } from '../frontend/guide/reference-model';
 import { moneyChecked, moneyGuide, moneyReading, moneySources } from '../frontend/guide/money-guide';
 import { resumeFiles, resumeDownloadCopy } from '../frontend/guide/ResumeDownloads';
+import { visaGuideIds, visaTopics, visaHubCopy, isVisaTopic, type VisaTopic } from '../frontend/guide/visa-taxonomy';
+import { visaEntries } from '../frontend/guide/visa-content';
+import { visaChecked, visaSources } from '../frontend/guide/visa-model';
 
 const dom = new JSDOM('<!doctype html><html><head><title></title></head><body></body></html>', { url: 'https://guide.example/guide.html', pretendToBeVisual: true, virtualConsole: new VirtualConsole() });
 const w = dom.window;
@@ -42,7 +45,7 @@ test('all guides have distinct IDs, complete localized copy, assets, dates and o
     for (const source of guide.sources) {
       const url = new URL(source.url);
       assert.equal(url.protocol, 'https:');
-      assert.ok(['www.studyinjapan.go.jp', 'www.jlpt.jp', 'www.jasso.go.jp', 'www.mofa.go.jp', 'www.moj.go.jp', 'www.fsa.go.jp', 'www.mhlw.go.jp', 'www.hellowork.mhlw.go.jp', 'www.check-roudou.mhlw.go.jp', 'sbibankllc.ru', 'www.jp-bank.japanpost.jp', 'www.nta.go.jp'].includes(url.hostname));
+      assert.ok(['www.studyinjapan.go.jp', 'www.jlpt.jp', 'www.jasso.go.jp', 'www.mofa.go.jp', 'www.moj.go.jp', 'www.fsa.go.jp', 'www.mhlw.go.jp', 'www.hellowork.mhlw.go.jp', 'www.check-roudou.mhlw.go.jp', 'sbibankllc.ru', 'www.jp-bank.japanpost.jp', 'www.nta.go.jp', 'www.ru.emb-japan.go.jp', 'www.ssw.go.jp'].includes(url.hostname));
     }
   }
 });
@@ -63,7 +66,7 @@ test('guide artwork is unique, lightweight and covers its frame without letterbo
     assert.equal(manifest.assets.find((entry: { id: string }) => entry.id === guide.id)?.file, `${guide.id}-v2.webp`);
   }
   assert.equal(hashes.size, guides.length, 'No duplicate image data under different filenames');
-  assert.ok(total < 650_000);
+  assert.ok(total < guides.length * 65_000, 'Keep the mean artwork payload below 65 KB per article');
   const view = render(<App page="guide" />);
   const images = view.container.querySelectorAll('.guide-card-media > img');
   assert.equal(images.length, guides.length);
@@ -82,13 +85,111 @@ test('guide artwork is unique, lightweight and covers its frame without letterbo
 });
 
 test('search ANDs words, combines categories, accepts ё/е and never interprets markup', () => {
-  assert.equal(filterGuides('', 'all', 'ru').length, 10);
+  assert.equal(filterGuides('', 'all', 'ru').length, guideIds.length);
   assert.equal(filterGuides('', 'language', 'ru').length, 2);
   assert.deepEqual(filterGuides('банк SIM', 'arrival', 'ru').map(g => g.id), ['daily-life']);
   assert.equal(filterGuides('банк SIM', 'language', 'ru').length, 0);
   assert.deepEqual(filterGuides('жильё', 'all', 'ru'), filterGuides('жилье', 'all', 'ru'));
   assert.equal(filterGuides('<img src=x>', 'all', 'ru').length, 0);
   assert.equal(isGuideId('../account.html'), false);
+});
+
+test('visa collection covers six topics, 29 statuses and independently sourced localized articles', () => {
+  assert.equal(visaChecked, '2026-10-14');
+  assert.equal(visaEntries.length, 9);
+  assert.deepEqual(visaEntries.map(entry => entry.id), [...visaGuideIds]);
+  assert.equal(Object.keys(visaTopics).length, 6);
+  assert.equal(isVisaTopic('__proto__'), false);
+  assert.equal(isVisaTopic('constructor'), false);
+  const directory = guideReading['visa-basics'].sections.find(section => section.id === 'status-directory')!.table!;
+  assert.equal(directory.rows.length, 29);
+  assert.equal(new Set(directory.rows.map(row => row[0]!.jp)).size, 29);
+  for (const language of ['ru', 'en', 'jp'] as const) {
+    assert.equal(filterGuides('', 'visa', language).length, 9);
+    for (const topic of Object.keys(visaTopics) as VisaTopic[]) {
+      const matching = filterGuides('', 'visa', language, topic);
+      assert.ok(matching.length > 0);
+      assert.ok(matching.every(guide => guide.visaTopic === topic));
+      const first = matching[0]!;
+      assert.ok(filterGuides(first.title[language], 'visa', language, topic).some(guide => guide.id === first.id));
+      assert.equal(filterGuides('never-a-real-visa-topic-xyz', 'visa', language, topic).length, 0);
+    }
+  }
+  const hosts = ['www.moj.go.jp', 'www.mofa.go.jp', 'www.ru.emb-japan.go.jp', 'www.ssw.go.jp', 'www.studyinjapan.go.jp'];
+  for (const source of Object.values(visaSources)) {
+    const url = new URL(source.url);
+    assert.equal(url.protocol, 'https:');
+    assert.ok(hosts.includes(url.hostname));
+  }
+  for (const id of visaGuideIds) {
+    assert.equal(guideReading[id].checked, visaChecked);
+    assert.equal(guides.find(guide => guide.id === id)!.checked, visaChecked);
+  }
+});
+
+test('visa hub supports deep links, topic filters, search, translation and safe reset without browsing-time requests', async () => {
+  let requests = 0;
+  globalThis.fetch = async () => { requests++; throw new Error('No automatic requests'); };
+  w.history.replaceState(null, '', '/guide.html#visas/work');
+  const view = render(<App page="guide" />);
+  assert.equal(view.container.querySelectorAll('.guide-card').length, 2);
+  assert.equal(view.container.querySelectorAll('.guide-visa-topics button').length, 7);
+  assert.equal(view.getByRole('button', { name: visaTopics.work.ru }).getAttribute('aria-pressed'), 'true');
+  fireEvent.change(view.getByRole('searchbox'), { target: { value: 'HSP' } });
+  assert.ok(view.container.querySelector('[data-guide-card="visa-talent-business"]'));
+  fireEvent.click(view.getByRole('button', { name: 'English' }));
+  assert.equal(view.getByRole('button', { name: visaTopics.work.en }).getAttribute('aria-pressed'), 'true');
+  assert.equal(w.location.hash, '#visas/work');
+  fireEvent.change(view.getByRole('searchbox'), { target: { value: '' } });
+  fireEvent.click(view.getByRole('button', { name: visaTopics.family.en }));
+  assert.equal(w.location.hash, '#visas/family');
+  assert.equal(view.container.querySelectorAll('.guide-card').length, 1);
+  assert.ok(view.container.querySelector('[data-guide-card="visa-family"]'));
+  fireEvent.change(view.getByRole('searchbox'), { target: { value: 'no-such-topic-xyz' } });
+  assert.equal(view.container.querySelectorAll('.guide-card').length, 0);
+  fireEvent.click(view.getAllByRole('button', { name: guideCopy.en.reset })[0]!);
+  assert.equal(view.container.querySelectorAll('.guide-card').length, guideIds.length);
+  assert.equal(w.location.hash, '#guides');
+  await go('visas');
+  assert.equal(view.container.querySelectorAll('.guide-card').length, 9);
+  assert.ok(view.getByRole('heading', { name: visaHubCopy.title.en }));
+  await go('visas/unknown');
+  assert.ok(view.getByText(guideCopy.en.missing));
+  await go('guides');
+  assert.equal(view.container.querySelectorAll('.guide-card').length, guideIds.length);
+  assert.equal(requests, 0);
+});
+
+test('visa articles retain sources, contents navigation and a direct return to their topic', async () => {
+  w.history.replaceState(null, '', '/guide.html#visa-documents');
+  const view = render(<App page="guide" />);
+  for (const id of visaGuideIds) {
+    await go(id);
+    const entry = visaEntries.find(item => item.id === id)!;
+    assert.equal(view.getByRole('heading', { level: 1 }).textContent, entry.title.ru);
+    assert.equal(view.container.querySelector('time')!.dateTime, visaChecked);
+    assert.equal(view.container.querySelector('.guide-article > .guide-back')!.getAttribute('href'), `guide.html#visas/${entry.topic}`);
+    for (const section of entry.sections) {
+      fireEvent.click(view.getByRole('button', { name: section.title.ru }));
+      assert.equal(w.document.activeElement?.id, `guide-section-${section.id}`);
+      assert.equal(w.location.hash, '#' + id);
+    }
+    assert.equal(view.container.querySelectorAll('.guide-reference-section').length, 4);
+    await go(`visas/${entry.topic}`);
+    assert.ok(view.container.querySelector(`[data-guide-card="${id}"]`));
+  }
+});
+
+test('visa copy preserves legal caveats and separates announced and effective PR dates', () => {
+  const all = (id: typeof visaGuideIds[number]) => readingFields(guideReading[id]).map(field => field.ru).join(' ');
+  assert.match(all('visa-basics'), /не разрешает въезд и не заменяет визу/);
+  assert.match(all('visa-study-travel'), /не равны разрешению работать/);
+  assert.match(all('visa-permanent'), /не продлевает текущий срок/);
+  assert.match(all('visa-permanent'), /01\.10\.2026.*01\.04\.2027/);
+  assert.match(all('visa-resident-rules'), /28/);
+  assert.match(all('visa-resident-rules'), /сумм|общий|совокуп/i);
+  assert.match(all('visa-documents'), /01\.10\.2026/);
+  assert.match(all('visa-talent-business'), /гражданств/);
 });
 
 test('every guide has substantive sections, three key facts and complete searchable translations', async () => {
@@ -258,7 +359,7 @@ test('hub filtering, no-results and reset work without network requests or write
   const view = render(<App page="guide" />);
   assert.equal(view.container.querySelector('.guide-search-row svg'), null);
   assert.ok(view.getByRole('searchbox', { name: guideCopy.ru.search }));
-  assert.equal(view.container.querySelectorAll('.guide-card').length, 10);
+  assert.equal(view.container.querySelectorAll('.guide-card').length, guideIds.length);
   fireEvent.click(view.getByRole('button', { name: 'После приезда' }));
   assert.equal(view.container.querySelectorAll('.guide-card').length, 3);
   fireEvent.change(view.getByRole('searchbox'), { target: { value: 'банк' } });
@@ -267,7 +368,7 @@ test('hub filtering, no-results and reset work without network requests or write
   assert.equal(view.container.querySelectorAll('.guide-card').length, 0);
   assert.ok(view.getByText(guideCopy.ru.empty));
   fireEvent.click(view.getAllByRole('button', { name: 'Сбросить фильтры' })[0]!);
-  assert.equal(view.container.querySelectorAll('.guide-card').length, 10);
+  assert.equal(view.container.querySelectorAll('.guide-card').length, guideIds.length);
 });
 
 test('CV offers two distinct local editable files with explicit downloads in all languages', async () => {
@@ -492,8 +593,8 @@ test('all guide IDs are in the dedicated account filter, separate from schools',
   vm.runInNewContext(await readFile('assets/js/planner-model.js', 'utf8'), sandbox);
   const saved = sandbox.JSGPlanner!.saved;
   const items = [...guideIds.map(id => ({ itemType: 'study', itemKey: 'guide:' + id, title: id })), { itemType: 'study', itemKey: 'university:x', title: 'School' }, { itemType: 'school', itemKey: 'x', title: 'Language school' }];
-  assert.equal(saved(items).length, 12);
-  assert.equal(saved(items, 'guides').length, 10);
+  assert.equal(saved(items).length, guideIds.length + 2);
+  assert.equal(saved(items, 'guides').length, guideIds.length);
   assert.equal(saved(items, 'schools').length, 2);
   assert.equal(saved(items, 'guides', 'resume')[0]!.itemKey, 'guide:resume');
   assert.equal(saved([{ itemType: 'study', itemKey: 'guide:unknown', title: 'Fake' }], 'guides').length, 0);
@@ -513,7 +614,7 @@ test('editorial cards have separate accessible bookmarks, complete topic lists a
       assert.equal(link.querySelector('button,a,input'), null, 'No nested interactive elements');
       assert.equal(link.getAttribute('aria-labelledby'), card.querySelector('h2')!.id);
       assert.equal(card.querySelector('h2')!.textContent, guide.title[language]);
-      assert.equal(card.querySelector('.guide-card-category')!.textContent, categories[guide.category][language]);
+      assert.equal(card.querySelector('.guide-card-category')!.textContent, (guide.visaTopic ? visaTopics[guide.visaTopic] : categories[guide.category])[language]);
       assert.deepEqual([...card.querySelectorAll('.guide-card-topics li')].map(li=>li.textContent),guideReading[guide.id].topics[language].split(/[·・]/).map(item=>item.trim()));
       assert.ok(card.querySelector('.guide-card-bookmark')!.getAttribute('aria-label')!.includes(guide.title[language]));
       assert.equal(card.querySelector('.guide-card-bookmark')!.getAttribute('data-saved'),'false');

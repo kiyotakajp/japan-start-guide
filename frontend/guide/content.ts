@@ -1,23 +1,27 @@
 import type { Language } from '../lib/i18n';
 import { workGuides } from './work-content';
 import { moneyGuide } from './money-guide';
+import { visaGuides } from './visa-content';
+import { visaGuideIds, type VisaTopic } from './visa-taxonomy';
 import { readingSearchText } from './expanded-content';
 
 export type Localized = Record<Language, string>;
 const l = (ru: string, en: string, jp: string): Localized => ({ ru, en, jp });
-export type Category = 'study' | 'language' | 'arrival' | 'work';
+export type Category = 'study' | 'language' | 'arrival' | 'work' | 'visa';
 export const categories = {
   study: l('Поступление', 'Admissions', '出願'),
   language: l('Японский и экзамены', 'Language & exams', '日本語・試験'),
   arrival: l('После приезда', 'After arrival', '来日後'),
   work: l('Работа', 'Work', '仕事'),
+  visa: l('Визы и документы', 'Visas & documents', 'ビザ・在留手続き'),
 };
-export const guideIds = ['admission', 'coe', 'jlpt', 'eju', 'arrival', 'daily-life', 'job-search', 'resume', 'job-offer', 'money-from-russia'] as const;
+export const guideIds = ['admission', 'coe', 'jlpt', 'eju', 'arrival', 'daily-life', 'job-search', 'resume', 'job-offer', 'money-from-russia', ...visaGuideIds] as const;
 export type GuideId = typeof guideIds[number];
 export const isGuideId = (value: unknown): value is GuideId => typeof value === 'string' && (guideIds as readonly string[]).includes(value);
 export const guideHref = (id: GuideId) => `guide.html#${id}`;
 export interface Guide {
   id: GuideId; category: Category; image: string;
+  visaTopic?: VisaTopic;
   title: Localized; summary: Localized; audience: Localized;
   steps: { title: Localized; text: Localized; links?: { title: string; url: string }[] }[];
   detail: { title: Localized; text: Localized };
@@ -119,11 +123,12 @@ export const guides: readonly Guide[] = [
   },
   ...workGuides,
   moneyGuide,
+  ...visaGuides,
 ];
 
 const normalize = (value: string) => value.toLocaleLowerCase().replaceAll('ё', 'е').trim();
-export function filterGuides(query: string, category: Category | 'all', language: Language) {
+export function filterGuides(query: string, category: Category | 'all', language: Language, visaTopic: VisaTopic | 'all' = 'all') {
   const tokens = normalize(query).split(/\s+/).filter(Boolean);
-  return guides.filter(guide => (category === 'all' || guide.category === category) && tokens.every(token =>
+  return guides.filter(guide => (category === 'all' || guide.category === category) && (category !== 'visa' || visaTopic === 'all' || guide.visaTopic === visaTopic) && tokens.every(token =>
     normalize([guide.title[language], guide.summary[language], guide.audience[language], ...guide.steps.flatMap(step => [step.title[language], step.text[language]]), guide.detail.text[language], ...(guide.examples?.items.flatMap(item => [item.title[language], item.japanese, item.romaji, item.meaning[language]]) ?? []), readingSearchText(guide.id, language), guide.id].join(' ')).includes(token)));
 }

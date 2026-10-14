@@ -4,6 +4,7 @@ import type { Guide } from './content';
 import { guideCopy } from './copy';
 import { guideReading, readingCopy } from './expanded-content';
 import type { GuideSaveStatus } from './useGuideSaves';
+import { visaTopics } from './visa-taxonomy';
 
 export function GuideCard({ guide, status, onSave }: { guide: Guide; status: GuideSaveStatus; onSave: () => void }) {
   const { language } = usePreferences();
@@ -13,7 +14,7 @@ export function GuideCard({ guide, status, onSave }: { guide: Guide; status: Gui
     <a className={`guide-card guide-card-${guide.category}`} href={guideHref(guide.id)} aria-labelledby={`guide-card-title-${guide.id}`}>
       <span className="guide-card-media">
         <img src={guide.image} alt="" width="1200" height="400" loading="lazy" decoding="async" />
-        <span className="guide-card-category">{categories[guide.category][language]}</span>
+        <span className="guide-card-category">{guide.visaTopic ? visaTopics[guide.visaTopic][language] : categories[guide.category][language]}</span>
       </span>
       <div className="guide-card-body">
         <h2 id={`guide-card-title-${guide.id}`}>{guide.title[language]}</h2>

@@ -56,6 +56,60 @@
       "id": "job-offer",
       "file": "job-offer-v2.webp",
       "prompt": "Use case: illustration-story. Asset type: ONE finished wide editorial website cover, not a UI mockup and not a collage. Landscape 3:1 canvas. Sophisticated painterly semi-realistic illustration with clear large forms and subtle texture, contemporary Japan. The website palette is midnight navy, muted indigo and lavender, with the scene-specific accent described below. Keep the main subject clearly readable at 380px thumbnail width, balanced across the central horizontal band with modest breathing room. Rich yet restrained lighting, not photoreal stock imagery and not plastic toy rendering. No readable text, no letters, numbers, logos, watermarks, signatures or official seals. Do not add sakura branches, vases, Mount Fuji, pagodas or repeated stationery still-life props. The scene must be recognizably distinct, not a recolored variant of another topic. Scene: discussing employment conditions before accepting a job. Side-on wide illustration of two adults seated across a small meeting-room table, one calmly pointing at a single contract sheet while the other listens and considers. An understated wall clock and frosted glass suggest working time and an office. No handshake, no signing, no approval stamp, no magnifying glass. Warm copper and amber light with navy/lavender shadows. Human conversation and careful review dominate, not a stationery still life."
+    },
+    {
+      "id": "visa-basics",
+      "file": "visa-basics-v2.webp",
+      "prompt": "Use case: stylized-concept. Asset type: original wide editorial cover for a Japan visa reference card. Subject: A quiet contemporary Japanese airport arrival hall at blue hour, a visitor holding a plain closed passport at waist level, spacious glass architecture and distant Tokyo skyline, calm sense of choosing a new direction. Style: refined realistic digital illustration, soft painterly detail, light uncluttered composition, muted navy, lavender and warm blush accents matching a dark Japan Start Guide website. Framing: very wide 3:1 panorama, main subject contained in central horizontal strip, readable as a small 1200x400 banner. No typography, letters, numbers, logos, watermarks, fake stamps, flags, borders or UI. One coherent scene, not a collage.",
+      "generated": "2026-10-14"
+    },
+    {
+      "id": "visa-study-travel",
+      "file": "visa-study-travel-v2.webp",
+      "prompt": "Use case: stylized-concept. Asset type: original wide editorial cover for a Japan visa reference card. Subject: A Japanese university courtyard in soft spring daylight, an international student with a backpack walking under a few cherry branches toward a modern academic building, travel suitcase discreetly nearby. Style: refined realistic digital illustration, soft painterly detail, light uncluttered composition, muted navy, lavender and warm blush accents matching a dark Japan Start Guide website. Framing: very wide 3:1 panorama, main subject contained in central horizontal strip, readable as a small 1200x400 banner. No typography, letters, numbers, logos, watermarks, fake stamps, flags, borders or UI. One coherent scene, not a collage.",
+      "generated": "2026-10-14"
+    },
+    {
+      "id": "visa-work",
+      "file": "visa-work-v2.webp",
+      "prompt": "Use case: stylized-concept. Asset type: original wide editorial cover for a Japan visa reference card. Subject: Two professionals discussing a laptop and technical blueprint in an airy Japanese office, city skyline through broad windows, gentle daylight, human-scale professional atmosphere. Style: refined realistic digital illustration, soft painterly detail, light uncluttered composition, muted navy, lavender and warm blush accents matching a dark Japan Start Guide website. Framing: very wide 3:1 panorama, main subject contained in central horizontal strip, readable as a small 1200x400 banner. No typography, letters, numbers, logos, watermarks, fake stamps, flags, borders or UI. One coherent scene, not a collage.",
+      "generated": "2026-10-14"
+    },
+    {
+      "id": "visa-family",
+      "file": "visa-family-v2.webp",
+      "prompt": "Use case: stylized-concept. Asset type: original wide editorial cover for a Japan visa reference card. Subject: A small international family of two adults and a young child walking together along a peaceful Japanese residential lane beside a park, soft morning light, welcoming everyday scene. Style: refined realistic digital illustration, soft painterly detail, light uncluttered composition, muted navy, lavender and warm blush accents matching a dark Japan Start Guide website. Framing: very wide 3:1 panorama, main subject contained in central horizontal strip, readable as a small 1200x400 banner. No typography, letters, numbers, logos, watermarks, fake stamps, flags, borders or UI. One coherent scene, not a collage.",
+      "generated": "2026-10-14"
+    },
+    {
+      "id": "visa-talent-business",
+      "file": "visa-talent-business-v2.webp",
+      "prompt": "Use case: stylized-concept. Asset type: original wide editorial cover for a Japan visa reference card. Subject: An entrepreneur's tidy Japanese coworking studio, open laptop with abstract non-legible charts, model prototype on table, large windows over Yokohama harbor, soft lavender blue twilight. Style: refined realistic digital illustration, soft painterly detail, light uncluttered composition, muted navy, lavender and warm blush accents matching a dark Japan Start Guide website. Framing: very wide 3:1 panorama, main subject contained in central horizontal strip, readable as a small 1200x400 banner. No typography, letters, numbers, logos, watermarks, fake stamps, flags, borders or UI. One coherent scene, not a collage.",
+      "generated": "2026-10-14"
+    },
+    {
+      "id": "visa-permanent",
+      "file": "visa-permanent-v2.webp",
+      "prompt": "Use case: stylized-concept. Asset type: original wide editorial cover for a Japan visa reference card. Subject: A settled Japanese neighborhood with a small warmly lit home, potted plants and bicycle at the entrance, mature flowering tree and tranquil street, feeling of putting down roots. Style: refined realistic digital illustration, soft painterly detail, light uncluttered composition, muted navy, lavender and warm blush accents matching a dark Japan Start Guide website. Framing: very wide 3:1 panorama, main subject contained in central horizontal strip, readable as a small 1200x400 banner. No typography, letters, numbers, logos, watermarks, fake stamps, flags, borders or UI. One coherent scene, not a collage.",
+      "generated": "2026-10-14"
+    },
+    {
+      "id": "visa-documents",
+      "file": "visa-documents-v2.webp",
+      "prompt": "Use case: stylized-concept. Asset type: original wide editorial cover for a Japan visa reference card. Subject: Organized desk by a Japanese apartment window, plain unmarked passport cover, orderly cream document folders, pen and paper clips, single sakura sprig, soft natural daylight; no readable personal information. Style: refined realistic digital illustration, soft painterly detail, light uncluttered composition, muted navy, lavender and warm blush accents matching a dark Japan Start Guide website. Framing: very wide 3:1 panorama, main subject contained in central horizontal strip, readable as a small 1200x400 banner. No typography, letters, numbers, logos, watermarks, fake stamps, flags, borders or UI. One coherent scene, not a collage.",
+      "generated": "2026-10-14"
+    },
+    {
+      "id": "visa-renewal",
+      "file": "visa-renewal-v2.webp",
+      "prompt": "Use case: stylized-concept. Asset type: original wide editorial cover for a Japan visa reference card. Subject: A tidy wall calendar with blank squares and a softly colored marked date, document folder and pen on a desk, Japanese urban window in the background, editorial still life about planning ahead, no readable text. Style: refined realistic digital illustration, soft painterly detail, light uncluttered composition, muted navy, lavender and warm blush accents matching a dark Japan Start Guide website. Framing: very wide 3:1 panorama, main subject contained in central horizontal strip, readable as a small 1200x400 banner. No typography, letters, numbers, logos, watermarks, fake stamps, flags, borders or UI. One coherent scene, not a collage.",
+      "generated": "2026-10-14"
+    },
+    {
+      "id": "visa-resident-rules",
+      "file": "visa-resident-rules-v2.webp",
+      "prompt": "Use case: stylized-concept. Asset type: original wide editorial cover for a Japan visa reference card. Subject: A traveler with a small carry-on looking toward a modern Japanese train station departure concourse, travel documents tucked safely in a plain wallet, calm blue and peach morning light. Style: refined realistic digital illustration, soft painterly detail, light uncluttered composition, muted navy, lavender and warm blush accents matching a dark Japan Start Guide website. Framing: very wide 3:1 panorama, main subject contained in central horizontal strip, readable as a small 1200x400 banner. No typography, letters, numbers, logos, watermarks, fake stamps, flags, borders or UI. One coherent scene, not a collage.",
+      "generated": "2026-10-14"
     }
   ]
 }

@@ -1,8 +1,9 @@
-# Japan guide — study, arrival and work
+# Japan guide — study, arrival, work and residence
 
 Entry: `guide.html`. React + TypeScript, prerendered through the existing build.
-Nine original guides cover admissions, COE/visa/status, JLPT, EJU, arrival,
-everyday services, job search, Japanese CVs and employment conditions.
+Nineteen original guides cover admissions, COE/visa/status, JLPT, EJU, arrival,
+everyday services, job search, Japanese CVs, employment conditions, money from
+Russia and nine visa/residence reference articles.
 RU/EN/JP copy lives in `frontend/guide/content.ts`, `work-content.ts` and `copy.ts`.
 Factual reference data lives in `study-reference.ts`, `life-reference.ts` and
 `work-reference.ts`, assembled by `expanded-content.ts`. Each guide has three
@@ -11,11 +12,11 @@ original worked examples and section-level primary-source links. Introductory
 advice is not used as a substitute for answers. All copy is RU/EN/JP.
 Cards preview the subjects inside, rather than repeat general instructions.
 Search includes every reference field, table cell and romanized term.
-No EasyTravel text or images have been imported. Nine original, topic-specific
+No EasyTravel text or images have been imported. Nineteen original, topic-specific
 editorial illustrations live in `assets/images/guide/`; their built-in image_gen
 prompts are recorded in `manifest.json`. The 1200 × 400 WebP banners total about
-547 KB and use cover-fit in cards, article headers and related links to fill
-the whole image frame without letterboxing. Each guide owns one unique v2 scene: campus gate,
+1.18 MB and use cover-fit in cards, article headers and related links to fill
+the whole image frame without letterboxing. Each guide owns one unique v2 scene; the initial nine depict a campus gate,
 airport, language study, exam room, municipal counter, new apartment, employers
 in a city, CV on a laptop, and employment-terms discussion. Compositions vary
 instead of repeating a stationery still life. SHA-256 checks reject identical
@@ -48,7 +49,6 @@ and editorial check dates are attached to each guide.
   Japanese CV snippets are original fictional examples with romaji, not official
   forms or a promise of an interview.
 - Next editorial batch: understanding payslips in more detail.
-  Family, permanent residence and citizenship need separate verification.
 
 ## Interaction and integration
 
@@ -79,7 +79,7 @@ and editorial check dates are attached to each guide.
   protected `/api/saved-items`. Uses `itemType: study`, `itemKey: guide:<id>`.
   Namespaced upsert is idempotent; notes and personal-route records are not reset.
   In the account these are labelled Guide and use allowlisted internal links.
-  All nine guides have a dedicated Guides filter, separate from schools, without
+  All guides have a dedicated Guides filter, separate from schools, without
   changing the API enum or migrating existing saved records.
 - Work-route summary links to all three work guides; search, documents and offer
   disclosures also contain their matching guide links.
@@ -109,3 +109,38 @@ check caught equal-width cell overlap; auto table layout fixed it with no
 overflowing cells or page-level horizontal scrolling. Browser console: no errors.
 The guide-only release is intended for the existing Render service. Publishing
 this release does not change the owner-only access policy or reopen the site.
+
+## Visa topic hub — 2026-10-14
+
+`guide.html#visas` opens the visa category. Six topic filters have shareable
+`#visas/<topic>` hashes: `study`, `work`, `family`, `permanent`, `documents`,
+`procedures`. Nine new articles add 36 answer sections, a 29-status directory,
+comparison tables, document groups, source links and checklists. Search still
+intersects the selected category/topic and searches the complete article in
+RU/EN/JP. Each visa article returns to its topic; the overall hub remains
+available through All topics. Existing article IDs and saved records are intact.
+
+The EasyTravel visa overview was a topic inventory, not copied prose or a source
+of eligibility promises. `visa-model.ts` holds primary MOFA, ISA, embassy and
+JASSO references; `visa-*-guides.ts` contains original localized explanations.
+MOFA/embassy/SSW sources were read directly; some ISA pages rejected direct
+fetches, so their official indexed text was reviewed. Review dates are editorial,
+not refreshed on build. This is an organized reference, not an exhaustive
+individual application dossier or a replacement for official forms.
+
+Important editorial distinctions: COE is not guaranteed entry; tourist visits
+do not permit employment; family sponsorship depends on the sponsor's actual
+status/programme; part-time limits aggregate jobs; pending PR does not extend
+the existing stay. The 1 Oct 2026 fee cut-off is separated from the revised PR
+guidelines' general 1 Apr 2027 application date and partial transition. HSP,
+J-Find, Digital Nomad and Business Manager requirements remain distinct.
+
+Nine new built-in image_gen covers are 1200 × 400 WebP, each below 100 KB,
+with unique image data and prompts in the existing manifest. Browser QA covered
+all nine loaded banners, desktop dark/light themes, topic filtering and the
+29-status table at 390 px and 320 px. The 320 px check found long filter names
+overflowing two columns; auto-fit columns fixed this without splitting words.
+After the fix: no overflowing filter buttons or table cells, no page-level
+horizontal overflow, and no browser console warnings/errors. Only local,
+in-memory preview data was used. Shared navigation and production access
+restrictions are unchanged.
