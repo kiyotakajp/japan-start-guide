@@ -42,6 +42,7 @@
         if (!manual && factor && (!Number.isFinite(value) || value < 0 || value > 1e12)) status.textContent = text.invalid;
         refresh.disabled = loading;
         refresh.hidden = Boolean(item) && !failed && !rates.stale && !manual;
+        window.dispatchEvent(new Event("jsg:exchange-rates-updated"));
     }
     async function loadRates() {
         if (loading) return;
@@ -95,7 +96,7 @@
     function priceShortcuts() {
         for (const [node, action] of prices) if (!node.isConnected || !node.contains(action)) { action.remove(); prices.delete(node); }
         for (const node of main.querySelectorAll("strong, b, dd, output, .yen-range, .yen-amount, .route-cost, .price-value, .summary-value, .tuition-amount")) {
-            if (node.closest("button,a,label,select,textarea,[contenteditable],[data-summary-root],[data-work-regions-root],.visitor-tools,.visitor-reading,.planner-saved-note,.saved-note,.saved-item-note")) continue;
+            if (node.closest("button,a,label,select,textarea,[contenteditable],[data-summary-root],[data-work-regions-root],[data-inline-currency],.visitor-tools,.visitor-reading,.planner-saved-note,.saved-note,.saved-item-note")) continue;
             if (node.matches('.yen-amount') && node.closest('.yen-range')) continue;
             if ([...node.children].some(child => !child.matches(".visitor-price,.yen-amount,.yen-separator"))) continue;
             const raw = [...node.childNodes].filter(child => child.nodeType === 3 || child.nodeType === 1 && child.matches('.yen-amount,.yen-separator')).map(child => child.textContent).join("");
@@ -182,5 +183,9 @@
         if (values) open({currentTarget:trigger}, values.at(-1), values[0]);
     });
     localize(); priceShortcuts(); readings(); observe();
-    window.JSGVisitorTools = Object.freeze({ parseYen });
+    window.JSGVisitorTools = Object.freeze({ parseYen,
+        // Read-only reference rates shared with the inline travel calculator.
+        getRateState: () => ({ loading, failed, stale: Boolean(rates?.stale), rates: Object.fromEntries(Object.entries(rates?.rates || {}).map(([code, item]) => [code, { ...item }])) }),
+        requestRates: (force = false) => { if ((force || !rates || failed || Date.now() - loadedAt > 6 * 60 * 60_000) && !loading) return loadRates(); }
+    });
 })();

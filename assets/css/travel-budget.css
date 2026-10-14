@@ -1,0 +1,116 @@
+/* Scoped to the travel disclosure: never change the shared header or other calculators. */
+#tripBudgetCalculator { --tb-pink: #a42d73; --tb-field: #f8f9ff; --tb-group: #f4f5fc; --tb-highlight: linear-gradient(115deg,#f9d8ef,#e4e1ff); --tb-edge: #b7a4d5; }
+html[data-theme="dark"] #tripBudgetCalculator { --tb-pink: #f1a2d5; --tb-field: #101b31; --tb-group: #0e1a2d99; --tb-highlight: linear-gradient(115deg,#75457688,#363768aa); --tb-edge: #8371ab; }
+#tripBudgetCalculator .tb-layout { display: grid; grid-template-columns: minmax(0,1.05fr) minmax(0,1fr); align-items: stretch; padding: 20px; gap: 18px; }
+#tripBudgetCalculator .tb-panel { min-width: 0; margin: 0; padding: 24px; border: 1px solid var(--tb-edge); border-radius: 22px; background: linear-gradient(145deg,var(--tl-panel),var(--tl-panel-end)); box-shadow: inset 0 0 24px #b797f00b,0 0 16px #c09aef0b; }
+#tripBudgetCalculator .trip-budget-card { position: relative; display: flex; flex-direction: column; gap: 18px; overflow: hidden; }
+#tripBudgetCalculator .trip-budget-card::after { content: ''; height: 4px; position: absolute; left: 12%; right: 12%; bottom: 0; border-radius: 50%; background: #ee9fe4; filter: blur(9px); opacity: .45; pointer-events: none; }
+#tripBudgetCalculator .trip-budget-summary { display: flex; flex-direction: column; gap: 16px; position: static; align-self: stretch; overflow: visible; }
+#tripBudgetCalculator .tb-panel-head { display: flex; align-items: center; gap: 12px; min-width: 0; }
+#tripBudgetCalculator .tb-panel-head > div { flex: 1; min-width: 0; }
+#tripBudgetCalculator .tb-panel-head h2 { margin: 0 0 4px; font-size: 19px; line-height: 1.3; letter-spacing: -.025em; color: var(--ui-ink); }
+#tripBudgetCalculator .tb-panel-head p { margin: 0; color: var(--ui-muted); font-size: 12px; line-height: 1.5; }
+#tripBudgetCalculator .tb-orb { width: 24px; height: 24px; flex: 0 0 24px; box-sizing: content-box; padding: 13px; border: 1px solid var(--tb-edge); border-radius: 50%; color: var(--tb-pink); background: radial-gradient(circle at 40% 40%,#d98eea26,transparent); }
+#tripBudgetCalculator .tb-reset { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 7px 10px; color: var(--ui-accent); border: 1px solid var(--ui-line); background: var(--tb-field); border-radius: 10px; font: inherit; font-size: 11px; cursor: pointer; }
+#tripBudgetCalculator .tb-reset .tl-icon { width: 16px; height: 16px; }
+#tripBudgetCalculator .tb-group { min-width: 0; margin: 0; padding: 14px 16px 18px; border: 1px solid var(--ui-line); border-radius: 16px; background: var(--tb-group); }
+#tripBudgetCalculator .tb-group legend { padding: 0 8px; color: var(--ui-accent); font-size: 16px; font-weight: 650; }
+#tripBudgetCalculator .tb-group legend .tl-icon { width: 22px; height: 22px; display: inline-block; vertical-align: middle; margin-right: 10px; }
+#tripBudgetCalculator .trip-budget-form { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; }
+#tripBudgetCalculator .trip-field { min-width: 0; gap: 7px; }
+#tripBudgetCalculator .trip-field-wide { grid-column: 1 / -1; }
+#tripBudgetCalculator .trip-field label { color: var(--ui-muted); font-size: 12px; font-weight: 400; }
+#tripBudgetCalculator :is(.trip-field input,.trip-field select,#tripCurrencySelect,#tripManualRateInput) { box-sizing: border-box; width: 100%; min-width: 0; min-height: 44px; max-width: 100%; padding: 10px; border: 1px solid var(--ui-line); border-radius: 9px; background: var(--tb-field); color: var(--ui-ink); font: inherit; font-size: 13px; font-weight: 450; line-height: 1.4; text-overflow: ellipsis; }
+#tripBudgetCalculator input[type="date"] { min-inline-size: 0; }
+#tripBudgetCalculator .trip-budget-actions { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; margin: auto 0 0; padding-top: 4px; }
+#tripBudgetCalculator .trip-budget-actions .btn { display: flex; gap: 9px; min-height: 56px; padding: 12px; width: 100%; min-width: 0; border-radius: 12px; font-size: 12px; line-height: 1.4; justify-content: center; }
+#tripBudgetCalculator .tb-calculate { color: #271332; border: 1px solid #f5b8e6; background: linear-gradient(115deg,#f5b4de,#e5b3f5 60%,#f6a5d8); box-shadow: 0 0 18px #eb8dc830; }
+#tripBudgetCalculator .tb-calculate:hover { background: #f5c9eb; }
+#tripBudgetCalculator .trip-budget-actions .tl-icon { width: 20px; height: 20px; flex: 0 0 20px; }
+#tripBudgetCalculator .tb-route-link { align-self: center; padding: 6px; min-height: 36px; font: inherit; font-size: 12px; color: var(--ui-accent); text-decoration: underline; text-underline-offset: 4px; background: none; border: 0; cursor: pointer; }
+#tripBudgetCalculator .tb-private { display: flex; align-items: center; justify-content: center; gap: 9px; margin: 0; color: var(--ui-muted); font-size: 11px; line-height: 1.5; }
+#tripBudgetCalculator .tb-private .tl-icon { width: 16px; height: 16px; flex: 0 0 16px; }
+#tripBudgetCalculator .tb-date-badge { display: flex; align-items: center; gap: 8px; padding: 9px; border-radius: 10px; border: 1px solid var(--ui-line); background: var(--ui-soft); font-size: 10px; line-height: 1.5; max-width: 145px; color: var(--ui-muted); }
+#tripBudgetCalculator .tb-date-badge .tl-icon { width: 19px; height: 19px; flex: 0 0 19px; color: var(--ui-accent); }
+#tripBudgetCalculator #tripBudgetStatus { padding: 10px 12px; margin: 0; border-radius: 10px; background: var(--ui-soft); border: 1px solid var(--ui-line); color: var(--ui-muted); font-size: 12px; line-height: 1.5; }
+#tripBudgetCalculator #tripBudgetStatus.trip-budget-error { border-color: #d679a1; color: var(--tb-pink); }
+#tripBudgetCalculator .tb-total { display: flex; align-items: center; gap: 15px; padding: 22px 18px; background: var(--tb-highlight); border: 1px solid var(--tb-edge); border-radius: 16px; box-shadow: inset 0 0 24px #f1adf212; }
+#tripBudgetCalculator .tb-total-icon { color: var(--tb-pink); width: 29px; height: 29px; flex: 0 0 29px; filter: drop-shadow(0 0 10px #f28be744); }
+#tripBudgetCalculator .tb-total-content { min-width: 0; flex: 1; }
+#tripBudgetCalculator .tb-total-content > span { color: var(--ui-ink); font-size: 13px; }
+#tripBudgetCalculator #tripTotalRange { display: block; margin: 10px 0; font-size: clamp(23px,2.05vw,34px); letter-spacing: -.035em; line-height: 1.25; color: var(--ui-ink); }
+#tripBudgetCalculator .yen-range { display: inline; white-space: normal; }
+#tripBudgetCalculator .yen-amount { white-space: nowrap; color: inherit; font: inherit; }
+#tripBudgetCalculator .yen-separator { color: inherit; }
+#tripBudgetCalculator .tb-currency-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+#tripBudgetCalculator .tb-total-converted { color: var(--tb-pink); font-weight: 650; font-size: 18px; line-height: 1.4; }
+#tripBudgetCalculator .tb-currency-row label { margin-left: auto; }
+#tripBudgetCalculator #tripCurrencySelect { width: auto; min-width: 105px; font-size: 12px; }
+#tripBudgetCalculator .tb-exchange { color: var(--ui-muted); font-size: 11px; line-height: 1.5; }
+#tripBudgetCalculator #tripCurrencyStatus { margin: 0; font-size: inherit; line-height: inherit; }
+#tripBudgetCalculator .tb-exchange :is(a,button,summary) { color: var(--ui-accent); }
+#tripBudgetCalculator .tb-exchange button { font: inherit; border: 1px solid var(--ui-line); border-radius: 7px; background: var(--tb-field); padding: 7px; margin-top: 6px; cursor: pointer; min-height: 36px; }
+#tripBudgetCalculator #tripManualRate { margin-top: 4px; }
+#tripBudgetCalculator #tripManualRate summary { cursor: pointer; padding: 7px 0; }
+#tripBudgetCalculator #tripManualRate label { display: flex; align-items: center; gap: 12px; }
+#tripBudgetCalculator #tripManualRateInput { width: 140px; }
+#tripBudgetCalculator #tripManualRate p { font-size: 11px; }
+#tripBudgetCalculator .tb-breakdown { padding: 16px; background: var(--tb-group); border: 1px solid var(--ui-line); border-radius: 16px; }
+#tripBudgetCalculator .tb-breakdown-head h3 { display: flex; align-items: center; gap: 10px; margin: 0; color: var(--ui-ink); font-size: 15px; }
+#tripBudgetCalculator .tb-breakdown-head .tl-icon { width: 19px; height: 19px; color: var(--ui-accent); }
+#tripBudgetCalculator #tripSummaryRoute { margin: 7px 0 12px; font-size: 11px; line-height: 1.5; color: var(--ui-muted); }
+#tripBudgetCalculator .trip-summary-lines { margin: 0; display: grid; gap: 0; }
+/* The legacy sheet marked its old rows !important; override only these two scoped components. */
+#tripBudgetCalculator :is(.trip-summary-lines,.trip-budget-tips) > div { display: grid; grid-template-columns: 20px minmax(80px,1fr) minmax(0,1.5fr); align-items: center; gap: 5px 10px; padding: 12px 0 !important; border-bottom: 1px solid var(--ui-line) !important; }
+#tripBudgetCalculator .trip-summary-lines > div:last-child { border-bottom: 0 !important; }
+#tripBudgetCalculator .tb-line-icon { width: 20px; height: 20px; grid-row: 1 / 3; color: var(--ui-accent); }
+#tripBudgetCalculator :is(.trip-summary-lines,.trip-budget-tips) > div > span { grid-column: 2; grid-row: 1 / 3; color: var(--ui-muted); font-size: 12px; font-weight: 400; letter-spacing: 0; }
+#tripBudgetCalculator :is(.trip-summary-lines,.trip-budget-tips) b { grid-column: 3; margin: 0; font-size: 13px; line-height: 1.4; font-weight: 650; color: var(--ui-ink); white-space: normal; text-align: right; text-shadow: none; }
+#tripBudgetCalculator [data-trip-converted]:not(.tb-total-converted) { grid-column: 3; color: var(--ui-muted); text-align: right; font-size: 11px; line-height: 1.4; font-variant-numeric: tabular-nums; }
+#tripBudgetCalculator .trip-budget-tips { margin: 0; display: grid; gap: 12px; }
+#tripBudgetCalculator .trip-budget-tips > div { padding: 13px 14px !important; border: 1px solid var(--tb-edge) !important; border-radius: 12px; background: var(--tb-highlight) !important; }
+#tripBudgetCalculator .trip-budget-tips .tb-line-icon { color: var(--tb-pink); }
+#tripBudgetCalculator .trip-budget-tips p { display: flex; align-items: center; gap: 12px; margin: 0; padding: 14px; background: var(--ui-soft); border: 1px solid var(--ui-line); border-radius: 12px; color: var(--ui-muted); font-size: 11px; line-height: 1.6; }
+#tripBudgetCalculator .trip-budget-tips p .tl-icon { flex: 0 0 20px; }
+#tripBudgetCalculator .trip-summary-note { flex: 1; display: flex; align-items: center; min-height: 115px; margin: 0; padding: 24px; border: 1px solid var(--tb-edge); border-radius: 14px; background: linear-gradient(90deg,#0d182be6,#111c32bb),url('../images/home/japan-dusk-v1.webp') center 65% / cover; color: #e6e1f2; font-size: 13px; font-style: italic; line-height: 1.7; }
+#tripBudgetCalculator :is(button,select,input,summary,[tabindex]):focus-visible { outline: 3px solid var(--ui-accent); outline-offset: 3px; box-shadow: none; }
+#tripBudgetCalculator input[aria-invalid="true"] { border-color: #d36a97; }
+#tripBudgetCalculator [hidden] { display: none !important; }
+@media (max-width: 1150px) {
+  #tripBudgetCalculator .tb-layout { padding: 16px; gap: 14px; }
+  #tripBudgetCalculator .tb-panel { padding: 18px; }
+  #tripBudgetCalculator .tb-panel-head { flex-wrap: wrap; }
+  #tripBudgetCalculator .tb-panel-head h2 { font-size: 18px; }
+  #tripBudgetCalculator .tb-date-badge { max-width: none; }
+  #tripBudgetCalculator .tb-total-icon { display: none; }
+  #tripBudgetCalculator .trip-budget-actions { grid-template-columns: minmax(0,1fr); }
+}
+@media (max-width: 900px) {
+  #tripBudgetCalculator .tb-layout { grid-template-columns: minmax(0,1fr); }
+  #tripBudgetCalculator .trip-budget-actions { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  #tripBudgetCalculator #tripTotalRange { font-size: clamp(25px,5vw,36px); }
+  #tripBudgetCalculator .tb-total-icon { display: block; }
+}
+@media (max-width: 560px) {
+  #tripBudgetCalculator .tb-layout { padding: 10px; }
+  #tripBudgetCalculator .tb-panel { padding: 16px 12px; border-radius: 16px; }
+  #tripBudgetCalculator .tb-orb { padding: 9px; width: 21px; height: 21px; flex-basis: 21px; }
+  #tripBudgetCalculator .tb-panel-head h2 { font-size: 17px; }
+  #tripBudgetCalculator .tb-reset { margin-left: auto; }
+  #tripBudgetCalculator .trip-budget-form { grid-template-columns: minmax(0,1fr); }
+  #tripBudgetCalculator .tb-group { padding: 12px; }
+  #tripBudgetCalculator :is(.trip-field input,.trip-field select,#tripManualRateInput) { font-size: 16px; }
+  #tripBudgetCalculator .trip-budget-actions { grid-template-columns: minmax(0,1fr); }
+  #tripBudgetCalculator .trip-budget-actions .btn { font-size: 14px; }
+  #tripBudgetCalculator .tb-total { padding: 18px 14px; }
+  #tripBudgetCalculator .tb-total-icon { display: none; }
+  #tripBudgetCalculator .tb-breakdown { padding: 13px 10px; }
+  #tripBudgetCalculator :is(.trip-summary-lines,.trip-budget-tips) > div { grid-template-columns: 18px minmax(0,1fr); gap: 5px 9px; }
+  #tripBudgetCalculator :is(.trip-summary-lines,.trip-budget-tips) > div > span { grid-column: 2; grid-row: auto; }
+  #tripBudgetCalculator :is(.trip-summary-lines,.trip-budget-tips) b,#tripBudgetCalculator [data-trip-converted]:not(.tb-total-converted) { grid-column: 2; text-align: left; }
+  #tripBudgetCalculator .trip-summary-note { padding: 18px; }
+}
+@media (forced-colors: active) {
+  #tripBudgetCalculator :is(.tb-panel,.tb-group,.tb-total,.tb-breakdown,.trip-summary-note,.tb-date-badge),#tripBudgetCalculator .trip-budget-tips > div { background: Canvas !important; color: CanvasText; border-color: CanvasText !important; }
+  #tripBudgetCalculator .tb-calculate { background: ButtonFace; color: ButtonText; border-color: ButtonText; }
+}

@@ -2325,11 +2325,11 @@ function renderTripBudgetTips(totalRange, days, travelers) {
     tipsElement.innerHTML = `
         <div>
             <span>${t("tripPerPersonLabel")}</span>
-            <b>${formatYenRange([perPersonMin, perPersonMax])}</b>
+            <b id="tripPerPersonRange">${formatYenRange([perPersonMin, perPersonMax])}</b>
         </div>
         <div>
             <span>${t("tripPerDayLabel")}</span>
-            <b>${formatYenRange([perDayMin, perDayMax])}</b>
+            <b id="tripPerDayRange">${formatYenRange([perDayMin, perDayMax])}</b>
         </div>
         <p>${t("tripBudgetTipText")}</p>
     `;
@@ -2369,6 +2369,7 @@ function updateTripBudgetSummary() {
     people.setAttribute("aria-invalid", String(badPeople));
     const status = document.getElementById("tripBudgetStatus");
     const outOfRange = days > 60 || start.value && JSGTripBudget.day(start.value) === null || end.value && JSGTripBudget.day(end.value) === null;
+    if (outOfRange) { start.setAttribute("aria-invalid", "true"); end.setAttribute("aria-invalid", "true"); }
     const error = outOfRange ? {ru:"Укажи корректные даты поездки длительностью от 1 до 60 дней.",en:"Enter valid dates for a trip of 1–60 days.",jp:"1〜60日間の旅行となる正しい日付を入力してください。"}[window.appI18n?.getLanguage() || "ru"] : badDate || start.validity.badInput || end.validity.badInput ? c.dates : partialDate ? c.partial : badPeople ? c.people : "";
     if (status) {
         const routeDays = getSelectedRouteDays();
@@ -2381,6 +2382,7 @@ function updateTripBudgetSummary() {
         [totalElement, flightElement, stayElement, foodElement, transportElement, activitiesElement, extrasElement, routeElement, reserveElement].filter(Boolean).forEach(e => { e.textContent = "—"; });
         document.getElementById("tripBudgetTips")?.replaceChildren();
         routeTextElement.textContent = "";
+        window.dispatchEvent(new Event("jsg:trip-budget-updated"));
         return;
     }
     const model = JSGTripBudget.calculate({days, start: start.value, end: end.value, travelers,
@@ -2419,6 +2421,7 @@ function updateTripBudgetSummary() {
     routeTextElement.textContent = selectedRoute
         ? `${getLocalizedValue(selectedRoute.title)} · ${days} ${t("tripDaysUnit")} · ${travelers} ${t("tripPeopleUnit")}`
         : `${t("tripRouteCustom")} · ${days} ${t("tripDaysUnit")} · ${travelers} ${t("tripPeopleUnit")}`;
+    window.dispatchEvent(new Event("jsg:trip-budget-updated"));
 }
 
 function initTripBudgetCalculator() {
@@ -2430,6 +2433,21 @@ function initTripBudgetCalculator() {
     }
     wrapper.dataset.initialized = "true";
     renderTripBudgetOptions();
+    document.getElementById("tripBudgetForm")?.addEventListener("submit", event => {
+        event.preventDefault();
+        updateTripBudgetSummary();
+        const target = wrapper.querySelector('[aria-invalid="true"]') || document.getElementById("tripResult");
+        target?.focus({ preventScroll: true });
+        target?.scrollIntoView({ behavior: window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
+    });
+    document.getElementById("tripResetBtn")?.addEventListener("click", () => {
+        document.getElementById("tripBudgetForm").reset();
+        const defaults = { tripOriginCountry: "russia", tripOriginCity: "", tripArrivalCity: "tokyo", tripRouteSelect: "custom" };
+        for (const [id, value] of Object.entries(defaults)) document.getElementById(id).value = value;
+        renderTripBudgetOptions();
+        updateTripBudgetSummary();
+        document.getElementById("tripOriginCountry").focus({ preventScroll: true });
+    });
 
     const ids = ["tripOriginCountry", "tripOriginCity", "tripArrivalCity", "tripStartDate", "tripEndDate", "tripTravelers", "tripTravelStyle", "tripAccommodation", "tripTransportMode", "tripRouteSelect", "tripReserveSelect"];
     ids.forEach(function (id) {

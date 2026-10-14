@@ -25,6 +25,7 @@
 <link rel="stylesheet" href="assets/css/route-cards.css?v=routes-v2">
 <link rel="stylesheet" href="assets/css/travel-map.css?v=travel-map-clean-v1">
 <link rel="stylesheet" href="assets/css/travel-landing.css?v=travel-aligned-video-v1">
+<link rel="stylesheet" href="assets/css/travel-budget.css?v=budget-panel-v1">
 </head>
 <body class="site-refresh travel-page">
 
@@ -66,6 +67,13 @@
         <symbol id="tl-camera" viewBox="0 0 24 24"><path d="M3 6h4l2-3h6l2 3h4v15H3V6Z"/><circle cx="12" cy="13" r="4"/></symbol>
         <symbol id="tl-food" viewBox="0 0 24 24"><path d="M4 3v7c0 3 6 3 6 0V3M7 3v19M19 3v19m0-19c-5 3-5 10 0 10"/></symbol>
         <symbol id="tl-bag" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="14" rx="2"/><path d="M8 7V3h8v4M3 12h18M12 10v4"/></symbol>
+        <symbol id="tb-reset" viewBox="0 0 24 24"><path d="M20 8a8 8 0 1 0 0 8M20 3v5h-5"/></symbol>
+        <symbol id="tb-chart" viewBox="0 0 24 24"><path d="M5 20V12h3v8m3 0V4h3v16m3 0V8h3v12"/></symbol>
+        <symbol id="tb-wallet" viewBox="0 0 24 24"><path d="M20 8V4H6a3 3 0 0 0 0 6h15v10H6a3 3 0 0 1-3-3V7m18 6h-6v4h6"/></symbol>
+        <symbol id="tb-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 2v6m8-6v6M7 14h3m4 0h3m-10 4h3"/></symbol>
+        <symbol id="tb-person" viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21v-3a8 8 0 0 1 16 0v3H4Z"/></symbol>
+        <symbol id="tb-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 10v7m0-11v1"/></symbol>
+        <symbol id="tb-shield" viewBox="0 0 24 24"><path d="m12 2 9 4v6c0 5-9 10-9 10S3 17 3 12V6l9-4Zm-4 9 3 3 5-6"/></symbol>
     </defs></svg>
     <section class="tl-hero" aria-labelledby="travelLandingTitle">
         <img class="tl-hero-art" src="assets/images/home/japan-dusk-v1.webp" width="1536" height="1024" alt="" fetchpriority="high" decoding="async">
@@ -131,14 +139,14 @@
         <div class="container">
             <details class="ui-budget-details" id="tripBudgetDetails" data-reveal-anchor>
                 <summary><svg class="tl-icon tl-budget-icon" aria-hidden="true"><use href="#tl-budget"/></svg><span><strong data-i18n="uiTripBudget">Рассчитать бюджет поездки</strong><small data-i18n="uiTripBudgetHint">Перелёт, жильё, повседневные расходы и запас — в одном расчёте.</small></span></summary>
-            <div class="trip-budget-layout">
-                <div class="trip-budget-card">
-                    <div class="trip-budget-head">
-<h2 data-i18n="tripBudgetTitle">Рассчитай бюджет путешествия в Японию</h2>
-                        <p class="section-text" data-i18n="tripBudgetText">
-                            Выбери откуда летишь, город прилёта, даты и маршрут. Сайт покажет общий бюджет: перелёт + маршрут + запас, с поправкой на сезон.
-                        </p>
+            <div class="trip-budget-layout tb-layout" data-inline-currency>
+                <form class="trip-budget-card tb-panel" id="tripBudgetForm" novalidate>
+                    <div class="tb-panel-head">
+                        <svg class="tl-icon tb-orb" aria-hidden="true"><use href="#tl-budget"/></svg>
+                        <div><h2 data-budget-copy="parameters">Параметры поездки</h2><p data-budget-copy="parametersHint">Заполни поля, чтобы получить расчёт</p></div>
+                        <button class="tb-reset" id="tripResetBtn" type="button"><svg class="tl-icon" aria-hidden="true"><use href="#tb-reset"/></svg><span data-budget-copy="reset">Сбросить всё</span></button>
                     </div>
+                    <fieldset class="tb-group"><legend><svg class="tl-icon" aria-hidden="true"><use href="#tl-plane"/></svg><span data-budget-copy="basics">Основное</span></legend>
 <div class="trip-budget-form">
                         <div class="trip-field">
                             <label for="tripOriginCountry" data-i18n="tripOriginCountryLabel">Страна вылета</label>
@@ -164,6 +172,8 @@
                             <label for="tripTravelers" data-i18n="tripTravelersLabel">Людей</label>
                             <input id="tripTravelers" type="number" min="1" max="8" step="1" value="1" aria-describedby="tripBudgetStatus">
                         </div>
+                    </div></fieldset>
+                    <fieldset class="tb-group"><legend><svg class="tl-icon" aria-hidden="true"><use href="#tl-house"/></svg><span data-budget-copy="comfort">Стиль и комфорт</span></legend><div class="trip-budget-form">
                         <div class="trip-field">
                             <label for="tripTravelStyle" data-i18n="tripStyleLabel">Стиль поездки</label>
                             <select id="tripTravelStyle">
@@ -181,7 +191,9 @@
                                 <option value="free" data-i18n="tripAccommodationFree">Есть где жить</option>
                             </select>
                         </div>
-                        <div class="trip-field">
+                    </div></fieldset>
+                    <fieldset class="tb-group"><legend><svg class="tl-icon" aria-hidden="true"><use href="#tl-map"/></svg><span data-budget-copy="route">Маршрут</span></legend><div class="trip-budget-form">
+                        <div class="trip-field trip-field-wide">
                             <label for="tripTransportMode" data-i18n="tripTransportLabel">Передвижение</label>
                             <select id="tripTransportMode">
                                 <option value="onecity" data-i18n="tripTransportOneCity">Один город</option>
@@ -193,7 +205,9 @@
                             <label for="tripRouteSelect" data-i18n="tripRouteLabel">Маршрут</label>
                             <select id="tripRouteSelect"></select>
                         </div>
-                        <div class="trip-field">
+                    </div></fieldset>
+                    <fieldset class="tb-group"><legend><svg class="tl-icon" aria-hidden="true"><use href="#tl-bag"/></svg><span data-budget-copy="extras">Дополнительно</span></legend><div class="trip-budget-form">
+                        <div class="trip-field trip-field-wide">
                             <label for="tripReserveSelect" data-i18n="tripReserveLabel">Запас на покупки</label>
                             <select id="tripReserveSelect">
                                 <option value="0" data-i18n="tripReserveNone">Без запаса</option>
@@ -203,19 +217,24 @@
                                 <option value="120000" data-i18n="tripReserveExtra">¥120,000 — большой запас</option>
                             </select>
                         </div>
-                    </div>
+                    </div></fieldset>
 
                     <div class="trip-budget-actions">
-                        <button class="btn btn-primary" id="tripOpenSelectedRouteBtn" type="button" data-i18n="tripOpenRouteBtn">Открыть выбранный маршрут</button>
-                        <button class="btn btn-secondary" id="tripBuildOwnBtn" type="button" data-i18n="tripBuildOwnBtn">Собрать маршрут самому</button>
+                        <button class="btn btn-primary tb-calculate" type="submit"><svg class="tl-icon" aria-hidden="true"><use href="#tl-budget"/></svg><span data-budget-copy="calculate">Рассчитать бюджет</span><span aria-hidden="true">→</span></button>
+                        <button class="btn btn-secondary" id="tripBuildOwnBtn" type="button"><svg class="tl-icon" aria-hidden="true"><use href="#tl-map"/></svg><span data-i18n="tripBuildOwnBtn">Собрать маршрут самому</span></button>
                     </div>
-                </div>
+                    <button class="tb-route-link" id="tripOpenSelectedRouteBtn" type="button" data-i18n="tripOpenRouteBtn">Открыть выбранный маршрут</button>
+                    <p class="tb-private"><svg class="tl-icon" aria-hidden="true"><use href="#tb-shield"/></svg><span data-budget-copy="private">Без регистрации. Параметры поездки остаются в браузере.</span></p>
+                </form>
 
-                <aside class="trip-budget-summary" aria-live="polite">
-                    <p id="tripBudgetStatus" hidden></p>
-                    <span class="trip-summary-label" data-i18n="tripSummaryLabel">Твой примерный бюджет</span>
-                    <strong id="tripTotalRange">¥0–0</strong>
-                    <p id="tripSummaryRoute" data-i18n="tripSummaryRouteDefault">Выбери маршрут, чтобы увидеть расчёт.</p>
+                <aside class="trip-budget-summary tb-panel" aria-labelledby="tripResultTitle">
+                    <div class="tb-panel-head"><svg class="tl-icon tb-orb" aria-hidden="true"><use href="#tb-chart"/></svg><div><h2 id="tripResultTitle" data-i18n="tripSummaryLabel">Твой примерный бюджет</h2><p data-budget-copy="estimateHint">Ориентир с учётом дат и сезона</p></div><span class="tb-date-badge"><svg class="tl-icon" aria-hidden="true"><use href="#tb-calendar"/></svg><span id="tripDateBadge"></span></span></div>
+                    <p id="tripBudgetStatus" role="status" hidden></p>
+                    <div class="tb-total" tabindex="-1" id="tripResult" aria-live="polite" aria-atomic="true">
+                        <svg class="tl-icon tb-total-icon" aria-hidden="true"><use href="#tb-wallet"/></svg><div class="tb-total-content"><span data-budget-copy="total">Итого на поездку</span><strong id="tripTotalRange">¥0–0</strong><div class="tb-currency-row"><span class="tb-total-converted" data-trip-converted="tripTotalRange"></span><label><span class="site-sr-only" data-budget-copy="currency">Валюта пересчёта</span><select id="tripCurrencySelect"><option value="JPY">JPY · ¥</option><option value="USD" selected>USD · $</option><option value="RUB">RUB · ₽</option><option value="EUR">EUR · €</option><option value="KZT">KZT · ₸</option><option value="UAH">UAH · ₴</option><option value="GBP">GBP · £</option><option value="CNY">CNY · ¥</option><option value="KRW">KRW · ₩</option></select></label></div></div>
+                    </div>
+                    <div class="tb-exchange"><p id="tripCurrencyStatus" role="status"></p><button type="button" id="tripCurrencyRetry" data-budget-copy="retry" hidden>Повторить загрузку курса</button><details id="tripManualRate"><summary data-budget-copy="ownRate">Указать свой курс</summary><label><span id="tripManualLabel"></span><input id="tripManualRateInput" type="number" min="0.000000001" max="1000000" step="any" inputmode="decimal"></label><p data-budget-copy="rateHint">Пустое поле — справочный курс. Пересчёт без комиссий банка.</p></details></div>
+                    <div class="tb-breakdown"><div class="tb-breakdown-head"><h3><svg class="tl-icon" aria-hidden="true"><use href="#tb-chart"/></svg><span data-budget-copy="breakdown">Разбивка расходов</span></h3><p id="tripSummaryRoute" data-i18n="tripSummaryRouteDefault">Выбери маршрут, чтобы увидеть расчёт.</p></div>
 
                     <div class="trip-summary-lines trip-summary-lines-pro">
                         <div><span data-i18n="tripSummaryFlight">Перелёт</span><b id="tripFlightRange">¥0–0</b></div>
@@ -225,6 +244,7 @@
                         <div><span data-i18n="tripSummaryActivities">Места / билеты</span><b id="tripActivitiesRange">¥0–0</b></div>
                         <div><span data-i18n="tripSummaryExtras">Связь / страховка</span><b id="tripExtrasRange">¥0–0</b></div>
                         <div><span data-i18n="tripSummaryReserve">Запас</span><b id="tripReserveRange">¥0</b></div>
+                    </div>
                     </div>
 
                     <div class="trip-budget-tips" id="tripBudgetTips"></div>
@@ -406,9 +426,10 @@
 <script src="assets/js/trip-rates.js?v=trip-plan-v1"></script>
 <script src="assets/js/trip-budget.js?v=optional-answers-v1"></script>
 <script src="assets/js/travel-map.js?v=travel-map-clean-v1"></script>
-<script src="assets/js/travel.js?v=travel-portrait-covers-v2"></script>
+<script src="assets/js/travel.js?v=budget-panel-v1"></script>
 <script src="assets/js/site-ui.js?v=sakura-header-v1"></script>
-<script src="assets/js/visitor-tools.js?v=currency-session-v1"></script>
+<script src="assets/js/visitor-tools.js?v=budget-inline-v1"></script>
 <script src="assets/js/travel-landing.js?v=travel-aligned-video-v1"></script>
+<script src="assets/js/travel-budget-ui.js?v=budget-panel-v1"></script>
 </body>
 </html>

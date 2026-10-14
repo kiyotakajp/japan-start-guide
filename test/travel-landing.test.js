@@ -12,12 +12,12 @@ const css = await read("assets/css/travel-landing.css");
 const sources = await Promise.all([
     "server/owner-map/assets/leaflet.js", "assets/js/script.js", "assets/js/guide-catalog.js",
     "assets/js/trip-rates.js", "assets/js/trip-budget.js", "assets/js/travel-map.js",
-    "assets/js/travel.js", "assets/js/site-ui.js", "assets/js/visitor-tools.js", "assets/js/travel-landing.js"
+    "assets/js/travel.js", "assets/js/site-ui.js", "assets/js/visitor-tools.js", "assets/js/travel-landing.js", "assets/js/travel-budget-ui.js"
 ].map(read));
 const geography = JSON.parse(await read("server/owner-map/assets/geography.json"));
 const tick = () => new Promise(resolve => setTimeout(resolve, 25));
 
-async function fixture(t, hash = "") {
+async function fixture(t, hash = "", exchange = null) {
     const dom = new JSDOM(html, { url: `https://example.test/travel.html${hash}`, runScripts: "outside-only", pretendToBeVisual: true });
     const w = dom.window, d = w.document, errors = [], requests = [];
     t.after(() => { runInContext("japanMap?.remove()", dom.getInternalVMContext()); w.close(); });
@@ -27,10 +27,11 @@ async function fixture(t, hash = "") {
     w.HTMLDialogElement.prototype.showModal = function () { this.open = true; };
     w.HTMLDialogElement.prototype.close = function () { this.open = false; this.dispatchEvent(new w.Event("close")); };
     w.addEventListener("error", event => errors.push(event.error));
-    w.fetch = async url => {
+    w.fetch = async (url, options) => {
         requests.push(url);
         if (url === "/map-assets/geography.json") return { ok: true, json: async () => geography };
         assert.equal(url, "/api/exchange-rates");
+        if (exchange) return exchange(url, options);
         return { ok: true, json: async () => ({ base: "JPY", stale: false, rates: {
             RUB: { base: "JPY", quote: "RUB", rate: 0.5, date: "2026-10-12" },
             USD: { base: "JPY", quote: "USD", rate: 0.006, date: "2026-10-12" }
@@ -260,4 +261,122 @@ test("every itinerary has a distinct lightweight portrait cover with correct int
     assert.equal(paths.size,14); assert.equal(hashes.size,14);
     assert.equal(manifest.assets.length,14);
     assert.ok(totalBytes < 2_000_000);
+});
+
+test("budget panels group controls, reset defaults, calculate without navigation and keep routes usable", async t => {
+    const { w, d, errors } = await fixture(t);
+    const $ = id => d.getElementById(id);
+    const change = (id, value) => { $(id).value = value; $(id).dispatchEvent(new w.Event('change')); };
+    const form = $('tripBudgetForm');
+    assert.equal(form.querySelectorAll('fieldset').length, 4);
+    assert.equal(form.querySelectorAll('legend').length, 4);
+    for (const field of form.querySelectorAll('input,select')) assert.ok(d.querySelector(`label[for="${field.id}"]`));
+    change('tripOriginCountry','korea');
+    assert.equal($('tripOriginCity').value,'seoul');
+    change('tripStartDate','2027-04-05'); change('tripEndDate','2027-04-12');
+    change('tripTravelers','2'); change('tripTravelStyle','comfort'); change('tripReserveSelect','80000');
+    const total = $('tripTotalRange').textContent;
+    form.dispatchEvent(new w.Event('submit', { bubbles:true, cancelable:true }));
+    assert.equal(d.activeElement, $('tripResult'));
+    assert.equal($('tripTotalRange').textContent,total);
+    change('tripEndDate','2027-04-01');
+    form.dispatchEvent(new w.Event('submit', { bubbles:true, cancelable:true }));
+    assert.equal(d.activeElement, $('tripStartDate'));
+    assert.equal($('tripTotalRange').textContent,'—');
+    $('tripResetBtn').click();
+    const defaults = {tripOriginCountry:'russia',tripOriginCity:'moscow',tripArrivalCity:'tokyo',tripStartDate:'',tripEndDate:'',tripTravelers:'1',tripTravelStyle:'standard',tripAccommodation:'business',tripTransportMode:'regional',tripRouteSelect:'custom',tripReserveSelect:'30000'};
+    for (const [id,value] of Object.entries(defaults)) assert.equal($(id).value,value,id);
+    assert.notEqual($('tripTotalRange').textContent,'—');
+    assert.equal(d.activeElement,$('tripOriginCountry'));
+    change('tripRouteSelect','food-night'); $('tripOpenSelectedRouteBtn').click();
+    assert.equal(w.eval('activeRouteId'),'food-night');
+    $('tripBuildOwnBtn').click();
+    assert.equal($('buildTripSection').classList.contains('hidden-content'),false);
+    assert.deepEqual(errors,[]);
+});
+
+test("one lazy-loaded currency choice converts all ten budget ranges without duplicate buttons or altered yen totals", async t => {
+    const { w, d, requests, errors } = await fixture(t);
+    const $ = id => d.getElementById(id), budget = $('tripBudgetCalculator');
+    assert.equal(requests.filter(url=>url==='/api/exchange-rates').length,0);
+    $('tripBudgetDetails').open=true; await tick();
+    assert.equal(requests.filter(url=>url==='/api/exchange-rates').length,1);
+    assert.equal(budget.querySelectorAll('.visitor-price').length,0);
+    assert.equal(budget.querySelectorAll('[data-trip-converted]').length,10);
+    const original=$('tripTotalRange').textContent;
+    for(const code of ['USD','RUB']) {
+        $('tripCurrencySelect').value=code; $('tripCurrencySelect').dispatchEvent(new w.Event('change')); await tick();
+        const factor=code==='USD'?0.006:0.5;
+        const fmt=value=>new Intl.NumberFormat('ru-RU',{style:'currency',currency:code,maximumFractionDigits:0}).format(value);
+        for(const out of budget.querySelectorAll('[data-trip-converted]')) {
+            const values=w.JSGVisitorTools.parseYen($(out.dataset.tripConverted).textContent);
+            assert.ok(out.textContent.includes(fmt(values[0]*factor)),out.dataset.tripConverted);
+        }
+        assert.equal($('tripTotalRange').textContent,original);
+    }
+    const snapshot=w.JSGVisitorTools.getRateState(); snapshot.rates.USD.rate=999;
+    assert.equal(w.JSGVisitorTools.getRateState().rates.USD.rate,0.006);
+    for(const lang of ['en','jp','ru']) {
+        w.appI18n.changeLanguage(lang); await tick();
+        for(const node of budget.querySelectorAll('[data-budget-copy]')) {
+            assert.ok(node.textContent.trim()); if(lang!=='ru')assert.doesNotMatch(node.textContent,/[А-Яа-яЁё]/);
+        }
+        assert.equal(budget.querySelectorAll('[data-trip-converted]').length,10);
+        assert.equal(budget.querySelectorAll('.visitor-price').length,0);
+    }
+    $('tripCurrencySelect').value='JPY'; $('tripCurrencySelect').dispatchEvent(new w.Event('change'));
+    for(const node of budget.querySelectorAll('[data-trip-converted]')) assert.equal(node.hidden,true);
+    assert.equal($('tripManualRate').hidden,true);
+    assert.equal(requests.filter(url=>url==='/api/exchange-rates').length,1);
+    assert.deepEqual(errors,[]);
+});
+
+test("offline, missing, stale and manual rates never invent conversions or retain results after invalid trip input", async t => {
+    let online=false;
+    const {w,d}=await fixture(t,'#tripBudgetCalculator',async (url,options)=>{
+        assert.equal(options.credentials,'same-origin'); assert.equal(url,'/api/exchange-rates');
+        if(!online) throw new Error('offline');
+        return {ok:true,json:async()=>({base:'JPY',stale:true,rates:{USD:{rate:0.006,date:'2026-10-13'},EUR:{rate:-1,date:'2026-10-13'}}})};
+    });
+    const $=id=>d.getElementById(id),converted=()=>d.querySelector('[data-trip-converted="tripTotalRange"]').textContent;
+    assert.equal(converted(),'—'); assert.match($('tripCurrencyStatus').textContent,/недоступен/);
+    const yen=$('tripTotalRange').textContent; assert.notEqual(yen,'—');
+    $('tripManualRateInput').value='0.01'; $('tripManualRateInput').dispatchEvent(new w.Event('input'));
+    assert.match(converted(),/≈/); assert.match($('tripCurrencyStatus').textContent,/По твоему курсу/);
+    for(const value of ['0','-1','1000001']) {
+        $('tripManualRateInput').value=value; $('tripManualRateInput').dispatchEvent(new w.Event('input'));
+        assert.equal(converted(),'—'); assert.equal($('tripManualRateInput').getAttribute('aria-invalid'),'true');
+    }
+    $('tripManualRateInput').value=''; $('tripManualRateInput').dispatchEvent(new w.Event('input'));
+    online=true; $('tripCurrencyRetry').click(); await tick();
+    assert.match(converted(),/≈/); assert.match($('tripCurrencyStatus').textContent,/Сохранённый курс/);
+    assert.equal($('tripTotalRange').textContent,yen);
+    $('tripCurrencySelect').value='EUR'; $('tripCurrencySelect').dispatchEvent(new w.Event('change'));
+    assert.equal(converted(),'—');
+    $('tripCurrencySelect').value='USD'; $('tripCurrencySelect').dispatchEvent(new w.Event('change'));
+    $('tripTravelers').value='0'; $('tripTravelers').dispatchEvent(new w.Event('input'));
+    assert.equal(converted(),'—'); assert.equal($('tripTotalRange').textContent,'—');
+    $('tripResetBtn').click(); assert.match(converted(),/≈/);
+});
+
+test("budget layout wins legacy rules, stays locally scoped and includes narrow-screen and forced-color layouts", async t => {
+    const {w,d}=await fixture(t);
+    for(const link of d.querySelectorAll('link[rel="stylesheet"]')) {
+        const path=link.getAttribute('href').split('?')[0].replace(/^\/map-assets\//,'server/owner-map/assets/');
+        const style=d.createElement('style'); style.textContent=await read(path);d.head.append(style);
+    }
+    const style=selector=>w.getComputedStyle(d.querySelector(selector));
+    assert.equal(style('.tb-layout').gridTemplateColumns,'minmax(0,1.05fr) minmax(0,1fr)');
+    assert.equal(style('.tb-layout').alignItems,'stretch');
+    assert.equal(style('.tb-group .trip-budget-form').gridTemplateColumns,'repeat(2,minmax(0,1fr))');
+    assert.equal(style('.trip-summary-lines > div').display,'grid');
+    assert.equal(style('.trip-summary-lines > div').paddingTop,'12px');
+    assert.equal(style('.trip-budget-tips > div').borderRadius,'12px');
+    assert.equal(style('.trip-budget-actions .btn').minHeight,'56px');
+    const sheet=await read('assets/css/travel-budget.css');
+    assert.doesNotMatch(sheet,/\.header\b|\.nav\b|\.logo\b/);
+    assert.match(sheet,/max-width: 900px/);assert.match(sheet,/max-width: 560px/);assert.match(sheet,/forced-colors/);
+    const styles=[...d.styleSheets].at(-1);
+    function check(rules){for(const rule of rules){if(rule.selectorText)assert.ok(rule.selectorText.includes('#tripBudgetCalculator'));if(rule.cssRules)check(rule.cssRules);}}
+    check(styles.cssRules);
 });
