@@ -2,20 +2,23 @@ import type { Language } from '../lib/i18n';
 import { workGuides } from './work-content';
 import { moneyGuide } from './money-guide';
 import { visaGuides } from './visa-content';
+import { practicalGuides } from './practical-content';
+import { practicalIds } from './practical-model';
 import { visaGuideIds, type VisaTopic } from './visa-taxonomy';
 import { readingSearchText } from './expanded-content';
 
 export type Localized = Record<Language, string>;
 const l = (ru: string, en: string, jp: string): Localized => ({ ru, en, jp });
-export type Category = 'study' | 'language' | 'arrival' | 'work' | 'visa';
+export type Category = 'study' | 'language' | 'arrival' | 'work' | 'visa' | 'practical';
 export const categories = {
   study: l('Поступление', 'Admissions', '出願'),
   language: l('Японский и экзамены', 'Language & exams', '日本語・試験'),
   arrival: l('После приезда', 'After arrival', '来日後'),
   work: l('Работа', 'Work', '仕事'),
   visa: l('Визы и документы', 'Visas & documents', 'ビザ・在留手続き'),
+  practical: l('Жизнь и деньги', 'Life & money', '生活とお金'),
 };
-export const guideIds = ['admission', 'coe', 'jlpt', 'eju', 'arrival', 'daily-life', 'job-search', 'resume', 'job-offer', 'money-from-russia', ...visaGuideIds] as const;
+export const guideIds = ['admission', 'coe', 'jlpt', 'eju', 'arrival', 'daily-life', 'job-search', 'resume', 'job-offer', 'money-from-russia', ...visaGuideIds, ...practicalIds] as const;
 export type GuideId = typeof guideIds[number];
 export const isGuideId = (value: unknown): value is GuideId => typeof value === 'string' && (guideIds as readonly string[]).includes(value);
 export const guideHref = (id: GuideId) => `guide.html#${id}`;
@@ -124,6 +127,7 @@ export const guides: readonly Guide[] = [
   ...workGuides,
   moneyGuide,
   ...visaGuides,
+  ...practicalGuides,
 ];
 
 const normalize = (value: string) => value.toLocaleLowerCase().replaceAll('ё', 'е').trim();

@@ -105,6 +105,31 @@ test("repeated imports are idempotent and do not overwrite existing tasks or sav
         assert.equal((await write("post", `/api/${path}/import`).send({ items: [item] })).body.imported, 0);
     }
 });
+test("practical guide dates survive API import and repeats preserve completed tasks", async () => {
+    let saved;
+    const { app, write } = fixture((sql, params) => {
+        if (sql.includes("INSERT INTO checklist_items")) {
+            assert.match(sql, /DO NOTHING/);
+            assert.deepEqual(params.slice(0, 3), [owner, "guide-tools", "tax-calendar:resident-tax"]);
+            if (saved) return { rowCount: 0, rows: [] };
+            saved = { id: planId, category: params[1], item_key: params[2], title: params[3], completed: params[4], due_date: params[5] };
+            return { rowCount: 1, rows: [] };
+        }
+        assert.match(sql, /FROM checklist_items WHERE user_id = \$1/);
+        assert.deepEqual(params, [owner]);
+        return { rowCount: 1, rows: [saved] };
+    });
+    const task = { category: "guide-tools", itemKey: "tax-calendar:resident-tax", title: "Check my tax notice", completed: false, dueDate: "2026-11-20" };
+    assert.equal((await write("post", "/api/checklist-items/import").send({ items: [task] })).body.imported, 1);
+    const readTasks = () => request(app).get("/api/checklist-items").set("Cookie", "jsg_session=test-session");
+    assert.equal((await readTasks()).body.checklistItems[0].dueDate, "2026-11-20");
+    saved.completed = true;
+    assert.equal((await write("post", "/api/checklist-items/import").send({ items: [{ ...task, dueDate: "2026-12-01" }] })).body.imported, 0);
+    const result = (await readTasks()).body.checklistItems[0];
+    assert.equal(result.dueDate, "2026-11-20");
+    assert.equal(result.completed, true);
+});
+
 test("planner imports and writes still require authentication, trusted Origin and CSRF", async () => {
     const { app } = fixture(() => { throw new Error("Must not write"); });
     const path = "/api/checklist-items/import";

@@ -110,6 +110,42 @@
       "file": "visa-resident-rules-v2.webp",
       "prompt": "Use case: stylized-concept. Asset type: original wide editorial cover for a Japan visa reference card. Subject: A traveler with a small carry-on looking toward a modern Japanese train station departure concourse, travel documents tucked safely in a plain wallet, calm blue and peach morning light. Style: refined realistic digital illustration, soft painterly detail, light uncluttered composition, muted navy, lavender and warm blush accents matching a dark Japan Start Guide website. Framing: very wide 3:1 panorama, main subject contained in central horizontal strip, readable as a small 1200x400 banner. No typography, letters, numbers, logos, watermarks, fake stamps, flags, borders or UI. One coherent scene, not a collage.",
       "generated": "2026-10-14"
+    },
+    {
+      "id": "salary",
+      "file": "salary-v2.webp",
+      "prompt": "Use case: stylized-concept. Asset type: wide 3:1 editorial cover for Japan Start Guide article. Subject: A tidy payroll desk in a small Japanese apartment, calculator, payslip with abstract unreadable lines, pen and closed wallet, Tokyo rooftops softly visible through a window. Style: polished soft semi-realistic editorial illustration, restrained navy, lavender and warm natural accents matching a dark Japan travel website. Composition: panoramic 3:1 landscape, clear central subject in middle horizontal band, generous breathing room, low visual clutter, legible at small card size. No text, no legible numbers, no brands, no watermark, no borders or collage, not a website mockup. Distinct single scene.",
+      "generated": "2026-10-15"
+    },
+    {
+      "id": "tax-calendar",
+      "file": "tax-calendar-v2.webp",
+      "prompt": "Use case: stylized-concept. Asset type: wide 3:1 editorial cover for Japan Start Guide article. Subject: A Japanese home desk seen at a gentle angle, a paper calendar with blank grid, neatly separated payment envelopes and receipts, small desk lamp, morning light. Style: polished soft semi-realistic editorial illustration, restrained navy, lavender and warm natural accents matching a dark Japan travel website. Composition: panoramic 3:1 landscape, clear central subject in middle horizontal band, generous breathing room, low visual clutter, legible at small card size. No text, no legible numbers, no brands, no watermark, no borders or collage, not a website mockup. Distinct single scene.",
+      "generated": "2026-10-15"
+    },
+    {
+      "id": "insurance-pension",
+      "file": "insurance-pension-v2.webp",
+      "prompt": "Use case: stylized-concept. Asset type: wide 3:1 editorial cover for Japan Start Guide article. Subject: A welcoming Japanese municipal consultation counter, a visitor listening to a clerk, simple document folders and blank insurance card on the desk, calm respectful scene. Style: polished soft semi-realistic editorial illustration, restrained navy, lavender and warm natural accents matching a dark Japan travel website. Composition: panoramic 3:1 landscape, clear central subject in middle horizontal band, generous breathing room, low visual clutter, legible at small card size. No text, no legible numbers, no brands, no watermark, no borders or collage, not a website mockup. Distinct single scene.",
+      "generated": "2026-10-15"
+    },
+    {
+      "id": "attendance",
+      "file": "attendance-v2.webp",
+      "prompt": "Use case: stylized-concept. Asset type: wide 3:1 editorial cover for Japan Start Guide article. Subject: A bright Japanese language classroom, an adult student entering with notebook, empty desks in foreground, simple wall clock, green trees outside, morning light. Style: polished soft semi-realistic editorial illustration, restrained navy, lavender and warm natural accents matching a dark Japan travel website. Composition: panoramic 3:1 landscape, clear central subject in middle horizontal band, generous breathing room, low visual clutter, legible at small card size. No text, no legible numbers, no brands, no watermark, no borders or collage, not a website mockup. Distinct single scene.",
+      "generated": "2026-10-15"
+    },
+    {
+      "id": "changing-jobs",
+      "file": "changing-jobs-v2.webp",
+      "prompt": "Use case: stylized-concept. Asset type: wide 3:1 editorial cover for Japan Start Guide article. Subject: An adult professional packing a small box of desk belongings in a modern Japanese office, laptop closed, city view in soft late afternoon light, quiet new beginning. Style: polished soft semi-realistic editorial illustration, restrained navy, lavender and warm natural accents matching a dark Japan travel website. Composition: panoramic 3:1 landscape, clear central subject in middle horizontal band, generous breathing room, low visual clutter, legible at small card size. No text, no legible numbers, no brands, no watermark, no borders or collage, not a website mockup. Distinct single scene.",
+      "generated": "2026-10-15"
+    },
+    {
+      "id": "leaving-japan",
+      "file": "leaving-japan-v2.webp",
+      "prompt": "Use case: stylized-concept. Asset type: wide 3:1 editorial cover for Japan Start Guide article. Subject: A neatly packed suitcase beside a Japanese apartment doorway, house keys and organized document folder on a low console, warm daylight, calm final preparations. Style: polished soft semi-realistic editorial illustration, restrained navy, lavender and warm natural accents matching a dark Japan travel website. Composition: panoramic 3:1 landscape, clear central subject in middle horizontal band, generous breathing room, low visual clutter, legible at small card size. No text, no legible numbers, no brands, no watermark, no borders or collage, not a website mockup. Distinct single scene.",
+      "generated": "2026-10-15"
     }
   ]
 }

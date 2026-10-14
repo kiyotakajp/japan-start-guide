@@ -45,7 +45,7 @@ test('all guides have distinct IDs, complete localized copy, assets, dates and o
     for (const source of guide.sources) {
       const url = new URL(source.url);
       assert.equal(url.protocol, 'https:');
-      assert.ok(['www.studyinjapan.go.jp', 'www.jlpt.jp', 'www.jasso.go.jp', 'www.mofa.go.jp', 'www.moj.go.jp', 'www.fsa.go.jp', 'www.mhlw.go.jp', 'www.hellowork.mhlw.go.jp', 'www.check-roudou.mhlw.go.jp', 'sbibankllc.ru', 'www.jp-bank.japanpost.jp', 'www.nta.go.jp', 'www.ru.emb-japan.go.jp', 'www.ssw.go.jp'].includes(url.hostname));
+      assert.ok(['www.studyinjapan.go.jp', 'www.jlpt.jp', 'www.jasso.go.jp', 'www.mofa.go.jp', 'www.moj.go.jp', 'www.fsa.go.jp', 'www.mhlw.go.jp', 'www.hellowork.mhlw.go.jp', 'www.check-roudou.mhlw.go.jp', 'sbibankllc.ru', 'www.jp-bank.japanpost.jp', 'www.nta.go.jp', 'www.ru.emb-japan.go.jp', 'www.ssw.go.jp', 'www.nenkin.go.jp', 'www.foreign.city.shinjuku.lg.jp', 'www.city.shinjuku.lg.jp', 'www.kyoukaikenpo.or.jp', 'studyinjapan.go.jp'].includes(url.hostname));
     }
   }
 });

@@ -378,6 +378,7 @@ html[data-theme="dark"] .dashboard-stage-row[data-stage="personal"] { --stage-co
 .account-reference .dashboard-next-action p { margin: 0 0 12px; color: var(--ui-muted); font-size: .8125rem; line-height: 1.6; }
 .account-reference .dashboard-next-action .btn { min-height: 44px; max-width: 100%; padding: 10px 14px; font-size: .8125rem; white-space: normal; }
 .account-reference #checklistList > article:focus { outline: 2px solid var(--ui-accent); outline-offset: 3px; }
+.account-reference #guideSalaryScenario { margin-bottom: 18px; }
 @media (forced-colors:active) {
     .dashboard-metrics button, .dashboard-material-grid a, .dashboard-document-marker { border: 1px solid CanvasText; }
     .dashboard-expenses progress { accent-color: Highlight; }

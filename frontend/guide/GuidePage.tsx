@@ -10,6 +10,8 @@ import { GuideFeedback } from './GuideFeedback';
 import { guideReading, readingCopy } from './expanded-content';
 import { referenceChecked } from './reference-model';
 import { ResumeDownloads } from './ResumeDownloads';
+import { PracticalTools, practicalToolLabel } from './PracticalTools';
+import { isPracticalId } from './practical-model';
 import { isVisaTopic, visaHubCopy, visaHubHref, visaTopics, type VisaTopic } from './visa-taxonomy';
 
 function Article({ guide, status, onSave }: { guide: Guide; status: GuideSaveStatus; onSave: () => void }) {
@@ -25,7 +27,7 @@ function Article({ guide, status, onSave }: { guide: Guide; status: GuideSaveSta
     heading?.scrollIntoView({ block: 'start', behavior: 'auto' });
   }
   return <article className="guide-article" aria-labelledby="guide-heading">
-    <a className="guide-back" href={guide.visaTopic ? visaHubHref(guide.visaTopic) : '#guides'}>← {guide.visaTopic ? visaTopics[guide.visaTopic][language] : c.back}</a>
+    <a className="guide-back" href={guide.visaTopic ? visaHubHref(guide.visaTopic) : guide.category === 'practical' ? '#life' : '#guides'}>← {guide.visaTopic ? visaTopics[guide.visaTopic][language] : guide.category === 'practical' ? categories.practical[language] : c.back}</a>
     <header className="guide-article-head">
       <div><p className="guide-kicker">{categories[guide.category][language]}</p>
         <h1 id="guide-heading" tabIndex={-1}>{guide.title[language]}</h1>
@@ -44,8 +46,10 @@ function Article({ guide, status, onSave }: { guide: Guide; status: GuideSaveSta
           <p className="guide-kicker">{r.contents}</p>
           <ol>{reading.sections.map((section, index) => <li key={section.id}><button type="button" onClick={() => jumpTo(section.id)}><span aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>{section.title[language]}</button></li>)}</ol>
           {guide.id === 'resume' && <button type="button" className="guide-toc-download" onClick={() => jumpTo('downloads')}>↓ {r.documents}</button>}
+          {isPracticalId(guide.id) && <button type="button" className="guide-toc-download" onClick={() => jumpTo('tool')}>↓ {practicalToolLabel[language]}</button>}
         </nav>
         {guide.id === 'resume' && <ResumeDownloads />}
+        <PracticalTools id={guide.id} />
         {reading.sections.map((section, index) => <section className="guide-reference-section" key={section.id} aria-labelledby={`guide-section-${section.id}`}>
           <h2 id={`guide-section-${section.id}`} tabIndex={-1}><span aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>{section.title[language]}</h2>
           {section.lead && <p className="guide-reference-lead">{section.lead[language]}</p>}
@@ -105,7 +109,9 @@ export function GuidePage() {
     const sync = () => {
       let hash = ''; try { hash = decodeURIComponent(window.location.hash.slice(1)); } catch { hash = 'invalid'; }
       const topic = hash.startsWith('visas/') ? hash.slice(6) : '';
-      if (hash === 'visas' || isVisaTopic(topic)) {
+      if (hash === 'life') {
+        setCategory('practical'); setVisaTopic('all'); setQuery(''); setSelected('');
+      } else if (hash === 'visas' || isVisaTopic(topic)) {
         setCategory('visa'); setVisaTopic(isVisaTopic(topic) ? topic : 'all'); setQuery(''); setSelected('');
       } else {
         if (!hash || hash === 'guides') { setCategory('all'); setVisaTopic('all'); }
@@ -129,7 +135,7 @@ export function GuidePage() {
   const items = filterGuides(query, category, language, visaTopic);
   const chooseCategory = (next: Category | 'all') => {
     setCategory(next); setVisaTopic('all');
-    window.history.replaceState(null, '', next === 'visa' ? '#visas' : '#guides');
+    window.history.replaceState(null, '', next === 'visa' ? '#visas' : next === 'practical' ? '#life' : '#guides');
   };
   const chooseVisaTopic = (next: VisaTopic | 'all') => {
     setVisaTopic(next);

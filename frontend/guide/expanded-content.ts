@@ -6,8 +6,9 @@ import { lifeReading } from './life-reference';
 import { workReading } from './work-reference';
 import { moneyReading } from './money-guide';
 import { visaReading } from './visa-content';
+import { practicalReading } from './practical-content';
 
-export const guideReading: Record<GuideId, GuideReading> = { ...studyReading, ...lifeReading, ...workReading, 'money-from-russia': moneyReading, ...visaReading };
+export const guideReading: Record<GuideId, GuideReading> = { ...studyReading, ...lifeReading, ...workReading, 'money-from-russia': moneyReading, ...visaReading, ...practicalReading };
 
 // Shared inventory keeps search and translation-completeness checks in sync.
 export function readingFields(reading: GuideReading): Localized[] {
