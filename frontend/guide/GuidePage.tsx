@@ -3,14 +3,15 @@ import { usePreferences } from '../lib/i18n';
 import { categories, filterGuides, guideHref, guides, isGuideId } from './content';
 import type { Category, Guide } from './content';
 import { guideCopy } from './copy';
-import { saveGuide } from './save';
-import type { SaveResult } from './save';
+import { useGuideSaves } from './useGuideSaves';
+import type { GuideSaveStatus } from './useGuideSaves';
+import { GuideCard } from './GuideCard';
 import { GuideFeedback } from './GuideFeedback';
 import { guideReading, readingCopy } from './expanded-content';
 import { referenceChecked } from './reference-model';
 import { ResumeDownloads } from './ResumeDownloads';
 
-function Article({ guide }: { guide: Guide }) {
+function Article({ guide, status, onSave }: { guide: Guide; status: GuideSaveStatus; onSave: () => void }) {
   const { language } = usePreferences();
   const c = guideCopy[language];
   const reading = guideReading[guide.id];
@@ -20,19 +21,6 @@ function Article({ guide }: { guide: Guide }) {
     const heading = document.getElementById(`guide-section-${id}`);
     heading?.focus({ preventScroll: true });
     heading?.scrollIntoView({ block: 'start', behavior: 'auto' });
-  }
-  const [status, setStatus] = useState<SaveResult | 'saving' | null>(null);
-  const controller = useRef<AbortController | null>(null);
-  useEffect(() => () => controller.current?.abort(), []);
-  async function save() {
-    if (controller.current) return;
-    const request = new AbortController(); controller.current = request;
-    const timeout = setTimeout(() => request.abort(), 15000);
-    setStatus('saving');
-    try {
-      const result = await saveGuide(guide, language, request.signal);
-      setStatus(result);
-    } finally { clearTimeout(timeout); controller.current = null; }
   }
   return <article className="guide-article" aria-labelledby="guide-heading">
     <a className="guide-back" href="#guides">← {c.back}</a>
@@ -87,7 +75,7 @@ function Article({ guide }: { guide: Guide }) {
         </details>}
         <p className="guide-caution">{guide.caution[language]}</p>
         <div className="guide-actions"><a className="btn btn-primary" href={guide.action.href}>{guide.action.title[language]} →</a>
-          <button className="btn btn-secondary" type="button" disabled={status === 'saving' || status === 'saved'} onClick={save}>{status === 'saving' ? c.saving : status === 'saved' ? c.saved : c.save}</button>
+          <button className="btn btn-secondary" type="button" disabled={status === 'saving' || status === 'saved'} onClick={onSave}>{status === 'saving' ? c.saving : status === 'saved' ? c.saved : c.save}</button>
         </div>
         <div className="guide-save-status" role="status" aria-live="polite">{status && status !== 'saving' && <p>{c[status]} {status !== 'failed' && <a href="account.html#saved">{c.account} →</a>}</p>}</div>
         <GuideFeedback guide={guide} />
@@ -105,7 +93,7 @@ function Article({ guide }: { guide: Guide }) {
 export function GuidePage() {
   const { language } = usePreferences();
   const c = guideCopy[language];
-  const r = readingCopy[language];
+  const { statuses, save } = useGuideSaves(language);
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState<Category | 'all'>('all');
   const [selected, setSelected] = useState('');
@@ -128,22 +116,18 @@ export function GuidePage() {
   }, [selected, article]);
   const items = filterGuides(query, category, language);
   const reset = () => { setCategory('all'); setQuery(''); };
-  return <main id="siteMain" tabIndex={-1} className="guide-main"><div className="container">
-    {article ? <Article guide={article} key={article.id} /> : <>
-      <header className="guide-hub-heading"><div><p className="guide-kicker">{c.kicker}</p><h1 id="guide-hub-title" tabIndex={-1}>{c.title}</h1><p>{c.intro}</p></div><a className="guide-back" href="personal-route.html">{language === 'ru' ? 'Мой маршрут' : language === 'en' ? 'My route' : 'マイルート'} ↗</a></header>
+  return <main id="siteMain" tabIndex={-1} className={`guide-main ${article ? 'guide-detail-view' : 'guide-hub-view'}`}><div className="container">
+    {article ? <Article guide={article} key={article.id} status={statuses[article.id]} onSave={() => { void save(article); }} /> : <>
+      <header className="guide-hub-heading"><div><p className="guide-kicker">{c.kicker}</p><h1 id="guide-hub-title" tabIndex={-1}>{c.title}</h1><p>{c.intro}</p></div><div className="guide-heading-aside"><span lang="ja" aria-hidden="true">一歩ずつ、日本へ</span><p>{c.smallSteps}</p><a className="guide-back" href="personal-route.html">{language === 'ru' ? 'Мой маршрут' : language === 'en' ? 'My route' : 'マイルート'} ↗</a></div></header>
       {selected && <p role="status" className="guide-caution">{c.missing}</p>}
       <section className="guide-filters" aria-label={c.search}>
-        <label htmlFor="guide-search">{c.search}</label>
-        <div className="guide-search-row"><input id="guide-search" type="search" autoComplete="off" maxLength={160} value={query} onChange={event => setQuery(event.target.value)} placeholder={c.placeholder} />{(query || category !== 'all') && <button type="button" onClick={reset}>{c.reset}</button>}</div>
         <div className="guide-chips" role="group" aria-label={c.all}>{(['all', ...Object.keys(categories)] as const).map(key => <button key={key} type="button" aria-pressed={category === key} onClick={() => setCategory(key as Category | 'all')}>{key === 'all' ? c.all : categories[key as Category][language]}</button>)}</div>
+        <div className="guide-search-row"><label className="guide-visually-hidden" htmlFor="guide-search">{c.search}</label><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.7"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/></svg><input id="guide-search" type="search" autoComplete="off" maxLength={160} value={query} onChange={event => setQuery(event.target.value)} placeholder={c.placeholder} /></div>
       </section>
-      <p className="guide-count" role="status" aria-live="polite">{c.found} {items.length}</p>
-      <div className="guide-grid" id="guides">{items.map(guide => <a className={`guide-card guide-card-${guide.category}`} href={guideHref(guide.id)} key={guide.id}>
-        <img src={guide.image} alt="" width="1200" height="400" loading="lazy" decoding="async" />
-        <div><span className="guide-kicker">{categories[guide.category][language]}</span><h2>{guide.title[language]}</h2><p className="guide-card-topics">{guideReading[guide.id].topics[language]}</p><span className="guide-card-count">{guideReading[guide.id].sections.length} {r.sections}</span><span className="guide-card-action">{r.read} <span aria-hidden="true">→</span></span></div>
-      </a>)}</div>
+      <div className="guide-results-bar"><p className="guide-count" role="status" aria-live="polite">{c.found} {items.length}</p>{(query || category !== 'all') && <button className="guide-reset" type="button" onClick={reset}>{c.reset} <span aria-hidden="true">×</span></button>}</div>
+      <div className="guide-grid" id="guides">{items.map(guide => <GuideCard key={guide.id} guide={guide} status={statuses[guide.id]} onSave={() => { void save(guide); }} />)}</div>
       {!items.length && <div className="guide-empty"><p>{c.empty}</p><button className="btn btn-secondary" type="button" onClick={reset}>{c.reset}</button></div>}
-      <p className="guide-meta guide-disclaimer">{c.note}</p>
+      <div className="guide-meta guide-disclaimer"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-11v1"/></svg><p>{c.note}</p></div>
     </>}
   </div></main>;
 }

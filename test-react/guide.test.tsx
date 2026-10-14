@@ -64,13 +64,15 @@ test('guide artwork is unique, lightweight and covers its frame without letterbo
   assert.equal(hashes.size, guides.length, 'No duplicate image data under different filenames');
   assert.ok(total < 650_000);
   const view = render(<App page="guide" />);
-  for (const image of view.container.querySelectorAll('.guide-card > img')) {
+  const images = view.container.querySelectorAll('.guide-card-media > img');
+  assert.equal(images.length, guides.length);
+  for (const image of images) {
     assert.equal(image.getAttribute('width'), '1200');
     assert.equal(image.getAttribute('height'), '400');
     assert.equal(image.getAttribute('alt'), '');
   }
   const css = await readFile('frontend/guide/guide.css', 'utf8');
-  for (const selector of ['.guide-card > img', '.guide-article-head img', '.guide-related img']) {
+  for (const selector of ['.guide-hub-view .guide-card-media img', '.guide-article-head img', '.guide-related img']) {
     const rule = css.slice(css.indexOf(selector)).split('}')[0]!;
     assert.match(rule, /object-fit: cover/);
   }
@@ -410,4 +412,96 @@ test('all guide IDs are in the dedicated account filter, separate from schools',
   assert.equal(saved(items, 'schools').length, 2);
   assert.equal(saved(items, 'guides', 'resume')[0]!.itemKey, 'guide:resume');
   assert.equal(saved([{ itemType: 'study', itemKey: 'guide:unknown', title: 'Fake' }], 'guides').length, 0);
+});
+
+test('editorial cards have separate accessible bookmarks, complete topic lists and intact destinations in all languages', () => {
+  let requests = 0;
+  globalThis.fetch = async () => { requests++; throw new Error('No automatic requests'); };
+  const view = render(<App page="guide" />);
+  for (const language of ['ru', 'en', 'jp'] as const) {
+    fireEvent.click(view.getByRole('button', { name: {ru:'Русский',en:'English',jp:'日本語'}[language] }));
+    assert.equal(view.getByRole('heading', {level:1}).textContent, guideCopy[language].title);
+    for (const guide of guides) {
+      const card = view.container.querySelector(`[data-guide-card="${guide.id}"]`)!;
+      const link = card.querySelector<HTMLAnchorElement>('.guide-card')!;
+      assert.equal(link.getAttribute('href'), `guide.html#${guide.id}`);
+      assert.equal(link.querySelector('button,a,input'), null, 'No nested interactive elements');
+      assert.equal(link.getAttribute('aria-labelledby'), card.querySelector('h2')!.id);
+      assert.equal(card.querySelector('h2')!.textContent, guide.title[language]);
+      assert.equal(card.querySelector('.guide-card-category')!.textContent, categories[guide.category][language]);
+      assert.deepEqual([...card.querySelectorAll('.guide-card-topics li')].map(li=>li.textContent),guideReading[guide.id].topics[language].split(/[·・]/).map(item=>item.trim()));
+      assert.ok(card.querySelector('.guide-card-bookmark')!.getAttribute('aria-label')!.includes(guide.title[language]));
+      assert.equal(card.querySelector('.guide-card-bookmark')!.getAttribute('data-saved'),'false');
+    }
+    const ids = [...view.container.querySelectorAll('[id]')].map(node=>node.id);
+    assert.equal(new Set(ids).size,ids.length);
+  }
+  assert.equal(requests,0);
+});
+
+test('card save is explicit and shared with its article, survives filters, and never double-posts', async () => {
+  const calls: string[] = [];
+  globalThis.fetch = async url => { calls.push(String(url)); return String(url)==='/api/auth/me' ? json({user:{},csrfToken:'test'}) : json({savedItem:{}},201); };
+  const view = render(<App page="guide" />);
+  const bookmark = () => view.container.querySelector<HTMLButtonElement>('[data-guide-card="admission"] .guide-card-bookmark')!;
+  await act(async () => { fireEvent.click(bookmark()); fireEvent.click(bookmark()); });
+  assert.deepEqual(calls,['/api/auth/me','/api/saved-items']);
+  assert.equal(bookmark().disabled,true);
+  assert.equal(bookmark().dataset.saved,'true');
+  assert.equal(w.location.hash,'','Saving does not open the article');
+  fireEvent.click(view.getByRole('button',{name:'Работа'}));
+  fireEvent.click(view.getByRole('button',{name:'Все темы'}));
+  assert.equal(bookmark().dataset.saved,'true');
+  await go('admission');
+  assert.equal((view.getByRole('button',{name:guideCopy.ru.saved}) as HTMLButtonElement).disabled,true);
+  fireEvent.click(view.getByRole('button',{name:'English'}));
+  await go('guides');
+  assert.equal(bookmark().disabled,true);
+  assert.ok(bookmark().getAttribute('aria-label')!.startsWith(guideCopy.en.saved));
+  assert.equal(calls.length,2);
+});
+
+test('unsuccessful bookmark saves stay retryable and never show a filled icon; requests abort on unmount', async () => {
+  globalThis.fetch = async () => json({},401);
+  const view = render(<App page="guide" />);
+  const button=view.container.querySelector<HTMLButtonElement>('[data-guide-card="coe"] .guide-card-bookmark')!;
+  await act(async()=>fireEvent.click(button));
+  assert.equal(button.dataset.saved,'false');assert.equal(button.disabled,false);
+  assert.ok(view.container.querySelector('#guide-card-status-coe')!.textContent!.includes(guideCopy.ru.login));
+  globalThis.fetch = async () => { throw new Error('offline'); };
+  await act(async()=>fireEvent.click(button));
+  assert.equal(button.dataset.saved,'false');assert.equal(button.disabled,false);
+  assert.ok(view.container.querySelector('#guide-card-status-coe')!.textContent!.includes(guideCopy.ru.failed));
+  let pending: AbortSignal | null = null;
+  globalThis.fetch = async (_url,options) => new Promise<Response>((_resolve,reject)=>{
+    pending=options?.signal ?? null;
+    pending?.addEventListener('abort',()=>reject(new Error('aborted')),{once:true});
+  });
+  fireEvent.click(button);
+  assert.equal(button.disabled,true);
+  assert.ok(pending);
+  await act(async()=>view.unmount());
+  assert.equal((pending as AbortSignal).aborted,true);
+});
+
+test('guide presentation is compact, responsive, theme-aware and does not restyle shared navigation', async () => {
+  const css = await readFile('frontend/guide/guide.css','utf8');
+  const source = css.slice(css.indexOf('/* Editorial guide hub.'));
+  assert.doesNotMatch(source,/\.header\b|\.nav\b|\.logo\b|\.lang-btn\b/);
+  assert.match(source,/aspect-ratio: 2\.65 \/ 1/);
+  assert.match(source,/max-width:1100px/);assert.match(source,/max-width:600px/);
+  assert.match(source,/prefers-reduced-motion/);assert.match(source,/forced-colors/);
+  assert.match(source,/data-theme="dark"/);
+  await readFile('assets/images/home/japan-dusk-v1.webp');
+  const preview = new JSDOM(renderToString(<App page="guide" />));
+  const d = preview.window.document;
+  const style = d.createElement('style');style.textContent=css;d.head.append(style);
+  const computed=(selector:string)=>preview.window.getComputedStyle(d.querySelector(selector)!);
+  assert.equal(computed('.guide-grid').gridTemplateColumns,'repeat(3,minmax(0,1fr))');
+  assert.equal(computed('.guide-card-media').aspectRatio,'2.65 / 1');
+  assert.equal(computed('.guide-card-media img').objectFit,'cover');
+  assert.equal(computed('.guide-card-action').marginTop,'auto');
+  assert.equal(computed('.guide-card-bookmark').position,'absolute');
+  assert.equal(computed('.guide-search-row').minWidth,'220px');
+  preview.window.close();
 });
