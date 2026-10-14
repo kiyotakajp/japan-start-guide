@@ -182,6 +182,26 @@ test('money article deep link, review date, translations and contents work witho
   assert.equal(view.container.querySelector('time')?.dateTime, referenceChecked);
 });
 
+test('ATB cash-withdrawal experience is anonymous, dated and distinct from bank guarantees and SWIFT', () => {
+  const section = moneyReading.sections.find(section => section.id === 'cards-services')!;
+  const experience = section.rows![0]!;
+  assert.match(experience.term.ru, /Практический опыт.*UnionPay АТБ.*Seven Bank/);
+  assert.match(experience.text.ru, /14\.10\.2026.*ежемесячно.*Seven Bank.*без проблем/);
+  assert.match(experience.text.ru, /не официальная гарантия.*Валюта счёта, комиссии и лимиты не уточнены/);
+  assert.match(experience.text.ru, /оплату покупок и SWIFT-переводы этот опыт не подтверждает/);
+  assert.match(experience.text.en, /14 October 2026.*monthly cash withdrawals.*one card.*not an official bank guarantee/);
+  assert.match(experience.text.jp, /2026年10月14日.*毎月.*公式保証ではありません/);
+  assert.match(moneyReading.sections.find(section => section.id === 'transfer-channels')!.example!.ru, /АТБ.*подтвердить не удалось/);
+  w.history.replaceState(null, '', '/guide.html#money-from-russia');
+  const view = render(<App page="guide" />);
+  for (const language of ['ru', 'en', 'jp'] as const) {
+    fireEvent.click(view.getByRole('button', { name: {ru:'Русский',en:'English',jp:'日本語'}[language] }));
+    assert.ok(view.getByText(experience.term[language]));
+    assert.ok(view.getByText(experience.text[language]));
+    assert.ok(filterGuides('UnionPay', 'arrival', language).some(guide => guide.id === moneyGuide.id));
+  }
+});
+
 test('money guide saves with its own allowlisted identifier and no sensitive fields', async () => {
   const bodies: string[] = [];
   globalThis.fetch = async (url, options) => {
