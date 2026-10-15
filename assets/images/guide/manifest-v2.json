@@ -1,0 +1,151 @@
+{
+  "generator": "Built-in image_gen",
+  "date": "2026-10-04",
+  "version": 2,
+  "note": "One original scene per guide, with distinct subjects and compositions in a shared navy/lavender editorial palette. Conceptual illustrations, not photographs of real schools, offices, people or official procedures. Optimized to 1200 x 400 WebP; originals retained in Codex generated_images. Version 1 files and prompts are preserved in manifest-v1.json. Later additions have their own review/generation dates below.",
+  "assets": [
+    {
+      "id": "money-from-russia",
+      "file": "money-from-russia-v2.webp",
+      "date": "2026-10-14",
+      "generator": "Built-in image_gen",
+      "note": "Original conceptual illustration, not a bank advertisement. Optimized to 1200 x 400 WebP; no existing cover replaced.",
+      "prompt": "Use case: stylized-concept. Asset type: wide editorial website article cover for a Japan living guide, final display 1200x400. Primary request: a calm illustration about arranging money and bank transfers when moving to Japan. Scene: modest Japanese apartment desk beside a window with a soft-focus Tokyo evening skyline. Subject: an open household budget notebook with abstract non-legible entries, calculator, plain bank envelope, neutral unbranded bank card and a small discreet fan of stylized yen notes. Style: polished painterly semi-realistic editorial illustration, soft natural detail, coherent navy lavender warm peach palette. Composition: panoramic 3:1 landscape, all essential objects within central horizontal band, generous space around the still life, designed to remain readable as small card thumbnail. Lighting: airy soft dusk with a warm desk light, not dark, not oversaturated. Constraints: no people, no legible lettering or numbers, no bank logos, no flags, no watermark, no charts, no promotional claims, no luxury piles of cash. This is only the cover illustration, no website UI or text."
+    },
+    {
+      "id": "admission",
+      "file": "admission-v2.webp",
+      "prompt": "Use case: illustration-story. Asset type: ONE finished wide editorial website cover, not a UI mockup and not a collage. Landscape 3:1 canvas. Sophisticated painterly semi-realistic illustration with clear large forms and subtle texture, contemporary Japan. The website palette is midnight navy, muted indigo and lavender, with the scene-specific accent described below. Keep the main subject clearly readable at 380px thumbnail width, balanced across the central horizontal band with modest breathing room. Rich yet restrained lighting, not photoreal stock imagery and not plastic toy rendering. No readable text, no letters, numbers, logos, watermarks, signatures or official seals. Do not add sakura branches, vases, Mount Fuji, pagodas or repeated stationery still-life props. The scene must be recognizably distinct, not a recolored variant of another topic. Scene: school admission. Eye-level view looking through the open gate of a welcoming fictional modern Japanese university campus, a broad walkway leading toward a warmly lit brick-and-glass academic entrance. One young adult seen from behind carrying a simple folder approaches the entrance, small in the composition. Architecture and the sense of a first step into study dominate; no desks or close-up paper. Evening light with warm peach highlights, quiet green trees."
+    },
+    {
+      "id": "coe",
+      "file": "coe-v2.webp",
+      "prompt": "Use case: illustration-story. Asset type: ONE finished wide editorial website cover, not a UI mockup and not a collage. Landscape 3:1 canvas. Sophisticated painterly semi-realistic illustration with clear large forms and subtle texture, contemporary Japan. The website palette is midnight navy, muted indigo and lavender, with the scene-specific accent described below. Keep the main subject clearly readable at 380px thumbnail width, balanced across the central horizontal band with modest breathing room. Rich yet restrained lighting, not photoreal stock imagery and not plastic toy rendering. No readable text, no letters, numbers, logos, watermarks, signatures or official seals. Do not add sakura branches, vases, Mount Fuji, pagodas or repeated stationery still-life props. The scene must be recognizably distinct, not a recolored variant of another topic. Scene: immigration and travel documents. A close three-quarter view of a traveler's unbranded navy passport booklet and a cabin suitcase by a large airport-terminal window, with a parked passenger aircraft and a softly lit boarding corridor beyond. No document text or country emblems, no approval stamp, no ticket closeup. A cool blue and cyan night airport palette. Airport scale and the aircraft silhouette dominate, distinctly not an office or campus."
+    },
+    {
+      "id": "jlpt",
+      "file": "jlpt-v2.webp",
+      "prompt": "Use case: illustration-story. Asset type: ONE finished wide editorial website cover, not a UI mockup and not a collage. Landscape 3:1 canvas. Sophisticated painterly semi-realistic illustration with clear large forms and subtle texture, contemporary Japan. The website palette is midnight navy, muted indigo and lavender, with the scene-specific accent described below. Keep the main subject clearly readable at 380px thumbnail width, balanced across the central horizontal band with modest breathing room. Rich yet restrained lighting, not photoreal stock imagery and not plastic toy rendering. No readable text, no letters, numbers, logos, watermarks, signatures or official seals. Do not add sakura branches, vases, Mount Fuji, pagodas or repeated stationery still-life props. The scene must be recognizably distinct, not a recolored variant of another topic. Scene: learning Japanese listening and reading skills. Intimate side-on portrait composition of an adult learner wearing over-ear headphones, reading an open language-study book in a quiet Japanese library booth. Warm pool of amber light around the face and book, tall dark shelves softly receding behind. Only one person, no desk paperwork, no numeric level labels, no legible glyphs. A readable silhouette of headphones and focused study is the central focal point."
+    },
+    {
+      "id": "eju",
+      "file": "eju-v2.webp",
+      "prompt": "Use case: illustration-story. Asset type: ONE finished wide editorial website cover, not a UI mockup and not a collage. Landscape 3:1 canvas. Sophisticated painterly semi-realistic illustration with clear large forms and subtle texture, contemporary Japan. The website palette is midnight navy, muted indigo and lavender, with the scene-specific accent described below. Keep the main subject clearly readable at 380px thumbnail width, balanced across the central horizontal band with modest breathing room. Rich yet restrained lighting, not photoreal stock imagery and not plastic toy rendering. No readable text, no letters, numbers, logos, watermarks, signatures or official seals. Do not add sakura branches, vases, Mount Fuji, pagodas or repeated stationery still-life props. The scene must be recognizably distinct, not a recolored variant of another topic. Scene: university entrance examination. Elevated diagonal view over an orderly Japanese examination room, several spaced single desks and adult candidates writing quietly, one desk in the foreground, tall windows casting cool morning light diagonally across the room. Emphasize the geometry of separated desks and a supervised formal exam environment, not a cozy library and no headphones. Cool lavender and pale mint palette, no readable papers or numbers."
+    },
+    {
+      "id": "arrival",
+      "file": "arrival-v2.webp",
+      "prompt": "Use case: illustration-story. Asset type: ONE finished wide editorial website cover, not a UI mockup and not a collage. Landscape 3:1 canvas. Sophisticated painterly semi-realistic illustration with clear large forms and subtle texture, contemporary Japan. The website palette is midnight navy, muted indigo and lavender, with the scene-specific accent described below. Keep the main subject clearly readable at 380px thumbnail width, balanced across the central horizontal band with modest breathing room. Rich yet restrained lighting, not photoreal stock imagery and not plastic toy rendering. No readable text, no letters, numbers, logos, watermarks, signatures or official seals. Do not add sakura branches, vases, Mount Fuji, pagodas or repeated stationery still-life props. The scene must be recognizably distinct, not a recolored variant of another topic. Scene: first municipal procedures after moving. Wide front-facing view inside a calm contemporary Japanese city hall, a helpful staff member behind a warmly lit service counter and one adult visitor with a small backpack asking a question. Clear architectural counter and waiting-area shapes, a subtle location-pin pictogram on a wall without text. Neutral cream, teal and lavender. No airport, no passport close-up, no paper flat lay."
+    },
+    {
+      "id": "daily-life",
+      "file": "daily-life-v2.webp",
+      "prompt": "Use case: illustration-story. Asset type: ONE finished wide editorial website cover, not a UI mockup and not a collage. Landscape 3:1 canvas. Sophisticated painterly semi-realistic illustration with clear large forms and subtle texture, contemporary Japan. The website palette is midnight navy, muted indigo and lavender, with the scene-specific accent described below. Keep the main subject clearly readable at 380px thumbnail width, balanced across the central horizontal band with modest breathing room. Rich yet restrained lighting, not photoreal stock imagery and not plastic toy rendering. No readable text, no letters, numbers, logos, watermarks, signatures or official seals. Do not add sakura branches, vases, Mount Fuji, pagodas or repeated stationery still-life props. The scene must be recognizably distinct, not a recolored variant of another topic. Scene: settling into a home in Japan. Warm cutaway-like interior view through an open doorway into a small contemporary Japanese apartment, two moving boxes on the floor, a key on a low entry shelf, a smartphone resting beside it, a compact kitchenette and soft window light. No people, no contracts, no generic cityscape, no travel bag. Cozy rose and amber accents with indigo shadows. Moving-in and everyday home life must be obvious."
+    },
+    {
+      "id": "job-search",
+      "file": "job-search-v2.webp",
+      "prompt": "Use case: illustration-story. Asset type: ONE finished wide editorial website cover, not a UI mockup and not a collage. Landscape 3:1 canvas. Sophisticated painterly semi-realistic illustration with clear large forms and subtle texture, contemporary Japan. The website palette is midnight navy, muted indigo and lavender, with the scene-specific accent described below. Keep the main subject clearly readable at 380px thumbnail width, balanced across the central horizontal band with modest breathing room. Rich yet restrained lighting, not photoreal stock imagery and not plastic toy rendering. No readable text, no letters, numbers, logos, watermarks, signatures or official seals. Do not add sakura branches, vases, Mount Fuji, pagodas or repeated stationery still-life props. The scene must be recognizably distinct, not a recolored variant of another topic. Scene: looking for a job in Japan. A young adult professional seen from behind on a pedestrian bridge looking toward several modern office buildings, with three small luminous map-pin symbols above distinct buildings suggesting possible employers. A simple business bag at their side. Wide low-angle urban composition, blue hour, navy architecture with restrained cyan lights and lavender sky. No laptop, no papers, no magnifying glass, no desk, no guaranteed-job symbolism."
+    },
+    {
+      "id": "resume",
+      "file": "resume-v2.webp",
+      "prompt": "Use case: illustration-story. Asset type: ONE finished wide editorial website cover, not a UI mockup and not a collage. Landscape 3:1 canvas. Sophisticated painterly semi-realistic illustration with clear large forms and subtle texture, contemporary Japan. The website palette is midnight navy, muted indigo and lavender, with the scene-specific accent described below. Keep the main subject clearly readable at 380px thumbnail width, balanced across the central horizontal band with modest breathing room. Rich yet restrained lighting, not photoreal stock imagery and not plastic toy rendering. No readable text, no letters, numbers, logos, watermarks, signatures or official seals. Do not add sakura branches, vases, Mount Fuji, pagodas or repeated stationery still-life props. The scene must be recognizably distinct, not a recolored variant of another topic. Scene: writing a Japanese resume. Close over-the-shoulder view of one person's hands at a laptop keyboard, with the screen displaying a clean fictional CV layout: a small blank portrait placeholder, a timeline and simple abstract horizontal text bars, absolutely no readable letters. A minimal home workspace, no scattered papers or folders. Screen is the large focal point, muted violet and soft cool blue lighting. Only laptop and hands in focus, background quiet."
+    },
+    {
+      "id": "job-offer",
+      "file": "job-offer-v2.webp",
+      "prompt": "Use case: illustration-story. Asset type: ONE finished wide editorial website cover, not a UI mockup and not a collage. Landscape 3:1 canvas. Sophisticated painterly semi-realistic illustration with clear large forms and subtle texture, contemporary Japan. The website palette is midnight navy, muted indigo and lavender, with the scene-specific accent described below. Keep the main subject clearly readable at 380px thumbnail width, balanced across the central horizontal band with modest breathing room. Rich yet restrained lighting, not photoreal stock imagery and not plastic toy rendering. No readable text, no letters, numbers, logos, watermarks, signatures or official seals. Do not add sakura branches, vases, Mount Fuji, pagodas or repeated stationery still-life props. The scene must be recognizably distinct, not a recolored variant of another topic. Scene: discussing employment conditions before accepting a job. Side-on wide illustration of two adults seated across a small meeting-room table, one calmly pointing at a single contract sheet while the other listens and considers. An understated wall clock and frosted glass suggest working time and an office. No handshake, no signing, no approval stamp, no magnifying glass. Warm copper and amber light with navy/lavender shadows. Human conversation and careful review dominate, not a stationery still life."
+    },
+    {
+      "id": "visa-basics",
+      "file": "visa-basics-v2.webp",
+      "prompt": "Use case: stylized-concept. Asset type: original wide editorial cover for a Japan visa reference card. Subject: A quiet contemporary Japanese airport arrival hall at blue hour, a visitor holding a plain closed passport at waist level, spacious glass architecture and distant Tokyo skyline, calm sense of choosing a new direction. Style: refined realistic digital illustration, soft painterly detail, light uncluttered composition, muted navy, lavender and warm blush accents matching a dark Japan Start Guide website. Framing: very wide 3:1 panorama, main subject contained in central horizontal strip, readable as a small 1200x400 banner. No typography, letters, numbers, logos, watermarks, fake stamps, flags, borders or UI. One coherent scene, not a collage.",
+      "generated": "2026-10-14"
+    },
+    {
+      "id": "visa-study-travel",
+      "file": "visa-study-travel-v2.webp",
+      "prompt": "Use case: stylized-concept. Asset type: original wide editorial cover for a Japan visa reference card. Subject: A Japanese university courtyard in soft spring daylight, an international student with a backpack walking under a few cherry branches toward a modern academic building, travel suitcase discreetly nearby. Style: refined realistic digital illustration, soft painterly detail, light uncluttered composition, muted navy, lavender and warm blush accents matching a dark Japan Start Guide website. Framing: very wide 3:1 panorama, main subject contained in central horizontal strip, readable as a small 1200x400 banner. No typography, letters, numbers, logos, watermarks, fake stamps, flags, borders or UI. One coherent scene, not a collage.",
+      "generated": "2026-10-14"
+    },
+    {
+      "id": "visa-work",
+      "file": "visa-work-v2.webp",
+      "prompt": "Use case: stylized-concept. Asset type: original wide editorial cover for a Japan visa reference card. Subject: Two professionals discussing a laptop and technical blueprint in an airy Japanese office, city skyline through broad windows, gentle daylight, human-scale professional atmosphere. Style: refined realistic digital illustration, soft painterly detail, light uncluttered composition, muted navy, lavender and warm blush accents matching a dark Japan Start Guide website. Framing: very wide 3:1 panorama, main subject contained in central horizontal strip, readable as a small 1200x400 banner. No typography, letters, numbers, logos, watermarks, fake stamps, flags, borders or UI. One coherent scene, not a collage.",
+      "generated": "2026-10-14"
+    },
+    {
+      "id": "visa-family",
+      "file": "visa-family-v2.webp",
+      "prompt": "Use case: stylized-concept. Asset type: original wide editorial cover for a Japan visa reference card. Subject: A small international family of two adults and a young child walking together along a peaceful Japanese residential lane beside a park, soft morning light, welcoming everyday scene. Style: refined realistic digital illustration, soft painterly detail, light uncluttered composition, muted navy, lavender and warm blush accents matching a dark Japan Start Guide website. Framing: very wide 3:1 panorama, main subject contained in central horizontal strip, readable as a small 1200x400 banner. No typography, letters, numbers, logos, watermarks, fake stamps, flags, borders or UI. One coherent scene, not a collage.",
+      "generated": "2026-10-14"
+    },
+    {
+      "id": "visa-talent-business",
+      "file": "visa-talent-business-v2.webp",
+      "prompt": "Use case: stylized-concept. Asset type: original wide editorial cover for a Japan visa reference card. Subject: An entrepreneur's tidy Japanese coworking studio, open laptop with abstract non-legible charts, model prototype on table, large windows over Yokohama harbor, soft lavender blue twilight. Style: refined realistic digital illustration, soft painterly detail, light uncluttered composition, muted navy, lavender and warm blush accents matching a dark Japan Start Guide website. Framing: very wide 3:1 panorama, main subject contained in central horizontal strip, readable as a small 1200x400 banner. No typography, letters, numbers, logos, watermarks, fake stamps, flags, borders or UI. One coherent scene, not a collage.",
+      "generated": "2026-10-14"
+    },
+    {
+      "id": "visa-permanent",
+      "file": "visa-permanent-v2.webp",
+      "prompt": "Use case: stylized-concept. Asset type: original wide editorial cover for a Japan visa reference card. Subject: A settled Japanese neighborhood with a small warmly lit home, potted plants and bicycle at the entrance, mature flowering tree and tranquil street, feeling of putting down roots. Style: refined realistic digital illustration, soft painterly detail, light uncluttered composition, muted navy, lavender and warm blush accents matching a dark Japan Start Guide website. Framing: very wide 3:1 panorama, main subject contained in central horizontal strip, readable as a small 1200x400 banner. No typography, letters, numbers, logos, watermarks, fake stamps, flags, borders or UI. One coherent scene, not a collage.",
+      "generated": "2026-10-14"
+    },
+    {
+      "id": "visa-documents",
+      "file": "visa-documents-v2.webp",
+      "prompt": "Use case: stylized-concept. Asset type: original wide editorial cover for a Japan visa reference card. Subject: Organized desk by a Japanese apartment window, plain unmarked passport cover, orderly cream document folders, pen and paper clips, single sakura sprig, soft natural daylight; no readable personal information. Style: refined realistic digital illustration, soft painterly detail, light uncluttered composition, muted navy, lavender and warm blush accents matching a dark Japan Start Guide website. Framing: very wide 3:1 panorama, main subject contained in central horizontal strip, readable as a small 1200x400 banner. No typography, letters, numbers, logos, watermarks, fake stamps, flags, borders or UI. One coherent scene, not a collage.",
+      "generated": "2026-10-14"
+    },
+    {
+      "id": "visa-renewal",
+      "file": "visa-renewal-v2.webp",
+      "prompt": "Use case: stylized-concept. Asset type: original wide editorial cover for a Japan visa reference card. Subject: A tidy wall calendar with blank squares and a softly colored marked date, document folder and pen on a desk, Japanese urban window in the background, editorial still life about planning ahead, no readable text. Style: refined realistic digital illustration, soft painterly detail, light uncluttered composition, muted navy, lavender and warm blush accents matching a dark Japan Start Guide website. Framing: very wide 3:1 panorama, main subject contained in central horizontal strip, readable as a small 1200x400 banner. No typography, letters, numbers, logos, watermarks, fake stamps, flags, borders or UI. One coherent scene, not a collage.",
+      "generated": "2026-10-14"
+    },
+    {
+      "id": "visa-resident-rules",
+      "file": "visa-resident-rules-v2.webp",
+      "prompt": "Use case: stylized-concept. Asset type: original wide editorial cover for a Japan visa reference card. Subject: A traveler with a small carry-on looking toward a modern Japanese train station departure concourse, travel documents tucked safely in a plain wallet, calm blue and peach morning light. Style: refined realistic digital illustration, soft painterly detail, light uncluttered composition, muted navy, lavender and warm blush accents matching a dark Japan Start Guide website. Framing: very wide 3:1 panorama, main subject contained in central horizontal strip, readable as a small 1200x400 banner. No typography, letters, numbers, logos, watermarks, fake stamps, flags, borders or UI. One coherent scene, not a collage.",
+      "generated": "2026-10-14"
+    },
+    {
+      "id": "salary",
+      "file": "salary-v2.webp",
+      "prompt": "Use case: stylized-concept. Asset type: wide 3:1 editorial cover for Japan Start Guide article. Subject: A tidy payroll desk in a small Japanese apartment, calculator, payslip with abstract unreadable lines, pen and closed wallet, Tokyo rooftops softly visible through a window. Style: polished soft semi-realistic editorial illustration, restrained navy, lavender and warm natural accents matching a dark Japan travel website. Composition: panoramic 3:1 landscape, clear central subject in middle horizontal band, generous breathing room, low visual clutter, legible at small card size. No text, no legible numbers, no brands, no watermark, no borders or collage, not a website mockup. Distinct single scene.",
+      "generated": "2026-10-15"
+    },
+    {
+      "id": "tax-calendar",
+      "file": "tax-calendar-v2.webp",
+      "prompt": "Use case: stylized-concept. Asset type: wide 3:1 editorial cover for Japan Start Guide article. Subject: A Japanese home desk seen at a gentle angle, a paper calendar with blank grid, neatly separated payment envelopes and receipts, small desk lamp, morning light. Style: polished soft semi-realistic editorial illustration, restrained navy, lavender and warm natural accents matching a dark Japan travel website. Composition: panoramic 3:1 landscape, clear central subject in middle horizontal band, generous breathing room, low visual clutter, legible at small card size. No text, no legible numbers, no brands, no watermark, no borders or collage, not a website mockup. Distinct single scene.",
+      "generated": "2026-10-15"
+    },
+    {
+      "id": "insurance-pension",
+      "file": "insurance-pension-v2.webp",
+      "prompt": "Use case: stylized-concept. Asset type: wide 3:1 editorial cover for Japan Start Guide article. Subject: A welcoming Japanese municipal consultation counter, a visitor listening to a clerk, simple document folders and blank insurance card on the desk, calm respectful scene. Style: polished soft semi-realistic editorial illustration, restrained navy, lavender and warm natural accents matching a dark Japan travel website. Composition: panoramic 3:1 landscape, clear central subject in middle horizontal band, generous breathing room, low visual clutter, legible at small card size. No text, no legible numbers, no brands, no watermark, no borders or collage, not a website mockup. Distinct single scene.",
+      "generated": "2026-10-15"
+    },
+    {
+      "id": "attendance",
+      "file": "attendance-v2.webp",
+      "prompt": "Use case: stylized-concept. Asset type: wide 3:1 editorial cover for Japan Start Guide article. Subject: A bright Japanese language classroom, an adult student entering with notebook, empty desks in foreground, simple wall clock, green trees outside, morning light. Style: polished soft semi-realistic editorial illustration, restrained navy, lavender and warm natural accents matching a dark Japan travel website. Composition: panoramic 3:1 landscape, clear central subject in middle horizontal band, generous breathing room, low visual clutter, legible at small card size. No text, no legible numbers, no brands, no watermark, no borders or collage, not a website mockup. Distinct single scene.",
+      "generated": "2026-10-15"
+    },
+    {
+      "id": "changing-jobs",
+      "file": "changing-jobs-v2.webp",
+      "prompt": "Use case: stylized-concept. Asset type: wide 3:1 editorial cover for Japan Start Guide article. Subject: An adult professional packing a small box of desk belongings in a modern Japanese office, laptop closed, city view in soft late afternoon light, quiet new beginning. Style: polished soft semi-realistic editorial illustration, restrained navy, lavender and warm natural accents matching a dark Japan travel website. Composition: panoramic 3:1 landscape, clear central subject in middle horizontal band, generous breathing room, low visual clutter, legible at small card size. No text, no legible numbers, no brands, no watermark, no borders or collage, not a website mockup. Distinct single scene.",
+      "generated": "2026-10-15"
+    },
+    {
+      "id": "leaving-japan",
+      "file": "leaving-japan-v2.webp",
+      "prompt": "Use case: stylized-concept. Asset type: wide 3:1 editorial cover for Japan Start Guide article. Subject: A neatly packed suitcase beside a Japanese apartment doorway, house keys and organized document folder on a low console, warm daylight, calm final preparations. Style: polished soft semi-realistic editorial illustration, restrained navy, lavender and warm natural accents matching a dark Japan travel website. Composition: panoramic 3:1 landscape, clear central subject in middle horizontal band, generous breathing room, low visual clutter, legible at small card size. No text, no legible numbers, no brands, no watermark, no borders or collage, not a website mockup. Distinct single scene.",
+      "generated": "2026-10-15"
+    }
+  ]
+}

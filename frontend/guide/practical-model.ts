@@ -41,7 +41,7 @@ export const row = (term: Localized, text: Localized) => ({ term, text });
 export const fact = (value: Localized, label: Localized) => ({ value, label });
 export const asPracticalReading = (e: PracticalEntry): GuideReading => ({ ...e, checked: practicalChecked, intro: e.summary });
 export const asPracticalGuide = (e: PracticalEntry): Guide => ({
-  id: e.id, category: 'practical', image: `assets/images/guide/${e.id}-v2.webp`, checked: practicalChecked,
+  id: e.id, category: 'practical', image: `assets/images/guide/${e.id}-v3.webp`, checked: practicalChecked,
   title: e.title, summary: e.summary, audience: l('Для учёбы, работы и жизни в Японии', 'For study, work and life in Japan', '留学・仕事・日本での生活に'),
   steps: e.checklist.map((text, i) => ({ title: l(`Шаг ${i + 1}`, `Step ${i + 1}`, `ステップ${i + 1}`), text })),
   detail: { title: l('Как использовать этот материал', 'Using this guide', 'このガイドの使い方'), text: l('Прочитай нужные разделы, заполни инструмент своими данными и сохрани выбранные дела. Даты в планировщике — твой план, а не подтверждение официального срока. Документы, My Number и банковские реквизиты сюда загружать не нужно.', 'Read the relevant sections, enter your own figures and save selected tasks. Planner dates are your plan, not confirmation of a statutory deadline. Do not upload documents, My Number or bank details.', '必要な解説を読み、自分の数値を入力し、選んだタスクを保存できます。計画の日付は法定期限の確認にはなりません。書類・マイナンバー・銀行情報のアップロードは不要です。') },

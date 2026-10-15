@@ -16,7 +16,7 @@ export const moneySources = {
 };
 
 export const moneyGuide: Guide = {
-  id: 'money-from-russia', category: 'arrival', image: 'assets/images/guide/money-from-russia-v2.webp', checked: moneyChecked,
+  id: 'money-from-russia', category: 'arrival', image: 'assets/images/guide/money-from-russia-v3.webp', checked: moneyChecked,
   title: l('Деньги из России: переводы и банки', 'Money from Russia: transfers & banks', 'ロシアからの送金と日本の銀行'),
   summary: l('Как оплатить школу, подготовить деньги на первое время и разобраться с банковскими ограничениями.', 'Paying tuition, preparing an arrival reserve and understanding banking restrictions.', '学費の支払い、来日直後の資金、銀行の制限を整理します。'),
   audience: l('Для переезда из России и помощи семьи', 'For moves from Russia and family support', 'ロシアからの移住・家族の支援に'),

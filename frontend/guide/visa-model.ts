@@ -60,7 +60,7 @@ export const fact = (value: Localized, label: Localized) => ({ value, label });
 export function asVisaGuide(entry: VisaEntry): Guide {
   return {
     id: entry.id, category: 'visa', visaTopic: entry.topic,
-    image: `assets/images/guide/${entry.id}-v2.webp`, checked: visaChecked,
+    image: `assets/images/guide/${entry.id}-v3.webp`, checked: visaChecked,
     title: entry.title, summary: entry.summary,
     audience: l('Для планирования поездки и жизни в Японии', 'For planning travel and life in Japan', '渡航と日本での生活を計画する方へ'),
     steps: entry.checklist.map((text, index) => ({ title: l(`Шаг ${index + 1}`, `Step ${index + 1}`, `ステップ${index + 1}`), text })),

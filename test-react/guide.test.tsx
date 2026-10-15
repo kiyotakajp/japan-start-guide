@@ -52,18 +52,21 @@ test('all guides have distinct IDs, complete localized copy, assets, dates and o
 
 test('guide artwork is unique, lightweight and covers its frame without letterboxing', async () => {
   const manifest = JSON.parse(await readFile('assets/images/guide/manifest.json', 'utf8'));
+  assert.equal(manifest.version, 3);
+  assert.equal(manifest.assets.length, guides.length);
+  assert.deepEqual(new Set(manifest.assets.map((entry: { id: string }) => entry.id)), new Set(guideIds));
   assert.equal(new Set(guides.map(guide => guide.image)).size, guides.length);
   const hashes = new Set<string>();
   let total = 0;
   for (const guide of guides) {
-    assert.equal(guide.image, `assets/images/guide/${guide.id}-v2.webp`);
+    assert.equal(guide.image, `assets/images/guide/${guide.id}-v3.webp`);
     const asset = await readFile(guide.image);
     assert.equal(asset.toString('ascii', 0, 4), 'RIFF');
     assert.equal(asset.toString('ascii', 8, 12), 'WEBP');
     assert.ok(asset.length < 100_000);
     total += asset.length;
     hashes.add(createHash('sha256').update(asset).digest('hex'));
-    assert.equal(manifest.assets.find((entry: { id: string }) => entry.id === guide.id)?.file, `${guide.id}-v2.webp`);
+    assert.equal(manifest.assets.find((entry: { id: string }) => entry.id === guide.id)?.file, `${guide.id}-v3.webp`);
   }
   assert.equal(hashes.size, guides.length, 'No duplicate image data under different filenames');
   assert.ok(total < guides.length * 65_000, 'Keep the mean artwork payload below 65 KB per article');

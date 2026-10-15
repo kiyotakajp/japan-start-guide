@@ -93,13 +93,13 @@ test("landing copy, disclosure labels and saved progress survive RU EN JP switch
 test("landing styles and assets are page-scoped, responsive and do not replace the header", async () => {
     const d = new JSDOM(html).window.document;
     assert.ok(d.querySelector('link[href="assets/css/site-ui.css?v=sakura-header-v1"]'));
-    assert.ok(d.querySelector('link[href="assets/css/move-landing.css?v=move-landing-v1"]'));
+    assert.ok(d.querySelector('link[href="assets/css/move-landing.css?v=guide-art-v3"]'));
     assert.doesNotMatch(styles, /\.(?:header|logo|nav|theme-toggle|lang-buttons)\b|:root\s*\{/);
     assert.match(styles, /@media\(max-width:600px\)/);
     assert.match(styles, /@media\(forced-colors:active\)/);
     assert.match(styles, /object-fit: cover/);
     for (const node of d.querySelectorAll('a[href^="#"]')) assert.ok(d.querySelector(node.getAttribute("href")), node.outerHTML);
-    for (const asset of ["assets/images/move/study-goal-card.webp", "assets/images/move/work-goal-card.webp", "assets/images/home/japan-dusk-v1.webp", "assets/images/guide/arrival-v2.webp"]) assert.ok((await stat(new URL(`../${asset}`, import.meta.url))).size > 1000);
+    for (const asset of ["assets/images/move/study-goal-card.webp", "assets/images/move/work-goal-card.webp", "assets/images/home/japan-dusk-v1.webp", "assets/images/guide/arrival-v3.webp"]) assert.ok((await stat(new URL(`../${asset}`, import.meta.url))).size > 1000);
     const ids = [...d.querySelectorAll("[id]")].map(node => node.id);
     assert.equal(ids.length, new Set(ids).size, "no duplicate anchors");
     assert.equal(d.querySelectorAll('h1').length, 1);
