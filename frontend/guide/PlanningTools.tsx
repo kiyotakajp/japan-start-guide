@@ -1,6 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { usePreferences } from '../lib/i18n';
-import { l, sources, type ReferenceSource } from './reference-model';
+import { l, sources } from './reference-model';
+import { SourceLinks, SaveMessage, PrintButton } from './PlanningShared';
+import { AfterSchool } from './AfterSchool';
+import { EverydayJapanese } from './EverydayJapanese';
+import { WorkProblems } from './WorkProblems';
 import { visaSources } from './visa-model';
 import { plannerIds, plannerTitles, plannerIntros, planningChecked, documentCases, documentList, documentNotes, documentSources, fundingLabels, type PlannerId, type DocumentCase, type Funding } from './planning-documents';
 import { calendarSteps, buildCalendar, dateKindLabels, type CalendarMode } from './planning-calendar';
@@ -9,31 +13,14 @@ import { savePlannerTasks, type ToolResult } from './practical-api';
 import { urgentCases, urgentSources } from './urgent-help';
 
 function ToolIcon({ index }: { index: number }) {
+  if (index > 2) return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">{index === 3 ? <><path d="m2 8 10-5 10 5-10 5L2 8Zm4 2v7c4 3 8 3 12 0v-7M22 8v8"/></> : index === 4 ? <><path d="M4 3h16v13H9l-5 5V3Zm4 5h8m-8 4h5"/></> : <><rect x="3" y="7" width="18" height="14" rx="3"/><path d="M8 7V3h8v4M3 12h18m-9-2v5"/></>}</svg>;
   return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">{index === 0 ? <><path d="M7 3h10l3 3v15H4V3h3m2 6h6M9 13h6M9 17h6M6 9h.1M6 13h.1M6 17h.1" /></> : index === 1 ? <><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 2v6m10-6v6M3 11h18m-14 4h3m4 0h3m-10 3h3"/></> : <><path d="M12 3 3 7v5c0 5 9 10 9 10s9-5 9-10V7L12 3Z"/><path d="M12 7v7m0 3v.1"/></>}</svg>;
 }
-export function PlanningLinks() {
+export function PlanningLinks({ ids = plannerIds }: { ids?: readonly PlannerId[] }) {
   const { language } = usePreferences();
-  return <section className="planning-hub" aria-label={l('Практические инструменты', 'Practical tools', '準備ツール')[language]}>{plannerIds.map((id, index) => <a className={`planning-link planning-color-${index}`} href={`#${id}`} key={id}>
-    <span className="planning-icon"><ToolIcon index={index}/></span><span><strong>{plannerTitles[id][language]}</strong><span>{plannerIntros[id][language]}</span></span><span aria-hidden="true">↗</span>
+  return <section className="planning-hub" aria-label={l('Практические инструменты', 'Practical tools', '準備ツール')[language]}>{ids.map(id => <a className={`planning-link planning-color-${plannerIds.indexOf(id)}`} href={`#${id}`} key={id}>
+    <span className="planning-icon"><ToolIcon index={plannerIds.indexOf(id)}/></span><span><strong>{plannerTitles[id][language]}</strong><span>{plannerIntros[id][language]}</span></span><span aria-hidden="true">↗</span>
   </a>)}</section>;
-}
-function SourceLinks({ items }: { items: ReferenceSource[] }) {
-  return <div className="planning-sources">{items.map(s => <a key={s.url} href={s.url} target="_blank" rel="noopener noreferrer">{s.title} ↗</a>)}</div>;
-}
-function SaveMessage({ status }: { status: ToolResult | '' }) {
-  const { language } = usePreferences();
-  const messages = {
-    saved: l('Добавлено в «Мои дела». Уже существующие задачи и их отметки не изменены.', 'Added to My tasks. Existing tasks and completion marks were preserved.', '「やること」に追加しました。既存の項目・完了状態は変更していません。'),
-    login: l('Войди в кабинет, чтобы добавить дела. До перехода можно распечатать этот список.', 'Sign in to add tasks. You can print this list before leaving.', '項目を追加するにはログインしてください。移動前に印刷もできます。'),
-    failed: l('Не удалось подтвердить сохранение. Попробуй ещё раз — повтор не создаст дубликаты.', 'Could not confirm saving. Retry safely without duplicating tasks.', '保存を確認できませんでした。再試行しても重複登録されません。'),
-    limit: l('Не удалось добавить дела: проверь доступное место в кабинете.', 'Could not add tasks: check account capacity.', '追加できませんでした。マイページの保存上限を確認してください。'),
-    empty: l('Нет выбранных дел.', 'No tasks selected.', '項目が選ばれていません。'),
-  };
-  return <p className="planning-status no-print" role="status" aria-live="polite">{status && <>{messages[status][language]} <a href="account.html#tasks">{l('Мои дела', 'My tasks', 'やること')[language]} →</a></>}</p>;
-}
-function PrintButton() {
-  const { language } = usePreferences();
-  return <button type="button" className="btn btn-secondary no-print" onClick={() => window.print()}>{l('Печать / сохранить PDF', 'Print / save PDF', '印刷・PDF保存')[language]}</button>;
 }
 function DocumentsTool() {
   const { language } = usePreferences();
@@ -127,14 +114,14 @@ function UrgentTool() {
       <h3>{l('Что подготовить', 'What to prepare', '準備するもの')[language]}</h3><p>{entry.bring[language]}</p>
       <div className="planning-contact"><h3>{l('Куда обратиться', 'Who to contact', '相談先')[language]}</h3><p>{entry.contact[language]}</p>{entry.phone && <a href={`tel:${entry.phone}`}>{l('Позвонить', 'Call', '電話する')[language]} · {entry.phone}</a>}</div>
       <div className="planning-phrase"><span className="guide-kicker">{l('Покажи или прочитай', 'Show or read aloud', '見せる・読み上げる')[language]}</span><p lang="ja">{entry.phrase}</p><small lang="ja">{entry.reading}</small><p>{entry.meaning[language]}</p></div>
-      <SourceLinks items={entry.sources}/><div className="planning-actions"><a className="btn btn-secondary" href={`#${entry.related}`}>{l('Подробнее в гиде', 'Read the guide', 'ガイドで詳しく')[language]} →</a><PrintButton/></div>
+      <SourceLinks items={entry.sources}/><div className="planning-actions"><a className="btn btn-secondary" href={entry.id === 'employer' ? '#work-problems' : `#${entry.related}`}>{l('Подробнее в гиде', 'Read the guide', 'ガイドで詳しく')[language]} →</a><PrintButton/></div>
     </article></div></>;
 }
 export function PlanningPage({ id }: { id: PlannerId }) {
   const { language } = usePreferences();
   return <article className="guide-planner"><a className="guide-back no-print" href="#guides">← {l('Все материалы', 'All guides', 'ガイド一覧')[language]}</a>
-    <header className="planning-heading"><p className="guide-kicker">{l('Не просто прочитать — сделать', 'From reading to action', '読むだけでなく行動へ')[language]}</p><h1 id="guide-planner-heading" tabIndex={-1}>{plannerTitles[id][language]}</h1><p>{plannerIntros[id][language]}</p><small>{l('Источники проверены', 'Sources reviewed', '出典確認日')[language]}: <time dateTime={planningChecked}>15.10.2026</time></small></header>
+    <header className="planning-heading"><p className="guide-kicker">{l('Не просто прочитать — сделать', 'From reading to action', '読むだけでなく行動へ')[language]}</p><h1 id="guide-planner-heading" tabIndex={-1}>{plannerTitles[id][language]}</h1><p>{plannerIntros[id][language]}</p><small>{id === 'everyday-japanese' ? l('Материал обновлён', 'Material updated', '更新日')[language] : l('Источники проверены', 'Sources reviewed', '出典確認日')[language]}: <time dateTime={planningChecked}>15.10.2026</time></small></header>
     <nav className="planning-nav no-print" aria-label={l('Инструменты гида', 'Guide tools', 'ガイドのツール')[language]}>{plannerIds.map(x => <a key={x} href={`#${x}`} aria-current={id === x ? 'page' : undefined}>{plannerTitles[x][language]}</a>)}</nav>
-    {id === 'documents-helper' ? <DocumentsTool/> : id === 'preparation-calendar' ? <CalendarTool/> : <UrgentTool/>}
+    {id === 'documents-helper' ? <DocumentsTool/> : id === 'preparation-calendar' ? <CalendarTool/> : id === 'urgent-help' ? <UrgentTool/> : id === 'after-school' ? <AfterSchool/> : id === 'everyday-japanese' ? <EverydayJapanese/> : <WorkProblems/>}
   </article>;
 }

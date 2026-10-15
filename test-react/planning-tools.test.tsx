@@ -6,6 +6,11 @@ import { plannerIds, plannerTitles, documentCases, documentList, documentSources
 import { calendarSteps, shiftMonths, buildCalendar, foldCalendarLine } from '../frontend/guide/planning-calendar';
 import { savePlannerTasks } from '../frontend/guide/practical-api';
 import { urgentCases } from '../frontend/guide/urgent-help';
+import { schoolPaths } from '../frontend/guide/after-school';
+import { japaneseScenes } from '../frontend/guide/everyday-japanese';
+import { workScenarios } from '../frontend/guide/work-problems';
+import { filterPlannerIds } from '../frontend/guide/planning-documents';
+import { isGuideId } from '../frontend/guide/content';
 
 const dom = new JSDOM('<!doctype html><html><body></body></html>', { url:'https://guide.example/guide.html', pretendToBeVisual:true, virtualConsole:new VirtualConsole() });
 const w = dom.window;
@@ -18,6 +23,106 @@ const originalFetch = globalThis.fetch;
 afterEach(() => {cleanup(); w.localStorage.clear(); w.history.replaceState(null,'','/guide.html'); globalThis.fetch = originalFetch;});
 const open = (id:string) => {w.history.replaceState(null,'',`/guide.html#${id}`); return render(<App page="guide"/>);};
 const json = (body:unknown, status=200) => new Response(JSON.stringify(body),{status,headers:{'Content-Type':'application/json'}});
+
+test('new learning and workplace data is complete, original, localized and uses stable task identities', () => {
+  assert.equal(schoolPaths.length,4); assert.equal(workScenarios.length,3);
+  for (const p of schoolPaths) {
+    assert.ok(isGuideId(p.related)); assert.ok(p.sources.length);
+    for(const lang of ['ru','en','jp'] as const) for(const value of [p.title,p.fit,p.duration,p.entry,p.cost,p.limit,...p.steps]) assert.ok(value[lang].trim());
+  }
+  for (const p of workScenarios) {
+    assert.ok(isGuideId(p.related)); assert.ok(p.phrase && p.reading);
+    for(const lang of ['ru','en','jp'] as const) for(const value of [p.title,p.first,p.contact,p.meaning,...p.steps,...p.rules.flatMap(r=>[r.title,r.text])]) assert.ok(value[lang].trim());
+    for(const rule of p.rules) for(const source of rule.sources) assert.match(new URL(source.url).hostname,/\.go\.jp$/);
+  }
+  for(const p of [...schoolPaths,...workScenarios]) {
+    assert.equal(new Set(p.tasks.map(t=>t.key)).size,p.tasks.length);
+    for(const t of p.tasks) for(const lang of ['ru','en','jp'] as const) assert.ok(`${p.title[lang]}: ${t.title[lang]}`.length<=200);
+  }
+  assert.equal(japaneseScenes.length,5);
+  const phrases = japaneseScenes.flatMap(s=>s.phrases);
+  assert.equal(phrases.length,15); assert.equal(new Set(phrases.map(p=>p.japanese)).size,15);
+  for(const p of phrases) {
+    assert.match(p.reading,/^[\u3040-\u309fー。、\s]+$/); assert.match(p.replyReading,/^[\u3040-\u309fー。、\s]+$/);
+    for(const lang of ['ru','en','jp'] as const) for(const value of [p.meaning,p.replyMeaning,p.note]) assert.ok(value[lang].trim());
+  }
+  for(const s of japaneseScenes) { assert.equal(s.quiz.choices.length,3); assert.ok(s.quiz.correct>=0 && s.quiz.correct<3); }
+});
+
+test('planner discovery works in category filters and search without interpreting markup', () => {
+  assert.ok(filterPlannerIds('переработки','work').includes('work-problems'));
+  assert.ok(filterPlannerIds('больница','language').includes('everyday-japanese'));
+  assert.ok(filterPlannerIds('университет','study').includes('after-school'));
+  assert.deepEqual(filterPlannerIds('<script>','all'),[]);
+  const view = open('guides');
+  fireEvent.change(view.getByRole('searchbox'),{target:{value:'безработица'}});
+  assert.ok(view.container.querySelector('.planning-hub a[href="#work-problems"]'));
+  assert.equal(view.queryByText('Ничего не найдено'),null);
+});
+
+test('after-school comparison preserves four choices and changes only the active preparation plan', () => {
+  const view = open('after-school');
+  assert.equal(view.container.querySelectorAll('.path-card').length,4);
+  fireEvent.click(view.getByRole('button',{name:'План подготовки · Работа ↓'}));
+  assert.ok(view.getByRole('heading',{name:'Следующие шаги · Работа'}));
+  assert.equal(w.document.activeElement?.id,'after-school-plan');
+  assert.ok(view.getByRole('checkbox',{name:'Подготовить резюме и опыт работы'}));
+  assert.equal(view.queryByRole('checkbox',{name:'Сравнить 2–3 программы и диплом'}),null);
+});
+
+test('language practice reveals hints, scores each situation once, allows retries and resets explicitly', () => {
+  const view = open('everyday-japanese');
+  fireEvent.click(view.getByRole('checkbox',{name:'Скрыть чтение и перевод'}));
+  assert.equal(view.queryByText('こうざを かいせつしたいです。'),null);
+  fireEvent.click(view.getAllByRole('button',{name:'Показать чтение и перевод'})[0]!);
+  assert.ok(view.getByText('こうざを かいせつしたいです。'));
+  fireEvent.click(view.getByRole('button',{name:'口座を開設したいです。'}));
+  assert.ok(view.getByText('Пока не то — попробуй ещё раз'));
+  assert.equal(view.getByRole('progressbar').getAttribute('value'),'0');
+  for(const s of japaneseScenes) {
+    fireEvent.click(view.getByRole('button',{name:s.title.ru}));
+    fireEvent.click(view.getByRole('button',{name:s.quiz.choices[s.quiz.correct]!}));
+    assert.ok((view.getByRole('button',{name:s.quiz.choices[s.quiz.correct]!}) as HTMLButtonElement).disabled);
+  }
+  assert.equal(view.getByRole('progressbar').getAttribute('value'),'5');
+  fireEvent.click(view.getByRole('button',{name:'English'}));
+  assert.equal(view.getByRole('progressbar').getAttribute('value'),'5');
+  fireEvent.click(view.getByRole('button',{name:'Restart practice'}));
+  assert.equal(view.getByRole('progressbar').getAttribute('value'),'0');
+});
+
+test('work cases replace steps and checklists, focus the new heading and never save automatically', () => {
+  let calls=0; globalThis.fetch=async()=>{calls++;return json({},401);};
+  const view=open('work-problems');
+  fireEvent.click(view.getByRole('checkbox',{name:'Сохранить договор и условия оплаты'}));
+  fireEvent.click(view.getByRole('button',{name:/Потерял работу/}));
+  assert.equal(w.document.activeElement?.id,'work-scenario-title');
+  assert.ok(view.getByText(/7-дневный период/));
+  assert.ok(view.getByRole('checkbox',{name:/Запросить 離職票/}));
+  assert.equal(view.queryByRole('checkbox',{name:'Сохранить договор и условия оплаты'}),null);
+  assert.equal(calls,0);
+});
+
+test('new checklist imports validate scopes and send completion only on explicit save', async () => {
+  const payloads:any[]=[];
+  globalThis.fetch=async(url,init)=>{
+    if(String(url).endsWith('/auth/me'))return json({user:{id:'fixture'},csrfToken:'test'});
+    payloads.push(JSON.parse(String(init?.body)));return json({imported:4});
+  };
+  const view=open('after-school');
+  fireEvent.click(view.getByRole('checkbox',{name:'Сравнить 2–3 программы и диплом'}));
+  assert.equal(payloads.length,0);
+  await act(async()=>fireEvent.click(view.getByRole('button',{name:'Добавить список в мои дела'})));
+  assert.equal(payloads[0].items[0].itemKey,'after-school-college:courses');
+  assert.equal(payloads[0].items[0].completed,true);
+  await act(async()=>fireEvent.click(view.getByRole('button',{name:'Добавить список в мои дела'})));
+  assert.deepEqual(payloads[0],payloads[1]);
+  assert.equal(await savePlannerTasks('work-problems-job-loss',[{key:'isa',title:'Test',dueDate:'',completed:false}]),'saved');
+  const count=payloads.length;
+  assert.equal(await savePlannerTasks('work-problems-arbitrary',[{key:'isa',title:'Test',dueDate:'',completed:false}]),'failed');
+  assert.equal(await savePlannerTasks('after-school-constructor',[{key:'isa',title:'Test',dueDate:'',completed:false}]),'failed');
+  assert.equal(payloads.length,count);
+});
 
 test('document cases stay distinct, localized and link to official forms without sensitive inputs', () => {
   for (const kind of Object.keys(documentCases) as DocumentCase[]) {

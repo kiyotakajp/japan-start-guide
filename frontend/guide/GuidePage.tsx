@@ -14,7 +14,7 @@ import { PracticalTools, practicalToolLabel } from './PracticalTools';
 import { isPracticalId } from './practical-model';
 import { isVisaTopic, visaHubCopy, visaHubHref, visaTopics, type VisaTopic } from './visa-taxonomy';
 import { PlanningLinks, PlanningPage } from './PlanningTools';
-import { isPlannerId } from './planning-documents';
+import { isPlannerId, filterPlannerIds, plannerTitles } from './planning-documents';
 
 function Article({ guide, status, onSave }: { guide: Guide; status: GuideSaveStatus; onSave: () => void }) {
   const { language } = usePreferences();
@@ -23,6 +23,7 @@ function Article({ guide, status, onSave }: { guide: Guide; status: GuideSaveSta
   const checked = reading.checked ?? referenceChecked;
   const r = readingCopy[language];
   const references = [...new Map([...reading.sections.flatMap(section => section.sources), ...guide.sources].map(source => [source.url, source])).values()];
+  const extraTool = ['admission','eju','attendance'].includes(guide.id) ? 'after-school' : ['jlpt','daily-life','arrival'].includes(guide.id) ? 'everyday-japanese' : ['job-offer','salary','changing-jobs','job-search'].includes(guide.id) ? 'work-problems' : null;
   function jumpTo(id: string) {
     const heading = document.getElementById(`guide-section-${id}`);
     heading?.focus({ preventScroll: true });
@@ -90,6 +91,7 @@ function Article({ guide, status, onSave }: { guide: Guide; status: GuideSaveSta
       </div>
       <aside className="guide-aside">
         <h2>{c.related}</h2>
+        {extraTool && <a className="guide-related guide-tool-related" href={`#${extraTool}`}>{plannerTitles[extraTool][language]} →</a>}
         {guide.related.map(id => { const item = guides.find(g => g.id === id)!; return <a className="guide-related" href={guideHref(id)} key={id}><img src={item.image} alt="" width="90" height="30" /><span>{item.title[language]} <span aria-hidden="true">↗</span></span></a>; })}
         <details className="guide-source-list"><summary>{c.sources} · {references.length}</summary><ul className="guide-sources">{references.map(source => <li key={source.url}><a href={source.url} target="_blank" rel="noopener noreferrer">{source.title} ↗</a></li>)}</ul></details>
         <p className="guide-meta">{c.note}</p>
@@ -135,6 +137,7 @@ export function GuidePage() {
     return () => cancelAnimationFrame(frame);
   }, [selected, article]);
   const items = filterGuides(query, category, language, visaTopic);
+  const tools = filterPlannerIds(query, category);
   const chooseCategory = (next: Category | 'all') => {
     setCategory(next); setVisaTopic('all');
     window.history.replaceState(null, '', next === 'visa' ? '#visas' : next === 'practical' ? '#life' : '#guides');
@@ -153,6 +156,7 @@ export function GuidePage() {
         <div className="guide-chips" role="group" aria-label={c.all}>{(['all', ...Object.keys(categories)] as const).map(key => <button key={key} type="button" aria-pressed={category === key} onClick={() => chooseCategory(key as Category | 'all')}>{key === 'all' ? c.all : categories[key as Category][language]}</button>)}</div>
         <div className="guide-search-row"><label className="guide-visually-hidden" htmlFor="guide-search">{c.search}</label><input id="guide-search" type="search" autoComplete="off" maxLength={160} value={query} onChange={event => setQuery(event.target.value)} placeholder={c.placeholder} /></div>
       </section>
+      {(category !== 'all' || query) && tools.length > 0 && <PlanningLinks ids={tools}/>}
       {category === 'all' && !query && <a className="guide-visa-callout" href={visaHubHref()}><div><span className="guide-kicker">{categories.visa[language]}</span><h2>{visaHubCopy.title[language]}</h2><p>{visaHubCopy.intro[language]}</p></div><span aria-hidden="true">↗</span></a>}
       {category === 'visa' && <section className="guide-visa-hub" aria-labelledby="guide-visa-title">
         <div className="guide-visa-heading"><div><h2 id="guide-visa-title">{visaHubCopy.title[language]}</h2><p>{visaHubCopy.intro[language]}</p></div><a href={guideHref('visa-basics')}>{visaHubCopy.basics[language]} ↗</a></div>
@@ -161,9 +165,9 @@ export function GuidePage() {
         </div>
         <p className="guide-meta">{visaHubCopy.note[language]}</p>
       </section>}
-      <div className="guide-results-bar"><p className="guide-count" role="status" aria-live="polite">{c.found} {items.length}</p>{(query || category !== 'all') && <button className="guide-reset" type="button" onClick={reset}>{c.reset} <span aria-hidden="true">×</span></button>}</div>
+      <div className="guide-results-bar"><p className="guide-count" role="status" aria-live="polite">{c.found} {items.length + tools.length}</p>{(query || category !== 'all') && <button className="guide-reset" type="button" onClick={reset}>{c.reset} <span aria-hidden="true">×</span></button>}</div>
       <div className="guide-grid" id="guides">{items.map(guide => <GuideCard key={guide.id} guide={guide} status={statuses[guide.id]} onSave={() => { void save(guide); }} />)}</div>
-      {!items.length && <div className="guide-empty"><p>{c.empty}</p><button className="btn btn-secondary" type="button" onClick={reset}>{c.reset}</button></div>}
+      {!items.length && !tools.length && <div className="guide-empty"><p>{c.empty}</p><button className="btn btn-secondary" type="button" onClick={reset}>{c.reset}</button></div>}
       <div className="guide-meta guide-disclaimer"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-11v1"/></svg><p>{c.note}</p></div>
     </>}
   </div></main>;

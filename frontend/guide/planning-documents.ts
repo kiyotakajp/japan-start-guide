@@ -1,21 +1,45 @@
 import { l, sources, type ReferenceSource } from './reference-model';
 import { visaSources } from './visa-model';
-import type { Localized } from './content';
+import type { Category, Localized } from './content';
 
 export const planningChecked = '2026-10-15';
-export const plannerIds = ['documents-helper', 'preparation-calendar', 'urgent-help'] as const;
+export const plannerIds = ['documents-helper', 'preparation-calendar', 'urgent-help', 'after-school', 'everyday-japanese', 'work-problems'] as const;
 export type PlannerId = typeof plannerIds[number];
 export const isPlannerId = (id: string): id is PlannerId => (plannerIds as readonly string[]).includes(id);
 export const plannerTitles: Record<PlannerId, Localized> = {
   'documents-helper': l('Мои документы', 'My documents', '必要書類リスト'),
   'preparation-calendar': l('Календарь подготовки', 'Preparation calendar', '準備カレンダー'),
   'urgent-help': l('Если что-то случилось', 'When something goes wrong', '困ったとき'),
+  'after-school': l('Что после языковой школы?', 'After language school', '日本語学校の次の進路'),
+  'everyday-japanese': l('Японский для жизни', 'Japanese for real life', '生活の日本語'),
+  'work-problems': l('Проблемы на работе', 'Problems at work', '仕事のトラブル'),
 };
 export const plannerIntros: Record<PlannerId, Localized> = {
   'documents-helper': l('Выбери свою ситуацию — получи список с пояснениями, формами и отметками готовности.', 'Choose your situation for a checklist with explanations, forms and completion marks.', '状況に合わせて、説明・公式様式・完了チェック付きのリストを作れます。'),
   'preparation-calendar': l('Разложи подготовку по датам. Сохрани дела в кабинет или перенеси план в свой календарь.', 'Turn preparation into dated steps. Add tasks to your account or export to your calendar.', '準備を日付ごとに整理。マイページへの追加やカレンダーへの書き出しができます。'),
   'urgent-help': l('Что сделать сначала, куда обратиться и как объяснить ситуацию по-японски.', 'What to do first, who to contact and how to explain in Japanese.', '最初にすること、相談先、日本語での伝え方。'),
+  'after-school': l('Колледж, университет, работа или возвращение домой: сравни требования, расходы и следующие шаги.', 'College, university, work or returning home: compare requirements, costs and next steps.', '専門学校・大学・就職・帰国。条件、費用、次の準備を比較。'),
+  'everyday-japanese': l('Банк, квартира, больница, школа и собеседование. Фразы с чтением, ответы и небольшая практика.', 'Bank, housing, clinic, school and interviews. Phrases, readings, sample replies and quick practice.', '銀行・住まい・病院・学校・面接。読み方、返答例、ミニ練習。'),
+  'work-problems': l('Задержали зарплату, не оплачивают переработки или потерял работу: действия, документы и помощь.', 'Unpaid wages, unpaid overtime or job loss: actions, evidence and support.', '賃金未払い・サービス残業・離職。手順、必要資料、相談先。'),
 };
+const plannerCategories: Record<PlannerId, Category[]> = {
+  'documents-helper':['study','visa'], 'preparation-calendar':['study','visa'],
+  'urgent-help':['arrival','work','practical'], 'after-school':['study','work'],
+  'everyday-japanese':['language','arrival'], 'work-problems':['work','practical'],
+};
+const plannerKeywords: Record<PlannerId,string> = {
+  'documents-helper':'документы forms checklist 書類',
+  'preparation-calendar':'даты сроки дедлайн schedule dates 予定 締切',
+  'urgent-help':'потерял паспорт заболел emergency lost passport 紛失 緊急',
+  'after-school':'после школы выпуск университет колледж возвращение college university graduation 帰国 専門学校 卒業',
+  'everyday-japanese':'японский фразы диалоги банк квартира больница школа собеседование japanese phrases interview clinic bank 病院 銀行 面接',
+  'work-problems':'зарплата невыплата переработки увольнение безработица пособие overtime unpaid wages unemployment 失業 残業 給与',
+};
+export function filterPlannerIds(query: string, category: Category | 'all') {
+  const normalize = (text: string) => text.toLowerCase().normalize('NFKC').replace(/ё/g,'е');
+  const tokens = normalize(query).trim().split(/\s+/).filter(Boolean);
+  return plannerIds.filter(id => (category === 'all' || plannerCategories[id].includes(category)) && tokens.every(token => normalize([plannerKeywords[id],...Object.values(plannerTitles[id]),...Object.values(plannerIntros[id])].join(' ')).includes(token)));
+}
 export const documentCases = {
   admission: l('Поступаю в учебное заведение', 'Applying to a school', '学校への出願'),
   'student-coe': l('Готовлю COE для учёбы', 'Student COE', '留学のCOE申請'),
