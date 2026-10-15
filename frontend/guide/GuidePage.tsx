@@ -13,6 +13,8 @@ import { ResumeDownloads } from './ResumeDownloads';
 import { PracticalTools, practicalToolLabel } from './PracticalTools';
 import { isPracticalId } from './practical-model';
 import { isVisaTopic, visaHubCopy, visaHubHref, visaTopics, type VisaTopic } from './visa-taxonomy';
+import { PlanningLinks, PlanningPage } from './PlanningTools';
+import { isPlannerId } from './planning-documents';
 
 function Article({ guide, status, onSave }: { guide: Guide; status: GuideSaveStatus; onSave: () => void }) {
   const { language } = usePreferences();
@@ -126,7 +128,7 @@ export function GuidePage() {
     if (!selected && !hasNavigated.current) return;
     hasNavigated.current = true;
     const frame = requestAnimationFrame(() => {
-      const heading = document.getElementById(article ? 'guide-heading' : 'guide-hub-title');
+      const heading = document.getElementById(article ? 'guide-heading' : isPlannerId(selected) ? 'guide-planner-heading' : 'guide-hub-title');
       heading?.focus({ preventScroll: true });
       heading?.scrollIntoView({ block: 'start', behavior: 'auto' });
     });
@@ -142,10 +144,11 @@ export function GuidePage() {
     window.history.replaceState(null, '', next === 'all' ? '#visas' : `#visas/${next}`);
   };
   const reset = () => { chooseCategory('all'); setQuery(''); };
-  return <main id="siteMain" tabIndex={-1} className={`guide-main ${article ? 'guide-detail-view' : 'guide-hub-view'}`}><div className="container">
-    {article ? <Article guide={article} key={article.id} status={statuses[article.id]} onSave={() => { void save(article); }} /> : <>
+  return <main id="siteMain" tabIndex={-1} className={`guide-main ${article || isPlannerId(selected) ? 'guide-detail-view' : 'guide-hub-view'}`}><div className="container">
+    {isPlannerId(selected) ? <PlanningPage id={selected} key={selected}/> : article ? <Article guide={article} key={article.id} status={statuses[article.id]} onSave={() => { void save(article); }} /> : <>
       <header className="guide-hub-heading"><div><p className="guide-kicker">{c.kicker}</p><h1 id="guide-hub-title" tabIndex={-1}>{c.title}</h1><p>{c.intro}</p></div><div className="guide-heading-aside"><span lang="ja" aria-hidden="true">一歩ずつ、日本へ</span><p>{c.smallSteps}</p><a className="guide-back" href="personal-route.html">{language === 'ru' ? 'Мой маршрут' : language === 'en' ? 'My route' : 'マイルート'} ↗</a></div></header>
       {selected && <p role="status" className="guide-caution">{c.missing}</p>}
+      {category === 'all' && !query && <PlanningLinks/>}
       <section className="guide-filters" aria-label={c.search}>
         <div className="guide-chips" role="group" aria-label={c.all}>{(['all', ...Object.keys(categories)] as const).map(key => <button key={key} type="button" aria-pressed={category === key} onClick={() => chooseCategory(key as Category | 'all')}>{key === 'all' ? c.all : categories[key as Category][language]}</button>)}</div>
         <div className="guide-search-row"><label className="guide-visually-hidden" htmlFor="guide-search">{c.search}</label><input id="guide-search" type="search" autoComplete="off" maxLength={160} value={query} onChange={event => setQuery(event.target.value)} placeholder={c.placeholder} /></div>

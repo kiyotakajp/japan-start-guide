@@ -25,6 +25,15 @@ export function saveTasks(id: PracticalId, tasks: PlannedTask[]): Promise<ToolRe
   // Stable identity, independent of language/date: repeat clicks never reset completion or overwrite edited dates.
   return write('/api/checklist-items/import', { items: tasks.map(t => ({ category: 'guide-tools', itemKey: `${id}:${t.key}`, title: t.title, completed: false, dueDate: t.dueDate || null })) });
 }
+
+// Import is intentionally insert-only: it preserves completed tasks and user-edited dates.
+export function savePlannerTasks(scope: string, tasks: (PlannedTask & { completed: boolean })[]): Promise<ToolResult> {
+  if (!/^(documents-(admission|student-coe|student-visa|renewal|work-coe|family-coe)|calendar-(study|renewal)-\d{4}-\d{2}-\d{2})$/.test(scope)
+    || (scope.startsWith('calendar-') && !validDate(scope.slice(-10)))
+    || !tasks.length || tasks.length > 12 || new Set(tasks.map(t => t.key)).size !== tasks.length
+    || tasks.some(t => !/^[a-z0-9-]{1,40}$/.test(t.key) || !t.title.trim() || t.title.length > 200 || typeof t.completed !== 'boolean' || (t.dueDate && !validDate(t.dueDate)))) return Promise.resolve('failed');
+  return write('/api/checklist-items/import', { items: tasks.map(t => ({ category: 'guide-tools', itemKey: `${scope}:${t.key}`, title: t.title, completed: t.completed, dueDate: t.dueDate || null })) });
+}
 export function saveSnapshot(kind: 'salary' | 'attendance', values: unknown, title: string, note: string): Promise<ToolResult> {
   const valid = snapshotValues(values, kind);
   if (!valid || !title.trim() || title.length > 180 || note.length > 1000) return Promise.resolve('failed');
