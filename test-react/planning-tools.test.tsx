@@ -65,6 +65,30 @@ test('HSP is discoverable through search and visa article links', () => {
   assert.ok(article.container.querySelector('.guide-tool-related[href="#hsp-calculator"]'));
 });
 
+test('HSP reference layout keeps a separate live input summary, truthful totals and an explicit edit action', () => {
+  const view=open('hsp-calculator');
+  assert.ok(view.container.querySelector('.hsp-page .hsp-heading-art[aria-hidden="true"]'));
+  const summary=view.getByRole('region',{name:'Исходные данные'});
+  assert.equal(summary.parentElement?.className,'hsp-results');
+  assert.equal(view.container.querySelector('.hsp-total-row dd')?.textContent,'—');
+  for(const [label,value] of [['Возраст','29'],['Опыт по направлению','5'],['Годовое вознаграждение · JPY','6000000'],['Образование','master']]) fireEvent.change(view.getByLabelText(label!),{target:{value}});
+  assert.match(summary.textContent!,/6\s000\s000/);
+  assert.equal(view.container.querySelector('.hsp-total-row dd')?.textContent,'65');
+  fireEvent.click(view.getByRole('button',{name:'Изменить'}));
+  assert.equal(w.document.activeElement?.id,'hsp-track');
+  assert.equal((view.getByLabelText('Возраст') as HTMLInputElement).value,'29');
+  fireEvent.click(view.getByRole('checkbox',{name:'Степени в разных областях · +5'}));
+  assert.match(summary.textContent!,/Доп. баллы\+5/);
+  assert.equal(view.container.querySelector('.hsp-total-row dd')?.textContent,'70');
+  fireEvent.change(view.getByLabelText('Годовое вознаграждение · JPY'),{target:{value:'-1'}});
+  assert.match(summary.textContent!,/Проверь значение/);
+  assert.equal(view.container.querySelector('.hsp-total-row dd')?.textContent,'—');
+  cleanup();
+  const other=open('after-school');
+  assert.equal(other.container.querySelector('.hsp-page'),null);
+  assert.equal(other.container.querySelector('.hsp-heading-art'),null);
+});
+
 test('new learning and workplace data is complete, original, localized and uses stable task identities', () => {
   assert.equal(schoolPaths.length,4); assert.equal(workScenarios.length,3);
   for (const p of schoolPaths) {

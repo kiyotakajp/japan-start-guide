@@ -6,6 +6,7 @@ import { AfterSchool } from './AfterSchool';
 import { EverydayJapanese } from './EverydayJapanese';
 import { WorkProblems } from './WorkProblems';
 import { HspCalculator } from './HspCalculator';
+import { HspHeadingArt } from './HspVisuals';
 import { hspChecked } from './hsp-model';
 import { visaSources } from './visa-model';
 import { plannerIds, plannerTitles, plannerIntros, planningChecked, documentCases, documentList, documentNotes, documentSources, fundingLabels, type PlannerId, type DocumentCase, type Funding } from './planning-documents';
@@ -122,7 +123,7 @@ function UrgentTool() {
 }
 export function PlanningPage({ id }: { id: PlannerId }) {
   const { language } = usePreferences();
-  return <article className="guide-planner"><a className="guide-back no-print" href="#guides">← {l('Все материалы', 'All guides', 'ガイド一覧')[language]}</a>
+  return <article className={`guide-planner${id === 'hsp-calculator' ? ' hsp-page' : ''}`}>{id === 'hsp-calculator' && <HspHeadingArt caption={l('Больше возможностей в Японии', 'More possibilities in Japan', '日本で広がる可能性')[language]}/>}<a className="guide-back no-print" href="#guides">← {l('Все материалы', 'All guides', 'ガイド一覧')[language]}</a>
     <header className="planning-heading"><p className="guide-kicker">{l('Не просто прочитать — сделать', 'From reading to action', '読むだけでなく行動へ')[language]}</p><h1 id="guide-planner-heading" tabIndex={-1}>{plannerTitles[id][language]}</h1><p>{plannerIntros[id][language]}</p><small>{id === 'everyday-japanese' ? l('Материал обновлён', 'Material updated', '更新日')[language] : l('Источники проверены', 'Sources reviewed', '出典確認日')[language]}: <time dateTime={id === 'hsp-calculator' ? hspChecked : planningChecked}>{id === 'hsp-calculator' ? '16.10.2026' : '15.10.2026'}</time></small></header>
     <nav className="planning-nav no-print" aria-label={l('Инструменты гида', 'Guide tools', 'ガイドのツール')[language]}>{plannerIds.map(x => <a key={x} href={`#${x}`} aria-current={id === x ? 'page' : undefined}>{plannerTitles[x][language]}</a>)}</nav>
     {id === 'documents-helper' ? <DocumentsTool/> : id === 'preparation-calendar' ? <CalendarTool/> : id === 'urgent-help' ? <UrgentTool/> : id === 'after-school' ? <AfterSchool/> : id === 'everyday-japanese' ? <EverydayJapanese/> : id === 'hsp-calculator' ? <HspCalculator/> : <WorkProblems/>}
