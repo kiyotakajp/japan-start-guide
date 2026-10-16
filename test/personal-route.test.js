@@ -104,7 +104,8 @@ async function completeRoute(context, answers = {}) {
             document.querySelector(`[data-quiz-unknown="${name}"]`).click();
         } else setValue(window, document.querySelector(`[name="${name}"]`), String(value));
         if (["japanese", "studyTeaching"].includes(name) && answers.languagePath) document.querySelector(`#routeLanguageAdvice [data-language-path="${answers.languagePath}"]`).click();
-        document.getElementById("routeNext").click();
+        // The language-preparation CTA itself advances the current question.
+        if (document.getElementById("routeForm").dataset.quizQuestion === name) document.getElementById("routeNext").click();
     }
     await tick();
     assert.equal(document.getElementById("routeResult").hidden, false);
@@ -1171,6 +1172,56 @@ test("guided state does not leak into travel and print temporarily opens the ful
     assert.equal(d.querySelector(".flow-progress"), null);
     assert.equal(d.querySelector(".route-next").closest("details"), null);
     assert.deepEqual(ctx.errors, []); ctx.dom.window.close();
+});
+
+test("language-school CTA advances exactly one question, preserves the work goal and resumes after reload", async t => {
+    for (const language of ["ru", "en", "jp"]) {
+        const ctx = await fixture(language); t.after(() => ctx.dom.window.close());
+        const { document: d, window: w } = ctx, form = d.getElementById("routeForm");
+        d.querySelector('[name=goal][value=work]').click(); d.getElementById("routeNext").click();
+        setValue(w, form.elements.workTarget, "company"); d.getElementById("routeNext").click();
+        assert.equal(form.dataset.quizQuestion, "japanese");
+        setValue(w, form.elements.japanese, "none");
+        const button = d.querySelector('#routeLanguageAdvice [data-language-path="school"]');
+        assert.equal(button.closest(".quiz-off"), null);
+        button.click();
+        assert.equal(form.dataset.quizQuestion, "education");
+        assert.equal(form.elements.goal.value, "work");
+        assert.equal(form.elements.workTarget.value, "company");
+        assert.equal(form.elements.japanese.value, "none");
+        assert.equal(form.elements.languagePath.value, "school");
+        assert.equal(d.activeElement.id, "quiz-question-education");
+        assert.equal(d.getElementById("routeResult").hidden, true, "do not invent the remaining answers");
+        const draft = JSON.parse(w.localStorage.getItem("jsgPersonalRouteDraftV1"));
+        assert.equal(draft.__question, "education");
+        const resumed = await fixture(language, { storage: { jsgPersonalRouteDraftV1: draft } }); t.after(() => resumed.dom.window.close());
+        assert.equal(resumed.document.getElementById("routeForm").dataset.quizQuestion, "education");
+        assert.equal(resumed.document.getElementById("routeForm").elements.languagePath.value, "school");
+        d.getElementById("routeBack").click();
+        d.querySelector('#routeLanguageAdvice [data-language-path="skip"]').click();
+        assert.equal(form.dataset.quizQuestion, "education");
+        assert.equal(form.elements.languagePath.value, "skip");
+        assert.equal(form.elements.workTarget.value, "company");
+        assert.deepEqual(ctx.errors, []); assert.deepEqual(resumed.errors, []);
+    }
+});
+
+test("language-school CTA does not skip an unanswered teaching-language question", async t => {
+    const ctx = await fixture(); t.after(() => ctx.dom.window.close());
+    const { document: d, window: w } = ctx, form = d.getElementById("routeForm");
+    d.querySelector('[name=goal][value=study]').click(); d.getElementById("routeNext").click();
+    setValue(w, form.elements.studyTarget, "university"); d.getElementById("routeNext").click();
+    setValue(w, form.elements.japanese, "n5"); d.getElementById("routeNext").click();
+    assert.equal(form.dataset.quizQuestion, "studyTeaching");
+    d.querySelector('#routeLanguageAdvice [data-language-path="school"]').click();
+    assert.equal(form.dataset.quizQuestion, "studyTeaching");
+    assert.equal(d.getElementById("routeFormError").hidden, false);
+    assert.equal(form.elements.languagePath.value, "");
+    setValue(w, form.elements.studyTeaching, "japanese");
+    d.querySelector('#routeLanguageAdvice [data-language-path="school"]').click();
+    assert.equal(form.dataset.quizQuestion, "english");
+    assert.equal(form.elements.languagePath.value, "school");
+    assert.deepEqual(ctx.errors, []);
 });
 
 test("language advice appears immediately and a work route can opt in, save, restore and skip school", async () => {

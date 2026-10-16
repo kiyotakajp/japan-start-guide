@@ -12,6 +12,7 @@
             target: "К чему хочешь прийти после подготовки?", targets: ["Пока выбираю учебный путь", "Изучать только японский", "Поступить в колледж", "Поступить в университет"],
             recommend: "Рекомендуем начать с языковой школы", ready: "Язык для твоей цели", optional: "Это рекомендация, а не обязательный этап. Можно готовиться самостоятельно и продолжить без школы.",
             school: "Подобрать языковую школу", skip: "Продолжить без языковой школы", chosen: "Языковая подготовка включена в маршрут", skipped: "Продолжаем без языковой школы", cost: "Дальше: школа в твоём городе → срок → примерная стоимость и тарифы школы.",
+            questionnaire: "Подбор школ откроется после оставшихся вопросов анкеты. Уже введённые ответы сохранятся.",
             work: "Работа: ориентир для подготовки — N2–N1 и общение на собеседовании. У каждой вакансии свои условия; это не единое требование к рабочей визе.",
             university: "Университет на японском: ориентир N2–N1; отдельно проверяются EJU, экзамены и условия программы. Для англоязычных программ требования другие.",
             college: "Колледж: N3 — промежуточная цель подготовки, не гарантия допуска. Для поступления часто нужен N2–N1 или другое предусмотренное школой подтверждение японского.",
@@ -29,6 +30,7 @@
             target: "What is your goal after preparation?", targets: ["Still choosing a study path", "Study Japanese only", "Enter a vocational college", "Enter a university"],
             recommend: "We recommend starting with language school", ready: "Japanese for your goal", optional: "A recommendation, not a required step. You can prepare independently and continue without language school.",
             school: "Find a language school", skip: "Continue without language school", chosen: "Language preparation is part of your route", skipped: "Continuing without language school", cost: "Next: a school in your city → duration → estimated fees and the school's fee page.",
+            questionnaire: "School matching opens after the remaining questions. Your existing answers will be kept.",
             work: "Work: N2–N1 and interview communication are useful preparation targets. Each vacancy has its own conditions; this is not a universal work-visa requirement.",
             university: "University taught in Japanese: aim for N2–N1; check EJU, examinations and programme requirements separately. English-taught programmes have different conditions.",
             college: "Vocational college: N3 is a preparation milestone, not guaranteed eligibility. Admission often requires N2–N1 or another accepted proof of Japanese ability.",
@@ -46,6 +48,7 @@
             target: "準備後の目標は？", targets: ["進路を検討中", "日本語だけを学ぶ", "専門学校へ進学", "大学へ進学"],
             recommend: "まず日本語学校での準備をおすすめします", ready: "目標に必要な日本語", optional: "必須ではなく提案です。独学などで準備し、日本語学校なしで進めることもできます。",
             school: "日本語学校を探す", skip: "日本語学校なしで進む", chosen: "日本語の準備をルートに追加しました", skipped: "日本語学校なしで進めます", cost: "次は、希望都市の学校 → 期間 → 学費の概算と公式料金です。",
+            questionnaire: "残りの質問に答えると学校選びが開きます。入力済みの回答は引き継ぎます。",
             work: "就職：準備の目安はN2～N1と面接での会話力です。条件は求人ごとに異なり、すべての就労査証に共通する要件ではありません。",
             university: "日本語で学ぶ大学：N2～N1を目標にし、EJU・入試・プログラムの条件を別途確認しましょう。英語プログラムは条件が異なります。",
             college: "専門学校：N3は準備の中間目標であり、出願資格を保証しません。入学にはN2～N1や学校が認める別の日本語能力証明が必要な場合があります。",
@@ -61,7 +64,7 @@
         }
     };
     const node = (tag, value, cls) => { const el = document.createElement(tag); if (value) el.textContent = value; if (cls) el.className = cls; return el; };
-    function panel(host, answers, lang, onChoose) {
+    function panel(host, answers, lang, onChoose, { questionnaire = false } = {}) {
         host.replaceChildren(); host.hidden = answers.goal === "travel" || !answers.japanese;
         if (host.hidden) return;
         const c = copy[lang] || copy.ru, m = root.JSGRouteMatcher;
@@ -87,6 +90,7 @@
             button.addEventListener("click", () => onChoose(value)); controls.append(button);
         }
         host.append(controls, node("p", answers.languagePath === "skip" ? c.skipped : m.languagePath(answers) ? c.chosen : english ? lc.scope : c.cost, "route-path-status"));
+        if (questionnaire && answers.languagePath !== "skip") host.querySelector(".route-path-status").textContent = c.questionnaire;
         const links = node("div", "", "route-path-sources");
         for (const key of [...new Set([...targets.filter(x => sources[x]), "language"])]) {
             const a = node("a", `${c.source} · ${key === "language" ? "ISI" : key === "work" || key === "move" ? "ISA" : "Study in Japan"} ↗`);

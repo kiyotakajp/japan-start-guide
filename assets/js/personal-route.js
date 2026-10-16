@@ -197,11 +197,15 @@
         document.getElementById("routeStudyTargetLabel").textContent = c.target;
         [...form.elements.studyTarget.options].forEach((option, i) => { option.textContent = c.targets[i]; });
         JSGRoutePath.panel(document.getElementById("routeLanguageAdvice"), getAnswers(), language(), value => {
+            if (!validateStep()) return;
             form.elements.languagePath.value = value;
             // "Japanese only" and "skip Japanese school" must not contradict.
             if (value === "skip" && form.elements.studyTarget.value === "language") form.elements.studyTarget.value = "undecided";
-            updateProfiles(); quiz.render(); saveDraft();
-        });
+            updateProfiles();
+            // This is a continue action, not just a toggle. Keep the remaining
+            // questions/validation so matching never invents a city or budget.
+            advanceQuiz();
+        }, { questionnaire: true });
     }
 
     function updateStep() {
@@ -907,7 +911,7 @@
         saveDraft();
     });
     form.addEventListener("submit", (event) => { event.preventDefault(); nextButton.click(); });
-    nextButton.addEventListener("click", () => {
+    function advanceQuiz() {
         if (!validateStep()) return;
         if (!quiz.last()) {
             quiz.go(1);
@@ -920,7 +924,8 @@
             renderResult(applyRequestedSchool(getAnswers()));
             result.focus();
         }
-    });
+    }
+    nextButton.addEventListener("click", advanceQuiz);
     backButton.addEventListener("click", () => {
         quiz.go(-1);
         error.hidden = true;
