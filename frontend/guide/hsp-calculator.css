@@ -52,6 +52,14 @@ html[data-theme="dark"] .hsp-art-forest { fill:#050e23; opacity:.7; }
 .hsp-info-icon { padding:5px; border-radius:50%; box-shadow:0 0 20px #a288f51a; }.hsp-info-icon .hsp-icon { color:var(--ui-accent); }.hsp-intro p { margin:0; }
 .hsp-layout { display:grid; grid-template-columns:minmax(0,1.16fr) minmax(0,1fr); gap:18px; align-items:start; }
 .hsp-form,.hsp-results { display:grid; gap:16px; min-width:0; }
+.hsp-tool fieldset.hsp-form { margin:0; padding:0; border:0; align-content:start; }
+.hsp-account-buttons { display:grid; gap:10px; margin:16px 0; }
+body.site-refresh .hsp-page .hsp-account .btn { width:100%; min-height:46px; padding:11px 14px; font-size:13px; border-radius:9px; white-space:normal; }
+body.site-refresh .hsp-page .hsp-account .btn:not(.btn-secondary) { background:linear-gradient(110deg,var(--hsp-pink),var(--ui-accent)); color:#15172f; border:1px solid transparent; }
+.hsp-account-links { display:flex; flex-wrap:wrap; gap:12px 22px; margin-top:14px; font-size:13px; }
+.hsp-account-message { font-size:13px; line-height:1.65; color:var(--ui-accent); overflow-wrap:anywhere; }
+.hsp-load-confirm { padding:12px; border:1px solid var(--hsp-edge); border-radius:10px; font-size:13px; }
+.hsp-tool :disabled { cursor:wait; opacity:.6; }.hsp-account .btn:disabled { cursor:not-allowed; }
 .hsp-tool .planning-panel { padding:22px 24px; border:1px solid var(--hsp-edge); border-radius:15px; background:var(--hsp-panel); box-shadow:0 8px 26px #070c1d0d,inset 0 1px 0 #b9c4ff04; }
 .hsp-tool h2 { margin:6px 0 16px; font-size:22px; letter-spacing:-.015em; line-height:1.35; }
 .hsp-tool .guide-kicker { font-size:10px; line-height:1.5; letter-spacing:.04em; }

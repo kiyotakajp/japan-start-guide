@@ -796,6 +796,7 @@ function renderEntries() {
 
 // One destination policy for the full collection and its dashboard shortcuts.
 function savedItemDestination(saved) {
+    if (saved.itemType === "study" && saved.itemKey === "tool:hsp") return { href: "guide.html?restore=hsp#hsp-calculator", key: "openGuide" };
     if (saved.itemType === "study" && /^tool:(salary|attendance)$/.test(saved.itemKey)) return { href: `guide.html#${saved.itemKey.slice(5)}`, key: "openGuide" };
     if (saved.itemType === "study" && /^guide:(admission|coe|jlpt|eju|arrival|daily-life|job-search|resume|job-offer|money-from-russia|visa-basics|visa-study-travel|visa-work|visa-family|visa-talent-business|visa-permanent|visa-documents|visa-renewal|visa-resident-rules|salary|tax-calendar|insurance-pension|attendance|changing-jobs|leaving-japan)$/.test(saved.itemKey)) return { href: `guide.html#${saved.itemKey.slice(6)}`, key: "openGuide" };
     if (saved.itemType === "route" && /^personal:(study|work|move|travel)$/.test(saved.itemKey)) return { href: `personal-route.html?saved=${encodeURIComponent(saved.itemKey.slice(9))}#result`, key: "openSavedRoute" };
@@ -843,7 +844,16 @@ function renderSavedItems() {
             ? ({ ru: "Памятка", en: "Guide", jp: "ガイド" }[currentLanguage] || "Guide")
             : accountT(`savedType${saved.itemType[0].toUpperCase()}${saved.itemType.slice(1)}`);
         meta.textContent = [typeLabel, typeof savedCity === "string" ? window.JSGGuideCatalog?.cityLabel(savedCity, currentLanguage) || savedCity : ""].filter((value) => typeof value === "string" && value).join(" · ");
+        if (saved.itemType === "study" && saved.itemKey === "tool:hsp") meta.textContent = {ru:"Сохранённый расчёт HSP",en:"Saved HSP calculation",jp:"保存したHSP計算"}[currentLanguage] || "HSP";
         copy.append(title, meta);
+        if (saved.itemType === "study" && saved.itemKey === "tool:hsp" && typeof saved.metadata?.savedAt === "string") {
+            const stamp = new Date(saved.metadata.savedAt);
+            if (Number.isFinite(stamp.getTime())) {
+                const date = document.createElement("small");
+                date.textContent = ({ru:"Обновлено",en:"Updated",jp:"更新日時"}[currentLanguage] || "Updated") + ": " + stamp.toLocaleString(currentLanguage === "jp" ? "ja-JP" : currentLanguage === "en" ? "en-US" : "ru-RU");
+                copy.append(date);
+            }
+        }
         if (typeof saved.metadata?.note === "string" && saved.metadata.note) {
             const note = document.createElement("p");
             note.className = "planner-saved-note";

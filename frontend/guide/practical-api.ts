@@ -3,17 +3,17 @@ import { snapshotValues, validDate } from './practical-calculations';
 
 export type ToolResult = 'saved' | 'login' | 'failed' | 'limit' | 'empty';
 export interface PlannedTask { key: string; title: string; dueDate: string }
-async function session() {
-  const r = await fetch('/api/auth/me', { credentials: 'same-origin', cache: 'no-store', headers: { Accept: 'application/json' } });
+export async function session(signal?: AbortSignal) {
+  const r = await fetch('/api/auth/me', { credentials: 'same-origin', cache: 'no-store', headers: { Accept: 'application/json' }, ...(signal ? { signal } : {}) });
   if (r.status === 401) return null;
   if (!r.ok) throw new Error('Session unavailable');
   const data = await r.json();
   return data?.user && typeof data.csrfToken === 'string' && data.csrfToken ? data.csrfToken as string : null;
 }
-async function write(path: string, body: unknown): Promise<ToolResult> {
+export async function write(path: string, body: unknown, signal?: AbortSignal): Promise<ToolResult> {
   try {
-    const token = await session(); if (!token) return 'login';
-    const r = await fetch(path, { method: 'POST', credentials: 'same-origin', headers: { Accept: 'application/json', 'Content-Type': 'application/json', 'X-CSRF-Token': token }, body: JSON.stringify(body) });
+    const token = await session(signal); if (!token) return 'login';
+    const r = await fetch(path, { method: 'POST', credentials: 'same-origin', headers: { Accept: 'application/json', 'Content-Type': 'application/json', 'X-CSRF-Token': token }, body: JSON.stringify(body), ...(signal ? { signal } : {}) });
     if (r.status === 401) return 'login';
     if (r.ok) return 'saved';
     const data = await r.json().catch(() => null);

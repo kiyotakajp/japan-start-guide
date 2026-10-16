@@ -4,6 +4,7 @@ import { l } from './reference-model';
 import type { Localized } from './content';
 import { PrintButton, SourceLinks } from './PlanningShared';
 import { HspIcon } from './HspVisuals';
+import { HspAccountActions } from './HspAccountActions';
 import { calculateHsp, initialHsp, hspTracks, hspTrackNotes, hspEducation, hspJapanese, hspInnovation, hspTraining, hspPositions, hspResearchOptions, hspCriteria, hspSources, hspBusinessSource, type HspAnswers, type HspCriterion, type HspWarning } from './hsp-model';
 
 const warnings: Record<HspWarning, Localized> = {
@@ -18,6 +19,7 @@ type SelectKey = 'education' | 'japanese' | 'qualifications' | 'innovation' | 't
 export function HspCalculator() {
   const { language } = usePreferences();
   const [answers, setAnswers] = useState(initialHsp);
+  const [accountBusy, setAccountBusy] = useState(false);
   const result = calculateHsp(answers), business = answers.track === 'business';
   const text = (ru: string, en: string, jp: string) => l(ru, en, jp)[language];
   function change<K extends keyof HspAnswers>(key: K, value: HspAnswers[K]) { setAnswers(previous => ({ ...previous, [key]: value })); }
@@ -35,7 +37,7 @@ export function HspCalculator() {
   return <div className="hsp-tool">
     <div className="hsp-intro planning-note"><span className="hsp-info-icon"><HspIcon name="info"/></span><p>{text('Предварительный расчёт HSP 1 по трём направлениям. Отмечай только основания, которые сможешь подтвердить. Это не проверка права на статус, ПМЖ или J-Skip.', 'A preliminary HSP (i) points check for three categories. Select only criteria you can evidence. This does not assess status eligibility, permanent residence or J-Skip.', '高度専門職1号の3区分の予備計算です。証明できる項目のみ選択。資格該当性・永住・J-Skipの判定ではありません。')}</p></div>
     <div className="hsp-layout">
-      <div className="hsp-form no-print">
+      <fieldset className="hsp-form no-print" disabled={accountBusy} aria-label={text('Параметры HSP', 'HSP inputs', 'HSP入力')}>
         <section className="planning-panel"><div className="hsp-section-title"><div><p className="guide-kicker">01 / {text('Твоя ситуация', 'Your profile', '基本情報')}</p><h2>{text('Основа расчёта', 'Start with the basics', '計算の基本')}</h2></div><button type="button" className="hsp-reset" onClick={() => setAnswers(initialHsp())}>{text('Сбросить', 'Reset', 'リセット')} ↺</button></div>
           <div className="hsp-field"><label htmlFor="hsp-track">{text('Направление HSP', 'HSP category', '高度専門職の区分')}</label><select id="hsp-track" value={answers.track} onChange={e => change('track', e.target.value as HspAnswers['track'])}>{Object.entries(hspTracks).map(([value, title]) => <option key={value} value={value}>{title[language]}</option>)}</select><p className="planning-note">{hspTrackNotes[answers.track][language]}</p></div>
           <div className="hsp-fields">{!business && number('age', 120, '29')}{number('experience', 100, '5')}{number('income', 10000000000, '6000000')}{select('education', hspEducation)}</div>
@@ -50,8 +52,8 @@ export function HspCalculator() {
           <p className="planning-note">{text('Не отмечай по догадке. Перечни вузов, организаций и программ меняются; проверь основание в актуальных списках ISA.', 'Do not select by assumption. University, employer and programme lists change; verify against current ISA lists.', '推測では選択しないでください。大学・機関・事業の対象一覧は変わるため、最新の入管資料で確認。')}</p><SourceLinks items={[hspSources[1]!]}/>
           {select('innovation', hspInnovation)}{check('rdSme')}{check('foreignAward')}{check('growth')}{check('localSupport')}{select('training', hspTraining)}{!business && answers.track === 'academic' ? null : check('investmentServices')}{business && check('personalInvestment')}
         </div></details>
-        <p className="hsp-privacy">{text('Без загрузки документов. Ответы не отправляются на сервер и не сохраняются после перезагрузки.', 'No document uploads. Answers are not sent to the server or retained after reloading.', '書類のアップロード不要。回答はサーバーに送信せず、再読み込み後は保存されません。')}</p>
-      </div>
+        <p className="hsp-privacy">{text('Без автосохранения. Ответы отправляются в аккаунт только по кнопке «Сохранить / обновить расчёт». Сброс очищает форму, но не удаляет сохранённый расчёт и дела.', 'No autosave. Answers are sent to your account only with Save / update calculation. Reset clears the form, not the saved calculation or tasks.', '自動保存はしません。「計算を保存・更新」の操作時のみ回答をアカウントに送信します。リセットは入力欄のみを消去し、保存済み計算・タスクは削除しません。')}</p>
+      </fieldset>
       <div className="hsp-results">
         <section className="planning-panel hsp-score-panel" aria-labelledby="hsp-result-heading"><div className="hsp-score-heading"><span className="hsp-trophy"><HspIcon name="trophy"/></span><div><p className="guide-kicker">{text('Предварительный результат', 'Preliminary result', '予備計算の結果')}</p><h2 id="hsp-result-heading" tabIndex={-1}>{text('Твои баллы HSP', 'Your HSP points', '高度専門職のポイント')}</h2></div></div><div className="hsp-score-row"><p className="hsp-track-label">{hspTracks[answers.track][language]}</p>
           <div className="hsp-score" aria-live="polite" aria-atomic="true"><strong data-testid="hsp-total">{result.complete ? result.total : '—'}</strong><span>{text('баллов', 'points', '点')}</span></div></div>
@@ -69,6 +71,7 @@ export function HspCalculator() {
         <section className="planning-panel hsp-evidence"><h2 className="hsp-panel-title"><HspIcon name="document"/>{text('Чем подтвердить баллы', 'Evidence to prepare', '加点の証明資料')}</h2><p className="planning-note">{text('Памятка по выбранным основаниям, не полный пакет заявления. Подготовь доказательства на нужную дату и проверь официальную форму своего направления.', 'A reminder for your selected criteria, not a complete application packet. Prepare evidence for the assessment date and check your category’s official form.', '選択した加点の準備メモであり、申請書類一式ではありません。評価時点の資料を用意し、該当区分の公式様式を確認してください。')}</p>{active.length ? active.map(key => <details key={key}><summary>{hspCriteria[key].title[language].replace(/ · (\+\d+)$/, '')} <span>+{result.points[key]}</span></summary><p>{hspCriteria[key].evidence[language]}</p></details>) : <p>{text('Здесь появятся подтверждения для выбранных баллов.', 'Evidence for selected points will appear here.', '加点項目を選ぶと必要な証明のメモを表示します。')}</p>}
           <div className="planning-actions"><span className="hsp-print-action"><HspIcon name="download"/><PrintButton/></span><a className="btn btn-secondary" href="#visa-talent-business">{text('О статусе HSP', 'About HSP status', '高度専門職について')} →</a></div>
         </section>
+        <HspAccountActions answers={answers} onRestore={setAnswers} onBusy={setAccountBusy}/>
       </div>
     </div>
     <footer className="planning-panel hsp-sources"><HspIcon name="book"/><div><h2>{text('Правила и первоисточники', 'Rules & primary sources', '規則・公式情報')}</h2><p>{text('Расчёт основан на статье 1 действующей редакции приказа MOJ №37 от 2014 года. Это справочный инструмент, не юридическая консультация. Официальные списки и требования к доказательствам могут обновляться; окончательное решение принимает ISA.', 'Based on Article 1 of the consolidated MOJ Ordinance No. 37 of 2014. This is a reference tool, not legal advice. Official lists and evidence requirements can change; ISA makes the final decision.', '平成26年法務省令第37号の現行第1条に基づく参考計算です。法律相談ではありません。対象一覧や証明要件は更新されるため確認が必要で、最終判断は出入国在留管理庁が行います。')}</p><SourceLinks items={hspSources}/></div></footer>
