@@ -14,7 +14,8 @@
 .planning-heading small { font-size: 12px; }
 .planning-nav { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 24px; }
 .planning-nav a { padding: 10px 15px; border: 1px solid var(--ui-line); border-radius: 999px; text-decoration: none; font-size: 13px; background: var(--ui-surface); }
-.planning-nav a[aria-current] { background: var(--ui-accent); color: #14182b; border-color: var(--ui-accent); }
+.planning-nav a[aria-current] { background: var(--ui-accent); color: #fff; border-color: var(--ui-accent); }
+html[data-theme="dark"] .planning-nav a[aria-current] { color: #14182b; }
 .planning-layout { display: grid; grid-template-columns: minmax(260px,.8fr) minmax(0,1.5fr); gap: 22px; align-items: start; }
 .planning-panel { min-width: 0; padding: clamp(18px,2.6vw,30px); border: 1px solid var(--ui-line); border-radius: 22px; background: var(--ui-surface); box-shadow: 0 10px 35px #00000010; }
 .guide-planner h2 { margin: 9px 0 18px; font-size: clamp(20px,2vw,25px); }
