@@ -1,0 +1,12 @@
+title = "Japan Start Guide secret scanning"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Public localStorage preference name, not an API key; see visitor-tools.js"
+targetRules = ["generic-api-key"]
+condition = "AND"
+paths = ['''^assets/js/visitor-tools\.js$''']
+regexTarget = "secret"
+regexes = ['''^jsg-currency-v1$''']
