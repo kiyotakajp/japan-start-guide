@@ -66,13 +66,16 @@ test('HSP is discoverable through search and visa article links', () => {
   assert.ok(article.container.querySelector('.guide-tool-related[href="#hsp-calculator"]'));
 });
 
-test('HSP reference backdrop is scoped to this tool and removes the guide photograph', () => {
+test('HSP landscape backdrop stays viewport-sized, darkened and scoped to this tool', () => {
   const css=readFileSync(new URL('../frontend/guide/hsp-calculator.css',import.meta.url),'utf8');
-  assert.match(css,/html\[data-theme="dark"\] body\.site-refresh\.guide-page:has\(\.hsp-page\)\s*\{\s*background:\s*radial-gradient/);
+  assert.match(css,/html\[data-theme="dark"\] body\.site-refresh\.guide-page:has\(\.hsp-page\)\s*\{\s*--hsp-landscape-shade:linear-gradient/);
+  assert.match(css,/html body\.site-refresh\.guide-page:has\(\.hsp-page\)::before\s*\{[^}]*position:fixed;[^}]*pointer-events:none;[^}]*background-image:var\(--hsp-landscape-shade\),url\('\/assets\/images\/ui\/site-background.webp'\)/);
   assert.match(css,/\.guide-main:has\(\.hsp-page\)::before\s*\{\s*display:none;\s*background:none;/);
-  assert.doesNotMatch(css,/url\(/);
+  assert.ok(readFileSync(new URL('../assets/images/ui/site-background.webp',import.meta.url)).length>1000);
+  assert.match(css,/background-size:cover/);
   assert.match(css,/background-repeat:no-repeat/);
-  assert.match(css,/forced-colors:active.*\.hsp-heading-art \{ display:none;/);
+  assert.match(css,/forced-colors:active.*::before,\.hsp-heading-art \{ display:none;/);
+  assert.match(css,/@media print \{ html body\.site-refresh\.guide-page:has\(\.hsp-page\)::before \{ display:none;/);
   const view=open('hsp-calculator');
   assert.ok(view.container.querySelector('.hsp-page .hsp-art-forest'));
   cleanup();
