@@ -18,6 +18,7 @@ export function HspHeadingArt({ caption }: { caption: string }) {
     <path d="m35 195 110-95 95 95H35Z" fill="currentColor" className="hsp-art-mountain"/>
     <path d="m145 100-27 35 20-8 8 8 10-7 17 8-28-36Z" fill="currentColor" className="hsp-art-snow"/>
     <path d="M12 195h338v-30l-34-21-29 18-32-7-31 10-29-6-28 24-46-8-46 14-43-9-20 15Z" fill="currentColor" className="hsp-art-hills"/>
+    <g className="hsp-art-forest"><path d="m306 119-8 19h4l-10 17h6l-13 20h18v20h6v-20h18l-13-20h6l-10-17h4l-8-19Z"/><path d="m334 132-7 17h4l-10 16h5l-12 18h17v12h5v-12h17l-12-18h5l-10-16h4l-6-17Z"/><path d="m204 151-5 12h3l-8 13h4l-10 14h14v5h4v-5h14l-10-14h4l-8-13h3l-5-12Z"/></g>
     <g fill="currentColor" className="hsp-art-pagoda"><path d="M252 61h2v37h-2zM250 77h6v2h-6zM249 83h8v2h-8zM248 90h10v2h-10zM247 97h12v2h-12z"/><path d="M253 98c-5 10-15 15-25 16l7 4h36l7-4c-10-1-20-6-25-16Zm0 23c-9 9-20 13-33 15l9 5h48l9-5c-13-2-24-6-33-15Zm0 26c-12 10-27 16-42 18l10 5h64l10-5c-15-2-30-8-42-18Z"/><path d="M241 116h24v17h-24zm-5 23h34v20h-34zm-7 29h48v27h-48z"/></g>
     <text x="308" y="59" fill="currentColor" className="hsp-art-japan" fontSize="24">日<tspan x="308" dy="31">本</tspan></text>
   </svg></div>;

@@ -1,5 +1,6 @@
 import test, { afterEach } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { JSDOM, VirtualConsole } from 'jsdom';
 import { App } from '../frontend/App';
 import { plannerIds, plannerTitles, documentCases, documentList, documentSources, isPlannerId, type DocumentCase } from '../frontend/guide/planning-documents';
@@ -63,6 +64,19 @@ test('HSP is discoverable through search and visa article links', () => {
   cleanup();
   const article=open('visa-talent-business');
   assert.ok(article.container.querySelector('.guide-tool-related[href="#hsp-calculator"]'));
+});
+
+test('HSP reference backdrop is scoped to this tool and removes the guide photograph', () => {
+  const css=readFileSync(new URL('../frontend/guide/hsp-calculator.css',import.meta.url),'utf8');
+  assert.match(css,/html\[data-theme="dark"\] body\.site-refresh\.guide-page:has\(\.hsp-page\)\s*\{\s*background:\s*radial-gradient/);
+  assert.match(css,/\.guide-main:has\(\.hsp-page\)::before\s*\{\s*display:none;\s*background:none;/);
+  assert.doesNotMatch(css,/url\(/);
+  assert.match(css,/background-repeat:no-repeat/);
+  assert.match(css,/forced-colors:active.*\.hsp-heading-art \{ display:none;/);
+  const view=open('hsp-calculator');
+  assert.ok(view.container.querySelector('.hsp-page .hsp-art-forest'));
+  cleanup();
+  assert.equal(open('after-school').container.querySelector('.hsp-page'),null);
 });
 
 test('HSP reference layout keeps a separate live input summary, truthful totals and an explicit edit action', () => {

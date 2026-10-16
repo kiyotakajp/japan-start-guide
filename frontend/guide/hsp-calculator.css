@@ -1,6 +1,23 @@
 .planning-tools-heading { margin:28px 0 0; font-size:20px; }
 .planning-color-6 { --planning-tint:#91b9ca; }
 /* HSP-only reference treatment; shared navigation and other guide tools are unchanged. */
+/* The calculator replaces the guide's fixed photograph, not just its content surface. */
+html body.site-refresh.guide-page:has(.hsp-page) {
+  background:
+    radial-gradient(ellipse 760px 540px at 85% 140px, #c3bbdf42, transparent 76%),
+    radial-gradient(ellipse 700px 850px at 0 650px, #b7d0ea38, transparent 78%),
+    linear-gradient(155deg, #f1f3fb, #eaf0f9 55%, #f0eff9);
+  background-repeat:no-repeat;
+}
+html[data-theme="dark"] body.site-refresh.guide-page:has(.hsp-page) {
+  background:
+    radial-gradient(ellipse 760px 540px at 85% 140px, #34385942, transparent 76%),
+    radial-gradient(ellipse 700px 850px at 0 650px, #17436426, transparent 78%),
+    radial-gradient(ellipse 900px 1000px at 100% 75%, #27315a26, transparent 78%),
+    linear-gradient(155deg, #0a1428, #071323 55%, #0b1426);
+  background-repeat:no-repeat;
+}
+body.site-refresh.guide-page .guide-main:has(.hsp-page)::before { display:none; background:none; }
 .guide-main:has(.hsp-page) { padding-top:16px; }
 .hsp-page { --hsp-pink:#a03e88; --hsp-panel:linear-gradient(130deg,#fff,#f4f5fc); --hsp-field:#f7f8fd; --hsp-edge:#d9ddef; --hsp-soft:#efedf9; position:relative; isolation:isolate; max-width:1184px; margin-inline:auto; }
 html[data-theme="dark"] .hsp-page { --hsp-pink:#e8a0df; --hsp-panel:linear-gradient(130deg,#1d263f,#172136 82%); --hsp-field:#141e32; --hsp-edge:#323f60; --hsp-soft:#242a48; --ui-ink:#eef0ff; --ui-muted:#b9c4e2; --ui-accent:#b5b2ff; }
@@ -12,13 +29,15 @@ html[data-theme="dark"] .hsp-page { --hsp-pink:#e8a0df; --hsp-panel:linear-gradi
 .hsp-page .planning-nav { position:relative; gap:8px; margin-bottom:20px; }
 .hsp-page .planning-nav a { padding:9px 13px; min-height:40px; font-size:11px; display:inline-flex; align-items:center; background:var(--hsp-panel); border-color:var(--hsp-edge); }
 .hsp-page .planning-nav a[aria-current] { background:linear-gradient(120deg,#e0c3ff,#aaa4ff); border-color:#c5b9fc; color:#1b2140; box-shadow:0 0 20px #b1a0f51a; }
-.hsp-heading-art { position:absolute; inset:0 -18px auto auto; width:340px; height:205px; z-index:-1; pointer-events:none; color:#55588b; overflow:hidden; }
+.hsp-heading-art { position:absolute; inset:0 -18px auto auto; width:340px; height:205px; z-index:-1; pointer-events:none; color:#55588b; overflow:hidden; mask-image:linear-gradient(#000 78%,transparent); }
 .hsp-heading-art > svg { width:100%; height:100%; }
 .hsp-heading-motto { position:absolute; top:57px; left:12px; width:128px; font-size:14px; line-height:1.5; color:#67699c; }
 .hsp-heading-motto::before { content:'+'; position:absolute; left:-20px; color:var(--hsp-pink); }
 .hsp-heading-motto::after { content:''; display:block; width:36px; height:2px; background:var(--hsp-pink); margin-top:15px; }
 .hsp-art-sun { fill:#a9578e; opacity:.48; }.hsp-art-mountain { opacity:.14; }.hsp-art-snow { opacity:.2; }.hsp-art-hills { opacity:.08; }.hsp-art-pagoda { opacity:.3; }.hsp-art-japan { fill:#ab659e; opacity:.65; }
+.hsp-art-forest { fill:#586083; opacity:.18; }
 html[data-theme="dark"] .hsp-art-pagoda { fill:#050e23; opacity:.9; }
+html[data-theme="dark"] .hsp-art-forest { fill:#050e23; opacity:.7; }
 .hsp-icon { display:block; width:24px; height:24px; flex:0 0 24px; color:var(--hsp-pink); }
 .hsp-page .hsp-tool .hsp-intro { display:flex; align-items:center; gap:18px; padding:16px 22px; margin:0 0 20px; border:1px solid color-mix(in srgb,var(--ui-accent) 48%,var(--hsp-edge)); border-radius:14px; background:linear-gradient(110deg,var(--hsp-soft),color-mix(in srgb,var(--ui-surface) 75%,var(--hsp-soft))); font-size:13px; }
 .hsp-info-icon { padding:5px; border-radius:50%; box-shadow:0 0 20px #a288f51a; }.hsp-info-icon .hsp-icon { color:var(--ui-accent); }.hsp-intro p { margin:0; }
@@ -80,5 +99,6 @@ body.site-refresh .hsp-page .hsp-evidence .btn { border:1px solid var(--ui-accen
 @media (max-width:600px) { .hsp-page .planning-heading { padding-right:0; }.hsp-heading-art { display:none; }.hsp-page .planning-heading h1 { font-size:29px; }.hsp-page .hsp-tool .hsp-intro { padding:14px; gap:12px; }.hsp-tool .planning-panel { padding:18px; }.hsp-tool .hsp-panel-title { font-size:18px; gap:9px; }.hsp-input-summary .hsp-section-title { flex-wrap:wrap; gap:0; }.hsp-tool .hsp-sources { gap:12px; }.hsp-score-heading h2 { font-size:20px; }.hsp-sources > .hsp-icon { width:24px; height:24px; flex-basis:24px; } }
 @media (max-width:480px) { .hsp-fields { grid-template-columns:1fr; gap:12px; }.hsp-section-title { flex-wrap:wrap; gap:4px; }.hsp-tool { --hsp-control-size:16px; }.hsp-evidence .planning-actions { grid-template-columns:1fr; }.hsp-special > summary { gap:12px; }.hsp-special-title strong { font-size:15px; }.hsp-special-toggle { width:30px; height:30px; flex-basis:30px; } }
 @media (prefers-reduced-motion:reduce) { .hsp-meter > span { transition:none; } }
+@media (forced-colors:active) { html body.site-refresh.guide-page:has(.hsp-page) { background:Canvas; }.hsp-heading-art { display:none; } }
 @media (forced-colors:active) { .hsp-page .hsp-check input { appearance:auto; }.hsp-check input:checked::after { display:none; }.hsp-tool .planning-panel,.hsp-page .planning-nav a { border:1px solid CanvasText; } }
 @media print { .hsp-heading-art,.hsp-meter,.hsp-mobile-result { display:none; }.hsp-page .planning-heading { padding:10px 0; }.hsp-layout { display:block; }.hsp-results { gap:8px; }.hsp-tool .planning-panel { break-inside:auto; padding:12px; color:#111; background:white; box-shadow:none; }.hsp-evidence details::details-content { content-visibility:visible; }.hsp-evidence details p { display:block; }.hsp-tool .hsp-score,.hsp-tool .hsp-icon { color:#222; }.hsp-tool .hsp-score { width:auto; min-height:0; background:none; }.hsp-tool .hsp-score strong { font-size:30px; }.hsp-tool .hsp-status { background:white; }.hsp-tool .hsp-input-summary dd,.hsp-tool .hsp-breakdown dd { color:#111; } }
