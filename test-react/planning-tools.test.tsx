@@ -24,6 +24,47 @@ afterEach(() => {cleanup(); w.localStorage.clear(); w.history.replaceState(null,
 const open = (id:string) => {w.history.replaceState(null,'',`/guide.html#${id}`); return render(<App page="guide"/>);};
 const json = (body:unknown, status=200) => new Response(JSON.stringify(body),{status,headers:{'Content-Type':'application/json'}});
 
+test('HSP calculator validates inputs, updates evidence and preserves answers across languages without saving', () => {
+  let calls=0; globalThis.fetch=async()=>{calls++;return json({},401);};
+  const view=open('hsp-calculator');
+  assert.equal(view.getByTestId('hsp-total').textContent,'—');
+  fireEvent.click(view.getByRole('button',{name:/Результат пока не готов\s*К результату ↓/}));
+  assert.equal(w.document.activeElement?.id,'hsp-result-heading');
+  for(const [label,value] of [['Возраст','29'],['Опыт по направлению','5'],['Годовое вознаграждение · JPY','6000000'],['Образование','master']]) fireEvent.change(view.getByLabelText(label!),{target:{value}});
+  assert.equal(view.getByTestId('hsp-total').textContent,'65');
+  fireEvent.click(view.getByRole('checkbox',{name:'Степени в разных областях · +5'}));
+  assert.equal(view.getByTestId('hsp-total').textContent,'70');
+  assert.ok(view.getByText(/Порог 70 баллов набран/));
+  assert.ok(view.container.querySelector('.hsp-evidence')?.textContent?.includes('Оба диплома'));
+  fireEvent.change(view.getByLabelText('Подтверждённый японский'),{target:{value:'n2'}});
+  fireEvent.click(view.getByRole('checkbox',{name:'Диплом вуза Японии · +10'}));
+  assert.equal(view.getByTestId('hsp-total').textContent,'80');
+  assert.ok(view.getByText(/N2 \/ BJT 400–479 не добавлены/));
+  fireEvent.change(view.getByLabelText('Годовое вознаграждение · JPY'),{target:{value:'2999999'}});
+  assert.ok(view.getByText(/минимум дохода не выполнен/));
+  fireEvent.change(view.getByLabelText('Годовое вознаграждение · JPY'),{target:{value:'-2'}});
+  assert.equal(view.getByTestId('hsp-total').textContent,'—');
+  assert.equal(view.getByLabelText('Годовое вознаграждение · JPY').getAttribute('aria-invalid'),'true');
+  fireEvent.click(view.getByRole('button',{name:'English'}));
+  assert.equal((view.getByLabelText('Age') as HTMLInputElement).value,'29');
+  fireEvent.change(view.getByLabelText('HSP category'),{target:{value:'business'}});
+  assert.equal(view.queryByLabelText('Age'),null);
+  assert.ok(view.getByText(/revised rules from 16 October 2025/));
+  fireEvent.click(view.getByRole('button',{name:'Reset ↺'}));
+  assert.equal((view.getByLabelText('Age') as HTMLInputElement).value,'');
+  assert.equal(view.getByTestId('hsp-total').textContent,'—');
+  assert.equal(calls,0);
+});
+
+test('HSP is discoverable through search and visa article links', () => {
+  const view=open('guides');
+  fireEvent.change(view.getByRole('searchbox'),{target:{value:'hsp'}});
+  assert.ok(view.container.querySelector('.planning-hub a[href="#hsp-calculator"]'));
+  cleanup();
+  const article=open('visa-talent-business');
+  assert.ok(article.container.querySelector('.guide-tool-related[href="#hsp-calculator"]'));
+});
+
 test('new learning and workplace data is complete, original, localized and uses stable task identities', () => {
   assert.equal(schoolPaths.length,4); assert.equal(workScenarios.length,3);
   for (const p of schoolPaths) {
@@ -190,7 +231,8 @@ test('tool routes render in all languages and do not auto-save or request privat
     for (const [lang,label] of [['ru','Русский'],['en','English'],['jp','日本語']] as const) {
       fireEvent.click(view.getByRole('button',{name:label}));
       assert.equal(view.getByRole('heading',{level:1}).textContent,plannerTitles[id][lang]);
-      assert.equal(view.container.querySelectorAll('input[type=file], input[type=text], input[type=password]').length,0);
+      assert.equal(view.container.querySelectorAll('input[type=file], input[type=text]:not([inputmode="numeric"]), input[type=password]').length,0);
+      if (id === 'hsp-calculator') assert.equal(view.container.querySelectorAll('input[inputmode="numeric"]').length,3);
     }
     view.unmount();
   }

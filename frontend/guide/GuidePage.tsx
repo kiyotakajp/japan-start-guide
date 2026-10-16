@@ -23,7 +23,7 @@ function Article({ guide, status, onSave }: { guide: Guide; status: GuideSaveSta
   const checked = reading.checked ?? referenceChecked;
   const r = readingCopy[language];
   const references = [...new Map([...reading.sections.flatMap(section => section.sources), ...guide.sources].map(source => [source.url, source])).values()];
-  const extraTool = ['admission','eju','attendance'].includes(guide.id) ? 'after-school' : ['jlpt','daily-life','arrival'].includes(guide.id) ? 'everyday-japanese' : ['job-offer','salary','changing-jobs','job-search'].includes(guide.id) ? 'work-problems' : null;
+  const extraTool = ['admission','eju','attendance'].includes(guide.id) ? 'after-school' : ['jlpt','daily-life','arrival'].includes(guide.id) ? 'everyday-japanese' : ['job-offer','salary','changing-jobs','job-search'].includes(guide.id) ? 'work-problems' : ['visa-talent-business','visa-work','visa-permanent'].includes(guide.id) ? 'hsp-calculator' : null;
   function jumpTo(id: string) {
     const heading = document.getElementById(`guide-section-${id}`);
     heading?.focus({ preventScroll: true });
@@ -137,7 +137,7 @@ export function GuidePage() {
     return () => cancelAnimationFrame(frame);
   }, [selected, article]);
   const items = filterGuides(query, category, language, visaTopic);
-  const tools = filterPlannerIds(query, category);
+  const tools = filterPlannerIds(query, category, visaTopic);
   const chooseCategory = (next: Category | 'all') => {
     setCategory(next); setVisaTopic('all');
     window.history.replaceState(null, '', next === 'visa' ? '#visas' : next === 'practical' ? '#life' : '#guides');
