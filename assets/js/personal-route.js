@@ -199,12 +199,13 @@
         JSGRoutePath.panel(document.getElementById("routeLanguageAdvice"), getAnswers(), language(), value => {
             if (!validateStep()) return;
             form.elements.languagePath.value = value;
+            if (value === "skip") form.elements.languageSchool.value = "";
             // "Japanese only" and "skip Japanese school" must not contradict.
             if (value === "skip" && form.elements.studyTarget.value === "language") form.elements.studyTarget.value = "undecided";
             updateProfiles();
-            // This is a continue action, not just a toggle. Keep the remaining
-            // questions/validation so matching never invents a city or budget.
-            advanceQuiz();
+            if (value === "school") {
+                quiz.restore("languageSchool"); quiz.focus(); error.hidden = true; saveDraft();
+            } else advanceQuiz();
         }, { questionnaire: true });
     }
 
@@ -225,7 +226,7 @@
 
     function getAnswers() {
         const values = Object.fromEntries(new FormData(form).entries());
-        return {
+        const answers = {
             goal: values.goal,
             age: values.age,
             education: values.education || "",
@@ -245,13 +246,21 @@
             city: values.city,
             companions: values.companions
         };
+        if (answers.languagePath === "school" && answers.goal !== "travel") {
+            const selected = JSGRouteQuiz.selectedSchool(values.languageSchool);
+            answers.languageSchool = selected?.value || (values.languageSchool === "later" ? "later" : "");
+            if (selected && selected.city.toLowerCase() === answers.city) {
+                answers.studyPlan = { ...JSGStudyPlan.normalize(undefined, answers, JSGGuideCatalog), school: selected.school.id, city: selected.city, confirmed: true };
+            }
+        }
+        return answers;
     }
 
     // School-detail links are only applied after the visitor completes the chosen
     // route. They never open a second calculator or override a different city/goal.
     function applyRequestedSchool(answers) {
         const request = window.JSGTuitionEstimate?.readRequest(location.search);
-        if (!request || !JSGRouteMatcher.languagePath(answers)) return answers;
+        if (!request || !JSGRouteMatcher.languagePath(answers) || answers.studyPlan?.confirmed) return answers;
         const school = JSGStudyPlan.schools(JSGGuideCatalog).find(item => item.id === request.school);
         const city = JSGGuideCatalog.schoolCities(school).find(value => value.toLowerCase() === answers.city);
         if (!city || request.city && request.city !== city) return answers;
@@ -485,6 +494,8 @@
                 if (value === "skip" && next.studyTarget === "language") next.studyTarget = "undecided";
                 // A changed preparation path requires a new explicit school choice.
                 delete next.studyPlan;
+                delete next.languageSchool;
+                form.elements.languageSchool.value = "";
                 form.elements.languagePath.value = value;
                 form.elements.studyTarget.value = next.studyTarget || "undecided";
                 renderResult(next);
@@ -802,6 +813,7 @@
                 form.elements.workTarget.value = requestedWork;
                 form.elements.workSector.value = "undecided";
                 form.elements.languagePath.value = "";
+                form.elements.languageSchool.value = "";
                 updateProfiles(); quiz.restore(requestedWork === "ssw" ? "workSector" : "workTarget");
             }
             const savedResult = JSON.parse(localStorage.getItem(resultKey) || "null");
@@ -894,7 +906,11 @@
             form.elements[{budget:'budgetUnknown',targetDate:'targetUnknown',tripDays:'tripDaysUnknown'}[event.target.name]].value = "false";
         }
         // Changing proficiency or teaching language must not erase an explicit preparation choice.
-        if (["goal", "studyTarget", "workTarget", "workSector"].includes(event.target.name)) form.elements.languagePath.value = "";
+        if (["goal", "studyTarget", "workTarget", "workSector"].includes(event.target.name)) {
+            form.elements.languagePath.value = "";
+            form.elements.languageSchool.value = "";
+            form.elements.languageSchoolCity.value = "";
+        }
         if (event.target.name === "workTarget") form.elements.workSector.value = "undecided";
         if (["goal", "studyTarget", "workTarget"].includes(event.target.name)) updateProfiles();
         else updateLanguageAdvice();

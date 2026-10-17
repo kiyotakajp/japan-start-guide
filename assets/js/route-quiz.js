@@ -10,6 +10,7 @@
                 goal: ["Зачем ты хочешь в Японию?", "Начнём с главного. Ответы можно менять — это не заявка и не обязательство."],
                 studyTarget: ["Чему ты хочешь учиться?", "Если пока не знаешь, поможем выбрать первый этап по уровню языка и образованию."],
                 japanese: ["Как у тебя с японским?", "Выбери ближайший к тебе вариант. Это самооценка, не подтверждение JLPT. Ниже объясним, нужна ли языковая подготовка."],
+                languageSchool: ["Какую языковую школу выбираешь?", "Выбери школу и город кампуса. Они перейдут в твой маршрут; срок и расходы уточним после анкеты. Это не заявка и не подтверждение свободных мест."],
                 education: ["Какое образование уже есть?", "Это контекст для маршрута. Условия поступления и работы нужно проверять отдельно."],
                 experience: ["Есть ли опыт работы?", "Поможет различить подготовку с нуля и прямой поиск работодателя."],
                 age: ["Твоя возрастная группа?", "Нужен только общий контекст, не дата рождения. Возраст сам по себе не закрывает путь."],
@@ -21,6 +22,7 @@
                 companions: ["С кем планируешь ехать?", "Базовый расчёт будет на одного человека. Для спутников расходы и документы нужно проверять отдельно."]
             },
             workBudget: "Укажи доступные средства на подготовку и первое время. Это не цена переезда и не требование для визы. Пока не знаешь — пропусти.",
+            schoolCity: "Город школы", allCities: "Все города", schoolLater: "Пока не выбрал(а) — решу позже", schoolPending: "Выбери школу или явно отложи выбор. Ничего не выберем за тебя.", schoolEmpty: "В этом городе пока нет языковых школ в каталоге. Можно посмотреть другой город или отложить выбор.", schoolWebsite: "О школе ↗",
             trail: "Твой выбор", edit: "Изменить ответ", resume: "Ответы сохраняются в этом браузере. Можно вернуться позже.", japaneseNone: "С нуля / не уверен(а) в уровне"
         },
         en: {
@@ -31,6 +33,7 @@
                 goal: ["What brings you to Japan?", "Start with your main goal. You can change your answers; this is not an application or commitment."],
                 studyTarget: ["What would you like to study?", "Not sure yet? Your Japanese and education will help us suggest a first stage."],
                 japanese: ["How is your Japanese?", "Choose the closest option. This is self-assessment, not JLPT certification. Below we explain language preparation."],
+                languageSchool: ["Which language school would you choose?", "Choose a school and campus city for your route. We will work out duration and costs after the questions. This is not an application or confirmation of availability."],
                 education: ["What education have you completed?", "This provides context for your route. Admission and employment requirements need a separate check."],
                 experience: ["Do you have work experience?", "This helps distinguish preparation from scratch from a direct employer search."],
                 age: ["Which age group are you in?", "Only general context, not your birth date. Age alone does not rule out a route."],
@@ -42,6 +45,7 @@
                 companions: ["Who are you going with?", "The basic estimate is per person. Check your companions’ costs and documents separately."]
             },
             workBudget: "Enter funds for preparation and your initial stay. This is not a relocation price or a visa requirement. You can skip it for now.",
+            schoolCity: "School city", allCities: "All cities", schoolLater: "Not chosen yet — decide later", schoolPending: "Choose a school or explicitly leave it for later. We will not choose for you.", schoolEmpty: "Our catalogue has no language schools in this city yet. Browse another city or decide later.", schoolWebsite: "About the school ↗",
             trail: "Your answers", edit: "Edit answer", resume: "Answers stay in this browser. You can come back later.", japaneseNone: "Starting from scratch / unsure of my level"
         },
         jp: {
@@ -52,6 +56,7 @@
                 goal: ["日本で何をしたいですか？", "まず主な目的から。回答は変更できます。申込みや契約ではありません。"],
                 studyTarget: ["何を学びたいですか？", "まだ決めていない場合は、日本語力と学歴から最初の段階を提案します。"],
                 japanese: ["今の日本語レベルは？", "近いものを選んでください。自己評価であり、JLPTの証明ではありません。下で日本語の準備について説明します。"],
+                languageSchool: ["どの日本語学校を選びますか？", "学校とキャンパスの都市を選ぶと、ルートに引き継がれます。期間と費用は質問の後で確認します。申込みや空き状況の確認ではありません。"],
                 education: ["修了した教育課程は？", "進路を考えるための背景情報です。入学・就職の条件は別途確認が必要です。"],
                 experience: ["職歴はありますか？", "基礎からの準備か、企業への直接応募かを考える参考にします。"],
                 age: ["年齢層を教えてください", "生年月日ではなく大まかな背景情報です。年齢だけで進路を除外しません。"],
@@ -63,10 +68,16 @@
                 companions: ["誰と来日しますか？", "基本の費用計算は1人分です。同行者の費用や書類は別に確認してください。"]
             },
             workBudget: "準備と滞在初期に使える資金を入力してください。移住費用や査証の資金要件ではありません。未定でも続けられます。",
+            schoolCity: "学校の都市", allCities: "すべての都市", schoolLater: "まだ決めていない・後で選ぶ", schoolPending: "学校を選ぶか、後で選ぶことを指定してください。自動選択はしません。", schoolEmpty: "この都市の日本語学校はまだ掲載されていません。別の都市を見るか、後で選べます。", schoolWebsite: "学校の詳細 ↗",
             trail: "回答内容", edit: "回答を変更", resume: "回答はこのブラウザに保存されます。後で続けられます。", japaneseNone: "これから学ぶ／レベルがわからない"
         }
     };
     const node = (tag, text, cls) => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; };
+    const schoolChoices = () => root.JSGStudyPlan.schools(root.JSGGuideCatalog)
+        .filter(school => school.type === "language")
+        .flatMap(school => root.JSGGuideCatalog.schoolCities(school).map(city => ({ value: `${school.id}:${city}`, school, city })));
+    // Resolve only real school/campus pairs, never trust a draft's name or URL.
+    const selectedSchool = value => typeof value === "string" ? schoolChoices().find(choice => choice.value === value) || null : null;
     function mount(form, getLanguage) {
         let key = "goal", lastLanguage = "";
         const c = () => copy[getLanguage()] || copy.ru;
@@ -74,6 +85,55 @@
         const field = name => form.elements[name];
         const wrappers = new Map();
         const skips = new Map();
+        const schoolStep = node("section", "", "route-step quiz-school-step");
+        schoolStep.dataset.routeStep = "school"; schoolStep.hidden = true;
+        const schoolHeading = node("header", "", "route-step-heading"), schoolTitle = node("h2"), schoolIntro = node("p"), schoolHeadingCopy = node("div");
+        schoolTitle.tabIndex = -1; schoolHeadingCopy.append(schoolTitle, schoolIntro); schoolHeading.append(node("span"), schoolHeadingCopy);
+        const schoolValue = node("select"); schoolValue.name = "languageSchool"; schoolValue.hidden = true;
+        const cityFilter = node("select"); cityFilter.name = "languageSchoolCity"; cityFilter.id = "quizSchoolCity";
+        const cityLabel = node("label", "", "quiz-school-filter"), cityCaption = node("span"); cityLabel.append(cityCaption, cityFilter);
+        const schoolStatus = node("p", "", "quiz-school-status"); schoolStatus.setAttribute("role", "status");
+        const schoolGrid = node("div", "", "quiz-school-grid"); schoolGrid.setAttribute("role", "group");
+        const schoolLater = node("button", "", "quiz-option quiz-school-later"); schoolLater.type = "button"; schoolLater.dataset.quizSchoolLater = "";
+        schoolStep.append(schoolHeading, schoolValue, cityLabel, schoolStatus, schoolGrid, schoolLater);
+        form.querySelector(".route-form-actions").before(schoolStep);
+        const choiceLabel = choice => `${root.JSGGuideCatalog.campusName(choice.school, choice.city)} · ${root.JSGGuideCatalog.cityLabel(choice.city, getLanguage())}`;
+        function refreshSchoolOptions() {
+            const value = schoolValue.value, filter = cityFilter.value;
+            schoolValue.replaceChildren(new Option(c().schoolPending, ""), new Option(c().schoolLater, "later"), ...schoolChoices().map(choice => new Option(choiceLabel(choice), choice.value)));
+            schoolValue.value = value;
+            const cities = [...field("city").options].filter(option => option.value && option.value !== "any");
+            cityFilter.replaceChildren(new Option(c().allCities, ""), ...cities.map(option => new Option(option.textContent, option.value)));
+            cityFilter.value = filter;
+        }
+        function renderSchoolChoice() {
+            refreshSchoolOptions(); cityCaption.textContent = c().schoolCity;
+            schoolGrid.setAttribute("aria-label", c().questions.languageSchool[0]);
+            schoolValue.setAttribute("aria-label", c().questions.languageSchool[0]);
+            const selected = selectedSchool(schoolValue.value);
+            schoolStatus.textContent = selected ? `${c().chosen}: ${choiceLabel(selected)}` : schoolValue.value === "later" ? c().schoolLater : c().schoolPending;
+            schoolGrid.replaceChildren();
+            const supported = [...field("city").options].map(option => option.value);
+            const choices = schoolChoices().filter(choice => supported.includes(choice.city.toLowerCase()) && (!cityFilter.value || cityFilter.value === choice.city.toLowerCase()));
+            for (const choice of choices) {
+                const card = node("div", "", "quiz-school-card"), button = node("button", "", "quiz-option");
+                button.type = "button"; button.dataset.quizSchool = choice.value;
+                button.setAttribute("aria-pressed", String(schoolValue.value === choice.value));
+                button.append(node("strong", root.JSGGuideCatalog.campusName(choice.school, choice.city)), node("span", root.JSGGuideCatalog.cityLabel(choice.city, getLanguage())));
+                button.addEventListener("click", () => {
+                    schoolValue.value = choice.value; field("city").value = choice.city.toLowerCase();
+                    schoolValue.dispatchEvent(new Event("change", { bubbles: true }));
+                    [...schoolGrid.querySelectorAll("button")].find(item => item.dataset.quizSchool === choice.value)?.focus({ preventScroll: true });
+                });
+                const link = node("a", c().schoolWebsite);
+                link.href = root.JSGGuideCatalog.campusUrl(choice.school, choice.city); link.target = "_blank"; link.rel = "noopener noreferrer";
+                card.append(button, link); schoolGrid.append(card);
+            }
+            if (!choices.length) schoolGrid.append(node("p", c().schoolEmpty));
+            schoolLater.textContent = c().schoolLater; schoolLater.setAttribute("aria-pressed", String(schoolValue.value === "later"));
+        }
+        schoolLater.addEventListener("click", () => { schoolValue.value = "later"; schoolValue.dispatchEvent(new Event("change", { bubbles: true })); });
+        refreshSchoolOptions();
         const steps = [...form.querySelectorAll("[data-route-step]")];
         const advice = document.getElementById("routeLanguageAdvice");
         form.classList.add("route-quiz");
@@ -82,13 +142,17 @@
         trail.append(summary, answers); form.querySelector(".route-form-actions").before(trail);
         const sequence = () => {
             const goal = field("goal").value;
+            const school = goal !== "travel" && field("languagePath").value === "school";
+            const degree = goal === "study" && field("studyTarget").value !== "language";
             const profile = goal === "travel" ? ["travelStyle", "tripDays"] : [
                 ...(goal === "work" ? ["workTarget", ...(field("workTarget").value === "ssw" ? ["workSector"] : [])] : []),
                 ...(goal === "study" ? ["studyTarget"] : []), "japanese",
-                ...(goal === "study" && field("studyTarget").value !== "language" ? ["studyTeaching", "english"] : []), "education",
+                ...(degree ? ["studyTeaching"] : []), ...(school ? ["languageSchool"] : []), ...(degree ? ["english"] : []), "education",
                 ...(goal === "study" ? [] : ["experience"]), "age"
             ];
-            return ["goal", ...profile, "city", "targetDate", "budget", "companions"];
+            const chosen = school && selectedSchool(schoolValue.value);
+            const cityAnswered = chosen && field("city").value === chosen.city.toLowerCase();
+            return ["goal", ...profile, ...(!cityAnswered ? ["city"] : []), "targetDate", "budget", "companions"];
         };
         const unknownFlag = name => ({budget:'budgetUnknown', targetDate:'targetUnknown', tripDays:'tripDaysUnknown'})[name];
         const unknown = name => field(unknownFlag(name)).value === "true";
@@ -141,6 +205,8 @@
         }
         function render() {
             const list = sequence(); if (!list.includes(key)) key = "goal";
+            schoolValue.disabled = cityFilter.disabled = !list.includes("languageSchool"); schoolValue.required = !schoolValue.disabled;
+            if (key === "languageSchool") renderSchoolChoice();
             if (lastLanguage !== getLanguage() || !wrappers.size) { refreshOptions(); lastLanguage = getLanguage(); }
             const index = list.indexOf(key), element = key === "goal" ? form.querySelector("[name=goal]") : field(key);
             const current = element.closest("[data-route-step]");
@@ -210,10 +276,10 @@
             restore(name) { key = sequence().includes(name) ? name : "goal"; render(); },
             reset() { key = "goal"; render(); },
             fields() { return key === "goal" ? [...form.querySelectorAll("[name=goal]")] : [field(key)]; },
-            invalidFocus() { (key === "goal" ? form.querySelector("[name=goal]") : wrappers.get(key)?.querySelector("button") || field(key)).focus(); },
-            refresh() { lastLanguage = ""; render(); },
+            invalidFocus() { (key === "goal" ? form.querySelector("[name=goal]") : key === "languageSchool" ? cityFilter : wrappers.get(key)?.querySelector("button") || field(key)).focus(); },
+            refresh() { lastLanguage = ""; refreshSchoolOptions(); render(); },
             hideNote() { note.hidden = true; }
         };
     }
-    root.JSGRouteQuiz = Object.freeze({ mount, copy });
+    root.JSGRouteQuiz = Object.freeze({ mount, copy, selectedSchool });
 })(globalThis);

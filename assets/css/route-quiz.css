@@ -29,6 +29,19 @@
 .quiz-trail button span { color: var(--ui-muted); }
 .quiz-trail button strong { font-weight: 600; }
 .quiz-resume { margin: 0; padding: 0 34px 24px; color: var(--ui-muted); font-size: .875rem; line-height: 1.6; }
+.quiz-school-filter { display: grid; gap: 8px; max-width: 380px; color: var(--ui-text); }
+.quiz-school-filter select { width: 100%; min-width: 0; min-height: 48px; padding: 10px 14px; border: 1px solid var(--ui-line); border-radius: 12px; color: var(--ui-text); background: var(--ui-surface); font: inherit; }
+.quiz-school-status { color: var(--ui-muted); line-height: 1.6; }
+.quiz-school-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; max-height: 440px; overflow-y: auto; padding: 4px; margin: 16px -4px; scrollbar-gutter: stable; }
+.quiz-school-card { display: grid; gap: 8px; align-content: start; min-width: 0; }
+.quiz-school-card button, .quiz-school-later { min-width: 0; min-height: 52px; padding: 14px 18px; border: 1px solid var(--ui-line); border-radius: 14px; background: var(--ui-surface); color: var(--ui-text); font: inherit; line-height: 1.5; text-align: left; white-space: normal; overflow-wrap: anywhere; cursor: pointer; }
+.quiz-school-card button { display: grid; gap: 5px; height: 100%; }
+.quiz-school-card button span, .quiz-school-card a { font-size: .875rem; }
+.quiz-school-card a { justify-self: start; padding: 4px 8px; color: var(--ui-accent); }
+.quiz-school-card button[aria-pressed="true"], .quiz-school-later[aria-pressed="true"] { background: var(--ui-soft); border-color: var(--ui-accent); box-shadow: inset 3px 0 var(--ui-accent); }
+.quiz-school-card button[aria-pressed="true"] strong::after { content: " ✓"; color: var(--ui-accent); }
+.quiz-school-step :is(button, a, select):focus-visible { outline: 3px solid var(--ui-accent); outline-offset: 2px; }
+.quiz-school-later { margin-top: 8px; border-style: dashed; }
 .route-quiz .route-form-actions .btn { height: auto; min-height: 48px; min-width: 0; max-width: 100%; padding: 12px 22px; font-size: 1rem; line-height: 1.5; white-space: normal; overflow-wrap: anywhere; }
 .route-quiz .route-choice > span { min-height: 170px; }
 .route-progress span[data-quiz-total="9"][data-step="1"] { width: 11.111%; }
@@ -47,12 +60,25 @@
 .route-progress span[data-quiz-total="7"][data-step="5"] { width: 71.429%; }
 .route-progress span[data-quiz-total="7"][data-step="6"] { width: 85.714%; }
 .route-progress span[data-quiz-total="7"][data-step="7"] { width: 100%; }
+/* Optional school choice can add a twelfth question before a campus is chosen. */
+.route-progress span[data-quiz-total="12"][data-step="1"] { width: 8.333%; }
+.route-progress span[data-quiz-total="12"][data-step="2"] { width: 16.667%; }
+.route-progress span[data-quiz-total="12"][data-step="3"] { width: 25%; }
+.route-progress span[data-quiz-total="12"][data-step="4"] { width: 33.333%; }
+.route-progress span[data-quiz-total="12"][data-step="5"] { width: 41.667%; }
+.route-progress span[data-quiz-total="12"][data-step="6"] { width: 50%; }
+.route-progress span[data-quiz-total="12"][data-step="7"] { width: 58.333%; }
+.route-progress span[data-quiz-total="12"][data-step="8"] { width: 66.667%; }
+.route-progress span[data-quiz-total="12"][data-step="9"] { width: 75%; }
+.route-progress span[data-quiz-total="12"][data-step="10"] { width: 83.333%; }
+.route-progress span[data-quiz-total="12"][data-step="11"] { width: 91.667%; }
+.route-progress span[data-quiz-total="12"][data-step="12"] { width: 100%; }
 @media (max-width: 600px) {
   .personal-route-page .route-workspace { padding-top: 20px; }
   .route-quiz .route-step-heading { gap: 10px; margin-bottom: 20px; }
   .route-quiz .route-step-heading > span { width: 32px; height: 32px; border-radius: 9px; }
   .route-quiz .route-step-heading h2 { font-size: 1.375rem; }
-  .route-quiz .route-choice-grid-goals, .quiz-options { grid-template-columns: minmax(0, 1fr); }
+  .route-quiz .route-choice-grid-goals, .quiz-options, .quiz-school-grid { grid-template-columns: minmax(0, 1fr); }
   .route-quiz .route-choice > span { display: grid; grid-template-columns: 36px minmax(0, 1fr); align-items: center; column-gap: 14px; row-gap: 4px; min-height: 0; padding: 16px; }
   .route-quiz .route-choice b { grid-row: span 2; width: 36px; height: 36px; }
   .route-quiz .route-choice strong, .route-quiz .route-choice small { margin: 0; }

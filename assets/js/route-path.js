@@ -12,7 +12,8 @@
             target: "К чему хочешь прийти после подготовки?", targets: ["Пока выбираю учебный путь", "Изучать только японский", "Поступить в колледж", "Поступить в университет"],
             recommend: "Рекомендуем начать с языковой школы", ready: "Язык для твоей цели", optional: "Это рекомендация, а не обязательный этап. Можно готовиться самостоятельно и продолжить без школы.",
             school: "Подобрать языковую школу", skip: "Продолжить без языковой школы", chosen: "Языковая подготовка включена в маршрут", skipped: "Продолжаем без языковой школы", cost: "Дальше: школа в твоём городе → срок → примерная стоимость и тарифы школы.",
-            questionnaire: "Подбор школ откроется после оставшихся вопросов анкеты. Уже введённые ответы сохранятся.",
+            questionnaireSchool: "Добавить языковую школу в маршрут", questionnaireSkip: "Продолжить без школы",
+            questionnaire: "Со школой — следующим вопросом выберешь школу. Без школы — этот шаг пропустим. Уже введённые ответы сохранятся.",
             work: "Работа: ориентир для подготовки — N2–N1 и общение на собеседовании. У каждой вакансии свои условия; это не единое требование к рабочей визе.",
             university: "Университет на японском: ориентир N2–N1; отдельно проверяются EJU, экзамены и условия программы. Для англоязычных программ требования другие.",
             college: "Колледж: N3 — промежуточная цель подготовки, не гарантия допуска. Для поступления часто нужен N2–N1 или другое предусмотренное школой подтверждение японского.",
@@ -30,7 +31,8 @@
             target: "What is your goal after preparation?", targets: ["Still choosing a study path", "Study Japanese only", "Enter a vocational college", "Enter a university"],
             recommend: "We recommend starting with language school", ready: "Japanese for your goal", optional: "A recommendation, not a required step. You can prepare independently and continue without language school.",
             school: "Find a language school", skip: "Continue without language school", chosen: "Language preparation is part of your route", skipped: "Continuing without language school", cost: "Next: a school in your city → duration → estimated fees and the school's fee page.",
-            questionnaire: "School matching opens after the remaining questions. Your existing answers will be kept.",
+            questionnaireSchool: "Add language school to my route", questionnaireSkip: "Continue without school",
+            questionnaire: "With school: choose it in the next question. Without school: skip that step. Your existing answers will be kept.",
             work: "Work: N2–N1 and interview communication are useful preparation targets. Each vacancy has its own conditions; this is not a universal work-visa requirement.",
             university: "University taught in Japanese: aim for N2–N1; check EJU, examinations and programme requirements separately. English-taught programmes have different conditions.",
             college: "Vocational college: N3 is a preparation milestone, not guaranteed eligibility. Admission often requires N2–N1 or another accepted proof of Japanese ability.",
@@ -48,7 +50,8 @@
             target: "準備後の目標は？", targets: ["進路を検討中", "日本語だけを学ぶ", "専門学校へ進学", "大学へ進学"],
             recommend: "まず日本語学校での準備をおすすめします", ready: "目標に必要な日本語", optional: "必須ではなく提案です。独学などで準備し、日本語学校なしで進めることもできます。",
             school: "日本語学校を探す", skip: "日本語学校なしで進む", chosen: "日本語の準備をルートに追加しました", skipped: "日本語学校なしで進めます", cost: "次は、希望都市の学校 → 期間 → 学費の概算と公式料金です。",
-            questionnaire: "残りの質問に答えると学校選びが開きます。入力済みの回答は引き継ぎます。",
+            questionnaireSchool: "ルートに日本語学校を追加", questionnaireSkip: "学校なしで進む",
+            questionnaire: "学校を追加すると、次の質問で学校を選びます。学校なしなら、その質問は表示しません。入力済みの回答は引き継ぎます。",
             work: "就職：準備の目安はN2～N1と面接での会話力です。条件は求人ごとに異なり、すべての就労査証に共通する要件ではありません。",
             university: "日本語で学ぶ大学：N2～N1を目標にし、EJU・入試・プログラムの条件を別途確認しましょう。英語プログラムは条件が異なります。",
             college: "専門学校：N3は準備の中間目標であり、出願資格を保証しません。入学にはN2～N1や学校が認める別の日本語能力証明が必要な場合があります。",
@@ -83,7 +86,7 @@
         }
         host.append(node("p", c.optional));
         const controls = node("div", "", "route-path-actions");
-        for (const [value, label] of [["school", c.school], ["skip", c.skip]]) {
+        for (const [value, label] of [["school", questionnaire ? c.questionnaireSchool : c.school], ["skip", questionnaire ? c.questionnaireSkip : c.skip]]) {
             const button = node("button", label, value === (english ? "skip" : "school") ? "btn btn-primary" : "btn btn-secondary");
             button.type = "button"; button.dataset.languagePath = value;
             button.setAttribute("aria-pressed", String(value === "school" ? m.languagePath(answers) : answers.languagePath === "skip"));

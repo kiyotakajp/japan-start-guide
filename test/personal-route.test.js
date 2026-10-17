@@ -96,14 +96,16 @@ async function completeRoute(context, answers = {}) {
     document.querySelector(`[name="goal"][value="${goal}"]`).click();
     document.getElementById("routeNext").click();
     const defaults = { workTarget:"undecided",workSector:"undecided", age: "20-29", education: "bachelor", japanese: "n3", experience: "up2", studyTarget: "undecided", travelStyle: "classic", tripDays: 8, budget: goal === "travel" ? 350000 : 1500000, targetDate: "2027-12", city: "tokyo", companions: "solo" };
-    Object.assign(defaults, { english: 'unknown', studyTeaching: 'any' });
+    Object.assign(defaults, { english: 'unknown', studyTeaching: 'any', languageSchool: 'later' });
     for (let count = 0; count < 16 && document.getElementById("routeResult").hidden; count++) {
         const name = document.getElementById("routeForm").dataset.quizQuestion;
         const value = Object.hasOwn(answers, name) ? answers[name] : defaults[name];
         if (["budget", "tripDays"].includes(name) && value === null || name === "targetDate" && value === "") {
             document.querySelector(`[data-quiz-unknown="${name}"]`).click();
+        } else if (name === 'languageSchool' && value !== 'later') {
+            [...document.querySelectorAll('[data-quiz-school]')].find(button => button.dataset.quizSchool === value).click();
         } else setValue(window, document.querySelector(`[name="${name}"]`), String(value));
-        if (["japanese", "studyTeaching"].includes(name) && answers.languagePath) document.querySelector(`#routeLanguageAdvice [data-language-path="${answers.languagePath}"]`).click();
+        if (["japanese", "studyTeaching"].includes(name) && answers.languagePath && !document.getElementById('routeLanguageAdvice').classList.contains('quiz-off')) document.querySelector(`#routeLanguageAdvice [data-language-path="${answers.languagePath}"]`).click();
         // The language-preparation CTA itself advances the current question.
         if (document.getElementById("routeForm").dataset.quizQuestion === name) document.getElementById("routeNext").click();
     }
@@ -1174,7 +1176,7 @@ test("guided state does not leak into travel and print temporarily opens the ful
     assert.deepEqual(ctx.errors, []); ctx.dom.window.close();
 });
 
-test("language-school CTA advances exactly one question, preserves the work goal and resumes after reload", async t => {
+test("language-school CTA opens school choice immediately, preserves the work goal and resumes after reload", async t => {
     for (const language of ["ru", "en", "jp"]) {
         const ctx = await fixture(language); t.after(() => ctx.dom.window.close());
         const { document: d, window: w } = ctx, form = d.getElementById("routeForm");
@@ -1185,22 +1187,29 @@ test("language-school CTA advances exactly one question, preserves the work goal
         const button = d.querySelector('#routeLanguageAdvice [data-language-path="school"]');
         assert.equal(button.closest(".quiz-off"), null);
         button.click();
-        assert.equal(form.dataset.quizQuestion, "education");
+        assert.equal(form.dataset.quizQuestion, "languageSchool");
         assert.equal(form.elements.goal.value, "work");
         assert.equal(form.elements.workTarget.value, "company");
         assert.equal(form.elements.japanese.value, "none");
         assert.equal(form.elements.languagePath.value, "school");
-        assert.equal(d.activeElement.id, "quiz-question-education");
+        assert.equal(d.activeElement.id, "quiz-question-languageSchool");
+        assert.equal(form.elements.languageSchool.value, "");
+        d.getElementById('routeNext').click();
+        assert.equal(form.dataset.quizQuestion, 'languageSchool', 'a school or explicit deferral is required');
+        assert.equal(d.activeElement.id, 'quizSchoolCity');
         assert.equal(d.getElementById("routeResult").hidden, true, "do not invent the remaining answers");
         const draft = JSON.parse(w.localStorage.getItem("jsgPersonalRouteDraftV1"));
-        assert.equal(draft.__question, "education");
+        assert.equal(draft.__question, "languageSchool");
         const resumed = await fixture(language, { storage: { jsgPersonalRouteDraftV1: draft } }); t.after(() => resumed.dom.window.close());
-        assert.equal(resumed.document.getElementById("routeForm").dataset.quizQuestion, "education");
+        assert.equal(resumed.document.getElementById("routeForm").dataset.quizQuestion, "languageSchool");
         assert.equal(resumed.document.getElementById("routeForm").elements.languagePath.value, "school");
         d.getElementById("routeBack").click();
         d.querySelector('#routeLanguageAdvice [data-language-path="skip"]').click();
         assert.equal(form.dataset.quizQuestion, "education");
         assert.equal(form.elements.languagePath.value, "skip");
+        assert.equal(form.elements.languageSchool.disabled, true);
+        assert.equal(form.querySelector('.quiz-school-step').hidden, true);
+        assert.equal(form.querySelector('[data-quiz-edit="languageSchool"]'), null);
         assert.equal(form.elements.workTarget.value, "company");
         assert.deepEqual(ctx.errors, []); assert.deepEqual(resumed.errors, []);
     }
@@ -1219,9 +1228,68 @@ test("language-school CTA does not skip an unanswered teaching-language question
     assert.equal(form.elements.languagePath.value, "");
     setValue(w, form.elements.studyTeaching, "japanese");
     d.querySelector('#routeLanguageAdvice [data-language-path="school"]').click();
-    assert.equal(form.dataset.quizQuestion, "english");
+    assert.equal(form.dataset.quizQuestion, "languageSchool");
     assert.equal(form.elements.languagePath.value, "school");
+    d.querySelector('[data-quiz-school-later]').click(); d.getElementById('routeNext').click();
+    assert.equal(form.dataset.quizQuestion, 'english', 'school choice does not discard the English question');
     assert.deepEqual(ctx.errors, []);
+});
+
+test('early school choice transfers the exact campus, skips duplicate city and school questions, and survives account restore', async t => {
+    const saved = [], ctx = await fixture('ru', {account: {ready: Promise.resolve(true), saveItem: async item => {saved.push(item); return true;}, saveChecklistItems: async () => true}});
+    t.after(() => ctx.dom.window.close());
+    const {document:d, window:w} = ctx;
+    await completeRoute(ctx, {goal:'work', workTarget:'company', japanese:'n5', languagePath:'school', languageSchool:'language-10:Kyoto', budget:null, targetDate:''});
+    assert.equal(d.getElementById('study-school').value, 'language-10');
+    assert.equal(d.getElementById('study-city').value, 'Kyoto');
+    assert.equal(d.querySelector('.route-result').dataset.flowStage, '1', 'school was already chosen; start at duration');
+    assert.equal(d.querySelector('[data-quiz-edit="city"]'), null, 'campus choice answers its city');
+    assert.equal(d.querySelector('.route-progress').getAttribute('aria-valuenow'), d.querySelector('.route-progress').getAttribute('aria-valuemax'));
+    const answers = JSON.parse(w.localStorage.getItem('jsgPersonalRouteResultV1'));
+    assert.equal(answers.goal, 'work'); assert.equal(answers.workTarget, 'company');
+    assert.equal(answers.city, 'kyoto'); assert.equal(answers.studyPlan.confirmed, true);
+    assert.equal(answers.budget, null); assert.equal(answers.targetDate, '');
+    w.JSGRouteFlow.go(2); d.querySelector('[data-save-route]').click(); await tick();
+    assert.equal(saved.length, 1);
+    const fresh = await fixture('jp', {url:'https://guide.example/personal-route.html?saved=work#result', account:{loadPersonalRoute: async () => saved[0].metadata.answers}});
+    t.after(() => fresh.dom.window.close());
+    assert.equal(fresh.document.getElementById('study-school').value, 'language-10');
+    assert.equal(fresh.document.getElementById('study-city').value, 'Kyoto');
+    assert.deepEqual(ctx.errors, []); assert.deepEqual(fresh.errors, []);
+});
+
+test('school filter is only browsing; back, language change and refusal cannot retain a hidden school stage', async t => {
+    const ctx = await fixture(), {document:d, window:w} = ctx, form = d.getElementById('routeForm');
+    t.after(() => ctx.dom.window.close());
+    d.querySelector('[name=goal][value=work]').click(); d.getElementById('routeNext').click();
+    setValue(w, form.elements.workTarget, 'company'); d.getElementById('routeNext').click();
+    setValue(w, form.elements.japanese, 'n5');
+    d.querySelector('#routeLanguageAdvice [data-language-path=school]').click();
+    setValue(w, form.elements.languageSchoolCity, 'kyoto');
+    assert.ok([...d.querySelectorAll('[data-quiz-school]')].every(button => button.dataset.quizSchool.endsWith(':Kyoto')));
+    assert.equal(form.elements.languageSchool.value, '');
+    assert.equal(form.elements.city.value, '', 'filter alone never chooses a destination');
+    d.querySelector('[data-quiz-school="language-10:Kyoto"]').click();
+    for (const lang of ['en', 'jp', 'ru']) {
+        w.appI18n.changeLanguage(lang);
+        assert.equal(form.dataset.quizQuestion, 'languageSchool');
+        assert.equal(form.elements.languageSchool.value, 'language-10:Kyoto');
+        assert.equal(form.elements.city.value, 'kyoto');
+        assert.equal(d.querySelector('[data-quiz-school="language-10:Kyoto"]').getAttribute('aria-pressed'), 'true');
+        if (lang !== 'ru') assert.doesNotMatch(d.querySelector('.quiz-school-step').textContent, /[А-Яа-яЁё]/);
+    }
+    const draft = JSON.parse(w.localStorage.getItem('jsgPersonalRouteDraftV1'));
+    const resumed = await fixture('en', {storage:{jsgPersonalRouteDraftV1:draft}}); t.after(() => resumed.dom.window.close());
+    assert.equal(resumed.document.getElementById('routeForm').elements.languageSchool.value, 'language-10:Kyoto');
+    d.getElementById('routeBack').click(); d.querySelector('#routeLanguageAdvice [data-language-path=skip]').click();
+    assert.equal(form.dataset.quizQuestion, 'education'); assert.equal(form.elements.languageSchool.value, '');
+    await completeRoute(ctx, {goal:'work', japanese:'n5', languagePath:'skip'});
+    assert.equal(d.querySelector('.study-plan'), null);
+    assert.equal(d.querySelector('[data-quiz-edit="languageSchool"]'), null);
+    assert.equal(d.querySelectorAll('[data-study-school]').length, 0);
+    assert.equal(JSON.parse(w.localStorage.getItem('jsgPersonalRouteResultV1')).studyPlan, undefined);
+    assert.equal(w.JSGRouteQuiz.selectedSchool('language-10:Hakone'), null, 'invalid campus is not accepted');
+    assert.deepEqual(ctx.errors, []); assert.deepEqual(resumed.errors, []);
 });
 
 test("language advice appears immediately and a work route can opt in, save, restore and skip school", async () => {
