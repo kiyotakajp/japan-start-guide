@@ -63,6 +63,54 @@
         jp: { dashboardSavedMoney:"貯金済み", dashboardSavingsProgress:"貯金の進捗", dashboardRemaining:"あと必要", dashboardRangeRemaining:"概算上限まで", dashboardBuildBudget:"ルートを計算", dashboardEditBudget:"概算を開く →", dashboardBudgetSettings:"貯金を連携", dashboardChooseBudget:"貯金用の予算・JPY", dashboardLinkBudget:"このルートに連携", dashboardUnlinkBudget:"連携を解除", dashboardNewBudget:"別の予算を作成", dashboardLinkNote:"連携しても取引や貯金目標は変更しません。質問で入力した手元資金は貯金に加算しません。", dashboardNoRoute:"ルートを保存すると、費用の概算と貯金の進捗を確認できます。", dashboardEstimate:"ルート全体の概算", dashboardUpperEstimate:"ルート全体・概算上限", dashboardPartial:"未入力の費用があります。ルートで確認してください。", dashboardNoEstimate:"このルートにはまだ費用の概算がありません。", dashboardLinkHint:"貯金用の予算を選ぶと、あと必要な金額が表示されます。", dashboardLinked:"貯金元：{name}", dashboardManualGoal:"自分の貯金目標", dashboardNoJPY:"連携できる円予算がありません", dashboardLinkedSuccess:"予算を連携しました。取引や目標は変更していません。", dashboardUnlinkedSuccess:"連携を解除しました。貯金・記録は保存されています。", dashboardLinkConflict:"この予算かルートは既に連携されています。再読み込みして確認してください。", dashboardLinkCurrency:"ルートの概算は円です。JPYの予算を選んでください。通貨換算は行いません。" }
     }).forEach(([lang, values]) => Object.assign(translations[lang], values));
     const documents = ["Passport", "Finance", "Form", "Photo"].map(name => ({ name, key: `preparation-v1-${name.toLowerCase()}` }));
+    const documentCopy = {
+        ru: {
+            choose:"Документы для маршрута", general:"Общие документы · прежний список", all:"Все документы", create:"Составить список документов", restore:"Добавить недостающие пункты", open:"Открыть документы →", guide:"Инструкция по теме →",
+            scope:"Отметки относятся только к этому маршруту и выбранному этапу. Если меняются школа, работодатель, даты или требования — проверь список заново. Это план подготовки, не подтверждение готовности заявки.",
+            legacy:"Прежние общие отметки сохранены отдельно и не переносятся в новые маршруты автоматически.", noRoute:"Без сохранённого маршрута доступен общий список. Сохрани маршрут, чтобы получить отдельный список для своей цели.", missing:"В списке документов есть недобавленные пункты. Открой документы и восстанови их.",
+            types:{study:"Учёба",work:"Работа",travel:"Путешествие",move:"Переезд"},
+            study:[["passport","Паспорт","Проверить паспорт и требования школы к копиям"],["application","Заявка в школу","Получить актуальный список школы: анкета, фото и документы об образовании, если запрошены"],["funding","Финансирование","Уточнить и собрать запрошенные подтверждения финансирования обучения"],["entry","COE и въезд","Сверить документы и этапы COE / визы со школой и официальной инструкцией для своей ситуации"]],
+            work:[["passport","Паспорт","Проверить паспорт и требуемые копии для своей заявки"],["resume","Резюме и опыт","Подготовить резюме и запрошенные подтверждения образования и опыта"],["offer","Условия работы","Получить письменные условия предложения и список документов от работодателя"],["entry","Статус и заявка","Сверить пакет для своего рабочего статуса с работодателем и официальной инструкцией"]],
+            travel:[["passport","Паспорт и въезд","Проверить паспорт и условия въезда для своего гражданства и поездки"],["application","Заявка при необходимости","Уточнить, нужна ли виза; если нужна — собрать пакет по официальному списку"],["bookings","Брони и маршрут","Сохранить подтверждения транспорта, проживания и план поездки"],["contacts","Страховка и контакты","Проверить условия страховки, сохранить экстренные контакты и доступные офлайн копии"]],
+            move:[["basis","Основание переезда","Определить основание пребывания и найти официальную инструкцию для него"],["passport","Паспорт","Проверить паспорт и требования к копиям для выбранного основания"],["application","Комплект заявки","Уточнить у принимающей стороны запрошенные документы и сроки"],["copies","Проверка комплекта","Проверить комплект, переводы и сроки действия по инструкции своей заявки"]]
+        },
+        en: {
+            choose:"Documents for route", general:"Shared documents · previous checklist", all:"All documents", create:"Create document checklist", restore:"Add missing items", open:"Open documents →", guide:"Related guide →",
+            scope:"Marks belong only to this route and selected stage. Recheck the list when the school, employer, dates or requirements change. This is a preparation plan, not confirmation that an application is ready.", legacy:"Previous shared marks are kept separately and are not automatically copied to new routes.", noRoute:"Without a saved route, you can use the shared checklist. Save a route for a separate goal-specific list.", missing:"Some document items are missing. Open Documents to add them back.", types:{study:"Study",work:"Work",travel:"Travel",move:"Move"},
+            study:[["passport","Passport","Check your passport and the school's copy requirements"],["application","School application","Obtain the school's current list: form, photo and education records if requested"],["funding","Funding","Confirm and collect the requested evidence of study funding"],["entry","COE and entry","Check COE / visa documents and steps with the school and official guidance for your situation"]],
+            work:[["passport","Passport","Check your passport and copies required for your application"],["resume","CV and experience","Prepare your CV and requested evidence of education and experience"],["offer","Work conditions","Obtain written offer conditions and the employer's document list"],["entry","Status and application","Check the documents for your work status with the employer and official guidance"]],
+            travel:[["passport","Passport and entry","Check your passport and entry conditions for your nationality and trip"],["application","Application if needed","Check whether a visa is needed; if so, follow the official document list"],["bookings","Bookings and itinerary","Save transport and accommodation confirmations and your itinerary"],["contacts","Insurance and contacts","Check insurance terms; save emergency contacts and offline copies"]],
+            move:[["basis","Basis for moving","Choose the basis for your stay and find its official instructions"],["passport","Passport","Check your passport and copy requirements for the chosen basis"],["application","Application documents","Confirm requested documents and deadlines with the receiving organisation"],["copies","Final review","Check documents, translations and validity against your application instructions"]]
+        },
+        jp: {
+            choose:"ルート別の書類", general:"共通の書類・以前のリスト", all:"すべての書類", create:"書類リストを作成", restore:"不足項目を追加", open:"書類を開く →", guide:"関連ガイド →",
+            scope:"チェックはこのルートと選択した段階にのみ対応します。学校・雇用主・日程・要件が変わったら再確認してください。準備用の計画であり、申請書類の適合を証明するものではありません。", legacy:"以前の共通チェックは別に保存され、新しいルートには自動転記されません。", noRoute:"ルート未保存の場合は共通リストを利用できます。目的別リストにはルートを保存してください。", missing:"書類リストに未追加の項目があります。「書類」から追加してください。", types:{study:"留学",work:"仕事",travel:"旅行",move:"移住"},
+            study:[["passport","旅券","旅券と学校が指定するコピーの要件を確認する"],["application","学校への出願","学校の最新リストを取得し、申請書・写真・求められる学歴資料を確認する"],["funding","経費支弁","求められる学費・生活費の支弁証明を確認して準備する"],["entry","COEと入国","自分の状況に必要なCOE・査証の書類と手順を学校・公式案内で確認する"]],
+            work:[["passport","旅券","申請に必要な旅券とコピーを確認する"],["resume","履歴・職歴","履歴書と求められる学歴・職歴資料を準備する"],["offer","労働条件","書面の労働条件と雇用主の必要書類リストを入手する"],["entry","在留資格と申請","就労資格の必要書類を雇用主と公式案内で確認する"]],
+            travel:[["passport","旅券・入国条件","国籍と旅行に応じた旅券・入国条件を確認する"],["application","必要な場合の申請","査証の要否を確認し、必要なら公式リストに沿って準備する"],["bookings","予約と旅程","交通・宿泊の予約確認と旅程を保存する"],["contacts","保険・連絡先","保険条件を確認し、緊急連絡先とオフライン資料を保存する"]],
+            move:[["basis","滞在の根拠","滞在の根拠を決め、該当する公式案内を確認する"],["passport","旅券","選んだ根拠に必要な旅券とコピーを確認する"],["application","申請書類","受入先に必要書類と期限を確認する"],["copies","最終確認","申請案内に沿って書類・翻訳・有効期限を確認する"]]
+        }
+    };
+    const docT = () => documentCopy[currentLanguage] || documentCopy.ru;
+    let documentView = "route", documentOwner;
+    const documentRoutes = () => accountState.savedItems.filter(item => item.itemType === "route" && Object.hasOwn(docT().types, item.metadata?.goal) && item.itemKey === `personal:${item.metadata.goal}`);
+    const isRouteDocument = task => /^personal:(study|work|move|travel):documents-v1:/.test(task.itemKey || "");
+    function documentModel(route) {
+        const c = docT(), goal = route?.metadata?.goal, a = route?.metadata?.answers || {};
+        const type = goal === "study" || ["work","move"].includes(goal) && a.languagePath === "school" ? "study" : goal;
+        const token = value => typeof value === "string" && /^[a-z0-9_-]{1,40}$/i.test(value) ? value.toLowerCase() : "unspecified";
+        // Exact first-stage school/campus and work path, never borrow another application's marks.
+        const profile = type === "study" ? `study-${token(a.studyPlan?.school)}-${token(a.studyPlan?.city)}` : type === "work" ? `work-${token(a.workTarget)}-${token(a.workSector)}` : type;
+        const steps = route ? c[type].map(([id,label,title]) => ({key:`${route.itemKey}:documents-v1:${profile}:${id}`,label,title:`${c.types[type]}: ${title}`}))
+            : documents.map(item => ({key:item.key,label:accountT(`dashboardDoc${item.name}`),title:accountT(`dashboardTask${item.name}`)}));
+        const all = accountState.checklistItems.filter(task => task.category === "documents");
+        const tasks = route ? steps.map(step => all.find(task => task.itemKey === step.key)).filter(Boolean) : all.filter(task => !isRouteDocument(task));
+        return {route,type,steps,tasks,missing:steps.filter(step => !tasks.some(task => task.itemKey === step.key)),guide:{study:"coe",work:"visa-work",travel:"visa-study-travel",move:"visa-basics"}[type] || "coe"};
+    }
+    function openDocuments(view = "route") {
+        documentView = view; renderDocuments(); setPlannerView("documents", true);
+        (el("addDocumentsBtn").hidden ? el("documentRouteSelect") : el("addDocumentsBtn")).focus();
+    }
     const el = id => document.getElementById(id);
     const text = (tag, value, className) => { const node = document.createElement(tag); node.textContent = value; if (className) node.className = className; return node; };
     let importing = false;
@@ -81,15 +129,17 @@
         const scoped = taskScope === "route" && Boolean(context);
         if (!scoped) return { context, scoped, tasks:accountState.checklistItems, missing:0, total:accountState.checklistItems.length };
         const preparation = JSGAccountRoute.routeTasks(context.route, accountState.checklistItems);
-        // Only explicitly associated housing tasks; shared documents stay in All tasks.
+        // Only exact route documents and housing; legacy shared marks stay in All tasks.
         const housing = window.JSGAccountHousing?.model(context.route, currentLanguage, accountState.checklistItems).steps.map(step => step.task).filter(Boolean) || [];
-        const tasks = [...preparation.items, ...housing];
+        const docs = documentModel(context.route);
+        const tasks = [...preparation.items, ...housing, ...docs.tasks];
         const missing = Math.max(0, preparation.expected - preparation.items.length);
-        return { context, scoped, tasks, missing, total:tasks.length + missing };
+        const missingDocuments = docs.tasks.length ? docs.missing.length : 0;
+        return { context, scoped, tasks, missing, missingDocuments, total:tasks.length + missing + missingDocuments };
     }
 
     function renderNextStep() {
-        const scope = taskContext(), { tasks, total, context, scoped, missing } = scope;
+        const scope = taskContext(), { tasks, total, context, scoped, missing, missingDocuments } = scope;
         const done = tasks.filter(task => task.completed).length;
         el("overviewTaskProgress").textContent = accountT("checklistProgress", { done, total });
         el("overviewTaskProgress").title = scoped ? JSGAccountRoute.displayTitle(context.route, currentLanguage) : nextT("all");
@@ -106,6 +156,8 @@
             title = nextT(field); why = nextT(`${field}Why`); label = nextT("edit"); href = routeLink;
         } else if (scoped && !urgent && missing) {
             kind = "missing"; title = nextT("restore"); why = nextT("restoreWhy"); label = nextT("openRoute"); href = routeLink;
+        } else if (scoped && !urgent && missingDocuments) {
+            kind = "documents"; title = docT().restore; why = docT().missing; label = docT().open;
         } else if (task) {
             kind = "task"; title = task.title;
             why = due ? nextT(due < todayLocal() ? "overdue" : "due", {date:formatDate(task.dueDate).replace(/\.$/, "")}) : nextT(scoped ? "ordered" : "personal");
@@ -126,6 +178,7 @@
             else {
                 action.type = "button";
                 action.addEventListener("click", () => {
+                    if (kind === "documents") { openDocuments(); return; }
                     el("taskFilter").value = "all";
                     renderChecklist(); setPlannerView("tasks", true);
                     const row = [...el("checklistList").children].find(node => node.dataset.taskId === String(task.id));
@@ -139,7 +192,7 @@
         el("overviewQuickTask").hidden = scoped || next.length > 0;
     }
 
-    function renderStageProgress(tasks, missing = 0) {
+    function renderStageProgress(tasks, missing = 0, missingDocuments = 0) {
         // Each existing task belongs to exactly one group; never infer readiness from saves or visits.
         const groups = [
             { name: "Preparation", categories: ["personal-route", "starter"] },
@@ -152,7 +205,7 @@
         for (const group of groups) {
             const items = tasks.filter(task => group.categories.length ? group.categories.includes(task.category) : !known.has(task.category));
             const done = items.filter(task => task.completed).length;
-            const total = items.length + (group.name === "Preparation" ? missing : 0);
+            const total = items.length + (group.name === "Preparation" ? missing : group.name === "Documents" ? missingDocuments : 0);
             const percent = total ? Math.floor(done / total * 100) : 0;
             const row = text("div", "", "dashboard-stage-row"); row.dataset.stage = group.name.toLowerCase();
             row.dataset.empty = String(!total);
@@ -163,11 +216,17 @@
             progress.max = 100; progress.value = percent;
             progress.setAttribute("aria-valuetext", total ? accountT("dashboardStageValue", { done, total, percent }) : accountT("dashboardStageEmpty"));
             row.append(label, count, progress); host.append(row);
+            if (group.name === "Documents") {
+                const button = text("button", total ? docT().open : docT().create, "planner-link dashboard-document-action");
+                button.type = "button";
+                button.addEventListener("click", () => openDocuments(total && taskScope === "all" ? "all" : "route"));
+                row.append(button);
+            }
         }
     }
 
     function renderMetrics() {
-        const { tasks, total, missing, context, scoped } = taskContext();
+        const { tasks, total, missing, missingDocuments, context, scoped } = taskContext();
         const done = tasks.filter(task => task.completed).length;
         const percent = total ? Math.floor(done / total * 100) : 0;
         el("dashboardGreeting").textContent = accountT("dashboardGreeting", { name: accountState.user?.displayName || "" });
@@ -188,7 +247,7 @@
         el("dashboardSavedScope").textContent = nextT("saved");
         el("dashboardMissingSteps").hidden = !missing;
         el("dashboardMissingSteps").textContent = missing ? nextT("missing", {count:missing}) : "";
-        renderStageProgress(tasks, missing);
+        renderStageProgress(tasks, missing, missingDocuments);
         el("dashboardCountScope").hidden = !accountState.savedCursor;
     }
 
@@ -256,32 +315,54 @@
     }
 
     function renderDocuments() {
-        const tasks = accountState.checklistItems.filter(task => task.category === "documents");
+        if (documentOwner !== accountState.user?.id) { documentOwner = accountState.user?.id; documentView = "route"; }
+        const route = window.JSGAccountRoute?.currentBudget()?.route, c = docT();
+        const overview = documentModel(route), model = documentModel(documentView === "route" ? route : null);
+        const tasks = documentView === "all" ? accountState.checklistItems.filter(task => task.category === "documents") : model.tasks;
         const done = tasks.filter(task => task.completed).length;
-        el("documentsCount").textContent = `${done}/${tasks.length}`;
-        el("dashboardDocumentsProgress").textContent = tasks.length ? accountT("checklistProgress", { done, total: tasks.length }) : accountT("dashboardDocsEmpty");
-        el("addDocumentsBtn").hidden = documents.every(item => tasks.some(task => task.itemKey === item.key));
+        const total = model.route && documentView !== "all" ? model.steps.length : tasks.length;
+        el("documentsCount").textContent = `${done}/${total}`;
+        const overviewDone = overview.tasks.filter(task => task.completed).length;
+        el("dashboardDocumentsProgress").textContent = (route ? `${JSGAccountRoute.displayTitle(route, currentLanguage)} · ` : "") + (overview.tasks.length ? accountT("checklistProgress", { done:overviewDone, total:route ? overview.steps.length : overview.tasks.length }) : accountT("dashboardDocsEmpty"));
+        const select = el("documentRouteSelect");
+        select.replaceChildren();
+        for (const choice of [...documentRoutes().map(item => ({value:item.itemKey,label:JSGAccountRoute.displayTitle(item,currentLanguage)})),{value:"general",label:c.general},{value:"all",label:c.all}]) {
+            const option = text("option", choice.label); option.value = choice.value; select.append(option);
+        }
+        select.value = documentView === "route" ? route?.itemKey || "general" : documentView;
+        select.disabled = importing;
+        el("documentRouteLabel").textContent = c.choose;
+        el("documentRouteHint").textContent = model.route && documentView !== "all" ? `${c.types[model.type]} · ${c.scope} ${c.legacy}` : `${route ? "" : `${c.noRoute} `}${c.legacy}`;
+        const guide = el("documentRouteGuide"); guide.href = `guide.html#${model.guide}`; guide.textContent = c.guide;
+        const add = el("addDocumentsBtn"); add.removeAttribute("data-i18n");
+        add.textContent = model.route ? model.tasks.length ? c.restore : c.create : accountT("dashboardAddDocuments");
+        add.hidden = documentView === "all" || !model.missing.length;
         el("addDocumentsBtn").disabled = importing;
         const rail = el("dashboardDocuments"); rail.replaceChildren();
-        documents.forEach((item, index) => {
-            const task = tasks.find(task => task.itemKey === item.key);
+        overview.steps.forEach((item, index) => {
+            const task = overview.tasks.find(task => task.itemKey === item.key);
             const li = document.createElement("li");
             li.dataset.state = task?.completed ? "done" : task ? "pending" : "missing";
             const marker = text("span", task?.completed ? "✓" : index + 1, "dashboard-document-marker"); marker.setAttribute("aria-hidden", "true");
-            li.append(marker, text("strong", accountT(`dashboardDoc${item.name}`)), text("small", accountT(task?.completed ? "dashboardDocumentDone" : task ? "dashboardDocumentPending" : "dashboardDocumentMissing")));
+            li.append(marker, text("strong", item.label), text("small", accountT(task?.completed ? "dashboardDocumentDone" : task ? "dashboardDocumentPending" : "dashboardDocumentMissing")));
             rail.append(li);
         });
         const list = el("documentsList"); list.replaceChildren();
         tasks.forEach(task => list.append(createPlannerTask(task)));
+        const preview = el("documentPreview"); preview.replaceChildren();
+        preview.hidden = documentView === "all" || !model.missing.length;
+        // Show the proposed checklist before the user creates account records.
+        if (!preview.hidden) for (const step of model.missing) preview.append(text("li", step.title));
     }
 
     async function addDocuments() {
         if (importing || !accountState.user) return;
         const userId = accountState.user.id;
-        const items = documents.filter(item => !accountState.checklistItems.some(task => task.category === "documents" && task.itemKey === item.key))
-            .map(item => ({ category: "documents", itemKey: item.key, title: accountT(`dashboardTask${item.name}`), completed: false, dueDate: null }));
+        if (documentView === "all") return;
+        const model = documentModel(documentView === "route" ? window.JSGAccountRoute?.currentBudget()?.route : null);
+        const items = model.missing.map(item => ({ category: "documents", itemKey: item.key, title: item.title, completed: false, dueDate: null }));
         if (!items.length) return;
-        importing = true; el("addDocumentsBtn").disabled = true;
+        importing = true; renderDocuments();
         try {
             await accountApi("/api/checklist-items/import", { method: "POST", body: { items } });
             if (accountState.user?.id !== userId) return;
@@ -294,11 +375,27 @@
             if (accountState.user?.id === userId) showAccountNotice(localizedError(error), true);
         } finally {
             importing = false;
-            el("addDocumentsBtn").disabled = false;
+            if (accountState.user) renderDocuments();
         }
     }
 
     function initialize() {
+        const label = text("label", "", "account-field document-route-picker"), caption = text("span", ""); caption.id = "documentRouteLabel";
+        const select = document.createElement("select"); select.id = "documentRouteSelect"; label.append(caption, select);
+        const hint = text("p", "", "planner-muted"); hint.id = "documentRouteHint";
+        const preview = document.createElement("ul"); preview.id = "documentPreview"; preview.className = "document-preview";
+        el("addDocumentsBtn").before(label, hint, preview);
+        const guide = el("view-documents").querySelector('a[href="guide.html#coe"]'); guide.id = "documentRouteGuide"; guide.removeAttribute("data-i18n");
+        select.addEventListener("change", () => {
+            if (importing) return;
+            if (["general","all"].includes(select.value)) { documentView = select.value; renderDocuments(); }
+            else if (documentRoutes().some(route => route.itemKey === select.value)) {
+                documentView = "route"; JSGAccountRoute.selectRoute(select.value);
+            }
+        });
+        document.querySelector('.dashboard-documents [data-go-view="documents"]').addEventListener("click", () => {
+            documentView = "route"; renderDocuments();
+        });
         el("dashboardTaskScope").querySelectorAll("button").forEach(button => button.addEventListener("click", () => {
             taskScope = button.dataset.taskScope;
             renderMetrics(); renderNextStep();
@@ -344,5 +441,5 @@
         document.querySelectorAll(".planner-nav [data-view]").forEach(button => addIcon(button.firstElementChild, button.dataset.view));
         document.querySelectorAll(".dashboard-metric-icon").forEach((host, index) => addIcon(host, ["tasks", "saved", "video", "calendar"][index]));
     }
-    window.JSGAccountDashboard = Object.freeze({ taskContext, renderMetrics, renderBudget, render: () => { renderMetrics(); renderNextStep(); renderBudget(); renderDocuments(); }, initialize });
+    window.JSGAccountDashboard = Object.freeze({ taskContext, documentModel, renderMetrics, renderBudget, render: () => { renderMetrics(); renderNextStep(); renderBudget(); renderDocuments(); }, initialize });
 })();

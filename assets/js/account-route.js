@@ -279,5 +279,9 @@
         return `${JSGWorkExplorer.pathLabel(workTarget, lang)} · ${window.JSGGuideCatalog?.cityLabel(city, lang) || copy[lang].unknown}`;
     }
     window.addEventListener("languageChanged", () => { if (accountState.user) render(); });
-    window.JSGAccountRoute = Object.freeze({ render, routeTasks, displayTitle, currentBudget });
+    function selectRoute(key) {
+        if (!accountState.savedItems.some(item => item.itemType === "route" && item.itemKey === key && key === `personal:${item.metadata?.goal}` && Object.hasOwn(copy.ru.types,item.metadata?.goal))) return;
+        selectedKey = key; renderPlannerOverview();
+    }
+    window.JSGAccountRoute = Object.freeze({ render, routeTasks, displayTitle, currentBudget, selectRoute });
 })();

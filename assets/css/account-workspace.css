@@ -230,6 +230,11 @@ html[data-theme="dark"] .dashboard-stage-row[data-stage="documents"] { --stage-c
 html[data-theme="dark"] .dashboard-stage-row[data-stage="arrival"] { --stage-color: #7ad5ab; }
 html[data-theme="dark"] .dashboard-stage-row[data-stage="personal"] { --stage-color: #edc36b; }
 .dashboard-stage-row[data-empty="true"] label { color: var(--ui-muted); }
+.dashboard-document-action { grid-column: 1/-1; justify-self: start; min-height: 32px; text-align: left; white-space: normal; }
+.document-route-picker { max-width: 100%; margin-block: 16px; }
+.document-route-picker select { width: 100%; min-width: 0; }
+.document-preview { display: grid; gap: 10px; padding-left: 22px; color: var(--ui-muted); line-height: 1.65; overflow-wrap: anywhere; }
+.document-preview[hidden] { display: none; }
 .account-reference .planner-overview-top { display: grid; grid-template-columns: minmax(0,1fr); min-width: 0; }
 .account-reference .planner-next-card { display: flex; flex-direction: column; align-items: stretch; gap: 8px; height: auto; }
 .account-reference .planner-next-card .planner-card-head { align-items: start; }

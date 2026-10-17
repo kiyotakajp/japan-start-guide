@@ -340,6 +340,120 @@ test("dashboard links open actual filtered views and counts reflect loaded saves
     }
 });
 
+test("route documents are explicitly created, isolated from shared marks, counted and restored", async t => {
+    const ctx = await fixture(t, {empty:true}), {w,document:d,calls,data} = ctx;
+    const route = addPersonalRoute(ctx);
+    const legacy = {id:"legacy-passport",category:"documents",itemKey:"preparation-v1-passport",title:"My passport",completed:true};
+    data.checklistItems.push(legacy); w.testAccount.state.checklistItems.push(structuredClone(legacy)); w.testAccount.renderAccount();
+    assert.equal(d.getElementById("documentRouteSelect").value,"personal:study");
+    assert.equal(d.getElementById("documentsCount").textContent,"0/4");
+    assert.equal(d.querySelectorAll('#dashboardDocuments [data-state="done"]').length,0);
+    d.querySelector('.dashboard-document-action').click();
+    assert.equal(d.getElementById("view-documents").hidden,false);
+    assert.equal(d.activeElement.id,"addDocumentsBtn");
+    assert.equal(d.querySelectorAll('#documentPreview li').length,4);
+    assert.equal(calls.filter(c=>c.method === "POST").length,0);
+    d.getElementById("addDocumentsBtn").click(); d.getElementById("addDocumentsBtn").click(); await tick();
+    const write = calls.filter(c=>c.path.endsWith('/import'));
+    assert.equal(write.length,1); assert.equal(write[0].headers['X-CSRF-Token'],'csrf-test');
+    assert.ok(write[0].body.items.every(item=>item.itemKey.startsWith('personal:study:documents-v1:study-language-5-kyoto:') && item.completed === false));
+    assert.equal(d.getElementById('dashboardDone').textContent,'1 / 10');
+    d.querySelector('#documentsList input').click(); await tick();
+    assert.equal(d.getElementById('dashboardStageDocuments').value,25);
+    assert.equal(d.getElementById('dashboardDone').textContent,'2 / 10');
+    await w.testAccount.loadAccountData();
+    assert.equal(d.querySelector('#documentsList input').checked,true);
+    assert.equal(d.getElementById('documentsCount').textContent,'1/4');
+    assert.deepEqual(data.checklistItems.find(item=>item.id==='legacy-passport'),legacy);
+    const select=d.getElementById('documentRouteSelect'); select.value='general';select.dispatchEvent(new w.Event('change'));
+    assert.equal(d.getElementById('documentsCount').textContent,'1/1');
+    assert.match(d.getElementById('documentsList').textContent,/My passport/);
+    assert.equal(d.getElementById('dashboardStageDocuments').value,25,'general view never changes route progress');
+    select.value='all';select.dispatchEvent(new w.Event('change'));
+    assert.equal(d.getElementById('documentsCount').textContent,'2/5');
+    assert.equal(d.getElementById('addDocumentsBtn').hidden,true);
+    assert.deepEqual(ctx.errors,[]);
+});
+
+test("document route picker shares route selection and school/work/travel lists never borrow progress", async t => {
+    const ctx=await fixture(t,{empty:true}),{w,document:d,data,calls}=ctx;
+    const study=addPersonalRoute(ctx);
+    for(const goal of ['work','travel','move']) {
+        const route={id:`route-${goal}`,itemType:'route',itemKey:`personal:${goal}`,title:`Route ${goal}`,metadata:{goal,planKey:goal,answers:{goal,workTarget:'company',workSector:'undecided'}}};
+        w.testAccount.state.savedItems.push(route);data.savedItems.push(structuredClone(route));
+    }
+    w.testAccount.renderAccount();
+    const pick = key=>{const select=d.getElementById('documentRouteSelect');select.value=key;select.dispatchEvent(new w.Event('change'));};
+    pick('personal:work');
+    assert.equal(d.getElementById('accountRoute').dataset.routeKey,'personal:work');
+    assert.match(d.getElementById('documentPreview').textContent,/резюме|Резюме/);
+    assert.doesNotMatch(d.getElementById('documentPreview').textContent,/школ/);
+    assert.equal(d.getElementById('documentRouteGuide').getAttribute('href'),'guide.html#visa-work');
+    d.getElementById('addDocumentsBtn').click();await tick();d.querySelector('#documentsList input').click();await tick();
+    pick('personal:travel');
+    assert.equal(d.getElementById('dashboardStageDocuments').value,0);
+    assert.match(d.getElementById('documentPreview').textContent,/Брони|брони|проживания/);
+    assert.doesNotMatch(d.getElementById('documentPreview').textContent,/работодател|школ/);
+    d.getElementById('addDocumentsBtn').click();await tick();
+    assert.equal(data.checklistItems.filter(item=>item.category==='documents').length,8);
+    pick('personal:work');assert.equal(d.getElementById('documentsCount').textContent,'1/4');
+    const work=w.testAccount.state.savedItems.find(item=>item.itemKey==='personal:work');
+    work.metadata.answers.languagePath='school';work.metadata.answers.studyPlan={school:'language-10',city:'Kyoto'};
+    w.testAccount.renderAccount();
+    assert.equal(d.getElementById('documentsCount').textContent,'0/4');
+    assert.match(d.getElementById('documentPreview').textContent,/школ/);
+    pick('personal:study');d.getElementById('addDocumentsBtn').click();await tick();
+    assert.equal(d.querySelectorAll('#documentsList input').length,4);
+    const keys=w.JSGAccountDashboard.documentModel(study).steps.map(step=>step.key);
+    study.metadata.answers.studyPlan.city='Tokyo';
+    assert.ok(w.JSGAccountDashboard.documentModel(study).steps.every(step=>!keys.includes(step.key)));
+    for(const lang of ['ru','en','jp']) {
+        w.testAccount.changeLanguage(lang);await tick();pick('personal:move');
+        assert.equal(d.querySelectorAll('#documentPreview li').length,4);
+        if(lang!=='ru') assert.doesNotMatch(d.getElementById('documentPreview').textContent+d.getElementById('documentRouteHint').textContent,/[А-Яа-яЁё]/);
+    }
+    assert.equal(calls.filter(c=>c.path.endsWith('/import')).length,3);
+    assert.deepEqual(ctx.errors,[]);
+});
+
+test("partially removed route documents cannot show 100 percent and restoring preserves edits and marks", async t => {
+    const ctx=await fixture(t,{empty:true}),{w,document:d,data,calls}=ctx;addPersonalRoute(ctx);
+    d.getElementById('addDocumentsBtn').click();await tick();
+    const docs=data.checklistItems.filter(item=>item.category==='documents');
+    docs.forEach(item=>{item.completed=true;});docs[0].title='My edited item';
+    data.checklistItems=data.checklistItems.filter(item=>item.id!==docs[3].id);
+    await w.testAccount.loadAccountData();
+    assert.equal(d.getElementById('dashboardStageDocuments').value,75);
+    assert.equal(d.getElementById('documentsCount').textContent,'3/4');
+    assert.equal(d.getElementById('overviewRecommendation').dataset.kind,'documents');
+    d.querySelector('#overviewRecommendation button').click();
+    assert.equal(d.getElementById('view-documents').hidden,false);
+    d.getElementById('addDocumentsBtn').click();await tick();
+    assert.equal(calls.filter(c=>c.path.endsWith('/import')).at(-1).body.items.length,1);
+    assert.equal(data.checklistItems.find(item=>item.id===docs[0].id).title,'My edited item');
+    assert.equal(data.checklistItems.find(item=>item.id===docs[0].id).completed,true);
+    assert.equal(d.getElementById('documentsCount').textContent,'3/4');
+    assert.deepEqual(ctx.errors,[]);
+});
+
+test("route document imports stay bound to the clicked route while selection changes and never return after logout", async t => {
+    const ctx=await fixture(t,{empty:true}),{w,document:d}=ctx;addPersonalRoute(ctx);
+    const original=w.fetch;let release;
+    w.fetch=(path,options)=>path.endsWith('/import') ? new Promise(resolve=>{release=()=>original(path,options).then(resolve);}) : original(path,options);
+    d.getElementById('addDocumentsBtn').click();
+    assert.equal(d.getElementById('documentRouteSelect').disabled,true);
+    w.testAccount.state.savedItems.push({id:'travel',itemType:'route',itemKey:'personal:travel',title:'Travel',metadata:{goal:'travel',answers:{}}});
+    w.JSGAccountRoute.selectRoute('personal:travel');
+    release();await tick();
+    assert.equal(d.getElementById('documentRouteSelect').value,'personal:travel');
+    assert.equal(d.getElementById('documentsCount').textContent,'0/4');
+    assert.ok(w.testAccount.state.checklistItems.filter(item=>item.category==='documents').every(item=>item.itemKey.startsWith('personal:study:')));
+    d.getElementById('addDocumentsBtn').click();d.getElementById('logoutBtn').click();await tick();release();await tick();
+    assert.equal(w.testAccount.state.checklistItems.length,0);
+    assert.equal(w.testAccount.state.user,null);
+    assert.deepEqual(ctx.errors,[]);
+});
+
 test("document preparation is explicit, idempotent, editable and persists through the checklist API", async t => {
     const { w, document: d, calls, data } = await fixture(t);
     const button = d.getElementById("addDocumentsBtn");
