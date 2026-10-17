@@ -2,6 +2,7 @@ import { randomBytes, createHash, timingSafeEqual, randomUUID } from "node:crypt
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { existsSync } from "node:fs";
+import { isDeepStrictEqual } from "node:util";
 import express from "express";
 import helmet from "helmet";
 import compression from "compression";
@@ -97,6 +98,11 @@ const savedItemIdentitySchema = z.object({
     itemType: z.enum(["school", "city", "place", "route", "service", "study", "video"]),
     itemKey: z.string().trim().min(1).max(160).transform(cleanText)
 }).strict();
+// Optional compare-and-save for the calculator. Legacy save/import contracts stay unchanged.
+const confirmedRouteSchema = savedItemSchema.extend({ expectedRoute: z.object({
+    id: uuidSchema, title: z.string().max(180), metadata: z.record(z.string(), z.unknown())
+}).strict().nullable().optional() }).refine(data => !Object.hasOwn(data, "expectedRoute") ||
+    data.itemType === "route" && data.itemKey === "personal:travel" && data.metadata.goal === "travel", "Expected route is only supported for personal travel");
 
 const savedItemNoteSchema = z.object({
     personalNote: z.string().max(2000).transform((value) => value.replace(/\r\n?/g, "\n").replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "").trim()),
@@ -953,15 +959,24 @@ export function createApp({ database, config, mailer = null, exchangeRates = cre
     }));
 
     app.post("/api/saved-items", ...protectWrite, asyncRoute(async (req, res) => {
-        const data = parseBody(savedItemSchema, req.body);
-        const result = await withSavedCapacity(database, req.auth.user_id, [data], (client) => client.query(
+        const data = parseBody(confirmedRouteSchema, req.body);
+        const result = await withSavedCapacity(database, req.auth.user_id, [data], async (client) => {
+            if (Object.hasOwn(data, "expectedRoute")) {
+                const current = await client.query("SELECT id, title, metadata FROM saved_items WHERE user_id = $1 AND item_type = $2 AND item_key = $3 FOR UPDATE", [req.auth.user_id, data.itemType, data.itemKey]);
+                const row = current.rows[0], expected = data.expectedRoute;
+                if (expected === null ? Boolean(row) : !row || row.id !== expected.id || row.title !== expected.title || !isDeepStrictEqual(row.metadata, expected.metadata)) {
+                    throw new HttpError(409, "SAVED_ROUTE_CONFLICT", "The saved trip changed; review it again before replacing it");
+                }
+            }
+            return client.query(
             `INSERT INTO saved_items(user_id, item_type, item_key, title, metadata)
              VALUES ($1, $2, $3, $4, $5)
              ON CONFLICT (user_id, item_type, item_key)
              DO UPDATE SET title = EXCLUDED.title, metadata = EXCLUDED.metadata
              RETURNING id, item_type, item_key, title, metadata, created_at`,
             [req.auth.user_id, data.itemType, data.itemKey, data.title, data.metadata]
-        ));
+            );
+        });
         res.status(201).json({ savedItem: result.rows[0] });
     }));
 

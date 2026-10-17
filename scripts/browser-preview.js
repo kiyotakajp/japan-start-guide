@@ -149,6 +149,10 @@ const executeQuery = async (sql, parameters = []) => {
         const rows = state.savedItems.filter((item) => item.id === parameters[0] && item.user_id === parameters[1]);
         return { rows, rowCount: rows.length };
     }
+    if (sql.startsWith("SELECT id, title, metadata FROM saved_items WHERE")) {
+        const rows = state.savedItems.filter(item => item.user_id === parameters[0] && item.item_type === parameters[1] && item.item_key === parameters[2]);
+        return {rows, rowCount: rows.length};
+    }
     if (sql.includes("FROM saved_items WHERE")) {
         let rows = state.savedItems.filter((item) => item.user_id === parameters[0]);
         if (sql.includes("LIMIT 501")) rows = rows.slice(0,501);

@@ -11,8 +11,8 @@ const html = await read("travel.html");
 const css = await read("assets/css/travel-landing.css");
 const sources = await Promise.all([
     "server/owner-map/assets/leaflet.js", "assets/js/script.js", "assets/js/guide-catalog.js",
-    "assets/js/trip-rates.js", "assets/js/trip-budget.js", "assets/js/travel-map.js",
-    "assets/js/travel.js", "assets/js/site-ui.js", "assets/js/visitor-tools.js", "assets/js/travel-landing.js", "assets/js/travel-budget-ui.js"
+    "assets/js/trip-rates.js", "assets/js/trip-budget.js", "assets/js/trip-plan.js", "assets/js/travel-map.js",
+    "assets/js/travel.js", "assets/js/site-ui.js", "assets/js/visitor-tools.js", "assets/js/travel-landing.js", "assets/js/travel-budget-ui.js", "assets/js/travel-account.js"
 ].map(read));
 const geography = JSON.parse(await read("server/owner-map/assets/geography.json"));
 const tick = () => new Promise(resolve => setTimeout(resolve, 25));
@@ -48,6 +48,71 @@ async function fixture(t, hash = "", exchange = null, setup = () => {}) {
 }
 
 const draftKey = 'jsg-travel-budget-draft-v1';
+function tripAccountMock(w, overrides={}) {
+    const writes=[],tasks=[];
+    w.JapanStartAccount={ready:Promise.resolve(true),findPersonalRoute:async()=>null,saveConfirmedTrip:async(item,expected)=>{writes.push(JSON.parse(JSON.stringify({item,expected})));return {ok:true};},saveChecklistItems:async items=>{tasks.push(items);return true;},...overrides};
+    return {writes,tasks};
+}
+test('calculator saves exactly its estimate after review and only imports the shared travel task identities', async t=>{
+    let mock; const {w,d}=await fixture(t,'',null,w=>{mock=tripAccountMock(w);});
+    const change=(id,value)=>{d.getElementById(id).value=value;d.getElementById(id).dispatchEvent(new w.Event('change'));};
+    change('tripStartDate','2027-04-05');change('tripEndDate','2027-04-12');change('tripTravelers','3');change('tripRouteSelect','golden-10');
+    const trip=w.JSGTravelCalculator.snapshot();
+    d.getElementById('tripSaveAccountBtn').click();d.getElementById('tripSaveAccountBtn').click();await tick();
+    assert.equal(mock.writes.length,0);assert.equal(d.querySelectorAll('.trip-save-dialog').length,1);
+    assert.equal(d.activeElement.textContent,'Отмена');
+    d.querySelector('.trip-save-dialog .btn-primary').click();await tick();
+    assert.equal(mock.writes.length,1);assert.equal(mock.writes[0].expected,null);
+    const item=mock.writes[0].item;
+    assert.equal(item.itemKey,'personal:travel');assert.equal(item.metadata.answers.tripPlan.routeId,'golden-10');
+    assert.equal(item.title,'Моя поездка · 8 дн. · 3 чел.');
+    assert.equal(item.metadata.answers.travelStyle,'any');assert.equal(item.metadata.answers.companions,'unknown');
+    assert.equal(item.metadata.answers.budget,null);assert.equal(item.metadata.answers.budgetUnknown,true);
+    const saved=w.JSGTripBudget.calculate(item.metadata.answers.tripPlan,item.metadata.answers);
+    assert.equal(saved.total,trip.total);assert.equal(saved.totalLow,trip.totalLow);assert.deepEqual(JSON.parse(JSON.stringify(saved.lines)),JSON.parse(JSON.stringify(trip.lines)));
+    assert.equal(mock.tasks.length,1);assert.equal(mock.tasks[0].length,5);
+    assert.ok(mock.tasks[0].every(item=>item.category==='personal-route'&&item.itemKey.startsWith('personal-route:travel:trip:v1:')));
+    assert.match(d.querySelector('.tb-account-save [role=status]').textContent,/сохранены/);
+    assert.equal(d.querySelector('.tb-account-save a').getAttribute('href'),'account.html?route=travel#overview');
+    change('tripTravelers','2');assert.equal(d.getElementById('tripSaveAccountBtn').disabled,false);
+    assert.match(d.querySelector('.tb-account-save [role=status]').textContent,/изменены/);
+});
+test('existing trip review can be cancelled; replacements use the exact prior record and preserve funding',async t=>{
+    const previous={id:'22222222-2222-4222-8222-222222222222',title:'Old <img src=x>',metadata:{goal:'travel',answers:{travelStyle:'food',tripPlan:{funds:123000}}}};
+    let mock;const {w,d}=await fixture(t,'',null,w=>{mock=tripAccountMock(w,{findPersonalRoute:async()=>previous});});
+    d.getElementById('tripSaveAccountBtn').click();await tick();
+    assert.match(d.querySelector('.trip-save-dialog').textContent,/Обновить поездку/);
+    assert.equal(d.querySelector('.trip-save-dialog img'),null);
+    d.querySelector('.trip-save-dialog .btn-secondary').click();await tick();assert.equal(mock.writes.length,0);
+    d.getElementById('tripSaveAccountBtn').click();await tick();
+    w.appI18n.changeLanguage('en');await tick();assert.match(d.querySelector('.trip-save-dialog').textContent,/Update the trip/);
+    d.querySelector('.trip-save-dialog .btn-primary').click();await tick();
+    assert.deepEqual(mock.writes[0].expected,previous);
+    assert.equal(mock.writes[0].item.metadata.answers.tripPlan.funds,123000);
+    assert.equal(mock.writes[0].item.metadata.answers.travelStyle,'food');
+    assert.equal(mock.writes[0].item.metadata.answers.targetUnknown,true);
+});
+test('guest, unreadable account, conflict and invalid fields cannot produce an account success',async t=>{
+    for(const kind of ['guest','read','conflict','invalid']) {
+        let mock;const overrides=kind==='guest'?{ready:Promise.resolve(false)}:kind==='read'?{findPersonalRoute:async()=>{throw Error('offline');}}:kind==='conflict'?{saveConfirmedTrip:async()=>({ok:false,code:'SAVED_ROUTE_CONFLICT'})}:{};
+        const {w,d}=await fixture(t,'',null,w=>{mock=tripAccountMock(w,overrides);});
+        if(kind==='invalid'){d.getElementById('tripTravelers').value='0';d.getElementById('tripTravelers').dispatchEvent(new w.Event('input'));}
+        d.getElementById('tripSaveAccountBtn').click();await tick();
+        if(kind==='conflict'){d.querySelector('.trip-save-dialog .btn-primary').click();await tick();}
+        assert.equal(mock.writes.length,0);assert.equal(mock.tasks.length,0);
+        assert.ok(d.querySelector('.tb-account-save [role=status]').textContent);
+        if(kind==='guest')assert.equal(d.querySelector('.tb-account-save a').getAttribute('href'),'account.html?continue=trip');
+    }
+});
+test('failed preparation import is retried without overwriting the saved trip again',async t=>{
+    let mock,count=0;const {d}=await fixture(t,'',null,w=>{mock=tripAccountMock(w,{saveChecklistItems:async()=>++count>1});});
+    d.getElementById('tripSaveAccountBtn').click();await tick();d.querySelector('.trip-save-dialog .btn-primary').click();await tick();
+    assert.equal(mock.writes.length,1);assert.match(d.querySelector('.tb-account-save [role=status]').textContent,/Поездка сохранена, но/);
+    d.getElementById('tripSaveAccountBtn').click();await tick();
+    assert.equal(mock.writes.length,1);assert.equal(count,2);assert.equal(d.querySelector('.trip-save-dialog'),null);
+    assert.match(d.querySelector('.tb-account-save [role=status]').textContent,/шаги подготовки сохранены/);
+});
+
 test('trip draft restores all settings, dependent cities and yen totals across visits', async t => {
     const {w,d} = await fixture(t);
     const fields = {tripOriginCountry:'korea',tripOriginCity:'busan',tripArrivalCity:'osaka',tripStartDate:'2027-05-04',tripEndDate:'2027-05-12',tripTravelers:'3',tripTravelStyle:'comfort',tripAccommodation:'business',tripTransportMode:'regional',tripRouteSelect:'golden-10',tripReserveSelect:'80000'};

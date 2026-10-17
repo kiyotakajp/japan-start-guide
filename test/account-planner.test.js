@@ -943,7 +943,9 @@ test("housing guide translates, renders untrusted values as text, and recovers f
 test("login continuation only accepts the fixed local route, never arbitrary redirect URLs", async (t) => {
     const {w}=await fixture(t,{signedIn:false,url:"https://guide.example/account.html?continue=route"});
     assert.equal(w.testAccount.requestedAccountContinuation(),"personal-route.html#result");
-    for (const value of ["https://external.example", "//external.example", "javascript:alert(1)", "route/../../", ""]) {
+    w.history.replaceState(null,"","?continue=trip");
+    assert.equal(w.testAccount.requestedAccountContinuation(),"travel.html#tripBudgetCalculator");
+    for (const value of ["https://external.example", "//external.example", "javascript:alert(1)", "route/../../", "__proto__", "constructor", ""]) {
         w.history.replaceState(null,"",`?continue=${encodeURIComponent(value)}`);
         assert.equal(w.testAccount.requestedAccountContinuation(),null);
     }

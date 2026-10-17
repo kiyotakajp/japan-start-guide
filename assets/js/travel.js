@@ -2342,7 +2342,10 @@ const tripValidationCopy = {
     jp: { dates: "帰りの日付は出発日以降にしてください。修正後に計算されます。", partial: "両方の日付を入力するか、両方を消して計算例を表示してください。", people: "人数は1〜8の整数で入力してください。", example: "日付未選択：{days}日間の計算例です。", mismatch: "入力日程は{actual}日、選択ルートは{days}日です。現在はルートの日数で計算しています。全日程を計算するには「日程から自分で作る」を選んでください。" }
 };
 
+let currentTripCalculation = null;
+window.JSGTravelCalculator = Object.freeze({ snapshot: () => currentTripCalculation ? JSON.parse(JSON.stringify(currentTripCalculation)) : null });
 function updateTripBudgetSummary() {
+    currentTripCalculation = null;
     const totalElement = document.getElementById("tripTotalRange");
     const flightElement = document.getElementById("tripFlightRange");
     const stayElement = document.getElementById("tripStayRange");
@@ -2387,10 +2390,12 @@ function updateTripBudgetSummary() {
         return;
     }
     const model = JSGTripBudget.calculate({days, start: start.value, end: end.value, travelers,
+        routeId: document.getElementById("tripRouteSelect").value,
         country: document.getElementById("tripOriginCountry").value, origin: document.getElementById("tripOriginCity").value,
         arrival: document.getElementById("tripArrivalCity").value, city: document.getElementById("tripArrivalCity").value,
         housing: getSelectedAccommodation(), style: getSelectedTravelStyle(), transport: getSelectedTransportMode(),
         reserve: Number(document.getElementById("tripReserveSelect").value), extra: 0});
+    currentTripCalculation = model;
     const line = key => {const row=model.lines.find(item=>item.key===key); return [row.low,row.high];};
     const flightRange = line("flight");
     const stayRange = line("stay");

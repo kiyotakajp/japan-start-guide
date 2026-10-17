@@ -575,7 +575,8 @@ function clearAuthQuery() {
 
 function requestedAccountContinuation() {
     // Only our own route is allowed; never navigate to a supplied URL.
-    return new URLSearchParams(window.location.search).get("continue") === "route" ? "personal-route.html#result" : null;
+    const destination = new URLSearchParams(window.location.search).get("continue");
+    return destination === "route" ? "personal-route.html#result" : destination === "trip" ? "travel.html#tripBudgetCalculator" : null;
 }
 
 async function showLoggedIn(payload, noticeKey) {

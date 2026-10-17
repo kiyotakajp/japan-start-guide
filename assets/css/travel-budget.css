@@ -114,3 +114,31 @@ html[data-theme="dark"] #tripBudgetCalculator { --tb-pink: #f1a2d5; --tb-field: 
   #tripBudgetCalculator :is(.tb-panel,.tb-group,.tb-total,.tb-breakdown,.trip-summary-note,.tb-date-badge),#tripBudgetCalculator .trip-budget-tips > div { background: Canvas !important; color: CanvasText; border-color: CanvasText !important; }
   #tripBudgetCalculator .tb-calculate { background: ButtonFace; color: ButtonText; border-color: ButtonText; }
 }
+
+/* Account confirmation stays readable and keyboard-safe, including small phones. */
+#tripBudgetCalculator .tb-account-save { display:grid; gap:12px; border-top:1px solid var(--ui-line); padding-top:18px; }
+#tripBudgetCalculator .tb-account-save .btn { width:100%; min-height:48px; white-space:normal; }
+#tripBudgetCalculator .tb-account-save p { margin:0; color:var(--ui-muted); font-size:13px; line-height:1.6; overflow-wrap:anywhere; }
+#tripBudgetCalculator .tb-account-save a { padding:8px 0; min-height:44px; display:flex; align-items:center; color:var(--ui-accent); }
+#tripBudgetCalculator .tb-account-save [role="status"]:empty { display:none; }
+#tripBudgetCalculator .trip-save-dialog { box-sizing:border-box; width:min(680px,calc(100vw - 32px)); max-width:calc(100vw - 32px); max-height:calc(100dvh - 32px); margin:auto; padding:24px; border:1px solid var(--ui-line); border-radius:20px; background:var(--ui-panel,#fff); color:var(--ui-ink,#18233b); overflow-y:auto; overscroll-behavior:contain; }
+html[data-theme="dark"] #tripBudgetCalculator .trip-save-dialog { background:#152038; }
+#tripBudgetCalculator .trip-save-dialog::backdrop { background:#060d20b8; backdrop-filter:blur(4px); }
+#tripBudgetCalculator .trip-save-dialog h2 { font-size:24px; margin:0 0 16px; }
+#tripBudgetCalculator .trip-save-dialog p { line-height:1.6; overflow-wrap:anywhere; }
+#tripBudgetCalculator .trip-save-comparison { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin:18px 0; }
+#tripBudgetCalculator .trip-save-comparison section { min-width:0; border:1px solid var(--ui-line); border-radius:12px; padding:16px; }
+#tripBudgetCalculator .trip-save-comparison h3 { font-size:15px; margin:0; color:var(--ui-accent); }
+#tripBudgetCalculator .trip-save-comparison p { white-space:pre-line; font-size:14px; }
+#tripBudgetCalculator .trip-save-comparison:has(section[hidden]) { grid-template-columns:minmax(0,1fr); }
+#tripBudgetCalculator .trip-save-dialog [hidden] { display:none; }
+#tripBudgetCalculator .trip-save-actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+#tripBudgetCalculator .trip-save-actions .btn { min-height:48px; white-space:normal; }
+#tripBudgetCalculator .trip-save-dialog button:focus-visible { outline:3px solid var(--ui-accent); outline-offset:3px; }
+@media (max-width:560px) {
+ #tripBudgetCalculator .trip-save-dialog { padding:18px; }
+ #tripBudgetCalculator .trip-save-dialog h2 { font-size:21px; }
+ #tripBudgetCalculator .trip-save-comparison,#tripBudgetCalculator .trip-save-actions { grid-template-columns:minmax(0,1fr); }
+ #tripBudgetCalculator .tb-private { font-size:12px; align-items:flex-start; }
+}
+@media (forced-colors:active) { #tripBudgetCalculator .trip-save-dialog { background:Canvas; color:CanvasText; border-color:CanvasText; } }

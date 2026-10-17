@@ -92,7 +92,7 @@ html body.site-refresh .tm-map-sources p { margin: 0; font-size: 12px; }
     .tm-panel-head { padding: 14px; }
     .tm-panel-head p { font-size: 12px; }
     .tm-filters { padding: 10px 14px 4px; }
-    .tm-filters button { min-height: 40px; }
+    .tm-filters button { min-height: 44px; }
     .tm-route-list { display: flex; flex: auto; gap: 8px; overflow-x: auto; overflow-y: hidden; padding: 0 14px 12px; scroll-snap-type: x proximity; }
     .tm-route { width: 220px; flex: 0 0 220px; border-color: var(--ui-line); scroll-snap-align: start; }
     .tm-route strong { font-size: 12px; }
@@ -101,5 +101,8 @@ html body.site-refresh .tm-map-sources p { margin: 0; font-size: 12px; }
     .tm-stops { display: block; }
     .tm-actions { flex-wrap: wrap; }
     .tm-actions button { flex-basis: 170px; }
-    .tm-places summary { min-height: 40px; }
+    .tm-places summary, .tm-map-sources summary { min-height: 44px; }
+    .tm-all, .tm-fit, .tm-actions button, .travel-map-status button { min-height: 44px; }
+    .travel-map-workspace .leaflet-bar a { width: 44px; height: 44px; line-height: 44px; }
+    .tm-route-list { overscroll-behavior-x: contain; scroll-padding-inline: 14px; }
 }

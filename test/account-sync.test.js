@@ -57,3 +57,24 @@ test("a repeated pagination cursor cannot cause an endless fetch loop", async (t
     assert.equal(await w.JapanStartAccount.loadPersonalRoute("study"), null);
     assert.equal(calls, 2);
 });
+
+test("confirmed trip saves send the reviewed record and preserve conflict errors", async t => {
+    const prior={id:"route-id",title:"Trip",metadata:{answers:{goal:"travel"}}};
+    const w=fixture(t,async(path,options)=>{
+        if(!options?.method)return {ok:true,json:async()=>({savedItems:[{...prior,itemType:"route",itemKey:"personal:travel"}]})};
+        assert.equal(path,"/api/saved-items");
+        assert.equal(options.credentials,"same-origin");
+        assert.equal(options.headers["X-CSRF-Token"],"test-csrf");
+        assert.deepEqual(JSON.parse(options.body),{itemType:"route",itemKey:"personal:travel",expectedRoute:prior});
+        return {ok:false,json:async()=>({error:{code:"SAVED_ROUTE_CONFLICT"}})};
+    });
+    assert.deepEqual(JSON.parse(JSON.stringify(await w.JapanStartAccount.findPersonalRoute("travel"))),{...prior,itemType:"route",itemKey:"personal:travel"});
+    const result=await w.JapanStartAccount.saveConfirmedTrip({itemType:"route",itemKey:"personal:travel"},prior);
+    assert.equal(result.ok,false);
+    assert.equal(result.code,"SAVED_ROUTE_CONFLICT");
+});
+
+test("failure to read the saved trip is not treated as an empty account", async t=>{
+    const w=fixture(t,async()=>({ok:false}));
+    await assert.rejects(w.JapanStartAccount.findPersonalRoute("travel"),/unavailable/);
+});

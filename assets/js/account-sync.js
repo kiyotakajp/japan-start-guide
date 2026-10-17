@@ -60,9 +60,7 @@
         return response.ok;
     }
 
-    window.JapanStartAccount = Object.freeze({
-        ready: sessionReady,
-        async loadPersonalRoute(goal) {
+    async function findPersonalRoute(goal) {
             if (!(await sessionReady)) return null;
             let cursor = null;
             const visited = new Set();
@@ -71,12 +69,22 @@
                 if (!response.ok) throw new Error("Saved route unavailable");
                 const payload = await response.json();
                 const route = payload.savedItems?.find((item) => item.itemType === "route" && item.itemKey === `personal:${goal}`);
-                if (route) return route.metadata?.answers || null;
+                if (route) return route;
                 cursor = payload.nextCursor || null;
                 if (visited.has(cursor)) break;
                 visited.add(cursor);
             } while (cursor);
             return null;
+    }
+    window.JapanStartAccount = Object.freeze({
+        ready: sessionReady,
+        findPersonalRoute,
+        async loadPersonalRoute(goal) { return (await findPersonalRoute(goal))?.metadata?.answers || null; },
+        async saveConfirmedTrip(item, expectedRoute) {
+            if (!(await sessionReady)) return {ok:false,code:"AUTH_REQUIRED"};
+            const response = await fetch("/api/saved-items", {method:"POST",credentials:"same-origin",headers:{Accept:"application/json","Content-Type":"application/json","X-CSRF-Token":csrfToken},body:JSON.stringify({...item,expectedRoute})});
+            const payload = await response.json().catch(() => ({}));
+            return {ok:response.ok,code:payload.error?.code || ""};
         },
         saveItem(item) {
             return request("/api/saved-items", { method: "POST", body: JSON.stringify(item) });
