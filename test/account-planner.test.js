@@ -7,6 +7,44 @@ const html = await readFile(new URL("../account.html", import.meta.url), "utf8")
 const sources = await Promise.all(["script", "planner-model", "guide-catalog", "institution-data", "college-data", "school-fees", "school-profiles", "tuition-estimate", "housing-data", "housing-guide", "study-plan", "route-budget", "study-continuation", "work-explorer", "work-guide", "study-career", "account-visuals", "trip-rates", "trip-budget", "trip-plan", "work-budget", "work-plan", "account-route", "account-housing", "account-dashboard", "account-planner", "saved-notes", "account"].map((name) => readFile(new URL(`../assets/js/${name}.js`, import.meta.url), "utf8")));
 const tick = async () => { for (let i = 0; i < 4; i++) await new Promise(setImmediate); };
 
+test('existing guide checklists appear as shared documents, count once and keep their original identities', async t => {
+    const ctx=await fixture(t,{empty:true,url:'https://guide.example/account.html?documents=general#documents'});
+    const {w,document:d,data,calls}=ctx;
+    addPersonalRoute(ctx);
+    const tasks=[
+        {id:'guide-passport',category:'guide-tools',itemKey:'documents-admission:passport',title:'Guide passport',completed:true},
+        {id:'guide-photo',category:'guide-tools',itemKey:'documents-student-visa:photo',title:'Guide photo',completed:false},
+        {id:'calendar',category:'guide-tools',itemKey:'calendar:passport',title:'Calendar task',completed:false},
+        {id:'lookalike',category:'personal',itemKey:'documents-admission:fake',title:'Personal task',completed:false}
+    ];
+    data.checklistItems.push(...structuredClone(tasks)); w.testAccount.state.checklistItems.push(...structuredClone(tasks));
+    w.testAccount.renderAccount();
+    assert.equal(d.getElementById('documentRouteSelect').value,'general');
+    assert.equal(d.getElementById('view-documents').hidden,false);
+    assert.equal(d.getElementById('documentsCount').textContent,'1/2');
+    assert.equal(d.getElementById('addDocumentsBtn').hidden,true); // do not offer a generic duplicate of the guide list
+    assert.equal(d.querySelectorAll('#documentsList input[type=checkbox]').length,2);
+    assert.doesNotMatch(d.getElementById('documentsList').textContent,/Calendar task|Personal task/);
+    assert.equal(d.getElementById('dashboardStageDocuments').value,0); // shared marks do not complete a route
+    d.querySelector('[data-task-scope="all"]').click();
+    assert.equal(d.getElementById('dashboardStageDocuments').value,50);
+    assert.equal(calls.filter(c=>['POST','PATCH','DELETE'].includes(c.method)).length,0);
+    d.querySelector('#documentsList input[aria-label="Guide photo"]').click(); await tick();
+    assert.equal(d.getElementById('dashboardStageDocuments').value,100);
+    assert.equal(data.checklistItems.find(t=>t.id==='guide-photo').category,'guide-tools');
+    assert.equal(data.checklistItems.find(t=>t.id==='guide-photo').completed,true);
+    assert.equal(calls.filter(c=>c.method==='PATCH').length,1);
+    await w.testAccount.loadAccountData();
+    assert.equal(d.getElementById('documentsCount').textContent,'2/2');
+    for(const lang of ['en','jp']) {
+        w.testAccount.changeLanguage(lang);
+        assert.doesNotMatch(d.getElementById('documentRouteHint').textContent,/[А-Яа-яЁё]/);
+    }
+    w.testAccount.state.savedItems=[]; w.testAccount.renderAccount();
+    assert.match(d.getElementById('dashboardDocuments').textContent,/Guide passport/);
+    assert.equal(d.querySelectorAll('#dashboardDocuments [data-state="done"]').length,2);
+});
+
 test("dashboard scopes route tasks and exact housing keys without borrowing shared or old-school progress", async t => {
     const ctx = await fixture(t, {empty:true}); const {w,document:d,calls} = ctx;
     addPersonalRoute(ctx);

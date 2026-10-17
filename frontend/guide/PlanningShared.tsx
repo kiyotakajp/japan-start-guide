@@ -6,7 +6,7 @@ import { savePlannerTasks, type ToolResult } from './practical-api';
 export function SourceLinks({ items }: { items: ReferenceSource[] }) {
   return <div className="planning-sources">{items.map(s => <a key={s.url} href={s.url} target="_blank" rel="noopener noreferrer">{s.title} ↗</a>)}</div>;
 }
-export function SaveMessage({ status }: { status: ToolResult | '' }) {
+export function SaveMessage({ status, documents = false }: { status: ToolResult | ''; documents?: boolean }) {
   const { language } = usePreferences();
   const messages = {
     saved: l('Добавлено в «Мои дела». Уже существующие задачи и их отметки не изменены.', 'Added to My tasks. Existing tasks and completion marks were preserved.', '「やること」に追加しました。既存の項目・完了状態は変更していません。'),
@@ -15,7 +15,8 @@ export function SaveMessage({ status }: { status: ToolResult | '' }) {
     limit: l('Не удалось добавить дела: проверь доступное место в кабинете.', 'Could not add tasks: check account capacity.', '追加できませんでした。マイページの保存上限を確認してください。'),
     empty: l('Нет выбранных дел.', 'No tasks selected.', '項目が選ばれていません。'),
   };
-  return <p className="planning-status no-print" role="status" aria-live="polite">{status && <>{messages[status][language]} <a href="account.html#tasks">{l('Мои дела', 'My tasks', 'やること')[language]} →</a></>}</p>;
+  const savedDocuments = l('Добавлено в общие документы. Отметки видны в разделе «Документы» и прогрессе «Все дела». Уже существующие задачи и их отметки не изменены.', 'Added to shared documents. Marks appear in Documents and All tasks progress. Existing tasks and completion marks were preserved.', '共通の書類に追加しました。「書類」と「すべてのタスク」の進捗に反映されます。既存の項目・完了状態は変更していません。');
+  return <p className="planning-status no-print" role="status" aria-live="polite">{status && <>{documents && status === 'saved' ? savedDocuments[language] : messages[status][language]} <a href={documents ? 'account.html?documents=general#documents' : 'account.html#tasks'}>{documents ? l('Мои документы', 'My documents', '書類')[language] : l('Мои дела', 'My tasks', 'やること')[language]} →</a></>}</p>;
 }
 export function PrintButton() {
   const { language } = usePreferences();

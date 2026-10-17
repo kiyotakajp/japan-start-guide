@@ -12,7 +12,12 @@
         reset: ["Сбросить всё", "Reset all", "リセット"], basics: ["Основное", "The basics", "基本情報"],
         comfort: ["Стиль и комфорт", "Style & comfort", "旅行スタイルと宿泊"], route: ["Маршрут", "Itinerary", "ルート"],
         extras: ["Дополнительно", "Extras", "その他"], calculate: ["Рассчитать бюджет", "Calculate budget", "予算を計算"],
-        private: ["Без регистрации. Параметры поездки остаются в браузере.", "No sign-up. Your trip details stay in this browser.", "登録不要。旅行条件はブラウザ内で処理します。"],
+        private: ["Без регистрации. Изменения сохраняются только в этом браузере.", "No sign-up. Changes are saved only in this browser.", "登録不要。変更はこのブラウザにのみ保存されます。"],
+        draftSaved: ["Параметры сохранены в этом браузере. Можно вернуться позже.", "Settings saved in this browser. You can come back later.", "条件をこのブラウザに保存しました。後から再開できます。"],
+        draftRestored: ["Восстановлены параметры прошлой поездки. Проверь даты перед расчётом.", "Previous trip settings restored. Check the dates before calculating.", "前回の旅行条件を復元しました。計算前に日付をご確認ください。"],
+        draftCleared: ["Параметры сброшены, сохранённый черновик удалён из этого браузера.", "Settings reset; the saved draft was removed from this browser.", "条件をリセットし、このブラウザの下書きを削除しました。"],
+        draftUnavailable: ["Браузер не разрешает сохранять параметры. Расчёт работает, но после закрытия данные могут потеряться.", "This browser cannot save settings. Estimates work, but your inputs may be lost after leaving.", "ブラウザに保存できません。計算はできますが、画面を離れると入力が失われる場合があります。"],
+        draftInvalid: ["Не все сохранённые параметры удалось восстановить. Проверь поля перед расчётом.", "Some saved settings could not be restored. Check the fields before calculating.", "保存された条件の一部を復元できませんでした。計算前に入力欄をご確認ください。"],
         estimateHint: ["Ориентир с учётом дат и сезона", "An estimate adjusted for dates and season", "日程・季節を考慮した目安"],
         total: ["Итого на поездку", "Total for your trip", "旅行全体の合計"],
         currency: ["Валюта пересчёта", "Display currency", "換算先の通貨"], breakdown: ["Разбивка расходов", "Cost breakdown", "費用の内訳"],
@@ -55,6 +60,9 @@
     function render() {
         if (!window.document || !root.isConnected) return;
         decorate();
+        const draftCopy = { saved: "draftSaved", restored: "draftRestored", cleared: "draftCleared", unavailable: "draftUnavailable", invalid: "draftInvalid" };
+        const draftNote = root.querySelector('[data-budget-copy="private"]');
+        if (draftNote) draftNote.textContent = text(draftCopy[$("tripBudgetForm").dataset.draftStatus] || "private");
         const state = api.getRateState(), code = select.value, item = state.rates[code];
         const own = manual.value !== "" || manual.validity.badInput;
         const factor = own ? Number(manual.value) : item?.rate;
@@ -96,6 +104,7 @@
     $("tripBudgetDetails").addEventListener("toggle", () => { if (window.document && root.isConnected && $("tripBudgetDetails").open) { render(); load(); } });
     window.addEventListener("languageChanged", translate);
     window.addEventListener("jsg:trip-budget-updated", render);
+    window.addEventListener("jsg:trip-draft-updated", render);
     window.addEventListener("jsg:exchange-rates-updated", render);
     translate();
     if ($("tripBudgetDetails").open) load();

@@ -331,10 +331,14 @@ test('save UI explains unauthenticated and failure states without claiming succe
   const view = open('documents-helper');
   await act(async()=>fireEvent.click(view.getByRole('button',{name:'Добавить список в мои дела'})));
   assert.ok(view.getByText(/Войди в кабинет/));
-  assert.equal(view.getByRole('link',{name:/^Мои дела/}).getAttribute('href'),'account.html#tasks');
+  assert.equal(view.getByRole('link',{name:'Мои документы →'}).getAttribute('href'),'account.html?documents=general#documents');
   globalThis.fetch = async()=>{throw new Error('offline');};
   await act(async()=>fireEvent.click(view.getByRole('button',{name:'Добавить список в мои дела'})));
   assert.ok(view.getByText(/Не удалось подтвердить сохранение/));
+  globalThis.fetch = async(url)=>String(url).endsWith('/auth/me') ? json({user:{id:'test'},csrfToken:'token'}) : json({imported:6});
+  await act(async()=>fireEvent.click(view.getByRole('button',{name:'Добавить список в мои дела'})));
+  assert.ok(view.getByText(/Добавлено в общие документы/));
+  assert.equal(view.getByRole('link',{name:'Мои документы →'}).getAttribute('href'),'account.html?documents=general#documents');
 });
 
 test('urgent cases include contacts, evidence and Japanese phrases; changing case replaces instructions', () => {

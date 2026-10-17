@@ -55,7 +55,7 @@ function DocumentsTool() {
         <label><input type="checkbox" disabled={busy} checked={!!done[`${kind}:${x.key}`]} onChange={e => { setDone({ ...done, [`${kind}:${x.key}`]: e.target.checked }); setStatus(''); }}/><span>{String(index + 1).padStart(2, '0')} · {x.title[language]}</span></label><p>{x.note[language]}</p>
       </div>)}</div>
       <div className="planning-actions"><button type="button" className="btn btn-primary" disabled={busy} onClick={() => { void save(); }}>{busy ? l('Сохраняю…', 'Saving…', '保存中…')[language] : l('Добавить список в мои дела', 'Add checklist to my tasks', 'やることに追加')[language]}</button><PrintButton/></div>
-      <SaveMessage status={status}/>
+      <SaveMessage status={status} documents/>
       <p className="planning-note">{l('До сохранения отметки живут только на этой странице. Первое добавление переносит текущую готовность; дальнейшие изменения сохранённых дел делай в кабинете. Файлы и номера документов не нужны.', 'Until saved, marks exist only on this page. First import includes current readiness; edit saved tasks in your account afterwards. No document files or numbers needed.', '保存前のチェックはこのページ内だけです。初回追加時に完了状態を反映し、その後の保存済み項目はマイページで編集。書類ファイル・番号は不要です。')[language]}</p>
     </section>
   </div>;

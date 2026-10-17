@@ -17,7 +17,7 @@ const sources = await Promise.all([
 const geography = JSON.parse(await read("server/owner-map/assets/geography.json"));
 const tick = () => new Promise(resolve => setTimeout(resolve, 25));
 
-async function fixture(t, hash = "", exchange = null) {
+async function fixture(t, hash = "", exchange = null, setup = () => {}) {
     const dom = new JSDOM(html, { url: `https://example.test/travel.html${hash}`, runScripts: "outside-only", pretendToBeVisual: true });
     const w = dom.window, d = w.document, errors = [], requests = [];
     t.after(() => { runInContext("japanMap?.remove()", dom.getInternalVMContext()); w.close(); });
@@ -37,6 +37,7 @@ async function fixture(t, hash = "", exchange = null) {
             USD: { base: "JPY", quote: "USD", rate: 0.006, date: "2026-10-12" }
         } }) };
     };
+    setup(w);
     for (const [i, source] of sources.entries()) {
         runInContext(source, dom.getInternalVMContext());
         if (i === 0) w.L.Browser.svg = true;
@@ -45,6 +46,65 @@ async function fixture(t, hash = "", exchange = null) {
     assert.deepEqual(errors, []);
     return { w, d, errors, requests };
 }
+
+const draftKey = 'jsg-travel-budget-draft-v1';
+test('trip draft restores all settings, dependent cities and yen totals across visits', async t => {
+    const {w,d} = await fixture(t);
+    const fields = {tripOriginCountry:'korea',tripOriginCity:'busan',tripArrivalCity:'osaka',tripStartDate:'2027-05-04',tripEndDate:'2027-05-12',tripTravelers:'3',tripTravelStyle:'comfort',tripAccommodation:'business',tripTransportMode:'regional',tripRouteSelect:'golden-10',tripReserveSelect:'80000'};
+    for (const [id,value] of Object.entries(fields)) { const input=d.getElementById(id); input.value=value; input.dispatchEvent(new w.Event('input')); }
+    const saved=w.localStorage.getItem(draftKey), total=d.getElementById('tripTotalRange').textContent;
+    assert.deepEqual(JSON.parse(saved),{version:1,fields});
+    assert.equal(d.getElementById('tripBudgetForm').dataset.draftStatus,'saved');
+    const restored=await fixture(t,'',null,w=>w.localStorage.setItem(draftKey,saved));
+    for (const [id,value] of Object.entries(fields)) assert.equal(restored.d.getElementById(id).value,value,id);
+    assert.equal(restored.d.getElementById('tripTotalRange').textContent,total);
+    assert.equal(restored.d.getElementById('tripBudgetForm').dataset.draftStatus,'restored');
+    restored.w.appI18n.changeLanguage('en'); await tick();
+    assert.equal(restored.w.localStorage.getItem(draftKey),saved);
+    assert.match(restored.d.querySelector('[data-budget-copy="private"]').textContent,/restored/);
+    restored.d.querySelector('[data-route-card="food-night"] [data-route-budget]').click();
+    assert.equal(JSON.parse(restored.w.localStorage.getItem(draftKey)).fields.tripRouteSelect,'food-night');
+    const linked=await fixture(t,'?route=first-time-7',null,w=>w.localStorage.setItem(draftKey,saved));
+    assert.equal(linked.d.getElementById('tripRouteSelect').value,'first-time-7');
+    assert.equal(linked.d.getElementById('tripOriginCity').value,'busan');
+    assert.equal(linked.d.getElementById('tripTravelers').value,'3');
+});
+
+test('trip reset removes only its draft, while invalid input remains invalid after restoring', async t => {
+    const {w,d}=await fixture(t);
+    w.localStorage.setItem('jsg-currency-v1','USD');
+    const people=d.getElementById('tripTravelers'); people.value='0'; people.dispatchEvent(new w.Event('input'));
+    const saved=w.localStorage.getItem(draftKey);
+    const restored=await fixture(t,'',null,w=>w.localStorage.setItem(draftKey,saved));
+    assert.equal(restored.d.getElementById('tripTravelers').value,'0');
+    assert.equal(restored.d.getElementById('tripTotalRange').textContent,'—');
+    d.getElementById('tripResetBtn').click();
+    assert.equal(w.localStorage.getItem(draftKey),null);
+    assert.equal(w.localStorage.getItem('jsg-currency-v1'),'USD');
+    assert.equal(d.getElementById('tripBudgetForm').dataset.draftStatus,'cleared');
+    assert.equal(d.getElementById('tripTravelers').value,'1');
+    const clean=await fixture(t); assert.equal(clean.d.getElementById('tripTravelers').value,'1');
+    assert.equal(clean.w.localStorage.getItem(draftKey),null);
+});
+
+test('corrupt drafts and storage failures never disable trip calculations or claim a save', async t => {
+    for (const raw of ['{broken',JSON.stringify({version:99,fields:{}}),JSON.stringify({version:1,fields:{tripOriginCountry:'unknown',tripRouteSelect:'<script>'}})]) {
+        const {d}=await fixture(t,'',null,w=>w.localStorage.setItem(draftKey,raw));
+        assert.equal(d.getElementById('tripBudgetForm').dataset.draftStatus,'invalid');
+        assert.notEqual(d.getElementById('tripTotalRange').textContent,'—');
+        assert.equal(d.getElementById('tripRouteSelect').value,'custom');
+    }
+    const {w,d}=await fixture(t,'',null,w=>{
+        const original=w.Storage.prototype.getItem;
+        w.Storage.prototype.getItem=function(key){if(key===draftKey)throw new Error('blocked'); return original.call(this,key);};
+        const set=w.Storage.prototype.setItem;
+        w.Storage.prototype.setItem=function(key,value){if(key===draftKey)throw new Error('full'); return set.call(this,key,value);};
+    });
+    const people=d.getElementById('tripTravelers'); people.value='2';people.dispatchEvent(new w.Event('change'));
+    assert.notEqual(d.getElementById('tripTotalRange').textContent,'—');
+    assert.equal(d.getElementById('tripBudgetForm').dataset.draftStatus,'unavailable');
+    assert.match(d.querySelector('[data-budget-copy="private"]').textContent,/не разрешает сохранять/);
+});
 
 test("travel landing keeps existing planner entry points, budget disclosure and return anchors", async t => {
     const { w, d, errors } = await fixture(t, "#buildTripSection");

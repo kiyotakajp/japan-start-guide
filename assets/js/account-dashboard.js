@@ -91,10 +91,18 @@
             move:[["basis","滞在の根拠","滞在の根拠を決め、該当する公式案内を確認する"],["passport","旅券","選んだ根拠に必要な旅券とコピーを確認する"],["application","申請書類","受入先に必要書類と期限を確認する"],["copies","最終確認","申請案内に沿って書類・翻訳・有効期限を確認する"]]
         }
     };
-    const docT = () => documentCopy[currentLanguage] || documentCopy.ru;
+    const sharedDocumentCopy = {
+        ru: ["Общие документы · из гида и прежние", "Списки из гида и прежние общие документы доступны здесь и в прогрессе «Все дела». Они не привязаны к конкретному маршруту; его готовность отмечается отдельно."],
+        en: ["Shared documents · guides and earlier lists", "Guide checklists and earlier shared documents appear here and in All tasks progress. They are not linked to a particular route; track its readiness separately."],
+        jp: ["共通の書類・ガイドと以前のリスト", "ガイドのリストと以前の共通書類は、ここおよび「すべてのタスク」の進捗に表示されます。特定のルートには紐付きません。ルートの準備状況は別に記録してください。"]
+    };
+    const docT = () => ({ ...(documentCopy[currentLanguage] || documentCopy.ru), general: (sharedDocumentCopy[currentLanguage] || sharedDocumentCopy.ru)[0], legacy: (sharedDocumentCopy[currentLanguage] || sharedDocumentCopy.ru)[1] });
     let documentView = "route", documentOwner;
+    let requestedDocumentView = new URLSearchParams(location.search).get("documents") === "general" ? "general" : null;
     const documentRoutes = () => accountState.savedItems.filter(item => item.itemType === "route" && Object.hasOwn(docT().types, item.metadata?.goal) && item.itemKey === `personal:${item.metadata.goal}`);
     const isRouteDocument = task => /^personal:(study|work|move|travel):documents-v1:/.test(task.itemKey || "");
+    // Keep the stored identity of guide imports: changing category would duplicate existing lists.
+    const isDocumentTask = task => task.category === "documents" || task.category === "guide-tools" && /^documents-(admission|student-coe|student-visa|renewal|work-coe|family-coe):[a-z0-9-]{1,40}$/.test(task.itemKey || "");
     function documentModel(route) {
         const c = docT(), goal = route?.metadata?.goal, a = route?.metadata?.answers || {};
         const type = goal === "study" || ["work","move"].includes(goal) && a.languagePath === "school" ? "study" : goal;
@@ -103,9 +111,10 @@
         const profile = type === "study" ? `study-${token(a.studyPlan?.school)}-${token(a.studyPlan?.city)}` : type === "work" ? `work-${token(a.workTarget)}-${token(a.workSector)}` : type;
         const steps = route ? c[type].map(([id,label,title]) => ({key:`${route.itemKey}:documents-v1:${profile}:${id}`,label,title:`${c.types[type]}: ${title}`}))
             : documents.map(item => ({key:item.key,label:accountT(`dashboardDoc${item.name}`),title:accountT(`dashboardTask${item.name}`)}));
-        const all = accountState.checklistItems.filter(task => task.category === "documents");
+        const all = accountState.checklistItems.filter(isDocumentTask);
         const tasks = route ? steps.map(step => all.find(task => task.itemKey === step.key)).filter(Boolean) : all.filter(task => !isRouteDocument(task));
-        return {route,type,steps,tasks,missing:steps.filter(step => !tasks.some(task => task.itemKey === step.key)),guide:{study:"coe",work:"visa-work",travel:"visa-study-travel",move:"visa-basics"}[type] || "coe"};
+        const missing = !route && tasks.some(task => task.category === "guide-tools") ? [] : steps.filter(step => !tasks.some(task => task.itemKey === step.key));
+        return {route,type,steps,tasks,missing,guide:{study:"coe",work:"visa-work",travel:"visa-study-travel",move:"visa-basics"}[type] || "coe"};
     }
     function openDocuments(view = "route") {
         documentView = view; renderDocuments(); setPlannerView("documents", true);
@@ -203,7 +212,7 @@
         const known = new Set(groups.flatMap(group => group.categories));
         const host = el("dashboardStageProgress"); host.replaceChildren();
         for (const group of groups) {
-            const items = tasks.filter(task => group.categories.length ? group.categories.includes(task.category) : !known.has(task.category));
+            const items = tasks.filter(task => group.name === "Documents" ? isDocumentTask(task) : group.categories.length ? group.categories.includes(task.category) : !known.has(task.category) && !isDocumentTask(task));
             const done = items.filter(task => task.completed).length;
             const total = items.length + (group.name === "Preparation" ? missing : group.name === "Documents" ? missingDocuments : 0);
             const percent = total ? Math.floor(done / total * 100) : 0;
@@ -315,10 +324,14 @@
     }
 
     function renderDocuments() {
-        if (documentOwner !== accountState.user?.id) { documentOwner = accountState.user?.id; documentView = "route"; }
+        if (documentOwner !== accountState.user?.id) {
+            documentOwner = accountState.user?.id;
+            documentView = accountState.user ? requestedDocumentView || "route" : "route";
+            if (accountState.user) requestedDocumentView = null;
+        }
         const route = window.JSGAccountRoute?.currentBudget()?.route, c = docT();
         const overview = documentModel(route), model = documentModel(documentView === "route" ? route : null);
-        const tasks = documentView === "all" ? accountState.checklistItems.filter(task => task.category === "documents") : model.tasks;
+        const tasks = documentView === "all" ? accountState.checklistItems.filter(isDocumentTask) : model.tasks;
         const done = tasks.filter(task => task.completed).length;
         const total = model.route && documentView !== "all" ? model.steps.length : tasks.length;
         el("documentsCount").textContent = `${done}/${total}`;
@@ -339,7 +352,8 @@
         add.hidden = documentView === "all" || !model.missing.length;
         el("addDocumentsBtn").disabled = importing;
         const rail = el("dashboardDocuments"); rail.replaceChildren();
-        overview.steps.forEach((item, index) => {
+        const overviewSteps = !route && overview.tasks.length ? overview.tasks.slice(0, 4).map(task => ({key:task.itemKey,label:task.title})) : overview.steps;
+        overviewSteps.forEach((item, index) => {
             const task = overview.tasks.find(task => task.itemKey === item.key);
             const li = document.createElement("li");
             li.dataset.state = task?.completed ? "done" : task ? "pending" : "missing";

@@ -1937,6 +1937,7 @@ function activateRouteOnMap(routeId) {
     const tripRouteSelect = document.getElementById("tripRouteSelect");
     if (tripRouteSelect) {
         tripRouteSelect.value = routeId;
+        saveTripBudgetDraft();
         updateTripBudgetSummary();
     }
     renderActiveRouteOnMap(true);
@@ -2424,6 +2425,46 @@ function updateTripBudgetSummary() {
     window.dispatchEvent(new Event("jsg:trip-budget-updated"));
 }
 
+const tripDraftKey = "jsg-travel-budget-draft-v1";
+const tripDraftFields = ["tripOriginCountry", "tripOriginCity", "tripArrivalCity", "tripStartDate", "tripEndDate", "tripTravelers", "tripTravelStyle", "tripAccommodation", "tripTransportMode", "tripRouteSelect", "tripReserveSelect"];
+function tripDraftStatus(status) {
+    const form = document.getElementById("tripBudgetForm");
+    if (form) form.dataset.draftStatus = status;
+    window.dispatchEvent(new Event("jsg:trip-draft-updated"));
+}
+function saveTripBudgetDraft() {
+    try {
+        const fields = Object.fromEntries(tripDraftFields.map(id => [id, document.getElementById(id).value]));
+        localStorage.setItem(tripDraftKey, JSON.stringify({ version: 1, fields }));
+        tripDraftStatus("saved");
+    } catch { tripDraftStatus("unavailable"); }
+}
+function restoreTripBudgetDraft() {
+    let raw;
+    try { raw = localStorage.getItem(tripDraftKey); } catch { tripDraftStatus("unavailable"); return; }
+    if (!raw) return;
+    let draft;
+    try {
+        if (raw.length > 4096) throw new Error("Draft too large");
+        draft = JSON.parse(raw);
+        if (draft?.version !== 1 || !draft.fields || typeof draft.fields !== "object" || Array.isArray(draft.fields)) throw new Error("Invalid draft");
+    } catch { tripDraftStatus("invalid"); return; }
+    let ignored = false;
+    // Country comes first: rebuild its city options before restoring the saved city.
+    for (const id of tripDraftFields) {
+        const element = document.getElementById(id), value = draft.fields[id];
+        const valid = typeof value === "string" && value.length <= 80 && (element.tagName === "SELECT"
+            ? [...element.options].some(option => option.value === value)
+            : element.type === "date" ? value === "" || /^\d{4}-\d{2}-\d{2}$/.test(value)
+            : value === "" || /^-?\d+(\.\d+)?$/.test(value));
+        if (!valid) { ignored = true; continue; }
+        element.value = value;
+        if (element.value !== value) ignored = true;
+        if (id === "tripOriginCountry") renderTripBudgetOptions();
+    }
+    tripDraftStatus(ignored ? "invalid" : "restored");
+}
+
 function initTripBudgetCalculator() {
     const wrapper = document.getElementById("tripBudgetCalculator");
     if (!wrapper || wrapper.dataset.initialized === "true") {
@@ -2433,8 +2474,10 @@ function initTripBudgetCalculator() {
     }
     wrapper.dataset.initialized = "true";
     renderTripBudgetOptions();
+    restoreTripBudgetDraft();
     document.getElementById("tripBudgetForm")?.addEventListener("submit", event => {
         event.preventDefault();
+        saveTripBudgetDraft();
         updateTripBudgetSummary();
         const target = wrapper.querySelector('[aria-invalid="true"]') || document.getElementById("tripResult");
         target?.focus({ preventScroll: true });
@@ -2445,17 +2488,17 @@ function initTripBudgetCalculator() {
         const defaults = { tripOriginCountry: "russia", tripOriginCity: "", tripArrivalCity: "tokyo", tripRouteSelect: "custom" };
         for (const [id, value] of Object.entries(defaults)) document.getElementById(id).value = value;
         renderTripBudgetOptions();
+        try { localStorage.removeItem(tripDraftKey); tripDraftStatus("cleared"); } catch { tripDraftStatus("unavailable"); }
         updateTripBudgetSummary();
         document.getElementById("tripOriginCountry").focus({ preventScroll: true });
     });
 
-    const ids = ["tripOriginCountry", "tripOriginCity", "tripArrivalCity", "tripStartDate", "tripEndDate", "tripTravelers", "tripTravelStyle", "tripAccommodation", "tripTransportMode", "tripRouteSelect", "tripReserveSelect"];
-    ids.forEach(function (id) {
+    tripDraftFields.forEach(function (id) {
         const element = document.getElementById(id);
         if (!element) {
             return;
         }
-        element.addEventListener("change", function () {
+        const onEdit = function () {
             if (id === "tripOriginCountry") {
                 const citySelect = document.getElementById("tripOriginCity");
                 if (citySelect) {
@@ -2463,9 +2506,11 @@ function initTripBudgetCalculator() {
                 }
                 renderTripBudgetOptions();
             }
+            saveTripBudgetDraft();
             updateTripBudgetSummary();
-        });
-        element.addEventListener("input", updateTripBudgetSummary);
+        };
+        element.addEventListener("change", onEdit);
+        element.addEventListener("input", onEdit);
     });
 
     const openRouteBtn = document.getElementById("tripOpenSelectedRouteBtn");
@@ -2526,6 +2571,7 @@ function openRouteBudget(routeId) {
     if (!select || !details) return;
     select.value = routeId;
     details.open = true;
+    saveTripBudgetDraft();
     updateTripBudgetSummary();
     document.getElementById("tripBudgetCalculator").scrollIntoView({ behavior: window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
     select.focus({ preventScroll: true });
