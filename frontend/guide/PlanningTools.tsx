@@ -9,6 +9,8 @@ import { StudyFundingTool } from './StudyFundingTool';
 import { fundingChecked } from './study-funding';
 import { RentalHelp } from './RentalHelp';
 import { StudentWork } from './StudentWork';
+import { JlptCalendar } from './JlptCalendar';
+import { jlptChecked } from './jlpt-calendar';
 import { studentWorkChecked } from './student-work-model';
 import { rentalChecked } from './rental-help';
 import { EverydayJapanese } from './EverydayJapanese';
@@ -24,6 +26,7 @@ import { savePlannerTasks, type ToolResult } from './practical-api';
 import { urgentCases, urgentSources } from './urgent-help';
 
 function ToolIcon({ index }: { index: number }) {
+  if (index === 11) return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 2v6m10-6v6M3 11h18m-13 4 3 3 5-5"/></svg>;
   if (index === 10) return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg>;
   if (index === 9) return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="m2 10 10-8 10 8M5 8v13h14V8M9 21v-8h6v8M9 9h6"/></svg>;
   if (index === 8) return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M5 3h10l4 4v14H5V3Zm10 0v5h4M8 11h8m-8 4h4m-4 3h8"/></svg>;
@@ -100,6 +103,7 @@ function CalendarTool() {
     } catch { setDownloadError(true); }
   }
   return <div className="planning-layout"><aside className="planning-panel planning-controls"><p className="guide-kicker">01 / {l('От какой даты считаем', 'Plan around a date', '基準日を設定')[language]}</p>
+    <a className="btn btn-secondary" href="#jlpt-calendar">{l('Планируешь JLPT? Открой календарь экзамена', 'Planning JLPT? Open the exam calendar', 'JLPTの予定は受験カレンダーへ')[language]} →</a>
     <fieldset disabled={busy}><label>{l('Что планируешь?', 'What are you planning?', '計画することは？')[language]}<select value={mode} onChange={e => {setMode(e.target.value as CalendarMode); setAnchor(''); setDeadline(''); setExcluded({}); changed();}}><option value="study">{l('Начало учёбы / набор', 'Course start / intake', '入学・授業開始')[language]}</option><option value="renewal">{l('Продление пребывания', 'Residence extension', '在留期間更新')[language]}</option></select></label>
     <label>{mode === 'study' ? l('Дата начала учёбы', 'Course start date', '授業開始日')[language] : l('Окончание срока пребывания', 'Residence expiry date', '在留期限')[language]}<input type="date" min="2001-01-01" max="2099-12-31" value={anchor} onChange={e => {setAnchor(e.target.value); changed();}}/></label>
     {mode === 'study' ? <label>{l('Дедлайн школы, если известен', 'School deadline, if known', '分かれば学校の出願締切')[language]}<input type="date" min="2000-01-01" max={anchor || '2099-12-31'} value={deadline} onChange={e => {setDeadline(e.target.value); changed();}}/></label> : <label className="planning-check"><input type="checkbox" checked={sixMonths} onChange={e => {setSixMonths(e.target.checked); changed();}}/><span>{l('Текущий разрешённый срок — 6 месяцев или больше (не остаток времени)', 'Current granted stay is at least six months (not time remaining)', '現在許可された在留期間が6か月以上（残り期間ではありません）')[language]}</span></label>}</fieldset>
@@ -136,10 +140,10 @@ function UrgentTool() {
 }
 export function PlanningPage({ id }: { id: PlannerId }) {
   const { language } = usePreferences();
-  const checked = id === 'student-work' ? studentWorkChecked : id === 'hsp-calculator' ? hspChecked : id === 'scholarships' ? scholarshipChecked : id === 'study-funding' ? fundingChecked : id === 'rental-help' ? rentalChecked : planningChecked;
+  const checked = id === 'jlpt-calendar' ? jlptChecked : id === 'student-work' ? studentWorkChecked : id === 'hsp-calculator' ? hspChecked : id === 'scholarships' ? scholarshipChecked : id === 'study-funding' ? fundingChecked : id === 'rental-help' ? rentalChecked : planningChecked;
   return <article className={`guide-planner${id === 'hsp-calculator' ? ' hsp-page' : ''}`}>{id === 'hsp-calculator' && <HspHeadingArt caption={l('Больше возможностей в Японии', 'More possibilities in Japan', '日本で広がる可能性')[language]}/>}<a className="guide-back no-print" href="#guides">← {l('Все материалы', 'All guides', 'ガイド一覧')[language]}</a>
     <header className="planning-heading"><p className="guide-kicker">{l('Не просто прочитать — сделать', 'From reading to action', '読むだけでなく行動へ')[language]}</p><h1 id="guide-planner-heading" tabIndex={-1}>{plannerTitles[id][language]}</h1><p>{plannerIntros[id][language]}</p><small>{id === 'everyday-japanese' ? l('Материал обновлён', 'Material updated', '更新日')[language] : l('Источники проверены', 'Sources reviewed', '出典確認日')[language]}: <time dateTime={checked}>{checked.split('-').reverse().join('.')}</time></small></header>
     <nav className="planning-nav no-print" aria-label={l('Инструменты гида', 'Guide tools', 'ガイドのツール')[language]}>{plannerIds.map(x => <a key={x} href={`#${x}`} aria-current={id === x ? 'page' : undefined}>{plannerTitles[x][language]}</a>)}</nav>
-    {id === 'documents-helper' ? <DocumentsTool/> : id === 'preparation-calendar' ? <CalendarTool/> : id === 'urgent-help' ? <UrgentTool/> : id === 'after-school' ? <AfterSchool/> : id === 'everyday-japanese' ? <EverydayJapanese/> : id === 'hsp-calculator' ? <HspCalculator/> : id === 'scholarships' ? <ScholarshipTool/> : id === 'study-funding' ? <StudyFundingTool/> : id === 'rental-help' ? <RentalHelp/> : id === 'student-work' ? <StudentWork/> : <WorkProblems/>}
+    {id === 'documents-helper' ? <DocumentsTool/> : id === 'preparation-calendar' ? <CalendarTool/> : id === 'urgent-help' ? <UrgentTool/> : id === 'after-school' ? <AfterSchool/> : id === 'everyday-japanese' ? <EverydayJapanese/> : id === 'hsp-calculator' ? <HspCalculator/> : id === 'scholarships' ? <ScholarshipTool/> : id === 'study-funding' ? <StudyFundingTool/> : id === 'rental-help' ? <RentalHelp/> : id === 'student-work' ? <StudentWork/> : id === 'jlpt-calendar' ? <JlptCalendar/> : <WorkProblems/>}
   </article>;
 }

@@ -1,0 +1,66 @@
+.jlpt-calendar { --jlpt-pink: #efb2df; }
+.jlpt-calendar .jlpt-intro { display:flex; align-items:center; gap:20px; margin-bottom:20px; }
+.jlpt-intro>span { font-size:32px; color:var(--jlpt-pink); }
+.jlpt-intro p { margin:0; }
+.jlpt-workspace { display:grid; grid-template-columns:minmax(270px,.82fr) minmax(0,1.4fr); gap:20px; min-width:0; padding:0; margin:0; border:0; align-items:start; }
+.jlpt-workspace>*, .jlpt-step-body { min-width:0; }
+.jlpt-settings { display:grid; gap:17px; }
+.jlpt-settings h2,.jlpt-settings p { margin:0; }
+.jlpt-settings>label:not(.planning-check),.jlpt-date-label { display:grid; gap:8px; font-size:.9rem; font-weight:600; }
+.jlpt-calendar select,.jlpt-calendar input[type=text],.jlpt-calendar input[type=date] { width:100%; min-width:0; min-height:44px; box-sizing:border-box; border:1px solid var(--ui-line); border-radius:10px; padding:10px 12px; background:var(--ui-soft); color:var(--ui-ink); font:inherit; }
+.jlpt-calendar select { text-overflow:ellipsis; }
+.jlpt-calendar input[type=checkbox] { accent-color:var(--ui-accent); width:18px; height:18px; flex:0 0 18px; margin-top:3px; }
+.jlpt-calendar :is(input,select,button,a):focus-visible { outline:2px solid var(--ui-accent); outline-offset:3px; }
+.jlpt-calendar .planning-check { align-items:flex-start; gap:11px; }
+.jlpt-backlink { padding-top:13px; border-top:1px solid var(--ui-line); color:var(--ui-accent); font-weight:600; }
+.jlpt-summary { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:9px; margin:20px 0 12px; }
+.jlpt-summary>div { display:grid; gap:3px; border:1px solid var(--ui-line); background:var(--ui-soft); border-radius:13px; padding:14px; }
+.jlpt-summary strong { font-size:1.65rem; color:var(--jlpt-pink); }
+.jlpt-summary span { color:var(--ui-muted); font-size:.8rem; }
+.jlpt-timeline { padding:0; margin:24px 0 0; list-style:none; }
+.jlpt-timeline li { position:relative; display:grid; grid-template-columns:34px minmax(0,1fr); gap:14px; padding-bottom:26px; }
+.jlpt-timeline li:not(:last-child)::before { content:''; position:absolute; top:36px; bottom:3px; left:16px; width:1px; background:var(--ui-line); }
+.jlpt-timeline li:last-child { padding-bottom:0; }
+.jlpt-step-number { width:34px; height:34px; display:grid; place-items:center; border:1px solid var(--ui-line); border-radius:50%; background:var(--ui-soft); color:var(--ui-accent); font-size:.75rem; font-weight:700; }
+.jlpt-step-body { border-bottom:1px solid var(--ui-line); padding-bottom:21px; }
+.jlpt-timeline li:last-child .jlpt-step-body { border:0; padding-bottom:0; }
+.jlpt-step-body p { font-size:.88rem; color:var(--ui-muted); line-height:1.65; margin:10px 0 6px; }
+.jlpt-step-meta { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin:10px 0; font-size:.72rem; color:var(--ui-muted); }
+.jlpt-badge { border-radius:6px; border:1px solid var(--ui-line); padding:3px 8px; background:var(--ui-soft); }
+.jlpt-official { color:#9ae3c6; }
+.jlpt-entered,.jlpt-plan { color:var(--ui-accent); }
+.jlpt-window { color:var(--jlpt-pink); }
+.jlpt-date { font-size:1.15rem; font-weight:650; }
+.jlpt-date-label { max-width:320px; color:var(--ui-muted); font-size:.76rem; font-weight:400; }
+.jlpt-date-label input { color-scheme:dark; font-size:.95rem; }
+.jlpt-excluded .jlpt-step-number { color:var(--ui-muted); }
+.jlpt-source { color:var(--ui-accent); font-size:.75rem; }
+.jlpt-save { grid-column:1/-1; display:grid; grid-template-columns:1.3fr 1fr; gap:30px; border-color:color-mix(in srgb,var(--ui-accent) 55%,var(--ui-line)); background:linear-gradient(130deg,rgba(171,137,222,.08),transparent),var(--ui-surface); }
+.jlpt-place { color:var(--ui-muted); overflow-wrap:anywhere; }
+.jlpt-save-notes { border-left:1px solid var(--ui-line); padding-left:24px; color:var(--ui-muted); font-size:.87rem; }
+.jlpt-save-notes h3 { color:var(--ui-ink); margin:0 0 12px; }
+.jlpt-save-notes ul { padding-left:18px; margin:0; }
+.jlpt-save-notes li+li { margin-top:12px; }
+.jlpt-rules { margin-top:20px; }
+.jlpt-rules p { color:var(--ui-muted); }
+[data-theme=light] .jlpt-calendar { --jlpt-pink:#85518e; }
+[data-theme=light] .jlpt-official { color:#176448; }
+[data-theme=light] .jlpt-date-label input { color-scheme:light; }
+@media(max-width:760px) {
+  .jlpt-workspace,.jlpt-save { grid-template-columns:minmax(0,1fr); }
+  .jlpt-save-notes { border-left:0; border-top:1px solid var(--ui-line); padding:18px 0 0; }
+  .jlpt-summary>div { padding:10px; }
+  .jlpt-summary span { font-size:.72rem; }
+  .jlpt-timeline li { grid-template-columns:28px minmax(0,1fr); gap:10px; }
+  .jlpt-step-number { width:28px; height:28px; }
+  .jlpt-timeline li:not(:last-child)::before { left:13px; top:30px; }
+  .jlpt-save .planning-actions>* { width:100%; }
+}
+@media print {
+  .jlpt-workspace,.jlpt-save { display:block; }
+  .jlpt-calendar .planning-panel { margin-bottom:14px; }
+  .jlpt-excluded { display:none!important; }
+  .jlpt-timeline li { break-inside:avoid; }
+  .jlpt-save-notes { padding:0; border:0; }
+  .jlpt-calendar { --jlpt-pink:#333; }
+}
