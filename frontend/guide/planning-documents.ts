@@ -4,10 +4,11 @@ import type { Category, Localized } from './content';
 import type { VisaTopic } from './visa-taxonomy';
 
 export const planningChecked = '2026-10-15';
-export const plannerIds = ['documents-helper', 'preparation-calendar', 'urgent-help', 'after-school', 'everyday-japanese', 'work-problems', 'hsp-calculator', 'scholarships', 'study-funding', 'rental-help', 'student-work', 'jlpt-calendar', 'family-life', 'arrival-apps'] as const;
+export const plannerIds = ['documents-helper', 'preparation-calendar', 'urgent-help', 'after-school', 'everyday-japanese', 'work-problems', 'hsp-calculator', 'scholarships', 'study-funding', 'rental-help', 'student-work', 'jlpt-calendar', 'family-life', 'arrival-apps', 'income-abroad'] as const;
 export type PlannerId = typeof plannerIds[number];
 export const isPlannerId = (id: string): id is PlannerId => (plannerIds as readonly string[]).includes(id);
 export const plannerTitles: Record<PlannerId, Localized> = {
+  'income-abroad': l('Зарубежный доход, блог и налоги', 'Overseas income, creators & tax', '海外収入・配信と税金'),
   'arrival-apps': l('Приложения после приезда и ИИ-перевод', 'Arrival apps & AI translation', '来日後のアプリ・AI翻訳'),
   'family-life': l('Семья после переезда', 'Family after moving', '家族で暮らす準備'),
   'jlpt-calendar': l('Персональный календарь JLPT', 'Personal JLPT calendar', 'JLPT受験カレンダー'),
@@ -24,6 +25,7 @@ export const plannerTitles: Record<PlannerId, Localized> = {
   'hsp-calculator': l('Калькулятор баллов HSP', 'HSP points calculator', '高度専門職ポイント計算'),
 };
 export const plannerIntros: Record<PlannerId, Localized> = {
+  'income-abroad': l('Зарплата, фриланс, стримы и донаты: как учитывать выплаты, подтверждать заработок и подготовиться к декларации в Японии.', 'Salary, freelancing, streams and tips: record payouts, document earnings and prepare for Japanese tax filing.', '給与・フリーランス・配信・投げ銭。入金の記録、収入の裏付け、日本での申告準備。'),
   'arrival-apps': l('NERV, транспорт, связь и быт: зачем нужны приложения, как их настроить и как попросить ИИ перевести и объяснить.', 'NERV, transport, communication and daily life: what apps are for, setup steps and AI translation prompts.', 'NERV・交通・連絡・暮らし。アプリの用途・設定とAIへの翻訳依頼文。'),
   'family-life': l('Супруг, ребёнок или родственник за границей: работа, налоги, страхование, документы и семейные расходы — раздельно и по шагам.', 'Spouse, child or relative overseas: work, tax, insurance, documents and household costs, separated into practical steps.', '配偶者・子ども・海外の親族。仕事・税・保険・書類・家計を分けて整理。'),
   'jlpt-calendar': l('Сессия, центр, регистрация, оплата, экзамен и результаты. Официальные даты отдельно от ориентиров; задачи в кабинет и экспорт в календарь.', 'Session, centre, registration, payment, exam and results. Official dates separated from estimates; account tasks and calendar export.', '実施回・受験地・申込・支払・試験・結果。公式日程と目安を区別し、タスク保存・カレンダー書き出し。'),
@@ -40,6 +42,7 @@ export const plannerIntros: Record<PlannerId, Localized> = {
   'hsp-calculator': l('Три направления, разбивка баллов и подтверждающие документы. Предварительный расчёт, не обещание статуса.', 'Three categories, points breakdown and supporting evidence. A preliminary check, not a promise of status.', '3区分の配点・内訳・証明資料。許可を保証しない予備計算です。'),
 };
 const plannerCategories: Record<PlannerId, Category[]> = {
+  'income-abroad': ['arrival', 'work', 'practical'],
   'arrival-apps': ['arrival', 'language', 'practical'],
   'family-life': ['arrival', 'work', 'visa', 'practical'],
   'jlpt-calendar': ['language', 'study', 'practical'],
@@ -53,6 +56,7 @@ const plannerCategories: Record<PlannerId, Category[]> = {
   'hsp-calculator':['visa','work'],
 };
 const plannerKeywords: Record<PlannerId,string> = {
+  'income-abroad': 'налоги налог зарубежная зарплата иностранный доход фриланс блог блогер стрим стример донаты донат пожертвование монетизация youtube twitch adsense подтверждение заработка декларация 200000 резидентство tax foreign salary remote work creator income donations tips freelance evidence 確定申告 海外 給与 所得税 贈与税 投げ銭 配信',
   'arrival-apps': 'приложения телефон скачать настроить переводчик перевод ии искусственный интеллект землетрясение мусор nerv safety tips navitime chatgpt google translate line suica pasmo paypay go threer apps translation ai setup disaster garbage アプリ 翻訳 防災 ごみ さんあ〜る',
   'family-life': 'семья супруг супруга ребенок ребёнок дети родители родственник иждивение налог вычет пособие сад школа страхование пенсия бюджет扶養 family spouse child overseas dependent tax allowance childcare insurance pension household 家族 配偶者 子ども 親族 扶養 控除 保険 年金 児童手当',
   'jlpt-calendar': 'jlpt n1 n2 n3 n4 n5 экзамен японский даты регистрация оплата календарь сессия results exam calendar registration 日本語能力試験 申込 日程 受験 カレンダー',
