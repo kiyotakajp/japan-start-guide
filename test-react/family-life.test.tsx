@@ -116,7 +116,10 @@ test('synchronous busy lock prevents duplicate writes and scope switching during
 });
 test('Japanese template is copied only explicitly, with a manual fallback',async()=>{
   let text='';Object.defineProperty(w.navigator,'clipboard',{value:{writeText:async(t:string)=>{text=t;}},configurable:true});
-  const v=open();assert.equal(text,'');await act(async()=>fireEvent.click(v.getByRole('button',{name:'Скопировать японский текст'})));assert.equal(text,familyCases.spouse.message);
+  const v=open();
+  // Let the route's scheduled initial heading focus finish before testing clipboard fallback focus.
+  await act(async()=>{await new Promise<void>(resolve=>w.requestAnimationFrame(()=>resolve()));});
+  assert.equal(text,'');await act(async()=>fireEvent.click(v.getByRole('button',{name:'Скопировать японский текст'})));assert.equal(text,familyCases.spouse.message);
   fireEvent.click(v.getByRole('button',{name:/Родственник за границей/}));
   Object.defineProperty(w.navigator,'clipboard',{value:{writeText:async()=>{throw Error('denied');}},configurable:true});
   await act(async()=>fireEvent.click(v.getByRole('button',{name:'Скопировать японский текст'})));
