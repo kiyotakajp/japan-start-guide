@@ -91,6 +91,7 @@ function Article({ guide, status, onSave }: { guide: Guide; status: GuideSaveSta
       </div>
       <aside className="guide-aside">
         <h2>{c.related}</h2>
+        {['daily-life','arrival','leaving-japan'].includes(guide.id) && <a className="guide-related guide-tool-related" href="#rental-help">{plannerTitles['rental-help'][language]} →</a>}
         {['admission','coe','visa-documents','visa-study-travel'].includes(guide.id) && <a className="guide-related guide-tool-related" href="#study-funding">{plannerTitles['study-funding'][language]} →</a>}
         {['admission','coe','eju'].includes(guide.id) && <a className="guide-related guide-tool-related" href="#scholarships">{plannerTitles.scholarships[language]} →</a>}
         {extraTool && <a className="guide-related guide-tool-related" href={`#${extraTool}`}>{plannerTitles[extraTool][language]} →</a>}
