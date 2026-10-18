@@ -4,10 +4,11 @@ import type { Category, Localized } from './content';
 import type { VisaTopic } from './visa-taxonomy';
 
 export const planningChecked = '2026-10-15';
-export const plannerIds = ['documents-helper', 'preparation-calendar', 'urgent-help', 'after-school', 'everyday-japanese', 'work-problems', 'hsp-calculator', 'scholarships'] as const;
+export const plannerIds = ['documents-helper', 'preparation-calendar', 'urgent-help', 'after-school', 'everyday-japanese', 'work-problems', 'hsp-calculator', 'scholarships', 'study-funding'] as const;
 export type PlannerId = typeof plannerIds[number];
 export const isPlannerId = (id: string): id is PlannerId => (plannerIds as readonly string[]).includes(id);
 export const plannerTitles: Record<PlannerId, Localized> = {
+  'study-funding': l('Финансовые документы для учёбы', 'Study funding documents', '留学の経費支弁資料'),
   scholarships: l('Стипендии и скидки на учёбу', 'Scholarships and tuition support', '奨学金・学費支援'),
   'documents-helper': l('Мои документы', 'My documents', '必要書類リスト'),
   'preparation-calendar': l('Календарь подготовки', 'Preparation calendar', '準備カレンダー'),
@@ -18,6 +19,7 @@ export const plannerTitles: Record<PlannerId, Localized> = {
   'hsp-calculator': l('Калькулятор баллов HSP', 'HSP points calculator', '高度専門職ポイント計算'),
 };
 export const plannerIntros: Record<PlannerId, Localized> = {
+  'study-funding': l('Свои средства, семья или несколько источников: документы, типичные несоответствия и готовые вопросы школе. Без загрузки выписок.', 'Own funds, family or multiple sources: evidence, common inconsistencies and questions for the school. No bank uploads.', '自己資金・家族・複数の資金源。必要資料の考え方、不一致の確認、学校への質問。明細のアップロード不要。'),
   scholarships: l('MEXT, JASSO, программы школ и частные фонды: сравни покрытие, условия и порядок подачи. Сохрани план подготовки в кабинет.', 'MEXT, JASSO, institutional support and foundations: compare coverage, criteria and applications. Save preparation tasks to your account.', 'MEXT・JASSO・学校・民間財団。支援内容、条件、申請方法を比較して準備リストを保存。'),
   'documents-helper': l('Выбери свою ситуацию — получи список с пояснениями, формами и отметками готовности.', 'Choose your situation for a checklist with explanations, forms and completion marks.', '状況に合わせて、説明・公式様式・完了チェック付きのリストを作れます。'),
   'preparation-calendar': l('Разложи подготовку по датам. Сохрани дела в кабинет или перенеси план в свой календарь.', 'Turn preparation into dated steps. Add tasks to your account or export to your calendar.', '準備を日付ごとに整理。マイページへの追加やカレンダーへの書き出しができます。'),
@@ -28,6 +30,7 @@ export const plannerIntros: Record<PlannerId, Localized> = {
   'hsp-calculator': l('Три направления, разбивка баллов и подтверждающие документы. Предварительный расчёт, не обещание статуса.', 'Three categories, points breakdown and supporting evidence. A preliminary check, not a promise of status.', '3区分の配点・内訳・証明資料。許可を保証しない予備計算です。'),
 };
 const plannerCategories: Record<PlannerId, Category[]> = {
+  'study-funding': ['study','visa'],
   scholarships: ['study'],
   'documents-helper':['study','visa'], 'preparation-calendar':['study','visa'],
   'urgent-help':['arrival','work','practical'], 'after-school':['study','work'],
@@ -35,6 +38,7 @@ const plannerCategories: Record<PlannerId, Category[]> = {
   'hsp-calculator':['visa','work'],
 };
 const plannerKeywords: Record<PlannerId,string> = {
+  'study-funding': 'финансовые документы финансирование спонсор родители выписка остаток доход родство coe sponsor financial bank balance income family funding 経費支弁 残高 収入 親族',
   scholarships: 'стипендия стипендии грант гранты скидки финансирование учеба обучение mext jasso honjo scholarship scholarships tuition grant funding 奨学金 学費 減免',
   'documents-helper':'документы forms checklist 書類',
   'preparation-calendar':'даты сроки дедлайн schedule dates 予定 締切',
@@ -47,7 +51,7 @@ const plannerKeywords: Record<PlannerId,string> = {
 export function filterPlannerIds(query: string, category: Category | 'all', visaTopic: VisaTopic | 'all' = 'all') {
   const normalize = (text: string) => text.toLowerCase().normalize('NFKC').replace(/ё/g,'е');
   const tokens = normalize(query).trim().split(/\s+/).filter(Boolean);
-  return plannerIds.filter(id => (category === 'all' || plannerCategories[id].includes(category)) && !(id === 'hsp-calculator' && category === 'visa' && !['all','work','permanent','documents'].includes(visaTopic)) && tokens.every(token => normalize([plannerKeywords[id],...Object.values(plannerTitles[id]),...Object.values(plannerIntros[id])].join(' ')).includes(token)));
+  return plannerIds.filter(id => (category === 'all' || plannerCategories[id].includes(category)) && !(id === 'hsp-calculator' && category === 'visa' && !['all','work','permanent','documents'].includes(visaTopic)) && !(id === 'study-funding' && category === 'visa' && !['all','study','documents','procedures'].includes(visaTopic)) && tokens.every(token => normalize([plannerKeywords[id],...Object.values(plannerTitles[id]),...Object.values(plannerIntros[id])].join(' ')).includes(token)));
 }
 export const documentCases = {
   admission: l('Поступаю в учебное заведение', 'Applying to a school', '学校への出願'),

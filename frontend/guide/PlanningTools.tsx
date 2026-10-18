@@ -5,6 +5,8 @@ import { SourceLinks, SaveMessage, PrintButton } from './PlanningShared';
 import { AfterSchool } from './AfterSchool';
 import { ScholarshipTool } from './ScholarshipTool';
 import { scholarshipChecked } from './scholarships';
+import { StudyFundingTool } from './StudyFundingTool';
+import { fundingChecked } from './study-funding';
 import { EverydayJapanese } from './EverydayJapanese';
 import { WorkProblems } from './WorkProblems';
 import { HspCalculator } from './HspCalculator';
@@ -18,6 +20,7 @@ import { savePlannerTasks, type ToolResult } from './practical-api';
 import { urgentCases, urgentSources } from './urgent-help';
 
 function ToolIcon({ index }: { index: number }) {
+  if (index === 8) return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M5 3h10l4 4v14H5V3Zm10 0v5h4M8 11h8m-8 4h4m-4 3h8"/></svg>;
   if (index === 7) return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="m2 7 10-4 10 4-10 4L2 7Zm4 2v5m12-5v5M4 18h16M7 15v6m5-6v6m5-6v6"/></svg>;
   if (index === 6) return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M8 6h8v3H8zM8 13h2m4 0h2m-8 4h2m4 0h2"/></svg>;
   if (index > 2) return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">{index === 3 ? <><path d="m2 8 10-5 10 5-10 5L2 8Zm4 2v7c4 3 8 3 12 0v-7M22 8v8"/></> : index === 4 ? <><path d="M4 3h16v13H9l-5 5V3Zm4 5h8m-8 4h5"/></> : <><rect x="3" y="7" width="18" height="14" rx="3"/><path d="M8 7V3h8v4M3 12h18m-9-2v5"/></>}</svg>;
@@ -49,6 +52,7 @@ function DocumentsTool() {
       <fieldset disabled={busy}><label>{l('Что готовишь?', 'What are you preparing?', '準備する手続は？')[language]}<select value={kind} onChange={e => { setKind(e.target.value as DocumentCase); setStatus(''); }}>{Object.entries(documentCases).map(([id, title]) => <option value={id} key={id}>{title[language]}</option>)}</select></label>
       {(kind === 'admission' || kind === 'student-coe') && <label>{l('Кто оплачивает учёбу?', 'Who funds the studies?', '学費の支弁方法は？')[language]}<select value={funding} onChange={e => { setFunding(e.target.value as Funding); setStatus(''); }}>{Object.entries(fundingLabels).map(([id, title]) => <option value={id} key={id}>{title[language]}</option>)}</select></label>}</fieldset>
       <p className="planning-note">{documentNotes[kind][language]}</p>
+      {(kind === 'admission' || kind === 'student-coe') && <a href="#study-funding">{l('Разобрать финансовые документы', 'Understand funding documents', '経費支弁資料を詳しく')[language]} →</a>}
       <div className="planning-progress"><strong>{completed} / {list.length}</strong><span>{l('отмечено готовым', 'marked ready', '準備済み')[language]}</span><progress value={completed} max={list.length} aria-label={l('Готовность документов', 'Document readiness', '書類の準備状況')[language]}/></div>
       <p className="planning-note">{l('Рабочий список, не исчерпывающий перечень обязательных документов и не юридическая консультация. Официальные формы и уточнения:', 'A working checklist, not an exhaustive mandatory list or legal advice. Official forms and details:', '準備用リストであり、必須書類の完全な一覧や法律相談ではありません。公式様式・詳細：')[language]}</p>
       <SourceLinks items={documentSources[kind]}/>
@@ -126,10 +130,10 @@ function UrgentTool() {
 }
 export function PlanningPage({ id }: { id: PlannerId }) {
   const { language } = usePreferences();
-  const checked = id === 'hsp-calculator' ? hspChecked : id === 'scholarships' ? scholarshipChecked : planningChecked;
+  const checked = id === 'hsp-calculator' ? hspChecked : id === 'scholarships' ? scholarshipChecked : id === 'study-funding' ? fundingChecked : planningChecked;
   return <article className={`guide-planner${id === 'hsp-calculator' ? ' hsp-page' : ''}`}>{id === 'hsp-calculator' && <HspHeadingArt caption={l('Больше возможностей в Японии', 'More possibilities in Japan', '日本で広がる可能性')[language]}/>}<a className="guide-back no-print" href="#guides">← {l('Все материалы', 'All guides', 'ガイド一覧')[language]}</a>
     <header className="planning-heading"><p className="guide-kicker">{l('Не просто прочитать — сделать', 'From reading to action', '読むだけでなく行動へ')[language]}</p><h1 id="guide-planner-heading" tabIndex={-1}>{plannerTitles[id][language]}</h1><p>{plannerIntros[id][language]}</p><small>{id === 'everyday-japanese' ? l('Материал обновлён', 'Material updated', '更新日')[language] : l('Источники проверены', 'Sources reviewed', '出典確認日')[language]}: <time dateTime={checked}>{checked.split('-').reverse().join('.')}</time></small></header>
     <nav className="planning-nav no-print" aria-label={l('Инструменты гида', 'Guide tools', 'ガイドのツール')[language]}>{plannerIds.map(x => <a key={x} href={`#${x}`} aria-current={id === x ? 'page' : undefined}>{plannerTitles[x][language]}</a>)}</nav>
-    {id === 'documents-helper' ? <DocumentsTool/> : id === 'preparation-calendar' ? <CalendarTool/> : id === 'urgent-help' ? <UrgentTool/> : id === 'after-school' ? <AfterSchool/> : id === 'everyday-japanese' ? <EverydayJapanese/> : id === 'hsp-calculator' ? <HspCalculator/> : id === 'scholarships' ? <ScholarshipTool/> : <WorkProblems/>}
+    {id === 'documents-helper' ? <DocumentsTool/> : id === 'preparation-calendar' ? <CalendarTool/> : id === 'urgent-help' ? <UrgentTool/> : id === 'after-school' ? <AfterSchool/> : id === 'everyday-japanese' ? <EverydayJapanese/> : id === 'hsp-calculator' ? <HspCalculator/> : id === 'scholarships' ? <ScholarshipTool/> : id === 'study-funding' ? <StudyFundingTool/> : <WorkProblems/>}
   </article>;
 }

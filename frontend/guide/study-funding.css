@@ -1,0 +1,39 @@
+.study-funding { display:grid; gap:28px; }
+.funding-intro { display:grid; grid-template-columns:1.3fr 1fr; gap:26px; background:linear-gradient(135deg,color-mix(in srgb,var(--ui-accent) 12%,var(--ui-surface)),var(--ui-surface)); }
+.study-funding p,.study-funding li { font-size:14px; line-height:1.7; }
+.funding-privacy { align-self:center; padding:20px; border:1px solid var(--ui-line); border-radius:16px; background:var(--ui-soft); }
+.funding-privacy strong,.funding-document strong,.funding-mistakes strong { color:var(--ui-accent); font-size:13px; }
+.funding-privacy p { margin-top:10px; color:var(--ui-muted); }
+.funding-choice { border:0; padding:0; margin:0; min-width:0; }
+.funding-choice legend { font-weight:650; margin-bottom:15px; }
+.funding-choice > div { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; }
+.funding-choice button { text-align:left; display:flex; flex-direction:column; gap:10px; padding:20px; border:1px solid var(--ui-line); border-radius:18px; background:var(--ui-surface); color:var(--ui-ink); font:inherit; }
+.funding-choice button strong { font-size:16px; }.funding-choice button > span:last-child { font-size:13px; line-height:1.65; color:var(--ui-muted); }
+.funding-choice button[aria-pressed=true] { border-color:var(--ui-accent); background:linear-gradient(135deg,color-mix(in srgb,var(--ui-accent) 16%,var(--ui-surface)),var(--ui-surface)); box-shadow:inset 3px 0 var(--ui-accent); }
+.funding-choice button:disabled { opacity:.65; cursor:wait; }
+.funding-award { margin-top:18px; padding:16px; border:1px solid var(--ui-line); border-radius:14px; background:var(--ui-surface); font-size:13px; line-height:1.6; }
+.funding-section-head { display:flex; justify-content:space-between; gap:24px; align-items:end; margin-bottom:18px; }
+.funding-section-head p:last-child { max-width:480px; color:var(--ui-muted); font-size:13px; }
+.funding-document-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; }
+.funding-document { position:relative; }
+.funding-number { display:inline-grid; place-items:center; width:34px; height:34px; border:1px solid var(--ui-line); background:var(--ui-soft); border-radius:10px; font-size:12px; color:var(--ui-accent); }
+.guide-planner .funding-document h3,.guide-planner .funding-mistakes h3 { margin:14px 0 10px; font-size:17px; line-height:1.4; }
+.funding-document p,.funding-mistakes p { color:var(--ui-muted); }
+.funding-document > div,.funding-mistakes article > div { border-top:1px solid var(--ui-line); margin-top:16px; padding-top:14px; }
+.funding-document > div p,.funding-mistakes article > div p { margin-top:6px; }
+.funding-rule ul { padding-left:20px; }.funding-rule li { margin:12px 0; color:var(--ui-muted); }
+.funding-mistakes { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; }
+.funding-worked { background:linear-gradient(110deg,color-mix(in srgb,var(--ui-accent) 9%,var(--ui-surface)),var(--ui-surface)); }
+.study-funding .funding-equation { font-size:clamp(19px,2.8vw,30px); font-weight:750; color:var(--ui-accent); margin:18px 0; }
+.funding-bottom { display:grid; grid-template-columns:1fr 1fr; gap:22px; align-items:start; }
+.funding-bottom textarea { display:block; width:100%; box-sizing:border-box; resize:vertical; min-height:320px; border:1px solid var(--ui-line); border-radius:12px; padding:16px; background:var(--ui-soft); color:var(--ui-ink); font-family:inherit; font-size:13px; line-height:1.65; margin:16px 0; }
+.funding-bottom textarea:focus-visible { outline:2px solid var(--ui-accent); outline-offset:3px; }
+.funding-bottom .planning-check { font-size:13px; line-height:1.65; }
+.funding-links { display:flex; flex-wrap:wrap; gap:12px; }.funding-links a { padding:14px 18px; background:var(--ui-surface); border:1px solid var(--ui-line); border-radius:12px; font-size:13px; text-decoration:none; }
+@media(max-width:850px) { .funding-intro,.funding-bottom { grid-template-columns:1fr; }.funding-mistakes { grid-template-columns:1fr; }.funding-section-head { display:block; } }
+@media(max-width:620px) { .funding-choice > div,.funding-document-grid { grid-template-columns:1fr; }.funding-choice button { padding:16px; }.funding-links { flex-direction:column; } }
+@media print {
+  .funding-document-grid,.funding-intro,.funding-bottom,.funding-mistakes { display:block; }
+  .funding-document,.funding-mistakes article { break-inside:avoid; }
+  .funding-bottom textarea { height:26em; border:0; resize:none; overflow:visible; }
+}
