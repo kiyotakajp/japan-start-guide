@@ -31,6 +31,7 @@ export function AfterSchool() {
       <p className="path-equation">{l('Пример на год: ¥820,000 + ¥105,000 × 12 = ¥2,080,000', 'Illustrative year: ¥820,000 + ¥105,000 × 12 = ¥2,080,000', '1年の計算例：82万円＋10万5千円×12＝208万円')[language]}</p>
       <p className="planning-note">{l('Пример для национального вуза по средним значениям, не персональный расчёт. Дополнительно: экзамены, дорога, первоначальные расходы на жильё, материалы и резерв. Первый год не равен цене всей программы.', 'National-university example using averages, not a personal estimate. Add exams, travel, initial housing costs, materials and a buffer. First-year fees are not the cost of the whole course.', '平均値による国立大学の例で、個別見積ではありません。試験、渡航、入居初期費用、教材、予備費は追加。初年度と修了までの総額は異なります。')[language]}</p>
       <SourceLinks items={[educationSources.fees, educationSources.living]}/>
+      <a href="#scholarships">{l('Стипендии и скидки на учёбу', 'Scholarships and tuition support', '奨学金・学費支援')[language]} →</a>
     </aside>
     <section className="planning-panel path-plan"><h2 id="after-school-plan" tabIndex={-1}>{l('Следующие шаги', 'Next steps', '次の準備')[language]} · {path.title[language]}</h2>
       <ol className="scenario-steps">{path.steps.map((step, index) => <li key={index}>{step[language]}</li>)}</ol>

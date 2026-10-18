@@ -4,10 +4,11 @@ import type { Category, Localized } from './content';
 import type { VisaTopic } from './visa-taxonomy';
 
 export const planningChecked = '2026-10-15';
-export const plannerIds = ['documents-helper', 'preparation-calendar', 'urgent-help', 'after-school', 'everyday-japanese', 'work-problems', 'hsp-calculator'] as const;
+export const plannerIds = ['documents-helper', 'preparation-calendar', 'urgent-help', 'after-school', 'everyday-japanese', 'work-problems', 'hsp-calculator', 'scholarships'] as const;
 export type PlannerId = typeof plannerIds[number];
 export const isPlannerId = (id: string): id is PlannerId => (plannerIds as readonly string[]).includes(id);
 export const plannerTitles: Record<PlannerId, Localized> = {
+  scholarships: l('Стипендии и скидки на учёбу', 'Scholarships and tuition support', '奨学金・学費支援'),
   'documents-helper': l('Мои документы', 'My documents', '必要書類リスト'),
   'preparation-calendar': l('Календарь подготовки', 'Preparation calendar', '準備カレンダー'),
   'urgent-help': l('Если что-то случилось', 'When something goes wrong', '困ったとき'),
@@ -17,6 +18,7 @@ export const plannerTitles: Record<PlannerId, Localized> = {
   'hsp-calculator': l('Калькулятор баллов HSP', 'HSP points calculator', '高度専門職ポイント計算'),
 };
 export const plannerIntros: Record<PlannerId, Localized> = {
+  scholarships: l('MEXT, JASSO, программы школ и частные фонды: сравни покрытие, условия и порядок подачи. Сохрани план подготовки в кабинет.', 'MEXT, JASSO, institutional support and foundations: compare coverage, criteria and applications. Save preparation tasks to your account.', 'MEXT・JASSO・学校・民間財団。支援内容、条件、申請方法を比較して準備リストを保存。'),
   'documents-helper': l('Выбери свою ситуацию — получи список с пояснениями, формами и отметками готовности.', 'Choose your situation for a checklist with explanations, forms and completion marks.', '状況に合わせて、説明・公式様式・完了チェック付きのリストを作れます。'),
   'preparation-calendar': l('Разложи подготовку по датам. Сохрани дела в кабинет или перенеси план в свой календарь.', 'Turn preparation into dated steps. Add tasks to your account or export to your calendar.', '準備を日付ごとに整理。マイページへの追加やカレンダーへの書き出しができます。'),
   'urgent-help': l('Что сделать сначала, куда обратиться и как объяснить ситуацию по-японски.', 'What to do first, who to contact and how to explain in Japanese.', '最初にすること、相談先、日本語での伝え方。'),
@@ -26,12 +28,14 @@ export const plannerIntros: Record<PlannerId, Localized> = {
   'hsp-calculator': l('Три направления, разбивка баллов и подтверждающие документы. Предварительный расчёт, не обещание статуса.', 'Three categories, points breakdown and supporting evidence. A preliminary check, not a promise of status.', '3区分の配点・内訳・証明資料。許可を保証しない予備計算です。'),
 };
 const plannerCategories: Record<PlannerId, Category[]> = {
+  scholarships: ['study'],
   'documents-helper':['study','visa'], 'preparation-calendar':['study','visa'],
   'urgent-help':['arrival','work','practical'], 'after-school':['study','work'],
   'everyday-japanese':['language','arrival'], 'work-problems':['work','practical'],
   'hsp-calculator':['visa','work'],
 };
 const plannerKeywords: Record<PlannerId,string> = {
+  scholarships: 'стипендия стипендии грант гранты скидки финансирование учеба обучение mext jasso honjo scholarship scholarships tuition grant funding 奨学金 学費 減免',
   'documents-helper':'документы forms checklist 書類',
   'preparation-calendar':'даты сроки дедлайн schedule dates 予定 締切',
   'urgent-help':'потерял паспорт заболел emergency lost passport 紛失 緊急',

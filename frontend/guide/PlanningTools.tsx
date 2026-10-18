@@ -3,6 +3,8 @@ import { usePreferences } from '../lib/i18n';
 import { l, sources } from './reference-model';
 import { SourceLinks, SaveMessage, PrintButton } from './PlanningShared';
 import { AfterSchool } from './AfterSchool';
+import { ScholarshipTool } from './ScholarshipTool';
+import { scholarshipChecked } from './scholarships';
 import { EverydayJapanese } from './EverydayJapanese';
 import { WorkProblems } from './WorkProblems';
 import { HspCalculator } from './HspCalculator';
@@ -16,6 +18,7 @@ import { savePlannerTasks, type ToolResult } from './practical-api';
 import { urgentCases, urgentSources } from './urgent-help';
 
 function ToolIcon({ index }: { index: number }) {
+  if (index === 7) return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="m2 7 10-4 10 4-10 4L2 7Zm4 2v5m12-5v5M4 18h16M7 15v6m5-6v6m5-6v6"/></svg>;
   if (index === 6) return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M8 6h8v3H8zM8 13h2m4 0h2m-8 4h2m4 0h2"/></svg>;
   if (index > 2) return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">{index === 3 ? <><path d="m2 8 10-5 10 5-10 5L2 8Zm4 2v7c4 3 8 3 12 0v-7M22 8v8"/></> : index === 4 ? <><path d="M4 3h16v13H9l-5 5V3Zm4 5h8m-8 4h5"/></> : <><rect x="3" y="7" width="18" height="14" rx="3"/><path d="M8 7V3h8v4M3 12h18m-9-2v5"/></>}</svg>;
   return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">{index === 0 ? <><path d="M7 3h10l3 3v15H4V3h3m2 6h6M9 13h6M9 17h6M6 9h.1M6 13h.1M6 17h.1" /></> : index === 1 ? <><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 2v6m10-6v6M3 11h18m-14 4h3m4 0h3m-10 3h3"/></> : <><path d="M12 3 3 7v5c0 5 9 10 9 10s9-5 9-10V7L12 3Z"/><path d="M12 7v7m0 3v.1"/></>}</svg>;
@@ -123,9 +126,10 @@ function UrgentTool() {
 }
 export function PlanningPage({ id }: { id: PlannerId }) {
   const { language } = usePreferences();
+  const checked = id === 'hsp-calculator' ? hspChecked : id === 'scholarships' ? scholarshipChecked : planningChecked;
   return <article className={`guide-planner${id === 'hsp-calculator' ? ' hsp-page' : ''}`}>{id === 'hsp-calculator' && <HspHeadingArt caption={l('Больше возможностей в Японии', 'More possibilities in Japan', '日本で広がる可能性')[language]}/>}<a className="guide-back no-print" href="#guides">← {l('Все материалы', 'All guides', 'ガイド一覧')[language]}</a>
-    <header className="planning-heading"><p className="guide-kicker">{l('Не просто прочитать — сделать', 'From reading to action', '読むだけでなく行動へ')[language]}</p><h1 id="guide-planner-heading" tabIndex={-1}>{plannerTitles[id][language]}</h1><p>{plannerIntros[id][language]}</p><small>{id === 'everyday-japanese' ? l('Материал обновлён', 'Material updated', '更新日')[language] : l('Источники проверены', 'Sources reviewed', '出典確認日')[language]}: <time dateTime={id === 'hsp-calculator' ? hspChecked : planningChecked}>{id === 'hsp-calculator' ? '16.10.2026' : '15.10.2026'}</time></small></header>
+    <header className="planning-heading"><p className="guide-kicker">{l('Не просто прочитать — сделать', 'From reading to action', '読むだけでなく行動へ')[language]}</p><h1 id="guide-planner-heading" tabIndex={-1}>{plannerTitles[id][language]}</h1><p>{plannerIntros[id][language]}</p><small>{id === 'everyday-japanese' ? l('Материал обновлён', 'Material updated', '更新日')[language] : l('Источники проверены', 'Sources reviewed', '出典確認日')[language]}: <time dateTime={checked}>{checked.split('-').reverse().join('.')}</time></small></header>
     <nav className="planning-nav no-print" aria-label={l('Инструменты гида', 'Guide tools', 'ガイドのツール')[language]}>{plannerIds.map(x => <a key={x} href={`#${x}`} aria-current={id === x ? 'page' : undefined}>{plannerTitles[x][language]}</a>)}</nav>
-    {id === 'documents-helper' ? <DocumentsTool/> : id === 'preparation-calendar' ? <CalendarTool/> : id === 'urgent-help' ? <UrgentTool/> : id === 'after-school' ? <AfterSchool/> : id === 'everyday-japanese' ? <EverydayJapanese/> : id === 'hsp-calculator' ? <HspCalculator/> : <WorkProblems/>}
+    {id === 'documents-helper' ? <DocumentsTool/> : id === 'preparation-calendar' ? <CalendarTool/> : id === 'urgent-help' ? <UrgentTool/> : id === 'after-school' ? <AfterSchool/> : id === 'everyday-japanese' ? <EverydayJapanese/> : id === 'hsp-calculator' ? <HspCalculator/> : id === 'scholarships' ? <ScholarshipTool/> : <WorkProblems/>}
   </article>;
 }

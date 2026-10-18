@@ -6,6 +6,7 @@ import './react.css';
 import './guide/guide.css';
 import './guide/practical-tools.css';
 import './guide/planning-tools.css';
+import './guide/scholarships.css';
 import './guide/hsp-calculator.css';
 
 const root = document.getElementById('react-root');
