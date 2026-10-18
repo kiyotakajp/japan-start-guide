@@ -272,7 +272,12 @@ test('tool routes render in all languages and do not auto-save or request privat
     for (const [lang,label] of [['ru','Русский'],['en','English'],['jp','日本語']] as const) {
       fireEvent.click(view.getByRole('button',{name:label}));
       assert.equal(view.getByRole('heading',{level:1}).textContent,plannerTitles[id][lang]);
-      assert.equal(view.container.querySelectorAll('input[type=file], input[type=text]:not([inputmode="numeric"]), input[type=password]').length,0);
+      if (id === 'student-work') {
+        // Only a local JSON journal import and an optional employer alias; no private-document upload.
+        assert.equal(view.container.querySelector('input[type=file]')?.getAttribute('accept'),'.json,application/json');
+        assert.equal(view.container.querySelectorAll('input[type=file]').length,1);
+        assert.equal(view.container.querySelectorAll('input[type=password]').length,0);
+      } else assert.equal(view.container.querySelectorAll('input[type=file], input[type=text]:not([inputmode="numeric"]), input[type=password]').length,0);
       if (id === 'hsp-calculator') assert.equal(view.container.querySelectorAll('input[inputmode="numeric"]').length,3);
     }
     view.unmount();

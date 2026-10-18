@@ -9,6 +9,7 @@ import './guide/planning-tools.css';
 import './guide/scholarships.css';
 import './guide/study-funding.css';
 import './guide/rental-help.css';
+import './guide/student-work.css';
 import './guide/hsp-calculator.css';
 
 const root = document.getElementById('react-root');

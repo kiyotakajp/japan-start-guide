@@ -4,10 +4,11 @@ import type { Category, Localized } from './content';
 import type { VisaTopic } from './visa-taxonomy';
 
 export const planningChecked = '2026-10-15';
-export const plannerIds = ['documents-helper', 'preparation-calendar', 'urgent-help', 'after-school', 'everyday-japanese', 'work-problems', 'hsp-calculator', 'scholarships', 'study-funding', 'rental-help'] as const;
+export const plannerIds = ['documents-helper', 'preparation-calendar', 'urgent-help', 'after-school', 'everyday-japanese', 'work-problems', 'hsp-calculator', 'scholarships', 'study-funding', 'rental-help', 'student-work'] as const;
 export type PlannerId = typeof plannerIds[number];
 export const isPlannerId = (id: string): id is PlannerId => (plannerIds as readonly string[]).includes(id);
 export const plannerTitles: Record<PlannerId, Localized> = {
+  'student-work': l('Подработка студента и журнал смен', 'Student jobs and shift journal', '留学生のアルバイト・勤務記録'),
   'rental-help': l('Аренда: договор и спорные ситуации', 'Renting: contracts and disputes', '賃貸契約とトラブル'),
   'study-funding': l('Финансовые документы для учёбы', 'Study funding documents', '留学の経費支弁資料'),
   scholarships: l('Стипендии и скидки на учёбу', 'Scholarships and tuition support', '奨学金・学費支援'),
@@ -20,6 +21,7 @@ export const plannerTitles: Record<PlannerId, Localized> = {
   'hsp-calculator': l('Калькулятор баллов HSP', 'HSP points calculator', '高度専門職ポイント計算'),
 };
 export const plannerIntros: Record<PlannerId, Localized> = {
+  'student-work': l('Все работодатели, смены, перерывы и базовая оплата. Недельная сводка и локальное сохранение — отдельно от проверки права на работу.', 'All employers, shifts, breaks and base pay. Weekly summaries and local saving, separate from checking work permission.', '全勤務先のシフト・休憩・基本賃金。就労資格の確認とは別に週の集計とローカル保存。'),
   'rental-help': l('Повышение аренды, депозит, ремонт и досрочный выезд: проверки договора, доказательства, сообщения на японском и план действий.', 'Rent increases, deposits, repairs and early exit: lease checks, evidence, Japanese messages and action plans.', '家賃値上げ・敷金・修理費・中途解約。契約確認、証拠、日本語の連絡文と行動プラン。'),
   'study-funding': l('Свои средства, семья или несколько источников: документы, типичные несоответствия и готовые вопросы школе. Без загрузки выписок.', 'Own funds, family or multiple sources: evidence, common inconsistencies and questions for the school. No bank uploads.', '自己資金・家族・複数の資金源。必要資料の考え方、不一致の確認、学校への質問。明細のアップロード不要。'),
   scholarships: l('MEXT, JASSO, программы школ и частные фонды: сравни покрытие, условия и порядок подачи. Сохрани план подготовки в кабинет.', 'MEXT, JASSO, institutional support and foundations: compare coverage, criteria and applications. Save preparation tasks to your account.', 'MEXT・JASSO・学校・民間財団。支援内容、条件、申請方法を比較して準備リストを保存。'),
@@ -32,6 +34,7 @@ export const plannerIntros: Record<PlannerId, Localized> = {
   'hsp-calculator': l('Три направления, разбивка баллов и подтверждающие документы. Предварительный расчёт, не обещание статуса.', 'Three categories, points breakdown and supporting evidence. A preliminary check, not a promise of status.', '3区分の配点・内訳・証明資料。許可を保証しない予備計算です。'),
 };
 const plannerCategories: Record<PlannerId, Category[]> = {
+  'student-work': ['study', 'work', 'practical'],
   'rental-help': ['arrival', 'practical'],
   'study-funding': ['study','visa'],
   scholarships: ['study'],
@@ -41,6 +44,7 @@ const plannerCategories: Record<PlannerId, Category[]> = {
   'hsp-calculator':['visa','work'],
 };
 const plannerKeywords: Record<PlannerId,string> = {
+  'student-work': 'подработка студент смена смены журнал часы перерыв работодатель зарплата 28 part-time student shift journal hours employer pay break アルバイト 留学 勤務 時間 休憩',
   'rental-help': 'аренда жилье квартира договор депозит залог удержание ремонт повреждения досрочный выезд повышение цены rental rent lease deposit repairs housing early exit 家賃 敷金 修繕 解約 退去 賃貸',
   'study-funding': 'финансовые документы финансирование спонсор родители выписка остаток доход родство coe sponsor financial bank balance income family funding 経費支弁 残高 収入 親族',
   scholarships: 'стипендия стипендии грант гранты скидки финансирование учеба обучение mext jasso honjo scholarship scholarships tuition grant funding 奨学金 学費 減免',
