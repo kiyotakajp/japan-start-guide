@@ -12,6 +12,7 @@ import './guide/rental-help.css';
 import './guide/student-work.css';
 import './guide/jlpt-calendar.css';
 import './guide/family-life.css';
+import './guide/arrival-apps.css';
 import './guide/hsp-calculator.css';
 
 const root = document.getElementById('react-root');
