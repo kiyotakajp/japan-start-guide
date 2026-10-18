@@ -52,11 +52,11 @@ function Article({ guide, status, onSave }: { guide: Guide; status: GuideSaveSta
           {isPracticalId(guide.id) && <button type="button" className="guide-toc-download" onClick={() => jumpTo('tool')}>↓ {practicalToolLabel[language]}</button>}
         </nav>
         {guide.id === 'resume' && <ResumeDownloads />}
-        <PracticalTools id={guide.id} />
+        {guide.id !== 'insurance-pension' && <PracticalTools id={guide.id} />}
         {reading.sections.map((section, index) => <section className="guide-reference-section" key={section.id} aria-labelledby={`guide-section-${section.id}`}>
           <h2 id={`guide-section-${section.id}`} tabIndex={-1}><span aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>{section.title[language]}</h2>
           {section.lead && <p className="guide-reference-lead">{section.lead[language]}</p>}
-          {section.table && <div className="guide-table-wrap" role="region" aria-label={section.title[language]} tabIndex={0}><table className="guide-table">
+          {section.table && <div className="guide-table-wrap" role="region" aria-label={section.title[language]} tabIndex={0}><table className="guide-table" role={section.id === 'insurance-phrases' ? 'table' : undefined}>
             <caption className="guide-visually-hidden">{section.title[language]}</caption>
             <thead><tr>{section.table.headers.map((cell, i) => <th scope="col" key={i}>{cell[language]}</th>)}</tr></thead>
             <tbody>{section.table.rows.map((row, i) => <tr key={i}>{row.map((cell, j) => j === 0 ? <th scope="row" key={j}>{cell[language]}</th> : <td key={j}>{cell[language]}</td>)}</tr>)}</tbody>
@@ -65,6 +65,7 @@ function Article({ guide, status, onSave }: { guide: Guide; status: GuideSaveSta
           {section.example && <div className="guide-worked-example"><h3>{r.example}</h3><p>{section.example[language]}</p></div>}
           <div className="guide-section-sources"><span>{r.source}:</span>{section.sources.map(source => <a href={source.url} key={source.url} target="_blank" rel="noopener noreferrer">{source.title} ↗</a>)}</div>
         </section>)}
+        {guide.id === 'insurance-pension' && <PracticalTools id={guide.id} />}
         <details className="guide-detail guide-next"><summary>{r.next}</summary>
         <ol className="guide-steps">{guide.steps.map((step, index) => <li key={index}>
           <span aria-hidden="true">{index + 1}</span><div><h3>{step.title[language]}</h3><p>{step.text[language]}</p>

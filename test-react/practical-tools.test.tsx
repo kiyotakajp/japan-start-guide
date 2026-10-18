@@ -26,7 +26,7 @@ const open = (id: string) => { w.history.replaceState(null, '', `/guide.html#${i
 test('all six practical articles have distinct tools, primary sources and task templates', () => {
   assert.deepEqual(practicalEntries.map(x => x.id), [...practicalIds]);
   for (const entry of practicalEntries) {
-    assert.equal(entry.sections.length, 4); assert.equal(entry.facts.length, 3);
+    assert.equal(entry.sections.length, entry.id === 'insurance-pension' ? 12 : 4); assert.equal(entry.facts.length, 3);
     assert.equal(entry.checklist.length, 3);
     assert.ok(taskTemplates[entry.id].length >= 2);
     assert.equal(new Set(taskTemplates[entry.id].map(x => x.key)).size, taskTemplates[entry.id].length);

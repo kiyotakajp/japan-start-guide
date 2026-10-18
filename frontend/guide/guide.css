@@ -87,6 +87,12 @@
   .guide-facts dt { grid-column: 2; grid-row: 1; }
   .guide-toc ol { grid-template-columns: minmax(0,1fr); }
   .guide-table th, .guide-table td { padding: 10px 8px; font-size: 12px; }
+  /* Phrase + reading + translation stay together without squeezing Japanese into narrow columns. */
+  [aria-labelledby="guide-section-insurance-phrases"] .guide-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  [aria-labelledby="guide-section-insurance-phrases"] .guide-table tbody { display: block; }
+  [aria-labelledby="guide-section-insurance-phrases"] .guide-table tbody tr { display: grid; grid-template-columns: minmax(0, 1fr); padding: 12px 14px; gap: 5px; }
+  [aria-labelledby="guide-section-insurance-phrases"] .guide-table tbody :is(th, td) { padding: 0; font-size: 14px; }
+  [aria-labelledby="guide-section-insurance-phrases"] .guide-table tbody td:first-of-type { color: var(--ui-accent); font-size: 13px; }
   .guide-reference-section h2 { font-size: 19px; }
 }
 .guide-review { margin: 28px 0; padding-top: 24px; border-top: 1px solid var(--ui-line); }
