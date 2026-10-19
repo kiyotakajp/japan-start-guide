@@ -13,7 +13,8 @@ import { ResumeDownloads } from './ResumeDownloads';
 import { PracticalTools, practicalToolLabel } from './PracticalTools';
 import { isPracticalId } from './practical-model';
 import { isVisaTopic, visaHubCopy, visaHubHref, visaTopics, type VisaTopic } from './visa-taxonomy';
-import { PlanningLinks, PlanningPage } from './PlanningTools';
+import { PlanningPage } from './PlanningTools';
+import { PlanningLinks } from './PlanningLinks';
 import { isPlannerId, filterPlannerIds, plannerTitles } from './planning-documents';
 
 function Article({ guide, status, onSave }: { guide: Guide; status: GuideSaveStatus; onSave: () => void }) {
@@ -160,12 +161,11 @@ export function GuidePage() {
     {isPlannerId(selected) ? <PlanningPage id={selected} key={selected}/> : article ? <Article guide={article} key={article.id} status={statuses[article.id]} onSave={() => { void save(article); }} /> : <>
       <header className="guide-hub-heading"><div><p className="guide-kicker">{c.kicker}</p><h1 id="guide-hub-title" tabIndex={-1}>{c.title}</h1><p>{c.intro}</p></div><div className="guide-heading-aside"><span lang="ja" aria-hidden="true">一歩ずつ、日本へ</span><p>{c.smallSteps}</p><a className="guide-back" href="personal-route.html">{language === 'ru' ? 'Мой маршрут' : language === 'en' ? 'My route' : 'マイルート'} ↗</a></div></header>
       {selected && <p role="status" className="guide-caution">{c.missing}</p>}
-      {category === 'all' && !query && <PlanningLinks/>}
       <section className="guide-filters" aria-label={c.search}>
         <div className="guide-chips" role="group" aria-label={c.all}>{(['all', ...Object.keys(categories)] as const).map(key => <button key={key} type="button" aria-pressed={category === key} onClick={() => chooseCategory(key as Category | 'all')}>{key === 'all' ? c.all : categories[key as Category][language]}</button>)}</div>
         <div className="guide-search-row"><label className="guide-visually-hidden" htmlFor="guide-search">{c.search}</label><input id="guide-search" type="search" autoComplete="off" maxLength={160} value={query} onChange={event => setQuery(event.target.value)} placeholder={c.placeholder} /></div>
       </section>
-      {(category !== 'all' || query) && tools.length > 0 && <PlanningLinks ids={tools}/>}
+      {tools.length > 0 && <PlanningLinks key={`${category}:${visaTopic}:${!!query}`} ids={tools} preview={category === 'all' && !query}/>}
       {category === 'all' && !query && <a className="guide-visa-callout" href={visaHubHref()}><div><span className="guide-kicker">{categories.visa[language]}</span><h2>{visaHubCopy.title[language]}</h2><p>{visaHubCopy.intro[language]}</p></div><span aria-hidden="true">↗</span></a>}
       {category === 'visa' && <section className="guide-visa-hub" aria-labelledby="guide-visa-title">
         <div className="guide-visa-heading"><div><h2 id="guide-visa-title">{visaHubCopy.title[language]}</h2><p>{visaHubCopy.intro[language]}</p></div><a href={guideHref('visa-basics')}>{visaHubCopy.basics[language]} ↗</a></div>

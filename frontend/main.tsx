@@ -6,6 +6,7 @@ import './react.css';
 import './guide/guide.css';
 import './guide/practical-tools.css';
 import './guide/planning-tools.css';
+import './guide/planning-hub.css';
 import './guide/scholarships.css';
 import './guide/study-funding.css';
 import './guide/rental-help.css';

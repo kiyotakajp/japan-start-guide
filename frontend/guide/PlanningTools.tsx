@@ -43,12 +43,6 @@ function ToolIcon({ index }: { index: number }) {
   if (index > 2) return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">{index === 3 ? <><path d="m2 8 10-5 10 5-10 5L2 8Zm4 2v7c4 3 8 3 12 0v-7M22 8v8"/></> : index === 4 ? <><path d="M4 3h16v13H9l-5 5V3Zm4 5h8m-8 4h5"/></> : <><rect x="3" y="7" width="18" height="14" rx="3"/><path d="M8 7V3h8v4M3 12h18m-9-2v5"/></>}</svg>;
   return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">{index === 0 ? <><path d="M7 3h10l3 3v15H4V3h3m2 6h6M9 13h6M9 17h6M6 9h.1M6 13h.1M6 17h.1" /></> : index === 1 ? <><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 2v6m10-6v6M3 11h18m-14 4h3m4 0h3m-10 3h3"/></> : <><path d="M12 3 3 7v5c0 5 9 10 9 10s9-5 9-10V7L12 3Z"/><path d="M12 7v7m0 3v.1"/></>}</svg>;
 }
-export function PlanningLinks({ ids = plannerIds }: { ids?: readonly PlannerId[] }) {
-  const { language } = usePreferences();
-  return <section aria-label={l('Практические инструменты', 'Practical tools', '準備ツール')[language]}><h2 className="planning-tools-heading">{l('Практические инструменты', 'Practical tools', '準備ツール')[language]}</h2><div className="planning-hub">{ids.map(id => <a className={`planning-link planning-color-${plannerIds.indexOf(id)}`} href={`#${id}`} key={id}>
-    <span className="planning-icon"><ToolIcon index={plannerIds.indexOf(id)}/></span><span><strong>{plannerTitles[id][language]}</strong><span>{plannerIntros[id][language]}</span></span><span aria-hidden="true">↗</span>
-  </a>)}</div></section>;
-}
 function DocumentsTool() {
   const { language } = usePreferences();
   const [kind, setKind] = useState<DocumentCase>('admission');
