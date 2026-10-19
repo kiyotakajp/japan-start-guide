@@ -166,7 +166,6 @@ export function GuidePage() {
         <div className="guide-search-row"><label className="guide-visually-hidden" htmlFor="guide-search">{c.search}</label><input id="guide-search" type="search" autoComplete="off" maxLength={160} value={query} onChange={event => setQuery(event.target.value)} placeholder={c.placeholder} /></div>
       </section>
       {tools.length > 0 && <PlanningLinks key={`${category}:${visaTopic}:${!!query}`} ids={tools} preview={category === 'all' && !query}/>}
-      {category === 'all' && !query && <a className="guide-visa-callout" href={visaHubHref()}><div><span className="guide-kicker">{categories.visa[language]}</span><h2>{visaHubCopy.title[language]}</h2><p>{visaHubCopy.intro[language]}</p></div><span aria-hidden="true">↗</span></a>}
       {category === 'visa' && <section className="guide-visa-hub" aria-labelledby="guide-visa-title">
         <div className="guide-visa-heading"><div><h2 id="guide-visa-title">{visaHubCopy.title[language]}</h2><p>{visaHubCopy.intro[language]}</p></div><a href={guideHref('visa-basics')}>{visaHubCopy.basics[language]} ↗</a></div>
         <div className="guide-visa-topics" role="group" aria-label={categories.visa[language]}>

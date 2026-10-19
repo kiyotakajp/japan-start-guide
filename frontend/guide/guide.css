@@ -219,11 +219,8 @@ html[data-theme="dark"] body.site-refresh.guide-page { --guide-panel: #151f37; -
 }
 @media(prefers-reduced-motion:reduce) { .guide-hub-view .guide-card-shell { transition: none; } }
 @media(prefers-reduced-transparency:reduce) { .guide-main::before { display: none; } }
-.guide-visa-callout, .guide-visa-hub { margin-top: 20px; border: 1px solid var(--guide-edge); border-radius: 18px; padding: 22px; background: linear-gradient(120deg,var(--guide-panel),var(--guide-panel-end)); }
-.guide-visa-callout { display: flex; justify-content: space-between; gap: 20px; align-items: center; text-decoration: none; box-shadow: 0 0 18px #bd8bd614; }
-.guide-main .guide-visa-callout h2 { margin: 6px 0; color: var(--ui-ink); font-size: 21px; }
-.guide-visa-callout p, .guide-visa-heading p { margin-top: 8px; max-width: 740px; font-size: 14px; line-height: 1.65; color: var(--ui-muted); }
-.guide-visa-callout > span { display: grid; place-items: center; flex-shrink: 0; width: 42px; height: 42px; border: 1px solid var(--guide-edge); border-radius: 50%; color: var(--guide-pink); }
+.guide-visa-hub { margin-top: 20px; border: 1px solid var(--guide-edge); border-radius: 18px; padding: 22px; background: linear-gradient(120deg,var(--guide-panel),var(--guide-panel-end)); }
+.guide-visa-heading p { margin-top: 8px; max-width: 740px; font-size: 14px; line-height: 1.65; color: var(--ui-muted); }
 .guide-visa-heading { display: flex; justify-content: space-between; align-items: center; gap: 24px; }
 .guide-visa-heading > a { display: inline-flex; align-items: center; min-height: 44px; font-size: 13px; color: var(--guide-pink); }
 .guide-visa-topics { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0 14px; }
@@ -231,14 +228,14 @@ html[data-theme="dark"] body.site-refresh.guide-page { --guide-panel: #151f37; -
 .guide-visa-topics button[aria-pressed="true"] { background: var(--ui-accent); color: var(--ui-surface); border-color: var(--ui-accent); }
 .guide-visa-badge { font-size: 11px; min-width: 22px; padding: 2px 5px; border: 1px solid currentColor; border-radius: 7px; text-align: center; }
 @media(max-width:600px) {
-  .guide-visa-callout, .guide-visa-hub { padding: 16px; }
+  .guide-visa-hub { padding: 16px; }
   .guide-visa-heading { flex-direction: column; align-items: flex-start; gap: 8px; }
   .guide-visa-topics { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,160px),1fr)); }
   .guide-visa-topics button:first-child { grid-column: 1 / -1; }
   .guide-visa-topics button { min-width: 0; overflow-wrap: normal; word-break: normal; }
 }
 @media(forced-colors:active) {
-  .guide-visa-callout, .guide-visa-hub, .guide-visa-topics button { background: Canvas; color: CanvasText; border-color: CanvasText; }
+  .guide-visa-hub, .guide-visa-topics button { background: Canvas; color: CanvasText; border-color: CanvasText; }
   .guide-visa-topics button[aria-pressed="true"] { background: Highlight; color: HighlightText; border-color: Highlight; }
   .guide-main::before,.guide-hub-view .guide-card-media::after { display: none; }
   .guide-hub-view :is(.guide-card-shell,.guide-disclaimer,.guide-card-category) { background: Canvas; color: CanvasText; border-color: CanvasText; }

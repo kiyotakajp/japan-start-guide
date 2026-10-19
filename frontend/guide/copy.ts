@@ -5,7 +5,7 @@ const baseGuideCopy = {
 } as const;
 
 export const guideCopy = {
-  ru: { ...baseGuideCopy.ru, title: 'Материалы и гайды', intro: 'Подробные инструкции, советы и личный опыт о жизни, учёбе и работе в Японии.', placeholder: 'Поиск по материалам…', smallSteps: 'Маленькие шаги — к большой Японии.' },
-  en: { ...baseGuideCopy.en, title: 'Guides & resources', intro: 'Practical instructions, tips and personal experiences of living, studying and working in Japan.', placeholder: 'Search the guides…', smallSteps: 'Small steps towards your life in Japan.' },
-  jp: { ...baseGuideCopy.jp, title: '日本の暮らしガイド', intro: '日本での生活・留学・仕事について、具体的な手順と実体験を紹介します。', placeholder: 'ガイドを検索…', smallSteps: '小さな一歩から、日本での新しい毎日へ。' },
+  ru: { ...baseGuideCopy.ru, title: 'Материалы и гайды', intro: 'Здесь собраны инструкции по учёбе, работе, переезду и жизни в Японии. Выбери тему или воспользуйся поиском. Практические инструменты помогут подготовить документы, спланировать дела и оценить расходы.', placeholder: 'Поиск по материалам…', smallSteps: 'Маленькие шаги — к большой Японии.' },
+  en: { ...baseGuideCopy.en, title: 'Guides & resources', intro: 'Find step-by-step guidance on studying, working, moving to and living in Japan. Choose a topic or use the search. Practical tools help you prepare documents, plan tasks and estimate costs.', placeholder: 'Search the guides…', smallSteps: 'Small steps towards your life in Japan.' },
+  jp: { ...baseGuideCopy.jp, title: '日本の暮らしガイド', intro: '日本での留学・仕事・移住・暮らしに役立つ手順をまとめています。テーマを選ぶか、検索で知りたいことを探してください。準備ツールでは、必要書類の確認、予定の整理、費用の試算ができます。', placeholder: 'ガイドを検索…', smallSteps: '小さな一歩から、日本での新しい毎日へ。' },
 } as const;
