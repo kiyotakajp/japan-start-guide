@@ -6,6 +6,7 @@ import { practicalGuides } from './practical-content';
 import { practicalIds } from './practical-model';
 import { visaGuideIds, type VisaTopic } from './visa-taxonomy';
 import { readingSearchText } from './expanded-content';
+import { createSearchDocument, searchEntries, type SearchDocument } from './search-model';
 
 export type Localized = Record<Language, string>;
 const l = (ru: string, en: string, jp: string): Localized => ({ ru, en, jp });
@@ -130,9 +131,19 @@ export const guides: readonly Guide[] = [
   ...practicalGuides,
 ];
 
-const normalize = (value: string) => value.toLocaleLowerCase().replaceAll('ё', 'е').trim();
-export function filterGuides(query: string, category: Category | 'all', language: Language, visaTopic: VisaTopic | 'all' = 'all') {
-  const tokens = normalize(query).split(/\s+/).filter(Boolean);
-  return guides.filter(guide => (category === 'all' || guide.category === category) && (category !== 'visa' || visaTopic === 'all' || guide.visaTopic === visaTopic) && tokens.every(token =>
-    normalize([guide.title[language], guide.summary[language], guide.audience[language], ...guide.steps.flatMap(step => [step.title[language], step.text[language]]), guide.detail.text[language], ...(guide.examples?.items.flatMap(item => [item.title[language], item.japanese, item.romaji, item.meaning[language]]) ?? []), readingSearchText(guide.id, language), guide.id].join(' ')).includes(token)));
+// Cache only the static article corpus, never user queries.
+const guideSearchDocuments = new Map<string, SearchDocument>();
+export function searchGuides(query: string, category: Category | 'all', language: Language, visaTopic: VisaTopic | 'all' = 'all') {
+  const eligible = guides.filter(guide => (category === 'all' || guide.category === category) && (category !== 'visa' || visaTopic === 'all' || guide.visaTopic === visaTopic));
+  return searchEntries(query, eligible, guide => {
+    const key = `${language}:${guide.id}`;
+    let document = guideSearchDocuments.get(key);
+    if (!document) {
+      const text = [guide.title[language], guide.summary[language], guide.audience[language], ...guide.steps.flatMap(step => [step.title[language], step.text[language]]), guide.detail.text[language], ...(guide.examples?.items.flatMap(item => [item.title[language], item.japanese, item.romaji, item.meaning[language]]) ?? []), readingSearchText(guide.id, language), guide.id].join(' ');
+      document = createSearchDocument(guide.title[language], text, 'articles', guide.id);
+      guideSearchDocuments.set(key, document);
+    }
+    return document;
+  });
 }
+export const filterGuides = (query: string, category: Category | 'all', language: Language, visaTopic: VisaTopic | 'all' = 'all') => searchGuides(query, category, language, visaTopic).map(hit => hit.item);

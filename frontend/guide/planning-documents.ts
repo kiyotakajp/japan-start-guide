@@ -2,6 +2,7 @@ import { l, sources, type ReferenceSource } from './reference-model';
 import { visaSources } from './visa-model';
 import type { Category, Localized } from './content';
 import type { VisaTopic } from './visa-taxonomy';
+import { createSearchDocument, searchEntries, type SearchDocument } from './search-model';
 
 export const planningChecked = '2026-10-15';
 export const plannerIds = ['documents-helper', 'preparation-calendar', 'urgent-help', 'after-school', 'everyday-japanese', 'work-problems', 'hsp-calculator', 'scholarships', 'study-funding', 'rental-help', 'student-work', 'jlpt-calendar', 'family-life', 'arrival-apps', 'income-abroad'] as const;
@@ -72,11 +73,19 @@ const plannerKeywords: Record<PlannerId,string> = {
   'work-problems':'зарплата невыплата переработки увольнение безработица пособие overtime unpaid wages unemployment 失業 残業 給与',
   'hsp-calculator':'hsp баллы высококвалифицированный специалист доход образование высшее points highly skilled professional income education 高度専門職 ポイント 年収 学歴',
 };
-export function filterPlannerIds(query: string, category: Category | 'all', visaTopic: VisaTopic | 'all' = 'all') {
-  const normalize = (text: string) => text.toLowerCase().normalize('NFKC').replace(/ё/g,'е');
-  const tokens = normalize(query).trim().split(/\s+/).filter(Boolean);
-  return plannerIds.filter(id => (category === 'all' || plannerCategories[id].includes(category)) && !(id === 'hsp-calculator' && category === 'visa' && !['all','work','permanent','documents'].includes(visaTopic)) && !(id === 'study-funding' && category === 'visa' && !['all','study','documents','procedures'].includes(visaTopic)) && !(id === 'family-life' && category === 'visa' && !['all','family','documents','procedures'].includes(visaTopic)) && tokens.every(token => normalize([plannerKeywords[id],...Object.values(plannerTitles[id]),...Object.values(plannerIntros[id])].join(' ')).includes(token)));
+const plannerSearchDocuments = new Map<PlannerId, SearchDocument>();
+export function searchPlannerIds(query: string, category: Category | 'all', visaTopic: VisaTopic | 'all' = 'all') {
+  const eligible = plannerIds.filter(id => (category === 'all' || plannerCategories[id].includes(category)) && !(id === 'hsp-calculator' && category === 'visa' && !['all','work','permanent','documents'].includes(visaTopic)) && !(id === 'study-funding' && category === 'visa' && !['all','study','documents','procedures'].includes(visaTopic)) && !(id === 'family-life' && category === 'visa' && !['all','family','documents','procedures'].includes(visaTopic)));
+  return searchEntries(query, eligible, id => {
+    let document = plannerSearchDocuments.get(id);
+    if (!document) {
+      document = createSearchDocument(Object.values(plannerTitles[id]).join(' '), [plannerKeywords[id], ...Object.values(plannerTitles[id]), ...Object.values(plannerIntros[id])].join(' '), 'tools', id);
+      plannerSearchDocuments.set(id, document);
+    }
+    return document;
+  });
 }
+export const filterPlannerIds = (query: string, category: Category | 'all', visaTopic: VisaTopic | 'all' = 'all') => searchPlannerIds(query, category, visaTopic).map(hit => hit.item);
 export const documentCases = {
   admission: l('Поступаю в учебное заведение', 'Applying to a school', '学校への出願'),
   'student-coe': l('Готовлю COE для учёбы', 'Student COE', '留学のCOE申請'),
