@@ -3,6 +3,7 @@ import type { PlannerId } from './planning-documents';
 import { l } from './reference-model';
 
 export const planningPreviewCount = 6;
+export const planningMobilePreviewCount = 3;
 export const toolThemes = {
   documents: l('Документы', 'Documents', '書類'),
   study: l('Учёба', 'Study', '学習'),

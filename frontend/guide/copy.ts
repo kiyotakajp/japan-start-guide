@@ -4,6 +4,12 @@ const baseGuideCopy = {
   jp: { title: '日本ガイド', intro: '最初の疑問から、わかりやすい次の一歩へ。', kicker: 'ルートづくりに役立つ知識', search: '何を知りたいですか？', placeholder: '例：書類、N2、銀行…', all: 'すべて', found: 'ガイド数：', empty: '該当するガイドがありません。検索語を変えるか、絞り込みを解除してください。', reset: '絞り込みを解除', read: 'ガイドを読む', back: 'ガイド一覧', steps: 'やること', sources: '公式情報', checked: '確認日', note: '一般的な案内です。最終的な条件は学校・雇用主・行政機関・サービス提供者に確認してください。', related: '関連ガイド', save: 'マイページに保存', saving: '保存中…', saved: 'マイページに保存しました', login: 'ログイン後にこのページへ戻り、保存ボタンを押してください。', failed: '保存できませんでした。再試行してください。他の保存項目は変更していません。', limit: '保存件数の上限です。不要な項目を整理してから再試行してください。', account: 'マイページを開く', missing: 'ガイドが見つかりません。一覧から選んでください。', contextual: 'あなたのルートに役立つガイド', homeText: '留学、仕事、来日直後の準備を、公式情報と短いステップで確認。', open: 'ガイドを見る', step: 'ステップ' },
 } as const;
 
+export const guideDiscoveryCopy = {
+  ru: { articles: 'Статьи', articleCount: 'Статей:', toolCount: 'Инструментов:', jump: 'К статьям' },
+  en: { articles: 'Articles', articleCount: 'Articles:', toolCount: 'Tools:', jump: 'Skip to articles' },
+  jp: { articles: '記事', articleCount: '記事数：', toolCount: 'ツール数：', jump: '記事へ' },
+} as const;
+
 export const guideCopy = {
   ru: { ...baseGuideCopy.ru, title: 'Материалы и гайды', intro: 'Здесь собраны инструкции по учёбе, работе, переезду и жизни в Японии. Выбери тему или воспользуйся поиском. Практические инструменты помогут подготовить документы, спланировать дела и оценить расходы.', placeholder: 'Поиск по материалам…', smallSteps: 'Маленькие шаги — к большой Японии.' },
   en: { ...baseGuideCopy.en, title: 'Guides & resources', intro: 'Find step-by-step guidance on studying, working, moving to and living in Japan. Choose a topic or use the search. Practical tools help you prepare documents, plan tasks and estimate costs.', placeholder: 'Search the guides…', smallSteps: 'Small steps towards your life in Japan.' },

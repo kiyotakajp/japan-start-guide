@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { usePreferences } from '../lib/i18n';
 import { categories, filterGuides, guideHref, guides, isGuideId } from './content';
 import type { Category, Guide } from './content';
-import { guideCopy } from './copy';
+import { guideCopy, guideDiscoveryCopy } from './copy';
 import { useGuideSaves } from './useGuideSaves';
 import type { GuideSaveStatus } from './useGuideSaves';
 import { GuideCard } from './GuideCard';
@@ -113,6 +113,7 @@ function Article({ guide, status, onSave }: { guide: Guide; status: GuideSaveSta
 export function GuidePage() {
   const { language } = usePreferences();
   const c = guideCopy[language];
+  const discovery = guideDiscoveryCopy[language];
   const { statuses, save } = useGuideSaves(language);
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState<Category | 'all'>('all');
@@ -165,6 +166,17 @@ export function GuidePage() {
         <div className="guide-chips" role="group" aria-label={c.all}>{(['all', ...Object.keys(categories)] as const).map(key => <button key={key} type="button" aria-pressed={category === key} onClick={() => chooseCategory(key as Category | 'all')}>{key === 'all' ? c.all : categories[key as Category][language]}</button>)}</div>
         <div className="guide-search-row"><label className="guide-visually-hidden" htmlFor="guide-search">{c.search}</label><input id="guide-search" type="search" autoComplete="off" maxLength={160} value={query} onChange={event => setQuery(event.target.value)} placeholder={c.placeholder} /></div>
       </section>
+      <div className="guide-results-bar">
+        <p className="guide-count" role="status" aria-live="polite"><span className="guide-article-count">{discovery.articleCount} {items.length}</span><span className="guide-tool-count">{discovery.toolCount} {tools.length}</span></p>
+        <div className="guide-results-actions">
+          {items.length > 0 && tools.length > 0 && <button className="guide-jump-articles" type="button" aria-controls="guide-articles-title" onClick={() => {
+            const heading = document.getElementById('guide-articles-title');
+            heading?.focus({ preventScroll: true });
+            heading?.scrollIntoView({ block: 'start', behavior: 'auto' });
+          }}>{discovery.jump} <span aria-hidden="true">↓</span></button>}
+          {(query || category !== 'all') && <button className="guide-reset" type="button" onClick={reset}>{c.reset} <span aria-hidden="true">×</span></button>}
+        </div>
+      </div>
       {tools.length > 0 && <PlanningLinks key={`${category}:${visaTopic}:${!!query}`} ids={tools} preview={category === 'all' && !query}/>}
       {category === 'visa' && <section className="guide-visa-hub" aria-labelledby="guide-visa-title">
         <div className="guide-visa-heading"><div><h2 id="guide-visa-title">{visaHubCopy.title[language]}</h2><p>{visaHubCopy.intro[language]}</p></div><a href={guideHref('visa-basics')}>{visaHubCopy.basics[language]} ↗</a></div>
@@ -173,7 +185,7 @@ export function GuidePage() {
         </div>
         <p className="guide-meta">{visaHubCopy.note[language]}</p>
       </section>}
-      <div className="guide-results-bar"><p className="guide-count" role="status" aria-live="polite">{c.found} {items.length + tools.length}</p>{(query || category !== 'all') && <button className="guide-reset" type="button" onClick={reset}>{c.reset} <span aria-hidden="true">×</span></button>}</div>
+      {items.length > 0 && <h2 className="guide-articles-title" id="guide-articles-title" tabIndex={-1}>{discovery.articles}</h2>}
       <div className="guide-grid" id="guides">{items.map(guide => <GuideCard key={guide.id} guide={guide} status={statuses[guide.id]} onSave={() => { void save(guide); }} />)}</div>
       {!items.length && !tools.length && <div className="guide-empty"><p>{c.empty}</p><button className="btn btn-secondary" type="button" onClick={reset}>{c.reset}</button></div>}
       <div className="guide-meta guide-disclaimer"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-11v1"/></svg><p>{c.note}</p></div>

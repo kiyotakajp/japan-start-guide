@@ -1,14 +1,15 @@
 import test, { afterEach } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { JSDOM, VirtualConsole } from 'jsdom';
 import { App } from '../frontend/App';
 import { PlanningArt } from '../frontend/guide/PlanningArt';
-import { guideCopy } from '../frontend/guide/copy';
-import { categories } from '../frontend/guide/content';
+import { guideCopy, guideDiscoveryCopy } from '../frontend/guide/copy';
+import { categories, filterGuides, guides } from '../frontend/guide/content';
 import { visaHubCopy } from '../frontend/guide/visa-taxonomy';
 import { plannerIds, plannerTitles, filterPlannerIds } from '../frontend/guide/planning-documents';
-import { planningPreviewCount, toolPreviews, toolKinds, toolThemes } from '../frontend/guide/planning-hub';
+import { planningPreviewCount, planningMobilePreviewCount, toolPreviews, toolKinds, toolThemes } from '../frontend/guide/planning-hub';
 
 const dom = new JSDOM('<!doctype html><html><body></body></html>', { url: 'https://guide.example/guide.html', pretendToBeVisual: true, virtualConsole: new VirtualConsole() });
 const w = dom.window;
@@ -118,4 +119,95 @@ test('expanded cards keep state across languages with descriptive accessible lin
     assert.equal(ids.length, new Set(ids).size);
   }
   assert.equal(requests, 0);
+});
+
+test('mobile CSS shows three cards before hydration; desktop shows six and explicit expansion shows all', async () => {
+  const css = await readFile('frontend/guide/planning-hub.css', 'utf8');
+  // JSDOM does not evaluate viewport media queries. Apply the actual matching rules for this CSS contract test.
+  const parsed = new JSDOM(`<style>${css}</style>`, { virtualConsole: new VirtualConsole() });
+  const rules = [...parsed.window.document.styleSheets[0]!.cssRules];
+  const style = w.document.createElement('style');
+  const setWidth = (width: number) => {
+    style.textContent = rules.flatMap(rule => {
+      if (rule.type === 1) return [rule.cssText];
+      if (rule.type !== 4) return [];
+      const media = rule as CSSMediaRule;
+      const max = /^\(max-width:\s*(\d+)px\)$/.exec(media.conditionText);
+      return max && width <= Number(max[1]) ? [...media.cssRules].map(item => item.cssText) : [];
+    }).join('\n');
+  };
+  w.document.head.append(style);
+  try {
+    const ssr = new JSDOM(renderToStaticMarkup(<App page="guide"/>));
+    const initialCards = ssr.window.document.querySelectorAll('.planning-hub[data-preview-collapsed="true"] .planning-link:not(.planning-mobile-extra)');
+    assert.equal(initialCards.length, planningMobilePreviewCount, 'Server markup already identifies the mobile preview');
+    ssr.window.close();
+    const view = open();
+    const visible = () => cards(view.container).filter(card => w.getComputedStyle(card).display !== 'none');
+    for (const width of [320, 390, 620, 621, 1024, 1440]) {
+      setWidth(width);
+      assert.equal(visible().length, width <= 620 ? planningMobilePreviewCount : planningPreviewCount);
+      const counter = view.container.querySelector(width <= 620 ? '.planning-preview-mobile' : '.planning-preview-desktop')!;
+      assert.notEqual(w.getComputedStyle(counter).display, 'none');
+      assert.match(counter.textContent!, new RegExp(`Показано ${visible().length} из ${plannerIds.length}`));
+    }
+    setWidth(390);
+    const toggle = view.getByRole('button', { name: `Все инструменты · ${plannerIds.length}` });
+    toggle.focus(); fireEvent.click(toggle);
+    assert.equal(visible().length, plannerIds.length);
+    setWidth(1440); assert.equal(visible().length, plannerIds.length);
+    setWidth(390); assert.equal(visible().length, plannerIds.length);
+    fireEvent.click(toggle);
+    assert.equal(visible().length, planningMobilePreviewCount);
+    assert.equal(w.document.activeElement, toggle);
+    assert.equal(view.queryByRole('link', { name: plannerTitles['after-school'].ru }), null, 'Collapsed extra cards leave the accessibility tree');
+    fireEvent.click(view.getByRole('button', { name: categories.practical.ru }));
+    assert.equal(visible().length, filterPlannerIds('', 'practical').length, 'Topic results are not truncated on mobile');
+    fireEvent.click(view.getByRole('button', { name: 'Все темы' }));
+    assert.equal(visible().length, planningMobilePreviewCount);
+    fireEvent.change(view.getByRole('searchbox'), { target: { value: 'NERV' } });
+    assert.equal(visible().length, filterPlannerIds('NERV', 'all').length, 'Search can find a tool beyond the preview');
+  } finally { style.remove(); parsed.window.close(); }
+});
+
+test('article and tool totals remain separate in each language, category and search state', () => {
+  const view = open();
+  for (const [lang, label] of [['ru', 'Русский'], ['en', 'English'], ['jp', '日本語']] as const) {
+    fireEvent.click(view.getByRole('button', { name: label }));
+    const copy = guideDiscoveryCopy[lang];
+    const assertCounts = (articles: number, tools: number) => {
+      assert.equal(view.container.querySelector('.guide-article-count')?.textContent, `${copy.articleCount} ${articles}`);
+      assert.equal(view.container.querySelector('.guide-tool-count')?.textContent, `${copy.toolCount} ${tools}`);
+      assert.equal(!!view.queryByRole('button', { name: copy.jump }), articles > 0 && tools > 0);
+    };
+    assertCounts(guides.length, plannerIds.length);
+    fireEvent.click(view.getByRole('button', { name: categories.work[lang] }));
+    assertCounts(filterGuides('', 'work', lang).length, filterPlannerIds('', 'work').length);
+    fireEvent.click(view.getByRole('button', { name: guideCopy[lang].all }));
+    for (const query of ['NERV', 'xyz-no-such-guide-12345']) {
+      fireEvent.change(view.getByRole('searchbox'), { target: { value: query } });
+      assertCounts(filterGuides(query, 'all', lang).length, filterPlannerIds(query, 'all').length);
+    }
+    assert.equal(view.container.querySelector('#guide-articles-title'), null);
+    fireEvent.click(view.getAllByRole('button', { name: guideCopy[lang].reset })[0]!);
+    assertCounts(guides.length, plannerIds.length);
+  }
+});
+
+test('skip to articles moves focus and scrolls without resetting the topic, query or URL', () => {
+  const view = open('life');
+  fireEvent.change(view.getByRole('searchbox'), { target: { value: 'Япони' } });
+  const button = view.getByRole('button', { name: guideDiscoveryCopy.ru.jump });
+  const heading = w.document.getElementById(button.getAttribute('aria-controls')!)!;
+  const hub = view.container.querySelector('.planning-tools-section')!;
+  assert.ok(button.compareDocumentPosition(hub) & w.Node.DOCUMENT_POSITION_FOLLOWING);
+  let scrolled = false;
+  heading.scrollIntoView = () => { scrolled = true; };
+  const url = w.location.href;
+  fireEvent.click(button);
+  assert.equal(w.document.activeElement, heading);
+  assert.equal(scrolled, true);
+  assert.equal(w.location.href, url);
+  assert.equal((view.getByRole('searchbox') as HTMLInputElement).value, 'Япони');
+  assert.equal(view.getByRole('button', { name: categories.practical.ru }).getAttribute('aria-pressed'), 'true');
 });

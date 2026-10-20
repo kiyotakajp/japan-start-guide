@@ -33,6 +33,7 @@ html[data-theme="dark"] .planning-link[data-tool-theme="work"] { --planning-tint
 .planning-card-action { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 36px; padding-top: 9px; border-top: 1px solid color-mix(in srgb, var(--planning-tint) 18%, var(--ui-line)); font-size: 12px; font-weight: 650; line-height: 1.5; color: var(--planning-tint); }
 .planning-card-arrow { display: grid; place-items: center; width: 28px; height: 28px; flex: 0 0 28px; border-radius: 50%; border: 1px solid color-mix(in srgb, var(--planning-tint) 32%, var(--ui-line)); background: color-mix(in srgb, var(--planning-tint) 8%, var(--ui-surface)); font-size: 17px; font-weight: 400; }
 .planning-tools-section .planning-hub-count { margin-top: 12px; color: var(--ui-muted); font-size: 11px; line-height: 1.5; }
+.planning-preview-mobile { display: none; }
 .planning-illustration { display: block; width: 94px; height: 104px; color: var(--planning-tint); overflow: visible; pointer-events: none; }
 .tool-art-halo { fill: currentColor; fill-opacity: .045; stroke: currentColor; stroke-opacity: .12; stroke-dasharray: 3 7; }
 .tool-art-shadow { fill: currentColor; fill-opacity: .08; stroke: none; }
@@ -48,6 +49,9 @@ html[data-theme="dark"] .planning-link[data-tool-theme="work"] { --planning-tint
 }
 @media (max-width: 1000px) { .planning-hub { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 620px) {
+  .planning-hub[data-preview-collapsed="true"] .planning-mobile-extra { display: none; }
+  .planning-preview-desktop { display: none; }
+  .planning-preview-mobile { display: inline; }
   .planning-hub { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .planning-tools-section { margin-top: 24px; }
   .planning-hub-header { gap: 12px; }
