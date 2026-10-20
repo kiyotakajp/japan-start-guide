@@ -5,10 +5,11 @@ import type { VisaTopic } from './visa-taxonomy';
 import { createSearchDocument, searchEntries, type SearchDocument } from './search-model';
 
 export const planningChecked = '2026-10-15';
-export const plannerIds = ['documents-helper', 'preparation-calendar', 'urgent-help', 'after-school', 'everyday-japanese', 'work-problems', 'hsp-calculator', 'scholarships', 'study-funding', 'rental-help', 'student-work', 'jlpt-calendar', 'family-life', 'arrival-apps', 'income-abroad'] as const;
+export const plannerIds = ['documents-helper', 'preparation-calendar', 'urgent-help', 'after-school', 'everyday-japanese', 'work-problems', 'hsp-calculator', 'scholarships', 'study-funding', 'rental-help', 'student-work', 'jlpt-calendar', 'family-life', 'arrival-apps', 'income-abroad', 'japanese-letters'] as const;
 export type PlannerId = typeof plannerIds[number];
 export const isPlannerId = (id: string): id is PlannerId => (plannerIds as readonly string[]).includes(id);
 export const plannerTitles: Record<PlannerId, Localized> = {
+  'japanese-letters': l('Письма и уведомления на японском', 'Japanese letters & notices', '日本語の手紙・通知'),
   'income-abroad': l('Зарубежный доход, блог и налоги', 'Overseas income, creators & tax', '海外収入・配信と税金'),
   'arrival-apps': l('Приложения после приезда и ИИ-перевод', 'Arrival apps & AI translation', '来日後のアプリ・AI翻訳'),
   'family-life': l('Семья после переезда', 'Family after moving', '家族で暮らす準備'),
@@ -26,6 +27,7 @@ export const plannerTitles: Record<PlannerId, Localized> = {
   'hsp-calculator': l('Калькулятор баллов HSP', 'HSP points calculator', '高度専門職ポイント計算'),
 };
 export const plannerIntros: Record<PlannerId, Localized> = {
+  'japanese-letters': l('Письма из мэрии, пенсионной службы, банка и иммиграции: что означают, где найти срок и как уточнить следующий шаг.', 'Letters from the municipality, pension service, bank and immigration: their meaning, deadlines and questions to ask.', '役所・年金・銀行・入管の書類。意味、期限の見方、確認の仕方を整理。'),
   'income-abroad': l('Зарплата, фриланс, стримы и донаты: как учитывать выплаты, подтверждать заработок и подготовиться к декларации в Японии.', 'Salary, freelancing, streams and tips: record payouts, document earnings and prepare for Japanese tax filing.', '給与・フリーランス・配信・投げ銭。入金の記録、収入の裏付け、日本での申告準備。'),
   'arrival-apps': l('NERV, транспорт, связь и быт: зачем нужны приложения, как их настроить и как попросить ИИ перевести и объяснить.', 'NERV, transport, communication and daily life: what apps are for, setup steps and AI translation prompts.', 'NERV・交通・連絡・暮らし。アプリの用途・設定とAIへの翻訳依頼文。'),
   'family-life': l('Супруг, ребёнок или родственник за границей: работа, налоги, страхование, документы и семейные расходы — раздельно и по шагам.', 'Spouse, child or relative overseas: work, tax, insurance, documents and household costs, separated into practical steps.', '配偶者・子ども・海外の親族。仕事・税・保険・書類・家計を分けて整理。'),
@@ -43,6 +45,7 @@ export const plannerIntros: Record<PlannerId, Localized> = {
   'hsp-calculator': l('Три направления, разбивка баллов и подтверждающие документы. Предварительный расчёт, не обещание статуса.', 'Three categories, points breakdown and supporting evidence. A preliminary check, not a promise of status.', '3区分の配点・内訳・証明資料。許可を保証しない予備計算です。'),
 };
 const plannerCategories: Record<PlannerId, Category[]> = {
+  'japanese-letters': ['arrival', 'language', 'practical'],
   'income-abroad': ['arrival', 'work', 'practical'],
   'arrival-apps': ['arrival', 'language', 'practical'],
   'family-life': ['arrival', 'work', 'visa', 'practical'],
@@ -57,6 +60,7 @@ const plannerCategories: Record<PlannerId, Category[]> = {
   'hsp-calculator':['visa','work'],
 };
 const plannerKeywords: Record<PlannerId,string> = {
+  'japanese-letters': 'письмо письма уведомление уведомления конверт мэрия налоги страховка медстраховка пенсия ненкин банк иммиграция квитанция срок дедлайн доставка задолженность letter notice notification envelope city tax insurance pension bank immigration redelivery 納付書 納税通知書 督促状 医療費通知 不在連絡票 お客さま情報 資料提出通知書 納期限',
   'income-abroad': 'налоги налог зарубежная зарплата иностранный доход фриланс блог блогер стрим стример донаты донат пожертвование монетизация youtube twitch adsense подтверждение заработка декларация 200000 резидентство tax foreign salary remote work creator income donations tips freelance evidence 確定申告 海外 給与 所得税 贈与税 投げ銭 配信',
   'arrival-apps': 'приложения телефон скачать настроить переводчик перевод ии искусственный интеллект землетрясение мусор nerv safety tips navitime chatgpt google translate line suica pasmo paypay go threer apps translation ai setup disaster garbage アプリ 翻訳 防災 ごみ さんあ〜る',
   'family-life': 'семья супруг супруга ребенок ребёнок дети родители родственник иждивение налог вычет пособие сад школа страхование пенсия бюджет扶養 family spouse child overseas dependent tax allowance childcare insurance pension household 家族 配偶者 子ども 親族 扶養 控除 保険 年金 児童手当',

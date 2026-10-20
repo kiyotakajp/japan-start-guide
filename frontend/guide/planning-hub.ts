@@ -36,4 +36,5 @@ export const toolPreviews: Record<PlannerId, ToolPreview> = {
   'family-life': { theme: 'life', kind: 'guide', description: l('Дети, документы и семейные расходы.', 'Children, documents and family costs.', '子ども・手続き・家族の費用。'), action: l('Открыть семейный план', 'Explore family steps', '家族の準備を見る') },
   'arrival-apps': { theme: 'life', kind: 'guide', description: l('Полезные приложения и ИИ-перевод.', 'Useful apps and AI translation.', '生活アプリとAI翻訳。'), action: l('Выбрать приложения', 'Explore the apps', 'アプリを選ぶ') },
   'income-abroad': { theme: 'work', kind: 'guide', description: l('Зарубежные выплаты, донаты и налоги.', 'Overseas payments, tips and taxes.', '海外収入・投げ銭・税金。'), action: l('Разобраться с доходом', 'Understand your income', '収入を整理する') },
+  'japanese-letters': { theme: 'documents', kind: 'guide', description: l('Что пришло в конверте и что делать дальше.', 'Understand your letter and the next step.', '届いた書類の意味と次の行動。'), action: l('Разобрать письмо', 'Understand a letter', '書類を確認する') },
 };

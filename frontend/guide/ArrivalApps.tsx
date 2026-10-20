@@ -57,6 +57,7 @@ export function ArrivalApps() {
     </div>
     <section className="planning-panel apps-prompts" aria-labelledby="apps-prompt-heading">
       <h2 id="apps-prompt-heading" ref={promptHeading} tabIndex={-1}>{l('Как попросить ИИ перевести и объяснить', 'Ask AI to translate and explain', 'AIに翻訳・説明を頼む方法')[language]}</h2>
+      <a href="#japanese-letters">{l('Пришло официальное письмо? Сначала разбери его тип и сроки', 'Received an official letter? Check its type and deadlines first', '通知が届いたら、まず書類の種類と期限を確認')[language]} →</a>
       <p>{l('Выбери ситуацию, скопируй запрос и замени […] в своём ИИ-сервисе. Здесь нет отправки в ИИ и загрузки документов — кнопка копирует только готовый текст.', 'Choose a situation, copy the prompt and replace […] in your AI service. This page does not send anything to AI or accept documents; the button only copies a template.', '状況を選んで依頼文をコピーし、利用するAIで[…]を置き換えます。このページはAIへの送信や書類の受付を行わず、定型文だけをコピーします。')[language]}</p>
       <div className="apps-filters" role="group" aria-label={l('Ситуация для перевода', 'Translation scenario', '翻訳の場面')[language]}>{aiPrompts.map(p => <button key={p.id} type="button" aria-pressed={p.id === promptId} onClick={() => { setPromptId(p.id); setCopied(null); }}>{p.title[language]}</button>)}</div>
       <label htmlFor="apps-prompt">{active.title[language]}</label>

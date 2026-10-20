@@ -3,6 +3,15 @@ import type { PlannerId } from './planning-documents';
 
 // Local vectors: no image downloads, duplicated SVG IDs or decorative accessible names.
 const drawings: Record<PlannerId, ReactNode> = {
+  'japanese-letters': <>
+    <path className="tool-art-back" d="M25 48h76v48H25z"/>
+    <rect className="tool-art-paper" x="30" y="17" width="55" height="63" rx="5"/>
+    <path d="M41 30h32M41 41h24M41 52h17"/>
+    <path className="tool-art-paper" d="M17 48 57 75 97 48v47H17V48Z"/>
+    <path d="m17 95 30-27m50 27L68 68"/>
+    <circle className="tool-art-solid" cx="91" cy="30" r="17"/>
+    <path className="tool-art-contrast" d="M91 21v12m0 6v.1"/>
+  </>,
   'documents-helper': <>
     <rect className="tool-art-back" x="29" y="20" width="53" height="72" rx="7" transform="rotate(-10 55 56)"/>
     <path className="tool-art-paper" d="M42 22h32l15 15v53a6 6 0 0 1-6 6H42a6 6 0 0 1-6-6V28a6 6 0 0 1 6-6Z"/>
