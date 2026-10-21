@@ -1,0 +1,156 @@
+{
+  "checked": "2026-10-21",
+  "description": "Published document examples replacing the earlier generated mockups. Not payment instruments or authenticity checks. Archival and reference-layout cases are labelled in the UI.",
+  "assets": [
+    {
+      "id": "resident-tax",
+      "page": 1,
+      "publisher": "Tsukubamirai City",
+      "kind": "official-sample",
+      "source": "https://www.city.tsukubamirai.lg.jp/data/doc/1780471667_doc_15_0.pdf",
+      "context": "https://www.city.tsukubamirai.lg.jp/jyumin/todokede-shoumei-zeikin/news/page007636.html",
+      "file": "resident-tax-sample.webp",
+      "width": 1132,
+      "height": 1600,
+      "bytes": 176150,
+      "originalSha256": "6e74c3dd091c1bf7e7a08836f3a587b1986794b9c094aedee4fbb2309a0bc536",
+      "transformation": {
+        "notes": "Original published image or complete rendered PDF page; WebP conversion only."
+      }
+    },
+    {
+      "id": "health-premium",
+      "page": 1,
+      "publisher": "Kasumigaura City",
+      "kind": "official-annotated-sample",
+      "source": "https://www.city.kasumigaura.lg.jp/data/doc/1764909346_doc_19_0.pdf",
+      "context": "https://www.city.kasumigaura.lg.jp/page/page000317.html",
+      "file": "health-premium-sample.webp",
+      "width": 1132,
+      "height": 1600,
+      "bytes": 157538,
+      "originalSha256": "25ab53e060982bd265a8ade795628563a7be9595a54c0d59c8200138f1f33993",
+      "transformation": {
+        "notes": "Original published image or complete rendered PDF page; WebP conversion only."
+      }
+    },
+    {
+      "id": "pension",
+      "page": 4,
+      "publisher": "Japan Pension Service",
+      "kind": "official-sample",
+      "source": "https://www.nenkin.go.jp/oshirase/taisetu/kojin/2026/202603/0302.files/03.pdf",
+      "context": "https://www.nenkin.go.jp/oshirase/taisetu/kojin/2026/202603/0302.html",
+      "file": "pension-sample.webp",
+      "width": 1610,
+      "height": 590,
+      "bytes": 108130,
+      "originalSha256": "0af3f886ae2cc021c203b20802dce8f9f6dcbc68817c3f9142a3e8d364cb373c",
+      "transformation": {
+        "renderedPageCrop": {
+          "left": 60,
+          "top": 60,
+          "width": 1610,
+          "height": 590
+        },
+        "notes": "Extracted complete example only, with original fields/marks unchanged; WebP conversion."
+      }
+    },
+    {
+      "id": "medical-statement",
+      "page": 53,
+      "publisher": "Yokohama City",
+      "kind": "official-archived-sample",
+      "source": "https://www.city.yokohama.lg.jp/kurashi/koseki-zei-hoken/kokuho/sonota4/unkyo.files/0082_20210324.pdf",
+      "context": "https://www.city.yokohama.lg.jp/kurashi/koseki-zei-hoken/kokuho/sonota4/unkyo.html",
+      "file": "medical-statement-sample.webp",
+      "width": 660,
+      "height": 825,
+      "bytes": 37490,
+      "originalSha256": "10808bb22a3ad5e36d05dcc30c791d87b0fa9bd10de15241c3a89ffbc75aa66f",
+      "transformation": {
+        "renderedPageCrop": {
+          "left": 520,
+          "top": 1390,
+          "width": 660,
+          "height": 825
+        },
+        "notes": "Extracted complete example only, with original fields/marks unchanged; WebP conversion."
+      }
+    },
+    {
+      "id": "reminder",
+      "page": 21,
+      "publisher": "Ministry of Health, Labour and Welfare",
+      "kind": "official-reference-layout",
+      "source": "https://www.mhlw.go.jp/content/12401000/001531758.pdf",
+      "context": "https://www.mhlw.go.jp/content/12401000/001531758.pdf#page=21",
+      "file": "reminder-sample.webp",
+      "width": 1260,
+      "height": 640,
+      "bytes": 62312,
+      "originalSha256": "ff96e1e37f88bb378a45349a081e78369d169ba8852b2934ab9cc9b4c869b715",
+      "transformation": {
+        "renderedPageCrop": {
+          "left": 140,
+          "top": 810,
+          "width": 1260,
+          "height": 640
+        },
+        "notes": "Extracted complete example only, with original fields/marks unchanged; WebP conversion."
+      }
+    },
+    {
+      "id": "redelivery",
+      "publisher": "Japan Post",
+      "kind": "official-sample",
+      "source": "https://www.post.japanpost.jp/receive/redelivery_form/img/tips1_00b.png?1755673252",
+      "context": "https://www.post.japanpost.jp/receive/redelivery_form/index.php?lang=_ja",
+      "file": "redelivery-sample.webp",
+      "width": 433,
+      "height": 823,
+      "bytes": 73958,
+      "originalSha256": "9a51c1954cd0f5480c0291b90ded9207d3d71a6ad857f14e100027def0b6ed0c",
+      "transformation": {
+        "notes": "Original published image or complete rendered PDF page; WebP conversion only."
+      }
+    },
+    {
+      "id": "bank-information",
+      "publisher": "Japan Post Bank",
+      "kind": "official-envelope-sample",
+      "source": "https://www.jp-bank.japanpost.jp/honnin/images/hn_zct_img_03_l.png",
+      "context": "https://www.jp-bank.japanpost.jp/honnin/hn_zct.html",
+      "file": "bank-information-sample.webp",
+      "width": 762,
+      "height": 553,
+      "bytes": 30168,
+      "originalSha256": "6b57ee1dc5625664bd71adc21a10dd15100c38a1c1e284131b810091c3f1fac8",
+      "transformation": {
+        "notes": "Original published image or complete rendered PDF page; WebP conversion only."
+      }
+    },
+    {
+      "id": "immigration-documents",
+      "page": 62,
+      "publisher": "Customs Legal Office (archive of immigration forms)",
+      "kind": "archived-form-third-party-host",
+      "source": "https://customslegaloffice.com/visa/wp-content/uploads/2019/02/c694c096469db54edfa0a00fa962decd.pdf",
+      "context": "https://customslegaloffice.com/visa/wp-content/uploads/2019/02/c694c096469db54edfa0a00fa962decd.pdf#page=62",
+      "file": "immigration-documents-sample.webp",
+      "width": 930,
+      "height": 1250,
+      "bytes": 39838,
+      "originalSha256": "fb53d9bd6906a1d14f27be306e0b7c4edcb74f6bc93aa81d129e57517a77fddf",
+      "transformation": {
+        "renderedPageCrop": {
+          "left": 150,
+          "top": 180,
+          "width": 930,
+          "height": 1250
+        },
+        "notes": "Extracted complete example only, with original fields/marks unchanged; WebP conversion."
+      }
+    }
+  ]
+}

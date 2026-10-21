@@ -19,12 +19,14 @@
 .letters-no-match { font-size: 14px; color: var(--ui-muted); }
 .letters-japanese-title { color: var(--ui-accent); font-size: 17px; margin-bottom: 12px; }
 .letters-sample { margin: 20px 0 16px; overflow: hidden; border: 1px solid var(--ui-line); border-radius: 14px; background: var(--ui-soft); }
-.letters-sample > img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: contain; background: #eeece8; }
+.letters-sample > img { display: block; width: 100%; height: auto; max-height: 540px; object-fit: contain; background: #fff; }
 .letters-sample figcaption { padding: 14px 16px; font-size: 12px; line-height: 1.6; color: var(--ui-muted); }
 .letters-sample-heading { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: baseline; justify-content: space-between; }
 .letters-sample-heading strong { color: var(--ui-ink); font-size: 12px; }
 .letters-sample-heading a { flex-shrink: 0; text-underline-offset: 4px; }
 .letters-sample figcaption p { margin: 8px 0 0; font-size: inherit; }
+.letters-sample-source { overflow-wrap: anywhere; }
+.letters-sample-source a { text-underline-offset: 3px; }
 .letters-recognition { font-size: 14px; line-height: 1.75; padding-left: 14px; border-left: 2px solid var(--ui-accent); }
 .letters-recognition strong { color: var(--ui-accent); }
 .letters-deadline { border: 1px solid color-mix(in srgb,var(--ui-accent) 55%,var(--ui-line)); border-radius: 14px; background: color-mix(in srgb,var(--ui-accent) 9%,var(--ui-surface)); padding: 18px; margin-top: 22px; }

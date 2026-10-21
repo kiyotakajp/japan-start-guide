@@ -73,13 +73,15 @@ export function JapaneseLetters() {
         {entry ? <>
           <p className="letters-japanese-title" lang="ja">{entry.japanese}</p>
           {illustration && <figure className="letters-sample">
-            <img key={entry.id} src={illustration.src} alt={illustration.alt[language]} width={1200} height={800} decoding="async"/>
+            <img key={entry.id} src={illustration.src} alt={illustration.alt[language]} width={illustration.width} height={illustration.height} decoding="async"/>
             <figcaption>
-              <div className="letters-sample-heading"><strong>{l('Примерный вид · не настоящий документ', 'Illustrative sample · not a real document', '見た目の一例・実際の書類ではありません')[language]}</strong>
+              <div className="letters-sample-heading"><strong>{l('Пример того, как выглядит извещение', 'Example of what the notice looks like', '通知の見た目の例')[language]}</strong>
                 <a href={illustration.src} target="_blank" rel="noopener noreferrer" className="no-print">{l('Открыть крупнее', 'View larger', '拡大して見る')[language]} ↗</a></div>
-              <p>{l('Учебная иллюстрация, созданная с помощью ИИ. Цвета, форма и расположение полей у разных отправителей отличаются. Ориентируйся на заголовок, отправителя и содержание, а не на совпадение картинки.',
-                'AI-generated educational illustration. Colours, format and field positions vary by sender. Use the heading, sender and contents, not a visual match.',
-                'AIで作成した学習用イラストです。色・形・項目の配置は発行元によって異なります。画像との一致ではなく、見出し・発行元・内容を確認してください。')[language]}</p>
+              <p>{illustration.note[language]}</p>
+              <p className="letters-sample-source">{l('Источник изображения: ', 'Image source: ', '画像の出典：')[language]}<a href={illustration.source.url} target="_blank" rel="noopener noreferrer">{illustration.source.name} ↗</a></p>
+              <p>{l('Оформление зависит от отправителя и года. Суммы, сроки, реквизиты и коды проверяй только в своём извещении — этот пример не предназначен для оплаты или подачи.',
+                'Designs vary by sender and year. Use only your own notice for amounts, deadlines, payment details and codes; this example is not for payment or submission.',
+                '様式は発行元・年度によって異なります。金額・期限・振込情報・コードはご自身の通知で確認。この例は支払・提出には使えません。')[language]}</p>
             </figcaption>
           </figure>}
           {illustration && <p className="letters-recognition"><strong>{l('На что смотреть: ', 'What to look for: ', '確認のポイント：')[language]}</strong>{illustration.clue[language]}</p>}

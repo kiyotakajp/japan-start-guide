@@ -1,5 +1,6 @@
 {
-  "status": "complete",
+  "status": "superseded",
+  "supersededBy": "sample-sources.json",
   "mode": "built-in image_gen",
   "date": "2026-10-21",
   "description": "Original educational mockups. Not official forms or authenticity checks.",

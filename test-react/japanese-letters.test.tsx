@@ -8,21 +8,38 @@ import { filterPlannerIds, isPlannerId, plannerTitles } from '../frontend/guide/
 import { isGuideId } from '../frontend/guide/content';
 import { letterIllustrations } from '../frontend/guide/letter-illustrations';
 
-test('every letter has its own lightweight local WebP example and localized recognition guidance', () => {
+test('every letter has a sourced lightweight WebP example with original dimensions and localized guidance', () => {
   assert.deepEqual(Object.keys(letterIllustrations), japaneseLetters.map(item => item.id));
   assert.equal(new Set(Object.values(letterIllustrations).map(item => item.src)).size, 8);
-  for (const item of Object.values(letterIllustrations)) {
+  const provenance = JSON.parse(readFileSync(new URL('../assets/images/letters/sample-sources.json', import.meta.url), 'utf8'));
+  assert.equal(provenance.assets.length, 8);
+  assert.equal(provenance.checked, '2026-10-21');
+  for (const [id, item] of Object.entries(letterIllustrations)) {
     assert.match(item.src, /^\/assets\/images\/letters\/[a-z-]+\.webp$/);
     const path = new URL(`..${item.src}`, import.meta.url);
     assert.ok(statSync(path).size < 200_000, `Keep ${item.src} lightweight`);
     const header = readFileSync(path).subarray(0, 12);
     assert.equal(header.toString('ascii', 0, 4), 'RIFF');
     assert.equal(header.toString('ascii', 8, 12), 'WEBP');
+    const source = provenance.assets.find((asset: { id: string }) => asset.id === id);
+    assert.ok(source);
+    assert.equal(item.src, `/assets/images/letters/${source.file}`);
+    assert.equal(item.width, source.width);
+    assert.equal(item.height, source.height);
+    assert.equal(statSync(path).size, source.bytes);
+    assert.equal(new URL(item.source.url).protocol, 'https:');
+    assert.match(source.originalSha256, /^[a-f0-9]{64}$/);
+    assert.ok(item.source.name.length > 5);
+    assert.ok(item.width > 300 && item.height > 300);
     for (const lang of ['ru', 'en', 'jp'] as const) {
       assert.ok(item.alt[lang].length > 20);
       assert.ok(item.clue[lang].length > 30);
+      assert.ok(item.note[lang].length > 40);
     }
   }
+  assert.match(letterIllustrations['immigration-documents'].note.ru, /Архивная.*не сайт миграционной службы/);
+  assert.match(letterIllustrations.reminder.note.ru, /справочный макет/);
+  assert.match(letterIllustrations['bank-information'].note.ru, /конверта и открытки/);
 });
 
 test('eight original letter guides include complete localizations, questions, sources and real related articles', () => {
@@ -109,10 +126,16 @@ test('direct link starts unselected; all choices render localized details, actio
       const sample = v.container.querySelector<HTMLImageElement>('.letters-sample > img')!;
       assert.equal(sample.getAttribute('src'), letterIllustrations[item.id].src);
       assert.equal(sample.alt, letterIllustrations[item.id].alt[lang]);
-      assert.equal(sample.width, 1200);
-      assert.equal(sample.height, 800);
+      assert.equal(sample.width, letterIllustrations[item.id].width);
+      assert.equal(sample.height, letterIllustrations[item.id].height);
       assert.ok(v.container.querySelector('.letters-sample figcaption')?.textContent?.includes(
-        ({ ru: 'не настоящий документ', en: 'not a real document', jp: '実際の書類ではありません' } as const)[lang]));
+        ({ ru: 'Пример того, как выглядит извещение', en: 'Example of what the notice looks like', jp: '通知の見た目の例' } as const)[lang]));
+      const caption = v.container.querySelector('.letters-sample figcaption')!.textContent!;
+      assert.ok(caption.includes(letterIllustrations[item.id].note[lang]));
+      assert.doesNotMatch(caption, /с помощью ИИ|AI-generated|AIで作成/);
+      const sourceLink = v.container.querySelector('.letters-sample-source a')!;
+      assert.equal(sourceLink.getAttribute('href'), letterIllustrations[item.id].source.url);
+      assert.ok(sourceLink.textContent?.includes(letterIllustrations[item.id].source.name));
       assert.ok(v.container.querySelector('.letters-recognition')?.textContent?.includes(letterIllustrations[item.id].clue[lang]));
       assert.equal(v.container.querySelector('.letters-sample a')?.getAttribute('href'), letterIllustrations[item.id].src);
       assert.equal((v.container.querySelector('#letters-phrase') as HTMLTextAreaElement).value, item.phrase);
