@@ -4,6 +4,8 @@ import { l } from './reference-model';
 import { PrintButton, SourceLinks } from './PlanningShared';
 import { findLetterTypes, japaneseLetters, letterSources, letterTerms } from './japanese-letters';
 import { letterIllustrations } from './letter-illustrations';
+import { letterFieldGuides } from './letter-fields';
+import { DocumentFields } from './DocumentFields';
 
 export function JapaneseLetters() {
   const { language } = usePreferences();
@@ -85,6 +87,12 @@ export function JapaneseLetters() {
             </figcaption>
           </figure>}
           {illustration && <p className="letters-recognition"><strong>{l('На что смотреть: ', 'What to look for: ', '確認のポイント：')[language]}</strong>{illustration.clue[language]}</p>}
+          <section className="letters-field-guide" aria-labelledby="letters-fields-title">
+            <h3 id="letters-fields-title">{l('Что есть что — и нужно ли заполнять', 'What each field means — and who fills it in', '各欄の意味・誰が記入する？')[language]}</h3>
+            <p className="planning-warning">{letterFieldGuides[entry.id].instruction[language]}</p>
+            <DocumentFields fields={letterFieldGuides[entry.id].fields}/>
+            {entry.id === 'pension' && <a className="btn btn-primary" href="#pension-help">{l('Пенсия: освобождение, отсрочка и заполнение', 'Pension: relief and application fields', '年金の免除・猶予と申請書の書き方')[language]} →</a>}
+          </section>
           <p>{entry.meaning[language]}</p>
           <div className="letters-deadline"><h3>{l('Где искать срок', 'Where to find the deadline', '期限を探す')[language]}</h3><p>{entry.deadline[language]}</p></div>
           <h3>{l('Что сделать по шагам', 'What to do next', '次にすること')[language]}</h3>

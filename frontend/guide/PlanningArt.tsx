@@ -3,6 +3,13 @@ import type { PlannerId } from './planning-documents';
 
 // Local vectors: no image downloads, duplicated SVG IDs or decorative accessible names.
 const drawings: Record<PlannerId, ReactNode> = {
+  'pension-help': <>
+    <rect className="tool-art-back" x="22" y="24" width="60" height="73" rx="8"/>
+    <rect className="tool-art-paper" x="30" y="17" width="60" height="73" rx="8"/>
+    <path d="M42 31h34M42 43h24M42 55h19M42 67h12"/>
+    <circle className="tool-art-solid" cx="87" cy="81" r="21"/>
+    <path className="tool-art-contrast" d="M87 68v14l9 6m-22-7h3"/>
+  </>,
   'japanese-letters': <>
     <path className="tool-art-back" d="M25 48h76v48H25z"/>
     <rect className="tool-art-paper" x="30" y="17" width="55" height="63" rx="5"/>

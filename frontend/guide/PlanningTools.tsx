@@ -18,6 +18,8 @@ import { appsChecked } from './arrival-apps';
 import { IncomeAbroad } from './IncomeAbroad';
 import { JapaneseLetters } from './JapaneseLetters';
 import { lettersChecked } from './japanese-letters';
+import { PensionHelp } from './PensionHelp';
+import { pensionChecked } from './pension-help';
 import { incomeChecked } from './income-abroad';
 import { studentWorkChecked } from './student-work-model';
 import { rentalChecked } from './rental-help';
@@ -144,10 +146,10 @@ function UrgentTool() {
 }
 export function PlanningPage({ id }: { id: PlannerId }) {
   const { language } = usePreferences();
-  const checked = id === 'japanese-letters' ? lettersChecked : id === 'income-abroad' ? incomeChecked : id === 'arrival-apps' ? appsChecked : id === 'family-life' ? familyChecked : id === 'jlpt-calendar' ? jlptChecked : id === 'student-work' ? studentWorkChecked : id === 'hsp-calculator' ? hspChecked : id === 'scholarships' ? scholarshipChecked : id === 'study-funding' ? fundingChecked : id === 'rental-help' ? rentalChecked : planningChecked;
+  const checked = id === 'pension-help' ? pensionChecked : id === 'japanese-letters' ? lettersChecked : id === 'income-abroad' ? incomeChecked : id === 'arrival-apps' ? appsChecked : id === 'family-life' ? familyChecked : id === 'jlpt-calendar' ? jlptChecked : id === 'student-work' ? studentWorkChecked : id === 'hsp-calculator' ? hspChecked : id === 'scholarships' ? scholarshipChecked : id === 'study-funding' ? fundingChecked : id === 'rental-help' ? rentalChecked : planningChecked;
   return <article className={`guide-planner${id === 'hsp-calculator' ? ' hsp-page' : ''}`}>{id === 'hsp-calculator' && <HspHeadingArt caption={l('Больше возможностей в Японии', 'More possibilities in Japan', '日本で広がる可能性')[language]}/>}<a className="guide-back no-print" href="#guides">← {l('Все материалы', 'All guides', 'ガイド一覧')[language]}</a>
     <header className="planning-heading"><p className="guide-kicker">{l('Не просто прочитать — сделать', 'From reading to action', '読むだけでなく行動へ')[language]}</p><h1 id="guide-planner-heading" tabIndex={-1}>{plannerTitles[id][language]}</h1><p>{plannerIntros[id][language]}</p><small>{id === 'everyday-japanese' ? l('Материал обновлён', 'Material updated', '更新日')[language] : l('Источники проверены', 'Sources reviewed', '出典確認日')[language]}: <time dateTime={checked}>{checked.split('-').reverse().join('.')}</time></small></header>
     <nav className="planning-nav no-print" aria-label={l('Инструменты гида', 'Guide tools', 'ガイドのツール')[language]}>{plannerIds.map(x => <a key={x} href={`#${x}`} aria-current={id === x ? 'page' : undefined}>{plannerTitles[x][language]}</a>)}</nav>
-    {id === 'japanese-letters' ? <JapaneseLetters/> : id === 'income-abroad' ? <IncomeAbroad/> : id === 'arrival-apps' ? <ArrivalApps/> : id === 'documents-helper' ? <DocumentsTool/> : id === 'preparation-calendar' ? <CalendarTool/> : id === 'urgent-help' ? <UrgentTool/> : id === 'after-school' ? <AfterSchool/> : id === 'everyday-japanese' ? <EverydayJapanese/> : id === 'hsp-calculator' ? <HspCalculator/> : id === 'scholarships' ? <ScholarshipTool/> : id === 'study-funding' ? <StudyFundingTool/> : id === 'rental-help' ? <RentalHelp/> : id === 'student-work' ? <StudentWork/> : id === 'jlpt-calendar' ? <JlptCalendar/> : id === 'family-life' ? <FamilyLife/> : <WorkProblems/>}
+    {id === 'pension-help' ? <PensionHelp/> : id === 'japanese-letters' ? <JapaneseLetters/> : id === 'income-abroad' ? <IncomeAbroad/> : id === 'arrival-apps' ? <ArrivalApps/> : id === 'documents-helper' ? <DocumentsTool/> : id === 'preparation-calendar' ? <CalendarTool/> : id === 'urgent-help' ? <UrgentTool/> : id === 'after-school' ? <AfterSchool/> : id === 'everyday-japanese' ? <EverydayJapanese/> : id === 'hsp-calculator' ? <HspCalculator/> : id === 'scholarships' ? <ScholarshipTool/> : id === 'study-funding' ? <StudyFundingTool/> : id === 'rental-help' ? <RentalHelp/> : id === 'student-work' ? <StudentWork/> : id === 'jlpt-calendar' ? <JlptCalendar/> : id === 'family-life' ? <FamilyLife/> : <WorkProblems/>}
   </article>;
 }

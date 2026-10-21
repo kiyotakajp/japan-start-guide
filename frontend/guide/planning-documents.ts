@@ -5,10 +5,11 @@ import type { VisaTopic } from './visa-taxonomy';
 import { createSearchDocument, searchEntries, type SearchDocument } from './search-model';
 
 export const planningChecked = '2026-10-15';
-export const plannerIds = ['documents-helper', 'preparation-calendar', 'urgent-help', 'after-school', 'everyday-japanese', 'work-problems', 'hsp-calculator', 'scholarships', 'study-funding', 'rental-help', 'student-work', 'jlpt-calendar', 'family-life', 'arrival-apps', 'income-abroad', 'japanese-letters'] as const;
+export const plannerIds = ['documents-helper', 'preparation-calendar', 'urgent-help', 'after-school', 'everyday-japanese', 'work-problems', 'hsp-calculator', 'scholarships', 'study-funding', 'rental-help', 'student-work', 'jlpt-calendar', 'family-life', 'arrival-apps', 'income-abroad', 'japanese-letters', 'pension-help'] as const;
 export type PlannerId = typeof plannerIds[number];
 export const isPlannerId = (id: string): id is PlannerId => (plannerIds as readonly string[]).includes(id);
 export const plannerTitles: Record<PlannerId, Localized> = {
+  'pension-help': l('Пенсия: взносы, освобождение и отсрочка', 'Pension: contributions & relief', '年金：保険料・免除・猶予'),
   'japanese-letters': l('Письма и уведомления на японском', 'Japanese letters & notices', '日本語の手紙・通知'),
   'income-abroad': l('Зарубежный доход, блог и налоги', 'Overseas income, creators & tax', '海外収入・配信と税金'),
   'arrival-apps': l('Приложения после приезда и ИИ-перевод', 'Arrival apps & AI translation', '来日後のアプリ・AI翻訳'),
@@ -27,6 +28,7 @@ export const plannerTitles: Record<PlannerId, Localized> = {
   'hsp-calculator': l('Калькулятор баллов HSP', 'HSP points calculator', '高度専門職ポイント計算'),
 };
 export const plannerIntros: Record<PlannerId, Localized> = {
+  'pension-help': l('Зачем нужна пенсия, что делать, если трудно платить, и как заполнить официальное заявление. Отдельно для студентов и остальных.', 'Why pension matters, payment relief and official application fields. Separate guidance for students and non-students.', '年金の役割、支払が難しいときの制度、公式申請書の記入方法。学生と学生以外を分けて説明。'),
   'japanese-letters': l('Письма из мэрии, пенсионной службы, банка и иммиграции: что означают, где найти срок и как уточнить следующий шаг.', 'Letters from the municipality, pension service, bank and immigration: their meaning, deadlines and questions to ask.', '役所・年金・銀行・入管の書類。意味、期限の見方、確認の仕方を整理。'),
   'income-abroad': l('Зарплата, фриланс, стримы и донаты: как учитывать выплаты, подтверждать заработок и подготовиться к декларации в Японии.', 'Salary, freelancing, streams and tips: record payouts, document earnings and prepare for Japanese tax filing.', '給与・フリーランス・配信・投げ銭。入金の記録、収入の裏付け、日本での申告準備。'),
   'arrival-apps': l('NERV, транспорт, связь и быт: зачем нужны приложения, как их настроить и как попросить ИИ перевести и объяснить.', 'NERV, transport, communication and daily life: what apps are for, setup steps and AI translation prompts.', 'NERV・交通・連絡・暮らし。アプリの用途・設定とAIへの翻訳依頼文。'),
@@ -45,6 +47,7 @@ export const plannerIntros: Record<PlannerId, Localized> = {
   'hsp-calculator': l('Три направления, разбивка баллов и подтверждающие документы. Предварительный расчёт, не обещание статуса.', 'Three categories, points breakdown and supporting evidence. A preliminary check, not a promise of status.', '3区分の配点・内訳・証明資料。許可を保証しない予備計算です。'),
 };
 const plannerCategories: Record<PlannerId, Category[]> = {
+  'pension-help': ['arrival', 'study', 'work', 'practical'],
   'japanese-letters': ['arrival', 'language', 'practical'],
   'income-abroad': ['arrival', 'work', 'practical'],
   'arrival-apps': ['arrival', 'language', 'practical'],
@@ -60,6 +63,7 @@ const plannerCategories: Record<PlannerId, Category[]> = {
   'hsp-calculator':['visa','work'],
 };
 const plannerKeywords: Record<PlannerId,string> = {
+  'pension-help': 'пенсия пенсионные взносы ненкин отказаться отказ освобождение отсрочка заявление заполнить бланк образец студент пенсионный pension exemption postponement student application form sample 年金 免除 猶予 学生納付特例 申請 記入例',
   'japanese-letters': 'письмо письма уведомление уведомления конверт мэрия налоги страховка медстраховка пенсия ненкин банк иммиграция квитанция срок дедлайн доставка задолженность letter notice notification envelope city tax insurance pension bank immigration redelivery 納付書 納税通知書 督促状 医療費通知 不在連絡票 お客さま情報 資料提出通知書 納期限',
   'income-abroad': 'налоги налог зарубежная зарплата иностранный доход фриланс блог блогер стрим стример донаты донат пожертвование монетизация youtube twitch adsense подтверждение заработка декларация 200000 резидентство tax foreign salary remote work creator income donations tips freelance evidence 確定申告 海外 給与 所得税 贈与税 投げ銭 配信',
   'arrival-apps': 'приложения телефон скачать настроить переводчик перевод ии искусственный интеллект землетрясение мусор nerv safety tips navitime chatgpt google translate line suica pasmo paypay go threer apps translation ai setup disaster garbage アプリ 翻訳 防災 ごみ さんあ〜る',

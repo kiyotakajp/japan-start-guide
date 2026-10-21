@@ -7,6 +7,7 @@ import { findLetterTypes, japaneseLetters, letterSources, letterTerms, lettersCh
 import { filterPlannerIds, isPlannerId, plannerTitles } from '../frontend/guide/planning-documents';
 import { isGuideId } from '../frontend/guide/content';
 import { letterIllustrations } from '../frontend/guide/letter-illustrations';
+import { letterFieldGuides } from '../frontend/guide/letter-fields';
 
 test('every letter has a sourced lightweight WebP example with original dimensions and localized guidance', () => {
   assert.deepEqual(Object.keys(letterIllustrations), japaneseLetters.map(item => item.id));
@@ -123,6 +124,12 @@ test('direct link starts unselected; all choices render localized details, actio
       assert.equal(v.container.querySelector('#letters-result-title')?.textContent, item.title[lang]);
       assert.equal(v.container.querySelector('.letters-deadline p')?.textContent, item.deadline[lang]);
       assert.equal(v.container.querySelectorAll('.letters-checklist input').length, 3);
+      assert.equal(v.container.querySelectorAll('.document-field').length, letterFieldGuides[item.id].fields.length);
+      assert.ok(v.container.querySelector('.letters-field-guide')?.textContent?.includes(letterFieldGuides[item.id].instruction[lang]));
+      for (const field of letterFieldGuides[item.id].fields) {
+        assert.ok(v.container.querySelector('.letters-field-guide')?.textContent?.includes(field.label));
+        assert.ok(v.container.querySelector('.letters-field-guide')?.textContent?.includes(field.help[lang]));
+      }
       const sample = v.container.querySelector<HTMLImageElement>('.letters-sample > img')!;
       assert.equal(sample.getAttribute('src'), letterIllustrations[item.id].src);
       assert.equal(sample.alt, letterIllustrations[item.id].alt[lang]);

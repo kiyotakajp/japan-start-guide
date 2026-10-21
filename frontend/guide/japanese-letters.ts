@@ -2,7 +2,7 @@ import type { Localized } from './content';
 import { l, type ReferenceSource } from './reference-model';
 import { letterIllustrations } from './letter-illustrations';
 
-export const lettersChecked = '2026-10-20';
+export const lettersChecked = '2026-10-21';
 export const letterSources = {
   tax: { title: 'Shinjuku · resident tax payments', url: 'https://www.city.shinjuku.lg.jp/hoken/file04_04_00001.html' },
   taxHelp: { title: 'Shinjuku · payment consultation', url: 'https://www.city.shinjuku.lg.jp/hoken/zeimu01_000001_00055.html' },

@@ -1,0 +1,54 @@
+.document-fields { display: grid; gap: 12px; margin: 20px 0; }
+.document-field { padding: 16px; border: 1px solid var(--ui-line); border-radius: 14px; background: var(--ui-soft); min-width: 0; overflow-wrap: anywhere; }
+.document-field dt { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; font-size: 14px; font-weight: 650; }
+.document-field-number { color: var(--ui-accent); font-size: 12px; font-variant-numeric: tabular-nums; }
+.document-field-action { margin-left: auto; padding: 4px 8px; border-radius: 6px; background: var(--ui-surface); border: 1px solid var(--ui-line); color: var(--ui-accent); font-size: 11px; font-weight: 500; }
+.document-field--office .document-field-action { color: var(--ui-muted); }
+.document-field dd { margin: 10px 0 0; }
+.document-field dd small { display: block; color: var(--ui-muted); font-size: 12px; }
+.document-field dd p { font-size: 14px; line-height: 1.7; margin: 7px 0 0; }
+.letters-field-guide { margin: 24px 0; }
+.pension-help { display: grid; gap: 24px; }
+.pension-help p, .pension-help li { line-height: 1.75; }
+.pension-help article h3 { margin: 0 0 10px; }
+.pension-help article p { margin: 0; font-size: 14px; color: var(--ui-muted); }
+.pension-basics, .pension-followup { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; margin: 20px 0; }
+.pension-basics article, .pension-followup article, .pension-comparison article { padding: 20px; background: var(--ui-soft); border: 1px solid var(--ui-line); border-radius: 16px; min-width: 0; }
+.pension-comparison { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 16px; margin: 20px 0; }
+.pension-comparison article > span { display: block; font-size: 12px; color: var(--ui-accent); margin-bottom: 12px; }
+.pension-switch { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; margin: 22px 0; }
+.pension-switch button { padding: 16px; min-height: 78px; border: 1px solid var(--ui-line); border-radius: 14px; color: var(--ui-ink); background: var(--ui-soft); font: inherit; cursor: pointer; text-align: left; }
+.pension-switch button span { display: block; font-size: 13px; color: var(--ui-muted); margin-top: 7px; }
+.pension-switch button[aria-pressed=true] { border-color: var(--ui-accent); box-shadow: inset 3px 0 var(--ui-accent); background: color-mix(in srgb,var(--ui-accent) 12%,var(--ui-surface)); }
+.pension-switch button:focus-visible, .pension-specimen a:focus-visible { outline: 2px solid var(--ui-accent); outline-offset: 4px; }
+.pension-period { padding: 16px 20px; border-left: 3px solid var(--ui-accent); border-radius: 0 12px 12px 0; background: var(--ui-soft); font-size: 14px; }
+.pension-form-layout { display: grid; grid-template-columns: minmax(0,.85fr) minmax(0,1.15fr); gap: 28px; align-items: start; margin-top: 24px; }
+.pension-form-layout > div { min-width: 0; }
+.pension-specimen figure { margin: 0; border: 1px solid var(--ui-line); border-radius: 14px; overflow: hidden; background: var(--ui-soft); }
+.pension-specimen img { display: block; width: 100%; height: auto; object-fit: contain; background: white; }
+.pension-specimen figcaption { padding: 14px; color: var(--ui-muted); font-size: 12px; line-height: 1.65; }
+.pension-downloads { display: grid; gap: 10px; margin: 16px 0; }
+.pension-downloads .btn { white-space: normal; text-align: center; }
+.pension-specimen li { font-size: 14px; margin-bottom: 14px; }
+.pension-specimen ul { padding-left: 22px; }
+.pension-fields > h3 { margin-top: 0; }
+.pension-submit-steps { padding-left: 25px; }
+.pension-submit-steps li { padding-left: 8px; margin: 16px 0; }
+.pension-phrase { margin: 22px 0; padding: 20px; border-radius: 14px; border: 1px solid var(--ui-line); background: var(--ui-soft); }
+.pension-phrase p { margin: 8px 0; }
+.pension-phrase p:first-child { color: var(--ui-accent); font-size: 18px; }
+.pension-phrase p:not(:first-child) { font-size: 13px; color: var(--ui-muted); }
+@media(max-width:900px) {
+  .pension-comparison, .pension-form-layout { grid-template-columns: minmax(0,1fr); }
+  .pension-specimen figure { max-width: 540px; margin-inline: auto; }
+}
+@media(max-width:600px) {
+  .pension-basics, .pension-followup, .pension-switch { grid-template-columns: minmax(0,1fr); }
+  .document-field { padding: 13px; }
+  .document-field-action { margin-left: 0; }
+}
+@media print {
+  .pension-form-layout, .pension-comparison, .pension-followup, .pension-basics { display: block; }
+  .pension-specimen figure { max-width: 360px; margin-inline: auto; }
+  .document-field, .pension-help article { break-inside: avoid; margin-bottom: 12px; }
+}

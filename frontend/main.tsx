@@ -16,6 +16,7 @@ import './guide/family-life.css';
 import './guide/arrival-apps.css';
 import './guide/income-abroad.css';
 import './guide/japanese-letters.css';
+import './guide/document-fields.css';
 import './guide/hsp-calculator.css';
 
 const root = document.getElementById('react-root');

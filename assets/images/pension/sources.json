@@ -1,0 +1,31 @@
+{
+  "checked": "2026-10-21",
+  "assets": [
+    {
+      "id": "student",
+      "file": "student-example.webp",
+      "source": "https://www.nenkin.go.jp/shinsei/kokunen/menjoyuyo/gakusei.files/gaku.pdf",
+      "page": 2,
+      "publisher": "Japan Pension Service",
+      "checked": "2026-10-21",
+      "originalSha256": "136ddcc47d16164d489529a0b552837a259f980e1901514ebc5a1af553508e10",
+      "width": 1061,
+      "height": 1500,
+      "bytes": 344598,
+      "transformation": "Full page rendered with Poppler at 1500px; WebP encoding. No content edits."
+    },
+    {
+      "id": "exemption",
+      "file": "exemption-example.webp",
+      "source": "https://www.nenkin.go.jp/shinsei/kokunen/menjoyuyo/menjo.files/mennzyo.pdf",
+      "page": 2,
+      "publisher": "Japan Pension Service",
+      "checked": "2026-10-21",
+      "originalSha256": "c55c487adb1585df93a02d0bdd9049973fdc207fb96b68a7d195012f6779dd87",
+      "width": 1061,
+      "height": 1500,
+      "bytes": 422458,
+      "transformation": "Full page rendered with Poppler at 1500px; WebP encoding. No content edits."
+    }
+  ]
+}
