@@ -1,10 +1,29 @@
 import test, { afterEach } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync, statSync } from 'node:fs';
 import { JSDOM, VirtualConsole } from 'jsdom';
 import { App } from '../frontend/App';
 import { findLetterTypes, japaneseLetters, letterSources, letterTerms, lettersChecked } from '../frontend/guide/japanese-letters';
 import { filterPlannerIds, isPlannerId, plannerTitles } from '../frontend/guide/planning-documents';
 import { isGuideId } from '../frontend/guide/content';
+import { letterIllustrations } from '../frontend/guide/letter-illustrations';
+
+test('every letter has its own lightweight local WebP example and localized recognition guidance', () => {
+  assert.deepEqual(Object.keys(letterIllustrations), japaneseLetters.map(item => item.id));
+  assert.equal(new Set(Object.values(letterIllustrations).map(item => item.src)).size, 8);
+  for (const item of Object.values(letterIllustrations)) {
+    assert.match(item.src, /^\/assets\/images\/letters\/[a-z-]+\.webp$/);
+    const path = new URL(`..${item.src}`, import.meta.url);
+    assert.ok(statSync(path).size < 200_000, `Keep ${item.src} lightweight`);
+    const header = readFileSync(path).subarray(0, 12);
+    assert.equal(header.toString('ascii', 0, 4), 'RIFF');
+    assert.equal(header.toString('ascii', 8, 12), 'WEBP');
+    for (const lang of ['ru', 'en', 'jp'] as const) {
+      assert.ok(item.alt[lang].length > 20);
+      assert.ok(item.clue[lang].length > 30);
+    }
+  }
+});
 
 test('eight original letter guides include complete localizations, questions, sources and real related articles', () => {
   assert.equal(japaneseLetters.length, 8);
@@ -74,6 +93,11 @@ test('direct link starts unselected; all choices render localized details, actio
   assert.equal(v.container.querySelector('time')?.dateTime, lettersChecked);
   assert.ok(v.getByRole('heading', { name: 'Выбери письмо, чтобы увидеть разбор' }));
   assert.equal(v.container.querySelectorAll('.letters-choices button').length, 8);
+  for (const thumbnail of v.container.querySelectorAll<HTMLImageElement>('.letters-choice-image')) {
+    assert.equal(thumbnail.alt, '');
+    assert.equal(thumbnail.getAttribute('loading'), 'lazy');
+    assert.ok(thumbnail.width > 0 && thumbnail.height > 0);
+  }
   for (const [lang, label] of [['ru', 'Русский'], ['en', 'English'], ['jp', '日本語']] as const) {
     fireEvent.click(v.getByRole('button', { name: label }));
     for (const item of japaneseLetters) {
@@ -82,6 +106,15 @@ test('direct link starts unselected; all choices render localized details, actio
       assert.equal(v.container.querySelector('#letters-result-title')?.textContent, item.title[lang]);
       assert.equal(v.container.querySelector('.letters-deadline p')?.textContent, item.deadline[lang]);
       assert.equal(v.container.querySelectorAll('.letters-checklist input').length, 3);
+      const sample = v.container.querySelector<HTMLImageElement>('.letters-sample > img')!;
+      assert.equal(sample.getAttribute('src'), letterIllustrations[item.id].src);
+      assert.equal(sample.alt, letterIllustrations[item.id].alt[lang]);
+      assert.equal(sample.width, 1200);
+      assert.equal(sample.height, 800);
+      assert.ok(v.container.querySelector('.letters-sample figcaption')?.textContent?.includes(
+        ({ ru: 'не настоящий документ', en: 'not a real document', jp: '実際の書類ではありません' } as const)[lang]));
+      assert.ok(v.container.querySelector('.letters-recognition')?.textContent?.includes(letterIllustrations[item.id].clue[lang]));
+      assert.equal(v.container.querySelector('.letters-sample a')?.getAttribute('href'), letterIllustrations[item.id].src);
       assert.equal((v.container.querySelector('#letters-phrase') as HTMLTextAreaElement).value, item.phrase);
       assert.ok(v.container.querySelector(`.letters-result a[href="#${item.related}"]`));
     }

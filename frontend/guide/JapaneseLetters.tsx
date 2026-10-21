@@ -3,6 +3,7 @@ import { usePreferences } from '../lib/i18n';
 import { l } from './reference-model';
 import { PrintButton, SourceLinks } from './PlanningShared';
 import { findLetterTypes, japaneseLetters, letterSources, letterTerms } from './japanese-letters';
+import { letterIllustrations } from './letter-illustrations';
 
 export function JapaneseLetters() {
   const { language } = usePreferences();
@@ -14,6 +15,7 @@ export function JapaneseLetters() {
   const phraseField = useRef<HTMLTextAreaElement>(null);
   const searchField = useRef<HTMLInputElement>(null);
   const entry = japaneseLetters.find(item => item.id === active);
+  const illustration = entry ? letterIllustrations[entry.id] : null;
   const matches = findLetterTypes(query);
   const choose = (id: string) => {
     setActive(id); setCopied(null);
@@ -55,7 +57,8 @@ export function JapaneseLetters() {
         <p className="letters-match-count" role="status">{l('Подходящих памяток', 'Matching guides', '該当する手引き')[language]}: {matches.length}</p>
         <div className="letters-choices" role="group" aria-label={l('Тип письма', 'Letter type', '書類の種類')[language]}>
           {matches.map(item => <button type="button" key={item.id} aria-pressed={active === item.id} aria-controls="letters-result" onClick={() => choose(item.id)}>
-            <span>{item.title[language]}</span><small lang="ja">{item.japanese}</small><span className="letters-choice-arrow" aria-hidden="true">↗</span>
+            <img className="letters-choice-image" src={letterIllustrations[item.id].src} alt="" width={96} height={64} loading="lazy" decoding="async"/>
+            <span className="letters-choice-copy"><span>{item.title[language]}</span><small lang="ja">{item.japanese}</small></span><span className="letters-choice-arrow" aria-hidden="true">↗</span>
           </button>)}
         </div>
         {!matches.length && <div className="letters-no-match"><p>{l('Похожего типа пока нет. По одному слову нельзя надёжно определить документ. Найди отправителя, заголовок и срок; при сомнении обратись в учреждение.',
@@ -69,6 +72,17 @@ export function JapaneseLetters() {
         <h2 id="letters-result-title" tabIndex={-1} ref={resultHeading}>{entry ? entry.title[language] : l('Выбери письмо, чтобы увидеть разбор', 'Choose a letter to see the guide', '書類を選ぶと手引きが表示されます')[language]}</h2>
         {entry ? <>
           <p className="letters-japanese-title" lang="ja">{entry.japanese}</p>
+          {illustration && <figure className="letters-sample">
+            <img key={entry.id} src={illustration.src} alt={illustration.alt[language]} width={1200} height={800} decoding="async"/>
+            <figcaption>
+              <div className="letters-sample-heading"><strong>{l('Примерный вид · не настоящий документ', 'Illustrative sample · not a real document', '見た目の一例・実際の書類ではありません')[language]}</strong>
+                <a href={illustration.src} target="_blank" rel="noopener noreferrer" className="no-print">{l('Открыть крупнее', 'View larger', '拡大して見る')[language]} ↗</a></div>
+              <p>{l('Учебная иллюстрация, созданная с помощью ИИ. Цвета, форма и расположение полей у разных отправителей отличаются. Ориентируйся на заголовок, отправителя и содержание, а не на совпадение картинки.',
+                'AI-generated educational illustration. Colours, format and field positions vary by sender. Use the heading, sender and contents, not a visual match.',
+                'AIで作成した学習用イラストです。色・形・項目の配置は発行元によって異なります。画像との一致ではなく、見出し・発行元・内容を確認してください。')[language]}</p>
+            </figcaption>
+          </figure>}
+          {illustration && <p className="letters-recognition"><strong>{l('На что смотреть: ', 'What to look for: ', '確認のポイント：')[language]}</strong>{illustration.clue[language]}</p>}
           <p>{entry.meaning[language]}</p>
           <div className="letters-deadline"><h3>{l('Где искать срок', 'Where to find the deadline', '期限を探す')[language]}</h3><p>{entry.deadline[language]}</p></div>
           <h3>{l('Что сделать по шагам', 'What to do next', '次にすること')[language]}</h3>

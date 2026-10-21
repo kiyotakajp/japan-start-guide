@@ -1,0 +1,81 @@
+{
+  "status": "complete",
+  "mode": "built-in image_gen",
+  "date": "2026-10-21",
+  "description": "Original educational mockups. Not official forms or authenticity checks.",
+  "assets": [
+    {
+      "id": "resident-tax",
+      "file": "resident-tax.webp",
+      "size": [
+        1200,
+        800
+      ],
+      "prompt": "Use case: scientific-educational. Create one landscape 3:2 raster illustration for a website explaining Japanese mail. Bright realistic paper mockup seen directly overhead on a light warm grey tabletop. A fictional Japanese municipal resident-tax notice: cream envelope partly behind a white assessment sheet, small detachable payment slips at its side. Restrained blue printed tables. Large legible heading \"納税通知書\", smaller \"住民税\". Labels \"年度\", \"税額\", \"納期限\", blank values. Prominent pale grey diagonal \"見本\" across the page and small \"SAMPLE\" in a corner. Educational approximation, not official replica. Entire documents in frame, soft daylight, subtle paper grain, clean minimal scene. Body text represented by sparse grey lines, no invented small text. No people, logos, seals, signatures, names, addresses, real numbers, dates, amounts, URLs, QR codes or barcodes."
+    },
+    {
+      "id": "health-premium",
+      "prompt": "Use case: scientific-educational. Create one landscape 3:2 educational image of a Japanese health insurance premium notice. Realistic white paper, mint green envelope, green table lines, photographed from above on a light grey desk. Large clear heading \"国民健康保険料\", subheading \"納入通知書\". Blank table fields labeled \"年間保険料\" and \"納期限\", one small separate payment slip. Prominent diagonal \"見本\" and small \"SAMPLE\" marking. Complete sheets visible within margins, soft daylight. This is an invented illustrative example, not an official document. No names, addresses, numbers, dates, QR codes, barcodes, signatures, logos or seals. Body copy is represented by grey placeholder lines. No people or extra props.",
+      "file": "health-premium.webp",
+      "size": [
+        1200,
+        800
+      ]
+    },
+    {
+      "id": "pension",
+      "prompt": "Use case: scientific-educational. Asset type: Japanese mail guide illustration. Landscape 3:2 realistic overhead photo of an invented National Pension premium payment slip on a light warm grey tabletop. One wide horizontal white paper with three unequal detachable sections separated by two vertical perforation lines. Pale lavender-blue form grids; a simple cream envelope partly behind it. Large exact Japanese headings \"国民年金保険料\" and \"納付書\"; distinct empty field boxes labeled \"納付期限\" and \"使用期限\". Other body text represented only by sparse grey lines; values blank. Prominent pale grey diagonal \"見本\" and small \"SAMPLE\". All paper edges visible, safe margins, crisp legible Japanese, soft daylight and subtle paper grain. Fictional educational approximation, no official logo, seal, signature, name, address, amounts, numbers, real dates, QR codes, barcodes, URLs, people, coins or decorative props.",
+      "file": "pension.webp",
+      "size": [
+        1200,
+        800
+      ]
+    },
+    {
+      "id": "medical-statement",
+      "prompt": "Use case: scientific-educational. One landscape 3:2 realistic overhead photograph-style paper mockup on a light warm grey tabletop for a Japanese mail guide. Bright soft daylight, subtle paper grain, all edges visible within safe margins. Fictional educational sample, not official replica. Prominent diagonal pale-grey \"見本\" and small \"SAMPLE\". Exact large legible Japanese headings. Sparse grey placeholder rules for body text and blank values. No people, extra props, logos, seals, signatures, names, addresses, numbers, dates, amounts, URLs, QR codes or barcodes.\nSubject: A white landscape Japanese medical expense statement with a subdued teal-grey table, pale neutral envelope behind one corner. Heading \"医療費のお知らせ\". Below it a large spacious table with column headings \"診療月\", \"医療機関\", \"医療費\", \"自己負担額\". Empty rows with em-dashes. Clearly a summary of treatment costs, no detachable payment slip and no demand for payment.",
+      "file": "medical-statement.webp",
+      "size": [
+        1200,
+        800
+      ]
+    },
+    {
+      "id": "reminder",
+      "prompt": "Use case: scientific-educational. One landscape 3:2 realistic overhead photograph-style paper mockup on a light warm grey tabletop for a Japanese mail guide. Bright soft daylight, subtle paper grain, all edges visible within safe margins. Fictional educational sample, not official replica. Prominent diagonal pale-grey \"見本\" and small \"SAMPLE\". Exact large legible Japanese headings. Sparse grey placeholder rules for body text and blank values. No people, extra props, logos, seals, signatures, names, addresses, numbers, dates, amounts, URLs, QR codes or barcodes.\nSubject: A white portrait Japanese overdue payment reminder beside a pale buff envelope. Large restrained dark red heading \"督促状\", thin red divider, muted rose emphasis around one deadline field labeled \"納期限\". Small blank table with labels \"対象期間\" and \"金額\". Rest is sparse grey placeholder lines. Make the red title prominent without scary imagery. No judgement stamp, no banknote or credit card.",
+      "file": "reminder.webp",
+      "size": [
+        1200,
+        800
+      ]
+    },
+    {
+      "id": "redelivery",
+      "prompt": "Use case: scientific-educational. One landscape 3:2 realistic overhead photograph-style paper mockup on a light warm grey tabletop for a Japanese mail guide. Bright soft daylight, subtle paper grain, all edges visible within safe margins. Fictional educational sample, not official replica. Prominent diagonal pale-grey \"見本\" and small \"SAMPLE\". Exact large legible Japanese headings. Sparse grey placeholder rules for body text and blank values. No people, extra props, logos, seals, signatures, names, addresses, numbers, dates, amounts, URLs, QR codes or barcodes.\nSubject: A Japanese missed-delivery notice: a single small vertical white postcard-sized slip centered on the tabletop, with restrained red header and narrow red border, simple red envelope outline symbol. Exact heading \"ご不在連絡票\". Distinct large empty fields \"配達日時\", \"保管期限\", and an outlined box headed \"再配達\". Lower area has a few blank writing lines. Make it clearly a compact delivery slip, not a tax bill or envelope collection. No carrier logo, no tracking number or contact details.",
+      "file": "redelivery.webp",
+      "size": [
+        1200,
+        800
+      ]
+    },
+    {
+      "id": "bank-information",
+      "prompt": "Use case: scientific-educational. One landscape 3:2 realistic overhead photograph-style paper mockup on a light warm grey tabletop for a Japanese mail guide. Bright soft daylight, subtle paper grain, all edges visible within safe margins. Fictional educational sample, not official replica. Prominent diagonal pale-grey \"見本\" and small \"SAMPLE\". Exact large legible Japanese headings. Sparse grey placeholder rules for body text and blank values. No people, extra props, logos, seals, signatures, names, addresses, numbers, dates, amounts, URLs, QR codes or barcodes.\nSubject: A Japanese bank customer-information request: white portrait questionnaire with muted blue-green header and thin ruled checkbox rows, a light grey window envelope partly behind. Large exact heading \"お取引目的等の確認\". Section labels \"お客さま情報\", \"在留カード\", and \"回答期限\" with blank fields. Several empty checkboxes with grey placeholder lines. An administrative customer information update, not bank account statement, not residence card, not credit card.",
+      "file": "bank-information.webp",
+      "size": [
+        1200,
+        800
+      ]
+    },
+    {
+      "id": "immigration-documents",
+      "prompt": "Use case: scientific-educational. One landscape 3:2 realistic overhead photograph-style paper mockup on a light warm grey tabletop for a Japanese mail guide. Bright soft daylight, subtle paper grain, all edges visible within safe margins. Fictional educational sample, not official replica. Prominent diagonal pale-grey \"見本\" and small \"SAMPLE\". Exact large legible Japanese headings. Sparse grey placeholder rules for body text and blank values. No people, extra props, logos, seals, signatures, names, addresses, numbers, dates, amounts, URLs, QR codes or barcodes.\nSubject: A Japanese immigration request for additional supporting documents: white portrait letter and a plain off-white envelope beside it. Restrained dark navy typography, exact large heading \"資料提出通知書\". A spacious section headed \"追加資料\" with three empty square checkbox rows and grey placeholder lines, then an outlined empty field labeled \"提出期限\". Small second plain sheet partly underneath. Neutral administrative request, no approval or refusal stamp, no official insignia or identity card.",
+      "file": "immigration-documents.webp",
+      "size": [
+        1200,
+        800
+      ]
+    }
+  ],
+  "pending": []
+}

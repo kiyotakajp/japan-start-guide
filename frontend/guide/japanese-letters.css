@@ -9,13 +9,24 @@
 .letters-picker input { display: block; width: 100%; box-sizing: border-box; min-height: 46px; padding: 12px; border: 1px solid var(--ui-line); border-radius: 12px; color: var(--ui-ink); background: var(--ui-soft); font: inherit; }
 .letters-match-count { color: var(--ui-muted); font-size: 12px; margin: 15px 0; }
 .letters-choices { display: grid; gap: 10px; }
-.letters-choices button { position: relative; display: grid; gap: 5px; text-align: left; padding: 14px 36px 14px 14px; border: 1px solid var(--ui-line); border-radius: 12px; background: var(--ui-soft); color: var(--ui-ink); min-height: 66px; width: 100%; font: inherit; font-size: 14px; cursor: pointer; overflow-wrap: anywhere; }
+.letters-choices button { position: relative; display: grid; grid-template-columns: 78px minmax(0,1fr); align-items: center; gap: 12px; text-align: left; padding: 12px 30px 12px 12px; border: 1px solid var(--ui-line); border-radius: 12px; background: var(--ui-soft); color: var(--ui-ink); min-height: 80px; width: 100%; font: inherit; font-size: 14px; cursor: pointer; overflow-wrap: anywhere; }
+.letters-choice-copy { display: grid; gap: 5px; }
+.letters-choice-image { display: block; width: 78px; height: 52px; object-fit: contain; background: #eeece8; border-radius: 7px; }
 .letters-choices small { color: var(--ui-muted); font-size: 12px; }
 .letters-choices button[aria-pressed=true] { border-color: var(--ui-accent); box-shadow: inset 3px 0 var(--ui-accent); background: color-mix(in srgb,var(--ui-accent) 12%,var(--ui-surface)); }
 .letters-choice-arrow { position: absolute; right: 13px; top: 16px; color: var(--ui-accent); }
 .letters-picker > .btn { margin-top: 16px; width: 100%; }
 .letters-no-match { font-size: 14px; color: var(--ui-muted); }
 .letters-japanese-title { color: var(--ui-accent); font-size: 17px; margin-bottom: 12px; }
+.letters-sample { margin: 20px 0 16px; overflow: hidden; border: 1px solid var(--ui-line); border-radius: 14px; background: var(--ui-soft); }
+.letters-sample > img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: contain; background: #eeece8; }
+.letters-sample figcaption { padding: 14px 16px; font-size: 12px; line-height: 1.6; color: var(--ui-muted); }
+.letters-sample-heading { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: baseline; justify-content: space-between; }
+.letters-sample-heading strong { color: var(--ui-ink); font-size: 12px; }
+.letters-sample-heading a { flex-shrink: 0; text-underline-offset: 4px; }
+.letters-sample figcaption p { margin: 8px 0 0; font-size: inherit; }
+.letters-recognition { font-size: 14px; line-height: 1.75; padding-left: 14px; border-left: 2px solid var(--ui-accent); }
+.letters-recognition strong { color: var(--ui-accent); }
 .letters-deadline { border: 1px solid color-mix(in srgb,var(--ui-accent) 55%,var(--ui-line)); border-radius: 14px; background: color-mix(in srgb,var(--ui-accent) 9%,var(--ui-surface)); padding: 18px; margin-top: 22px; }
 .letters-deadline h3 { margin: 0 0 8px; }
 .letters-checklist { display: grid; gap: 18px; font-size: 14px; line-height: 1.7; }
@@ -41,6 +52,8 @@
 }
 @media(max-width:520px) {
   .letters-choices, .letters-glossary dl { grid-template-columns: minmax(0,1fr); }
+  .letters-choices button { grid-template-columns: 66px minmax(0,1fr); gap: 10px; }
+  .letters-choice-image { width: 66px; height: 44px; }
   .letters-phrase { padding: 14px; }
   .letters-phrase .planning-actions { display: grid; grid-template-columns: minmax(0,1fr); }
 }
@@ -49,6 +62,7 @@
   .letters-picker { display: none !important; }
   .letters-tool { gap: 12px; }
   .letters-envelope { display: none; }
+  .letters-sample { break-inside: avoid; max-width: 430px; margin-left: auto; margin-right: auto; }
   .letters-glossary dl > div, .letters-phrase, .letters-example { break-inside: avoid; }
   .letters-phrase textarea { height: 100px; resize: none; }
 }

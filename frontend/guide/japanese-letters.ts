@@ -1,5 +1,6 @@
 import type { Localized } from './content';
 import { l, type ReferenceSource } from './reference-model';
+import { letterIllustrations } from './letter-illustrations';
 
 export const lettersChecked = '2026-10-20';
 export const letterSources = {
@@ -19,7 +20,7 @@ export const letterSources = {
 } satisfies Record<string, ReferenceSource>;
 
 type Letter = {
-  id: string;
+  id: keyof typeof letterIllustrations;
   title: Localized;
   japanese: string;
   aliases: string;
