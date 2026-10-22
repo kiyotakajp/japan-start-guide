@@ -110,6 +110,47 @@ test('automatic housing inherits Tokyo → Kyoto → Tokyo and dates, offers hou
     assert.deepEqual(ctx.errors,[]);
   }finally{ctx.dom.window.close();}
 });
+
+test('My answers contains the selected full dated itinerary; the empty future wrapper is absent on housing',async()=>{
+  const ctx=await fixture({...base,studyPlan:{...first,school:'language-0',city:'Tokyo',start:'2028-04',months:24,continuation:{...first.continuation,start:'',startMode:'auto'}},careerPlan:{...base.careerPlan,city:'tokyo'},journeyPlan:{}},'ru',undefined,true);
+  try{
+    const answers=ctx.d.querySelector('.route-facts').closest('details');answers.open=true;
+    const itinerary=ctx.d.querySelector('[data-answer-itinerary]');assert.ok(answers.contains(itinerary));
+    assert.equal(ctx.d.querySelectorAll('.journey-path').length,1);
+    ctx.w.JSGRouteFlow.go(3);assert.equal(visible(ctx.d.querySelector('.flow-future')),false);assert.equal(visible(itinerary),true);
+    assert.equal(visible(ctx.d.querySelector('.journey-auto-housing')),true);
+    const rows=ctx.w.JSGJourneyPlan.itinerary(ctx.answers());
+    assert.deepEqual(Array.from(rows,r=>[r.key,r.city,r.start,r.end]),[['first','Tokyo','2028-04','2030-04'],['second','Kyoto','2030-04','2032-04'],['work','Tokyo','2032-04',null]]);
+    assert.match(itinerary.querySelector('[data-answer-stage=first]').textContent,/апрель 2028.*апрель 2030/s);
+    assert.match(itinerary.querySelector('[data-answer-stage=second]').textContent,/Kyoto Computer Gakuin.*Киото.*апрель 2030.*апрель 2032/s);
+    assert.match(itinerary.querySelector('[data-answer-stage=work]').textContent,/Токио.*начало работы: апрель 2032/s);
+    ctx.w.JSGRouteFlow.go(2);assert.equal(visible(ctx.d.querySelector('.flow-future')),true);
+    set(ctx,'[name=continuation-type]','university');set(ctx,'[name=continuation-city]','Tokyo');
+    assert.equal(ctx.d.querySelector('[data-answer-stage=second]'),null,'not chosen means no empty institution card');
+    const university=ctx.w.JSGStudyPlan.schools(ctx.w.JSGGuideCatalog).find(s=>s.type==='university'&&ctx.w.JSGStudyPlan.cities(s).includes('Tokyo'));
+    set(ctx,'[name=continuation-school]',university.id);ctx.w.JSGRouteFlow.go(3);
+    assert.equal(ctx.w.JSGJourneyPlan.itinerary(ctx.answers())[1].end,'2034-04');assert.equal(ctx.w.JSGJourneyPlan.itinerary(ctx.answers())[2].start,'2034-04');
+    assert.match(ctx.d.querySelector('[data-answer-stage=second]').textContent,/апрель 2030.*апрель 2034/s);
+    for(const lang of ['en','jp','ru']){ctx.w.appI18n.changeLanguage(lang);assert.equal(ctx.d.querySelector('[data-answer-itinerary]').closest('details'),ctx.d.querySelector('.route-facts').closest('details'));assert.equal(visible(ctx.d.querySelector('.flow-future')),false);assert.equal(ctx.d.querySelectorAll('[data-answer-stage]').length,3);}
+    assert.deepEqual(ctx.errors,[]);
+  }finally{ctx.dom.window.close();}
+});
+
+test('My answers omits disabled stages and recalculates dates after duration, arrival and restore',async()=>{
+  const ctx=await fixture({...base,studyPlan:{...first,continuation:{...first.continuation,start:'',startMode:'auto'}},journeyPlan:{}},'ru',undefined,true);
+  try{
+    ctx.w.JSGRouteFlow.go(1);set(ctx,'[name=months]','24');set(ctx,'[name=start]','2031-04');
+    assert.equal(ctx.w.JSGJourneyPlan.itinerary(ctx.answers())[2].start,'2035-04');
+    assert.match(ctx.d.querySelector('[data-answer-stage=first]').textContent,/апрель 2031.*апрель 2033/s);
+    ctx.w.JSGRouteFlow.go(2);ctx.d.querySelector('[name=continuation-enabled]').click();assert.equal(ctx.d.querySelector('[data-answer-stage=second]'),null);
+    assert.equal(ctx.w.JSGJourneyPlan.itinerary(ctx.answers())[1].start,'2033-04');
+    ctx.d.querySelector('[data-career-enabled]').click();assert.equal(ctx.d.querySelector('[data-answer-stage=work]'),null);assert.equal(ctx.d.querySelectorAll('[data-answer-stage]').length,1);
+    ctx.w.JSGRouteFlow.go(3);assert.equal(visible(ctx.d.querySelector('.flow-future')),false);
+    ctx.d.querySelector('[data-save-route]').click();await tick();assert.equal(ctx.saved.length,1);
+    const restored=await fixture(ctx.saved[0].metadata.answers,'ru',undefined,true);try{assert.equal(restored.d.querySelectorAll('[data-answer-stage]').length,1);assert.equal(restored.w.JSGJourneyPlan.itinerary(restored.answers())[0].end,'2033-04');}finally{restored.dom.window.close();}
+    assert.deepEqual(ctx.errors,[]);
+  }finally{ctx.dom.window.close();}
+});
 test('automatic college/university periods and inherited dates recalculate after first-stage edit',async()=>{
   const ctx=await fixture({...base,studyPlan:{...first,continuation:{...first.continuation,start:'',startMode:'auto'}},journeyPlan:{}},'ru',undefined,true);
   try{

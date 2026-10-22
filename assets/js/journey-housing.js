@@ -83,7 +83,11 @@
         const cards=node("div",undefined,"journey-housing-cards"),total=node("p",undefined,"journey-housing-total");host.append(cards,total,node("p",c.formula,"work-note"));
         const details=node("details"),summary=node("summary",c.basis);details.append(summary,node("p",c.method),node("p",c.movingNote),node("p",c.note));
         for(const [title,url]of [[c.moveSource,source],[c.feesSource,"guide.html#rental-help"]]){const a=node("a",title);a.href=url;a.target="_blank";a.rel="noopener noreferrer";details.append(a);}
-        details.append(node("p",c.legacy));host.append(details);result.querySelector(".flow-future").after(host);
+        details.append(node("p",c.legacy));host.append(details);
+        const future=result.querySelector(".flow-future");
+        // Every editor in this old wrapper belongs to Next stage now. Keeping its
+        // outer frame on Housing would display an empty college/university box.
+        future.dataset.flowAt="2";future.after(host);
         const report=node("details",undefined,"journey-housing-report"),reportBody=node("div");report.append(node("summary",c.grand),reportBody);result.querySelector("#route-overview").append(report);
         result.querySelectorAll(".journey-home").forEach(el=>el.remove());
         const expenses=result.querySelector("[data-flow-expenses]");expenses.dataset.flowAt="4";expenses.open=false;

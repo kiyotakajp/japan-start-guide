@@ -68,11 +68,31 @@
     }
     const node=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
     const link=(title,url)=>{const a=node("a",title);a.href=url;a.target="_blank";a.rel="noopener noreferrer";return a;};
+    const answerCopy={
+        ru:{language:"Языковая школа",college:"Колледж",university:"Университет",work:"Работа",city:"Город",start:"Начало учёбы",end:"Окончание учёбы",workStart:"Ориентировочное начало работы",buffer:"Период расчёта жилья после учёбы",pending:"Дата ещё не выбрана",unknownCity:"Город ещё не выбран",note:"Это плановые даты: поступление, выпуск и начало работы нужно подтвердить. Период расчёта жилья не означает дату окончания работы."},
+        en:{language:"Language school",college:"College",university:"University",work:"Work",city:"City",start:"Study starts",end:"Study ends",workStart:"Estimated work start",buffer:"Post-study housing budget period",pending:"Date not chosen yet",unknownCity:"City not chosen yet",note:"Planned dates: confirm admission, graduation and employment separately. The housing budget period is not an employment end date."},
+        jp:{language:"日本語学校",college:"専門学校",university:"大学",work:"仕事",city:"都市",start:"学習開始",end:"学習終了",workStart:"就職開始の目安",buffer:"卒業後の住居費計算期間",pending:"日程未定",unknownCity:"都市未選択",note:"計画上の日程です。入学・卒業・就職は別途確認してください。住居費の計算期間は雇用終了日ではありません。"}
+    };
+    function itinerary(answers){
+        const value=calculate(answers);if(!value)return [];
+        const first=answers.studyPlan,schools=root.JSGStudyPlan.schools(root.JSGGuideCatalog),items=[];
+        const school=schools.find(s=>s.id===first.school);
+        if(school)items.push({key:"first",type:school.type,title:root.JSGGuideCatalog.campusName(school,first.city),city:first.city,start:first.start,end:value.budget.end,months:value.budget.months||first.months});
+        if(value.path){
+            const next=root.JSGStudyContinuation.normalize(first.continuation,first),institution=schools.find(s=>s.id===next.school);
+            if(institution)items.push({key:"second",type:next.type,title:root.JSGGuideCatalog.campusName(institution,next.city),city:next.city,start:next.start,end:addMonths(next.start,next.months),months:next.months});
+        }
+        if(value.work)items.push({key:"work",type:"work",city:value.work.city,start:value.work.start,end:null,bufferEnd:value.work.end,months:value.work.months});
+        return items;
+    }
     function mount(result,controller,getAnswers,language,notify,busy=()=>false){
         if(getAnswers().goal!=="study"||!controller)return null;
         const c=copy[language]||copy.ru;let state=normalize(getAnswers().journeyPlan);
         const future=result.querySelector(".flow-future"),career=result.querySelector("#study-career"),continuation=result.querySelector(".study-continuation");
-        const path=node("section",undefined,"journey-path");path.dataset.flowAt="2";path.append(node("h3",c.path));const list=node("ol");path.append(list);future.before(path);
+        const path=node("section",undefined,"journey-path");path.append(node("h3",c.path));const list=node("ol");path.append(list);
+        const answersOnly=Boolean(root.JSGJourneyHousing),a=answerCopy[language]||answerCopy.ru;
+        if(answersOnly){path.dataset.answerItinerary="";result.querySelector(".route-facts").closest("details").append(path);}
+        else{path.dataset.flowAt="2";future.before(path);}
         const legal=node("aside",undefined,"journey-profession");legal.append(node("h4",c.profession),node("p",c.rule));
         const more=node("details");more.append(node("summary",c.guide),node("p",c.ruleMore));const links=node("div",undefined,"work-links");links.append(link(c.guide,"guide.html#visa-work"),link(c.afterSchool,"guide.html#after-school"),link(c.official,"https://www.moj.go.jp/isa/applications/resources/nyukan_nyukan69.html"));more.append(links,node("small",c.checked));legal.append(more);career.querySelector(".career-content").prepend(legal);
         const work=node("section",undefined,"journey-home journey-work-home");work.dataset.flowAt="3";work.append(node("h3",c.work));future.after(work);
@@ -117,6 +137,22 @@
             for(const transition of value?.transitions||[]){const el=result.querySelector(`[data-journey-move="${transition.stage}"]`);if(el)el.textContent=transition.from===transition.to?c.same:`${c.different}${transition.from||"—"} → ${transition.to||"—"}`;}
             summary.textContent=value?.work?`${c.workCity}: ${root.JSGGuideCatalog.cityLabel(value.work.city,language)||"—"} · ${c.budgetPeriod}: ${value.work.start||"—"} → ${value.work.end||"—"} · ${value.work.months} ${c.unit}`:"";
             const nextSignature=JSON.stringify([first,answers.careerPlan,state]);if(signature!==nextSignature){signature=nextSignature;list.replaceChildren();
+                if(answersOnly){
+                    const date=value=>month(value)?new Intl.DateTimeFormat(language==="jp"?"ja-JP":language==="en"?"en-US":"ru-RU",{month:"long",year:"numeric",timeZone:"UTC"}).format(new Date(`${value}-01T12:00:00Z`)):a.pending;
+                    const stages=itinerary({...answers,studyPlan:first});path.hidden=!stages.length;
+                    for(const item of stages){
+                        const li=node("li");li.dataset.answerStage=item.key;
+                        const title=item.type==="work"?root.JSGRouteLanguages.workLabel(answers.careerPlan.regions,language)||a.work:item.title;
+                        li.append(node("small",a[item.type]),node("strong",title),node("span",`${a.city}: ${root.JSGGuideCatalog.cityLabel(item.city,language)||a.unknownCity}`));
+                        if(item.type==="work"){
+                            li.append(node("span",`${a.workStart}: ${date(item.start)}`));
+                            if(item.start&&item.bufferEnd)li.append(node("small",`${a.buffer}: ${date(item.start)} → ${date(item.bufferEnd)} · ${item.months} ${c.unit}`));
+                        }else li.append(node("span",`${a.start}: ${date(item.start)}`),node("span",`${a.end}: ${date(item.end)} · ${item.months} ${c.unit}`));
+                        list.append(li);
+                    }
+                    let note=path.querySelector(".journey-answer-note");if(!note){note=node("p",a.note,"journey-answer-note work-note");path.append(note);}
+                    return;
+                }
                 const add=(title,context)=>{const li=node("li");li.append(node("strong",title),node("span",context));list.append(li);};
                 const school=root.JSGStudyPlan.schools(root.JSGGuideCatalog).find(s=>s.id===first.school);
                 if(school)add(root.JSGGuideCatalog.campusName(school,first.city),`${first.city} · ${first.start||"—"} → ${value?.budget.end||"—"} · ${first.months} ${c.unit}`);
@@ -129,5 +165,5 @@
         const automatic=root.JSGJourneyHousing?.mount(result,controller,getAnswers,language,notify,busy);
         return {update(){update();automatic?.update();},element:automatic?.element||work};
     }
-    root.JSGJourneyPlan=Object.freeze({normalize,calculate,mount,copy,addMonths});
+    root.JSGJourneyPlan=Object.freeze({normalize,calculate,mount,copy,addMonths,itinerary});
 })(globalThis);
