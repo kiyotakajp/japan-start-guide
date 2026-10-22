@@ -30,7 +30,7 @@
             end=path?.status==="ready"?path.end:null;
             finalSchool=path?.status==="ready"?root.JSGStudyPlan.schools(root.JSGGuideCatalog).find(s=>s.id===path.schoolId):null;
         }
-        return {career,end:month(end)?end:null,title:c.summary,path:root.JSGWorkExplorer.pathLabel(career.workTarget,lang),sector:career.workTarget==="ssw"?root.JSGWorkGuide.options(lang).workSector.find(([id])=>id===career.workSector)?.[1]:null,city:career.city==="any"?c.any:root.JSGGuideCatalog.cityLabel(cityMap[career.city],lang),languageOnly:finalSchool?.type==="language",note:c.budget};
+        return {career,end:month(end)?end:null,title:c.summary,path:root.JSGWorkExplorer.pathLabel(career.workTarget,lang),sector:career.workTarget==="ssw"?root.JSGWorkGuide.options(lang).workSector.find(([id])=>id===career.workSector)?.[1]:null,city:career.city==="any"?c.any:root.JSGGuideCatalog.cityLabel(cityMap[career.city],lang),languageOnly:finalSchool?.type==="language",note:root.JSGJourneyPlan?root.JSGJourneyPlan.copy[lang].budgetNote:c.budget};
     }
     function accountNote(answers,lang) {
         const value=summary(answers.studyPlan,answers,lang);if(!value)return "";
@@ -72,7 +72,7 @@
         // second, disconnected city list. Keep saved cities for existing routes.
         const regionHost=node("div");content.append(regionHost);
         const context=node("details",undefined,"career-context");context.append(node("summary",contextTitles[lang]||contextTitles.ru));
-        const note=node("p",c.planned,"work-note"), qualification=node("p",c.languageOnly,"work-caution");context.append(timing,note,qualification,node("p",c.budget,"work-note"),node("p",c.changeStatus));
+        const note=node("p",c.planned,"work-note"), qualification=node("p",c.languageOnly,"work-caution");context.append(timing,note,qualification,node("p",root.JSGJourneyPlan?.copy[lang].budgetNote||c.budget,"work-note"),node("p",c.changeStatus));
         const refs=node("div",undefined,"work-links");refs.append(external(sources.employment,c.sources),external(sources.status,c.statusSource));context.append(refs);content.append(context);
         const guideDetails=node("details",undefined,"career-guide-details");guideDetails.append(node("summary",next.details));content.append(guideDetails);
         const guide=node("div");guideDetails.append(guide);
@@ -82,8 +82,22 @@
         const continuation=result.querySelector(".study-continuation")?.closest("details")||result.querySelector(".study-continuation");
         const future=node("section",undefined,"flow-future");future.dataset.flowAt="2";future.classList.toggle("flow-off",result.dataset.flowStage!=="2");
         future.append(node("h3",next.title),node("p",next.hint));
+        if(root.JSGJourneyPlan){
+            future.dataset.flowAt="2 3";
+            for(const child of future.children)child.dataset.flowAt="2";
+        }
         result.querySelector(".route-result-actions").after(future);
-        if(continuation){continuation.querySelector("summary").textContent=next.study;future.append(continuation);}
+        if(continuation){continuation.querySelector("summary").textContent=next.study;future.append(continuation);
+            if(root.JSGJourneyPlan){
+                continuation.dataset.flowAt="2 3";continuation.open=true;
+                const inner=continuation.querySelector(".study-continuation");inner.dataset.flowAt="2 3";
+                for(const el of [...inner.children,...inner.querySelector('[data-continuation-content]').children])el.dataset.flowAt="2";
+                const content=inner.querySelector('[data-continuation-content]');content.dataset.flowAt="2 3";
+                const fields=content.querySelector('fieldset');fields.dataset.flowAt="2 3";
+                for(const el of fields.children)el.dataset.flowAt=el.classList.contains('continuation-costs')?"3":"2";
+                fields.querySelector('.continuation-costs').open=true;
+            }
+        }
         future.append(host);
         let guideKey="";
         function changed() {notify({...state});update();}

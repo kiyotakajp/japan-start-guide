@@ -25,8 +25,13 @@
         element.before(details); details.append(element); return details;
     }
     function mount(result, controller, language, busy = () => false, answers = {}, applyAlternative) {
-        const c = copy[language] || copy.ru;
+        const journeyMode = answers.goal === "study" && Boolean(controller) && Boolean(root.JSGJourneyPlan);
+        const journeyCopy = root.JSGJourneyPlan?.copy[language];
+        const c = journeyMode ? { ...copy[language], steps: journeyCopy.steps, hints: journeyCopy.hints, next: journeyCopy.next } : copy[language] || copy.ru;
+        const finalStage = journeyMode ? 4 : 2, housingStage = journeyMode ? 3 : 2;
+        let journey = null;
         result.classList.add("route-calm");
+        result.classList.toggle("route-journey", journeyMode);
         result.classList.remove("route-guided"); delete result.dataset.flowStage; navigate = null;
         fold(result.querySelector(".route-facts"), c.facts);
         if (!controller) {
@@ -41,25 +46,27 @@
         }
         fold(result.querySelector(".route-result-grid"), c.reasons);
         result.classList.add("route-guided");
+        result.classList.toggle("route-journey", journeyMode);
         const advice = fold(result.querySelector(".route-path-advice"), c.choice);
         const mark = (element, stages) => { if (element) element.dataset.flowAt = stages; return element; };
         const form = result.querySelector(".study-config"), basic = form.querySelector("fieldset");
         const expenses = fold(form.querySelectorAll("fieldset")[1], c.expenses);
-        mark(expenses, "2"); expenses.dataset.flowExpenses = "";
+        mark(expenses, String(housingStage)); expenses.dataset.flowExpenses = "";
+        if(journeyMode){ expenses.querySelector("summary").textContent=journeyCopy.first; expenses.open=true; }
         const housing = form.querySelector(".housing-guide");
         if (housing) {
             expenses.before(housing);
             const title = language === "jp" ? "住居：費用と検索先" : language === "en" ? "Housing: costs and where to search" : "Жильё: стоимость и где искать";
-            const housingDetails = mark(fold(housing, title), "2"); housingDetails.dataset.flowHousing = "";
+            const housingDetails = mark(fold(housing, title), String(housingStage)); housingDetails.dataset.flowHousing = "";
         }
         mark(fold(result.querySelector("#schoolCompare"), c.compare), "0");
-        mark(fold(result.querySelector(".study-timeline"), c.timeline), "2");
-        mark(result.querySelector(".route-result-grid").parentElement, "2");
-        mark(result.querySelector(".route-result-actions"), "2");
-        mark(result.querySelector(".study-tools"), "2");
-        mark(result.querySelector(".study-sources"), "2");
-        mark(result.querySelector(".study-plan > p"), "2");
-        mark(result.querySelector(".route-source-note"), "2");
+        mark(fold(result.querySelector(".study-timeline"), c.timeline), String(finalStage));
+        mark(result.querySelector(".route-result-grid").parentElement, String(finalStage));
+        mark(result.querySelector(".route-result-actions"), String(finalStage));
+        mark(result.querySelector(".study-tools"), String(finalStage));
+        mark(result.querySelector(".study-sources"), String(finalStage));
+        mark(result.querySelector(".study-plan > p"), String(finalStage));
+        mark(result.querySelector(".route-source-note"), String(finalStage));
         mark(advice, "0");
         const field = name => form.elements[name]?.closest("label");
         mark(field("city"), "0"); mark(field("school")?.closest(".study-wide"), "0");
@@ -72,16 +79,16 @@
         mark(result.querySelector(".study-quick-receipt"), "1");
         mark(result.querySelector(".route-academic-calendar"), "1");
         for (const element of basic.querySelectorAll(":scope > p, :scope > a, :scope > button")) mark(element, element.classList.contains("study-selection-status") || element.tagName === "BUTTON" ? "0" : "1");
-        const budget = mark(result.querySelector(".study-budget"), "2"); form.before(budget);
-        const inquiry = mark(result.querySelector(".school-inquiry"), "2"); if (inquiry) budget.after(inquiry);
+        const budget = mark(result.querySelector(".study-budget"), String(finalStage)); form.before(budget);
+        const inquiry = mark(result.querySelector(".school-inquiry"), String(finalStage)); if (inquiry) budget.after(inquiry);
         const continuation = mark(result.querySelector(".study-continuation"), "2"); if (continuation) (inquiry || budget).after(continuation);
         const overview = root.JSGRouteOverview?.mount(result, controller, language, answers, busy, applyAlternative);
         if (overview) {
-            mark(overview.section, "2");
+            mark(overview.section, String(finalStage));
             // The save action belongs beside the result, not below every optional detail.
             overview.section.after(result.querySelector(".route-result-actions"));
-            mark(fold(budget, overview.copy.details), "2");
-            if (continuation) mark(fold(continuation, overview.copy.continuation), "2");
+            mark(fold(budget, overview.copy.details), String(finalStage));
+            if (continuation) mark(fold(continuation, overview.copy.continuation), journeyMode ? "2 3" : "2");
         }
         const navigation = node("nav", "", "flow-progress"); navigation.setAttribute("aria-label", c.progress);
         const status = node("p", "", "flow-status"); status.setAttribute("role", "status");
@@ -89,7 +96,7 @@
         const hint = node("p", "", "flow-hint");
         result.prepend(navigation, heading, hint, status);
         const buttons = c.steps.map((title, i) => {
-            const button = node("button", `${i + 1}. ${language === "ru" && i === 1 ? "Срок и цена" : title}`); button.type = "button"; button.dataset.flowStep = i;
+            const button = node("button", `${i + 1}. ${!journeyMode && language === "ru" && i === 1 ? "Срок и цена" : title}`); button.type = "button"; button.dataset.flowStep = i;
             button.addEventListener("click", () => go(i)); navigation.append(button); return button;
         });
         const controls = node("div", "", "flow-controls");
@@ -107,13 +114,27 @@
                 const invalid = [form.elements.months, form.elements.start].find(input => (input.name === "months" && !input.value) || !input.checkValidity());
                 if (invalid) { status.textContent = invalid.validationMessage || c.date; stage = 1; update(); invalid.focus(); return; }
             }
-            status.textContent = ""; stage = Math.max(0, Math.min(2, value)); update();
+            if(journeyMode && value>2){
+                const first=controller.state(), path=root.JSGStudyContinuation.calculate(first);
+                const career=root.JSGStudyCareer.normalize(answers.careerPlan);
+                const blocked=path?.status==="choose"&&!first.continuation.school? [journeyCopy.secondRequired,'[name="continuation-school"]']
+                    :path?.status==="overlap"?[journeyCopy.overlap,'[name="continuation-start"]']
+                    :career.enabled&&career.regions.field==="undecided"?[journeyCopy.field,'#study-career [data-work-field="undecided"]']:null;
+                if(blocked){stage=2;update();status.textContent=blocked[0];reveal(result.querySelector(blocked[1]));return;}
+                if(value>3){const invalid=[...result.querySelectorAll('.journey-home input, .study-continuation input, .study-config input')].find(input=>input.value!==""&&!input.disabled&&!input.closest('[data-continuation-content][hidden]')&&!input.checkValidity());
+                    const combined=root.JSGJourneyPlan.calculate({...answers,studyPlan:first});
+                    if(invalid||combined?.overlap){stage=3;update();status.textContent=combined?.overlap?journeyCopy.overlap:journeyCopy.costs;reveal(invalid||result.querySelector('[data-journey-field="work.start"]'));return;}
+                }
+            }
+            status.textContent = ""; stage = Math.max(0, Math.min(finalStage, value)); update();
             heading.focus({ preventScroll: true }); heading.scrollIntoView({ block: "start", behavior: "auto" });
         }
+        function reveal(target){if(!target)return;for(let el=target.parentElement;el&&el!==result;el=el.parentElement)if(el.tagName==="DETAILS")el.open=true;target.focus();target.scrollIntoView({block:"center",behavior:"auto"});target.classList.remove("journey-attention");void target.offsetWidth;target.classList.add("journey-attention");}
         function update(latestAnswers) {
             if(latestAnswers?.goal)answers=latestAnswers;
             if (!controller.selected()) stage = 0;
             overview?.update(answers);
+            journey?.update();
             result.dataset.flowStage = stage;
             const catalogue = mark(result.querySelector(".route-catalog"), "0");
             // City and the complete school picker precede suggestions, including
@@ -126,11 +147,11 @@
             }
             for (const el of result.querySelectorAll("[data-flow-at]")) el.classList.toggle("flow-off", !el.dataset.flowAt.split(" ").includes(String(stage)));
             heading.textContent = c.steps[stage];
-            hint.textContent = answers.goal === "study" && stage === 2 ? beginner[language].final
+            hint.textContent = journeyMode ? c.hints[stage] : answers.goal === "study" && stage === 2 ? beginner[language].final
                 : answers.goal === "study" && stage === 0 && root.JSGRouteMatcher?.languagePath(answers) ? beginner[language].language : c.hints[stage];
             buttons.forEach((button, i) => { if (i === stage) button.setAttribute("aria-current", "step"); else button.removeAttribute("aria-current"); button.disabled = busy(); });
-            back.hidden = stage === 0; next.hidden = stage === 2; next.textContent = c.next[stage] || "";
-            edit.hidden = stage === 2;
+            back.hidden = stage === 0; next.hidden = stage === finalStage; next.textContent = c.next[stage] || "";
+            edit.hidden = stage === finalStage;
             for (const button of [back, next, edit]) button.disabled = busy();
             basic.querySelector("legend").textContent = c.steps[stage];
             // Dynamic model output is re-created on edits; fold only the new nodes.
@@ -157,7 +178,7 @@
         }
         update();
         navigate = go;
-        return { update, go };
+        return { update, go, attachJourney(value){journey=value;update();}, finalStage };
     }
     // Printing must include the complete plan rather than only the current step.
     let printDetails = [];

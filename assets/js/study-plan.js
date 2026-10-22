@@ -55,13 +55,14 @@
         const school = list.find(x => x.id === value?.school && cities(x).includes(city));
         const state = { version: 2, confirmed: Boolean(school && value?.confirmed === true), school: school?.id || "", city, months: durations.includes(Number(value?.months)) ? Number(value.months) : 12, start: value?.start === "" || /^20\d{2}-(0[1-9]|1[0-2])$/.test(value?.start) ? value.start : /^20\d{2}-(0[1-9]|1[0-2])$/.test(answers.targetDate) ? answers.targetDate : "", housing: ["dorm", "share", "apartment", "other"].includes(value?.housing) ? value.housing : "dorm", reserve: numeric(value?.reserve) !== null && Number(value.reserve) <= 100 ? Number(value.reserve) : 15 };
         for (const key of moneyKeys) state[key] = numeric(value?.[key]);
+        state.residenceCity = root.JSGHousingData?.cityKey(value?.residenceCity) || "";
         if (!value) { state.rent = city === "Tokyo" ? 57000 : 41000; state.living = 64000; state.funds = answers.budget; }
         // Unknown or stale school identifiers must not reuse another school's quote.
         if (!school) state.tuition = null;
         state.feeOption = root.JSGSchoolFees?.list(school?.name || "", city).some(x => x.id === value?.feeOption) ? value.feeOption : "";
         state.feeMode = ["manual", "official"].includes(value?.feeMode) ? value.feeMode : "";
         if (root.JSGRouteBudget) state.budgetOptions = root.JSGRouteBudget.normalize(value?.budgetOptions);
-        if (root.JSGHousingData) state.housingReference = root.JSGHousingData.reference(value?.housingReference, state);
+        if (root.JSGHousingData) state.housingReference = root.JSGHousingData.reference(value?.housingReference, {...state,city:state.residenceCity||state.city});
         if (root.JSGStudyContinuation) state.continuation = root.JSGStudyContinuation.normalize(value?.continuation, state, answers.studyTarget);
         if (root.JSGRouteLanguages?.considersEnglish(answers) && state.continuation) state.continuation.enabled = false;
         return state;
@@ -154,11 +155,17 @@
         const budgetControls = root.JSGRouteBudget?.controls(form, state, lang);
         const housingHost = document.createElement("div");
         form.querySelectorAll("fieldset")[1].append(housingHost);
+        if(answers.goal==="study"&&root.JSGJourneyPlan){
+            const text=root.JSGJourneyPlan.copy[lang],label=document.createElement('label'),residence=document.createElement('select');
+            label.textContent=text.home;residence.name="residenceCity";residence.id="study-residenceCity";
+            for(const [value,title]of [["",text.follow],...root.JSGHousingData.cities.map(city=>[city,catalog.cityLabel(city,lang)])])residence.add(new Option(title,value));
+            residence.value=state.residenceCity;label.append(residence);form.querySelectorAll('fieldset')[1].querySelector('.study-fields').prepend(label);
+        }
         const housingGuide = root.JSGHousingGuide?.mount(housingHost, {
-            city: state.city, months: state.months, housing: state.housing, rent: state.rent, school: currentSchool(), language: lang,
+            city: state.residenceCity||state.city, months: state.months, housing: state.housing, rent: state.rent, school: state.residenceCity&&state.residenceCity!==state.city?null:currentSchool(), language: lang,
             onApply(value) {
                 state.housing = value.housing; state.rent = value.rent;
-                state.housingReference = root.JSGHousingData.reference(value.reference, state);
+                state.housingReference = root.JSGHousingData.reference(value.reference, {...state,city:state.residenceCity||state.city});
                 form.elements.housing.value = state.housing; form.elements.rent.value = state.rent;
                 update(); onChange({ ...state }, c.changed, c.storage);
             }
@@ -184,7 +191,7 @@
             updateDuration();
             form.querySelector("[data-date-later]").hidden = !state.start;
             const chosen = Boolean(state.school);
-            housingGuide?.update({ city: state.city, months: state.months, housing: state.housing, rent: state.rent, school: currentSchool() });
+            housingGuide?.update({ city: state.residenceCity||state.city, months: state.months, housing: state.housing, rent: state.rent, school: state.residenceCity&&state.residenceCity!==state.city?null:currentSchool() });
             inquiry?.update();
             continuation?.update();
             root.JSGRoutePath?.renderCalendar(academicCalendar, answers, state, lang, months => {
@@ -221,13 +228,14 @@
             const field = event.target;
             if (!field.name) return;
             const key = field.name;
-            if (["rent", "housing", "city", "school"].includes(key)) state.housingReference = null;
+            if (["rent", "housing", "city", "school", "residenceCity"].includes(key)) state.housingReference = null;
             if (budgetControls?.change(field)) { update(); onChange({ ...state }, c.changed, c.storage); return; }
             state[key] = moneyKeys.includes(key) || ["months", "reserve"].includes(key) ? numeric(field.value) : field.value;
+            if(key==="residenceCity"){state.rent=null;state.setup=null;form.elements.rent.value="";form.elements.setup.value="";}
             if (key === "school") state.confirmed = Boolean(state.school && cities(currentSchool()).includes(state.city));
             if (key === "city") {
                 state.school = ""; state.confirmed = false;
-                state.rent = state.city === "Tokyo" ? 57000 : 41000;
+                if(!state.residenceCity)state.rent = state.city === "Tokyo" ? 57000 : 41000;
                 schoolOptions();
             }
             if (["school", "city"].includes(key)) schoolLink();

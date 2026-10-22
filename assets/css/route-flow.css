@@ -32,6 +32,24 @@
 .route-guided .study-tools p { display: none; }
 .route-guided[data-flow-stage="2"] .study-config > fieldset:first-child { display: none; }
 .route-guided .flow-off { display: none !important; }
+.route-journey .flow-progress { grid-template-columns: repeat(5,minmax(0,1fr)); }
+.route-journey[data-flow-stage="3"] .study-config > fieldset:first-child,
+.route-journey[data-flow-stage="4"] .study-config > fieldset:first-child { display: none; }
+.journey-path, .journey-home, .journey-profession { padding: 22px; margin: 18px 0; border: 1px solid var(--ui-line); border-radius: 18px; background: var(--ui-soft); min-width: 0; }
+.journey-path ol { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(230px,100%),1fr)); padding: 0; gap: 16px; list-style: none; counter-reset: journey; }
+.journey-path li { counter-increment: journey; border-left: 3px solid var(--ui-accent); padding: 10px 14px; }
+.journey-path li::before { content: counter(journey,decimal-leading-zero); display: block; color: var(--ui-accent); font-weight: 700; margin-bottom: 8px; }
+.journey-path strong, .journey-path span { display: block; overflow-wrap: anywhere; }
+.journey-path span { color: var(--ui-muted); margin-top: 8px; line-height: 1.6; }
+.journey-home label { display: grid; gap: 8px; min-width: 0; }
+.journey-home input, .journey-home select { width: 100%; min-width: 0; box-sizing: border-box; padding: 12px; min-height: 46px; font: inherit; color: var(--ui-ink); background: var(--ui-surface); border: 1px solid var(--ui-line); border-radius: 10px; }
+.journey-home input[aria-invalid="true"] { border-color: #ef879c; }
+.journey-move, .journey-period { padding: 14px; border-left: 3px solid var(--ui-accent); line-height: 1.6; }
+.journey-profession p { line-height: 1.65; }
+.journey-attention { outline: 2px solid #ef879c; outline-offset: 3px; animation: journey-shake .32s ease-in-out; }
+@keyframes journey-shake { 25%,75% { transform: translateX(-4px); } 50% { transform: translateX(4px); } }
+@media(prefers-reduced-motion:reduce) { .journey-attention { animation:none; } }
+@media(max-width:700px) { .route-journey .flow-progress { grid-template-columns:repeat(2,minmax(0,1fr)); } .route-journey .flow-progress button:last-child { grid-column:1 / -1; } .journey-home,.journey-path,.journey-profession { padding:16px; } }
 .route-guided .study-plan > .route-result-actions { margin: 20px 0 28px; padding: 18px; border-radius: 14px; background: var(--ui-soft); }
 .overview-clarifications { margin: 18px 0; padding: 14px 16px; border: 1px solid var(--ui-line); border-radius: 12px; }
 .overview-clarifications > summary { font-size: 1rem; line-height: 1.6; cursor: pointer; overflow-wrap: anywhere; }
@@ -50,6 +68,9 @@
   .flow-details > :not(summary) { padding: 14px; }
 }
 @media print {
+  .route-journey[data-flow-stage="3"] .study-config > fieldset:first-child,
+  .route-journey[data-flow-stage="4"] .study-config > fieldset:first-child { display: block; }
+  .journey-attention { outline: none; animation: none; }
   .route-guided .flow-off, .route-guided[data-flow-stage="2"] .study-config > fieldset:first-child { display: block !important; }
   .flow-progress, .flow-controls, .flow-heading, .flow-hint { display: none !important; }
   .flow-details { border: 0; }

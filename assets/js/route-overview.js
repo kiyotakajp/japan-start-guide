@@ -27,7 +27,9 @@
         else if (budget.missing.length) action = "expenses";
         else if (path?.missing?.length) action = "second";
         else if (!budget.dateKnown) action = "dates";
-        return { goal: answers.goal || "study", first, budget, path, issues, action, total: path ? path.total : budget?.total ?? null, totalLow: path ? path.totalLow ?? null : budget?.totalLow ?? null, complete: path ? path.complete : budget?.complete || false };
+        const journey=root.JSGJourneyPlan?.calculate({...answers,studyPlan:state});
+        if(journey?.missing.length&&!["school","dates","second"].includes(action))action="journey";
+        return { goal: answers.goal || "study", first, budget, path, issues, action, journey, total: journey?journey.total:path ? path.total : budget?.total ?? null, totalLow: journey?journey.totalLow:path ? path.totalLow ?? null : budget?.totalLow ?? null, complete: journey?journey.complete:path ? path.complete : budget?.complete || false };
     }
     const node = (tag, text, cls) => { const el = document.createElement(tag); if (text !== undefined) el.textContent = text; if (cls) el.className = cls; return el; };
     const clarity={
@@ -75,6 +77,7 @@
         const secondReserve = path ? path.second - path.tuitionHigh - path.life - (path.state.transition ?? 0) : 0;
         const secondReserveLow = path ? path.secondLow - path.tuitionLow - path.life - (path.state.transition ?? 0) : 0;
         add("reserve", data.budget.contingencyLow + secondReserveLow, data.budget.contingency + secondReserve, !data.complete);
+        if(data.journey){for(const line of data.journey.lines)add(line.group,line.low,line.high);add("reserve",data.journey.reserve,data.journey.reserve,!data.journey.complete);}
         return [...groups.values()];
     }
     const cityImages = new Set(["tokyo", "kyoto", "osaka", "fukuoka", "sapporo", "okinawa", "nara", "kanazawa", "hiroshima", "hakone"]);
@@ -84,6 +87,7 @@
     }
     function mount(result, controller, language, answers = {}, busy = () => false, applyAlternative) {
         const c = copy[language] || copy.ru;
+        const j = root.JSGJourneyPlan?.copy[language];
         const v = visual[language] || visual.ru;
         const section = node("section", undefined, "route-overview"); section.id = "route-overview"; section.setAttribute("aria-labelledby", "route-overview-heading");
         const title = node("h2", c.title); title.id = "route-overview-heading"; title.tabIndex = -1; section.append(title);
@@ -116,8 +120,9 @@
             if (busy()) return;
             if (data.action === "school") { root.JSGRouteFlow.go(0); reveal(result.querySelector("#study-school")); }
             else if (data.action === "dates") { root.JSGRouteFlow.go(1); reveal(result.querySelector("#study-start")); }
-            else if (data.action === "second") reveal(result.querySelector(data.path?.status === "overlap" || data.path?.status === "invalid" ? '[name="continuation-start"]' : data.path?.status === "choose" ? '[name="continuation-school"]' : '.continuation-costs'));
-            else if (data.action === "expenses") reveal(result.querySelector(`[name="${data.budget.missing[0]}"], [name="budget-${data.budget.missing[0]}"]`) || result.querySelector("[data-flow-expenses]"));
+            else if (data.action === "journey") {root.JSGRouteFlow.go(3);reveal(result.querySelector('.journey-home:not([hidden])'));}
+            else if (data.action === "second") {if(j)root.JSGRouteFlow.go(data.path?.status==='ready'?3:2);reveal(result.querySelector(data.path?.status === "overlap" || data.path?.status === "invalid" ? '[name="continuation-start"]' : data.path?.status === "choose" ? '[name="continuation-school"]' : '.continuation-costs'));}
+            else if (data.action === "expenses") {if(j)root.JSGRouteFlow.go(3);reveal(result.querySelector(`[name="${data.budget.missing[0]}"], [name="budget-${data.budget.missing[0]}"]`) || result.querySelector("[data-flow-expenses]"));}
             else if (data.action === "request") reveal(result.querySelector(".school-inquiry"));
             else if (result.querySelector('[data-study-choice], [data-language-programmes]')) reveal(result.querySelector('[data-study-choice] button, [data-language-programmes] a'));
             else result.querySelector(".route-next a")?.click();
@@ -132,7 +137,7 @@
             const state = controller?.state(); data = model(state, answers);
             section.hidden = Boolean(controller && !controller.selected());
             const preliminary = data.budget && !data.budget.dateKnown;
-            const actionText = preliminary && data.action === "dates" ? dateCopy[language].later : data.generic ? (result.querySelector('[data-study-choice], [data-language-programmes]') ? compact?.explore : result.querySelector(".route-next a span")?.textContent) || c.genericNext : c[data.action];
+            const actionText = data.action==="journey"?j.review:preliminary && data.action === "dates" ? dateCopy[language].later : data.generic ? (result.querySelector('[data-study-choice], [data-language-programmes]') ? compact?.explore : result.querySelector(".route-next a span")?.textContent) || c.genericNext : c[data.action];
             next.disabled = print.disabled = busy(); next.textContent = actionText;
             const fragment = document.createDocumentFragment();
             const purpose = node("p", c[data.goal] || c.study, "overview-purpose"); fragment.append(purpose);
@@ -155,7 +160,7 @@
                 if (career) {
                     if (career.sector) body.append(node("p", career.sector, "overview-sector"));
                     const careerCopy = root.JSGStudyCareer.copy[language];
-                    dates.textContent = `${careerCopy.after}: ${career.end ? date(career.end) : careerCopy.unknownDate}`;
+                    dates.textContent = data.journey?.work ? `${j.budgetPeriod}: ${date(data.journey.work.start)} → ${date(data.journey.work.end)} · ${data.journey.work.months} ${c.month}` : `${careerCopy.after}: ${career.end ? date(career.end) : careerCopy.unknownDate}`;
                     body.append(dates, node("p", v.intention, "overview-intention"));
                     const timing = node("details", undefined, "overview-career-timing"); timing.append(node("summary", c.when), node("p", careerCopy.timing)); body.append(timing);
                 } else {
@@ -170,7 +175,7 @@
                     button.addEventListener("click", () => {
                         if (busy()) return;
                         if (edit === "first") { root.JSGRouteFlow.go(0); reveal(result.querySelector("#study-school")); }
-                        else reveal(result.querySelector(edit === "second" ? '[name="continuation-school"]' : ".study-career"));
+                        else {if(j)root.JSGRouteFlow.go(2);reveal(result.querySelector(edit === "second" ? '[name="continuation-school"]' : ".study-career"));}
                     }); links.append(button);
                 }
                 if (url && /^https:\/\//.test(url)) { const link = node("a", language === "ru" ? "Сайт учебного заведения ↗" : language === "jp" ? "学校公式サイト ↗" : "Institution website ↗"); link.href = url; link.target = "_blank"; link.rel = "noopener noreferrer"; links.append(link); }
@@ -191,7 +196,8 @@
             }
             const career=root.JSGStudyCareer?.summary(state,answers,language);
             if(career) {
-                leg({name: career.path, city: career.career.city === "any" ? career.city : career.career.city, type: "work", edit: "career", career});
+                const profession=root.JSGRouteLanguages?.workLabel(career.career.regions,language);
+                leg({name: profession?`${career.path} · ${profession}`:career.path, city: career.career.city === "any" ? career.city : career.career.city, type: "work", edit: "career", career});
             }
             legs.dataset.count = String(legs.children.length);
             fragment.append(legs);
@@ -199,15 +205,23 @@
             const costs = node("dl", undefined, "overview-money");
             const cost = (label, value) => { const cell = node("div"); cell.append(node("dt", label), node("dd", value)); costs.append(cell); compactCosts.push({label, value}); };
             if (data.generic) { cost(c.total, c.unknown); if (answers.budget !== null && Number.isFinite(answers.budget)) cost(c.available, money(answers.budget)); }
-            else { cost(data.budget&&!data.budget.complete?clarity[language].start:c.start, amount(data.budget?.startupLow, data.budget?.startup)); cost(data.complete ? career?root.JSGStudyCareer.copy[language].studyMoney:c.total : c.partial, amount(data.totalLow, data.total)); }
+            else { cost(data.budget&&!data.budget.complete?clarity[language].start:c.start, amount(data.budget?.startupLow, data.budget?.startup)); cost(data.complete ? data.journey?j.total:career?root.JSGStudyCareer.copy[language].studyMoney:c.total : c.partial, amount(data.totalLow, data.total)); }
+            if(data.journey?.fundingGap!==null&&data.journey?.fundingGap!==undefined)cost({ru:"Осталось накопить на весь путь",en:"Still to save for the whole path",jp:"全ルートの追加貯蓄額"}[language],money(data.journey.fundingGap));
             fragment.append(costs);
             if (data.budget?.tuition.status === "unknown") {
                 const missingTuition = { ru: "Стоимость обучения пока неизвестна и в эти суммы не включена.", en: "Tuition is still unknown and is not included in these amounts.", jp: "学費は未確認のため、この金額には含まれていません。" };
                 fragment.append(node("p", missingTuition[language], "overview-note overview-missing-tuition"));
             }
-            if (affordability) { affordability.update(); fragment.append(affordability.section); }
+            if (affordability && !data.journey?.work) { affordability.update(); fragment.append(affordability.section); }
             if(!data.generic)fragment.append(node("p",clarity[language][data.complete?"estimate":"partial"],"overview-note"));
-            if(career)fragment.append(node("p",career.note,"overview-note"));
+            if(data.journey)fragment.append(node("p",j.budgetNote,"overview-note"));else if(career)fragment.append(node("p",career.note,"overview-note"));
+            if(data.journey?.transitions.length){
+                const moves=node('section',undefined,'journey-transitions');moves.append(node('h3',j.additional));
+                const list=node('ol');
+                for(const move of data.journey.transitions){const li=node('li');li.append(node('strong',`${move.from||'—'} → ${move.to||'—'} · ${date(move.start)}`),node('p',`${j.moving}: ${move.moving===null?j.unknown:money(move.moving)} · ${j.setup}: ${move.setup===null?j.unknown:money(move.setup)}`));list.append(li);}
+                if(data.journey.work?.gapMonths>0){const li=node('li',`${j.gap}: ${data.journey.work.gapMonths} ${c.month} · ${money(data.journey.work.gap)}`);list.append(li);}
+                moves.append(list);fragment.append(moves);
+            }
             const groups = breakdown(data);
             if (groups.length) {
                 const chart = node("section", undefined, "overview-breakdown"); chart.setAttribute("aria-labelledby", "overview-breakdown-heading");
@@ -237,6 +251,7 @@
             clarifications.open=Boolean(data.path && data.path.status!=="ready" || data.first && !data.budget);
             const issues = node("ul", undefined, "overview-issues");
             for (const item of data.issues) issues.append(node("li", `${item.stage ? `${c[`stage${item.stage}`]}: ` : ""}${c.items[item.key] || c[item.key] || c.unknown}`));
+            for(const item of data.journey?.missing||[])issues.append(node('li',`${item.stage?`${j[item.stage]}: `:''}${j[item.key]||c.unknown}`));
             if (data.path && data.path.status !== "ready") issues.append(node("li", data.path.status === "overlap" ? c.overlap : data.path.status === "invalid" ? c.invalid : data.path.status === "dates" ? dateCopy[language].path : c.chooseSecond));
             if (data.first && !data.budget) issues.append(node("li", c.invalid));
             if (!data.generic && (data.budget?.tuition.status !== "official" || data.path)) issues.append(node("li", c.estimates));
@@ -245,7 +260,7 @@
             content.replaceChildren(fragment);
             if (brief) root.JSGRouteLanguages.summary(brief, {
                 language, paths, costs: compactCosts,
-                note: data.generic ? c.generic : [clarity[language][data.complete ? 'estimate' : 'partial'], career?.note].filter(Boolean).join(' '),
+                note: data.generic ? c.generic : [clarity[language][data.complete ? 'estimate' : 'partial'], data.journey?j.budgetNote:career?.note].filter(Boolean).join(' '),
                 pending: [
                     data.path && data.path.status !== 'ready' ? data.path.status === 'overlap' ? c.overlap : data.path.status === 'invalid' ? c.invalid : data.path.status === 'dates' ? dateCopy[language].path : c.chooseSecond : '',
                     data.budget?.tuition.status === 'unknown' ? content.querySelector('.overview-missing-tuition')?.textContent : '',
