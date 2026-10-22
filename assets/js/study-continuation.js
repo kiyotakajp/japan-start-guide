@@ -20,6 +20,7 @@
         const city = locations.includes(value?.city) ? value.city : locations.includes(first.city) ? first.city : "";
         const school = list.find(s => s.id === value?.school && root.JSGStudyPlan.cities(s).includes(city));
         const state = { version: 1, enabled: value?.enabled === true, type, city, school: school?.id || "", months: [12, 24, 36, 48, 60, 72].includes(Number(value?.months)) ? Number(value.months) : type === "university" ? 48 : 24, start: month(value?.start) ? value.start : "" };
+        if (value?.admissionBasis === `admission:school9:${type}`) state.admissionBasis = value.admissionBasis;
         for (const key of fields) state[key] = number(value?.[key]);
         if (!value) { state.rent = city === "Tokyo" ? 57000 : 41000; state.living = 64000; }
         if (!school) { state.fullTuition = null; state.laterAnnual = null; }
@@ -70,7 +71,7 @@
         return { version: 1, status: "ready", complete, missing, state, schoolId: school.id, name: root.JSGGuideCatalog.campusName(school, state.city), firstBudget, secondLow, second, tuitionLow, tuitionHigh, reference, monthly, life, gapMonths, gapCost, end, totalLow, total, gap: complete && funds !== null ? Math.max(0, total - funds) : null, hypothetical: state.fullTuition === null && state.months > 12 && state.laterAnnual !== null };
     }
     const escape = value => String(value).replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch]);
-    function mount(section, first, language, notify) {
+    function mount(section, first, language, notify, profile = {}) {
         const c = copy[language] || copy.ru;
         const state = first.continuation = normalize(first.continuation, first);
         const host = document.createElement("section"); host.className = "study-continuation"; host.id = "study-continuation";
@@ -80,6 +81,10 @@
         host.innerHTML = `<h3>${escape(c.title)}</h3><fieldset class="continuation-toggle"><label><input type="checkbox" name="continuation-enabled"${state.enabled ? " checked" : ""}> ${escape(c.enable)}</label></fieldset><div data-continuation-content><p>${escape(c.intro)}</p><fieldset><div class="study-fields">${select("type", [["college", c.college], ["university", c.university]])}${select("city", [])}<div class="study-wide">${select("school", [])}</div>${select("months", [12, 24, 36, 48, 60, 72].map(n => [n, `${n} ${c.unit}`]))}<label>${escape(c.start)}<input name="continuation-start" type="month" min="2000-01" max="2099-12" value="${escape(state.start)}"></label></div><button type="button" class="btn btn-secondary" data-continuation-april>${escape(c.suggest)}</button><p>${escape(c.calendarNote)}</p><p data-continuation-empty></p><details class="continuation-costs"><summary>${escape(c.costs)}</summary><p>${escape(c.feeNote)}</p><div class="study-fields">${fields.map(input).join("")}</div><p>${escape(c.sampleNote)}</p></details></fieldset><div class="continuation-result" aria-live="polite"></div><div class="continuation-requirements"></div></div>`;
         (section.querySelector(".school-inquiry") || section.querySelector(".study-budget")).after(host);
         const el = key => host.querySelector(`[name="continuation-${key}"]`);
+        const education = document.createElement("div"); education.dataset.continuationEducation = "";
+        host.querySelector(".continuation-toggle").after(education);
+        const admission = () => ({ ...profile, goal: "study", studyTarget: state.type, educationBasis: state.admissionBasis || profile.educationBasis });
+        const blocked = () => Boolean(root.JSGRouteLanguages?.educationState?.(admission()).blocked);
         for (const key of ["type", "months"]) el(key).value = state[key];
         function options() {
             const list = schools(state.type), cities = [...new Set(list.flatMap(root.JSGStudyPlan.cities))].sort();
@@ -93,6 +98,15 @@
         const range = (low, high) => low === high ? currency(high) : `${currency(low)} – ${currency(high)}`;
         function update() {
             host.hidden = !eligible(first);
+            if (profile.education === "school9" && root.JSGRouteLanguages?.educationNotice) {
+                root.JSGRouteLanguages.educationNotice(education, admission(), language, action => {
+                    if (action !== "review") return;
+                    state.admissionBasis = root.JSGRouteLanguages.educationState(admission()).token;
+                    update(); notify({ ...first }, c.saved, c.storage);
+                });
+                if (blocked()) state.enabled = false;
+                el("enabled").disabled = blocked(); el("enabled").checked = state.enabled;
+            }
             host.querySelector("[data-continuation-content]").hidden = !state.enabled;
             if (host.hidden || !state.enabled) return;
             const target = host.querySelector(".continuation-result"), facts = host.querySelector(".continuation-requirements");
@@ -108,6 +122,7 @@
         function changed(event) {
             const field = event.target, key = field.name?.replace(/^continuation-/, "");
             if (!key) return;
+            if (key === "enabled" && field.checked && blocked()) { field.checked = false; update(); return; }
             if (key === "enabled") { state.enabled = field.checked; if (state.enabled && !state.start) { state.start = suggestedStart(first); el("start").value = state.start; } }
             else state[key] = fields.includes(key) || key === "months" ? number(field.value) : field.value;
             if (["type", "city", "school", "months", "start"].includes(key)) { state.fullTuition = null; state.laterAnnual = null; el("fullTuition").value = ""; el("laterAnnual").value = ""; }

@@ -1,9 +1,10 @@
 import type { Language } from './languages';
+import { educationCopy, educationNote } from './education';
 
 export type ProfileField = 'age' | 'education' | 'experience' | 'companions' | 'travelStyle';
 export interface ProfileAnswers {
   goal?: string; age?: string; education?: string; experience?: string; companions?: string;
-  travelStyle?: string; tripDays?: number | null; tripDaysUnknown?: boolean; studyTarget?: string;
+  travelStyle?: string; tripDays?: number | null; tripDaysUnknown?: boolean; studyTarget?: string; workTarget?: string; educationBasis?: string;
 }
 export const isProfileField = (name: string): name is ProfileField => ['age', 'education', 'experience', 'companions', 'travelStyle'].includes(name);
 export const profileCopy = {
@@ -63,7 +64,10 @@ export const profileCopy = {
 export function profileOptions(name: string, lang: Language, base: readonly (readonly [string, string])[] | undefined) {
   if (!isProfileField(name) || !base) return undefined;
   const c = profileCopy[lang];
-  const existing = base.map(([id, label]): [string, string] => [id, name === 'experience' && id === 'up2' ? c.experienceShort : label]);
+  const e = educationCopy[lang];
+  const existing = base.flatMap(([id, label]): [string, string][] => name === 'education' && id === 'school'
+    ? [['school9', e.school9], ['school11', e.school11], ['school12', e.school12], ['school', e.school]]
+    : [[id, name === 'education' && id === 'college' ? e.college : name === 'experience' && id === 'up2' ? c.experienceShort : label]]);
   const extra: [string, string][] = name === 'education' ? [['studying', c.studying], ['other', c.other], ['unknown', c.educationSkip]]
     : [[name === 'travelStyle' ? 'any' : 'unknown', name === 'age' ? c.ageSkip : name === 'experience' ? c.experienceSkip : name === 'travelStyle' ? c.undecidedTrip : c.unknown]];
   return [...existing, ...extra];
@@ -76,6 +80,7 @@ export const needsStudyChoice = (a: ProfileAnswers, languagePreparation: boolean
 export function profileNotes(a: ProfileAnswers, lang: Language): string[] {
   const c = profileCopy[lang];
   return [
+    a.goal !== 'travel' ? educationNote(a, lang) : '',
     a.goal !== 'travel' && educationUnspecified(a.education) ? c.notes.education : '',
     ['work', 'move'].includes(a.goal ?? '') && a.experience === 'unknown' ? c.notes.experience : '',
     a.companions === 'unknown' ? c.notes.companions : '',

@@ -105,6 +105,7 @@ async function completeRoute(context, answers = {}) {
         } else if (name === 'languageSchool' && value !== 'later') {
             [...document.querySelectorAll('[data-quiz-school]')].find(button => button.dataset.quizSchool === value).click();
         } else setValue(window, document.querySelector(`[name="${name}"]`), String(value));
+        if (name === 'education' && answers.educationReview) document.querySelector('[data-education-action="review"]').click();
         if (["japanese", "studyTeaching"].includes(name) && answers.languagePath && !document.getElementById('routeLanguageAdvice').classList.contains('quiz-off')) document.querySelector(`#routeLanguageAdvice [data-language-path="${answers.languagePath}"]`).click();
         // The language-preparation CTA itself advances the current question.
         if (document.getElementById("routeForm").dataset.quizQuestion === name) document.getElementById("routeNext").click();
@@ -287,7 +288,7 @@ test('compact travel and work results guide to real controls without saving or r
     assert.equal(d.activeElement.id, 'journey-days');
     assert.equal(JSON.parse(trip.window.localStorage.getItem('jsgPersonalRouteResultV1')).tripPlan.days, null);
     const work = await fixture(); t.after(() => work.dom.window.close());
-    await completeRoute(work, { goal: 'work', workTarget: 'company', japanese: 'n2', education: 'unknown', experience: 'unknown' });
+    await completeRoute(work, { goal: 'work', workTarget: 'company', japanese: 'n2', education: 'unknown', educationReview: true, experience: 'unknown' });
     const wd = work.document;
     wd.querySelector('.work-plan .trip-tabs button:nth-child(3)').click();
     const wb = wd.querySelector('[data-result-summary]');

@@ -216,6 +216,7 @@
 
     function validateStep({ choosingPreparation = false } = {}) {
         if (!choosingPreparation && !quiz.validatePreparation()) return false;
+        if (!quiz.validateEducation()) return false;
         const fields = quiz.fields().filter((field) => !field.disabled && field.required);
         const invalid = fields.find((field) => field.type === "radio" ? !form.elements[field.name].value : !field.value || !field.checkValidity());
         if (!invalid) return true;
@@ -231,6 +232,9 @@
             goal: values.goal,
             age: values.age,
             education: values.education || "",
+            educationBasis: values.educationBasis || "",
+            educationWorkTarget: values.goal === "study" && values.educationWorkTarget === "company" ? "company" : "",
+            educationInstitution: values.educationInstitution || "",
             japanese: values.japanese || "",
             ...JSGRouteLanguages.normalize(values),
             studyTarget: values.studyTarget || "undecided",
@@ -252,6 +256,17 @@
             answers.languageSchool = selected?.value || (values.languageSchool === "later" ? "later" : "");
             if (selected && selected.city.toLowerCase() === answers.city) {
                 answers.studyPlan = { ...JSGStudyPlan.normalize(undefined, answers, JSGGuideCatalog), school: selected.school.id, city: selected.city, confirmed: true };
+            }
+        }
+        if (answers.educationWorkTarget === "company") {
+            answers.careerPlan = JSGStudyCareer.normalize({ enabled: true, workTarget: "company" });
+            const chosen = JSGRouteQuiz.selectedInstitution(values.educationInstitution, answers.studyTarget);
+            if (chosen && !JSGRouteLanguages.educationState(answers).blocked) {
+                if (answers.studyPlan?.confirmed) {
+                    answers.studyPlan.continuation = JSGStudyContinuation.normalize({ enabled: true, type: answers.studyTarget, school: chosen.school.id, city: chosen.city }, answers.studyPlan, answers.studyTarget);
+                } else if (answers.languagePath !== "school") {
+                    answers.studyPlan = JSGStudyPlan.normalize({ school: chosen.school.id, city: chosen.city, confirmed: true, months: answers.studyTarget === "university" ? 48 : 24 }, answers, JSGGuideCatalog);
+                }
             }
         }
         return answers;
@@ -902,7 +917,24 @@
         // Never turn an unchosen date into an apparently confirmed arrival month.
     }
 
+    form.addEventListener("educationStudy", event => {
+        if (!["college", "university"].includes(event.detail) || form.elements.goal.value !== "work" || form.elements.workTarget.value !== "company") return;
+        form.elements.educationWorkTarget.value = "company";
+        form.elements.educationBasis.value = "";
+        form.elements.educationInstitution.value = "";
+        form.elements.goal.value = "study";
+        form.elements.studyTarget.value = event.detail;
+        // Preserve completed education and any explicitly selected language school.
+        form.elements.studyTeaching.value ||= "japanese";
+        form.elements.english.value ||= "unknown";
+        updateProfiles(); quiz.restore(JSGRouteLanguages.considersEnglish(getAnswers()) ? "studyTeaching" : "educationInstitution"); quiz.focus(); error.hidden = true; saveDraft();
+    });
     form.addEventListener("change", (event) => {
+        if (["goal", "studyTarget", "workTarget", "education"].includes(event.target.name)) {
+            form.elements.educationBasis.value = "";
+            form.elements.educationInstitution.value = "";
+        }
+        if (["goal", "workTarget"].includes(event.target.name)) form.elements.educationWorkTarget.value = "";
         if (["budget", "targetDate", "tripDays"].includes(event.target.name)) {
             form.elements[{budget:'budgetUnknown',targetDate:'targetUnknown',tripDays:'tripDaysUnknown'}[event.target.name]].value = "false";
         }

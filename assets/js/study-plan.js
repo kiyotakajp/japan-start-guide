@@ -101,7 +101,7 @@
         quickReceipt.after(academicCalendar);
         const currentSchool = () => list.find(x => x.id === state.school) || list[0];
         const inquiry = root.JSGSchoolInquiry?.mount(section, () => state, answers, lang);
-        const continuation = root.JSGRouteLanguages?.considersEnglish(answers) ? null : root.JSGStudyContinuation?.mount(section, state, lang, onChange);
+        const continuation = root.JSGRouteLanguages?.considersEnglish(answers) ? null : root.JSGStudyContinuation?.mount(section, state, lang, onChange, answers);
         const displayName = school => school.id ? catalog.campusName(school, state.city) : choices.school;
         const picker = document.createElement("p"); picker.className = "study-selection-status"; picker.setAttribute("role", "status");
         const confirm = document.createElement("button"); confirm.type = "button"; confirm.className = "btn btn-secondary"; confirm.textContent = choices.confirm;
