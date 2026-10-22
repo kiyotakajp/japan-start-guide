@@ -14,8 +14,9 @@
     function model(state, answers = {}) {
         if (!state) return { goal: answers.goal, generic: true, total: null, complete: false, action: "genericNext", issues: [] };
         const first = root.JSGStudyPlan.schools(root.JSGGuideCatalog).find(s => s.id === state.school);
-        const budget = first && state.confirmed ? root.JSGRouteBudget.calculate(state, first) : null;
-        const path = root.JSGStudyContinuation?.calculate(state);
+        const journey=root.JSGJourneyPlan?.calculate({...answers,studyPlan:state});
+        const budget = journey?.budget || (first && state.confirmed ? root.JSGRouteBudget.calculate(state, first) : null);
+        const path = journey?.path || root.JSGStudyContinuation?.calculate(state);
         const issues = (budget?.missing || []).map(key => ({ stage: 1, key }));
         if (path?.status === "ready") for (const key of path.missing) issues.push({ stage: 2, key });
         if (path?.status === "ready" && path.gapCost === null) issues.push({ key: "gap" });
@@ -27,7 +28,6 @@
         else if (budget.missing.length) action = "expenses";
         else if (path?.missing?.length) action = "second";
         else if (!budget.dateKnown) action = "dates";
-        const journey=root.JSGJourneyPlan?.calculate({...answers,studyPlan:state});
         if(journey?.missing.length&&!["school","dates","second"].includes(action))action="journey";
         return { goal: answers.goal || "study", first, budget, path, issues, action, journey, total: journey?journey.total:path ? path.total : budget?.total ?? null, totalLow: journey?journey.totalLow:path ? path.totalLow ?? null : budget?.totalLow ?? null, complete: journey?journey.complete:path ? path.complete : budget?.complete || false };
     }

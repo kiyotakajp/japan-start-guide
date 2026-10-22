@@ -75,3 +75,18 @@
   .flow-progress, .flow-controls, .flow-heading, .flow-hint { display: none !important; }
   .flow-details { border: 0; }
 }
+/* Inherited route context stays readable; only housing type is a primary control. */
+.journey-auto-housing { margin: 1.5rem 0; }
+.journey-housing-cards { display: grid; gap: 1.25rem; }
+.journey-housing-card { border: 1px solid var(--border, #414e73); border-radius: 18px; padding: clamp(18px,3vw,28px); background: var(--bg-secondary, #222a43); }
+.journey-housing-card h4 { margin: 0 0 .7rem; font-size: 1.18rem; }
+.journey-housing-card label { display: grid; gap: .5rem; max-width: 420px; }
+.journey-housing-card select { width: 100%; min-height: 46px; background: #192137; color: #f0efff; border: 1px solid #a89eff; border-radius: 10px; padding: .6rem .8rem; font: inherit; }
+.journey-housing-card select:focus-visible { outline: 3px solid #d8acff; outline-offset: 3px; }
+.journey-housing-card .study-breakdown { margin: 1rem 0; }
+.journey-housing-card .study-breakdown > div:last-child { font-weight: 700; color: #e8c0ff; }
+.journey-housing-card dd { text-align: right; white-space: nowrap; }
+.journey-housing-card > a, .journey-auto-housing > details > a { display: inline-block; margin: .6rem 1rem .6rem 0; }
+.journey-housing-total { padding: 1.2rem; border-radius: 14px; background: #313453; border: 1px solid #a89eff; font-size: 1.15rem; font-weight: 700; }
+@media(max-width:600px) { .journey-housing-card .study-breakdown > div { gap: .7rem; } .journey-housing-card .study-breakdown dt { font-size: .85rem; } }
+@media print { .journey-auto-housing { display: none !important; } .journey-housing-card { background: white; color: black; break-inside: avoid; } .journey-housing-card .study-breakdown > div:last-child { color: black; } }

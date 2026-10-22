@@ -91,9 +91,57 @@ advice, or a binding landlord payment schedule.
   the account and checked city, duration, housing type and source display.
   No production account data, mail settings or database schema was changed.
 
+## Automatic journey housing — added 2026-10-22
+
+`journey-housing.js` derives housing cities, dates and durations from the chosen
+route, including language school → further study → work. There is no independent
+residence-city selector. Users choose a housing type; the optional post-study
+buffer defaults to three months. College and university use standard planning
+scenarios of 24 and 48 months, not a claim about every programme.
+
+The next study stage automatically suggests the first April on or after the
+language period ends. This follows subsequent first-stage date/duration edits.
+An explicitly changed intake is retained. The post-study buffer starts when the
+last study stage ends. Missing dates remain unknown; no present-day substitution.
+
+Housing projections use an applicable operator example (including labelled
+starting prices), otherwise the JASSO 2023 regional reference, or the national
+¥41,000 fallback. Editorial multipliers are dorm 1, share 1.2, apartment 1.6,
+rounded up to ¥1,000. These are **not market statistics by housing type**.
+Existing fee/utility planning scenarios below supply midpoint assumptions.
+Apartment renewal is an explicit allowance of one rent + ¥15,000 after each
+completed 24 months if staying longer. Each stage assumes a new tenancy.
+Dorm availability and maximum tenancy must be confirmed separately.
+
+Housing total = monthly rent/utilities/management × months + one-off fees +
+deposit + renewals. The move-in amount includes month one but is a **subset** of
+that total. Deposits are cash requirements, not assumed refunds. Tuition, food,
+health cover and flights are not included in the housing-only card.
+
+The full journey projects these housing amounts into the existing study models:
+rent includes management, the old ¥8,000 utility allowance is replaced (or the
+explicit utilities category is replaced), not added twice. First-stage setup
+is replaced with housing setup/renewal. Second/work setup and moving are added
+once. Legacy manual housing amounts remain stored but are not used in the new
+scenario; the UI explains this. Legacy second-stage transition extras are not
+counted until confirmed/edited as exams/documents only (`transitionScope: exams`),
+excluding the separately calculated move. They remain unknown, not zero, before
+that confirmation. A compact housing-price snapshot is saved with the report.
+
+Moving assumptions were reviewed against
+[SUUMO's own single-person moving comparison](https://hikkoshi.suumo.jp/soba/type_tanshin/)
+on 2026-10-22. The page gives normal/peak-season averages by distance and load,
+not guaranteed limits. Our rounded budget is ¥50–60k within a neighbouring-city
+group, ¥100–115k otherwise; February–April or an unknown month uses the higher
+value. Passenger travel is an additional editorial allowance of ¥5k/¥30k.
+Same city means zero **intercity** shipping/travel, not guaranteed free local
+moving. Islands, load, special services, local moving, internet installation and
+exit fees need separate quotations. No operator's advertised minimum is treated
+as a guaranteed total or ceiling. Future inflation is not projected.
+
 ## Additional-cost scenarios — added 2026-09-13
 
-These are explicitly **planning assumptions**, not city-level statistics or
+The standalone housing calculator uses these explicitly **planning assumptions**, not city-level statistics or
 confirmed bills. No assumptions overwrite a saved route. The UI shows ranges and
 an optional button fills only blank calculator fields with their midpoints.
 User-entered values (including zero) are preserved. Only rent can transfer to the

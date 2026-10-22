@@ -768,9 +768,11 @@
         if (studyController && window.JSGStudyContinuation) metadata.studyPathBudget = JSGStudyContinuation.calculate(snapshot.studyPlan);
         if (studyController && snapshot.goal==="study" && window.JSGJourneyPlan) {
             const total=JSGJourneyPlan.calculate(snapshot);
+            if(total){metadata.studyBudget=total.budget;metadata.studyPathBudget=total.path;}
             // Answers are the source of truth; do not duplicate the school budgets
             // and source records inside the API's 32 KB payload.
             if(total)metadata.journeyBudget=Object.fromEntries(["version","total","totalLow","complete","datesReady","start","end","months","work","transitions","missing","fundingGap","monthlySavings"].map(key=>[key,total[key]]));
+            if(total?.housing?.length)metadata.journeyBudget.housing=total.housing.map(h=>Object.fromEntries(["key","city","type","start","end","months","rent","utilities","management","monthly","setup","upfront","renewal","total"].map(key=>[key,h[key]])));
         }
         if (studyController && window.JSGSchoolFees) {
             const school = JSGStudyPlan.schools(JSGGuideCatalog).find(item => item.id === snapshot.studyPlan.school);

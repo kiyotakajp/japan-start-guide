@@ -29,7 +29,7 @@
         jp: { duration: "この学習段階の期間", languageLabel: "日本語学校での学習期間", period: "この学習段階の日程", title: "日本語学校は通常最長2年間", text: "在留資格「留学」で日本語教育機関に在籍できる期間は通常最長2年間です。この計画では24か月以内を選択できます。在留期間や、この学校にその期間のコースがあることを保証するものではありません。", details: "過去の日本語学校在籍と進学について", history: "日本の日本語学校で学んだことがある場合、以前の在籍期間を学校に伝え、残りの期間を確認してください。さらに24か月在籍できると自動的には判断できません。他の在留資格を含め日本語学習全般を2年間で禁止する意味ではありません。", next: "日本語学校の後の専門学校・大学は、それぞれ別の学習段階です。日本語学校2年＋大学4年は、日本語学校6年という意味ではありません。", general: "ここでは選択した学習段階だけの費用と日程を計算します。専門学校・大学は具体的な課程の期間を入力し、その後の進学は別に追加してください。", source: "在籍期間：出入国在留管理庁 ↗", checked: "2026年10月22日確認", invalid: "この計画の日本語学校は24か月以内を選んでください。以前の値は確認用に保持し、その値では費用・日程を計算しません。", revise: "— 期間を選び直してください", courseNote: "所在地はカタログの情報です。キャンパス・入学時期・期間に対応するコースを学校に確認してください。この学習期間は査証や在留資格を決定しません。" }
     };
     const languageStage = school => typeof school === "string" ? school.startsWith("language-") : school?.type === "language";
-    const durationOptions = school => durations.filter(months => !languageStage(school) || months <= 24);
+    const durationOptions = school => root.JSGJourneyHousing?.duration(school) ? [root.JSGJourneyHousing.duration(school)] : durations.filter(months => !languageStage(school) || months <= 24);
     const validDuration = state => Boolean(state && durationOptions(state.school).includes(Number(state.months)));
     const choiceCopy = {
         ru: { city: "Сначала выбери город", school: "Выбери школу в этом городе", empty: "В этом городе нет школ в нашем каталоге. Выбери другой город самостоятельно — мы не заменяем его автоматически.", pending: "Школа ещё не выбрана. Выбери город и конкретную школу для расчёта.", confirm: "Подтвердить эту школу и город", review: "Проверь школу и город из сохранённого плана и подтверди выбор.", confirmed: "Ты выбрал эту школу и город. Наличие курса и мест нужно подтвердить у школы." },
@@ -55,12 +55,15 @@
         const school = list.find(x => x.id === value?.school && cities(x).includes(city));
         const state = { version: 2, confirmed: Boolean(school && value?.confirmed === true), school: school?.id || "", city, months: durations.includes(Number(value?.months)) ? Number(value.months) : 12, start: value?.start === "" || /^20\d{2}-(0[1-9]|1[0-2])$/.test(value?.start) ? value.start : /^20\d{2}-(0[1-9]|1[0-2])$/.test(answers.targetDate) ? answers.targetDate : "", housing: ["dorm", "share", "apartment", "other"].includes(value?.housing) ? value.housing : "dorm", reserve: numeric(value?.reserve) !== null && Number(value.reserve) <= 100 ? Number(value.reserve) : 15 };
         for (const key of moneyKeys) state[key] = numeric(value?.[key]);
+        const fixedDuration=root.JSGJourneyHousing?.duration(school);
+        if(fixedDuration){if(value?.months&&Number(value.months)!==fixedDuration){state.tuition=null;state.feeMode="";}state.months=fixedDuration;}
         state.residenceCity = root.JSGHousingData?.cityKey(value?.residenceCity) || "";
         if (!value) { state.rent = city === "Tokyo" ? 57000 : 41000; state.living = 64000; state.funds = answers.budget; }
         // Unknown or stale school identifiers must not reuse another school's quote.
         if (!school) state.tuition = null;
         state.feeOption = root.JSGSchoolFees?.list(school?.name || "", city).some(x => x.id === value?.feeOption) ? value.feeOption : "";
         state.feeMode = ["manual", "official"].includes(value?.feeMode) ? value.feeMode : "";
+        if(fixedDuration&&value?.months&&Number(value.months)!==fixedDuration){state.feeMode="";state.feeOption="";}
         if (root.JSGRouteBudget) state.budgetOptions = root.JSGRouteBudget.normalize(value?.budgetOptions);
         if (root.JSGHousingData) state.housingReference = root.JSGHousingData.reference(value?.housingReference, {...state,city:state.residenceCity||state.city});
         if (root.JSGStudyContinuation) state.continuation = root.JSGStudyContinuation.normalize(value?.continuation, state, answers.studyTarget);
@@ -112,6 +115,8 @@
         form.elements.months.setAttribute("aria-describedby", durationHint.id);
         function updateDuration() {
             const language = languageStage(state.school) || !state.school && schoolType === "language";
+            const fixed=root.JSGJourneyHousing?.duration(state.school);
+            if(fixed&&state.months!==fixed){state.months=fixed;state.tuition=null;form.elements.tuition.value="";state.feeMode="";}
             const allowed = durationOptions(language ? "language-" : state.school);
             const invalid = !allowed.includes(Number(state.months));
             const field = form.elements.months;
@@ -123,7 +128,7 @@
             field.setCustomValidity(invalid ? timing.invalid : ""); field.setAttribute("aria-invalid", String(invalid));
             field.closest("label").firstChild.textContent = language ? timing.languageLabel : c.duration;
             durationHint.querySelector("[data-duration-title]").hidden = !language;
-            durationHint.querySelector("[data-duration-description]").textContent = language ? timing.text : timing.general;
+            durationHint.querySelector("[data-duration-description]").textContent = language ? timing.text : root.JSGJourneyHousing?.copy[lang]?.fixed||timing.general;
             durationHint.querySelector("details").hidden = !language;
             durationHint.querySelector(".study-duration-error").hidden = !invalid;
             durationHint.classList.toggle("is-invalid", invalid);
@@ -155,7 +160,7 @@
         const budgetControls = root.JSGRouteBudget?.controls(form, state, lang);
         const housingHost = document.createElement("div");
         form.querySelectorAll("fieldset")[1].append(housingHost);
-        if(answers.goal==="study"&&root.JSGJourneyPlan){
+        if(answers.goal==="study"&&root.JSGJourneyPlan&&!root.JSGJourneyHousing){
             const text=root.JSGJourneyPlan.copy[lang],label=document.createElement('label'),residence=document.createElement('select');
             label.textContent=text.home;residence.name="residenceCity";residence.id="study-residenceCity";
             for(const [value,title]of [["",text.follow],...root.JSGHousingData.cities.map(city=>[city,catalog.cityLabel(city,lang)])])residence.add(new Option(title,value));

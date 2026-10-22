@@ -20,8 +20,15 @@
         const city = locations.includes(value?.city) ? value.city : locations.includes(first.city) ? first.city : "";
         const school = list.find(s => s.id === value?.school && root.JSGStudyPlan.cities(s).includes(city));
         const state = { version: 1, enabled: value?.enabled === true, type, city, school: school?.id || "", months: [12, 24, 36, 48, 60, 72].includes(Number(value?.months)) ? Number(value.months) : type === "university" ? 48 : 24, start: month(value?.start) ? value.start : "" };
+        if(root.JSGJourneyHousing){
+            state.months=type==="university"?48:24;
+            state.startMode=value?.startMode==="manual"||value?.startMode!=="auto"&&month(value?.start)&&value.start!==suggestedStart(first)?"manual":"auto";
+            if(state.startMode==="auto")state.start=suggestedStart(first);
+        }
         if (value?.admissionBasis === `admission:school9:${type}`) state.admissionBasis = value.admissionBasis;
         for (const key of fields) state[key] = number(value?.[key]);
+        if(value?.transitionScope==="exams")state.transitionScope="exams";
+        if(root.JSGJourneyHousing&&value?.months&&Number(value.months)!==state.months){state.fullTuition=null;state.laterAnnual=null;}
         if (!value) { state.rent = city === "Tokyo" ? 57000 : 41000; state.living = 64000; }
         if (!school) { state.fullTuition = null; state.laterAnnual = null; }
         return state;
@@ -97,6 +104,11 @@
         const currency = value => value === null ? c.unknown : new Intl.NumberFormat(language === "jp" ? "ja-JP" : language === "en" ? "en-US" : "ru-RU", { style: "currency", currency: "JPY", maximumFractionDigits: 0 }).format(value);
         const range = (low, high) => low === high ? currency(high) : `${currency(low)} – ${currency(high)}`;
         function update() {
+            if(root.JSGJourneyHousing){
+                const fixed=state.type==="university"?48:24;state.months=fixed;
+                el("months").innerHTML=option(fixed,`${fixed} ${c.unit}`);el("months").value=fixed;
+                if(state.startMode==="auto"){state.start=suggestedStart(first);el("start").value=state.start;}
+            }
             host.hidden = !eligible(first);
             if (profile.education === "school9" && root.JSGRouteLanguages?.educationNotice) {
                 root.JSGRouteLanguages.educationNotice(education, admission(), language, action => {
@@ -116,6 +128,7 @@
             facts.innerHTML = `<details><summary>${escape(c.requirements)}</summary><p>${escape(state.type === "college" ? c.collegeAdvice : c.universityAdvice)}</p><ol>${c.actions.map(action => `<li>${escape(action)}</li>`).join("")}</ol><a href="${sources[state.type]}" target="_blank" rel="noopener noreferrer">${escape(c.official)}</a></details>${school ? root.JSGInstitutionData.detailsHtml(school.name, state.city, language) : ""}`;
             if (invalid.length || !budget || budget.status !== "ready") { target.textContent = invalid.length ? c.invalid : budget?.status === "overlap" ? c.overlap : budget?.status === "invalid" ? c.invalid : budget?.status === "dates" ? ({ ru: "Предварительный бюджет первого этапа доступен. Выбери месяц начала языковой школы, чтобы рассчитать паузу и общий путь.", en: "The first-stage preliminary budget is available. Choose the language-school start month to calculate the gap and combined path.", jp: "第1段階の概算は確認できます。日本語学校の開始月を選ぶと、進学までの期間と全体予算を計算できます。" })[language] : c.incomplete; return; }
             const ref = budget.reference, record = root.JSGInstitutionData.get(school.name, state.city);
+            if(root.JSGJourneyHousing){target.textContent=`${state.start} → ${budget.end} · ${state.months} ${c.unit}. ${root.JSGJourneyHousing.copy[language].fixed}`;return;}
             const missing = [...(!budget.firstBudget.complete ? [c.firstMissing] : []), ...budget.missing.map(key => c[key]), ...(budget.gapCost === null ? [c.gapMissing] : [])];
             target.innerHTML = `<ol class="continuation-timeline"><li><strong>${escape(c.first)}</strong><span>${escape(first.start)} → ${escape(budget.firstBudget.end)}</span><b>${escape(range(budget.firstBudget.totalLow, budget.firstBudget.total))}</b></li><li><strong>${escape(c.pause)} · ${budget.gapMonths} ${escape(c.unit)}</strong><span>${escape(currency(budget.gapCost))}</span></li><li><strong>${escape(c.second)} · ${escape(budget.name)}</strong><span>${escape(state.start)} → ${escape(budget.end)}</span><b>${escape(range(budget.secondLow, budget.second))}</b></li></ol><div class="continuation-total"><span>${escape(budget.complete ? c.total : c.partial)}</span><strong>${escape(range(budget.totalLow, budget.total))}</strong></div>${missing.length ? `<p class="study-missing">${escape(c.missing)}: ${escape(missing.join(" · "))}</p>` : ""}<p>${escape(c.monthBoundary)}</p>${budget.gapMonths ? `<p>${escape(c.gapNote)}</p>` : ""}<details><summary>${escape(c.fees)}</summary><p>${escape(c.firstYear)}: ${escape(ref.status === "estimate" ? range(ref.low, ref.high) : c.unknown)}</p>${budget.hypothetical ? `<p>${escape(c.scenario)}</p>` : ""}<p>${escape(c.feeNote)}</p>${record ? `<a href="${escape(record.source.url)}" target="_blank" rel="noopener noreferrer">${escape(c.source)}</a><small>${escape(c.checked)}: ${escape(record.source.checked)} · ${escape(record.source.edition)}</small>` : ""}</details><p>${escape(c.planNote)}</p>`;
         }
@@ -125,6 +138,8 @@
             if (key === "enabled" && field.checked && blocked()) { field.checked = false; update(); return; }
             if (key === "enabled") { state.enabled = field.checked; if (state.enabled && !state.start) { state.start = suggestedStart(first); el("start").value = state.start; } }
             else state[key] = fields.includes(key) || key === "months" ? number(field.value) : field.value;
+            if(root.JSGJourneyHousing&&key==="start")state.startMode=field.value?"manual":"auto";
+            if(root.JSGJourneyHousing&&key==="transition")state.transitionScope="exams";
             if (["type", "city", "school", "months", "start"].includes(key)) { state.fullTuition = null; state.laterAnnual = null; el("fullTuition").value = ""; el("laterAnnual").value = ""; }
             if (["type", "city"].includes(key)) { state.school = ""; state.transition = null; el("transition").value = ""; }
             if (key === "school") { state.transition = null; el("transition").value = ""; }
@@ -135,7 +150,7 @@
         }
         host.addEventListener("change", changed);
         host.addEventListener("input", event => { if (event.target.type === "number" || event.target.type === "month") changed(event); });
-        host.querySelector("[data-continuation-april]").addEventListener("click", () => { el("start").value = suggestedStart(first); changed({ target: el("start") }); });
+        host.querySelector("[data-continuation-april]").addEventListener("click", () => { el("start").value = suggestedStart(first); changed({ target: el("start") });if(root.JSGJourneyHousing){state.startMode="auto";notify({...first},c.saved,c.storage);} });
         options(); update();
         return { update };
     }

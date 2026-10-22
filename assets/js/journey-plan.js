@@ -15,17 +15,25 @@
     };
     function normalize(value){
         const home=(v,work=false)=>({city:city(v?.city),housing:types.includes(v?.housing)?v.housing:work?"apartment":"dorm",moving:number(v?.moving),setup:number(v?.setup),...(work?{start:month(v?.start)?v.start:"",months:[1,3,6,12,24].includes(Number(v?.months))?Number(v.months):3,rent:number(v?.rent),living:number(v?.living)}:{})});
-        return {version:1,second:home(value?.second),work:home(value?.work,true)};
+        return {version:2,first:{housing:types.includes(value?.first?.housing)?value.first.housing:""},second:home(value?.second),work:home(value?.work,true)};
     }
     function calculate(answers){
         if(answers?.goal!=="study"||!answers.studyPlan?.confirmed)return null;
-        const first=answers.studyPlan,school=root.JSGStudyPlan.schools(root.JSGGuideCatalog).find(s=>s.id===first.school);
+        const projected=root.JSGJourneyHousing?.project(answers);
+        const first=projected?.first||answers.studyPlan,school=root.JSGStudyPlan.schools(root.JSGGuideCatalog).find(s=>s.id===first.school);
         const budget=school&&root.JSGRouteBudget.calculate(first,school),path=root.JSGStudyContinuation.calculate(first);
         if(!budget)return null;
         const state=normalize(answers.journeyPlan),career=root.JSGStudyCareer.normalize(answers.careerPlan),hasSecond=Boolean(path);
         const last=hasSecond?first.continuation:first,lastEnd=hasSecond?path.end:budget.end;
-        const firstHome=first.residenceCity||first.city,secondHome=state.second.city||first.continuation?.city;
-        const workCity=city(career.city),workHome=state.work.city||workCity;
+        const homes=projected?.stages||[],secondHousing=homes.find(h=>h.key==="second"),workHousing=homes.find(h=>h.key==="work");
+        if(projected){
+            state.second.city="";state.work.city="";state.work.start="";
+            state.second.moving=secondHousing?.moving?.total??null;state.second.setup=secondHousing?secondHousing.setup+secondHousing.renewal:null;
+            state.work.moving=workHousing?.moving?.total??null;state.work.setup=workHousing?workHousing.setup+workHousing.renewal:null;
+            state.work.rent=workHousing?workHousing.rent+workHousing.management:null;state.work.living=workHousing?56000+workHousing.utilities:null;
+        }
+        const firstHome=projected?first.city:first.residenceCity||first.city,secondHome=projected?first.continuation?.city:state.second.city||first.continuation?.city;
+        const workCity=city(career.city),workHome=projected?workCity:state.work.city||workCity;
         const missing=[],lines=[],transitions=[];
         let datesReady=Boolean(!hasSecond&&!career.enabled||budget.dateKnown&&(!path||path.status==="ready")),overlap=path?.status==="overlap";
         const add=(key,value,group,stage)=>{lines.push({key,low:value,high:value,group,stage});if(value===null)missing.push({key,stage});};
@@ -56,7 +64,7 @@
         const knownTotal=studyTotal+extraBase+reserve,knownLow=studyLow+extraBase+reserve;
         const complete=Boolean((path?path.status==="ready"&&path.complete:budget.complete)&&!missing.length);
         const fundingGap=complete&&number(first.funds)!==null?Math.max(0,knownTotal-number(first.funds)):null;
-        return {version:1,state,budget,path,work,lines,transitions,missing,datesReady,overlap,complete,extraBase,reserve,knownTotal,knownLow,fundingGap,monthlySavings:fundingGap!==null&&budget.monthsLeft?Math.ceil(fundingGap/budget.monthsLeft):null,total:datesReady?knownTotal:null,totalLow:datesReady?knownLow:null,start:first.start,end:work?.end||lastEnd,months:month(first.start)&&month(work?.end||lastEnd)?index(work?.end||lastEnd)-index(first.start):null};
+        return {version:2,state,budget,path,work,housing:homes,lines,transitions,missing,datesReady,overlap,complete,extraBase,reserve,knownTotal,knownLow,fundingGap,monthlySavings:fundingGap!==null&&budget.monthsLeft?Math.ceil(fundingGap/budget.monthsLeft):null,total:datesReady?knownTotal:null,totalLow:datesReady?knownLow:null,start:first.start,end:work?.end||lastEnd,months:month(first.start)&&month(work?.end||lastEnd)?index(work?.end||lastEnd)-index(first.start):null};
     }
     const node=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
     const link=(title,url)=>{const a=node("a",title);a.href=url;a.target="_blank";a.rel="noopener noreferrer";return a;};
@@ -117,7 +125,9 @@
                 if(!value?.path&&!enabled)add(c.optional,c.later);
             }
         }
-        update();return {update,element:work};
+        update();
+        const automatic=root.JSGJourneyHousing?.mount(result,controller,getAnswers,language,notify,busy);
+        return {update(){update();automatic?.update();},element:automatic?.element||work};
     }
     root.JSGJourneyPlan=Object.freeze({normalize,calculate,mount,copy,addMonths});
 })(globalThis);

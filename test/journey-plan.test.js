@@ -54,12 +54,13 @@ const html=await read('personal-route.html');
 const files=['script','guide-catalog','institution-data','college-data','@react','english-programs','work-explorer','work-guide','route-matcher','route-path','school-fees','school-fees-ui','study-plan','housing-data','housing-guide','school-profiles','tuition-estimate','route-budget','school-inquiry','study-continuation','study-career','journey-plan','route-overview','route-affordability','trip-rates','trip-budget','trip-plan','work-budget','work-readiness','work-plan','school-compare','route-flow','route-quiz','personal-route'];
 const scripts=await Promise.all(files.map(name=>read(name==='@react'?'dist/client/assets/route-languages.js':`assets/js/${name}.js`)));
 const tick=async()=>{for(let i=0;i<5;i++)await new Promise(setImmediate);};
-async function fixture(answers=base,lang='ru',saveItem){
+const automaticScript=await read('assets/js/journey-housing.js');
+async function fixture(answers=base,lang='ru',saveItem,automatic=false){
   const dom=new JSDOM(html,{url:'https://guide.example/personal-route.html?saved=study#result',runScripts:'outside-only',pretendToBeVisual:true}),w=dom.window,d=w.document,errors=[],saved=[];
   w.localStorage.setItem('siteLanguage',lang);w.matchMedia=()=>({matches:false,addEventListener(){},removeEventListener(){}});w.HTMLElement.prototype.scrollIntoView=function(){};
   w.HTMLDialogElement.prototype.showModal=function(){this.open=true;};w.HTMLDialogElement.prototype.close=function(){this.open=false;};
   w.addEventListener('error',event=>errors.push(event.error));w.JapanStartAccount={ready:Promise.resolve(true),loadPersonalRoute:async()=>answers,saveItem:async item=>{saved.push(item);return saveItem?saveItem(item):true;},saveChecklistItems:async()=>true};
-  for(const script of scripts)runInContext(script,dom.getInternalVMContext());await tick();assert.deepEqual(errors,[]);
+  for(let i=0;i<scripts.length;i++){runInContext(scripts[i],dom.getInternalVMContext());if(automatic&&files[i]==='journey-plan')runInContext(automaticScript,dom.getInternalVMContext());}await tick();assert.deepEqual(errors,[]);
   return {dom,w,d,saved,errors,answers:()=>JSON.parse(w.localStorage.getItem('jsgPersonalRouteResultV1'))};
 }
 const set=(ctx,selector,value)=>{const input=ctx.d.querySelector(selector);assert.ok(input,selector);input.value=value;input.dispatchEvent(new ctx.w.Event('change',{bubbles:true}));};
@@ -82,6 +83,71 @@ test('five-step route separates next choices, housing and final budget, then sav
     const restored=await fixture(ctx.saved[0].metadata.answers,'en');try{assert.equal(restored.d.querySelector('[data-journey-field="work.months"]').value,'12');assert.equal(restored.w.JSGJourneyPlan.calculate(restored.answers()).total,data.total);}finally{restored.dom.window.close();}
     assert.deepEqual(ctx.errors,[]);
   }finally{ctx.dom.window.close();}
+});
+
+test('automatic housing inherits Tokyo → Kyoto → Tokyo and dates, offers housing types only, saves and restores',async()=>{
+  const ctx=await fixture({...base,studyPlan:{...first,school:'language-0',city:'Tokyo',start:'2028-04',months:24,continuation:{...first.continuation,start:'',startMode:'auto'}},careerPlan:{...base.careerPlan,city:'tokyo'},journeyPlan:{}},'ru',undefined,true);
+  try{
+    ctx.w.JSGRouteFlow.go(3);const value=ctx.w.JSGJourneyPlan.calculate(ctx.answers());
+    assert.deepEqual(Array.from(value.housing,h=>[h.city,h.months,h.start,h.end]),[['Tokyo',24,'2028-04','2030-04'],['Kyoto',24,'2030-04','2032-04'],['Tokyo',3,'2032-04','2032-07']]);
+    assert.equal(ctx.d.querySelector('[data-journey-field="work.city"]'),null);assert.equal(ctx.d.querySelector('#study-residenceCity'),null);
+    assert.equal(ctx.d.querySelectorAll('[data-housing-type]').length,3);
+    assert.equal(visible(ctx.d.querySelector('[name=continuation-rent]')),false);
+    for(const h of value.housing){assert.equal(h.total,h.setup+h.monthly*h.months+h.renewal);assert.equal(h.upfront,h.setup+h.monthly);}
+    assert.ok(value.transitions.every(t=>t.moving>0));
+    assert.equal(value.path.state.transition,null,'legacy transition may already include a move');
+    ctx.d.querySelector('[data-housing-confirm-extras]').click();assert.equal(ctx.w.JSGJourneyPlan.calculate(ctx.answers()).path.state.transition,100000);
+    const previous=ctx.w.JSGJourneyPlan.calculate(ctx.answers()).total;set(ctx,'[data-housing-type="first"]','apartment');assert.notEqual(ctx.w.JSGJourneyPlan.calculate(ctx.answers()).total,previous);
+    ctx.w.JSGRouteFlow.go(4);const overview=ctx.w.JSGRouteOverview.model(ctx.answers().studyPlan,ctx.answers());
+    assert.equal(ctx.w.JSGRouteOverview.breakdown(overview).reduce((sum,row)=>sum+row.high,0),overview.total);
+    ctx.d.querySelector('[data-save-route]').click();await tick();assert.equal(ctx.saved.length,1);
+    assert.equal(ctx.saved[0].metadata.answers.journeyPlan.first.housing,'apartment');assert.equal(ctx.saved[0].metadata.journeyBudget.start,'2028-04');
+    assert.equal(ctx.saved[0].metadata.studyBudget.total,overview.budget.total);
+    assert.equal(ctx.saved[0].metadata.journeyBudget.housing.length,3);assert.equal(ctx.saved[0].metadata.journeyBudget.housing[0].months,24);
+    assert.equal(ctx.d.querySelector('.journey-housing-report').querySelectorAll('select,input').length,0);
+    assert.ok(Buffer.byteLength(JSON.stringify(ctx.saved[0]),'utf8')<32768);
+    const restored=await fixture(ctx.saved[0].metadata.answers,'ru',undefined,true);try{assert.equal(restored.w.JSGJourneyPlan.calculate(restored.answers()).total,overview.total);assert.equal(restored.d.querySelector('[data-housing-type="first"]').value,'apartment');}finally{restored.dom.window.close();}
+    assert.deepEqual(ctx.errors,[]);
+  }finally{ctx.dom.window.close();}
+});
+test('automatic college/university periods and inherited dates recalculate after first-stage edit',async()=>{
+  const ctx=await fixture({...base,studyPlan:{...first,continuation:{...first.continuation,start:'',startMode:'auto'}},journeyPlan:{}},'ru',undefined,true);
+  try{
+    ctx.w.JSGRouteFlow.go(1);set(ctx,'[name=months]','24');set(ctx,'[name=start]','2030-10');
+    let value=ctx.w.JSGJourneyPlan.calculate(ctx.answers());assert.equal(value.housing[1].start,'2033-04');assert.equal(value.work.start,'2035-04');assert.equal(value.path.gapMonths,6);
+    ctx.w.JSGRouteFlow.go(2);set(ctx,'[name=continuation-type]','university');set(ctx,'[name=continuation-city]','Tokyo');
+    const institution=ctx.w.JSGStudyPlan.schools(ctx.w.JSGGuideCatalog).find(s=>s.type==='university'&&ctx.w.JSGStudyPlan.cities(s).includes('Tokyo'));
+    set(ctx,'[name=continuation-school]',institution.id);value=ctx.w.JSGJourneyPlan.calculate(ctx.answers());
+    assert.equal(value.housing[1].months,48);assert.equal(value.work.start,'2037-04');
+    set(ctx,'[data-housing-type="second"]','apartment');value=ctx.w.JSGJourneyPlan.calculate(ctx.answers());assert.equal(value.housing[1].renewal,value.housing[1].rent+15000);
+    assert.deepEqual(ctx.errors,[]);
+  }finally{ctx.dom.window.close();}
+});
+test('automatic housing preserves manual intake exception, removes disabled stages and ignores old city/price overrides',async()=>{
+  const ctx=await fixture({...base,studyPlan:{...first,residenceCity:'Osaka',continuation:{...first.continuation,start:'2030-10',startMode:'manual'}},journeyPlan:{second:{city:'Tokyo',setup:99999999},work:{city:'Yokohama',start:'2020-01',rent:99999999}}},'en',undefined,true);
+  try{
+    let value=ctx.w.JSGJourneyPlan.calculate(ctx.answers());assert.equal(value.housing[0].city,'Kyoto');assert.equal(value.housing[1].city,'Kyoto');assert.equal(value.housing[1].start,'2030-10');assert.equal(value.work.city,'Nagoya');assert.equal(value.work.start,'2032-10');assert.ok(value.work.rent<99999999);assert.equal(value.transitions[0].moving,0);
+    for(const lang of ['jp','ru','en']){ctx.w.appI18n.changeLanguage(lang);assert.equal(ctx.d.querySelectorAll('[data-housing-type]').length,3);}
+    ctx.w.JSGRouteFlow.go(2);ctx.d.querySelector('[data-career-enabled]').click();ctx.d.querySelector('[name=continuation-enabled]').click();
+    value=ctx.w.JSGJourneyPlan.calculate(ctx.answers());assert.equal(value.housing.length,1);assert.equal(value.total,value.budget.total);assert.equal(ctx.d.querySelectorAll('[data-housing-type]').length,1);
+    assert.deepEqual(ctx.errors,[]);
+  }finally{ctx.dom.window.close();}
+});
+
+test('direct university uses four years, utilities are replaced once and housing choices lock while saving',async()=>{
+  const university=modelRoot.JSGStudyPlan.schools(modelRoot.JSGGuideCatalog).find(s=>s.type==='university'&&modelRoot.JSGStudyPlan.cities(s).includes('Kyoto'));
+  let finish;const ctx=await fixture({...base,japanese:'n2',languagePath:'skip',studyTarget:'university',studyPlan:{...first,school:university.id,city:'Kyoto',months:12,continuation:{enabled:false},budgetOptions:{livingParts:{food:32000,utilities:8000,transport:4000,health:3000,personal:17000}}},careerPlan:{enabled:false},journeyPlan:{first:{housing:'apartment'}}},'ru',()=>new Promise(resolve=>{finish=resolve;}),true);
+  try{
+    const value=ctx.w.JSGJourneyPlan.calculate(ctx.answers());assert.ok(value,JSON.stringify(ctx.answers()));assert.equal(ctx.answers().studyPlan.months,48);assert.equal(value.housing[0].months,48);assert.equal(value.housing[0].end,'2032-04');
+    assert.equal(value.budget.lines.find(l=>l.key==='utilities').high,value.housing[0].utilities*48);
+    assert.equal(value.budget.lines.find(l=>l.key==='rent').high,(value.housing[0].rent+value.housing[0].management)*48);
+    assert.equal(value.budget.lines.find(l=>l.key==='setup').high,value.housing[0].setup+value.housing[0].renewal);
+    assert.equal(ctx.w.JSGJourneyHousing.moving('Tokyo','Kyoto','2028-04').total,145000);
+    assert.equal(ctx.w.JSGJourneyHousing.moving('Tokyo','Kyoto','2028-10').total,130000);
+    assert.equal(ctx.w.JSGJourneyHousing.moving('Tokyo','Tokyo','2028-04').total,0);
+    ctx.d.querySelector('[data-save-route]').click();await tick();assert.equal(ctx.saved.length,1);assert.equal(ctx.d.querySelector('[data-housing-type]').disabled,true);finish(true);await tick();assert.equal(ctx.d.querySelector('[data-housing-type]').disabled,false);
+    assert.deepEqual(ctx.errors,[]);
+  }finally{finish?.(true);ctx.dom.window.close();}
 });
 test('profession selection is required for the work stage, and overlapping work dates cannot advance',async()=>{
   const ctx=await fixture({...base,careerPlan:{...base.careerPlan,regions:{field:'undecided',specialty:'any'}}});try{
