@@ -1,4 +1,4 @@
-/* Language preparation is optional and never replaces the user's original goal. */
+/* Preparation preserves the original goal. Work-quiz gates are planning rules, not visa eligibility checks. */
 (function (root) {
     "use strict";
     const sources = {
@@ -67,9 +67,53 @@
         }
     };
     const node = (tag, value, cls) => { const el = document.createElement(tag); if (value) el.textContent = value; if (cls) el.className = cls; return el; };
+    const gateCopy = {
+        ru: {
+            title: "Сначала — языковая подготовка", required: "Для продолжения этого маршрута требуется японский {level}. При текущем или неизвестном уровне сначала выбери языковую школу для подготовки.",
+            schoolError: "Выбери конкретную языковую школу, чтобы продолжить. Цель подготовки — {level}; выбор школы сам по себе не подтверждает этот уровень.",
+            company: "N2–N1 — ориентир этого сценария поиска работы на японском, а не универсальное требование к рабочему статусу. У вакансий, в том числе англоязычных, разные условия. Учиться можно и самостоятельно; обязательный выбор школы здесь — правило планировщика, не закона.",
+            ssw: "Для многих сфер SSW (i) принимаются JLPT N4+ или JFT-Basic; отдельно проверяются отраслевой экзамен и исключения. Для такси, автобусов и эксплуатации поездов нужен N3+, для ухода за людьми — дополнительный языковой экзамен. Языковая школа сама по себе не обязательна по закону; здесь она добавляет этап подготовки.",
+            next: "Выбери школу на следующем шаге. Пока школа не выбрана, продолжить этот маршрут нельзя. Уровень можно исправить выше; самооценка не заменяет сертификат.",
+            scope: "Правило маршрута и официальные условия — разные вещи.", source: "Официальные условия ↗"
+        },
+        en: {
+            title: "Start with Japanese preparation", required: "This planning route requires Japanese at {level}. With your current or unknown level, first choose a language school for preparation.",
+            schoolError: "Choose a specific language school to continue. The preparation target is {level}; selecting a school does not establish proficiency.",
+            company: "N2–N1 is this Japanese-speaking job-search scenario's target, not a universal work-status requirement. Vacancies, including English-speaking roles, have different conditions. Independent study is possible; mandatory school selection here is a planner rule, not a legal requirement.",
+            ssw: "Many SSW (i) fields accept JLPT N4+ or JFT-Basic; industry tests and exemptions are checked separately. Taxis, buses and train operation require N3+; nursing care has an extra language test. Language school itself is not legally mandatory; here it adds a preparation stage.",
+            next: "Choose a school in the next step. This route cannot continue without a school selection. You can correct your level above; self-assessment is not certification.",
+            scope: "Planning rules are not official eligibility requirements.", source: "Official requirements ↗"
+        },
+        jp: {
+            title: "まず日本語の準備から", required: "このプランを進めるための日本語の目安は{level}です。現在のレベルが不足・不明な場合は、先に準備のための日本語学校を選んでください。",
+            schoolError: "続けるには具体的な日本語学校を選んでください。学習の目標は{level}です。学校の選択だけで日本語力を証明するものではありません。",
+            company: "N2～N1は日本語での就職活動を想定したこのプランの目安で、就労資格の一律の要件ではありません。英語で働く求人など、条件は求人ごとに異なります。独学も可能です。ここでの学校選択はサイトのルールであり、法律上の義務ではありません。",
+            ssw: "特定技能1号の多くの分野ではJLPT N4以上またはJFT-Basicが認められ、技能試験や免除条件も別途確認します。タクシー・バス・運輸係員はN3以上、介護には追加の日本語試験が必要です。日本語学校への通学自体は法律上の義務ではなく、このプランの準備段階です。",
+            next: "次の質問で学校を選んでください。未選択のまま先には進めません。上で日本語レベルを修正できます。自己評価は証明書の代わりにはなりません。",
+            scope: "プランのルールと公的な資格要件は異なります。", source: "公式の条件を確認 ↗"
+        }
+    };
+    function workGate(answers, lang = "ru") {
+        if (answers.goal !== "work" || !["company", "ssw"].includes(answers.workTarget) || !answers.japanese) return null;
+        const c = gateCopy[lang] || gateCopy.ru, ssw = answers.workTarget === "ssw", level = ssw ? "N4+" : "N2–N1";
+        return { ...c, level, requiresSchool: !(ssw ? ["n4", "n3", "n2"] : ["n2"]).includes(answers.japanese),
+            required: c.required.replace("{level}", level), schoolError: c.schoolError.replace("{level}", level), explanation: ssw ? c.ssw : c.company,
+            url: ssw ? "https://www.ssw.go.jp/en/about/sswv/exam/" : "https://www.jetro.go.jp/en/invest/setting_up/section2/page4.html" };
+    }
     function panel(host, answers, lang, onChoose, { questionnaire = false } = {}) {
         host.replaceChildren(); host.hidden = answers.goal === "travel" || !answers.japanese;
+        const gate = questionnaire && workGate(answers, lang);
+        host.classList.toggle("route-language-required", Boolean(gate?.requiresSchool));
         if (host.hidden) return;
+        if (gate?.requiresSchool) {
+            const warning = node("p", gate.required, "route-language-error"); warning.setAttribute("role", "status"); warning.id = "routeLanguageRequirement";
+            const button = node("button", copy[lang]?.questionnaireSchool || copy.ru.questionnaireSchool, "btn btn-primary"); button.type = "button"; button.dataset.languagePath = "school";
+            button.setAttribute("aria-describedby", warning.id); button.addEventListener("click", () => onChoose("school"));
+            const controls = node("div", "", "route-path-actions"); controls.append(button);
+            const source = node("a", gate.source); source.href = gate.url; source.target = "_blank"; source.rel = "noopener noreferrer";
+            host.append(node("h3", gate.title), warning, node("p", gate.explanation), controls, node("p", gate.next, "route-path-status"), source);
+            return;
+        }
         const c = copy[lang] || copy.ru, m = root.JSGRouteMatcher;
         const english = root.JSGRouteLanguages?.considersEnglish(answers);
         const lc = root.JSGRouteLanguages?.copy[lang] || root.JSGRouteLanguages?.copy.ru;
@@ -140,5 +184,5 @@
         const a = node("a", c.timetable); a.href = sources.calendar; a.target = "_blank"; a.rel = "noopener noreferrer";
         host.append(details, a);
     }
-    root.JSGRoutePath = Object.freeze({ copy, panel, calendar, renderCalendar });
+    root.JSGRoutePath = Object.freeze({ copy, panel, workGate, calendar, renderCalendar });
 })(globalThis);

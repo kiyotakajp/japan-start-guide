@@ -197,7 +197,7 @@
         document.getElementById("routeStudyTargetLabel").textContent = c.target;
         [...form.elements.studyTarget.options].forEach((option, i) => { option.textContent = c.targets[i]; });
         JSGRoutePath.panel(document.getElementById("routeLanguageAdvice"), getAnswers(), language(), value => {
-            if (!validateStep()) return;
+            if (!validateStep({ choosingPreparation: value === "school" })) return;
             form.elements.languagePath.value = value;
             if (value === "skip") form.elements.languageSchool.value = "";
             // "Japanese only" and "skip Japanese school" must not contradict.
@@ -214,7 +214,8 @@
         error.hidden = true;
     }
 
-    function validateStep() {
+    function validateStep({ choosingPreparation = false } = {}) {
+        if (!choosingPreparation && !quiz.validatePreparation()) return false;
         const fields = quiz.fields().filter((field) => !field.disabled && field.required);
         const invalid = fields.find((field) => field.type === "radio" ? !form.elements[field.name].value : !field.value || !field.checkValidity());
         if (!invalid) return true;

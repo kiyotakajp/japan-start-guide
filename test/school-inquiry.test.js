@@ -12,6 +12,10 @@ test("letters use selected campus and desired period without claiming admission 
         assert.doesNotMatch(draft.body, /private@example.com|12345678|undefined/); assert.match(draft.website, /^https:\/\//);
     }
     assert.match(root.JSGSchoolInquiry.build(state, { japanese: "n2" }, "en").body, /self-assessed, not a claim of JLPT certification/);
+    for (const lang of ["ru", "en", "jp"]) {
+        assert.match(root.JSGSchoolInquiry.build(state, { japanese: "n4" }, lang).body, /N4/);
+        assert.doesNotMatch(root.JSGSchoolInquiry.build(state, { japanese: "n5" }, lang).body, /N5[–～]N4/);
+    }
 });
 test("an undated enquiry asks for available intakes without invalid or fabricated dates", () => {
     for (const lang of ["ru", "en", "jp"]) {

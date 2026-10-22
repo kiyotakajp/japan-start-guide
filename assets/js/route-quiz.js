@@ -83,6 +83,7 @@
         const c = () => copy[getLanguage()] || copy.ru;
         const question = name => root.JSGRouteLanguages.question(name, getLanguage()) || c().questions[name] || root.JSGWorkGuide.questions(getLanguage())[name];
         const field = name => form.elements[name];
+        const preparationGate = () => root.JSGRoutePath.workGate({ goal: field("goal").value, workTarget: field("workTarget").value, workSector: field("workSector").value, japanese: field("japanese").value }, getLanguage());
         const wrappers = new Map();
         const skips = new Map();
         const schoolStep = node("section", "", "route-step quiz-school-step");
@@ -111,7 +112,14 @@
             schoolGrid.setAttribute("aria-label", c().questions.languageSchool[0]);
             schoolValue.setAttribute("aria-label", c().questions.languageSchool[0]);
             const selected = selectedSchool(schoolValue.value);
+            const gate = preparationGate(), required = Boolean(gate?.requiresSchool);
+            schoolStep.classList.toggle("route-language-required", required && !selected);
+            schoolStatus.classList.toggle("route-language-error", required && !selected);
             schoolStatus.textContent = selected ? `${c().chosen}: ${choiceLabel(selected)}` : schoolValue.value === "later" ? c().schoolLater : c().schoolPending;
+            if (required && !selected) schoolStatus.textContent = gate.schoolError;
+            schoolStatus.id = "quizSchoolRequirement";
+            schoolGrid.setAttribute("aria-describedby", schoolStatus.id);
+            schoolGrid.setAttribute("aria-invalid", String(required && !selected));
             schoolGrid.replaceChildren();
             const supported = [...field("city").options].map(option => option.value);
             const choices = schoolChoices().filter(choice => supported.includes(choice.city.toLowerCase()) && (!cityFilter.value || cityFilter.value === choice.city.toLowerCase()));
@@ -131,6 +139,7 @@
             }
             if (!choices.length) schoolGrid.append(node("p", c().schoolEmpty));
             schoolLater.textContent = c().schoolLater; schoolLater.setAttribute("aria-pressed", String(schoolValue.value === "later"));
+            schoolLater.hidden = schoolLater.disabled = required;
         }
         schoolLater.addEventListener("click", () => { schoolValue.value = "later"; schoolValue.dispatchEvent(new Event("change", { bubbles: true })); });
         refreshSchoolOptions();
@@ -205,6 +214,11 @@
         }
         function render() {
             const list = sequence(); if (!list.includes(key)) key = "goal";
+            // A restored draft or editing an earlier answer cannot bypass preparation.
+            if (preparationGate()?.requiresSchool && list.indexOf(key) > list.indexOf("japanese")) {
+                if (field("languagePath").value !== "school") key = "japanese";
+                else if (!selectedSchool(schoolValue.value) && list.indexOf(key) > list.indexOf("languageSchool")) key = "languageSchool";
+            }
             schoolValue.disabled = cityFilter.disabled = !list.includes("languageSchool"); schoolValue.required = !schoolValue.disabled;
             if (key === "languageSchool") renderSchoolChoice();
             if (lastLanguage !== getLanguage() || !wrappers.size) { refreshOptions(); lastLanguage = getLanguage(); }
@@ -269,8 +283,26 @@
             }
         }
         function focus() { form.querySelector("[data-route-step]:not([hidden]) h2")?.focus(); }
+        function validatePreparation() {
+            const gate = preparationGate(), list = sequence();
+            if (!gate?.requiresSchool || list.indexOf(key) < list.indexOf("japanese")) return true;
+            let target, message;
+            if (field("languagePath").value !== "school") {
+                key = "japanese"; render(); target = advice; message = gate.required;
+            } else if (key !== "japanese" && !selectedSchool(schoolValue.value)) {
+                key = "languageSchool"; render(); target = schoolStep; message = gate.schoolError;
+            } else return true;
+            const error = document.getElementById("routeFormError"); error.textContent = message; error.hidden = false;
+            target.classList.remove("route-choice-attention");
+            // Restart the short feedback animation on repeated clicks; CSS respects reduced motion.
+            void target.offsetWidth;
+            target.classList.add("route-choice-attention");
+            target.scrollIntoView({ block: "nearest", behavior: "auto" });
+            (key === "languageSchool" ? cityFilter : advice.querySelector('[data-language-path="school"]'))?.focus({ preventScroll: true });
+            return false;
+        }
         return {
-            render, copy: c, current: () => key, sequence, focus,
+            render, copy: c, current: () => key, sequence, focus, validatePreparation,
             last: () => key === sequence().at(-1),
             go(delta) { const list = sequence(); key = list[Math.max(0, Math.min(list.length - 1, list.indexOf(key) + delta))]; render(); focus(); },
             restore(name) { key = sequence().includes(name) ? name : "goal"; render(); },

@@ -14,9 +14,9 @@
         const website = root.JSGGuideCatalog.campusUrl(school, state.city);
         const date = state.start ? new Intl.DateTimeFormat(lang === "jp" ? "ja-JP" : lang === "ru" ? "ru-RU" : "en-US", { year: "numeric", month: "long", timeZone: "UTC" }).format(new Date(`${state.start}-01T12:00:00Z`)) : ({ ru: "пока не определено — прошу предложить доступные наборы", en: "not decided yet — please suggest available intakes", jp: "未定です。入学可能な時期を教えてください" })[lang];
         const levels = {
-            ru: { none: "ещё не изучал(а)", n5: "начальный, примерно N5–N4", n3: "средний, примерно N3", n2: "продвинутый, примерно N2–N1" },
-            en: { none: "not studied yet", n5: "beginner, approximately N5–N4", n3: "intermediate, approximately N3", n2: "advanced, approximately N2–N1" },
-            jp: { none: "未学習", n5: "初級（N5～N4程度）", n3: "中級（N3程度）", n2: "上級（N2～N1程度）" }
+            ru: { none: "ещё не изучал(а)", n5: "начальный, примерно N5", n4: "базовый, примерно N4", n3: "средний, примерно N3", n2: "продвинутый, примерно N2–N1" },
+            en: { none: "not studied yet", n5: "beginner, approximately N5", n4: "basic, approximately N4", n3: "intermediate, approximately N3", n2: "advanced, approximately N2–N1" },
+            jp: { none: "未学習", n5: "初級（N5程度）", n4: "基礎（N4程度）", n3: "中級（N3程度）", n2: "上級（N2～N1程度）" }
         };
         const level = Object.hasOwn(levels[lang], answers?.japanese) ? levels[lang][answers.japanese] : null;
         let subject, body;

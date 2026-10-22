@@ -88,3 +88,31 @@
 }
 @media (prefers-reduced-motion: reduce) { .quiz-options button, .quiz-shortcuts button, .quiz-skip, .route-progress span { transition: none; } }
 @media print { .quiz-resume { display: none; } }
+
+/* Missing preparation is a visible, explained form error, never a silent disabled Next button. */
+html body.site-refresh .route-quiz .route-language-required {
+  border: 1px solid var(--ui-red);
+  border-radius: 18px;
+  box-shadow: 0 0 0 1px var(--ui-red-soft), 0 0 20px rgb(225 82 116 / 13%);
+  padding: clamp(16px, 3vw, 24px);
+}
+html body.site-refresh .route-quiz .route-language-error { color: var(--ui-red); font-weight: 700; line-height: 1.65; }
+html body.site-refresh .route-quiz .route-language-required [data-language-path="school"] {
+  background: var(--ui-red-soft);
+  border-color: var(--ui-red);
+  color: var(--ui-red);
+  box-shadow: 0 0 16px rgb(225 82 116 / 16%);
+}
+html body.site-refresh .route-quiz .route-language-required [data-language-path="school"]:focus-visible { outline: 3px solid var(--ui-ink); outline-offset: 4px; }
+@keyframes route-choice-attention {
+  0%, 100% { transform: translateX(0); }
+  25%, 75% { transform: translateX(-4px); }
+  50% { transform: translateX(4px); }
+}
+.route-choice-attention { animation: route-choice-attention 320ms ease-in-out; }
+@media (prefers-reduced-motion: reduce) { .route-choice-attention { animation: none; } }
+@media (forced-colors: active) {
+  html body.site-refresh .route-quiz .route-language-required { border: 2px solid CanvasText; box-shadow: none; }
+  html body.site-refresh .route-quiz .route-language-error { color: CanvasText; }
+  html body.site-refresh .route-quiz .route-language-required [data-language-path="school"] { background: ButtonFace; color: ButtonText; border-color: ButtonText; box-shadow: none; }
+}

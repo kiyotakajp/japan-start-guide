@@ -287,7 +287,7 @@ test('compact travel and work results guide to real controls without saving or r
     assert.equal(d.activeElement.id, 'journey-days');
     assert.equal(JSON.parse(trip.window.localStorage.getItem('jsgPersonalRouteResultV1')).tripPlan.days, null);
     const work = await fixture(); t.after(() => work.dom.window.close());
-    await completeRoute(work, { goal: 'work', workTarget: 'company', japanese: 'unknown', education: 'unknown', experience: 'unknown' });
+    await completeRoute(work, { goal: 'work', workTarget: 'company', japanese: 'n2', education: 'unknown', experience: 'unknown' });
     const wd = work.document;
     wd.querySelector('.work-plan .trip-tabs button:nth-child(3)').click();
     const wb = wd.querySelector('[data-result-summary]');
@@ -793,7 +793,7 @@ test("work comparison is explicit, saves its path once requested, and restores f
 test("changing the work destination preserves an explicitly chosen language preparation budget", async () => {
     const ctx=await fixture(),{document:d,window:w}=ctx;
     try {
-        await completeRoute(ctx,{goal:"work",workTarget:"company",japanese:"n5",languagePath:"school",city:"kyoto",targetDate:"2027-10"});
+        await completeRoute(ctx,{goal:"work",workTarget:"company",japanese:"n5",languagePath:"school",languageSchool:"language-10:Kyoto",city:"kyoto",targetDate:"2027-10"});
         setValue(w,d.getElementById("study-school"),"language-10");
         setValue(w,d.getElementById("study-rent"),"73000");
         assert.ok(d.querySelector('.work-guide').classList.contains("flow-off"));
@@ -1204,6 +1204,8 @@ test("language-school CTA opens school choice immediately, preserves the work go
         assert.equal(resumed.document.getElementById("routeForm").dataset.quizQuestion, "languageSchool");
         assert.equal(resumed.document.getElementById("routeForm").elements.languagePath.value, "school");
         d.getElementById("routeBack").click();
+        assert.equal(d.querySelector('#routeLanguageAdvice [data-language-path="skip"]'), null);
+        setValue(w, form.elements.japanese, "n2");
         d.querySelector('#routeLanguageAdvice [data-language-path="skip"]').click();
         assert.equal(form.dataset.quizQuestion, "education");
         assert.equal(form.elements.languagePath.value, "skip");
@@ -1281,7 +1283,10 @@ test('school filter is only browsing; back, language change and refusal cannot r
     const draft = JSON.parse(w.localStorage.getItem('jsgPersonalRouteDraftV1'));
     const resumed = await fixture('en', {storage:{jsgPersonalRouteDraftV1:draft}}); t.after(() => resumed.dom.window.close());
     assert.equal(resumed.document.getElementById('routeForm').elements.languageSchool.value, 'language-10:Kyoto');
-    d.getElementById('routeBack').click(); d.querySelector('#routeLanguageAdvice [data-language-path=skip]').click();
+    d.getElementById('routeBack').click();
+    assert.equal(d.querySelector('#routeLanguageAdvice [data-language-path=skip]'), null);
+    setValue(w, form.elements.japanese, 'n2');
+    d.querySelector('#routeLanguageAdvice [data-language-path=skip]').click();
     assert.equal(form.dataset.quizQuestion, 'education'); assert.equal(form.elements.languageSchool.value, '');
     await completeRoute(ctx, {goal:'work', japanese:'n5', languagePath:'skip'});
     assert.equal(d.querySelector('.study-plan'), null);
@@ -1438,10 +1443,10 @@ test("guest saving keeps the local result and offers account access", async () =
     context.dom.window.close();
 });
 
-test("personal work guidance opens relevant hidden content and missing costs without changing answers",async()=>{
-    const ctx=await fixture();const {window:w,document:d}=ctx;
+test("legacy saved work guidance opens relevant hidden content and missing costs without changing answers",async()=>{
+    const legacy={goal:"work",workTarget:"company",japanese:"n5",education:"school",experience:"3plus",city:"kyoto",age:"20-29",companions:"solo",budget:1500000,targetDate:"2027-12",languagePath:"skip"};
+    const ctx=await fixture("ru",{url:"https://guide.example/personal-route.html?saved=work#result",account:{loadPersonalRoute:async()=>legacy}});const {window:w,document:d}=ctx;
     try{
-        await completeRoute(ctx,{goal:"work",workTarget:"company",japanese:"n5",education:"school",experience:"3plus",city:"kyoto"});
         const tab=i=>d.querySelectorAll(".work-plan .trip-tabs button")[i].click();
         const before=JSON.parse(w.localStorage.getItem("jsgPersonalRouteResultV1"));
         assert.equal(d.querySelectorAll("[data-work-check]").length,3);

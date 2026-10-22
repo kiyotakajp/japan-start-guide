@@ -31,7 +31,7 @@ export const copy = {
       studyTeaching: ['На каком языке хочешь учиться?', 'Речь об основной программе в вузе или колледже, а не о курсе японского. Можно рассматривать оба языка.'],
     },
     options: {
-      japanese: [['none', 'С нуля'], ['n5', 'Базовый · примерно N5–N4'], ['n3', 'Средний · примерно N3'], ['n2', 'Продвинутый · примерно N2–N1'], ['unknown', 'Не знаю свой уровень']],
+      japanese: [['none', 'С нуля'], ['n5', 'Начальный · примерно N5'], ['n4', 'Базовый · примерно N4'], ['n3', 'Средний · примерно N3'], ['n2', 'Продвинутый · примерно N2–N1'], ['unknown', 'Не знаю свой уровень']],
       english: [['beginner', 'С нуля / знаю основы'], ['intermediate', 'Общаюсь и читаю знакомые темы'], ['advanced', 'Понимаю сложные тексты и лекции'], ['unknown', 'Пока не знаю свой уровень']],
       studyTeaching: [['japanese', 'На японском'], ['english', 'На английском'], ['both', 'Рассматриваю оба языка'], ['any', 'Пока не решил(а)']],
     },
@@ -55,7 +55,7 @@ export const copy = {
       studyTeaching: ['Which language would you like to study in?', 'The language of your main degree or college programme, not a Japanese course. You can consider both languages.'],
     },
     options: {
-      japanese: [['none', 'Starting from scratch'], ['n5', 'Basic · about N5–N4'], ['n3', 'Intermediate · about N3'], ['n2', 'Advanced · about N2–N1'], ['unknown', 'Not sure of my level']],
+      japanese: [['none', 'Starting from scratch'], ['n5', 'Beginner · about N5'], ['n4', 'Basic · about N4'], ['n3', 'Intermediate · about N3'], ['n2', 'Advanced · about N2–N1'], ['unknown', 'Not sure of my level']],
       english: [['beginner', 'Starting out / know the basics'], ['intermediate', 'Conversations and familiar reading'], ['advanced', 'Understand complex texts and lectures'], ['unknown', 'Not sure of my level']],
       studyTeaching: [['japanese', 'In Japanese'], ['english', 'In English'], ['both', 'Considering both languages'], ['any', 'Not decided yet']],
     },
@@ -79,7 +79,7 @@ export const copy = {
       studyTeaching: ['何語で学びたいですか？', '日本語コースではなく、大学・専門学校の主な授業言語です。両方を検討することもできます。'],
     },
     options: {
-      japanese: [['none', 'これから学ぶ'], ['n5', '基礎 · N5～N4程度'], ['n3', '中級 · N3程度'], ['n2', '上級 · N2～N1程度'], ['unknown', 'レベルがわからない']],
+      japanese: [['none', 'これから学ぶ'], ['n5', '初級 · N5程度'], ['n4', '基礎 · N4程度'], ['n3', '中級 · N3程度'], ['n2', '上級 · N2～N1程度'], ['unknown', 'レベルがわからない']],
       english: [['beginner', 'これから学ぶ・基礎がわかる'], ['intermediate', '会話や身近な文章がわかる'], ['advanced', '難しい文章や講義がわかる'], ['unknown', 'レベルがわからない']],
       studyTeaching: [['japanese', '日本語'], ['english', '英語'], ['both', '両方を検討'], ['any', 'まだ決めていない']],
     },
