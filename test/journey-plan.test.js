@@ -158,6 +158,10 @@ test('dates layout has scoped responsive styles, keeps controls visible and load
     assert.equal(ctx.w.getComputedStyle(ctx.d.querySelector('.study-config > fieldset')).display,'contents');
     for(const photo of ctx.w.JSGSchoolMedia.records.filter(record=>record.src))assert.ok((await readFile(new URL(`../${photo.src}`,import.meta.url))).length>0);
     const css=await read('assets/css/journey-dates.css');
+    const photoStyle=ctx.w.getComputedStyle(ctx.d.querySelector('.dates-school-photo img'));
+    assert.equal(photoStyle.objectFit,'cover');
+    assert.equal(photoStyle.backgroundColor,'rgba(0, 0, 0, 0)');
+    assert.equal(photoStyle.borderRadius,'14px');
     assert.match(css,/@media\(max-width:650px\)/);assert.match(css,/@media print/);assert.match(css,/data-theme="light"/);assert.match(css,/:focus-visible/);
     for(const asset of ['journey-calendar','journey-fees'])assert.match(await read(`assets/images/ui/${asset}.svg`),/<svg/);
     ctx.w.JSGRouteFlow.goPage('study');assert.equal(visible(ctx.d.querySelector('.dates-cost-card')),false);
