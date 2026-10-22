@@ -16,3 +16,22 @@ test('next-stage design has responsive scoped layout, accessible states and vali
     assert.ok(html.indexOf('journey-next.js')<html.indexOf('study-career.js'));
   }finally{dom.window.close();}
 });
+
+test('city recommendations follow the left content and mobile controls precede the results',async()=>{
+  const css=await readFile(new URL('../assets/css/journey-next.css',import.meta.url),'utf8');
+  const dom=new JSDOM(`<style>${css}</style>`);
+  try{
+    const rules=Array.from(dom.window.document.styleSheets[0].cssRules);
+    assert.ok(!css.includes('.next-inspiration'),'removed promotional card must not leave layout rules behind');
+    const grid=rules.find(rule=>rule.selectorText==='.journey-next-design .next-region-results .wr-grid');
+    assert.equal(grid.style.getPropertyValue('grid-template-columns'),'repeat(2,minmax(0,1fr))');
+    const mobile=rules.find(rule=>rule.conditionText==='(max-width:820px)');assert.ok(mobile);
+    const nested=Array.from(mobile.cssRules),find=selector=>nested.find(rule=>rule.selectorText===selector).style;
+    assert.equal(find('.route-journey.journey-next-design[data-flow-stage="2"]').getPropertyValue('display'),'flex');
+    assert.equal(find('.journey-next-design[data-flow-stage="2"] .next-sidebar').getPropertyValue('order'),'1');
+    assert.equal(find('.journey-next-design[data-flow-stage="2"] .next-cities').getPropertyValue('order'),'2');
+    assert.equal(find('.journey-next-design[data-flow-stage="2"] > .flow-controls').getPropertyValue('order'),'3');
+    const phone=rules.find(rule=>rule.conditionText==='(max-width:540px)');
+    assert.ok(Array.from(phone.cssRules).some(rule=>rule.selectorText?.includes('.next-region-results .wr-grid')&&rule.style.getPropertyValue('grid-template-columns')==='minmax(0,1fr)'));
+  }finally{dom.window.close();}
+});

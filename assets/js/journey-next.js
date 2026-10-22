@@ -35,14 +35,14 @@
         // point also nested this entire step there. Step 3 hides .study-plan;
         // its own content must be a sibling, not a hidden descendant.
         result.insertBefore(future,result.querySelector(":scope > .flow-controls"));
-        main.append(...future.children);future.append(main,sidebar,cities);
+        main.append(...future.children);future.append(main,sidebar);
         // Keep the entire left column in normal flow. A sidebar spanning the
         // heading/answer grid rows makes those rows grow when details collapse.
         // The wrapper is display:contents on other steps so shared UI stays usable.
         const left=node("div",undefined,"next-left"),heading=result.querySelector(".flow-heading");
         heading.before(left);
-        left.append(heading,result.querySelector(".flow-hint"),result.querySelector(".flow-status"),result.querySelector(".route-facts").closest("details"),main);
-        main.dataset.flowAt="2";
+        left.append(heading,result.querySelector(".flow-hint"),result.querySelector(".flow-status"),result.querySelector(".route-facts").closest("details"),main,cities);
+        main.dataset.flowAt=cities.dataset.flowAt="2";
         const panel=node("section",undefined,"next-route-panel"),title=node("h3",c.route);title.prepend(icon("route"));panel.append(title,node("p",c.draft,"next-route-note"));
         const timeline=node("ol",undefined,"next-timeline");panel.append(timeline);
         const advance=node("button",c.continue,"btn btn-primary next-continue");advance.type="button";advance.dataset.nextContinue="";
@@ -52,7 +52,7 @@
         const login=node("a",undefined,"next-login");login.hidden=true;
         save.addEventListener("click",()=>{if(!busy()){result.querySelector("[data-save-route]").click();update();}});
         panel.append(advance,save,saveStatus,login);
-        const scene=node("div",undefined,"next-inspiration");scene.append(node("strong",c.dream),node("p",c.dreamHint));sidebar.append(panel,scene,controls);
+        sidebar.append(panel,controls);
         const selectors=node("div",undefined,"next-choices");selectors.setAttribute("role","group");selectors.setAttribute("aria-label",c.choose);
         const study=node("button",undefined,"next-choice"),work=node("button",undefined,"next-choice");
         for(const [button,kind,label]of [[study,"study",c.study],[work,"work",c.work]]){button.type="button";button.dataset.nextChoice=kind;button.append(icon(kind),node("span",label));selectors.append(button);}

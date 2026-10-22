@@ -165,18 +165,20 @@ test('collapsing next-step sections keeps the left stack independent of the tall
     const left=ctx.d.querySelector('.next-left');
     assert.ok(left,'headings, answers and forms need one natural-flow left column');
     const shared=['.flow-heading','.flow-hint','.flow-status','.housing-answers'];
-    for(const selector of [...shared,'.next-main'])assert.equal(ctx.d.querySelector(selector).parentElement,left,selector);
+    for(const selector of [...shared,'.next-main','.next-cities'])assert.equal(ctx.d.querySelector(selector).parentElement,left,selector);
     assert.equal(left.parentElement,ctx.d.querySelector('#routeResult'));
+    assert.equal(ctx.d.querySelector('.next-cities').previousElementSibling,ctx.d.querySelector('.next-main'));
+    assert.equal(ctx.d.querySelector('.next-inspiration'),null);
     assert.equal(ctx.w.getComputedStyle(left).display,'block');
     assert.equal(ctx.w.getComputedStyle(left).alignSelf,'start');
     assert.equal(ctx.w.getComputedStyle(ctx.d.querySelector('.next-sidebar')).gridArea,'2 / 2');
-    assert.equal(ctx.w.getComputedStyle(ctx.d.querySelector('#routeResult')).gridTemplateRows,'auto auto auto auto');
+    assert.equal(ctx.w.getComputedStyle(ctx.d.querySelector('#routeResult')).gridTemplateRows,'auto auto auto');
     const before=ctx.answers(),budget=ctx.w.JSGJourneyPlan.calculate(before).total;
     const sections=['.housing-answers','.next-work-more','.career-context','.career-guide-details'];
     for(const open of [false,true,false,true]){
       for(const selector of sections){const detail=ctx.d.querySelector(selector);detail.open=open;detail.dispatchEvent(new ctx.w.Event('toggle'));}
       await tick();
-      for(const selector of [...shared,'.next-main']){
+      for(const selector of [...shared,'.next-main','.next-cities']){
         const element=ctx.d.querySelector(selector);assert.equal(element.parentElement,left);
         assert.equal(ctx.w.getComputedStyle(element).gridArea,'','children must not share grid rows with the sidebar');
       }
@@ -197,11 +199,14 @@ test('collapsing next-step sections keeps the left stack independent of the tall
       assert.equal(ctx.w.getComputedStyle(left).display,'contents');
       for(const selector of shared)assert.equal(ctx.d.querySelector(selector).closest('[hidden],.flow-off'),null);
       assert.equal(ctx.w.getComputedStyle(ctx.d.querySelector('.next-main')).display,'none');
+      assert.equal(ctx.w.getComputedStyle(ctx.d.querySelector('.next-cities')).display,'none');
     }
     ctx.w.JSGRouteFlow.go(2);assert.equal(ctx.w.getComputedStyle(left).display,'block');
     for(const lang of ['en','jp','ru']){
       ctx.w.appI18n.changeLanguage(lang);await tick();
       assert.equal(ctx.d.querySelectorAll('.next-left').length,1);
+      assert.equal(ctx.d.querySelector('.next-inspiration'),null);
+      assert.equal(ctx.d.querySelector('.next-cities').parentElement,ctx.d.querySelector('.next-left'));
       for(const selector of shared)assert.equal(ctx.d.querySelectorAll(selector).length,1);
     }
     assert.deepEqual(ctx.errors,[]);
