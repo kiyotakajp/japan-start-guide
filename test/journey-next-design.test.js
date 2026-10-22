@@ -17,6 +17,28 @@ test('next-stage design has responsive scoped layout, accessible states and vali
   }finally{dom.window.close();}
 });
 
+test('third step uses the existing study icon and the current route has a static accessible green highlight',async()=>{
+  const housingUrl=new URL('../assets/css/journey-housing.css',import.meta.url);
+  const css=await readFile(new URL('../assets/css/journey-next.css',import.meta.url),'utf8');
+  const housing=await readFile(housingUrl,'utf8'),dom=new JSDOM(`<style>${housing}</style><style>${css}</style>`);
+  try{
+    const rules=Array.from(dom.window.document.styleSheets[0].cssRules);
+    const number=rules.find(rule=>rule.selectorText==='.route-journey .flow-progress [data-flow-step="2"] .flow-step-number');
+    assert.equal(parseFloat(number.style.getPropertyValue('font-size')),0);
+    const icon=rules.find(rule=>rule.selectorText==='.route-journey .flow-progress [data-flow-step="2"] .flow-step-number::before');
+    assert.ok(icon.style.getPropertyValue('mask').includes('journey-study.svg'));
+    await access(new URL('../images/ui/journey-study.svg',housingUrl));
+    assert.ok(css.includes('--next-current: #67ffa8'));
+    assert.ok(css.includes('.next-timeline li[aria-current="step"]::before'));
+    assert.ok(css.includes('.next-timeline li[aria-current="step"] > div'));
+    assert.ok(css.includes('.next-timeline .next-current-label'));
+    assert.ok(css.includes('--next-current: #12673b'),'light theme needs dark readable green');
+    assert.ok(css.includes('--next-current: Highlight'),'system high-contrast colour must remain visible');
+    assert.ok(!css.includes('li[data-active]'),'selected future stages must not all look current');
+    assert.ok(!css.includes('@keyframes'),'the neon state must not blink or pulse');
+  }finally{dom.window.close();}
+});
+
 test('city recommendations follow the left content and mobile controls precede the results',async()=>{
   const css=await readFile(new URL('../assets/css/journey-next.css',import.meta.url),'utf8');
   const dom=new JSDOM(`<style>${css}</style>`);

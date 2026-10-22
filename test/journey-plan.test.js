@@ -290,6 +290,50 @@ test('step-three design renders one real picker, a live itinerary and cities wit
   }finally{ctx.dom.window.close();}
 });
 
+test('step title and current route marker follow editing and navigation without mutating answers',async()=>{
+  const ctx=await fixture({...base,journeyPlan:{}},'ru',undefined,true);
+  try{
+    const current=key=>{
+      const rows=ctx.d.querySelectorAll('.next-timeline [aria-current="step"]');
+      assert.equal(rows.length,1);assert.equal(rows[0].dataset.nextRoute,key);
+      assert.equal(ctx.d.querySelectorAll('.next-current-label').length,1);
+      assert.match(rows[0].querySelector('.next-current-label').textContent,/Сейчас настраиваешь|Editing now|現在設定中/);
+      assert.equal(ctx.d.querySelector('.next-timeline [data-active]'),null);
+    };
+    ctx.w.JSGRouteFlow.go(2);current('second');
+    const button=ctx.d.querySelector('[data-flow-step="2"]');
+    assert.equal(button.querySelector('.flow-step-label').textContent,'Учёба и работа');
+    assert.equal(button.getAttribute('aria-label'),'3. Учёба и работа');
+    assert.equal(button.querySelector('.flow-step-number').getAttribute('aria-hidden'),'true');
+    assert.equal(ctx.d.querySelector('.flow-heading').textContent,'Учёба и работа');
+    const before=ctx.answers(),budget=ctx.w.JSGJourneyPlan.calculate(before).total;
+    ctx.d.querySelector('.next-sidebar [data-work-field=software]').focus();current('work');
+    ctx.d.querySelector('[name=continuation-school]').focus();current('second');
+    ctx.d.querySelector('[data-next-choice=work]').click();current('work');
+    ctx.d.querySelector('[data-next-choice=study]').click();current('second');
+    assert.deepEqual(ctx.answers(),before);assert.equal(ctx.w.JSGJourneyPlan.calculate(ctx.answers()).total,budget);
+    for(const [stage,key]of [[3,'housing'],[4,'plan'],[0,'first'],[1,'first'],[2,'second']]){
+      ctx.w.JSGRouteFlow.go(stage);current(key);
+      assert.equal(ctx.d.querySelectorAll('.flow-progress [aria-current="step"]').length,1);
+      assert.equal(ctx.d.querySelector('.flow-progress [aria-current="step"]').dataset.flowStep,String(stage));
+    }
+    ctx.d.querySelector('[name=continuation-enabled]').click();current('work');
+    ctx.d.querySelector('[data-career-enabled]').click();current('optional');
+    ctx.d.querySelector('[data-next-choice=work]').click();current('work');
+    ctx.d.querySelector('[data-next-choice=study]').click();current('second');
+    set(ctx,'[name=continuation-school]','');
+    ctx.d.querySelector('.next-sidebar [data-work-field=software]').focus();current('work');
+    ctx.d.querySelector('[data-next-continue]').click();current('second');
+    assert.equal(ctx.d.activeElement,ctx.d.querySelector('[name=continuation-school]'));
+    for(const [language,title]of [['en','Study and work'],['jp','進学・就職'],['ru','Учёба и работа']]){
+      ctx.w.appI18n.changeLanguage(language);await tick();ctx.w.JSGRouteFlow.go(2);current('second');
+      assert.equal(ctx.d.querySelector('[data-flow-step="2"] .flow-step-label').textContent,title);
+      if(language!=='ru')assert.doesNotMatch(ctx.d.querySelector('.next-current-label').textContent,/[А-Яа-яЁё]/);
+    }
+    assert.deepEqual(ctx.errors,[]);
+  }finally{ctx.dom.window.close();}
+});
+
 test('next-stage selectors are additive and validation focuses the visible portal field',async()=>{
   const ctx=await fixture({...base,studyPlan:{...first,continuation:{enabled:false}},careerPlan:{enabled:false},journeyPlan:{}},'ru',undefined,true);
   try{

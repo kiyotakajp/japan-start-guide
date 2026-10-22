@@ -79,13 +79,35 @@
             if(busy())return;
             const target=kind==="study"?continuation?.querySelector('[name="continuation-enabled"]'):career.querySelector('[data-career-enabled]');
             if(!target||target.disabled||target.closest("[hidden]"))return;
+            editing=kind==="study"?"second":"work";
             const panel=kind==="study"?studyWrapper:career;if(panel.tagName==="DETAILS")panel.open=true;
             if(!target.checked)target.click();
             const focus=target.checked?(kind==="study"?continuation.querySelector('[name="continuation-type"]'):controls.querySelector('[data-work-field][aria-pressed="true"]')):target;
             (focus||target).focus({preventScroll:true});(focus||target).scrollIntoView({block:"nearest",behavior:"auto"});
         }
         study.addEventListener("click",()=>choose("study"));work.addEventListener("click",()=>choose("work"));
-        let signature="";
+        let signature="",editing=null;
+        const currentLabel={ru:"Сейчас настраиваешь",en:"Editing now",jp:"現在設定中"}[language]||"Editing now";
+        function highlightCurrent(){
+            const rows=Array.from(timeline.children),has=key=>rows.some(row=>row.dataset.nextRoute===key);
+            const stage=result.dataset.flowStage;
+            const current=stage==="0"||stage==="1"?"first":stage==="3"?"housing":stage==="4"?"plan"
+                :has(editing)?editing:has("second")?"second":has("work")?"work":"optional";
+            for(const row of rows){
+                const selected=row.dataset.nextRoute===current;
+                if(selected)row.setAttribute("aria-current","step");else row.removeAttribute("aria-current");
+                let label=row.querySelector(".next-current-label");
+                if(selected&&!label){label=node("small",currentLabel,"next-current-label");row.querySelector("strong").after(label);}
+                if(label&&!selected)label.remove();
+            }
+        }
+        // UI-only state: follow mouse, keyboard and validation focus without changing answers.
+        for(const [area,key]of [[studyWrapper,"second"],[career,"work"],[controls,"work"],[cities,"work"]]){
+            for(const event of ["focusin","click","change"])area?.addEventListener(event,()=>{
+                if(busy()||result.dataset.flowStage!=="2")return;
+                editing=key;highlightCurrent();
+            },true);
+        }
         function update(){
             const answers={...getAnswers(),studyPlan:controller.state()},careerEnabled=Boolean(answers.careerPlan?.enabled),studyEnabled=Boolean(answers.studyPlan.continuation?.enabled&&root.JSGStudyContinuation.eligible(answers.studyPlan));
             controls.hidden=cities.hidden=!careerEnabled;
@@ -97,22 +119,23 @@
             saveStatus.textContent=actualStatus.textContent;login.hidden=actualLogin.hidden;
             if(!login.hidden){login.href=actualLogin.href;login.textContent=actualLogin.textContent;}
             const stages=root.JSGJourneyPlan.itinerary(answers),nextSignature=JSON.stringify([stages,answers.careerPlan]);
-            if(nextSignature===signature)return;signature=nextSignature;timeline.replaceChildren();
+            if(nextSignature===signature){highlightCurrent();return;}signature=nextSignature;timeline.replaceChildren();
             const date=value=>value?new Intl.DateTimeFormat(language==="jp"?"ja-JP":language==="en"?"en-US":"ru-RU",{month:"short",year:"numeric",timeZone:"UTC"}).format(new Date(`${value}-01T12:00:00Z`)):c.pending;
-            function row(key,heading,description,detail,kind,active=false){
-                const li=node("li"),symbol=node("span",undefined,"next-route-symbol"),body=node("div");li.dataset.nextRoute=key;if(active)li.dataset.active="true";
+            function row(key,heading,description,detail,kind){
+                const li=node("li"),symbol=node("span",undefined,"next-route-symbol"),body=node("div");li.dataset.nextRoute=key;
                 symbol.append(icon(kind));body.append(node("strong",heading));if(description)body.append(node("span",description));if(detail)body.append(node("small",detail));li.append(symbol,body);timeline.append(li);return li;
             }
             for(const item of stages){
                 const isWork=item.type==="work",city=root.JSGGuideCatalog.cityLabel(item.city,language)||c.city;
                 const heading=isWork?c.work:c[item.type]||c.study,description=isWork?root.JSGRouteLanguages.workLabel(answers.careerPlan.regions,language)||c.pending:item.title;
                 const detail=isWork?`${city} · ${c.workStart}: ${date(item.start)}`:`${city} · ${date(item.start)} → ${date(item.end)} · ${item.months} ${c.unit}`;
-                const li=row(item.key,heading,description,detail,isWork?"work":item.key==="first"?"school":"study",item.key!=="first");
+                const li=row(item.key,heading,description,detail,isWork?"work":item.key==="first"?"school":"study");
                 if(item.key==="first")li.querySelector("strong").append(node("small",c.selected,"next-selected"));
             }
-            if(studyEnabled&&!stages.some(item=>item.key==="second"))row("second",c.next,c.study,c.pending,"study",true);
+            if(studyEnabled&&!stages.some(item=>item.key==="second"))row("second",c.next,c.study,c.pending,"study");
             if(!studyEnabled&&!careerEnabled)row("optional",c.optional,c.optionalHint,"","study");
             row("housing",c.housing,c.housingHint,"","home");row("plan",c.plan,c.planHint,"","flag");
+            highlightCurrent();
         }
         const view={targets:{controls,results:cities},update};views.set(result,view);update();return view;
     }

@@ -135,8 +135,8 @@
             if(latestAnswers?.goal)answers=latestAnswers;
             if (!controller.selected()) stage = 0;
             overview?.update(answers);
-            journey?.update();
             result.dataset.flowStage = stage;
+            journey?.update();
             const catalogue = mark(result.querySelector(".route-catalog"), "0");
             // City and the complete school picker precede suggestions, including
             // when changing the city regenerates the catalogue.

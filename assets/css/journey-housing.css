@@ -28,6 +28,8 @@ html[data-theme="dark"] .personal-route-page .route-intro h1 { color: #f9f5ff; b
 .flow-step-number { display: grid; flex: none; place-items: center; width: 34px; height: 34px; border: 1px solid #7180a9; border-radius: 50%; font-size: 1.1rem; color: var(--housing-ink); }
 .route-journey .flow-progress [aria-current] { border-color: #eb9cdb; color: var(--housing-ink); background: linear-gradient(120deg,#7f4c7a50,#252844); box-shadow: inset 0 0 16px #f5a8df26,0 0 16px #ed99e048; }
 .route-journey .flow-progress [aria-current] .flow-step-number { border-color: var(--housing-pink); color: var(--housing-pink); background: #f6a6e014; }
+.route-journey .flow-progress [data-flow-step="2"] .flow-step-number { font-size: 0; border: 0; border-radius: 10px; }
+.route-journey .flow-progress [data-flow-step="2"] .flow-step-number::before { content: ""; width: 30px; height: 30px; background: currentColor; mask: url("../images/ui/journey-study.svg") center / contain no-repeat; }
 .route-journey .flow-progress [data-flow-step="3"] .flow-step-number { font-size: 0; border: 0; border-radius: 10px; }
 .route-journey .flow-progress [data-flow-step="3"] .flow-step-number::before { content: ""; width: 30px; height: 30px; background: currentColor; mask: url("../images/ui/housing-home.svg") center / contain no-repeat; }
 .route-journey .flow-heading { color: var(--housing-ink); }
