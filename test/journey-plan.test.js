@@ -67,6 +67,38 @@ async function fixture(answers=base,lang='ru',saveItem,automatic=false){
 const set=(ctx,selector,value)=>{const input=ctx.d.querySelector(selector);assert.ok(input,selector);input.value=value;input.dispatchEvent(new ctx.w.Event('change',{bubbles:true}));};
 const visible=el=>el&&!el.closest('.flow-off,[hidden]')&&!((el.closest('details:not([open])'))&&!el.matches('summary'));
 
+test('step-three panels remain CSS-visible outside the hidden first-study container',async()=>{
+  const ctx=await fixture({...base,journeyPlan:{}},'ru',undefined,true);
+  try{
+    // DOM existence alone missed a real regression: .study-plan is hidden on
+    // step 3, and originally still contained the entire redesigned next step.
+    for(const file of ['route-flow','journey-housing','journey-next']){
+      const style=ctx.d.createElement('style');style.textContent=await read(`assets/css/${file}.css`);ctx.d.head.append(style);
+    }
+    const cssVisible=selector=>{
+      const element=ctx.d.querySelector(selector);assert.ok(element,selector);
+      assert.ok(visible(element),`${selector}: hidden attribute, flow stage or closed details`);
+      for(let node=element;node;node=node.parentElement){
+        const css=ctx.w.getComputedStyle(node);
+        assert.notEqual(css.display,'none',`${selector} hidden by ${node.className}`);
+        assert.notEqual(css.visibility,'hidden',`${selector} invisible under ${node.className}`);
+      }
+    };
+    const before=ctx.answers(),budget=ctx.w.JSGJourneyPlan.calculate(before).total;
+    ctx.w.JSGRouteFlow.go(2);
+    for(const selector of ['.next-main','.next-choices','[name=continuation-school]','.next-sidebar','.next-timeline','.next-sidebar [data-work-field=software]','.next-cities [data-work-pick=kanagawa]'])cssVisible(selector);
+    assert.equal(ctx.d.querySelector('.flow-future').parentElement,ctx.d.querySelector('#routeResult'));
+    assert.equal(ctx.w.getComputedStyle(ctx.d.querySelector('#routeResult > .study-plan')).display,'none');
+    ctx.d.querySelector('[data-next-continue]').click();
+    assert.equal(ctx.d.querySelector('#routeResult').dataset.flowStage,'3');cssVisible('.journey-auto-housing');
+    assert.equal(ctx.w.getComputedStyle(ctx.d.querySelector('.flow-future')).display,'none');
+    ctx.w.JSGRouteFlow.go(4);cssVisible('#route-overview');
+    ctx.w.JSGRouteFlow.go(2);cssVisible('.next-main');cssVisible('.next-sidebar');
+    assert.deepEqual(ctx.answers(),before);assert.equal(ctx.w.JSGJourneyPlan.calculate(ctx.answers()).total,budget);
+    assert.deepEqual(ctx.errors,[]);
+  }finally{ctx.dom.window.close();}
+});
+
 test('step-three design renders one real picker, a live itinerary and cities without changing study choices',async()=>{
   const ctx=await fixture({...base,journeyPlan:{}},'ru',undefined,true);
   try{

@@ -23,6 +23,10 @@
         if(!root.JSGJourneyHousing)return null;
         const c=copy[language]||copy.ru,main=node("div",undefined,"next-main"),sidebar=node("aside",undefined,"next-sidebar"),controls=node("div"),cities=node("div",undefined,"next-cities");
         result.classList.add("journey-next-design");
+        // The save action lives inside .study-plan, so the legacy insertion
+        // point also nested this entire step there. Step 3 hides .study-plan;
+        // its own content must be a sibling, not a hidden descendant.
+        result.insertBefore(future,result.querySelector(":scope > .flow-controls"));
         main.append(...future.children);future.append(main,sidebar,cities);
         const panel=node("section",undefined,"next-route-panel"),title=node("h3",c.route);title.prepend(icon("route"));panel.append(title,node("p",c.draft,"next-route-note"));
         const timeline=node("ol",undefined,"next-timeline");panel.append(timeline);
