@@ -48,6 +48,18 @@ test("unavailable rates never fabricate amounts and remain manually usable", asy
     assert.equal(d.querySelector('.visitor-result').textContent,"—"); assert.match(d.querySelector('.visitor-rate-status').textContent,/недоступен/);
     const check=d.querySelector('.visitor-manual input'); check.checked=true; check.dispatchEvent(new w.Event("change")); const rate=d.querySelector('[name=rate]'); rate.value="0.5"; rate.dispatchEvent(new w.Event("input")); assert.match(d.querySelector('.visitor-result').textContent,/60/);
 });
+
+test('explicit housing converter only accepts live enabled buttons within its owned root', async t => {
+    const {w,d}=fixture(t),host=d.createElement('section'),button=d.createElement('button');
+    host.dataset.housingCurrencyRoot='';host.append(button);d.querySelector('main').append(host);
+    const open=text=>w.dispatchEvent(new w.CustomEvent('jsg:convert-yen',{detail:{text,trigger:button}}));
+    open('145000 JPY');assert.equal(d.querySelector('#currencyConverter').open,true);assert.equal(d.querySelector('[name=yen]').value,'145000');
+    d.querySelector('.visitor-close').click();button.disabled=true;open('200 JPY');assert.equal(d.querySelector('#currencyConverter').open,false);
+    button.disabled=false;open('200 USD');assert.equal(d.querySelector('#currencyConverter').open,false);
+    host.removeAttribute('data-housing-currency-root');open('200 JPY');assert.equal(d.querySelector('#currencyConverter').open,false);
+    host.dataset.housingCurrencyRoot='';host.remove();open('200 JPY');assert.equal(d.querySelector('#currencyConverter').open,false);
+    await tick();
+});
 test("pages have no utility banner while price conversion and readings remain available", async t => {
     const {w,d}=fixture(t);
     for(const language of ['ru','en','ja']) {

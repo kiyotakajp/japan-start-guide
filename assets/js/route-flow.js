@@ -97,6 +97,7 @@
         result.prepend(navigation, heading, hint, status);
         const buttons = c.steps.map((title, i) => {
             const button = node("button", `${i + 1}. ${!journeyMode && language === "ru" && i === 1 ? "Срок и цена" : title}`); button.type = "button"; button.dataset.flowStep = i;
+            if(journeyMode){const number=node("span",String(i+1),"flow-step-number");number.setAttribute("aria-hidden","true");button.replaceChildren(number,node("span",title,"flow-step-label"));button.setAttribute("aria-label",`${i+1}. ${title}`);}
             button.addEventListener("click", () => go(i)); navigation.append(button); return button;
         });
         const controls = node("div", "", "flow-controls");
@@ -150,6 +151,8 @@
             hint.textContent = journeyMode ? c.hints[stage] : answers.goal === "study" && stage === 2 ? beginner[language].final
                 : answers.goal === "study" && stage === 0 && root.JSGRouteMatcher?.languagePath(answers) ? beginner[language].language : c.hints[stage];
             buttons.forEach((button, i) => { if (i === stage) button.setAttribute("aria-current", "step"); else button.removeAttribute("aria-current"); button.disabled = busy(); });
+            // Keep the selected step in view on narrow screens without moving page focus.
+            if(journeyMode && navigation.scrollWidth > navigation.clientWidth){const current=buttons[stage];navigation.scrollLeft=current.offsetLeft-(navigation.clientWidth-current.offsetWidth)/2;}
             back.hidden = stage === 0; next.hidden = stage === finalStage; next.textContent = c.next[stage] || "";
             edit.hidden = stage === finalStage;
             for (const button of [back, next, edit]) button.disabled = busy();

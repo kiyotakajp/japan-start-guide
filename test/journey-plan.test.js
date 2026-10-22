@@ -58,13 +58,70 @@ const automaticScript=await read('assets/js/journey-housing.js');
 async function fixture(answers=base,lang='ru',saveItem,automatic=false){
   const dom=new JSDOM(html,{url:'https://guide.example/personal-route.html?saved=study#result',runScripts:'outside-only',pretendToBeVisual:true}),w=dom.window,d=w.document,errors=[],saved=[];
   w.localStorage.setItem('siteLanguage',lang);w.matchMedia=()=>({matches:false,addEventListener(){},removeEventListener(){}});w.HTMLElement.prototype.scrollIntoView=function(){};
-  w.HTMLDialogElement.prototype.showModal=function(){this.open=true;};w.HTMLDialogElement.prototype.close=function(){this.open=false;};
+  w.HTMLDialogElement.prototype.showModal=function(){this.open=true;};w.HTMLDialogElement.prototype.close=function(){this.open=false;this.dispatchEvent(new w.Event('close'));};
   w.addEventListener('error',event=>errors.push(event.error));w.JapanStartAccount={ready:Promise.resolve(true),loadPersonalRoute:async()=>answers,saveItem:async item=>{saved.push(item);return saveItem?saveItem(item):true;},saveChecklistItems:async()=>true};
   for(let i=0;i<scripts.length;i++){runInContext(scripts[i],dom.getInternalVMContext());if(automatic&&files[i]==='journey-plan')runInContext(automaticScript,dom.getInternalVMContext());}await tick();assert.deepEqual(errors,[]);
   return {dom,w,d,saved,errors,answers:()=>JSON.parse(w.localStorage.getItem('jsgPersonalRouteResultV1'))};
 }
 const set=(ctx,selector,value)=>{const input=ctx.d.querySelector(selector);assert.ok(input,selector);input.value=value;input.dispatchEvent(new ctx.w.Event('change',{bubbles:true}));};
 const visible=el=>el&&!el.closest('.flow-off,[hidden]')&&!((el.closest('details:not([open])'))&&!el.matches('summary'));
+test('sakura housing presents derived amounts in two columns and converts the current amount without duplicate controls',async()=>{
+  const ctx=await fixture({...base,journeyPlan:{}},'ru',undefined,true);
+  try{
+    ctx.w.fetch=async()=>({ok:true,json:async()=>({base:'JPY',rates:{USD:{rate:0.006,date:'2026-10-21'}},stale:false})});
+    runInContext(await read('assets/js/visitor-tools.js'),ctx.dom.getInternalVMContext());
+    ctx.w.JSGRouteFlow.go(3);
+    const host=ctx.d.querySelector('.journey-auto-housing'),before=ctx.w.JSGJourneyPlan.calculate(ctx.answers());
+    assert.equal(host.querySelectorAll('.housing-stage-header').length,3);
+    assert.deepEqual(Array.from(host.querySelectorAll('.housing-stage-number'),n=>n.textContent),['01','02','03']);
+    assert.equal(host.querySelectorAll('.housing-cost-columns').length,3);
+    assert.equal(host.querySelectorAll('.housing-breakdown').length,6);
+    assert.equal(host.querySelectorAll('[data-housing-cost]').length,24);
+    assert.equal(host.querySelectorAll('.housing-moving').length,2);
+    assert.equal(host.querySelectorAll('.journey-housing-card .housing-moving').length,0);
+    assert.equal(host.querySelectorAll('.housing-cost-highlight').length,6);
+    assert.equal(ctx.d.querySelectorAll('.flow-step-number').length,5);
+    for(const h of before.housing){
+      const card=host.querySelector(`[data-housing-stage="${h.key}"]`);
+      assert.match(card.querySelector('.journey-period').textContent,new RegExp(h.start));
+      for(const key of ['rent','utilities','management','setup','upfront','renewal']){
+        const button=card.querySelector(`[data-housing-cost="${key}"] button`);
+        assert.equal(Number(button.dataset.yen),h[key]);button.click();
+        assert.equal(ctx.d.querySelector('#currencyConverter').open,true);
+        assert.equal(Number(ctx.d.querySelector('[name=yen]').value),h[key]);
+        ctx.d.querySelector('.visitor-close').click();assert.equal(ctx.d.activeElement,button);
+      }
+    }
+    const total=before.housing.reduce((sum,h)=>sum+h.total+(h.moving?.total||0),0);
+    const grand=host.querySelector('.housing-total-price button');assert.equal(Number(grand.dataset.yen),total);grand.click();assert.equal(Number(ctx.d.querySelector('[name=yen]').value),total);ctx.d.querySelector('.visitor-close').click();
+    assert.equal(ctx.w.JSGJourneyPlan.calculate(ctx.answers()).total,before.total);
+    set(ctx,'[data-housing-type="first"]','apartment');
+    const next=ctx.w.JSGJourneyPlan.calculate(ctx.answers()),rent=host.querySelector('[data-housing-stage=first] [data-housing-cost=rent] button');
+    assert.notEqual(next.housing[0].rent,before.housing[0].rent);rent.click();assert.equal(Number(ctx.d.querySelector('[name=yen]').value),next.housing[0].rent);ctx.d.querySelector('.visitor-close').click();
+    await new Promise(resolve=>setTimeout(resolve,30));
+    assert.equal(host.querySelectorAll('.visitor-price').length,0,'automatic converter must not duplicate explicit buttons');
+    assert.equal(ctx.d.querySelector('.journey-housing-report').querySelectorAll('button,select,input').length,0);
+    assert.deepEqual(ctx.errors,[]);
+  }finally{ctx.dom.window.close();}
+});
+
+test('housing design keeps same-city moves at zero, localizes controls and preserves missing-date status',async()=>{
+  for(const language of ['ru','en','jp']){
+    const ctx=await fixture({...base,studyPlan:{...first,start:'',continuation:{enabled:false}},careerPlan:{...base.careerPlan,city:'kyoto'},journeyPlan:{}},language,undefined,true);
+    try{
+      const host=ctx.d.querySelector('.journey-auto-housing');
+      assert.equal(host.querySelectorAll('[data-housing-stage]').length,2);
+      assert.equal(host.querySelector('.housing-moving button'),null);
+      assert.equal(host.querySelectorAll('.housing-stage-number')[1].textContent,'02');
+      assert.match(host.querySelector('.housing-total-price strong').textContent,/≈/);
+      const button=host.querySelector('.housing-convert');
+      assert.equal(button.textContent,({ru:'В другой валюте',en:'In another currency',jp:'他の通貨で'})[language]);
+      assert.ok(button.getAttribute('aria-label').includes(button.textContent));
+      assert.equal(ctx.w.JSGJourneyPlan.calculate(ctx.answers()).datesReady,false);
+      assert.deepEqual(ctx.errors,[]);
+    }finally{ctx.dom.window.close();}
+  }
+});
 test('five-step route separates next choices, housing and final budget, then saves and restores the whole scenario',async()=>{
   const ctx=await fixture();try{
     assert.equal(ctx.d.querySelectorAll('[data-flow-step]').length,5);
