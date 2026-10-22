@@ -68,9 +68,9 @@
         for(const [id,title]of root.JSGWorkGuide.options(lang).workSector)sector.add(new Option(title,id));
         sectorLabel.append(sector);content.append(sectorLabel);
         const sectorHint=node("p",next.sector,"work-note");content.append(sectorHint);
-        const cityLabel=node("label",c.city),city=node("select");city.dataset.careerCity="";city.add(new Option(c.any,"any"));
-        for(const [id,name]of Object.entries(cityMap))city.add(new Option(root.JSGGuideCatalog.cityLabel(name,lang),id));city.value=state.city;cityLabel.append(city);content.append(cityLabel);
-        const regionHost=node("div");cityLabel.before(regionHost);
+        // Choose a work location through the field-based region cards, not a
+        // second, disconnected city list. Keep saved cities for existing routes.
+        const regionHost=node("div");content.append(regionHost);
         const context=node("details",undefined,"career-context");context.append(node("summary",contextTitles[lang]||contextTitles.ru));
         const note=node("p",c.planned,"work-note"), qualification=node("p",c.languageOnly,"work-caution");context.append(timing,note,qualification,node("p",c.budget,"work-note"),node("p",c.changeStatus));
         const refs=node("div",undefined,"work-links");refs.append(external(sources.employment,c.sources),external(sources.status,c.statusSource));context.append(refs);content.append(context);
@@ -89,7 +89,7 @@
         function changed() {notify({...state});update();}
         function update() {
             state=normalize(getAnswers().careerPlan);toggle.checked=state.enabled;toggle.disabled=busy()||!controller.selected();content.hidden=!state.enabled;
-            host.hidden=!controller.selected();city.disabled=busy();city.value=state.city;select.value=state.workTarget;
+            host.hidden=!controller.selected();select.value=state.workTarget;
             root.JSGRouteLanguages.workRegions(regionHost,{
                 language:lang,value:state.regions,city:cityMap[state.city]||"",profile:getAnswers(),study:true,disabled:busy(),
                 rents:root.JSGHousingData.cities.flatMap(city=>root.JSGHousingData.get(city).examples).filter(item=>item.type==="apartment"&&item.high!==null).map(item=>({...item,area:item.area[{ru:0,en:1,jp:2}[lang]]})),
@@ -116,7 +116,6 @@
         }
         toggle.addEventListener("change",()=>{if(busy())return;state.enabled=toggle.checked;changed();if(state.enabled){choices.open=state.workTarget==="undecided";guideDetails.open=false;}});
         sector.addEventListener("change",()=>{if(busy())return;state=normalize({...state,workSector:sector.value});changed();});
-        city.addEventListener("change",()=>{if(busy())return;state.city=city.value;changed();});
         update();choices.open=state.enabled&&state.workTarget==="undecided";
         return {update,element:host,copy:c};
     }

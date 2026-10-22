@@ -50,10 +50,51 @@ test('post-study work choice preserves the school, tuition, date and original st
     set(ctx,'#study-school','language-5');
     const toggle=ctx.d.querySelector('[data-career-enabled]');toggle.checked=true;toggle.dispatchEvent(new ctx.w.Event('change',{bubbles:true}));
     const before=ctx.answers().studyPlan;
+    assert.equal(ctx.d.querySelector('[data-career-city]'),null);
     click(ctx,'#study-career [data-work-field=software]');click(ctx,'#study-career [data-work-specialty=embedded]');click(ctx,'#study-career [data-work-pick=aichi]');
     assert.deepEqual(ctx.answers().studyPlan,before);assert.equal(ctx.answers().city,'kyoto');assert.equal(ctx.answers().careerPlan.city,'nagoya');
     click(ctx,'[data-save-route]');await tick();assert.equal(ctx.saved[0].metadata.answers.careerPlan.regions.specialty,'embedded');assert.match(ctx.saved[0].metadata.note,/ПО для оборудования/);
-    for(const lang of ['en','jp','ru']){ctx.w.appI18n.changeLanguage(lang);assert.equal(ctx.d.querySelector('[data-career-city]').value,'nagoya');assert.equal(ctx.d.querySelector('#study-career [data-work-specialty=embedded]').getAttribute('aria-pressed'),'true');}
+    for(const lang of ['en','jp','ru']){
+      ctx.w.appI18n.changeLanguage(lang);
+      assert.equal(ctx.d.querySelector('[data-career-city]'),null);
+      assert.equal(ctx.answers().careerPlan.city,'nagoya');
+      assert.equal(ctx.d.querySelector('#study-career [data-work-region=aichi]').dataset.selected,'true');
+      assert.equal(ctx.d.querySelector('#study-career [data-work-specialty=embedded]').getAttribute('aria-pressed'),'true');
+    }
+    const restored=await fixture(ctx.saved[0].metadata.answers,'en');
+    try{
+      assert.equal(restored.d.querySelector('[data-career-city]'),null);
+      assert.equal(restored.d.querySelector('#study-career [data-work-region=aichi]').dataset.selected,'true');
+      assert.deepEqual(restored.answers().studyPlan,before);
+      assert.deepEqual(restored.errors,[]);
+    }finally{restored.dom.window.close();}
+    assert.deepEqual(ctx.errors,[]);
+  }finally{ctx.dom.window.close();}
+});
+test('legacy post-study city stays saved while activity changes recommendations without a duplicate dropdown',async()=>{
+  const ctx=await fixture({...base,goal:'study',japanese:'n3',languagePath:'school',careerPlan:{enabled:true,workTarget:'company',city:'nagoya'}});
+  try{
+    set(ctx,'#study-school','language-5');
+    const before=ctx.answers().studyPlan;
+    assert.equal(ctx.d.querySelector('[data-career-city]'),null);
+    assert.equal(ctx.answers().careerPlan.city,'nagoya');
+    assert.ok(ctx.d.querySelector('#study-career .wr-empty'));
+    click(ctx,'#study-career [data-work-field=creative]');
+    const candidates=()=>[...ctx.d.querySelectorAll('#study-career [data-work-region]')].map(el=>el.dataset.workRegion);
+    assert.deepEqual(candidates(),['fukuoka','kyoto']);
+    assert.equal(ctx.answers().careerPlan.city,'nagoya','changing the activity must not silently change a saved city');
+    click(ctx,'#study-career [data-work-pick=kyoto]');
+    assert.equal(ctx.answers().careerPlan.city,'kyoto');
+    assert.equal(ctx.d.querySelector('#study-career [data-work-region=kyoto]').dataset.selected,'true');
+    click(ctx,'#study-career [data-work-field=engineering]');click(ctx,'#study-career [data-work-specialty=chips]');
+    assert.ok(candidates().includes('kumamoto'));
+    assert.equal(candidates().includes('kyoto'),false);
+    assert.equal(ctx.answers().careerPlan.city,'kyoto');
+    click(ctx,'#study-career [data-work-pick=kumamoto]');
+    assert.equal(ctx.answers().careerPlan.city,'kumamoto');
+    assert.deepEqual(ctx.answers().studyPlan,before);
+    click(ctx,'[data-save-route]');await tick();
+    assert.equal(ctx.saved[0].metadata.answers.careerPlan.city,'kumamoto');
     assert.deepEqual(ctx.errors,[]);
   }finally{ctx.dom.window.close();}
 });

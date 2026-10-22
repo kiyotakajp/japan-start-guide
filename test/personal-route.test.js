@@ -1924,7 +1924,9 @@ test("study, university and work form one optional saved route without changing 
         assert.equal(d.querySelector('#study-career [data-quiz-value="baito"]'), null);
         d.querySelector('#study-career [data-quiz-value="ssw"]').click();
         setValue(w, d.querySelector('#study-career [data-work-sector]'), "rail");
-        setValue(w, d.querySelector('[data-career-city]'), "osaka");
+        assert.equal(d.querySelector('[data-career-city]'), null);
+        d.querySelector('#study-career [data-work-field="science"]').click();
+        d.querySelector('#study-career [data-work-pick="osaka"]').click();
         const answers = readAnswers();
         assert.equal(answers.goal, "study"); assert.equal(answers.education, "school");
         assert.deepEqual(answers.studyPlan, before);
@@ -1939,7 +1941,9 @@ test("study, university and work form one optional saved route without changing 
         for (const lang of ["en", "jp", "ru"]) {
             w.appI18n.changeLanguage(lang);
             assert.equal(d.querySelector('[data-career-enabled]').checked, true);
-            assert.equal(d.querySelector('[data-career-city]').value, "osaka");
+            assert.equal(d.querySelector('[data-career-city]'), null);
+            assert.equal(d.querySelector('#study-career [data-work-region="osaka"]').dataset.selected, "true");
+            assert.equal(readAnswers().careerPlan.city, "osaka");
             assert.equal(d.querySelector('[data-work-sector]').value, "rail");
             assert.equal(d.querySelector('[name="continuation-school"]').value, "university-12");
             assert.equal(d.querySelectorAll("#work-guide").length, 1);
@@ -1947,7 +1951,7 @@ test("study, university and work form one optional saved route without changing 
         }
         d.querySelector('[data-save-route]').click();
         assert.equal(d.querySelector('[data-career-enabled]').disabled, true);
-        assert.equal(d.querySelector('[data-career-city]').disabled, true);
+        assert.equal(d.querySelector('#study-career [data-work-pick="osaka"]').disabled, true);
         await tick();
         assert.equal(saved[0].itemKey, "personal:study");
         assert.equal(saved[0].metadata.answers.careerPlan.workSector, "rail");
