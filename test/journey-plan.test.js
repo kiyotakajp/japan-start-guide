@@ -67,12 +67,57 @@ async function fixture(answers=base,lang='ru',saveItem,automatic=false){
 const set=(ctx,selector,value)=>{const input=ctx.d.querySelector(selector);assert.ok(input,selector);input.value=value;input.dispatchEvent(new ctx.w.Event('change',{bubbles:true}));};
 const visible=el=>el&&!el.closest('.flow-off,[hidden]')&&!((el.closest('details:not([open])'))&&!el.matches('summary'));
 
-test('the three main next-step panels are static and extra work information starts collapsed',async()=>{
+test('next-study footer shows only the selected official site and estimate note, without manual cost controls',async()=>{
   const ctx=await fixture({...base,journeyPlan:{}},'ru',undefined,true);
   try{
     ctx.w.JSGRouteFlow.go(2);
     const before=ctx.answers(),total=ctx.w.JSGJourneyPlan.calculate(before).total;
-    const panels=['.next-study-panel','.continuation-costs','#study-career'];
+    const checkContact=schoolId=>{
+      const school=ctx.w.JSGStudyPlan.schools(ctx.w.JSGGuideCatalog).find(item=>item.id===schoolId);
+      const card=ctx.d.querySelector('.continuation-contact'),link=card.querySelector('a');
+      assert.equal(visible(card),true);assert.equal(card.querySelectorAll('a').length,1);
+      assert.equal(link.href,new URL(school.url).href);assert.ok(link.textContent.includes(school.name));
+      assert.equal(link.target,'_blank');assert.equal(link.rel,'noopener noreferrer');
+      assert.equal(card.children.length,2);assert.equal(card.querySelectorAll('details,input,select,button').length,0);
+      assert.equal(visible(ctx.d.querySelector('.continuation-costs')),false);
+      assert.equal(visible(ctx.d.querySelector('.continuation-result')),false);
+    };
+    checkContact('college-0');assert.match(ctx.d.querySelector('.continuation-contact p').textContent,/примерная.*уточняйте/);
+    for(const input of ctx.d.querySelectorAll('.continuation-costs input'))assert.equal(input.disabled,true);
+    assert.equal(visible(ctx.d.querySelector('[data-housing-confirm-extras]')),false);
+    assert.deepEqual(ctx.answers(),before);assert.equal(ctx.w.JSGJourneyPlan.calculate(ctx.answers()).total,total);
+    set(ctx,'[name=continuation-city]','Tokyo');
+    assert.equal(visible(ctx.d.querySelector('.continuation-contact')),false,'no old school link after clearing a selection');
+    assert.equal(ctx.d.querySelector('.continuation-contact a'),null);
+    set(ctx,'[name=continuation-school]','college-1');checkContact('college-1');
+    set(ctx,'[name=continuation-type]','university');set(ctx,'[name=continuation-city]','Kyoto');
+    set(ctx,'[name=continuation-school]','university-12');checkContact('university-12');
+    assert.equal(ctx.answers().studyPlan.continuation.months,48);
+    // Removed manual inputs cannot mutate saved values or block validation.
+    const stored=ctx.answers().studyPlan.continuation.fullTuition;
+    set(ctx,'[name=continuation-fullTuition]','-1');assert.equal(ctx.answers().studyPlan.continuation.fullTuition,stored);
+    set(ctx,'[name=continuation-start]','2020-01');
+    assert.equal(visible(ctx.d.querySelector('.continuation-result')),true);assert.match(ctx.d.querySelector('.continuation-result').textContent,/пересекаются/);
+    ctx.d.querySelector('[data-continuation-april]').click();checkContact('university-12');
+    ctx.d.querySelector('[name=continuation-enabled]').click();assert.equal(visible(ctx.d.querySelector('.continuation-contact')),false);
+    ctx.d.querySelector('[data-next-choice=study]').click();checkContact('university-12');
+    ctx.d.querySelector('[data-next-continue]').click();assert.equal(ctx.d.querySelector('#routeResult').dataset.flowStage,'3');
+    ctx.w.JSGRouteFlow.go(4);assert.equal(ctx.d.querySelector('#routeResult').dataset.flowStage,'4');
+    ctx.d.querySelector('[data-save-route]').click();await tick();assert.equal(ctx.saved.length,1);
+    for(const [language,word]of [['en','estimate'],['jp','概算'],['ru','примерная']]){
+      ctx.w.appI18n.changeLanguage(language);await tick();ctx.w.JSGRouteFlow.go(2);checkContact('university-12');
+      assert.ok(ctx.d.querySelector('.continuation-contact p').textContent.includes(word));
+    }
+    assert.deepEqual(ctx.errors,[]);
+  }finally{ctx.dom.window.close();}
+});
+
+test('main next-step panels are static and extra work information starts collapsed',async()=>{
+  const ctx=await fixture({...base,journeyPlan:{}},'ru',undefined,true);
+  try{
+    ctx.w.JSGRouteFlow.go(2);
+    const before=ctx.answers(),total=ctx.w.JSGJourneyPlan.calculate(before).total;
+    const panels=['.next-study-panel','#study-career'];
     for(const selector of panels){
       const panel=ctx.d.querySelector(selector),heading=panel.querySelector(':scope > .next-panel-heading');
       assert.equal(panel.tagName,'SECTION',selector);
@@ -90,8 +135,8 @@ test('the three main next-step panels are static and extra work information star
     const context=ctx.d.querySelector('.career-context');context.querySelector('summary').click();assert.equal(context.open,true);
     more.querySelector(':scope > summary').click();assert.equal(more.open,false);
     assert.deepEqual(ctx.answers(),before);assert.equal(ctx.w.JSGJourneyPlan.calculate(ctx.answers()).total,total);
-    set(ctx,'[name=continuation-fullTuition]','2800000');
-    assert.equal(ctx.answers().studyPlan.continuation.fullTuition,2800000,'existing cost input listeners survive wrapper changes');
+    assert.equal(visible(ctx.d.querySelector('.continuation-costs')),false);
+    assert.equal(ctx.d.querySelector('[name=continuation-fullTuition]').disabled,true);
     ctx.d.querySelector('[name=continuation-enabled]').click();assert.equal(ctx.answers().studyPlan.continuation.enabled,false);
     assert.equal(visible(ctx.d.querySelector('.next-study-panel')),true);
     ctx.d.querySelector('[data-next-choice=study]').click();assert.equal(ctx.answers().studyPlan.continuation.enabled,true);
@@ -447,7 +492,8 @@ test('automatic housing inherits Tokyo → Kyoto → Tokyo and dates, offers hou
     for(const h of value.housing){assert.equal(h.total,h.setup+h.monthly*h.months+h.renewal);assert.equal(h.upfront,h.setup+h.monthly);}
     assert.ok(value.transitions.every(t=>t.moving>0));
     assert.equal(value.path.state.transition,null,'legacy transition may already include a move');
-    ctx.d.querySelector('[data-housing-confirm-extras]').click();assert.equal(ctx.w.JSGJourneyPlan.calculate(ctx.answers()).path.state.transition,100000);
+    assert.equal(visible(ctx.d.querySelector('[data-housing-confirm-extras]')),false);
+    assert.equal(ctx.answers().studyPlan.continuation.transition,100000,'old input remains saved, not silently confirmed as a new cost');
     const previous=ctx.w.JSGJourneyPlan.calculate(ctx.answers()).total;set(ctx,'[data-housing-type="first"]','apartment');assert.notEqual(ctx.w.JSGJourneyPlan.calculate(ctx.answers()).total,previous);
     ctx.w.JSGRouteFlow.go(4);const overview=ctx.w.JSGRouteOverview.model(ctx.answers().studyPlan,ctx.answers());
     assert.equal(ctx.w.JSGRouteOverview.breakdown(overview).reduce((sum,row)=>sum+row.high,0),overview.total);

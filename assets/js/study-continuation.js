@@ -78,8 +78,14 @@
         return { version: 1, status: "ready", complete, missing, state, schoolId: school.id, name: root.JSGGuideCatalog.campusName(school, state.city), firstBudget, secondLow, second, tuitionLow, tuitionHigh, reference, monthly, life, gapMonths, gapCost, end, totalLow, total, gap: complete && funds !== null ? Math.max(0, total - funds) : null, hypothetical: state.fullTuition === null && state.months > 12 && state.laterAnnual !== null };
     }
     const escape = value => String(value).replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch]);
+    const contactCopy = {
+        ru: { site: "Официальный сайт", note: "Сумма в расчёте примерная. Точную стоимость обучения, дополнительные сборы и условия поступления уточняйте напрямую у выбранного колледжа или университета." },
+        en: { site: "Official website", note: "The amount in the plan is an estimate. Confirm tuition, additional fees and admission requirements directly with your chosen college or university." },
+        jp: { site: "公式サイト", note: "表示金額は概算です。正確な学費・追加費用・入学条件は、選択した専門学校・大学へ直接確認してください。" }
+    };
     function mount(section, first, language, notify, profile = {}) {
         const c = copy[language] || copy.ru;
+        const compact = Boolean(root.JSGJourneyNext && root.JSGJourneyHousing), contact = contactCopy[language] || contactCopy.ru;
         const state = first.continuation = normalize(first.continuation, first);
         const host = document.createElement("section"); host.className = "study-continuation"; host.id = "study-continuation";
         const option = (value, label) => `<option value="${escape(value)}">${escape(label)}</option>`;
@@ -87,6 +93,13 @@
         const input = key => `<label>${escape(c[key])}<input name="continuation-${key}" type="number" min="0" max="100000000" step="1" inputmode="numeric" value="${state[key] ?? ""}" placeholder="${escape(c.unknown)}"></label>`;
         host.innerHTML = `<h3>${escape(c.title)}</h3><fieldset class="continuation-toggle"><label><input type="checkbox" name="continuation-enabled"${state.enabled ? " checked" : ""}> ${escape(c.enable)}</label></fieldset><div data-continuation-content><p>${escape(c.intro)}</p><fieldset><div class="study-fields">${select("type", [["college", c.college], ["university", c.university]])}${select("city", [])}<div class="study-wide">${select("school", [])}</div>${select("months", [12, 24, 36, 48, 60, 72].map(n => [n, `${n} ${c.unit}`]))}<label>${escape(c.start)}<input name="continuation-start" type="month" min="2000-01" max="2099-12" value="${escape(state.start)}"></label></div><button type="button" class="btn btn-secondary" data-continuation-april>${escape(c.suggest)}</button><p>${escape(c.calendarNote)}</p><p data-continuation-empty></p><details class="continuation-costs"><summary>${escape(c.costs)}</summary><p>${escape(c.feeNote)}</p><div class="study-fields">${fields.map(input).join("")}</div><p>${escape(c.sampleNote)}</p></details></fieldset><div class="continuation-result" aria-live="polite"></div><div class="continuation-requirements"></div></div>`;
         (section.querySelector(".school-inquiry") || section.querySelector(".study-budget")).after(host);
+        if (compact) {
+            // Retain old amounts for saved plans and model compatibility, but do
+            // not expose or validate these removed manual controls in this flow.
+            host.querySelector(".continuation-costs").hidden = true;
+            host.querySelectorAll(".continuation-costs input").forEach(input => { input.disabled = true; });
+            host.querySelector(".continuation-requirements").classList.add("continuation-contact");
+        }
         const el = key => host.querySelector(`[name="continuation-${key}"]`);
         const education = document.createElement("div"); education.dataset.continuationEducation = "";
         host.querySelector(".continuation-toggle").after(education);
@@ -123,10 +136,21 @@
             if (host.hidden || !state.enabled) return;
             const target = host.querySelector(".continuation-result"), facts = host.querySelector(".continuation-requirements");
             const budget = calculate(first), school = schools(state.type).find(s => s.id === state.school);
-            const invalid = [...host.querySelectorAll("input")].filter(input => input.value !== "" && !input.validity.valid);
+            const invalid = [...host.querySelectorAll("input")].filter(input => !input.disabled && input.value !== "" && !input.validity.valid);
             for (const field of host.querySelectorAll("input")) field.setAttribute("aria-invalid", String(invalid.includes(field)));
-            facts.innerHTML = `<details><summary>${escape(c.requirements)}</summary><p>${escape(state.type === "college" ? c.collegeAdvice : c.universityAdvice)}</p><ol>${c.actions.map(action => `<li>${escape(action)}</li>`).join("")}</ol><a href="${sources[state.type]}" target="_blank" rel="noopener noreferrer">${escape(c.official)}</a></details>${school ? root.JSGInstitutionData.detailsHtml(school.name, state.city, language) : ""}`;
-            if (invalid.length || !budget || budget.status !== "ready") { target.textContent = invalid.length ? c.invalid : budget?.status === "overlap" ? c.overlap : budget?.status === "invalid" ? c.invalid : budget?.status === "dates" ? ({ ru: "Предварительный бюджет первого этапа доступен. Выбери месяц начала языковой школы, чтобы рассчитать паузу и общий путь.", en: "The first-stage preliminary budget is available. Choose the language-school start month to calculate the gap and combined path.", jp: "第1段階の概算は確認できます。日本語学校の開始月を選ぶと、進学までの期間と全体予算を計算できます。" })[language] : c.incomplete; return; }
+            target.hidden = compact;
+            if (compact) {
+                facts.replaceChildren();facts.hidden = !school;
+                if (school) {
+                    let url;try { const parsed = new URL(school.url);if (parsed.protocol === "https:") url = parsed.href; } catch {}
+                    if (url) {
+                        const link = document.createElement("a");link.href = url;link.target = "_blank";link.rel = "noopener noreferrer";
+                        link.textContent = `${contact.site}: ${root.JSGGuideCatalog.campusName(school, state.city)} ↗`;facts.append(link);
+                    }
+                    const note = document.createElement("p");note.textContent = contact.note;facts.append(note);
+                }
+            } else facts.innerHTML = `<details><summary>${escape(c.requirements)}</summary><p>${escape(state.type === "college" ? c.collegeAdvice : c.universityAdvice)}</p><ol>${c.actions.map(action => `<li>${escape(action)}</li>`).join("")}</ol><a href="${sources[state.type]}" target="_blank" rel="noopener noreferrer">${escape(c.official)}</a></details>${school ? root.JSGInstitutionData.detailsHtml(school.name, state.city, language) : ""}`;
+            if (invalid.length || !budget || budget.status !== "ready") { target.hidden = false;target.textContent = invalid.length ? c.invalid : budget?.status === "overlap" ? c.overlap : budget?.status === "invalid" ? c.invalid : budget?.status === "dates" ? ({ ru: "Предварительный бюджет первого этапа доступен. Выбери месяц начала языковой школы, чтобы рассчитать паузу и общий путь.", en: "The first-stage preliminary budget is available. Choose the language-school start month to calculate the gap and combined path.", jp: "第1段階の概算は確認できます。日本語学校の開始月を選ぶと、進学までの期間と全体予算を計算できます。" })[language] : c.incomplete; return; }
             const ref = budget.reference, record = root.JSGInstitutionData.get(school.name, state.city);
             if(root.JSGJourneyHousing){target.textContent=`${state.start} → ${budget.end} · ${state.months} ${c.unit}. ${root.JSGJourneyHousing.copy[language].fixed}`;return;}
             const missing = [...(!budget.firstBudget.complete ? [c.firstMissing] : []), ...budget.missing.map(key => c[key]), ...(budget.gapCost === null ? [c.gapMissing] : [])];
@@ -134,7 +158,7 @@
         }
         function changed(event) {
             const field = event.target, key = field.name?.replace(/^continuation-/, "");
-            if (!key) return;
+            if (!key || field.disabled) return;
             if (key === "enabled" && field.checked && blocked()) { field.checked = false; update(); return; }
             if (key === "enabled") { state.enabled = field.checked; if (state.enabled && !state.start) { state.start = suggestedStart(first); el("start").value = state.start; } }
             else state[key] = fields.includes(key) || key === "months" ? number(field.value) : field.value;

@@ -55,6 +55,9 @@
 .journey-next-design .next-main .continuation-costs { margin: 16px -2px 0; padding: 0; border: 1px solid var(--housing-line); background: #0e192b55; border-radius: 12px; }
 .journey-next-design .continuation-costs > :not(summary):not(.next-panel-heading) { margin-left: 12px; margin-right: 12px; }
 .journey-next-design .next-main .continuation-requirements > details { border: 1px solid var(--housing-line); border-radius: 10px; margin-top: 10px; }
+.journey-next-design .next-main .continuation-contact { padding: 14px 16px; margin-top: 16px; border: 1px solid var(--housing-line); border-radius: 12px; background: var(--next-soft); }
+.journey-next-design .continuation-contact a { display: inline-block; color: var(--housing-pink); font-size: .87rem; font-weight: 650; line-height: 1.5; overflow-wrap: anywhere; }
+.journey-next-design .next-main .continuation-contact p { margin-bottom: 0; }
 .journey-next-design .next-main .study-career-body { padding: 10px 16px 16px; }
 .journey-next-design .next-main .journey-profession { padding: 12px; margin: 12px 0; border-radius: 12px; background: var(--next-soft); }
 .journey-next-design .journey-profession h4 { margin: 0 0 6px; font-size: .85rem; }
