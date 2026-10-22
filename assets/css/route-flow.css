@@ -32,9 +32,9 @@
 .route-guided .study-tools p { display: none; }
 .route-guided[data-flow-stage="2"] .study-config > fieldset:first-child { display: none; }
 .route-guided .flow-off { display: none !important; }
-.route-journey .flow-progress { grid-template-columns: repeat(5,minmax(0,1fr)); }
-.route-journey[data-flow-stage="3"] .study-config > fieldset:first-child,
-.route-journey[data-flow-stage="4"] .study-config > fieldset:first-child { display: none; }
+.route-journey .flow-progress { grid-template-columns: repeat(var(--route-step-count,5),minmax(0,1fr)); }
+.route-journey:is([data-flow-page="work"],[data-flow-page="housing"]) .study-config > fieldset:first-child,
+.route-journey[data-flow-page="plan"] .study-config > fieldset:first-child { display: none; }
 .journey-path, .journey-home, .journey-profession { padding: 22px; margin: 18px 0; border: 1px solid var(--ui-line); border-radius: 18px; background: var(--ui-soft); min-width: 0; }
 .journey-path ol { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(230px,100%),1fr)); padding: 0; gap: 16px; list-style: none; counter-reset: journey; }
 .journey-path li { counter-increment: journey; border-left: 3px solid var(--ui-accent); padding: 10px 14px; }
@@ -68,8 +68,8 @@
   .flow-details > :not(summary) { padding: 14px; }
 }
 @media print {
-  .route-journey[data-flow-stage="3"] .study-config > fieldset:first-child,
-  .route-journey[data-flow-stage="4"] .study-config > fieldset:first-child { display: block; }
+  .route-journey:is([data-flow-page="work"],[data-flow-page="housing"]) .study-config > fieldset:first-child,
+  .route-journey[data-flow-page="plan"] .study-config > fieldset:first-child { display: block; }
   .journey-attention { outline: none; animation: none; }
   .route-guided .flow-off, .route-guided[data-flow-stage="2"] .study-config > fieldset:first-child { display: block !important; }
   .flow-progress, .flow-controls, .flow-heading, .flow-hint { display: none !important; }

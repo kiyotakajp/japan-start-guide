@@ -101,8 +101,8 @@ test('next-study footer shows only the selected official site and estimate note,
     ctx.d.querySelector('[data-continuation-april]').click();checkContact('university-12');
     ctx.d.querySelector('[name=continuation-enabled]').click();assert.equal(visible(ctx.d.querySelector('.continuation-contact')),false);
     ctx.d.querySelector('[data-next-choice=study]').click();checkContact('university-12');
-    ctx.d.querySelector('[data-next-continue]').click();assert.equal(ctx.d.querySelector('#routeResult').dataset.flowStage,'3');
-    ctx.w.JSGRouteFlow.go(4);assert.equal(ctx.d.querySelector('#routeResult').dataset.flowStage,'4');
+    ctx.w.JSGRouteFlow.goPage('housing');assert.equal(ctx.d.querySelector('#routeResult').dataset.flowStage,'4');
+    ctx.w.JSGRouteFlow.goPage('plan');assert.equal(ctx.d.querySelector('#routeResult').dataset.flowStage,'5');
     ctx.d.querySelector('[data-save-route]').click();await tick();assert.equal(ctx.saved.length,1);
     for(const [language,word]of [['en','estimate'],['jp','概算'],['ru','примерная']]){
       ctx.w.appI18n.changeLanguage(language);await tick();ctx.w.JSGRouteFlow.go(2);checkContact('university-12');
@@ -119,6 +119,7 @@ test('main next-step panels are static and work explanations are direct guide li
     const before=ctx.answers(),total=ctx.w.JSGJourneyPlan.calculate(before).total;
     const panels=['.next-study-panel','#study-career'];
     for(const selector of panels){
+      ctx.w.JSGRouteFlow.goPage(selector==='#study-career'?'work':'study');
       const panel=ctx.d.querySelector(selector),heading=panel.querySelector(':scope > .next-panel-heading');
       assert.equal(panel.tagName,'SECTION',selector);
       assert.equal(panel.querySelector(':scope > summary'),null);
@@ -143,16 +144,18 @@ test('main next-step panels are static and work explanations are direct guide li
     assert.deepEqual(ctx.answers(),before);assert.equal(ctx.w.JSGJourneyPlan.calculate(ctx.answers()).total,total);
     assert.equal(visible(ctx.d.querySelector('.continuation-costs')),false);
     assert.equal(ctx.d.querySelector('[name=continuation-fullTuition]').disabled,true);
+    ctx.w.JSGRouteFlow.goPage('study');
     ctx.d.querySelector('[name=continuation-enabled]').click();assert.equal(ctx.answers().studyPlan.continuation.enabled,false);
     assert.equal(visible(ctx.d.querySelector('.next-study-panel')),true);
     ctx.d.querySelector('[data-next-choice=study]').click();assert.equal(ctx.answers().studyPlan.continuation.enabled,true);
+    ctx.w.JSGRouteFlow.goPage('work');
     ctx.d.querySelector('[data-career-enabled]').click();assert.equal(ctx.answers().careerPlan.enabled,false);
     assert.equal(visible(ctx.d.querySelector('#study-career')),true);
     assert.equal(visible(links),false);
     ctx.d.querySelector('[data-next-choice=work]').click();assert.equal(ctx.answers().careerPlan.enabled,true);
     assert.equal(visible(links),true);checkLinks();
     // External guide navigation does not change the route or block the next step.
-    ctx.d.querySelector('[data-next-continue]').click();assert.equal(ctx.d.querySelector('#routeResult').dataset.flowStage,'3');
+    ctx.w.JSGRouteFlow.goPage('housing');assert.equal(ctx.d.querySelector('#routeResult').dataset.flowStage,'4');
     for(const lang of ['en','jp','ru']){
       ctx.w.appI18n.changeLanguage(lang);await tick();ctx.w.JSGRouteFlow.go(2);
       for(const selector of panels){assert.equal(ctx.d.querySelectorAll(selector).length,1);assert.equal(ctx.d.querySelector(selector).tagName,'SECTION');}
@@ -174,7 +177,7 @@ test('collapsing next-step sections keeps the left stack independent of the tall
     const shared=['.flow-heading','.flow-hint','.flow-status','.housing-answers'];
     for(const selector of [...shared,'.next-main','.next-cities'])assert.equal(ctx.d.querySelector(selector).parentElement,left,selector);
     assert.equal(left.parentElement,ctx.d.querySelector('#routeResult'));
-    assert.equal(ctx.d.querySelector('.next-cities').previousElementSibling,ctx.d.querySelector('.next-main'));
+    assert.equal(ctx.d.querySelector('.next-cities').previousElementSibling,ctx.d.querySelector('.next-work-main'));
     assert.equal(ctx.d.querySelector('.next-inspiration'),null);
     assert.equal(ctx.w.getComputedStyle(left).display,'block');
     assert.equal(ctx.w.getComputedStyle(left).alignSelf,'start');
@@ -193,7 +196,7 @@ test('collapsing next-step sections keeps the left stack independent of the tall
       assert.deepEqual(ctx.answers(),before);assert.equal(ctx.w.JSGJourneyPlan.calculate(ctx.answers()).total,budget);
     }
     ctx.d.querySelector('.next-sidebar [data-work-field=undecided]').click();
-    ctx.d.querySelector('[data-next-continue]').click();
+    ctx.w.JSGRouteFlow.goPage('housing');
     assert.match(ctx.d.querySelector('.flow-status').textContent,/сферу/);
     assert.equal(ctx.d.querySelector('.flow-status').parentElement,left);
     ctx.d.querySelector('.housing-answers').open=false;
@@ -201,7 +204,7 @@ test('collapsing next-step sections keeps the left stack independent of the tall
     ctx.d.querySelector('.next-sidebar [data-work-field=software]').click();
     ctx.d.querySelector('.next-sidebar [data-work-specialty=embedded]').click();
     // Shared heading and answers remain available outside the redesigned step.
-    for(const stage of [0,1,3,4]){
+    for(const stage of [0,1,4,5]){
       ctx.w.JSGRouteFlow.go(stage);
       assert.equal(ctx.w.getComputedStyle(left).display,'contents');
       for(const selector of shared)assert.equal(ctx.d.querySelector(selector).closest('[hidden],.flow-off'),null);
@@ -239,13 +242,17 @@ test('step-three panels remain CSS-visible outside the hidden first-study contai
     };
     const before=ctx.answers(),budget=ctx.w.JSGJourneyPlan.calculate(before).total;
     ctx.w.JSGRouteFlow.go(2);
-    for(const selector of ['.next-main','.next-choices','[name=continuation-school]','.next-sidebar','.next-timeline','.next-sidebar [data-work-field=software]','.next-cities [data-work-pick=kanagawa]'])cssVisible(selector);
+    for(const selector of ['.next-study-main','.next-choices','[name=continuation-school]','.next-sidebar','.next-timeline'])cssVisible(selector);
+    for(const selector of ['.next-work-main','.next-sidebar [data-work-field=software]','.next-cities'])assert.equal(visible(ctx.d.querySelector(selector)),false,selector);
+    ctx.w.JSGRouteFlow.goPage('work');
+    for(const selector of ['.next-work-main','#study-career','.next-sidebar','.next-timeline','.next-sidebar [data-work-field=software]','.next-cities [data-work-pick=kanagawa]'])cssVisible(selector);
+    assert.equal(visible(ctx.d.querySelector('.next-study-main')),false);
     assert.equal(ctx.d.querySelector('.flow-future').parentElement,ctx.d.querySelector('#routeResult'));
     assert.equal(ctx.w.getComputedStyle(ctx.d.querySelector('#routeResult > .study-plan')).display,'none');
-    ctx.d.querySelector('[data-next-continue]').click();
-    assert.equal(ctx.d.querySelector('#routeResult').dataset.flowStage,'3');cssVisible('.journey-auto-housing');
+    ctx.w.JSGRouteFlow.goPage('housing');
+    assert.equal(ctx.d.querySelector('#routeResult').dataset.flowStage,'4');cssVisible('.journey-auto-housing');
     assert.equal(ctx.w.getComputedStyle(ctx.d.querySelector('.flow-future')).display,'none');
-    ctx.w.JSGRouteFlow.go(4);cssVisible('#route-overview');
+    ctx.w.JSGRouteFlow.goPage('plan');cssVisible('#route-overview');
     ctx.w.JSGRouteFlow.go(2);cssVisible('.next-main');cssVisible('.next-sidebar');
     assert.deepEqual(ctx.answers(),before);assert.equal(ctx.w.JSGJourneyPlan.calculate(ctx.answers()).total,budget);
     assert.deepEqual(ctx.errors,[]);
@@ -283,53 +290,72 @@ test('step-three design renders one real picker, a live itinerary and cities wit
     assert.match(timeline().querySelector('[data-next-route=second]').textContent,/48 мес/);
     assert.match(timeline().querySelector('[data-next-route=work]').textContent,/2033/);
     assert.equal(ctx.d.querySelectorAll('.journey-path').length,1);
-    ctx.d.querySelector('[data-next-continue]').click();assert.equal(result.dataset.flowStage,'3');
+    ctx.w.JSGRouteFlow.goPage('housing');assert.equal(result.dataset.flowStage,'4');
     assert.equal(visible(ctx.d.querySelector('.next-sidebar')),false);
     assert.equal(visible(ctx.d.querySelector('.journey-auto-housing')),true);
     assert.deepEqual(ctx.errors,[]);
   }finally{ctx.dom.window.close();}
 });
 
-test('step title and current route marker follow editing and navigation without mutating answers',async()=>{
+test('split study and work pages navigate independently, highlight the current page and preserve the route',async()=>{
   const ctx=await fixture({...base,journeyPlan:{}},'ru',undefined,true);
   try{
     const current=key=>{
       const rows=ctx.d.querySelectorAll('.next-timeline [aria-current="step"]');
       assert.equal(rows.length,1);assert.equal(rows[0].dataset.nextRoute,key);
       assert.equal(ctx.d.querySelectorAll('.next-current-label').length,1);
-      assert.match(rows[0].querySelector('.next-current-label').textContent,/Сейчас настраиваешь|Editing now|現在設定中/);
-      assert.equal(ctx.d.querySelector('.next-timeline [data-active]'),null);
     };
-    ctx.w.JSGRouteFlow.go(2);current('second');
-    const button=ctx.d.querySelector('[data-flow-step="2"]');
-    assert.equal(button.querySelector('.flow-step-label').textContent,'Учёба и работа');
-    assert.equal(button.getAttribute('aria-label'),'3. Учёба и работа');
-    assert.equal(button.querySelector('.flow-step-number').getAttribute('aria-hidden'),'true');
-    assert.equal(ctx.d.querySelector('.flow-heading').textContent,'Учёба и работа');
+    const page=name=>{ctx.w.JSGRouteFlow.goPage(name);assert.equal(ctx.d.querySelector('#routeResult').dataset.flowPage,name);};
+    assert.deepEqual(Array.from(ctx.d.querySelectorAll('.flow-step-label'),el=>el.textContent),['Учебное заведение','Сроки учёбы','Учёба','Работа','Жильё и переезды','Мой план']);
     const before=ctx.answers(),budget=ctx.w.JSGJourneyPlan.calculate(before).total;
-    ctx.d.querySelector('.next-sidebar [data-work-field=software]').focus();current('work');
-    ctx.d.querySelector('[name=continuation-school]').focus();current('second');
-    ctx.d.querySelector('[data-next-choice=work]').click();current('work');
-    ctx.d.querySelector('[data-next-choice=study]').click();current('second');
+    page('study');current('second');
+    assert.equal(ctx.d.querySelector('[data-flow-target=study]').getAttribute('aria-label'),'3. Учёба');
+    assert.equal(ctx.d.querySelector('[data-flow-target=work]').getAttribute('aria-label'),'4. Работа');
+    assert.equal(visible(ctx.d.querySelector('[name=continuation-school]')),true);
+    for(const selector of ['#study-career','.journey-profession','.next-work-links','.next-sidebar [data-work-field]','.next-cities'])assert.equal(visible(ctx.d.querySelector(selector)),false,selector);
+    ctx.d.querySelector('[data-next-continue]').click();assert.equal(ctx.d.querySelector('#routeResult').dataset.flowPage,'work');current('work');
+    for(const selector of ['#study-career','.journey-profession','.next-work-links','.next-sidebar [data-work-field]','.next-cities'])assert.equal(visible(ctx.d.querySelector(selector)),true,selector);
+    assert.equal(visible(ctx.d.querySelector('[name=continuation-school]')),false);
+    ctx.d.querySelector('[data-flow-back]').click();current('second');assert.equal(ctx.d.querySelector('#routeResult').dataset.flowPage,'study');
+    ctx.d.querySelector('[data-flow-next]').click();current('work');
+    assert.equal(ctx.d.querySelectorAll('[data-work-field=software]').length,1);
     assert.deepEqual(ctx.answers(),before);assert.equal(ctx.w.JSGJourneyPlan.calculate(ctx.answers()).total,budget);
-    for(const [stage,key]of [[3,'housing'],[4,'plan'],[0,'first'],[1,'first'],[2,'second']]){
-      ctx.w.JSGRouteFlow.go(stage);current(key);
-      assert.equal(ctx.d.querySelectorAll('.flow-progress [aria-current="step"]').length,1);
-      assert.equal(ctx.d.querySelector('.flow-progress [aria-current="step"]').dataset.flowStep,String(stage));
-    }
-    ctx.d.querySelector('[name=continuation-enabled]').click();current('work');
-    ctx.d.querySelector('[data-career-enabled]').click();current('optional');
-    ctx.d.querySelector('[data-next-choice=work]').click();current('work');
-    ctx.d.querySelector('[data-next-choice=study]').click();current('second');
-    set(ctx,'[name=continuation-school]','');
-    ctx.d.querySelector('.next-sidebar [data-work-field=software]').focus();current('work');
-    ctx.d.querySelector('[data-next-continue]').click();current('second');
-    assert.equal(ctx.d.activeElement,ctx.d.querySelector('[name=continuation-school]'));
-    for(const [language,title]of [['en','Study and work'],['jp','進学・就職'],['ru','Учёба и работа']]){
-      ctx.w.appI18n.changeLanguage(language);await tick();ctx.w.JSGRouteFlow.go(2);current('second');
-      assert.equal(ctx.d.querySelector('[data-flow-step="2"] .flow-step-label').textContent,title);
+    ctx.d.querySelector('[data-next-continue]').click();assert.equal(ctx.d.querySelector('#routeResult').dataset.flowPage,'housing');current('housing');
+    ctx.d.querySelector('[data-flow-next]').click();assert.equal(ctx.d.querySelector('#routeResult').dataset.flowPage,'plan');current('plan');
+    ctx.d.querySelector('[data-overview-edit=career]').click();current('work');
+    page('plan');ctx.d.querySelector('[data-overview-edit=second]').click();current('second');
+    page('work');ctx.d.querySelector('[data-next-save]').click();await tick();assert.equal(ctx.saved.length,1);
+    const restored=await fixture(ctx.saved[0].metadata.answers,'ru',undefined,true);
+    try{restored.w.JSGRouteFlow.goPage('work');assert.equal(restored.d.querySelector('#routeResult').dataset.flowPage,'work');assert.equal(restored.w.JSGJourneyPlan.calculate(restored.answers()).total,budget);assert.deepEqual(restored.answers().studyPlan,ctx.answers().studyPlan);}finally{restored.dom.window.close();}
+    for(const [language,studyTitle,workTitle]of [['en','Study','Work'],['jp','進学','就職'],['ru','Учёба','Работа']]){
+      ctx.w.appI18n.changeLanguage(language);await tick();current('work');
+      assert.equal(ctx.d.querySelector('[data-flow-target=study] .flow-step-label').textContent,studyTitle);
+      assert.equal(ctx.d.querySelector('[data-flow-target=work] .flow-step-label').textContent,workTitle);
       if(language!=='ru')assert.doesNotMatch(ctx.d.querySelector('.next-current-label').textContent,/[А-Яа-яЁё]/);
     }
+    assert.deepEqual(ctx.errors,[]);
+  }finally{ctx.dom.window.close();}
+});
+
+test('split pages validate only the completed stage and allow skipping optional study and work',async()=>{
+  const ctx=await fixture({...base,studyPlan:{...first,continuation:{enabled:false}},careerPlan:{enabled:true,workTarget:'company',regions:{field:'undecided'}},journeyPlan:{}},'ru',undefined,true);
+  try{
+    const page=()=>ctx.d.querySelector('#routeResult').dataset.flowPage;
+    const next=()=>ctx.d.querySelector('[data-next-continue]').click();
+    ctx.w.JSGRouteFlow.goPage('study');next();
+    assert.equal(page(),'work','an incomplete work choice must not block leaving study');
+    next();assert.equal(page(),'work');assert.equal(ctx.d.activeElement,ctx.d.querySelector('[data-work-field=undecided]'));
+    ctx.d.querySelector('[data-work-field=software]').click();
+    ctx.d.querySelector('[data-flow-back]').click();assert.equal(page(),'study');
+    ctx.d.querySelector('[data-next-choice=study]').click();next();
+    assert.equal(page(),'study');assert.equal(ctx.d.activeElement,ctx.d.querySelector('[name=continuation-school]'));
+    ctx.d.querySelector('[name=continuation-enabled]').click();next();assert.equal(page(),'work');
+    ctx.d.querySelector('[data-career-enabled]').click();next();assert.equal(page(),'housing');
+    assert.equal(ctx.d.querySelectorAll('.journey-auto-housing .journey-housing-card').length,1);
+    assert.equal(ctx.w.JSGJourneyPlan.itinerary(ctx.answers()).length,1);
+    ctx.d.querySelector('[data-flow-back]').click();assert.equal(page(),'work');
+    assert.equal(ctx.d.querySelector('[data-career-enabled]').checked,false);
+    assert.equal(ctx.d.querySelector('.next-timeline [aria-current=step]').dataset.nextRoute,'work');
     assert.deepEqual(ctx.errors,[]);
   }finally{ctx.dom.window.close();}
 });
@@ -340,22 +366,24 @@ test('next-stage selectors are additive and validation focuses the visible porta
     ctx.w.JSGRouteFlow.go(2);
     assert.equal(ctx.d.querySelector('.next-cities').hidden,true);
     assert.equal(ctx.d.querySelector('.next-timeline [data-next-route=second]'),null);
+    ctx.w.JSGRouteFlow.goPage('work');
     ctx.d.querySelector('[data-next-choice=work]').click();
     assert.equal(ctx.answers().careerPlan.enabled,true);assert.equal(ctx.d.querySelector('.next-cities').hidden,false);
-    ctx.d.querySelector('[data-next-continue]').click();
-    assert.equal(ctx.d.querySelector('#routeResult').dataset.flowStage,'2');
+    ctx.w.JSGRouteFlow.goPage('housing');
+    assert.equal(ctx.d.querySelector('#routeResult').dataset.flowStage,'3');
     assert.equal(ctx.d.activeElement,ctx.d.querySelector('.next-sidebar [data-work-field=undecided]'));
     ctx.d.querySelector('.next-sidebar [data-work-field=software]').click();
+    ctx.w.JSGRouteFlow.goPage('study');
     ctx.d.querySelector('[data-next-choice=study]').click();
     assert.equal(ctx.answers().careerPlan.enabled,true);assert.equal(ctx.answers().studyPlan.continuation.enabled,true);
-    ctx.d.querySelector('[data-next-continue]').click();
+    ctx.w.JSGRouteFlow.goPage('housing');
     assert.equal(ctx.d.activeElement,ctx.d.querySelector('[name=continuation-school]'));
     assert.equal(ctx.d.querySelector('#routeResult').dataset.flowStage,'2');
     ctx.d.querySelector('[name=continuation-enabled]').click();ctx.d.querySelector('[data-career-enabled]').click();
     assert.equal(ctx.d.querySelector('.next-cities').hidden,true);
-    assert.equal(ctx.d.querySelector('.next-timeline [data-next-route=work]'),null);
+    assert.match(ctx.d.querySelector('.next-timeline [data-next-route=work]').textContent,/можно пропустить/);
     assert.equal(ctx.d.querySelector('.next-timeline [data-next-route=second]'),null);
-    ctx.d.querySelector('[data-next-continue]').click();assert.equal(ctx.d.querySelector('#routeResult').dataset.flowStage,'3');
+    ctx.w.JSGRouteFlow.goPage('housing');assert.equal(ctx.d.querySelector('#routeResult').dataset.flowStage,'4');
     assert.deepEqual(ctx.errors,[]);
   }finally{ctx.dom.window.close();}
 });
@@ -364,7 +392,7 @@ test('sidebar save uses the existing account action, locks both portal sections 
   let finish;const pending=new Promise(resolve=>{finish=resolve;});
   const ctx=await fixture({...base,journeyPlan:{}},'ru',()=>pending,true);
   try{
-    ctx.w.JSGRouteFlow.go(2);ctx.d.querySelector('[data-next-save]').click();await tick();
+    ctx.w.JSGRouteFlow.goPage('work');ctx.d.querySelector('[data-next-save]').click();await tick();
     assert.equal(ctx.saved.length,1);
     for(const selector of ['[data-next-save]','[data-next-continue]','[data-next-choice=study]','.next-cities [data-work-pick]'])assert.equal(ctx.d.querySelector(selector).disabled,true,selector);
     assert.equal(ctx.d.querySelector('.next-sidebar [data-work-field]').closest('fieldset').disabled,true);
@@ -385,7 +413,7 @@ test('portal city cards preserve currency tools, comparison state and clean unmo
   const ctx=await fixture({...base,journeyPlan:{}},'ru',undefined,true);
   try{
     ctx.w.fetch=async()=>({ok:true,json:async()=>({base:'JPY',rates:{USD:{rate:0.006,date:'2026-10-21'}},stale:false})});
-    runInContext(await read('assets/js/visitor-tools.js'),ctx.dom.getInternalVMContext());ctx.w.JSGRouteFlow.go(2);
+    runInContext(await read('assets/js/visitor-tools.js'),ctx.dom.getInternalVMContext());ctx.w.JSGRouteFlow.goPage('work');
     const checkboxes=ctx.d.querySelectorAll('.next-cities .wr-compare input');checkboxes[0].click();checkboxes[1].click();
     assert.equal(ctx.d.querySelectorAll('.next-cities .wr-comparison .wr-card').length,2);
     ctx.d.querySelector('.next-cities [data-work-pick=kanagawa]').click();
@@ -409,7 +437,7 @@ test('portal city cards preserve currency tools, comparison state and clean unmo
 test('sidebar does not claim an account save when sign-in is required',async()=>{
   const ctx=await fixture({...base,journeyPlan:{}},'ru',undefined,true);
   try{
-    ctx.w.JapanStartAccount.ready=Promise.resolve(false);ctx.w.JSGRouteFlow.go(2);
+    ctx.w.JapanStartAccount.ready=Promise.resolve(false);ctx.w.JSGRouteFlow.goPage('work');
     ctx.d.querySelector('[data-next-save]').click();await tick();
     assert.equal(ctx.saved.length,0);
     assert.equal(ctx.d.querySelector('[data-next-save]').disabled,false);
@@ -425,9 +453,10 @@ test('direct university and undated routes do not invent further study or dates 
   try{
     ctx.w.JSGRouteFlow.go(2);assert.equal(ctx.d.querySelector('[data-next-choice=study]').hidden,true);
     assert.equal(ctx.d.querySelector('.next-timeline [data-next-route=second]'),null);
-    assert.equal(ctx.d.querySelector('.next-timeline [data-next-route=work]'),null);
+    assert.match(ctx.d.querySelector('.next-timeline [data-next-route=work]').textContent,/можно пропустить/);
+    assert.doesNotMatch(ctx.d.querySelector('.next-timeline [data-next-route=work]').textContent,/Ориентир старта/);
     assert.match(ctx.d.querySelector('.next-timeline [data-next-route=first]').textContent,/Нужно уточнить/);
-    ctx.d.querySelector('[data-next-continue]').click();assert.equal(ctx.d.querySelector('#routeResult').dataset.flowStage,'3');
+    ctx.w.JSGRouteFlow.goPage('housing');assert.equal(ctx.d.querySelector('#routeResult').dataset.flowStage,'4');
     assert.deepEqual(ctx.errors,[]);
   }finally{ctx.dom.window.close();}
 });
@@ -435,7 +464,7 @@ test('Osaka dormitory uses a labelled 40000 planning proxy instead of an ISI quo
   const answers={...base,city:'osaka',studyPlan:{...first,school:'language-0',city:'Osaka',months:24,rent:100000,continuation:{enabled:false}},careerPlan:{enabled:false},journeyPlan:{first:{housing:'dorm'}}};
   const ctx=await fixture(answers,'ru',undefined,true);
   try{
-    ctx.w.JSGRouteFlow.go(3);
+    ctx.w.JSGRouteFlow.goPage('housing');
     const stage=ctx.w.JSGJourneyPlan.calculate(ctx.answers()).housing[0];
     assert.equal(stage.rent,40000);assert.equal(stage.monthly,49000);
     assert.equal(stage.setup,105000);assert.equal(stage.upfront,154000);assert.equal(stage.total,1281000);
@@ -453,7 +482,7 @@ test('Osaka dormitory uses a labelled 40000 planning proxy instead of an ISI quo
     assert.equal(compute('Osaka','apartment',isi).rent,64000);assert.equal(compute('Osaka','share',isi).rent,48000);
     for(const language of ['en','jp','ru']){ctx.w.appI18n.changeLanguage(language);assert.ok(card().querySelector('[data-housing-rent-note]'));assert.equal(ctx.w.JSGJourneyPlan.calculate(ctx.answers()).housing[0].rent,40000);}
     set(ctx,'[data-housing-type=first]','apartment');assert.equal(card().querySelector('[data-housing-rent-note]'),null);
-    set(ctx,'[data-housing-type=first]','dorm');ctx.w.JSGRouteFlow.go(4);ctx.d.querySelector('[data-save-route]').click();await tick();
+    set(ctx,'[data-housing-type=first]','dorm');ctx.w.JSGRouteFlow.goPage('plan');ctx.d.querySelector('[data-save-route]').click();await tick();
     assert.equal(ctx.saved.length,1);
     const restored=await fixture(ctx.saved[0].metadata.answers,'ru',undefined,true);
     try{assert.equal(restored.w.JSGJourneyPlan.calculate(restored.answers()).housing[0].total,1281000);}finally{restored.dom.window.close();}
@@ -465,7 +494,7 @@ test('sakura housing presents derived amounts in two columns and converts the cu
   try{
     ctx.w.fetch=async()=>({ok:true,json:async()=>({base:'JPY',rates:{USD:{rate:0.006,date:'2026-10-21'}},stale:false})});
     runInContext(await read('assets/js/visitor-tools.js'),ctx.dom.getInternalVMContext());
-    ctx.w.JSGRouteFlow.go(3);
+    ctx.w.JSGRouteFlow.goPage('housing');
     const host=ctx.d.querySelector('.journey-auto-housing'),before=ctx.w.JSGJourneyPlan.calculate(ctx.answers());
     assert.equal(host.querySelectorAll('.housing-stage-header').length,3);
     assert.deepEqual(Array.from(host.querySelectorAll('.housing-stage-number'),n=>n.textContent),['01','02','03']);
@@ -475,7 +504,7 @@ test('sakura housing presents derived amounts in two columns and converts the cu
     assert.equal(host.querySelectorAll('.housing-moving').length,2);
     assert.equal(host.querySelectorAll('.journey-housing-card .housing-moving').length,0);
     assert.equal(host.querySelectorAll('.housing-cost-highlight').length,6);
-    assert.equal(ctx.d.querySelectorAll('.flow-step-number').length,5);
+    assert.equal(ctx.d.querySelectorAll('.flow-step-number').length,6);
     for(const h of before.housing){
       const card=host.querySelector(`[data-housing-stage="${h.key}"]`);
       assert.match(card.querySelector('.journey-period').textContent,new RegExp(h.start));
@@ -540,7 +569,7 @@ test('five-step route separates next choices, housing and final budget, then sav
 test('automatic housing inherits Tokyo → Kyoto → Tokyo and dates, offers housing types only, saves and restores',async()=>{
   const ctx=await fixture({...base,studyPlan:{...first,school:'language-0',city:'Tokyo',start:'2028-04',months:24,continuation:{...first.continuation,start:'',startMode:'auto'}},careerPlan:{...base.careerPlan,city:'tokyo'},journeyPlan:{}},'ru',undefined,true);
   try{
-    ctx.w.JSGRouteFlow.go(3);const value=ctx.w.JSGJourneyPlan.calculate(ctx.answers());
+    ctx.w.JSGRouteFlow.goPage('housing');const value=ctx.w.JSGJourneyPlan.calculate(ctx.answers());
     assert.deepEqual(Array.from(value.housing,h=>[h.city,h.months,h.start,h.end]),[['Tokyo',24,'2028-04','2030-04'],['Kyoto',24,'2030-04','2032-04'],['Tokyo',3,'2032-04','2032-07']]);
     assert.equal(ctx.d.querySelector('[data-journey-field="work.city"]'),null);assert.equal(ctx.d.querySelector('#study-residenceCity'),null);
     assert.equal(ctx.d.querySelectorAll('[data-housing-type]').length,3);
@@ -551,7 +580,7 @@ test('automatic housing inherits Tokyo → Kyoto → Tokyo and dates, offers hou
     assert.equal(visible(ctx.d.querySelector('[data-housing-confirm-extras]')),false);
     assert.equal(ctx.answers().studyPlan.continuation.transition,100000,'old input remains saved, not silently confirmed as a new cost');
     const previous=ctx.w.JSGJourneyPlan.calculate(ctx.answers()).total;set(ctx,'[data-housing-type="first"]','apartment');assert.notEqual(ctx.w.JSGJourneyPlan.calculate(ctx.answers()).total,previous);
-    ctx.w.JSGRouteFlow.go(4);const overview=ctx.w.JSGRouteOverview.model(ctx.answers().studyPlan,ctx.answers());
+    ctx.w.JSGRouteFlow.goPage('plan');const overview=ctx.w.JSGRouteOverview.model(ctx.answers().studyPlan,ctx.answers());
     assert.equal(ctx.w.JSGRouteOverview.breakdown(overview).reduce((sum,row)=>sum+row.high,0),overview.total);
     ctx.d.querySelector('[data-save-route]').click();await tick();assert.equal(ctx.saved.length,1);
     assert.equal(ctx.saved[0].metadata.answers.journeyPlan.first.housing,'apartment');assert.equal(ctx.saved[0].metadata.journeyBudget.start,'2028-04');
@@ -570,7 +599,7 @@ test('My answers contains the selected full dated itinerary; the empty future wr
     const answers=ctx.d.querySelector('.route-facts').closest('details');answers.open=true;
     const itinerary=ctx.d.querySelector('[data-answer-itinerary]');assert.ok(answers.contains(itinerary));
     assert.equal(ctx.d.querySelectorAll('.journey-path').length,1);
-    ctx.w.JSGRouteFlow.go(3);assert.equal(visible(ctx.d.querySelector('.flow-future')),false);assert.equal(visible(itinerary),true);
+    ctx.w.JSGRouteFlow.goPage('housing');assert.equal(visible(ctx.d.querySelector('.flow-future')),false);assert.equal(visible(itinerary),true);
     assert.equal(visible(ctx.d.querySelector('.journey-auto-housing')),true);
     const rows=ctx.w.JSGJourneyPlan.itinerary(ctx.answers());
     assert.deepEqual(Array.from(rows,r=>[r.key,r.city,r.start,r.end]),[['first','Tokyo','2028-04','2030-04'],['second','Kyoto','2030-04','2032-04'],['work','Tokyo','2032-04',null]]);
@@ -581,7 +610,7 @@ test('My answers contains the selected full dated itinerary; the empty future wr
     set(ctx,'[name=continuation-type]','university');set(ctx,'[name=continuation-city]','Tokyo');
     assert.equal(ctx.d.querySelector('[data-answer-stage=second]'),null,'not chosen means no empty institution card');
     const university=ctx.w.JSGStudyPlan.schools(ctx.w.JSGGuideCatalog).find(s=>s.type==='university'&&ctx.w.JSGStudyPlan.cities(s).includes('Tokyo'));
-    set(ctx,'[name=continuation-school]',university.id);ctx.w.JSGRouteFlow.go(3);
+    set(ctx,'[name=continuation-school]',university.id);ctx.w.JSGRouteFlow.goPage('housing');
     assert.equal(ctx.w.JSGJourneyPlan.itinerary(ctx.answers())[1].end,'2034-04');assert.equal(ctx.w.JSGJourneyPlan.itinerary(ctx.answers())[2].start,'2034-04');
     assert.match(ctx.d.querySelector('[data-answer-stage=second]').textContent,/апрель 2030.*апрель 2034/s);
     for(const lang of ['en','jp','ru']){ctx.w.appI18n.changeLanguage(lang);assert.equal(ctx.d.querySelector('[data-answer-itinerary]').closest('details'),ctx.d.querySelector('.route-facts').closest('details'));assert.equal(visible(ctx.d.querySelector('.flow-future')),false);assert.equal(ctx.d.querySelectorAll('[data-answer-stage]').length,3);}
@@ -598,7 +627,7 @@ test('My answers omits disabled stages and recalculates dates after duration, ar
     ctx.w.JSGRouteFlow.go(2);ctx.d.querySelector('[name=continuation-enabled]').click();assert.equal(ctx.d.querySelector('[data-answer-stage=second]'),null);
     assert.equal(ctx.w.JSGJourneyPlan.itinerary(ctx.answers())[1].start,'2033-04');
     ctx.d.querySelector('[data-career-enabled]').click();assert.equal(ctx.d.querySelector('[data-answer-stage=work]'),null);assert.equal(ctx.d.querySelectorAll('[data-answer-stage]').length,1);
-    ctx.w.JSGRouteFlow.go(3);assert.equal(visible(ctx.d.querySelector('.flow-future')),false);
+    ctx.w.JSGRouteFlow.goPage('housing');assert.equal(visible(ctx.d.querySelector('.flow-future')),false);
     ctx.d.querySelector('[data-save-route]').click();await tick();assert.equal(ctx.saved.length,1);
     const restored=await fixture(ctx.saved[0].metadata.answers,'ru',undefined,true);try{assert.equal(restored.d.querySelectorAll('[data-answer-stage]').length,1);assert.equal(restored.w.JSGJourneyPlan.itinerary(restored.answers())[0].end,'2033-04');}finally{restored.dom.window.close();}
     assert.deepEqual(ctx.errors,[]);
@@ -665,14 +694,14 @@ test('Kyoto school to Tokyo university resets move quotes, recalculates dates an
     set(ctx,'[name=continuation-school]',school.id);set(ctx,'[name=continuation-start]','2029-04');
     assert.equal(ctx.answers().journeyPlan.second.moving,null);assert.equal(ctx.answers().journeyPlan.second.setup,null);assert.equal(ctx.answers().journeyPlan.work.moving,null);
     assert.equal(ctx.answers().studyPlan.school,'language-5');assert.equal(ctx.answers().studyPlan.city,'Kyoto');
-    ctx.w.JSGRouteFlow.go(3);
+    ctx.w.JSGRouteFlow.goPage('housing');
     for(const [name,value]of Object.entries({fullTuition:4000000,transition:50000,rent:70000,living:64000}))set(ctx,`[name=continuation-${name}]`,String(value));
     for(const [name,value]of Object.entries({'second.moving':50000,'second.setup':180000,'work.moving':40000,'work.start':''}))set(ctx,`[data-journey-field="${name}"]`,String(value));
     const budget=ctx.w.JSGJourneyPlan.calculate(ctx.answers());assert.equal(budget.complete,true);assert.equal(budget.work.start,'2033-04');assert.equal(budget.work.end,'2033-10');
     assert.deepEqual(JSON.parse(JSON.stringify(budget.transitions.map(move=>[move.from,move.to]))),[['Kyoto','Tokyo'],['Tokyo','Nagoya']]);
     const overview=ctx.w.JSGRouteOverview.model(ctx.answers().studyPlan,ctx.answers());
     assert.equal(ctx.w.JSGRouteOverview.breakdown(overview).reduce((sum,line)=>sum+line.high,0),budget.total);
-    ctx.w.JSGRouteFlow.go(4);assert.match(ctx.d.querySelector('.journey-transitions').textContent,/Kyoto → Tokyo/);assert.deepEqual(ctx.errors,[]);
+    ctx.w.JSGRouteFlow.goPage('plan');assert.match(ctx.d.querySelector('.journey-transitions').textContent,/Kyoto → Tokyo/);assert.deepEqual(ctx.errors,[]);
   }finally{ctx.dom.window.close();}
 });
 test('optional stages disappear from both displayed path and total without deleting their saved settings',async()=>{

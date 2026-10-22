@@ -3,6 +3,7 @@
     "use strict";
     let stage = null;
     let navigate = null;
+    let pages = {};
     const copy = {
         ru: { steps: ["Школа", "Срок и стоимость", "Мой план"], hints: ["Выбери одну школу в своём городе.", "Выбери срок. Дату можно добавить позже — предварительный план доступен и без неё.", "Проверь итог и сохрани маршрут. Расходы можно уточнить ниже."], next: ["К сроку и стоимости →", "Посмотреть мой план →"], back: "Назад", edit: "Изменить ответы", school: "Сначала выбери и подтверди школу.", date: "Проверь срок и месяц начала.", choice: "Мой выбор и требования", facts: "Мои ответы", compare: "Сравнить школы — необязательно", expenses: "Уточнить расходы и накопления", tariff: "Подробный тариф и условия курса", breakdown: "Из чего складывается бюджет", timeline: "Все этапы подготовки", reasons: "Почему такой маршрут и что делать дальше", sources: "Источники и ограничения расчёта", receipt: "Что входит в цену", more: "Подробнее о варианте", progress: "Настройка маршрута" },
         en: { steps: ["School", "Dates and tuition", "My plan"], hints: ["Choose one school in your city.", "Choose the duration. Add the date later if needed; a preliminary plan is available without it.", "Review the result and save your route. You can refine expenses below."], next: ["Continue to dates and tuition →", "Show my plan →"], back: "Back", edit: "Edit answers", school: "Choose and confirm a school first.", date: "Check the duration and start month.", choice: "My choice and requirements", facts: "My answers", compare: "Compare schools — optional", expenses: "Refine expenses and savings", tariff: "Detailed fees and course conditions", breakdown: "Budget breakdown", timeline: "All preparation stages", reasons: "Why this route and next actions", sources: "Sources and estimate limitations", receipt: "What the price includes", more: "More about this option", progress: "Route setup" },
@@ -26,9 +27,11 @@
     }
     function mount(result, controller, language, busy = () => false, answers = {}, applyAlternative) {
         const journeyMode = answers.goal === "study" && Boolean(controller) && Boolean(root.JSGJourneyPlan);
-        const journeyCopy = root.JSGJourneyPlan?.copy[language];
+        const baseJourneyCopy = root.JSGJourneyPlan?.copy[language];
+        const journeyCopy = journeyMode&&root.JSGJourneyNext?root.JSGJourneyNext.flowCopy(baseJourneyCopy,language):baseJourneyCopy;
         const c = journeyMode ? { ...copy[language], steps: journeyCopy.steps, hints: journeyCopy.hints, next: journeyCopy.next } : copy[language] || copy.ru;
-        const finalStage = journeyMode ? 4 : 2, housingStage = journeyMode ? 3 : 2;
+        pages=journeyMode?(root.JSGJourneyNext?.flow||{school:0,dates:1,study:2,work:2,housing:3,plan:4}):{school:0,dates:1,plan:2};
+        const finalStage = pages.plan, housingStage = journeyMode ? pages.housing : 2, workStage=journeyMode?pages.work:2;
         let journey = null;
         result.classList.add("route-calm");
         result.classList.toggle("route-journey", journeyMode);
@@ -91,12 +94,14 @@
             if (continuation) mark(fold(continuation, overview.copy.continuation), journeyMode ? "2 3" : "2");
         }
         const navigation = node("nav", "", "flow-progress"); navigation.setAttribute("aria-label", c.progress);
+        navigation.style.setProperty("--route-step-count",String(c.steps.length));
         const status = node("p", "", "flow-status"); status.setAttribute("role", "status");
         const heading = node("h3", "", "flow-heading"); heading.tabIndex = -1;
         const hint = node("p", "", "flow-hint");
         result.prepend(navigation, heading, hint, status);
         const buttons = c.steps.map((title, i) => {
             const button = node("button", `${i + 1}. ${!journeyMode && language === "ru" && i === 1 ? "Срок и цена" : title}`); button.type = "button"; button.dataset.flowStep = i;
+            button.dataset.flowTarget=Object.keys(pages).find(key=>pages[key]===i)||"";
             if(journeyMode){const number=node("span",String(i+1),"flow-step-number");number.setAttribute("aria-hidden","true");button.replaceChildren(number,node("span",title,"flow-step-label"));button.setAttribute("aria-label",`${i+1}. ${title}`);}
             button.addEventListener("click", () => go(i)); navigation.append(button); return button;
         });
@@ -118,13 +123,13 @@
             if(journeyMode && value>2){
                 const first=controller.state(), path=root.JSGStudyContinuation.calculate(first);
                 const career=root.JSGStudyCareer.normalize(answers.careerPlan);
-                const blocked=path?.status==="choose"&&!first.continuation.school? [journeyCopy.secondRequired,'[name="continuation-school"]']
-                    :path?.status==="overlap"?[journeyCopy.overlap,'[name="continuation-start"]']
-                    :career.enabled&&career.regions.field==="undecided"?[journeyCopy.field,'[data-work-field="undecided"]']:null;
-                if(blocked){stage=2;update();status.textContent=blocked[0];reveal(result.querySelector(blocked[1]));return;}
-                if(value>3){const invalid=[...result.querySelectorAll('.journey-home input, .study-continuation input, .study-config input')].find(input=>input.value!==""&&!input.disabled&&!input.closest('[data-continuation-content][hidden]')&&!input.checkValidity());
+                const blocked=path?.status==="choose"&&!first.continuation.school? [journeyCopy.secondRequired,'[name="continuation-school"]',2]
+                    :path?.status==="overlap"?[journeyCopy.overlap,'[name="continuation-start"]',2]
+                    :value>workStage&&career.enabled&&career.regions.field==="undecided"?[journeyCopy.field,'[data-work-field="undecided"]',workStage]:null;
+                if(blocked){stage=blocked[2];update();status.textContent=blocked[0];reveal(result.querySelector(blocked[1]));return;}
+                if(value>housingStage){const invalid=[...result.querySelectorAll('.journey-home input, .study-continuation input, .study-config input')].find(input=>input.value!==""&&!input.disabled&&!input.closest('[data-continuation-content][hidden]')&&!input.checkValidity());
                     const combined=root.JSGJourneyPlan.calculate({...answers,studyPlan:first});
-                    if(invalid||combined?.overlap){stage=3;update();status.textContent=combined?.overlap?journeyCopy.overlap:journeyCopy.costs;reveal(invalid||result.querySelector('[data-journey-field="work.start"]'));return;}
+                    if(invalid||combined?.overlap){stage=housingStage;update();status.textContent=combined?.overlap?journeyCopy.overlap:journeyCopy.costs;reveal(invalid||result.querySelector('[data-journey-field="work.start"]'));return;}
                 }
             }
             status.textContent = ""; stage = Math.max(0, Math.min(finalStage, value)); update();
@@ -136,6 +141,7 @@
             if (!controller.selected()) stage = 0;
             overview?.update(answers);
             result.dataset.flowStage = stage;
+            result.dataset.flowPage = Object.keys(pages).find(key=>pages[key]===stage)||"";
             journey?.update();
             const catalogue = mark(result.querySelector(".route-catalog"), "0");
             // City and the complete school picker precede suggestions, including
@@ -187,5 +193,5 @@
     let printDetails = [];
     root.addEventListener("beforeprint", () => { printDetails = [...document.querySelectorAll("#routeResult details")].map(el => [el, el.open]); printDetails.forEach(([el]) => { el.open = true; }); });
     root.addEventListener("afterprint", () => { printDetails.forEach(([el, open]) => { el.open = open; }); printDetails = []; });
-    root.JSGRouteFlow = Object.freeze({ mount, go(value) { navigate?.(value); }, reset() { stage = null; navigate = null; } });
+    root.JSGRouteFlow = Object.freeze({ mount, go(value) { navigate?.(value); }, goPage(name){if(Number.isInteger(pages[name]))navigate?.(pages[name]);}, reset() { stage = null; navigate = null; pages={}; } });
 })(globalThis);

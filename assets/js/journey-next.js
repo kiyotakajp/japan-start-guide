@@ -2,6 +2,17 @@
 (function(root){
     "use strict";
     const views=new WeakMap();
+    const flow=Object.freeze({school:0,dates:1,study:2,work:3,housing:4,plan:5});
+    const pageCopy={
+        ru:{study:"Учёба",work:"Работа",studyHint:"Добавь колледж или университет после языковой школы. Если дополнительная учёба не нужна, переходи к работе.",workHint:"Выбери сферу будущей работы и подходящий город. Если работа пока не входит в план, отключи этот этап и продолжай.",studyNext:"К учёбе →",workNext:"К работе →",studyEmpty:"Первый учебный этап уже выбран. Дополнительный колледж или университет здесь добавляется только после языковой школы.",skip:"Не добавлено · можно пропустить"},
+        en:{study:"Study",work:"Work",studyHint:"Add college or university after language school. If you do not need further study, continue to work.",workHint:"Choose a work field and a suitable city. If work is not part of your plan yet, disable this stage and continue.",studyNext:"Continue to study →",workNext:"Continue to work →",studyEmpty:"Your first study stage is already selected. An extra college or university stage can be added here only after language school.",skip:"Not added · optional"},
+        jp:{study:"進学",work:"就職",studyHint:"日本語学校の後の専門学校・大学を追加。進学が不要なら就職へ進みましょう。",workHint:"希望する仕事の分野と都市を選択。まだ就職を計画しない場合は、この段階を無効にして進めます。",studyNext:"進学へ →",workNext:"就職へ →",studyEmpty:"最初の留学先は選択済みです。ここで専門学校・大学を追加できるのは日本語学校の後だけです。",skip:"未追加・任意"}
+    };
+    function flowCopy(base,language){
+        const c=pageCopy[language]||pageCopy.ru,steps=[...base.steps],hints=[...base.hints],next=[...base.next];
+        steps.splice(2,1,c.study,c.work);hints.splice(2,1,c.studyHint,c.workHint);
+        next[1]=c.studyNext;next.splice(2,0,c.workNext);return {...base,steps,hints,next};
+    }
     const copy={
         ru:{route:"Твой маршрут",draft:"Это план, а не подтверждённые даты поступления или работы. Выборы можно изменить.",study:"Колледж или университет",work:"Работа в Японии",other:"Другой путь ↗",choose:"Добавить следующий этап",language:"Языковая школа",college:"Колледж",university:"Университет",pending:"Нужно уточнить",city:"Город пока не выбран",unit:"мес.",workStart:"Ориентир старта",next:"Следующий шаг",optional:"Учёба и работа — по желанию",optionalHint:"Можно перейти к жилью без дополнительных этапов.",housing:"Жильё и переезды",housingHint:"Тип жилья и расходы на каждый этап",plan:"Мой план",planHint:"Общий маршрут, сроки и расчёт",continue:"Продолжить →",save:"Сохранить черновик в кабинет",saving:"Сохраняем…",saved:"План сохранён",dream:"Большие мечты начинаются с плана",dreamHint:"Шаг за шагом — к твоей жизни в Японии.",selected:"Выбрано"},
         en:{route:"Your route",draft:"A plan, not confirmed admission or employment dates. You can change your choices.",study:"College or university",work:"Work in Japan",other:"Another path ↗",choose:"Add a next stage",language:"Language school",college:"College",university:"University",pending:"To be confirmed",city:"City not selected",unit:"months",workStart:"Planned start",next:"Next step",optional:"Further study and work are optional",optionalHint:"You can go to housing without adding another stage.",housing:"Housing and moves",housingHint:"Housing type and costs for each stage",plan:"My plan",planHint:"Your whole route, dates and estimate",continue:"Continue →",save:"Save draft to account",saving:"Saving…",saved:"Plan saved",dream:"Big dreams start with a plan",dreamHint:"Step by step towards your life in Japan.",selected:"Selected"},
@@ -29,7 +40,7 @@
     function icon(name){const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");svg.setAttribute("viewBox","0 0 24 24");svg.setAttribute("fill","none");svg.setAttribute("stroke","currentColor");svg.setAttribute("stroke-width","1.6");svg.setAttribute("stroke-linecap","round");svg.setAttribute("stroke-linejoin","round");svg.setAttribute("aria-hidden","true");svg.classList.add("next-icon");const path=document.createElementNS(svg.namespaceURI,"path");path.setAttribute("d",paths[name]||paths.route);svg.append(path);return svg;}
     function prepare(result,future,controller,getAnswers,language,busy){
         if(!root.JSGJourneyHousing)return null;
-        const c=copy[language]||copy.ru,main=node("div",undefined,"next-main"),sidebar=node("aside",undefined,"next-sidebar"),controls=node("div"),cities=node("div",undefined,"next-cities");
+        const c=copy[language]||copy.ru,pages=pageCopy[language]||pageCopy.ru,main=node("div",undefined,"next-main next-study-main"),workMain=node("div",undefined,"next-main next-work-main"),sidebar=node("aside",undefined,"next-sidebar"),controls=node("div"),cities=node("div",undefined,"next-cities");
         result.classList.add("journey-next-design");
         // The save action lives inside .study-plan, so the legacy insertion
         // point also nested this entire step there. Step 3 hides .study-plan;
@@ -41,12 +52,12 @@
         // The wrapper is display:contents on other steps so shared UI stays usable.
         const left=node("div",undefined,"next-left"),heading=result.querySelector(".flow-heading");
         heading.before(left);
-        left.append(heading,result.querySelector(".flow-hint"),result.querySelector(".flow-status"),result.querySelector(".route-facts").closest("details"),main,cities);
-        main.dataset.flowAt=cities.dataset.flowAt="2";
+        left.append(heading,result.querySelector(".flow-hint"),result.querySelector(".flow-status"),result.querySelector(".route-facts").closest("details"),main,workMain,cities);
+        future.dataset.flowAt="2 3";main.dataset.flowAt="2";workMain.dataset.flowAt=controls.dataset.flowAt=cities.dataset.flowAt="3";
         const panel=node("section",undefined,"next-route-panel"),title=node("h3",c.route);title.prepend(icon("route"));panel.append(title,node("p",c.draft,"next-route-note"));
         const timeline=node("ol",undefined,"next-timeline");panel.append(timeline);
         const advance=node("button",c.continue,"btn btn-primary next-continue");advance.type="button";advance.dataset.nextContinue="";
-        advance.addEventListener("click",()=>{if(!busy())root.JSGRouteFlow.go(3);});
+        advance.addEventListener("click",()=>{if(!busy())root.JSGRouteFlow.go(Number(result.dataset.flowStage)+1);});
         const save=node("button",undefined,"btn btn-secondary next-save");save.type="button";save.dataset.nextSave="";save.append(icon("bookmark"),node("span",c.save));
         const saveStatus=node("p",undefined,"next-save-status");saveStatus.setAttribute("role","status");
         const login=node("a",undefined,"next-login");login.hidden=true;
@@ -58,8 +69,14 @@
         for(const [button,kind,label]of [[study,"study",c.study],[work,"work",c.work]]){button.type="button";button.dataset.nextChoice=kind;button.append(icon(kind),node("span",label));selectors.append(button);}
         const other=node("a",undefined,"next-choice");other.href="guide.html#after-school";other.target="_blank";other.rel="noopener noreferrer";other.append(icon("book"),node("span",c.other));selectors.append(other);
         main.querySelector(":scope > p").after(selectors);
+        main.querySelector(":scope > h3").textContent=pages.study;
+        main.querySelector(":scope > p").textContent=pages.studyHint;
+        const workChoices=node("div",undefined,"next-choices next-work-choices");workChoices.append(work);workMain.append(workChoices);
+        const studyEmpty=node("p",pages.studyEmpty,"next-study-empty");main.append(studyEmpty);
         const continuation=result.querySelector(".study-continuation"),studyWrapper=continuation?.closest(".next-static-panel,details"),career=result.querySelector("#study-career");
         studyWrapper?.classList.add("next-study-panel");
+        if(studyWrapper){studyWrapper.dataset.flowAt="2";for(const el of studyWrapper.querySelectorAll('[data-flow-at]'))el.dataset.flowAt="2";}
+        workMain.append(career);career.dataset.flowAt="3";
         const costs=staticPanel(result.querySelector(".continuation-costs"),"h4");
         for(const [panel,kind]of [[studyWrapper,"study"],[career,"work"],[costs,"route"]])panel?.querySelector(":scope > .next-panel-heading, :scope > summary")?.prepend(icon(kind));
         // Keep the work explanations in the guide instead of nested accordions.
@@ -79,20 +96,19 @@
             if(busy())return;
             const target=kind==="study"?continuation?.querySelector('[name="continuation-enabled"]'):career.querySelector('[data-career-enabled]');
             if(!target||target.disabled||target.closest("[hidden]"))return;
-            editing=kind==="study"?"second":"work";
             const panel=kind==="study"?studyWrapper:career;if(panel.tagName==="DETAILS")panel.open=true;
             if(!target.checked)target.click();
             const focus=target.checked?(kind==="study"?continuation.querySelector('[name="continuation-type"]'):controls.querySelector('[data-work-field][aria-pressed="true"]')):target;
             (focus||target).focus({preventScroll:true});(focus||target).scrollIntoView({block:"nearest",behavior:"auto"});
         }
         study.addEventListener("click",()=>choose("study"));work.addEventListener("click",()=>choose("work"));
-        let signature="",editing=null;
+        let signature="";
         const currentLabel={ru:"Сейчас настраиваешь",en:"Editing now",jp:"現在設定中"}[language]||"Editing now";
         function highlightCurrent(){
             const rows=Array.from(timeline.children),has=key=>rows.some(row=>row.dataset.nextRoute===key);
-            const stage=result.dataset.flowStage;
-            const current=stage==="0"||stage==="1"?"first":stage==="3"?"housing":stage==="4"?"plan"
-                :has(editing)?editing:has("second")?"second":has("work")?"work":"optional";
+            const page=result.dataset.flowPage;
+            const current=page==="school"||page==="dates"?"first":page==="housing"?"housing":page==="plan"?"plan"
+                :page==="work"?"work":has("second")?"second":"optional";
             for(const row of rows){
                 const selected=row.dataset.nextRoute===current;
                 if(selected)row.setAttribute("aria-current","step");else row.removeAttribute("aria-current");
@@ -101,17 +117,12 @@
                 if(label&&!selected)label.remove();
             }
         }
-        // UI-only state: follow mouse, keyboard and validation focus without changing answers.
-        for(const [area,key]of [[studyWrapper,"second"],[career,"work"],[controls,"work"],[cities,"work"]]){
-            for(const event of ["focusin","click","change"])area?.addEventListener(event,()=>{
-                if(busy()||result.dataset.flowStage!=="2")return;
-                editing=key;highlightCurrent();
-            },true);
-        }
         function update(){
             const answers={...getAnswers(),studyPlan:controller.state()},careerEnabled=Boolean(answers.careerPlan?.enabled),studyEnabled=Boolean(answers.studyPlan.continuation?.enabled&&root.JSGStudyContinuation.eligible(answers.studyPlan));
             controls.hidden=cities.hidden=!careerEnabled;
             study.hidden=!root.JSGStudyContinuation.eligible(answers.studyPlan);
+            studyEmpty.hidden=!study.hidden;
+            advance.textContent=result.dataset.flowPage==="study"?pages.workNext:flowCopy(root.JSGJourneyPlan.copy[language]||root.JSGJourneyPlan.copy.ru,language).next[flow.work];
             study.setAttribute("aria-pressed",String(studyEnabled));work.setAttribute("aria-pressed",String(careerEnabled));
             for(const button of [advance,study,work])button.disabled=busy();
             const actualSave=result.querySelector("[data-save-route]"),actualStatus=result.querySelector(".route-save-status"),actualLogin=result.querySelector(".route-login-link");
@@ -133,11 +144,12 @@
                 if(item.key==="first")li.querySelector("strong").append(node("small",c.selected,"next-selected"));
             }
             if(studyEnabled&&!stages.some(item=>item.key==="second"))row("second",c.next,c.study,c.pending,"study");
-            if(!studyEnabled&&!careerEnabled)row("optional",c.optional,c.optionalHint,"","study");
+            if(!studyEnabled){const optional=row("optional",pages.study,pages.skip,"","study");const workRow=timeline.querySelector('[data-next-route="work"]');if(workRow)workRow.before(optional);}
+            if(!careerEnabled)row("work",pages.work,pages.skip,"","work");
             row("housing",c.housing,c.housingHint,"","home");row("plan",c.plan,c.planHint,"","flag");
             highlightCurrent();
         }
         const view={targets:{controls,results:cities},update};views.set(result,view);update();return view;
     }
-    root.JSGJourneyNext=Object.freeze({staticPanel,prepare,update(result){views.get(result)?.update();}});
+    root.JSGJourneyNext=Object.freeze({flow,flowCopy,staticPanel,prepare,update(result){views.get(result)?.update();}});
 })(globalThis);

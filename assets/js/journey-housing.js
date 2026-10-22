@@ -107,7 +107,7 @@
         svg.setAttribute("viewBox","0 0 24 24");svg.setAttribute("fill","none");svg.setAttribute("stroke","currentColor");svg.setAttribute("stroke-width","1.7");svg.setAttribute("stroke-linecap","round");svg.setAttribute("stroke-linejoin","round");svg.setAttribute("aria-hidden","true");svg.setAttribute("class","housing-icon");path.setAttribute("d",paths[name]||paths.receipt);svg.append(path);return svg;
     }
     function mount(result,controller,getAnswers,language,notify,busy){
-        const c=copy[language]||copy.ru, host=node("section",undefined,"journey-auto-housing");host.dataset.flowAt="3";
+        const c=copy[language]||copy.ru, host=node("section",undefined,"journey-auto-housing");host.dataset.flowAt=String(root.JSGJourneyNext?.flow.housing??3);
         const design=designCopy[language]||designCopy.ru;
         host.dataset.housingCurrencyRoot="";host.setAttribute("aria-label",c.title);
         const facts=result.querySelector(".route-facts")?.closest("details");
@@ -119,10 +119,10 @@
         const future=result.querySelector(".flow-future");
         // Every editor in this old wrapper belongs to Next stage now. Keeping its
         // outer frame on Housing would display an empty college/university box.
-        future.dataset.flowAt="2";future.after(host);
+        future.dataset.flowAt=root.JSGJourneyNext?"2 3":"2";future.after(host);
         const report=node("details",undefined,"journey-housing-report"),reportBody=node("div");report.append(node("summary",c.grand),reportBody);result.querySelector("#route-overview").append(report);
         result.querySelectorAll(".journey-home").forEach(el=>el.remove());
-        const expenses=result.querySelector("[data-flow-expenses]");expenses.dataset.flowAt="4";expenses.open=false;
+        const expenses=result.querySelector("[data-flow-expenses]");expenses.dataset.flowAt=String(root.JSGJourneyNext?.flow.plan??4);expenses.open=false;
         expenses.querySelector("summary").textContent=({ru:"Уточнить обучение, перелёт и остальные расходы",en:"Refine tuition, flights and other costs",jp:"学費・航空券・その他の費用を調整"})[language];
         const guide=result.querySelector("[data-flow-housing]");if(guide)guide.remove();
         for(const name of ["residenceCity","housing","rent","setup"]){const label=result.querySelector(`.study-config [name="${name}"]`)?.closest("label");if(label)label.hidden=true;}

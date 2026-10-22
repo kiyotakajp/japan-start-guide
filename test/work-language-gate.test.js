@@ -109,10 +109,10 @@ test('motion has a reduced-motion alternative and every changed asset has a cach
   assert.ok(html.includes('route-languages.js?v=sakura-next-v1'));
   assert.ok(html.includes('study-career.js?v=fixed-panels-v1'));
   assert.ok(html.includes('study-continuation.js?v=school-link-v1'));
-  for(const file of ['journey-plan.js','route-flow.js','journey-next.css','journey-next.js','journey-housing.css']) assert.ok(html.includes(`${file}?v=step-current-v1`));
-  for(const file of ['personal-route.js','study-plan.js','route-flow.css','route-overview.js']) assert.ok(html.includes(`${file}?v=auto-housing-v1`));
+  assert.ok(html.includes('journey-plan.js?v=step-current-v1'));
+  for(const file of ['route-flow.js','route-flow.css','route-overview.js','journey-next.css','journey-next.js','journey-housing.js','journey-housing.css']) assert.ok(html.includes(`${file}?v=split-work-v1`));
+  for(const file of ['personal-route.js','study-plan.js']) assert.ok(html.includes(`${file}?v=auto-housing-v1`));
   assert.ok(html.includes('visitor-tools.js?v=sakura-housing-v1'));
-  assert.ok(html.includes('journey-housing.js?v=osaka-dorm-v1'));
 });
 
 test('N4 SSW route reaches a real result and saves the new level without adding a school', async () => {

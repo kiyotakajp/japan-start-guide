@@ -120,9 +120,9 @@
             if (busy()) return;
             if (data.action === "school") { root.JSGRouteFlow.go(0); reveal(result.querySelector("#study-school")); }
             else if (data.action === "dates") { root.JSGRouteFlow.go(1); reveal(result.querySelector("#study-start")); }
-            else if (data.action === "journey") {root.JSGRouteFlow.go(3);reveal(result.querySelector('.journey-home:not([hidden])'));}
-            else if (data.action === "second") {if(j)root.JSGRouteFlow.go(data.path?.status==='ready'?3:2);reveal(result.querySelector(data.path?.status === "overlap" || data.path?.status === "invalid" ? '[name="continuation-start"]' : data.path?.status === "choose" ? '[name="continuation-school"]' : '.continuation-costs'));}
-            else if (data.action === "expenses") {if(j)root.JSGRouteFlow.go(3);reveal(result.querySelector(`[name="${data.budget.missing[0]}"], [name="budget-${data.budget.missing[0]}"]`) || result.querySelector("[data-flow-expenses]"));}
+            else if (data.action === "journey") {root.JSGRouteFlow.goPage("housing");reveal(result.querySelector('.journey-auto-housing, .journey-home:not([hidden])'));}
+            else if (data.action === "second") {if(j)root.JSGRouteFlow.goPage(root.JSGJourneyNext?"study":data.path?.status==='ready'?"housing":"study");reveal(result.querySelector(root.JSGJourneyNext?'[name="continuation-school"]':data.path?.status === "overlap" || data.path?.status === "invalid" ? '[name="continuation-start"]' : data.path?.status === "choose" ? '[name="continuation-school"]' : '.continuation-costs'));}
+            else if (data.action === "expenses") {if(j)root.JSGRouteFlow.goPage(root.JSGJourneyNext?"plan":"housing");reveal(result.querySelector(`[name="${data.budget.missing[0]}"], [name="budget-${data.budget.missing[0]}"]`) || result.querySelector("[data-flow-expenses]"));}
             else if (data.action === "request") reveal(result.querySelector(".school-inquiry"));
             else if (result.querySelector('[data-study-choice], [data-language-programmes]')) reveal(result.querySelector('[data-study-choice] button, [data-language-programmes] a'));
             else result.querySelector(".route-next a")?.click();
@@ -175,7 +175,7 @@
                     button.addEventListener("click", () => {
                         if (busy()) return;
                         if (edit === "first") { root.JSGRouteFlow.go(0); reveal(result.querySelector("#study-school")); }
-                        else {if(j)root.JSGRouteFlow.go(2);reveal(result.querySelector(edit === "second" ? '[name="continuation-school"]' : ".study-career"));}
+                        else {if(j)root.JSGRouteFlow.goPage(edit==="second"?"study":"work");reveal(result.querySelector(edit === "second" ? '[name="continuation-school"]' : ".study-career"));}
                     }); links.append(button);
                 }
                 if (url && /^https:\/\//.test(url)) { const link = node("a", language === "ru" ? "Сайт учебного заведения ↗" : language === "jp" ? "学校公式サイト ↗" : "Institution website ↗"); link.href = url; link.target = "_blank"; link.rel = "noopener noreferrer"; links.append(link); }
