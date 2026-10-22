@@ -75,6 +75,7 @@ html[data-theme="dark"] .personal-route-page .route-intro h1 { color: #f9f5ff; b
 .housing-cost-highlight dt { font-weight: 650; }
 .housing-cost-highlight .housing-money { font-size: 1.05rem; }
 .housing-stage-source { margin: 6px 18px 12px; font-size: .73rem; color: var(--housing-muted); }
+.housing-rent-note { margin: 10px 18px 0; font-size: .78rem; line-height: 1.5; color: var(--housing-muted); }
 .housing-stage-source > summary { cursor: pointer; padding: 5px 0; }
 .housing-stage-source p { margin: 8px 0; font-size: inherit; }
 .housing-stage-source a { display: inline-block; padding: 4px 0; }

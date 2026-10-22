@@ -109,7 +109,8 @@ test('motion has a reduced-motion alternative and every changed asset has a cach
   assert.ok(html.includes('study-career.js?v=journey-plan-v1'));
   for(const file of ['personal-route.js','study-plan.js','study-continuation.js','route-flow.css','route-overview.js']) assert.ok(html.includes(`${file}?v=auto-housing-v1`));
   assert.ok(html.includes('journey-plan.js?v=answer-itinerary-v1'));
-  for(const file of ['journey-housing.js','journey-housing.css','route-flow.js','visitor-tools.js']) assert.ok(html.includes(`${file}?v=sakura-housing-v1`));
+  for(const file of ['route-flow.js','visitor-tools.js']) assert.ok(html.includes(`${file}?v=sakura-housing-v1`));
+  for(const file of ['journey-housing.js','journey-housing.css']) assert.ok(html.includes(`${file}?v=osaka-dorm-v1`));
 });
 
 test('N4 SSW route reaches a real result and saves the new level without adding a school', async () => {

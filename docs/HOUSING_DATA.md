@@ -1,5 +1,29 @@
 # Housing references — checked 2026-09-13
 
+## Osaka dormitory planning override — checked 2026-10-22
+
+The automatic journey calculator now uses **¥40,000/month** for Osaka dormitories,
+regardless of the chosen school, instead of borrowing ISI's ¥100,000 starting
+price. This is an editorial planning proxy, **not a measured average across Osaka
+dormitories and not a quote or availability guarantee for the selected school**.
+It uses the ¥40,000 Kinki student-housing reference in [JASSO's 2023 survey](https://www.studyinjapan.go.jp/en/life/accomodation/),
+which covers student housing generally, not just dormitories. Separate generic
+utilities, entry-cost and deposit allowances remain explicitly labelled estimates.
+
+Published local examples checked for context (not averaged or assumed available):
+
+- [JASSO Osaka Japanese Language Education Center](https://www.jasso.go.jp/en/ryugaku/jlec/ojlec/life/dormitory.html): ¥26,000/month, restricted to its own eligible students; Wi-Fi and electricity are extra.
+- [GK Japanese Language School](https://www.gk-jls.com/%E8%A4%87%E8%A3%BD-%E5%85%A5%E5%AD%A6%E6%A1%88%E5%86%85): ¥30,000/month plus utilities; confirm eligibility and places with the school.
+- [obm student accommodation](https://obm.ac.jp/international/student/life.html): ¥29,000–37,000/month for the listed long-term room; internet included, other charges separate.
+
+The ISI example in `housing-data.js` remains a truthful operator example; only the
+automatic Osaka dormitory scenario is overridden. Apartments, share houses,
+other cities, route dates and course durations are unchanged. Reopening a saved
+route recalculates the housing estimate from its answers rather than trusting
+the old saved total. RU/EN/JP all label this as a planning estimate.
+
+## Original catalogue snapshot
+
 This is a manually checked editorial snapshot, not a live search feed. No listing
 photos or descriptions are copied. No availability is promised. RU/EN/JP share
 the same numeric source data in `assets/js/housing-data.js`.

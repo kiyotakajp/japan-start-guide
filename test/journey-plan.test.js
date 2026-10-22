@@ -65,6 +65,35 @@ async function fixture(answers=base,lang='ru',saveItem,automatic=false){
 }
 const set=(ctx,selector,value)=>{const input=ctx.d.querySelector(selector);assert.ok(input,selector);input.value=value;input.dispatchEvent(new ctx.w.Event('change',{bubbles:true}));};
 const visible=el=>el&&!el.closest('.flow-off,[hidden]')&&!((el.closest('details:not([open])'))&&!el.matches('summary'));
+test('Osaka dormitory uses a labelled 40000 planning proxy instead of an ISI quote, including saved routes',async()=>{
+  const answers={...base,city:'osaka',studyPlan:{...first,school:'language-0',city:'Osaka',months:24,rent:100000,continuation:{enabled:false}},careerPlan:{enabled:false},journeyPlan:{first:{housing:'dorm'}}};
+  const ctx=await fixture(answers,'ru',undefined,true);
+  try{
+    ctx.w.JSGRouteFlow.go(3);
+    const stage=ctx.w.JSGJourneyPlan.calculate(ctx.answers()).housing[0];
+    assert.equal(stage.rent,40000);assert.equal(stage.monthly,49000);
+    assert.equal(stage.setup,105000);assert.equal(stage.upfront,154000);assert.equal(stage.total,1281000);
+    assert.equal(stage.example,false);assert.equal(stage.rentBasis,'osaka-dorm-plan');
+    assert.equal(stage.source,ctx.w.JSGHousingData.statisticsUrl);assert.equal(stage.checked,'2026-10-22');
+    const card=()=>ctx.d.querySelector('.journey-auto-housing [data-housing-stage=first]');
+    assert.equal(card().querySelector('[data-housing-cost=rent] button').dataset.yen,'40000');
+    assert.match(card().querySelector('[data-housing-rent-note]').textContent,/плановый ориентир, не тариф/);
+    assert.match(card().querySelector('.housing-stage-source').textContent,/не статистическая средняя/);
+    assert.equal(ctx.w.JSGHousingData.get('Osaka','ISI Japanese Language School').examples.find(e=>e.type==='dorm').low,100000,'the real operator example must not be falsified');
+    const compute=(city,type='dorm',school)=>ctx.w.JSGJourneyHousing.stage({key:'first',city,type,school,months:24,start:'2028-04'});
+    assert.equal(compute('Osaka').rent,40000);
+    const isi={name:'ISI Japanese Language School'};
+    for(const [city,rent]of [['Tokyo',55000],['Kyoto',53000],['Nagano',32000]]){const h=compute(city,'dorm',isi);assert.equal(h.rent,rent);assert.equal(h.example,true);assert.equal(h.rentBasis,'');}
+    assert.equal(compute('Osaka','apartment',isi).rent,64000);assert.equal(compute('Osaka','share',isi).rent,48000);
+    for(const language of ['en','jp','ru']){ctx.w.appI18n.changeLanguage(language);assert.ok(card().querySelector('[data-housing-rent-note]'));assert.equal(ctx.w.JSGJourneyPlan.calculate(ctx.answers()).housing[0].rent,40000);}
+    set(ctx,'[data-housing-type=first]','apartment');assert.equal(card().querySelector('[data-housing-rent-note]'),null);
+    set(ctx,'[data-housing-type=first]','dorm');ctx.w.JSGRouteFlow.go(4);ctx.d.querySelector('[data-save-route]').click();await tick();
+    assert.equal(ctx.saved.length,1);
+    const restored=await fixture(ctx.saved[0].metadata.answers,'ru',undefined,true);
+    try{assert.equal(restored.w.JSGJourneyPlan.calculate(restored.answers()).housing[0].total,1281000);}finally{restored.dom.window.close();}
+    assert.deepEqual(ctx.errors,[]);
+  }finally{ctx.dom.window.close();}
+});
 test('sakura housing presents derived amounts in two columns and converts the current amount without duplicate controls',async()=>{
   const ctx=await fixture({...base,journeyPlan:{}},'ru',undefined,true);
   try{
