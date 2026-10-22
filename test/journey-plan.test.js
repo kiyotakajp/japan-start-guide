@@ -56,16 +56,107 @@ const scripts=await Promise.all(files.map(name=>read(name==='@react'?'dist/clien
 const tick=async()=>{for(let i=0;i<5;i++)await new Promise(setImmediate);};
 const automaticScript=await read('assets/js/journey-housing.js');
 const nextDesignScript=await read('assets/js/journey-next.js');
+const datesDesignScript=await read('assets/js/journey-dates.js');
 async function fixture(answers=base,lang='ru',saveItem,automatic=false){
   const dom=new JSDOM(html,{url:'https://guide.example/personal-route.html?saved=study#result',runScripts:'outside-only',pretendToBeVisual:true}),w=dom.window,d=w.document,errors=[],saved=[];
   w.localStorage.setItem('siteLanguage',lang);w.matchMedia=()=>({matches:false,addEventListener(){},removeEventListener(){}});w.HTMLElement.prototype.scrollIntoView=function(){};
   w.HTMLDialogElement.prototype.showModal=function(){this.open=true;};w.HTMLDialogElement.prototype.close=function(){this.open=false;this.dispatchEvent(new w.Event('close'));};
   w.addEventListener('error',event=>errors.push(event.error));w.JapanStartAccount={ready:Promise.resolve(true),loadPersonalRoute:async()=>answers,saveItem:async item=>{saved.push(item);return saveItem?saveItem(item):true;},saveChecklistItems:async()=>true};
-  for(let i=0;i<scripts.length;i++){runInContext(scripts[i],dom.getInternalVMContext());if(automatic&&files[i]==='journey-plan'){runInContext(automaticScript,dom.getInternalVMContext());runInContext(nextDesignScript,dom.getInternalVMContext());}}await tick();assert.deepEqual(errors,[]);
+  for(let i=0;i<scripts.length;i++){runInContext(scripts[i],dom.getInternalVMContext());if(automatic&&files[i]==='journey-plan'){runInContext(automaticScript,dom.getInternalVMContext());runInContext(nextDesignScript,dom.getInternalVMContext());runInContext(datesDesignScript,dom.getInternalVMContext());}}await tick();assert.deepEqual(errors,[]);
   return {dom,w,d,saved,errors,answers:()=>JSON.parse(w.localStorage.getItem('jsgPersonalRouteResultV1'))};
 }
 const set=(ctx,selector,value)=>{const input=ctx.d.querySelector(selector);assert.ok(input,selector);input.value=value;input.dispatchEvent(new ctx.w.Event('change',{bubbles:true}));};
 const visible=el=>el&&!el.closest('.flow-off,[hidden]')&&!((el.closest('details:not([open])'))&&!el.matches('summary'));
+
+test('dates redesign keeps live controls, fee provenance and saved dates without duplicate cards',async()=>{
+  const ctx=await fixture({...base,studyTarget:'college',journeyPlan:{}},'ru',undefined,true);
+  try{
+    ctx.w.JSGRouteFlow.goPage('dates');
+    const form=ctx.d.querySelector('.study-config'),months=form.elements.months,start=form.elements.start;
+    const before=ctx.answers(),total=ctx.w.JSGJourneyPlan.calculate(before).total;
+    const receipt=ctx.d.querySelector('.study-quick-receipt');
+    assert.equal(visible(ctx.d.querySelector('.dates-cost-card')),true);
+    assert.equal(visible(ctx.d.querySelector('.route-academic-calendar')),true);
+    assert.equal(ctx.d.querySelector('.dates-cost-title').textContent,'Ориентировочная стоимость');
+    assert.match(ctx.d.querySelector('.dates-city-art figcaption').textContent,/Иллюстрация города · Kyoto/);
+    assert.match(ctx.d.querySelector('.dates-city-art img').src,/kyoto-card.webp$/);
+    const school=ctx.w.JSGStudyPlan.schools(ctx.w.JSGGuideCatalog).find(s=>s.id===before.studyPlan.school);
+    const original=ctx.d.createElement('div');
+    ctx.w.JSGTuitionEstimate.receipt(original,school,before.studyPlan.city,before.studyPlan.months,'ru',before.studyPlan);
+    assert.equal(receipt.querySelector('.tuition-amount')?.textContent,original.querySelector('.tuition-amount')?.textContent);
+    for(const warning of original.querySelectorAll('.tuition-important,.tuition-caution'))assert.ok(receipt.textContent.includes(warning.textContent));
+    for(const link of original.querySelectorAll('a'))assert.ok([...receipt.querySelectorAll('a')].some(el=>el.href===link.href));
+    for(let i=0;i<3;i++){ctx.w.JSGRouteFlow.goPage('study');assert.equal(visible(ctx.d.querySelector('.dates-cost-card')),false);ctx.w.JSGRouteFlow.goPage('dates');}
+    assert.equal(ctx.d.querySelectorAll('.dates-cost-card').length,1);
+    assert.equal(ctx.d.querySelectorAll('.dates-receipt-body').length,1);
+    assert.equal(ctx.d.querySelectorAll('.flow-course-status').length,1);
+    assert.equal(form.elements.months,months);assert.equal(form.elements.start,start);
+    assert.deepEqual(ctx.answers(),before);assert.equal(ctx.w.JSGJourneyPlan.calculate(ctx.answers()).total,total);
+    set(ctx,'#study-months','24');
+    assert.equal(ctx.answers().studyPlan.months,24);
+    assert.match(receipt.querySelector('.dates-receipt-body').textContent,/24/);
+    assert.match(ctx.d.querySelector('.route-academic-calendar').textContent,/2030/);
+    set(ctx,'#study-start','2029-04');
+    assert.equal(ctx.answers().studyPlan.start,'2029-04');
+    assert.match(ctx.d.querySelector('.route-academic-calendar').textContent,/2031/);
+    ctx.d.querySelector('[data-date-later]').click();
+    assert.equal(ctx.answers().studyPlan.start,'');assert.equal(ctx.d.querySelector('.route-academic-calendar').hidden,true);
+    assert.equal(visible(ctx.d.querySelector('.dates-cost-card')),true);
+    assert.deepEqual(ctx.errors,[]);
+  }finally{ctx.dom.window.close();}
+});
+
+test('dates fee illustration follows the selected city; missing quotes are never invented',async()=>{
+  const ctx=await fixture({...base,journeyPlan:{}},'ru',undefined,true);
+  try{
+    ctx.w.JSGRouteFlow.goPage('school');
+    set(ctx,'#study-city','Hiroshima');
+    const school=ctx.w.JSGStudyPlan.schools(ctx.w.JSGGuideCatalog).find(s=>s.name.includes('Hiroshima YMCA'));
+    set(ctx,'#study-school',school.id);ctx.w.JSGRouteFlow.goPage('dates');
+    assert.equal(visible(ctx.d.querySelector('.dates-cost-card')),true);
+    assert.ok(ctx.d.querySelector('.dates-receipt-body h3').textContent.includes('Hiroshima YMCA'));
+    assert.match(ctx.d.querySelector('.dates-city-art img').src,/hiroshima-card.webp$/);
+    const cost=ctx.d.querySelector('.dates-cost-card'),amount=cost.querySelector('.tuition-amount').textContent;
+    assert.ok(amount.includes('827'));
+    ctx.w.JSGRouteFlow.goPage('school');set(ctx,'#study-city','Kyoto');
+    assert.equal(visible(cost),false);
+    const genki=ctx.w.JSGStudyPlan.schools(ctx.w.JSGGuideCatalog).find(s=>s.name.includes('Genki'));
+    set(ctx,'#study-school',genki.id);set(ctx,'#study-months','24');ctx.w.JSGRouteFlow.goPage('dates');
+    assert.equal(cost.querySelector('.tuition-amount'),null);
+    assert.match(cost.textContent,/нет надёжной суммы/);
+    assert.ok(!cost.textContent.includes(amount));
+    assert.match(cost.querySelector('.dates-city-art img').src,/kyoto-card.webp$/);
+    for(const [lang,title]of [['en','Estimated tuition'],['jp','学費の目安'],['ru','Ориентировочная стоимость']]){
+      ctx.w.appI18n.changeLanguage(lang);await tick();ctx.w.JSGRouteFlow.goPage('dates');
+      assert.equal(ctx.d.querySelector('.dates-cost-title').textContent,title);
+      assert.equal(ctx.d.querySelectorAll('.dates-cost-card').length,1);
+    }
+    assert.deepEqual(ctx.errors,[]);
+  }finally{ctx.dom.window.close();}
+});
+
+test('dates layout has scoped responsive styles, keeps controls visible and loads local artwork',async()=>{
+  const ctx=await fixture({...base,journeyPlan:{}},'ru',undefined,true);
+  try{
+    for(const file of ['study-plan','personal-route','route-flow','journey-housing','journey-dates','journey-next']){
+      const style=ctx.d.createElement('style');style.textContent=await read(`assets/css/${file}.css`);ctx.d.head.append(style);
+    }
+    ctx.w.JSGRouteFlow.goPage('dates');
+    for(const selector of ['#study-months','#study-start','.dates-cost-card','.dates-receipt-body','.housing-answers > summary']){
+      let el=ctx.d.querySelector(selector);assert.equal(visible(el),true,selector);
+      for(;el&&el!==ctx.d.body;el=el.parentElement)assert.notEqual(ctx.w.getComputedStyle(el).display,'none',`${selector}: ${el.className}`);
+    }
+    assert.equal(ctx.w.getComputedStyle(ctx.d.querySelector('.next-left')).display,'block');
+    assert.equal(ctx.w.getComputedStyle(ctx.d.querySelector('.study-config > fieldset')).display,'contents');
+    for(const name of ['Kyoto','Tokyo','Osaka','Hiroshima','Sapporo','Fukuoka','Nara','Kanazawa'])assert.ok((await readFile(new URL(`../assets/images/travel/${name.toLowerCase()}-card.webp`,import.meta.url))).length>0);
+    const css=await read('assets/css/journey-dates.css');
+    assert.match(css,/@media\(max-width:650px\)/);assert.match(css,/@media print/);assert.match(css,/data-theme="light"/);assert.match(css,/:focus-visible/);
+    for(const asset of ['journey-calendar','journey-fees'])assert.match(await read(`assets/images/ui/${asset}.svg`),/<svg/);
+    ctx.w.JSGRouteFlow.goPage('study');assert.equal(visible(ctx.d.querySelector('.dates-cost-card')),false);
+    ctx.w.JSGRouteFlow.goPage('work');assert.equal(visible(ctx.d.querySelector('.dates-cost-card')),false);
+    assert.deepEqual(ctx.errors,[]);
+  }finally{ctx.dom.window.close();}
+});
 
 test('next-study footer shows only the selected official site and estimate note, without manual cost controls',async()=>{
   const ctx=await fixture({...base,journeyPlan:{}},'ru',undefined,true);
