@@ -62,10 +62,19 @@
         studyWrapper?.classList.add("next-study-panel");
         const costs=staticPanel(result.querySelector(".continuation-costs"),"h4");
         for(const [panel,kind]of [[studyWrapper,"study"],[career,"work"],[costs,"route"]])panel?.querySelector(":scope > .next-panel-heading, :scope > summary")?.prepend(icon(kind));
-        const more=node("details",undefined,"next-work-more");
-        more.append(node("summary",{ru:"Дополнительно о работе",en:"More about work",jp:"就職について詳しく"}[language]||"Дополнительно о работе"));
-        more.append(...career.querySelectorAll(".career-choices,.career-context,.career-guide-details"));
-        career.querySelector(".career-content").append(more);
+        // Keep the work explanations in the guide instead of nested accordions.
+        // Existing controllers retain their references; route answers stay intact.
+        career.querySelectorAll(".career-choices,.career-context,.career-guide-details").forEach(element=>element.remove());
+        const guideCopy={
+            ru:{title:"Полезное о работе",links:["Рабочие статусы и требования","Варианты после учёбы","Где искать работу в Японии"]},
+            en:{title:"Work guides",links:["Work statuses and requirements","Options after study","Where to find work in Japan"]},
+            jp:{title:"就職ガイド",links:["就労資格と条件","卒業後の選択肢","日本での仕事の探し方"]}
+        }[language]||{title:"Work guides",links:["Work statuses and requirements","Options after study","Where to find work in Japan"]};
+        const guides=node("nav",undefined,"next-work-links");guides.setAttribute("aria-label",guideCopy.title);
+        ["visa-work","after-school","job-search"].forEach((id,index)=>{
+            const link=node("a",`${guideCopy.links[index]} ↗`);link.href=`guide.html#${id}`;link.target="_blank";link.rel="noopener noreferrer";guides.append(link);
+        });
+        career.querySelector(".career-content").append(guides);
         function choose(kind){
             if(busy())return;
             const target=kind==="study"?continuation?.querySelector('[name="continuation-enabled"]'):career.querySelector('[data-career-enabled]');

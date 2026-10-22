@@ -109,7 +109,7 @@ test('motion has a reduced-motion alternative and every changed asset has a cach
   for(const file of ['journey-plan.js','route-flow.js','route-languages.js']) assert.ok(html.includes(`${file}?v=sakura-next-v1`));
   assert.ok(html.includes('study-career.js?v=fixed-panels-v1'));
   assert.ok(html.includes('study-continuation.js?v=school-link-v1'));
-  for(const file of ['journey-next.css','journey-next.js']) assert.ok(html.includes(`${file}?v=cities-align-v1`));
+  for(const file of ['journey-next.css','journey-next.js']) assert.ok(html.includes(`${file}?v=work-guide-links-v1`));
   for(const file of ['personal-route.js','study-plan.js','route-flow.css','route-overview.js']) assert.ok(html.includes(`${file}?v=auto-housing-v1`));
   assert.ok(html.includes('visitor-tools.js?v=sakura-housing-v1'));
   for(const file of ['journey-housing.js','journey-housing.css']) assert.ok(html.includes(`${file}?v=osaka-dorm-v1`));

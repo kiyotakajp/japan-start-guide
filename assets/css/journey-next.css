@@ -63,10 +63,9 @@
 .journey-next-design .journey-profession h4 { margin: 0 0 6px; font-size: .85rem; }
 .journey-next-design .journey-profession details > summary { padding: 4px 0; min-height: 36px; font-size: .77rem; }
 .journey-next-design .next-main .career-after { padding: 10px 12px; border: 1px solid var(--housing-line); border-radius: 10px; font-size: .8rem; }
-.journey-next-design .next-main :is(.career-choices,.career-context,.career-guide-details) { padding: 0; margin: 10px 0 0; border: 1px solid var(--housing-line); border-radius: 10px; }
-.journey-next-design .next-main :is(.career-choices,.career-context,.career-guide-details) > :not(summary) { margin: 12px; }
-.journey-next-design .next-main .next-work-more { border: 1px solid var(--housing-line); border-radius: 12px; margin-top: 12px; }
-.journey-next-design .next-main .next-work-more > details { margin: 12px; }
+.journey-next-design .next-work-links { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 14px; }
+.journey-next-design .next-work-links a { display: inline-flex; align-items: center; min-height: 36px; padding: 4px 0; color: var(--housing-pink); font-size: .82rem; line-height: 1.5; text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
+.journey-next-design .next-work-links a:hover { text-decoration-thickness: 2px; }
 .journey-next-design .next-main .career-region-host:empty { display: none; }
 .next-route-panel { padding: 20px; border: 1px solid var(--housing-line); border-radius: 16px; background: var(--next-surface); }
 .next-route-panel h3 { display: flex; align-items: center; gap: 10px; font-size: 1.05rem; margin: 0 0 10px; }

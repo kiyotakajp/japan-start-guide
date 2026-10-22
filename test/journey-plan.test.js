@@ -112,7 +112,7 @@ test('next-study footer shows only the selected official site and estimate note,
   }finally{ctx.dom.window.close();}
 });
 
-test('main next-step panels are static and extra work information starts collapsed',async()=>{
+test('main next-step panels are static and work explanations are direct guide links',async()=>{
   const ctx=await fixture({...base,journeyPlan:{}},'ru',undefined,true);
   try{
     ctx.w.JSGRouteFlow.go(2);
@@ -126,14 +126,20 @@ test('main next-step panels are static and extra work information starts collaps
       heading.click();heading.dispatchEvent(new ctx.w.KeyboardEvent('keydown',{key:'Enter',bubbles:true}));
       assert.equal(panel.hasAttribute('open'),false);assert.equal(visible(panel),true);
     }
-    const more=ctx.d.querySelector('.next-work-more');assert.equal(more.tagName,'DETAILS');assert.equal(more.open,false);
-    for(const selector of ['.career-choices','.career-context','.career-guide-details']){
-      const detail=ctx.d.querySelector(selector);assert.equal(detail.parentElement,more);assert.equal(detail.open,false);
-    }
+    const links=ctx.d.querySelector('.next-work-links');assert.equal(links.tagName,'NAV');
+    const checkLinks=()=>{
+      assert.equal(ctx.d.querySelectorAll('.next-work-links').length,1);
+      const nav=ctx.d.querySelector('.next-work-links');assert.ok(nav.getAttribute('aria-label'));
+      assert.equal(nav.querySelectorAll('details,summary,button,input,select').length,0);
+      assert.equal(nav.children.length,3);
+      assert.deepEqual(Array.from(nav.querySelectorAll('a'),link=>link.getAttribute('href')),['guide.html#visa-work','guide.html#after-school','guide.html#job-search']);
+      for(const link of nav.querySelectorAll('a')){assert.equal(link.target,'_blank');assert.equal(link.rel,'noopener noreferrer');assert.equal(link.hasAttribute('aria-expanded'),false);}
+      for(const selector of ['.next-work-more','.career-choices','.career-context','.career-guide-details'])assert.equal(ctx.d.querySelector(selector),null);
+    };
+    checkLinks();
     assert.equal(ctx.d.querySelector('.housing-answers').tagName,'DETAILS','My answers remains collapsible');
-    more.querySelector(':scope > summary').click();assert.equal(more.open,true);
-    const context=ctx.d.querySelector('.career-context');context.querySelector('summary').click();assert.equal(context.open,true);
-    more.querySelector(':scope > summary').click();assert.equal(more.open,false);
+    links.addEventListener('click',event=>event.preventDefault());
+    for(const link of links.querySelectorAll('a'))link.click();
     assert.deepEqual(ctx.answers(),before);assert.equal(ctx.w.JSGJourneyPlan.calculate(ctx.answers()).total,total);
     assert.equal(visible(ctx.d.querySelector('.continuation-costs')),false);
     assert.equal(ctx.d.querySelector('[name=continuation-fullTuition]').disabled,true);
@@ -142,14 +148,15 @@ test('main next-step panels are static and extra work information starts collaps
     ctx.d.querySelector('[data-next-choice=study]').click();assert.equal(ctx.answers().studyPlan.continuation.enabled,true);
     ctx.d.querySelector('[data-career-enabled]').click();assert.equal(ctx.answers().careerPlan.enabled,false);
     assert.equal(visible(ctx.d.querySelector('#study-career')),true);
+    assert.equal(visible(links),false);
     ctx.d.querySelector('[data-next-choice=work]').click();assert.equal(ctx.answers().careerPlan.enabled,true);
-    assert.equal(more.open,false);
-    // A closed extra-information group must not block moving to housing.
+    assert.equal(visible(links),true);checkLinks();
+    // External guide navigation does not change the route or block the next step.
     ctx.d.querySelector('[data-next-continue]').click();assert.equal(ctx.d.querySelector('#routeResult').dataset.flowStage,'3');
     for(const lang of ['en','jp','ru']){
       ctx.w.appI18n.changeLanguage(lang);await tick();ctx.w.JSGRouteFlow.go(2);
       for(const selector of panels){assert.equal(ctx.d.querySelectorAll(selector).length,1);assert.equal(ctx.d.querySelector(selector).tagName,'SECTION');}
-      assert.equal(ctx.d.querySelectorAll('.next-work-more').length,1);assert.equal(ctx.d.querySelector('.next-work-more').open,false);
+      checkLinks();if(lang!=='ru')assert.doesNotMatch(ctx.d.querySelector('.next-work-links').textContent,/[А-Яа-яЁё]/);
     }
     assert.deepEqual(ctx.errors,[]);
   }finally{ctx.dom.window.close();}
@@ -174,7 +181,7 @@ test('collapsing next-step sections keeps the left stack independent of the tall
     assert.equal(ctx.w.getComputedStyle(ctx.d.querySelector('.next-sidebar')).gridArea,'2 / 2');
     assert.equal(ctx.w.getComputedStyle(ctx.d.querySelector('#routeResult')).gridTemplateRows,'auto auto auto');
     const before=ctx.answers(),budget=ctx.w.JSGJourneyPlan.calculate(before).total;
-    const sections=['.housing-answers','.next-work-more','.career-context','.career-guide-details'];
+    const sections=['.housing-answers','.journey-profession details'];
     for(const open of [false,true,false,true]){
       for(const selector of sections){const detail=ctx.d.querySelector(selector);detail.open=open;detail.dispatchEvent(new ctx.w.Event('toggle'));}
       await tick();
