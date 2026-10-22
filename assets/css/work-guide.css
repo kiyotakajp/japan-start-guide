@@ -60,6 +60,90 @@
 .work-selected-field { padding: 18px; border-radius: 14px; background: var(--ui-soft); margin: 18px 0; }
 .work-explorer :is(button,summary,a):focus-visible { outline: 3px solid var(--ui-accent); outline-offset: 3px; }
 .work-explorer [data-work-option], .work-requirements, .work-fold { scroll-margin-top: 100px; }
+/* Shared choice CTA: route quiz, SSW fields and post-study/work comparison. */
+html body.site-refresh :is(.work-explorer-body > button[data-quiz-value], .work-route-options button[data-work-choose]) {
+    --choice-fill: linear-gradient(115deg, #d7b9ff, #afa8ff);
+    --choice-ink: #1c2140;
+    --choice-edge: #8f7bc6;
+    --choice-glow: rgb(177 151 255 / 24%);
+    appearance: none;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    min-height: 52px;
+    height: auto;
+    padding: 14px 20px;
+    border: 1px solid var(--choice-edge);
+    border-radius: 14px;
+    background: var(--choice-fill);
+    color: var(--choice-ink);
+    box-shadow: 0 4px 18px var(--choice-glow), inset 0 1px 0 rgb(255 255 255 / 35%);
+    font: inherit;
+    font-weight: 700;
+    line-height: 1.5;
+    text-align: center;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+    transition: box-shadow 160ms ease, filter 160ms ease;
+}
+html body.site-refresh :is(.work-explorer-body > button[data-quiz-value], .work-route-options button[data-work-choose])::after {
+    content: '→';
+    display: block;
+    flex: 0 0 auto;
+    position: static;
+    color: currentColor;
+    font-size: 1.2em;
+    line-height: 1;
+}
+html body.site-refresh :is(.work-explorer-body > button[data-quiz-value], .work-route-options button[data-work-choose])[aria-pressed="true"] {
+    --choice-fill: linear-gradient(115deg, #b5eddb, #8bd8c3);
+    --choice-ink: #153c33;
+    --choice-edge: #579a87;
+    --choice-glow: rgb(119 219 184 / 20%);
+}
+html body.site-refresh :is(.work-explorer-body > button[data-quiz-value], .work-route-options button[data-work-choose])[aria-pressed="true"]::after { content: '✓'; }
+@media (hover: hover) {
+    html body.site-refresh :is(.work-explorer-body > button[data-quiz-value], .work-route-options button[data-work-choose]):not(:disabled):not([aria-disabled="true"]):hover {
+        filter: brightness(1.04);
+        box-shadow: 0 5px 24px var(--choice-glow), inset 0 1px 0 rgb(255 255 255 / 45%);
+    }
+}
+html body.site-refresh :is(.work-explorer-body > button[data-quiz-value], .work-route-options button[data-work-choose]):focus-visible {
+    outline: 3px solid var(--ui-ink);
+    outline-offset: 4px;
+}
+html body.site-refresh :is(.work-explorer-body > button[data-quiz-value], .work-route-options button[data-work-choose]):is(:disabled, [aria-disabled="true"]) {
+    background: var(--ui-soft);
+    color: var(--ui-muted);
+    border-color: var(--ui-line);
+    box-shadow: none;
+    filter: none;
+    cursor: not-allowed;
+}
+@media (prefers-reduced-motion: reduce) {
+    html body.site-refresh :is(.work-explorer-body > button[data-quiz-value], .work-route-options button[data-work-choose]) { transition: none; }
+}
+@media (forced-colors: active) {
+    html body.site-refresh :is(.work-explorer-body > button[data-quiz-value], .work-route-options button[data-work-choose]) {
+        background: ButtonFace;
+        color: ButtonText;
+        border-color: ButtonText;
+        box-shadow: none !important;
+        filter: none !important;
+    }
+    html body.site-refresh :is(.work-explorer-body > button[data-quiz-value], .work-route-options button[data-work-choose])[aria-pressed="true"] {
+        background: Highlight;
+        color: HighlightText;
+    }
+    html body.site-refresh :is(.work-explorer-body > button[data-quiz-value], .work-route-options button[data-work-choose]):focus-visible { outline-color: Highlight; }
+    html body.site-refresh :is(.work-explorer-body > button[data-quiz-value], .work-route-options button[data-work-choose]):is(:disabled, [aria-disabled="true"]) { background: ButtonFace; color: GrayText; border-color: GrayText; }
+}
 @media(max-width: 600px) { .work-explorer-card > summary, .work-field-group > summary { padding-left: 16px; } .work-explorer-body { padding: 0 16px 16px; } .work-field-list { padding: 0 8px 8px; } }
 @media(max-width: 700px) { .work-route-options { grid-template-columns: minmax(0,1fr); } }
 .route-progress span[data-quiz-total="10"][data-step="1"] { width: 10%; }
@@ -83,4 +167,4 @@
 .route-progress span[data-quiz-total="11"][data-step="9"] { width: 81.818%; }
 .route-progress span[data-quiz-total="11"][data-step="10"] { width: 90.909%; }
 .route-progress span[data-quiz-total="11"][data-step="11"] { width: 100%; }
-@media print { .work-guide { break-inside: auto; } .work-route-options button { display:none; } }
+@media print { .work-guide { break-inside: auto; } html body.site-refresh .work-route-options button[data-work-choose] { display:none; } }
