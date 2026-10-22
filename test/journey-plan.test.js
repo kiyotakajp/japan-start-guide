@@ -55,16 +55,153 @@ const files=['script','guide-catalog','institution-data','college-data','@react'
 const scripts=await Promise.all(files.map(name=>read(name==='@react'?'dist/client/assets/route-languages.js':`assets/js/${name}.js`)));
 const tick=async()=>{for(let i=0;i<5;i++)await new Promise(setImmediate);};
 const automaticScript=await read('assets/js/journey-housing.js');
+const nextDesignScript=await read('assets/js/journey-next.js');
 async function fixture(answers=base,lang='ru',saveItem,automatic=false){
   const dom=new JSDOM(html,{url:'https://guide.example/personal-route.html?saved=study#result',runScripts:'outside-only',pretendToBeVisual:true}),w=dom.window,d=w.document,errors=[],saved=[];
   w.localStorage.setItem('siteLanguage',lang);w.matchMedia=()=>({matches:false,addEventListener(){},removeEventListener(){}});w.HTMLElement.prototype.scrollIntoView=function(){};
   w.HTMLDialogElement.prototype.showModal=function(){this.open=true;};w.HTMLDialogElement.prototype.close=function(){this.open=false;this.dispatchEvent(new w.Event('close'));};
   w.addEventListener('error',event=>errors.push(event.error));w.JapanStartAccount={ready:Promise.resolve(true),loadPersonalRoute:async()=>answers,saveItem:async item=>{saved.push(item);return saveItem?saveItem(item):true;},saveChecklistItems:async()=>true};
-  for(let i=0;i<scripts.length;i++){runInContext(scripts[i],dom.getInternalVMContext());if(automatic&&files[i]==='journey-plan')runInContext(automaticScript,dom.getInternalVMContext());}await tick();assert.deepEqual(errors,[]);
+  for(let i=0;i<scripts.length;i++){runInContext(scripts[i],dom.getInternalVMContext());if(automatic&&files[i]==='journey-plan'){runInContext(automaticScript,dom.getInternalVMContext());runInContext(nextDesignScript,dom.getInternalVMContext());}}await tick();assert.deepEqual(errors,[]);
   return {dom,w,d,saved,errors,answers:()=>JSON.parse(w.localStorage.getItem('jsgPersonalRouteResultV1'))};
 }
 const set=(ctx,selector,value)=>{const input=ctx.d.querySelector(selector);assert.ok(input,selector);input.value=value;input.dispatchEvent(new ctx.w.Event('change',{bubbles:true}));};
 const visible=el=>el&&!el.closest('.flow-off,[hidden]')&&!((el.closest('details:not([open])'))&&!el.matches('summary'));
+
+test('step-three design renders one real picker, a live itinerary and cities without changing study choices',async()=>{
+  const ctx=await fixture({...base,journeyPlan:{}},'ru',undefined,true);
+  try{
+    ctx.w.JSGRouteFlow.go(2);
+    const result=ctx.d.querySelector('#routeResult'),timeline=()=>ctx.d.querySelector('.next-timeline');
+    assert.equal(result.dataset.flowStage,'2');
+    assert.ok(result.classList.contains('journey-next-design'));
+    assert.equal(ctx.d.querySelectorAll('[data-work-field=software]').length,1);
+    assert.ok(ctx.d.querySelector('.next-sidebar [data-work-field=software]'));
+    assert.ok(ctx.d.querySelector('.next-cities [data-work-pick=kanagawa]'));
+    assert.equal(ctx.d.querySelector('[data-next-choice=study]').getAttribute('aria-pressed'),'true');
+    assert.equal(ctx.d.querySelector('[data-next-choice=work]').getAttribute('aria-pressed'),'true');
+    assert.deepEqual(Array.from(timeline().children,n=>n.dataset.nextRoute),['first','second','work','housing','plan']);
+    const items=ctx.w.JSGJourneyPlan.itinerary(ctx.answers());
+    for(const item of items){
+      const row=timeline().querySelector(`[data-next-route=${item.key}]`);assert.ok(row);
+      if(item.type!=='work')assert.ok(row.textContent.includes(item.title));
+      assert.match(row.textContent,new RegExp(item.start.slice(0,4)));
+    }
+    const before=ctx.answers().studyPlan;
+    ctx.d.querySelector('.next-cities [data-work-pick=kanagawa]').click();
+    assert.equal(ctx.answers().careerPlan.city,'yokohama');assert.deepEqual(ctx.answers().studyPlan,before);
+    assert.match(timeline().querySelector('[data-next-route=work]').textContent,/Йокогама/);
+    ctx.d.querySelector('.next-sidebar [data-work-specialty=web]').click();
+    assert.equal(ctx.d.querySelectorAll('.next-cities .wr-grid > .wr-card').length,3);
+    assert.equal(ctx.d.querySelectorAll('.next-sidebar [data-work-field=software]').length,1);
+    set(ctx,'[name=continuation-type]','university');
+    set(ctx,'[name=continuation-city]','Kyoto');set(ctx,'[name=continuation-school]','university-12');
+    assert.match(timeline().querySelector('[data-next-route=second]').textContent,/48 мес/);
+    assert.match(timeline().querySelector('[data-next-route=work]').textContent,/2033/);
+    assert.equal(ctx.d.querySelectorAll('.journey-path').length,1);
+    ctx.d.querySelector('[data-next-continue]').click();assert.equal(result.dataset.flowStage,'3');
+    assert.equal(visible(ctx.d.querySelector('.next-sidebar')),false);
+    assert.equal(visible(ctx.d.querySelector('.journey-auto-housing')),true);
+    assert.deepEqual(ctx.errors,[]);
+  }finally{ctx.dom.window.close();}
+});
+
+test('next-stage selectors are additive and validation focuses the visible portal field',async()=>{
+  const ctx=await fixture({...base,studyPlan:{...first,continuation:{enabled:false}},careerPlan:{enabled:false},journeyPlan:{}},'ru',undefined,true);
+  try{
+    ctx.w.JSGRouteFlow.go(2);
+    assert.equal(ctx.d.querySelector('.next-cities').hidden,true);
+    assert.equal(ctx.d.querySelector('.next-timeline [data-next-route=second]'),null);
+    ctx.d.querySelector('[data-next-choice=work]').click();
+    assert.equal(ctx.answers().careerPlan.enabled,true);assert.equal(ctx.d.querySelector('.next-cities').hidden,false);
+    ctx.d.querySelector('[data-next-continue]').click();
+    assert.equal(ctx.d.querySelector('#routeResult').dataset.flowStage,'2');
+    assert.equal(ctx.d.activeElement,ctx.d.querySelector('.next-sidebar [data-work-field=undecided]'));
+    ctx.d.querySelector('.next-sidebar [data-work-field=software]').click();
+    ctx.d.querySelector('[data-next-choice=study]').click();
+    assert.equal(ctx.answers().careerPlan.enabled,true);assert.equal(ctx.answers().studyPlan.continuation.enabled,true);
+    ctx.d.querySelector('[data-next-continue]').click();
+    assert.equal(ctx.d.activeElement,ctx.d.querySelector('[name=continuation-school]'));
+    assert.equal(ctx.d.querySelector('#routeResult').dataset.flowStage,'2');
+    ctx.d.querySelector('[name=continuation-enabled]').click();ctx.d.querySelector('[data-career-enabled]').click();
+    assert.equal(ctx.d.querySelector('.next-cities').hidden,true);
+    assert.equal(ctx.d.querySelector('.next-timeline [data-next-route=work]'),null);
+    assert.equal(ctx.d.querySelector('.next-timeline [data-next-route=second]'),null);
+    ctx.d.querySelector('[data-next-continue]').click();assert.equal(ctx.d.querySelector('#routeResult').dataset.flowStage,'3');
+    assert.deepEqual(ctx.errors,[]);
+  }finally{ctx.dom.window.close();}
+});
+
+test('sidebar save uses the existing account action, locks both portal sections and shows the result',async()=>{
+  let finish;const pending=new Promise(resolve=>{finish=resolve;});
+  const ctx=await fixture({...base,journeyPlan:{}},'ru',()=>pending,true);
+  try{
+    ctx.w.JSGRouteFlow.go(2);ctx.d.querySelector('[data-next-save]').click();await tick();
+    assert.equal(ctx.saved.length,1);
+    for(const selector of ['[data-next-save]','[data-next-continue]','[data-next-choice=study]','.next-cities [data-work-pick]'])assert.equal(ctx.d.querySelector(selector).disabled,true,selector);
+    assert.equal(ctx.d.querySelector('.next-sidebar [data-work-field]').closest('fieldset').disabled,true);
+    assert.match(ctx.d.querySelector('[data-next-save]').textContent,/Сохраняем/);
+    finish(true);await tick();
+    assert.equal(ctx.d.querySelector('[data-next-save]').disabled,true);
+    assert.match(ctx.d.querySelector('[data-next-save]').textContent,/План сохранён/);
+    assert.equal(ctx.d.querySelector('.next-login').hidden,false);
+    assert.match(ctx.d.querySelector('.next-login').href,/account.html\?route=study/);
+    assert.ok(ctx.d.querySelector('.next-save-status').textContent.length>10);
+    ctx.d.querySelector('.next-sidebar [data-work-specialty=web]').click();
+    assert.equal(ctx.d.querySelector('[data-next-save]').disabled,false);
+    assert.deepEqual(ctx.errors,[]);
+  }finally{finish(false);ctx.dom.window.close();}
+});
+
+test('portal city cards preserve currency tools, comparison state and clean unmount on language changes',async()=>{
+  const ctx=await fixture({...base,journeyPlan:{}},'ru',undefined,true);
+  try{
+    ctx.w.fetch=async()=>({ok:true,json:async()=>({base:'JPY',rates:{USD:{rate:0.006,date:'2026-10-21'}},stale:false})});
+    runInContext(await read('assets/js/visitor-tools.js'),ctx.dom.getInternalVMContext());ctx.w.JSGRouteFlow.go(2);
+    const checkboxes=ctx.d.querySelectorAll('.next-cities .wr-compare input');checkboxes[0].click();checkboxes[1].click();
+    assert.equal(ctx.d.querySelectorAll('.next-cities .wr-comparison .wr-card').length,2);
+    ctx.d.querySelector('.next-cities [data-work-pick=kanagawa]').click();
+    assert.equal(ctx.d.querySelectorAll('.next-cities .wr-comparison .wr-card').length,2,'a city update must retain React comparison state');
+    ctx.d.querySelector('.next-sidebar [data-work-specialty=web]').click();
+    const card=ctx.d.querySelector('.next-cities [data-work-region=tokyo] .wr-card-details');card.open=true;
+    const button=card.querySelector('.visitor-price');button.click();
+    assert.equal(ctx.d.querySelector('#currencyConverter').open,true);ctx.d.querySelector('.visitor-close').click();
+    for(const language of ['en','jp','ru']){
+      ctx.w.appI18n.changeLanguage(language);await tick();
+      assert.equal(ctx.d.querySelectorAll('.next-sidebar').length,1);
+      assert.equal(ctx.d.querySelectorAll('.next-cities').length,1);
+      assert.equal(ctx.d.querySelectorAll('[data-work-field=software]').length,1);
+      if(language!=='ru')assert.doesNotMatch(ctx.d.querySelector('.next-route-panel').textContent,/[А-Яа-яЁё]/);
+    }
+    assert.equal(ctx.d.querySelector('.next-cities .visitor-term'),null);
+    assert.deepEqual(ctx.errors,[]);
+  }finally{ctx.dom.window.close();}
+});
+
+test('sidebar does not claim an account save when sign-in is required',async()=>{
+  const ctx=await fixture({...base,journeyPlan:{}},'ru',undefined,true);
+  try{
+    ctx.w.JapanStartAccount.ready=Promise.resolve(false);ctx.w.JSGRouteFlow.go(2);
+    ctx.d.querySelector('[data-next-save]').click();await tick();
+    assert.equal(ctx.saved.length,0);
+    assert.equal(ctx.d.querySelector('[data-next-save]').disabled,false);
+    assert.match(ctx.d.querySelector('.next-save-status').textContent,/Войди/);
+    assert.equal(ctx.d.querySelector('.next-login').hidden,false);
+    assert.match(ctx.d.querySelector('.next-login').href,/account.html\?continue=route/);
+    assert.doesNotMatch(ctx.d.querySelector('[data-next-save]').textContent,/План сохранён/);
+  }finally{ctx.dom.window.close();}
+});
+
+test('direct university and undated routes do not invent further study or dates in the sidebar',async()=>{
+  const ctx=await fixture({...base,japanese:'n2',languagePath:'skip',studyTarget:'university',studyPlan:{...first,school:'university-12',months:48,start:'',continuation:{enabled:false}},careerPlan:{enabled:false},journeyPlan:{}},'ru',undefined,true);
+  try{
+    ctx.w.JSGRouteFlow.go(2);assert.equal(ctx.d.querySelector('[data-next-choice=study]').hidden,true);
+    assert.equal(ctx.d.querySelector('.next-timeline [data-next-route=second]'),null);
+    assert.equal(ctx.d.querySelector('.next-timeline [data-next-route=work]'),null);
+    assert.match(ctx.d.querySelector('.next-timeline [data-next-route=first]').textContent,/Нужно уточнить/);
+    ctx.d.querySelector('[data-next-continue]').click();assert.equal(ctx.d.querySelector('#routeResult').dataset.flowStage,'3');
+    assert.deepEqual(ctx.errors,[]);
+  }finally{ctx.dom.window.close();}
+});
 test('Osaka dormitory uses a labelled 40000 planning proxy instead of an ISI quote, including saved routes',async()=>{
   const answers={...base,city:'osaka',studyPlan:{...first,school:'language-0',city:'Osaka',months:24,rent:100000,continuation:{enabled:false}},careerPlan:{enabled:false},journeyPlan:{first:{housing:'dorm'}}};
   const ctx=await fixture(answers,'ru',undefined,true);

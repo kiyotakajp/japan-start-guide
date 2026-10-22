@@ -172,7 +172,7 @@ test("all seven pages share navigation, one main target, unique IDs and valid lo
         else assert.equal(currentLink, null);
         const styles = [...d.querySelectorAll('link[rel="stylesheet"]')].map((link) => link.getAttribute("href"));
         assert.ok(styles.some((path) => path.includes("site-ui.css")));
-        assert.match(styles.at(-1), page === "index" ? /home-start.css/ : page === "account" ? /account-workspace.css/ : page === "personal-route" ? /journey-housing.css/ : page === "travel" ? /travel-budget.css/ : page === "move" ? /move-landing.css/ : /visitor-tools.css/);
+        assert.match(styles.at(-1), page === "index" ? /home-start.css/ : page === "account" ? /account-workspace.css/ : page === "personal-route" ? /journey-next.css/ : page === "travel" ? /travel-budget.css/ : page === "move" ? /move-landing.css/ : /visitor-tools.css/);
         if (page === "travel") assert.match(styles.at(-2), /travel-landing.css/);
         for (const asset of d.querySelectorAll('script[src],link[rel="stylesheet"],img[src]')) {
             const path = asset.getAttribute("src") || asset.getAttribute("href");

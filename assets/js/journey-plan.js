@@ -163,7 +163,7 @@
         }
         update();
         const automatic=root.JSGJourneyHousing?.mount(result,controller,getAnswers,language,notify,busy);
-        return {update(){update();automatic?.update();},element:automatic?.element||work};
+        return {update(){update();automatic?.update();root.JSGJourneyNext?.update(result);},element:automatic?.element||work};
     }
     root.JSGJourneyPlan=Object.freeze({normalize,calculate,mount,copy,addMonths,itinerary});
 })(globalThis);

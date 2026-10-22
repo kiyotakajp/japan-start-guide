@@ -32,7 +32,7 @@
         let journey = null;
         result.classList.add("route-calm");
         result.classList.toggle("route-journey", journeyMode);
-        result.classList.remove("route-guided"); delete result.dataset.flowStage; navigate = null;
+        result.classList.remove("route-guided","journey-next-design"); delete result.dataset.flowStage; navigate = null;
         fold(result.querySelector(".route-facts"), c.facts);
         if (!controller) {
             stage = null;
@@ -120,7 +120,7 @@
                 const career=root.JSGStudyCareer.normalize(answers.careerPlan);
                 const blocked=path?.status==="choose"&&!first.continuation.school? [journeyCopy.secondRequired,'[name="continuation-school"]']
                     :path?.status==="overlap"?[journeyCopy.overlap,'[name="continuation-start"]']
-                    :career.enabled&&career.regions.field==="undecided"?[journeyCopy.field,'#study-career [data-work-field="undecided"]']:null;
+                    :career.enabled&&career.regions.field==="undecided"?[journeyCopy.field,'[data-work-field="undecided"]']:null;
                 if(blocked){stage=2;update();status.textContent=blocked[0];reveal(result.querySelector(blocked[1]));return;}
                 if(value>3){const invalid=[...result.querySelectorAll('.journey-home input, .study-continuation input, .study-config input')].find(input=>input.value!==""&&!input.disabled&&!input.closest('[data-continuation-content][hidden]')&&!input.checkValidity());
                     const combined=root.JSGJourneyPlan.calculate({...answers,studyPlan:first});

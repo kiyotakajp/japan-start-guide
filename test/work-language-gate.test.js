@@ -104,12 +104,11 @@ test('motion has a reduced-motion alternative and every changed asset has a cach
   assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{ \.route-choice-attention \{ animation: none/);
   assert.match(css, /@media \(forced-colors: active\)/);
   assert.ok(html.includes('route-matcher.js?v=work-language-gate-v1'));
-  for(const file of ['route-quiz.css','route-quiz.js','route-languages.js']) assert.ok(html.includes(`${file}?v=education-gate-v1`));
+  for(const file of ['route-quiz.css','route-quiz.js']) assert.ok(html.includes(`${file}?v=education-gate-v1`));
   assert.ok(html.includes('route-path.js?v=language-duration-v1'));
-  assert.ok(html.includes('study-career.js?v=journey-plan-v1'));
+  for(const file of ['study-career.js','journey-plan.js','route-flow.js','route-languages.js','journey-next.js','journey-next.css']) assert.ok(html.includes(`${file}?v=sakura-next-v1`));
   for(const file of ['personal-route.js','study-plan.js','study-continuation.js','route-flow.css','route-overview.js']) assert.ok(html.includes(`${file}?v=auto-housing-v1`));
-  assert.ok(html.includes('journey-plan.js?v=answer-itinerary-v1'));
-  for(const file of ['route-flow.js','visitor-tools.js']) assert.ok(html.includes(`${file}?v=sakura-housing-v1`));
+  assert.ok(html.includes('visitor-tools.js?v=sakura-housing-v1'));
   for(const file of ['journey-housing.js','journey-housing.css']) assert.ok(html.includes(`${file}?v=osaka-dorm-v1`));
 });
 

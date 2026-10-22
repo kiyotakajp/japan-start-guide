@@ -70,7 +70,7 @@
         const sectorHint=node("p",next.sector,"work-note");content.append(sectorHint);
         // Choose a work location through the field-based region cards, not a
         // second, disconnected city list. Keep saved cities for existing routes.
-        const regionHost=node("div");content.append(regionHost);
+        const regionHost=node("div",undefined,"career-region-host");content.append(regionHost);
         const context=node("details",undefined,"career-context");context.append(node("summary",contextTitles[lang]||contextTitles.ru));
         const note=node("p",c.planned,"work-note"), qualification=node("p",c.languageOnly,"work-caution");context.append(timing,note,qualification,node("p",root.JSGJourneyPlan?.copy[lang].budgetNote||c.budget,"work-note"),node("p",c.changeStatus));
         const refs=node("div",undefined,"work-links");refs.append(external(sources.employment,c.sources),external(sources.status,c.statusSource));context.append(refs);content.append(context);
@@ -99,13 +99,14 @@
             }
         }
         future.append(host);
+        const layout=root.JSGJourneyNext?.prepare(result,future,controller,getAnswers,lang,busy);
         let guideKey="";
         function changed() {notify({...state});update();}
         function update() {
             state=normalize(getAnswers().careerPlan);toggle.checked=state.enabled;toggle.disabled=busy()||!controller.selected();content.hidden=!state.enabled;
             host.hidden=!controller.selected();select.value=state.workTarget;
             root.JSGRouteLanguages.workRegions(regionHost,{
-                language:lang,value:state.regions,city:cityMap[state.city]||"",profile:getAnswers(),study:true,disabled:busy(),
+                language:lang,value:state.regions,city:cityMap[state.city]||"",profile:getAnswers(),study:true,disabled:busy(),targets:layout?.targets,
                 rents:root.JSGHousingData.cities.flatMap(city=>root.JSGHousingData.get(city).examples).filter(item=>item.type==="apartment"&&item.high!==null).map(item=>({...item,area:item.area[{ru:0,en:1,jp:2}[lang]]})),
                 onChange:value=>{if(busy())return;state=normalize({...state,regions:value});changed();},
                 onPick:(region,preferences)=>{if(busy())return;state=normalize({...state,city:region.cityId,regions:preferences});changed();}
@@ -127,6 +128,7 @@
                     if(busy())return;state=normalize({...state,...patch});changed();guide.querySelector("h3")?.focus();
                 },busy,{container:guide,excludeTargets:["baito"],externalSectorPicker:true});
             }
+            layout?.update();
         }
         toggle.addEventListener("change",()=>{if(busy())return;state.enabled=toggle.checked;changed();if(state.enabled){choices.open=state.workTarget==="undecided";guideDetails.open=false;}});
         sector.addEventListener("change",()=>{if(busy())return;state=normalize({...state,workSector:sector.value});changed();});

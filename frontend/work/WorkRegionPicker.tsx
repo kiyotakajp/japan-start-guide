@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import type { Language } from '../lib/i18n';
 import { checked, choicesFor, fields, mapUrl, matchesRegion, normalizePreferences, recommend, regions, specialties } from './regions';
 import type { WorkField, WorkPreferences, WorkRegion } from './regions';
@@ -13,9 +14,11 @@ export interface WorkProfile { japanese?: string; english?: string; experience?:
 export interface PickerProps {
   language: Language; value: WorkPreferences; city: string; profile?: WorkProfile; rents?: RentExample[];
   disabled?: boolean; study?: boolean; map?: ReactNode; inspectedCity?: string | null;
+  // Optional journey slots keep a single React-owned picker and its state.
+  targets?: { controls: HTMLElement; results: HTMLElement };
   onChange: (value: WorkPreferences) => void; onPick: (region: WorkRegion, preferences: WorkPreferences) => void;
 }
-export function WorkRegionPicker({ language, value, city, profile, rents = [], disabled = false, study = false, map, inspectedCity, onChange, onPick }: PickerProps) {
+export function WorkRegionPicker({ language, value, city, profile, rents = [], disabled = false, study = false, map, inspectedCity, targets, onChange, onPick }: PickerProps) {
   const t = translate(language), prefs = normalizePreferences(value), id = useId();
   const [compared, setCompared] = useState<string[]>([]), [showAll, setShowAll] = useState(false);
   const [pending, setPending] = useState<PendingChoice | null>(null);
@@ -46,8 +49,7 @@ export function WorkRegionPicker({ language, value, city, profile, rents = [], d
     const amount = `${money(example.low)}${example.high !== example.low ? ` – ${money(example.high)}` : ''}`;
     return <><strong>{amount}</strong><button type="button" className="visitor-price" disabled={disabled} onClick={event => window.dispatchEvent(new CustomEvent('jsg:convert-yen',{detail:{text:amount,trigger:event.currentTarget}}))}>{{ru:'В другой валюте',en:'In another currency',jp:'他の通貨で'}[language]}</button><p className="wr-muted">{t('rentNote')}</p><a href={example.url} target="_blank" rel="noopener noreferrer">{example.area} ↗</a><small>{t('checked')}: {example.checked}</small></>;
   };
-  return <section className={`work-regions${map ? ' work-regions-map' : ''}`} aria-labelledby={`${id}-title`}>
-    <div className="wr-controls">
+  const controls = <div className="wr-controls">
       <h3 id={`${id}-title`}>{t('title')}</h3><p className="wr-intro">{t('intro')}</p>
       {study && <p className="wr-context">{t('study')}</p>}
       {pending && <div className="wr-pending" role="status"><p>{t('pending')} <strong>{pending.region.name[language]}</strong> · {fields[pending.preferences.field][language]}</p>
@@ -58,9 +60,8 @@ export function WorkRegionPicker({ language, value, city, profile, rents = [], d
       {profileNotes.length > 0 && <details className="wr-profile"><summary>{t('profile')}</summary><ul>{profileNotes.map(note => <li key={note}>{note}</li>)}</ul></details>}
       {!map && <a className="wr-map-link" href={mapUrl(prefs,city)} target="_blank" rel="noopener noreferrer">{t('map')} ↗</a>}
       <details className="wr-method"><summary>{t('method')}</summary><p>{t('order')}</p><p>{t('methodText')}</p><a href="https://shigoto.mhlw.go.jp/User/topics/detail/584" target="_blank" rel="noopener noreferrer">MHLW · job tag ↗</a></details>
-    </div>
-    {map}
-    <div className="wr-results">
+    </div>;
+  const results = <div className="wr-results">
       {prefs.field === 'undecided' && !map ? <p className="wr-empty">{t('any')}</p> : <>
         <div className="wr-results-heading" role="status"><h4>{t('results')} <span className="wr-count">{candidates.length}</span></h4><p className="wr-muted">{t('shortDisclaimer')}</p></div>
         {city && (!selected || !matchesRegion(selected,prefs)) && <details className="wr-city-kept"><summary>{t('cityKept')}</summary><p>{t('selectedOutside')}</p></details>}
@@ -77,6 +78,10 @@ export function WorkRegionPicker({ language, value, city, profile, rents = [], d
         {!inspected && candidates.length > 3 && !showAll && <button type="button" className="btn btn-secondary" disabled={disabled} onClick={() => setShowAll(true)}>{t('more')} · {candidates.length-3}</button>}
         {comparisons.length > 1 && <section className="wr-comparison" aria-label={t('compareTitle')}><h4>{t('compareTitle')}</h4><div className="wr-grid">{comparisons.map(region => <article className="wr-card" key={region.id}><header><RegionPhoto region={region}/><div><h4>{region.name[language]}</h4><small>{visualFor(region).scope[language]}</small></div></header><h5>{t('costs')}</h5>{rent(region)}<details><summary>{t('details')}</summary><p>{region.check[language]}</p><RegionPhotoCredit region={region} language={language}/></details></article>)}</div><button type="button" className="btn btn-secondary" onClick={() => setCompared([])}>{t('clear')}</button></section>}
       </>}
-    </div>
-  </section>;
+    </div>;
+  if (targets && !map) return <>
+    {createPortal(<section className="work-regions next-region-controls" data-work-regions-root="" aria-labelledby={`${id}-title`}>{controls}</section>, targets.controls)}
+    {createPortal(<section className="work-regions next-region-results" data-work-regions-root="" aria-labelledby={`${id}-title`}>{results}</section>, targets.results)}
+  </>;
+  return <section className={`work-regions${map ? ' work-regions-map' : ''}`} aria-labelledby={`${id}-title`}>{controls}{map}{results}</section>;
 }
