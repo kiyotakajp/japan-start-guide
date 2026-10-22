@@ -48,9 +48,11 @@
     function mount(result,controller,getAnswers,lang,notify,busy=()=>false) {
         if(getAnswers().goal!=="study"||!controller)return null;
         const c=text(lang), next=nextCopy[lang]||nextCopy.ru;let state=normalize(getAnswers().careerPlan);
-        const host=node("details",undefined,"study-career flow-details");host.id="study-career";host.dataset.flowAt="2";
-        host.classList.toggle("flow-off",result.dataset.flowStage!=="2");host.open=state.enabled;
-        host.append(node("summary",next.career));
+        const fixedPanels=Boolean(root.JSGJourneyNext&&root.JSGJourneyHousing);
+        const host=node(fixedPanels?"section":"details",undefined,"study-career flow-details");host.id="study-career";host.dataset.flowAt="2";
+        host.classList.toggle("flow-off",result.dataset.flowStage!=="2");if(!fixedPanels)host.open=state.enabled;
+        if(fixedPanels)host.classList.add("next-static-panel");
+        host.append(node(fixedPanels?"h3":"summary",next.career,fixedPanels?"next-panel-heading":undefined));
         const body=node("div",undefined,"study-career-body");host.append(body);
         const label=node("label",undefined,"career-toggle"),toggle=node("input");toggle.type="checkbox";toggle.dataset.careerEnabled="";toggle.checked=state.enabled;
         label.append(toggle,node("span",c.enable));body.append(label,node("p",c.intro));
@@ -79,7 +81,8 @@
         const partTime=node("p",c.partTime,"work-note");partTime.append(" ",external(root.JSGWorkGuide.sources.baito[1],"JASSO"));context.append(partTime);
         // Place after the existing optional college/university stage, not inside
         // that stage: direct college and university routes can also add work.
-        const continuation=result.querySelector(".study-continuation")?.closest("details")||result.querySelector(".study-continuation");
+        let continuation=result.querySelector(".study-continuation")?.closest("details")||result.querySelector(".study-continuation");
+        if(fixedPanels)continuation=root.JSGJourneyNext.staticPanel(continuation);
         const future=node("section",undefined,"flow-future");future.dataset.flowAt="2";future.classList.toggle("flow-off",result.dataset.flowStage!=="2");
         future.append(node("h3",next.title),node("p",next.hint));
         if(root.JSGJourneyPlan){
@@ -87,9 +90,9 @@
             for(const child of future.children)child.dataset.flowAt="2";
         }
         result.querySelector(".route-result-actions").after(future);
-        if(continuation){continuation.querySelector("summary").textContent=next.study;future.append(continuation);
+        if(continuation){continuation.querySelector(":scope > .next-panel-heading, :scope > summary").textContent=next.study;future.append(continuation);
             if(root.JSGJourneyPlan){
-                continuation.dataset.flowAt="2 3";continuation.open=true;
+                continuation.dataset.flowAt="2 3";if(!fixedPanels)continuation.open=true;
                 const inner=continuation.querySelector(".study-continuation");inner.dataset.flowAt="2 3";
                 for(const el of [...inner.children,...inner.querySelector('[data-continuation-content]').children])el.dataset.flowAt="2";
                 const content=inner.querySelector('[data-continuation-content]');content.dataset.flowAt="2 3";
@@ -130,9 +133,9 @@
             }
             layout?.update();
         }
-        toggle.addEventListener("change",()=>{if(busy())return;state.enabled=toggle.checked;changed();if(state.enabled){choices.open=state.workTarget==="undecided";guideDetails.open=false;}});
+        toggle.addEventListener("change",()=>{if(busy())return;state.enabled=toggle.checked;changed();if(state.enabled){choices.open=!layout&&state.workTarget==="undecided";guideDetails.open=false;}});
         sector.addEventListener("change",()=>{if(busy())return;state=normalize({...state,workSector:sector.value});changed();});
-        update();choices.open=state.enabled&&state.workTarget==="undecided";
+        update();choices.open=!layout&&state.enabled&&state.workTarget==="undecided";
         return {update,element:host,copy:c};
     }
     root.JSGStudyCareer=Object.freeze({copy,normalize,summary,accountNote,tasks,mount});

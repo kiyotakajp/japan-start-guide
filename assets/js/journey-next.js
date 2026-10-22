@@ -18,6 +18,14 @@
         bookmark:"M6 3h12v18l-6-4-6 4V3Z"
     };
     const node=(tag,text,cls)=>{const el=document.createElement(tag);if(text)el.textContent=text;if(cls)el.className=cls;return el;};
+    // Convert only the presentation wrapper; retain the inputs and their listeners.
+    function staticPanel(details,level="h3"){
+        if(!details||details.tagName!=="DETAILS")return details;
+        const panel=node("section"),summary=details.querySelector(":scope > summary"),heading=node(level,undefined,"next-panel-heading");
+        for(const {name,value}of details.attributes)if(name!=="open")panel.setAttribute(name,value);
+        panel.classList.add("next-static-panel");heading.append(...summary.childNodes);summary.remove();
+        panel.append(heading,...details.childNodes);details.replaceWith(panel);return panel;
+    }
     function icon(name){const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");svg.setAttribute("viewBox","0 0 24 24");svg.setAttribute("fill","none");svg.setAttribute("stroke","currentColor");svg.setAttribute("stroke-width","1.6");svg.setAttribute("stroke-linecap","round");svg.setAttribute("stroke-linejoin","round");svg.setAttribute("aria-hidden","true");svg.classList.add("next-icon");const path=document.createElementNS(svg.namespaceURI,"path");path.setAttribute("d",paths[name]||paths.route);svg.append(path);return svg;}
     function prepare(result,future,controller,getAnswers,language,busy){
         if(!root.JSGJourneyHousing)return null;
@@ -50,14 +58,19 @@
         for(const [button,kind,label]of [[study,"study",c.study],[work,"work",c.work]]){button.type="button";button.dataset.nextChoice=kind;button.append(icon(kind),node("span",label));selectors.append(button);}
         const other=node("a",undefined,"next-choice");other.href="guide.html#after-school";other.target="_blank";other.rel="noopener noreferrer";other.append(icon("book"),node("span",c.other));selectors.append(other);
         main.querySelector(":scope > p").after(selectors);
-        const continuation=result.querySelector(".study-continuation"),studyWrapper=continuation?.closest("details"),career=result.querySelector("#study-career");
+        const continuation=result.querySelector(".study-continuation"),studyWrapper=continuation?.closest(".next-static-panel,details"),career=result.querySelector("#study-career");
         studyWrapper?.classList.add("next-study-panel");
-        for(const [summary,kind]of [[studyWrapper?.querySelector(":scope > summary"),"study"],[career.querySelector(":scope > summary"),"work"],[result.querySelector(".continuation-costs > summary"),"route"]])if(summary)summary.prepend(icon(kind));
+        const costs=staticPanel(result.querySelector(".continuation-costs"),"h4");
+        for(const [panel,kind]of [[studyWrapper,"study"],[career,"work"],[costs,"route"]])panel?.querySelector(":scope > .next-panel-heading, :scope > summary")?.prepend(icon(kind));
+        const more=node("details",undefined,"next-work-more");
+        more.append(node("summary",{ru:"Дополнительно о работе",en:"More about work",jp:"就職について詳しく"}[language]||"Дополнительно о работе"));
+        more.append(...career.querySelectorAll(".career-choices,.career-context,.career-guide-details"));
+        career.querySelector(".career-content").append(more);
         function choose(kind){
             if(busy())return;
             const target=kind==="study"?continuation?.querySelector('[name="continuation-enabled"]'):career.querySelector('[data-career-enabled]');
             if(!target||target.disabled||target.closest("[hidden]"))return;
-            const details=kind==="study"?studyWrapper:career;details.open=true;
+            const panel=kind==="study"?studyWrapper:career;if(panel.tagName==="DETAILS")panel.open=true;
             if(!target.checked)target.click();
             const focus=target.checked?(kind==="study"?continuation.querySelector('[name="continuation-type"]'):controls.querySelector('[data-work-field][aria-pressed="true"]')):target;
             (focus||target).focus({preventScroll:true});(focus||target).scrollIntoView({block:"nearest",behavior:"auto"});
@@ -94,5 +107,5 @@
         }
         const view={targets:{controls,results:cities},update};views.set(result,view);update();return view;
     }
-    root.JSGJourneyNext=Object.freeze({prepare,update(result){views.get(result)?.update();}});
+    root.JSGJourneyNext=Object.freeze({staticPanel,prepare,update(result){views.get(result)?.update();}});
 })(globalThis);

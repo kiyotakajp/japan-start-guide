@@ -67,6 +67,49 @@ async function fixture(answers=base,lang='ru',saveItem,automatic=false){
 const set=(ctx,selector,value)=>{const input=ctx.d.querySelector(selector);assert.ok(input,selector);input.value=value;input.dispatchEvent(new ctx.w.Event('change',{bubbles:true}));};
 const visible=el=>el&&!el.closest('.flow-off,[hidden]')&&!((el.closest('details:not([open])'))&&!el.matches('summary'));
 
+test('the three main next-step panels are static and extra work information starts collapsed',async()=>{
+  const ctx=await fixture({...base,journeyPlan:{}},'ru',undefined,true);
+  try{
+    ctx.w.JSGRouteFlow.go(2);
+    const before=ctx.answers(),total=ctx.w.JSGJourneyPlan.calculate(before).total;
+    const panels=['.next-study-panel','.continuation-costs','#study-career'];
+    for(const selector of panels){
+      const panel=ctx.d.querySelector(selector),heading=panel.querySelector(':scope > .next-panel-heading');
+      assert.equal(panel.tagName,'SECTION',selector);
+      assert.equal(panel.querySelector(':scope > summary'),null);
+      assert.ok(heading);assert.equal(heading.tabIndex,-1);assert.equal(heading.getAttribute('role'),null);
+      heading.click();heading.dispatchEvent(new ctx.w.KeyboardEvent('keydown',{key:'Enter',bubbles:true}));
+      assert.equal(panel.hasAttribute('open'),false);assert.equal(visible(panel),true);
+    }
+    const more=ctx.d.querySelector('.next-work-more');assert.equal(more.tagName,'DETAILS');assert.equal(more.open,false);
+    for(const selector of ['.career-choices','.career-context','.career-guide-details']){
+      const detail=ctx.d.querySelector(selector);assert.equal(detail.parentElement,more);assert.equal(detail.open,false);
+    }
+    assert.equal(ctx.d.querySelector('.housing-answers').tagName,'DETAILS','My answers remains collapsible');
+    more.querySelector(':scope > summary').click();assert.equal(more.open,true);
+    const context=ctx.d.querySelector('.career-context');context.querySelector('summary').click();assert.equal(context.open,true);
+    more.querySelector(':scope > summary').click();assert.equal(more.open,false);
+    assert.deepEqual(ctx.answers(),before);assert.equal(ctx.w.JSGJourneyPlan.calculate(ctx.answers()).total,total);
+    set(ctx,'[name=continuation-fullTuition]','2800000');
+    assert.equal(ctx.answers().studyPlan.continuation.fullTuition,2800000,'existing cost input listeners survive wrapper changes');
+    ctx.d.querySelector('[name=continuation-enabled]').click();assert.equal(ctx.answers().studyPlan.continuation.enabled,false);
+    assert.equal(visible(ctx.d.querySelector('.next-study-panel')),true);
+    ctx.d.querySelector('[data-next-choice=study]').click();assert.equal(ctx.answers().studyPlan.continuation.enabled,true);
+    ctx.d.querySelector('[data-career-enabled]').click();assert.equal(ctx.answers().careerPlan.enabled,false);
+    assert.equal(visible(ctx.d.querySelector('#study-career')),true);
+    ctx.d.querySelector('[data-next-choice=work]').click();assert.equal(ctx.answers().careerPlan.enabled,true);
+    assert.equal(more.open,false);
+    // A closed extra-information group must not block moving to housing.
+    ctx.d.querySelector('[data-next-continue]').click();assert.equal(ctx.d.querySelector('#routeResult').dataset.flowStage,'3');
+    for(const lang of ['en','jp','ru']){
+      ctx.w.appI18n.changeLanguage(lang);await tick();ctx.w.JSGRouteFlow.go(2);
+      for(const selector of panels){assert.equal(ctx.d.querySelectorAll(selector).length,1);assert.equal(ctx.d.querySelector(selector).tagName,'SECTION');}
+      assert.equal(ctx.d.querySelectorAll('.next-work-more').length,1);assert.equal(ctx.d.querySelector('.next-work-more').open,false);
+    }
+    assert.deepEqual(ctx.errors,[]);
+  }finally{ctx.dom.window.close();}
+});
+
 test('collapsing next-step sections keeps the left stack independent of the tall route sidebar',async()=>{
   const ctx=await fixture({...base,journeyPlan:{}},'ru',undefined,true);
   try{
@@ -84,7 +127,7 @@ test('collapsing next-step sections keeps the left stack independent of the tall
     assert.equal(ctx.w.getComputedStyle(ctx.d.querySelector('.next-sidebar')).gridArea,'2 / 2');
     assert.equal(ctx.w.getComputedStyle(ctx.d.querySelector('#routeResult')).gridTemplateRows,'auto auto auto auto');
     const before=ctx.answers(),budget=ctx.w.JSGJourneyPlan.calculate(before).total;
-    const sections=['.housing-answers','.next-study-panel','.continuation-costs','#study-career'];
+    const sections=['.housing-answers','.next-work-more','.career-context','.career-guide-details'];
     for(const open of [false,true,false,true]){
       for(const selector of sections){const detail=ctx.d.querySelector(selector);detail.open=open;detail.dispatchEvent(new ctx.w.Event('toggle'));}
       await tick();
