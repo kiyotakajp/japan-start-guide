@@ -1,0 +1,257 @@
+[
+  {
+    "name": "Kyoto University",
+    "city": "Kyoto",
+    "image": "https://www.kyoto-u.ac.jp/sites/default/files/embed/jaaboutfacilitiesimagesca-pho01.jpg",
+    "source": "https://www.kyoto-u.ac.jp/ja/about/facilities/summary",
+    "programs": "https://www.kyoto-u.ac.jp/en/education-campus/education-and-admissions/undergraduate-degree-programs",
+    "alt": "Кампус Ёсида Киотского университета",
+    "checked": "2026-10-22"
+  },
+  {
+    "name": "The University of Tokyo",
+    "city": "Tokyo",
+    "image": "https://www.u-tokyo.ac.jp/content/400027775.jpg",
+    "source": "https://www.u-tokyo.ac.jp/en/whyutokyo/hongo_hi_001.html",
+    "programs": "https://www.u-tokyo.ac.jp/en/academics/academics.html",
+    "alt": "Аудитория Ясуда, кампус Хонго Токийского университета",
+    "checked": "2026-10-22"
+  },
+  {
+    "name": "Osaka University",
+    "city": "Osaka",
+    "image": "https://www.osaka-u.ac.jp/en/guide/files/campus.jfif/@@images/image",
+    "source": "https://www.osaka-u.ac.jp/en/guide/campus",
+    "programs": "https://www.osaka-u.ac.jp/en/academics",
+    "alt": "Здания и территория кампуса Университета Осаки",
+    "checked": "2026-10-22"
+  },
+  {
+    "name": "Tohoku University",
+    "city": "Sendai",
+    "image": "https://www.tohoku.ac.jp/en/about/images/a1_high.jpg",
+    "source": "https://www.tohoku.ac.jp/en/about/index.html",
+    "programs": "https://www.tohoku.ac.jp/en/academics/undergraduate.html",
+    "alt": "Историческое здание Университета Тохоку в Сэндае",
+    "checked": "2026-10-22"
+  },
+  {
+    "name": "Nagoya University",
+    "city": "Nagoya",
+    "image": "https://web-honbu.jimu.nagoya-u.ac.jp/fmd/08shoene/image/sisetu02_01a.jpg",
+    "source": "https://web-honbu.jimu.nagoya-u.ac.jp/fmd/08shoene/sisetu02.html",
+    "programs": "https://www.nagoya-u.ac.jp/sch-list/faculty/index.html",
+    "alt": "Здание Toyoda Auditorium Нагойского университета",
+    "checked": "2026-10-22"
+  },
+  {
+    "name": "Kyushu University",
+    "city": "Fukuoka",
+    "image": "https://www.kyushu-u.ac.jp/img/campus/ph_ito.jpg",
+    "source": "https://www.kyushu-u.ac.jp/en/campus",
+    "programs": "https://www.kyushu-u.ac.jp/en/faculty/undergraduate",
+    "alt": "Кампус Ито Университета Кюсю",
+    "checked": "2026-10-22"
+  },
+  {
+    "name": "Hokkaido University",
+    "city": "Sapporo",
+    "image": "https://www.global.hokudai.ac.jp/wp/wp-content/uploads/2025/02/sapporo-768x512.jpg",
+    "source": "https://www.global.hokudai.ac.jp/about/campus/",
+    "programs": "https://www.global.hokudai.ac.jp/admissions/undergraduate-admissions-overview/",
+    "alt": "Кампус Университета Хоккайдо в Саппоро",
+    "checked": "2026-10-22"
+  },
+  {
+    "name": "University of Tsukuba",
+    "city": "Tsukuba",
+    "image": "https://www.tsukuba.ac.jp/en/images/ishi-hiroba2.jpg",
+    "source": "https://www.tsukuba.ac.jp/en/about/campus-tour-top/",
+    "programs": "https://www.tsukuba.ac.jp/en/academics/organization-ug-list/",
+    "alt": "Кампус Университета Цукубы",
+    "checked": "2026-10-22"
+  },
+  {
+    "name": "Waseda University",
+    "city": "Tokyo",
+    "image": "https://upload.wikimedia.org/wikipedia/commons/5/56/Waseda_University_-_Okuma_auditorium_and_Okuma_tower.JPG",
+    "source": "https://commons.wikimedia.org/wiki/File:Waseda_University_-_Okuma_auditorium_and_Okuma_tower.JPG",
+    "programs": "https://www.waseda.jp/top/en/academics",
+    "alt": "Аудитория Окума и кампус Университета Васэда",
+    "checked": "2026-10-22",
+    "author": "XIIIfromTOKYO",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
+  },
+  {
+    "name": "Keio University",
+    "city": "Tokyo",
+    "image": "https://imagedelivery.net/B3aR18lLMvcGgAp8NIV2xQ/18de1354-01c9-4299-ef5e-3e9256a35400/public",
+    "source": "https://www.keio.ac.jp/en/about/campus/mita/",
+    "programs": "https://www.keio.ac.jp/en/academics/",
+    "alt": "Кампус Мита Университета Кэйо в Токио",
+    "checked": "2026-10-22"
+  },
+  {
+    "name": "Keio University",
+    "city": "Kanagawa",
+    "image": "https://imagedelivery.net/B3aR18lLMvcGgAp8NIV2xQ/1c94c3a3-7025-45ea-9916-4d0f1f8c7e00/public",
+    "source": "https://www.keio.ac.jp/en/about/campus/hiyoshi/",
+    "programs": "https://www.keio.ac.jp/en/academics/",
+    "alt": "Кампус Хиёси Университета Кэйо в Канагаве",
+    "checked": "2026-10-22"
+  },
+  {
+    "name": "Sophia University",
+    "city": "Tokyo",
+    "image": "https://www.sophia.ac.jp/assets/uploads/2022/10/%E3%82%BD%E3%83%95%E3%82%A3%E3%82%A2%E3%82%BF%E3%83%AF%E3%83%BC%E5%90%AB%E3%82%80%E5%A4%96%E8%A6%B3%E2%91%A1-1024x681.jpg",
+    "source": "https://www.sophia.ac.jp/eng/aboutsophia/access/",
+    "programs": "https://www.sophia.ac.jp/eng/academics/ug/",
+    "alt": "Кампус Ёцуя Университета София",
+    "checked": "2026-10-22"
+  },
+  {
+    "name": "Ritsumeikan University",
+    "city": "Kyoto",
+    "image": "https://en.ritsumei.ac.jp/skp/outline/campuses/img/pic01.jpg",
+    "source": "https://en.ritsumei.ac.jp/skp/outline/campuses/?page=link01",
+    "programs": "https://en.ritsumei.ac.jp/academics-e/#undergraduate",
+    "alt": "Кампус Кинугаса Университета Рицумэйкан в Киото",
+    "checked": "2026-10-22"
+  },
+  {
+    "name": "Ritsumeikan University",
+    "city": "Shiga",
+    "image": "https://en.ritsumei.ac.jp/skp/outline/campuses/img/pic03.jpg",
+    "source": "https://en.ritsumei.ac.jp/skp/outline/campuses/?page=link01",
+    "programs": "https://en.ritsumei.ac.jp/academics-e/#undergraduate",
+    "alt": "Кампус Бивако-Кусацу Университета Рицумэйкан в Сиге",
+    "checked": "2026-10-22"
+  },
+  {
+    "name": "Ritsumeikan University",
+    "city": "Osaka",
+    "image": "https://en.ritsumei.ac.jp/skp/outline/campuses/img/pic02.jpg",
+    "source": "https://en.ritsumei.ac.jp/skp/outline/campuses/?page=link01",
+    "programs": "https://en.ritsumei.ac.jp/academics-e/#undergraduate",
+    "alt": "Кампус Осака-Ибараки Университета Рицумэйкан",
+    "checked": "2026-10-22"
+  },
+  {
+    "name": "Doshisha University",
+    "city": "Kyoto",
+    "image": "https://www.doshisha.ac.jp/en/images/information/imadegawa/imadegawa_map/harris.jpg",
+    "source": "https://www.doshisha.ac.jp/en/information/imadegawa/imadegawa_map/index.html",
+    "programs": "https://www.doshisha.ac.jp/en/academics/index.html",
+    "alt": "Здание Harris Science Hall, кампус Имадэгава Университета Досися",
+    "checked": "2026-10-22"
+  },
+  {
+    "name": "Meiji University",
+    "city": "Tokyo",
+    "image": "https://www.meiji.ac.jp/cip/english/about/campus/df0k110000000jrh-img/liberty.jpg",
+    "source": "https://www.meiji.ac.jp/cip/english/about/campus/surugadai.html",
+    "programs": "https://www.meiji.ac.jp/cip/english/undergraduate/index.html",
+    "alt": "Liberty Tower, кампус Суругадай Университета Мэйдзи в Токио",
+    "checked": "2026-10-22"
+  },
+  {
+    "name": "Meiji University",
+    "city": "Kanagawa",
+    "image": "https://www.meiji.ac.jp/cip/english/about/campus/df0k110000000lx1-img/img_ikuta03.jpg",
+    "source": "https://www.meiji.ac.jp/cip/english/about/campus/ikuta.html",
+    "programs": "https://www.meiji.ac.jp/cip/english/undergraduate/index.html",
+    "alt": "Кампус Икута Университета Мэйдзи в Канагаве",
+    "checked": "2026-10-22"
+  },
+  {
+    "name": "Hosei University",
+    "city": "Tokyo",
+    "image": "https://www.hosei.ac.jp/application/files/1915/7753/1439/co_hosei_drone076.jpg",
+    "source": "https://www.hosei.ac.jp/hosei/campus/ichigaya/",
+    "programs": "https://www.hosei.ac.jp/english/about/outline/policies/AD/undergraduate/",
+    "alt": "Кампус Итигая Университета Хосэй",
+    "checked": "2026-10-22"
+  },
+  {
+    "name": "Ritsumeikan Asia Pacific University — APU",
+    "city": "Beppu",
+    "image": "https://upload.wikimedia.org/wikipedia/commons/6/67/Ritsumeikan_APU.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Ritsumeikan_APU.jpg",
+    "programs": "https://en.apu.ac.jp/home/study/",
+    "alt": "Входные башни Ritsumeikan Asia Pacific University в Бэппу",
+    "checked": "2026-10-22",
+    "author": "AdiDeWitt",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+  },
+  {
+    "name": "Kobe University",
+    "city": "Kobe",
+    "image": "https://www.kobe-u.ac.jp/sites/default/files/img-section/2024-03/1_0.jpg",
+    "source": "https://www.kobe-u.ac.jp/en/about/",
+    "programs": "https://www.kobe-u.ac.jp/en/academics/",
+    "alt": "Кампус Университета Кобэ",
+    "checked": "2026-10-22"
+  },
+  {
+    "name": "Hiroshima University — IGS",
+    "city": "Higashihiroshima",
+    "image": "https://upload.wikimedia.org/wikipedia/commons/c/cf/Hiroshima_University_Higashi_Hiroshima_Campus_01.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Hiroshima_University_Higashi_Hiroshima_Campus_01.jpg",
+    "programs": "https://www.hiroshima-u.ac.jp/en/igs",
+    "alt": "Кампус Университета Хиросимы в Хигасихиросиме",
+    "checked": "2026-10-22",
+    "author": "Taisyo",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+    "name": "Kanazawa University",
+    "city": "Kanazawa",
+    "image": "https://www.kanazawa-u.ac.jp/wp/wp-content/uploads/2023/05/kakuma.jpg",
+    "source": "https://www.kanazawa-u.ac.jp/en/university/campus-guidance/tokucyou",
+    "programs": "https://www.kanazawa-u.ac.jp/en/academics/",
+    "alt": "Кампус Какума Университета Канадзавы",
+    "checked": "2026-10-22"
+  },
+  {
+    "name": "Kyoto Seika University",
+    "city": "Kyoto",
+    "image": "https://www.kyoto-seika.ac.jp/eng/about/campus/gjh1lq0000001483-img/gjh1lq00000014a2.jpg",
+    "source": "https://www.kyoto-seika.ac.jp/eng/about/campus/index.html",
+    "programs": "https://www.kyoto-seika.ac.jp/eng/academics/index.html",
+    "alt": "Главный корпус Hon-kan Университета Киото Сэйка",
+    "checked": "2026-10-22"
+  },
+  {
+    "name": "Kyoto University of Advanced Science — Engineering",
+    "city": "Kyoto",
+    "image": "https://www.kuas.ac.jp/en/assets/img/life/campuses/uzu/design-1.jpg",
+    "source": "https://www.kuas.ac.jp/en/life/campus/uzu/",
+    "programs": "https://www.kuas.ac.jp/en/academics/eng/",
+    "alt": "Кампус Удзумаса Kyoto University of Advanced Science",
+    "checked": "2026-10-22"
+  },
+  {
+    "name": "Tokyo International University — E-Track",
+    "city": "Tokyo",
+    "image": "https://www.tiu.ac.jp/etrack/wp-content/uploads/welcome-to-TIU-etrack2400-tinify.jpg",
+    "source": "https://www.tiu.ac.jp/etrack/",
+    "programs": "https://www.tiu.ac.jp/etrack/academics/",
+    "alt": "Кампус Икэбукуро Tokyo International University",
+    "checked": "2026-10-22"
+  },
+  {
+    "name": "Ritsumeikan Asia Pacific University — APU",
+    "city": "Oita",
+    "image": "https://upload.wikimedia.org/wikipedia/commons/6/67/Ritsumeikan_APU.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Ritsumeikan_APU.jpg",
+    "programs": "https://en.apu.ac.jp/home/study/",
+    "alt": "Входные башни Ritsumeikan Asia Pacific University в Бэппу",
+    "checked": "2026-10-22",
+    "author": "AdiDeWitt",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+  }
+]

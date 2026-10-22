@@ -1,0 +1,233 @@
+[
+  {
+    "name": "Kyoto Computer Gakuin — KCG",
+    "city": "Kyoto",
+    "image": "https://www.kcg.ac.jp/images/facilities/school_building_ekimae1-2x.jpg",
+    "source": "https://www.kcg.ac.jp/edu_environment/",
+    "programs": "https://www.kcg.ac.jp/departments/",
+    "alt": "Главный корпус KCG у станции Киото",
+    "checked": "2026-10-22"
+  },
+  {
+    "name": "HAL Tokyo",
+    "city": "Tokyo",
+    "image": "https://nkz.imagewave.pictures/31MZdRpIfk6wwevNW_GDpA/hal_image_campus-building-tokyo/public",
+    "source": "https://www.hal.ac.jp/tokyo",
+    "programs": "https://www.hal.ac.jp/tokyo/course",
+    "alt": "Учебный корпус HAL Tokyo",
+    "checked": "2026-10-22"
+  },
+  {
+    "name": "HAL Osaka",
+    "city": "Osaka",
+    "image": "https://nkz.imagewave.pictures/31MZdRpIfk6wwevNW_GDpA/hal_image_campus-building-osaka/public",
+    "source": "https://www.hal.ac.jp/osaka",
+    "programs": "https://www.hal.ac.jp/osaka/course",
+    "alt": "Учебный корпус HAL Osaka",
+    "checked": "2026-10-22"
+  },
+  {
+    "name": "HAL Nagoya",
+    "city": "Nagoya",
+    "image": "https://nkz.imagewave.pictures/31MZdRpIfk6wwevNW_GDpA/hal_image_campus-building-nagoya/public",
+    "source": "https://www.hal.ac.jp/nagoya",
+    "programs": "https://www.hal.ac.jp/nagoya/course",
+    "alt": "Учебный корпус HAL Nagoya",
+    "checked": "2026-10-22"
+  },
+  {
+    "name": "Nihon Kogakuin College",
+    "city": "Tokyo",
+    "image": "https://www.neec.ac.jp/assets/contents/thumbnails/thumb-960xauto-89998-file.webp?v=20261012095053",
+    "source": "https://www.neec.ac.jp/portal/facility/kamata/",
+    "programs": "https://www.neec.ac.jp/department/",
+    "alt": "Корпус № 1 Nihon Kogakuin в кампусе Камата, Токио",
+    "checked": "2026-10-22"
+  },
+  {
+    "name": "Tokyo Design Technology Center — TECH.C.",
+    "city": "Tokyo",
+    "image": "https://www.tech.ac.jp/_astro/one-building.DfqGjBhu_ZSV1wO.webp",
+    "source": "https://www.tech.ac.jp/features/facility/",
+    "programs": "https://www.tech.ac.jp/course/",
+    "alt": "Первый учебный корпус TECH.C. в Токио",
+    "checked": "2026-10-22"
+  },
+  {
+    "name": "Tokyo Communication Arts College — TCA",
+    "city": "Tokyo",
+    "image": "https://www.tca.ac.jp/school/images/equipment_place_photo_15.jpg",
+    "source": "https://www.tca.ac.jp/school/equipment.php",
+    "programs": "https://www.tca.ac.jp/course/",
+    "alt": "Вход в учебный корпус TCA в Токио",
+    "checked": "2026-10-22"
+  },
+  {
+    "name": "Tokyo Design Academy",
+    "city": "Tokyo",
+    "image": "https://www.tda.ac.jp/img/pic/facilities/facilities_img_01.webp",
+    "source": "https://www.tda.ac.jp/about/facilities.php",
+    "programs": "https://www.tda.ac.jp/world/eng/departments.php",
+    "alt": "Главный корпус Tokyo Design Academy в Харадзюку",
+    "checked": "2026-10-22"
+  },
+  {
+    "name": "Japan Electronics College",
+    "city": "Tokyo",
+    "image": "https://www.jec.ac.jp/wp-content/themes/jec/assets/img/school-outline/school-building/photo01.jpg",
+    "source": "https://www.jec.ac.jp/school-outline/outline/school-building/",
+    "programs": "https://www.jec.ac.jp/course/",
+    "alt": "Главный корпус Japan Electronics College в Токио",
+    "checked": "2026-10-22"
+  },
+  {
+    "name": "Tokyo Business Academy",
+    "city": "Tokyo",
+    "image": "https://www.tsb-yyg.ac.jp/about/files/spot_02.jpg",
+    "source": "https://www.tsb-yyg.ac.jp/about/facility.html",
+    "programs": "https://www.tsb-yyg.ac.jp/department/",
+    "alt": "Входной холл Tokyo Business Academy",
+    "checked": "2026-10-22"
+  },
+  {
+    "name": "Osaka Animation College",
+    "city": "Osaka",
+    "image": "https://www.osaka-anime.jp/images/about/institution/common_01.jpg",
+    "source": "https://www.osaka-anime.jp/about/institution.html",
+    "programs": "https://www.osaka-anime.jp/section/",
+    "alt": "Учебные корпуса Osaka Animation College",
+    "checked": "2026-10-22"
+  },
+  {
+    "name": "Tokyo College of Anime and e-Sports",
+    "city": "Tokyo",
+    "image": "https://www.anime.ac.jp/school/img/facilities/creative_img01.jpg",
+    "source": "https://www.anime.ac.jp/school/facilities.html",
+    "programs": "https://www.anime.ac.jp/course/",
+    "alt": "Класс анимации Tokyo College of Anime and e-Sports",
+    "checked": "2026-10-22"
+  },
+  {
+    "name": "Sapporo Manga, Anime & Voice Actor College",
+    "city": "Sapporo",
+    "image": "https://www.smg.ac.jp/td/wp-content/uploads/2017/06/smg-kousha.jpg",
+    "source": "https://www.smg.ac.jp/td/facilities/",
+    "programs": "https://www.smg.ac.jp/td/for-foreign/",
+    "alt": "Учебный корпус Sapporo Manga, Anime & Voice Actor College",
+    "checked": "2026-10-22"
+  },
+  {
+    "name": "Fukuoka College of Design & Technology",
+    "city": "Fukuoka",
+    "image": "https://www.fca.ac.jp/img/features/equipment/entrance_main.jpg",
+    "source": "https://www.fca.ac.jp/features/equipment/",
+    "programs": "https://www.fca.ac.jp/course/",
+    "alt": "Входной холл Fukuoka College of Design & Technology",
+    "checked": "2026-10-22"
+  },
+  {
+    "name": "Tokyo Mode Gakuen",
+    "city": "Tokyo",
+    "image": "https://nkz-prd.imagewave.pictures/VXCzhspjsp2m4qhSRZRfQb",
+    "source": "https://www.mode.ac.jp/tokyo/facilities",
+    "programs": "https://www.mode.ac.jp/tokyo/course",
+    "alt": "Учебная аудитория Tokyo Mode Gakuen",
+    "checked": "2026-10-22"
+  },
+  {
+    "name": "Osaka Mode Gakuen",
+    "city": "Osaka",
+    "image": "https://nkz-prd.imagewave.pictures/bgvGSi6KY6VyfGxk9PWV6h",
+    "source": "https://www.mode.ac.jp/osaka/facilities",
+    "programs": "https://www.mode.ac.jp/osaka/course",
+    "alt": "Учебная аудитория Osaka Mode Gakuen",
+    "checked": "2026-10-22"
+  },
+  {
+    "name": "Nagoya Mode Gakuen",
+    "city": "Nagoya",
+    "image": "https://nkz-prd.imagewave.pictures/qSrGicVqYwx9euMYt8Fre4",
+    "source": "https://www.mode.ac.jp/nagoya/facilities",
+    "programs": "https://www.mode.ac.jp/nagoya/course",
+    "alt": "Учебная аудитория Nagoya Mode Gakuen",
+    "checked": "2026-10-22"
+  },
+  {
+    "name": "Tsuji Culinary Institute",
+    "city": "Osaka",
+    "image": "https://www.tsuji.ac.jp/tsuji-ac-jp/assets/images/top/img_college_chorishi.jpg",
+    "source": "https://www.tsuji.ac.jp/",
+    "programs": "https://www.tsuji.ac.jp/college/chorishi/",
+    "alt": "Учебный корпус Tsuji Culinary Institute, Osaka",
+    "checked": "2026-10-22"
+  },
+  {
+    "name": "Tsuji Culinary Institute",
+    "city": "Tokyo",
+    "image": "https://www.tsuji.ac.jp/tsuji-ac-jp/assets/images/top/img_college_chorishiTokyo.jpg",
+    "source": "https://www.tsuji.ac.jp/",
+    "programs": "https://www.tsuji.ac.jp/college/chorishi_tokyo/",
+    "alt": "Учебный корпус Tsuji Culinary Institute, Tokyo",
+    "checked": "2026-10-22"
+  },
+  {
+    "name": "Sendai Design & Technology College",
+    "city": "Sendai",
+    "image": "https://www.sca.ac.jp/cms/wp-content/themes/sca/assets/img/school/facility/img_facility01.webp",
+    "source": "https://www.sca.ac.jp/school/facility/",
+    "programs": "https://www.sca.ac.jp/course/",
+    "alt": "Учебный корпус Sendai Design & Technology College",
+    "checked": "2026-10-22"
+  },
+  {
+    "name": "ECC Computer Professional Training College",
+    "city": "Osaka",
+    "image": "https://ecc-introduction.com/assets/img/modal/gaikan.jpg",
+    "source": "https://ecc-introduction.com/",
+    "programs": "https://comp.ecc.ac.jp/course_2027/",
+    "alt": "Новый учебный корпус ECC Computer Professional Training College в Осаке",
+    "checked": "2026-10-22"
+  },
+  {
+    "name": "OCA Osaka Design & Technology College",
+    "city": "Osaka",
+    "image": "https://shingaku.mynavi.jp/img/ptm/26002960/260113163702/1.jpg",
+    "source": "https://shingaku.mynavi.jp/gakkou/gk002756/",
+    "programs": "https://www.oca.ac.jp/course/",
+    "alt": "Библиотека и студенческое пространство OCA Osaka Design & Technology College",
+    "checked": "2026-10-22"
+  },
+  {
+    "name": "O-HARA Gakuen",
+    "city": "Tokyo",
+    "image": "https://upload.wikimedia.org/wikipedia/commons/2/2a/Ohara10th.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Ohara10th.jpg",
+    "programs": "https://www.o-hara.ac.jp/senmon/school/tokyo/course/",
+    "alt": "Корпус № 10 O-HARA Gakuen в Ниси-Канда, Токио",
+    "author": "杉山真大",
+    "license": "CC BY-SA 2.5",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.5/",
+    "checked": "2026-10-22"
+  },
+  {
+    "name": "O-HARA Gakuen",
+    "city": "Yokohama",
+    "image": "https://school.js88.com/toko/ASSETS/sen_kankyou/image3_1391_20250115100109.png",
+    "source": "https://school.js88.com/scl_sen/1391/sen_kankyou",
+    "programs": "https://www.o-hara.ac.jp/senmon/school/yokohama/course/",
+    "alt": "Входной холл O-HARA Gakuen в Йокогаме",
+    "checked": "2026-10-22"
+  },
+  {
+    "name": "O-HARA Gakuen",
+    "city": "Osaka",
+    "image": "https://upload.wikimedia.org/wikipedia/commons/c/c9/O-hara_Gakuen_Osaka_school.JPG",
+    "source": "https://commons.wikimedia.org/wiki/File:O-hara_Gakuen_Osaka_school.JPG",
+    "programs": "https://www.o-hara.ac.jp/senmon/school/osaka/course/",
+    "alt": "Учебный корпус O-HARA Gakuen в Осаке",
+    "author": "Tokumeigakarinoaoshima",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "checked": "2026-10-22"
+  }
+]

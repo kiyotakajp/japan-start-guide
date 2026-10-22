@@ -3,13 +3,9 @@
     "use strict";
     const views = new WeakMap();
     const copy = {
-        ru: { title: "Ориентировочная стоимость", city: "Иллюстрация города", hint: "Укажи срок и начало обучения. Без дат общий календарь останется предварительным." },
-        en: { title: "Estimated tuition", city: "City illustration", hint: "Choose the duration and start of study. Without dates, the overall calendar remains preliminary." },
-        jp: { title: "学費の目安", city: "都市のイメージ", hint: "学習期間と開始月を選択してください。日程未定の場合、全体のカレンダーは仮のものです。" }
-    };
-    const cityArt = {
-        Tokyo: "tokyo", Kyoto: "kyoto", Osaka: "osaka", Fukuoka: "fukuoka",
-        Sapporo: "sapporo", Hiroshima: "hiroshima", Nara: "nara", Kanazawa: "kanazawa"
+        ru: { title: "Ориентировочная стоимость", photo: "Фото школы · источник ↗", programs: "Программы и условия на сайте школы ↗", hint: "Укажи срок и начало обучения. Без дат общий календарь останется предварительным." },
+        en: { title: "Estimated tuition", photo: "School photo · source ↗", programs: "Programmes and conditions on the school website ↗", hint: "Choose the duration and start of study. Without dates, the overall calendar remains preliminary." },
+        jp: { title: "学費の目安", photo: "学校の写真・出典 ↗", programs: "学校公式サイトでコース・条件を確認 ↗", hint: "学習期間と開始月を選択してください。日程未定の場合、全体のカレンダーは仮のものです。" }
     };
     const node = (tag, text, className) => {
         const element = document.createElement(tag);
@@ -56,23 +52,43 @@
             body = node("div", "", "dates-receipt-body");
             body.append(...receipt.childNodes); receipt.append(body);
         }
-        const city = controller.state().city;
-        const art = cityArt[city];
-        let figure = receipt.querySelector(":scope > .dates-city-art");
-        if (!art) figure?.remove();
+        // Keep the price and its limitations, but send programme details to the school.
+        // Other uses of the shared tuition receipt retain their detailed breakdowns.
+        body.querySelectorAll("details, :scope > a").forEach(element => element.remove());
+        const state = controller.state(), city = state.city;
+        const school = root.JSGStudyPlan.schools(root.JSGGuideCatalog).find(item => item.id === state.school);
+        const media = root.JSGSchoolMedia?.get(school?.name, city);
+        const official = view.cost.querySelector(".study-school-link");
+        if (official) {
+            official.textContent = c.programs;
+            official.href = media?.programs || root.JSGGuideCatalog.campusUrl(school, city);
+            official.hidden = !school;
+        }
+        let figure = receipt.querySelector(":scope > .dates-school-photo");
+        if (!media?.src) figure?.remove();
         else {
             if (!figure) {
-                figure = node("figure", "", "dates-city-art");
-                const img = node("img"); img.alt = ""; img.width = 240; img.height = 260;
+                figure = node("figure", "", "dates-school-photo");
+                const img = node("img"); img.alt = ""; img.width = 240; img.height = 180;
                 img.loading = "lazy"; img.decoding = "async";
                 img.addEventListener("error", () => { figure.hidden = true; receipt.classList.remove("dates-has-art"); });
-                figure.append(img, node("figcaption")); receipt.prepend(figure);
+                const caption = node("figcaption"), credit = node("a");
+                credit.target = "_blank"; credit.rel = "noopener noreferrer";
+                caption.append(credit); figure.append(img, caption); receipt.prepend(figure);
             }
-            const image = figure.querySelector("img"), src = `assets/images/travel/${art}-card.webp`;
-            if (image.getAttribute("src") !== src) { image.src = src; figure.hidden = false; }
-            figure.querySelector("figcaption").textContent = `${c.city} · ${city}`;
+            const image = figure.querySelector("img"), credit = figure.querySelector("a");
+            if (image.getAttribute("src") !== media.src) { image.src = media.src; figure.hidden = false; }
+            image.alt = language === "ru" ? media.alt : `${school.name} · ${city}`;
+            image.style.objectPosition = media.position || "center";
+            credit.textContent = media.author ? `${media.author} ↗` : c.photo; credit.href = media.source;
+            const caption = figure.querySelector("figcaption"); caption.replaceChildren(credit);
+            if (media.license && media.licenseUrl) {
+                const license = node("a", media.license); license.href = media.licenseUrl;
+                license.target = "_blank"; license.rel = "noopener noreferrer";
+                caption.append(document.createTextNode(" · "), license);
+            }
         }
-        receipt.classList.toggle("dates-has-art", Boolean(art && !figure?.hidden));
+        receipt.classList.toggle("dates-has-art", Boolean(media?.src && !figure?.hidden));
     }
     root.JSGJourneyDates = Object.freeze({ update });
 })(globalThis);
