@@ -67,6 +67,59 @@ async function fixture(answers=base,lang='ru',saveItem,automatic=false){
 const set=(ctx,selector,value)=>{const input=ctx.d.querySelector(selector);assert.ok(input,selector);input.value=value;input.dispatchEvent(new ctx.w.Event('change',{bubbles:true}));};
 const visible=el=>el&&!el.closest('.flow-off,[hidden]')&&!((el.closest('details:not([open])'))&&!el.matches('summary'));
 
+test('collapsing next-step sections keeps the left stack independent of the tall route sidebar',async()=>{
+  const ctx=await fixture({...base,journeyPlan:{}},'ru',undefined,true);
+  try{
+    for(const file of ['route-flow','journey-housing','journey-next']){
+      const style=ctx.d.createElement('style');style.textContent=await read(`assets/css/${file}.css`);ctx.d.head.append(style);
+    }
+    ctx.w.JSGRouteFlow.go(2);
+    const left=ctx.d.querySelector('.next-left');
+    assert.ok(left,'headings, answers and forms need one natural-flow left column');
+    const shared=['.flow-heading','.flow-hint','.flow-status','.housing-answers'];
+    for(const selector of [...shared,'.next-main'])assert.equal(ctx.d.querySelector(selector).parentElement,left,selector);
+    assert.equal(left.parentElement,ctx.d.querySelector('#routeResult'));
+    assert.equal(ctx.w.getComputedStyle(left).display,'block');
+    assert.equal(ctx.w.getComputedStyle(left).alignSelf,'start');
+    assert.equal(ctx.w.getComputedStyle(ctx.d.querySelector('.next-sidebar')).gridArea,'2 / 2');
+    assert.equal(ctx.w.getComputedStyle(ctx.d.querySelector('#routeResult')).gridTemplateRows,'auto auto auto auto');
+    const before=ctx.answers(),budget=ctx.w.JSGJourneyPlan.calculate(before).total;
+    const sections=['.housing-answers','.next-study-panel','.continuation-costs','#study-career'];
+    for(const open of [false,true,false,true]){
+      for(const selector of sections){const detail=ctx.d.querySelector(selector);detail.open=open;detail.dispatchEvent(new ctx.w.Event('toggle'));}
+      await tick();
+      for(const selector of [...shared,'.next-main']){
+        const element=ctx.d.querySelector(selector);assert.equal(element.parentElement,left);
+        assert.equal(ctx.w.getComputedStyle(element).gridArea,'','children must not share grid rows with the sidebar');
+      }
+      assert.equal(ctx.w.getComputedStyle(left).display,'block');
+      assert.deepEqual(ctx.answers(),before);assert.equal(ctx.w.JSGJourneyPlan.calculate(ctx.answers()).total,budget);
+    }
+    ctx.d.querySelector('.next-sidebar [data-work-field=undecided]').click();
+    ctx.d.querySelector('[data-next-continue]').click();
+    assert.match(ctx.d.querySelector('.flow-status').textContent,/сферу/);
+    assert.equal(ctx.d.querySelector('.flow-status').parentElement,left);
+    ctx.d.querySelector('.housing-answers').open=false;
+    assert.equal(ctx.w.getComputedStyle(left).display,'block');
+    ctx.d.querySelector('.next-sidebar [data-work-field=software]').click();
+    ctx.d.querySelector('.next-sidebar [data-work-specialty=embedded]').click();
+    // Shared heading and answers remain available outside the redesigned step.
+    for(const stage of [0,1,3,4]){
+      ctx.w.JSGRouteFlow.go(stage);
+      assert.equal(ctx.w.getComputedStyle(left).display,'contents');
+      for(const selector of shared)assert.equal(ctx.d.querySelector(selector).closest('[hidden],.flow-off'),null);
+      assert.equal(ctx.w.getComputedStyle(ctx.d.querySelector('.next-main')).display,'none');
+    }
+    ctx.w.JSGRouteFlow.go(2);assert.equal(ctx.w.getComputedStyle(left).display,'block');
+    for(const lang of ['en','jp','ru']){
+      ctx.w.appI18n.changeLanguage(lang);await tick();
+      assert.equal(ctx.d.querySelectorAll('.next-left').length,1);
+      for(const selector of shared)assert.equal(ctx.d.querySelectorAll(selector).length,1);
+    }
+    assert.deepEqual(ctx.errors,[]);
+  }finally{ctx.dom.window.close();}
+});
+
 test('step-three panels remain CSS-visible outside the hidden first-study container',async()=>{
   const ctx=await fixture({...base,journeyPlan:{}},'ru',undefined,true);
   try{

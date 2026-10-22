@@ -28,6 +28,13 @@
         // its own content must be a sibling, not a hidden descendant.
         result.insertBefore(future,result.querySelector(":scope > .flow-controls"));
         main.append(...future.children);future.append(main,sidebar,cities);
+        // Keep the entire left column in normal flow. A sidebar spanning the
+        // heading/answer grid rows makes those rows grow when details collapse.
+        // The wrapper is display:contents on other steps so shared UI stays usable.
+        const left=node("div",undefined,"next-left"),heading=result.querySelector(".flow-heading");
+        heading.before(left);
+        left.append(heading,result.querySelector(".flow-hint"),result.querySelector(".flow-status"),result.querySelector(".route-facts").closest("details"),main);
+        main.dataset.flowAt="2";
         const panel=node("section",undefined,"next-route-panel"),title=node("h3",c.route);title.prepend(icon("route"));panel.append(title,node("p",c.draft,"next-route-note"));
         const timeline=node("ol",undefined,"next-timeline");panel.append(timeline);
         const advance=node("button",c.continue,"btn btn-primary next-continue");advance.type="button";advance.dataset.nextContinue="";
