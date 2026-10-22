@@ -64,6 +64,7 @@
         const field = name => form.elements[name]?.closest("label");
         mark(field("city"), "0"); mark(field("school")?.closest(".study-wide"), "0");
         for (const name of ["months", "start", "feeOption"]) mark(field(name), "1");
+        mark(result.querySelector("[data-study-duration]"), "1");
         // Keep housing with the optional living-cost fields, not in the course step.
         if (field("housing")) expenses.querySelector(".study-fields").prepend(field("housing"));
         const tariff = result.querySelector(".study-tariff");
@@ -104,7 +105,7 @@
             if (value > 0 && !controller.selected()) { status.textContent = c.school; stage = 0; update(); form.elements.school.focus(); return; }
             if (value > 1) {
                 const invalid = [form.elements.months, form.elements.start].find(input => (input.name === "months" && !input.value) || !input.checkValidity());
-                if (invalid) { status.textContent = c.date; stage = 1; update(); invalid.focus(); return; }
+                if (invalid) { status.textContent = invalid.validationMessage || c.date; stage = 1; update(); invalid.focus(); return; }
             }
             status.textContent = ""; stage = Math.max(0, Math.min(2, value)); update();
             heading.focus({ preventScroll: true }); heading.scrollIntoView({ block: "start", behavior: "auto" });

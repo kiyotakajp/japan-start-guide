@@ -9,6 +9,15 @@
 .study-date-clear { align-self: flex-start; border: 0; padding: 4px 0; background: transparent; color: var(--ui-accent); font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .study-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
 .study-wide { grid-column: 1 / -1; min-width: 0; }
+.study-duration-hint { border: 1px solid var(--ui-line); border-left: 3px solid var(--ui-accent); border-radius: 12px; padding: 16px 18px; line-height: 1.65; background: var(--ui-surface); }
+.study-duration-hint strong { color: var(--ui-ink); }
+.study-duration-hint p { margin: 8px 0; }
+.study-duration-hint summary { cursor: pointer; min-height: 36px; color: var(--ui-accent); font-size: .875rem; }
+.study-duration-hint a { color: var(--ui-accent); text-decoration: underline; text-underline-offset: 3px; }
+.study-duration-hint small { display: block; margin-top: 8px; }
+.study-duration-hint.is-invalid { border-color: var(--ui-red); }
+.study-duration-hint .study-duration-error { color: var(--ui-red); font-weight: 700; }
+.study-duration-hint :is(a, summary):focus-visible { outline: 3px solid var(--ui-accent); outline-offset: 3px; }
 .study-fields label { display: flex; flex-direction: column; gap: 9px; min-width: 0; color: var(--ui-ink); font-size: .875rem; line-height: 1.5; }
 .study-plan [hidden] { display: none !important; }
 .study-selection-status { padding: 14px 16px; border-radius: 12px; background: var(--ui-soft); line-height: 1.6; overflow-wrap: anywhere; }

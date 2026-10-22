@@ -155,7 +155,7 @@
     function calendar(answers, state) {
         if (root.JSGRouteLanguages?.considersEnglish(answers)) return null;
         if (answers.goal !== "study" || answers.studyTarget === "language" || !String(state?.school).startsWith("language-")) return null;
-        if (!/^20\d{2}-(0[1-9]|1[0-2])$/.test(state.start) || ![6,12,15,18,21,24,36,48,60,72].includes(Number(state.months))) return null;
+        if (!/^20\d{2}-(0[1-9]|1[0-2])$/.test(state.start) || ![6,12,15,18,21,24].includes(Number(state.months))) return null;
         const [year, month] = state.start.split("-").map(Number), start = year * 12 + month - 1, end = start + Number(state.months);
         const stamp = n => `${Math.floor(n / 12)}-${String(n % 12 + 1).padStart(2, "0")}`;
         const april = Math.floor(end / 12) * 12 + 3 + (end % 12 > 3 ? 12 : 0);

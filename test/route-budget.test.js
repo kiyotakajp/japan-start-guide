@@ -8,6 +8,11 @@ const model = root.JSGRouteBudget;
 const school = root.JSGStudyPlan.schools(root.JSGGuideCatalog).find(s => s.id === "language-0");
 const state = { school: school.id, city: "Tokyo", tuition: 1600000, feeMode: "manual", months: 24, start: "2028-01", rent: 57000, living: 64000, flight: 100000, setup: 200000, reserve: 15, funds: 1500000, budgetOptions: { startupMonths: 3 } };
 
+test("language budgets do not calculate an unsupported 3–6 year language stage", () => {
+    for (const months of [36,48,60,72]) assert.equal(model.calculate({ ...state, months }, school), null);
+    assert.ok(model.calculate(state, school));
+});
+
 test("startup is a subset, tuition and one-off costs are charged once", () => {
     const budget = model.calculate(state, school);
     assert.equal(budget.total, 5524600);

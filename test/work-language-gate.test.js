@@ -103,8 +103,9 @@ test('motion has a reduced-motion alternative and every changed asset has a cach
   assert.match(css, /@keyframes route-choice-attention/);
   assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{ \.route-choice-attention \{ animation: none/);
   assert.match(css, /@media \(forced-colors: active\)/);
-  for(const file of ['route-path.js','route-matcher.js']) assert.ok(html.includes(`${file}?v=work-language-gate-v1`));
-  for(const file of ['route-quiz.css','route-quiz.js','personal-route.js','route-languages.js']) assert.ok(html.includes(`${file}?v=education-gate-v1`));
+  assert.ok(html.includes('route-matcher.js?v=work-language-gate-v1'));
+  for(const file of ['route-quiz.css','route-quiz.js','route-languages.js']) assert.ok(html.includes(`${file}?v=education-gate-v1`));
+  for(const file of ['route-path.js','personal-route.js']) assert.ok(html.includes(`${file}?v=language-duration-v1`));
 });
 
 test('N4 SSW route reaches a real result and saves the new level without adding a school', async () => {

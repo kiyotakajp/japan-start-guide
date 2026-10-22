@@ -130,6 +130,74 @@ async function completeTripSummary(ctx) {
     assert.equal(ctx.document.querySelector('.trip-plan').dataset.tripStep, '1');
 }
 
+test('language-school duration is explained and capped in every language while university durations remain available', async t => {
+    for (const lang of ['ru','en','jp']) {
+        const ctx = await fixture(lang); t.after(() => ctx.dom.window.close());
+        await completeRoute(ctx, { studyTarget: 'language' });
+        const { document: d, window: w } = ctx;
+        const duration = d.getElementById('study-months');
+        assert.deepEqual([...duration.options].filter(o=>!o.disabled).map(o=>Number(o.value)), [6,12,15,18,21,24]);
+        assert.match(d.querySelector('[data-duration-description]').textContent, /24/);
+        assert.equal(d.querySelector('[data-study-duration]').dataset.flowAt, '1');
+        assert.equal(duration.getAttribute('aria-describedby'), 'study-duration-hint');
+        assert.equal(duration.checkValidity(), true);
+        assert.ok(d.querySelector('[data-study-duration] a').href.includes('nyuukokukanri07_00159'));
+        assert.doesNotMatch(d.querySelector('.study-sources').textContent, /ISA|在籍期間：/);
+        assert.doesNotMatch(d.querySelector('.study-plan > header h3').textContent, /обычно до|usually up to|通常最長/);
+        assert.match(d.querySelector('[data-study-duration]').textContent, /留学|Student/);
+        setValue(w, duration, '24');
+        assert.equal(JSON.parse(w.localStorage.getItem('jsgPersonalRouteResultV1')).studyPlan.months, 24);
+        assert.deepEqual(ctx.errors, []);
+    }
+    const ctx = await fixture(); t.after(() => ctx.dom.window.close());
+    await completeRoute(ctx, { studyTarget: 'university', japanese: 'n2', languagePath: 'skip' });
+    const d = ctx.document;
+    assert.ok([...d.getElementById('study-months').options].some(o=>o.value==='48'));
+    assert.equal(d.querySelector('[data-duration-title]').hidden, true);
+    assert.match(d.querySelector('[data-duration-description]').textContent, /только выбранный этап/);
+});
+
+test('restored overlong language stage requires explicit correction and cannot be saved as a valid budget', async t => {
+    const saves = [];
+    const answers = { goal:'study', age:'20-29', education:'bachelor', japanese:'n3', studyTarget:'language', languagePath:'school', city:'tokyo', companions:'solo', budget:1500000, targetDate:'2028-01', studyPlan:{ version:2, confirmed:true, school:'language-0', city:'Tokyo', months:48, start:'2028-01', housing:'dorm', tuition:1600000, rent:57000, living:64000, flight:100000, setup:200000, funds:1500000, reserve:15 } };
+    const ctx = await fixture('ru', { url:'https://guide.example/personal-route.html#result', storage:{jsgPersonalRouteResultV1:answers}, account:{ready:Promise.resolve(true),saveItem:async item=>{saves.push(item);return true;},saveChecklistItems:async()=>true} });
+    t.after(()=>ctx.dom.window.close());
+    const {document:d,window:w}=ctx;
+    const duration=d.getElementById('study-months');
+    assert.equal(duration.value,'48');assert.equal(duration.checkValidity(),false);
+    assert.equal(duration.selectedOptions[0].disabled,true);
+    assert.equal(d.querySelector('.study-duration-error').hidden,false);
+    assert.equal(d.getElementById('routeResult').dataset.flowStage,'1');
+    assert.equal(w.JSGRoutePath.calendar(answers,answers.studyPlan),null);
+    d.querySelector('[data-save-route]').click();await tick();assert.equal(saves.length,0);
+    assert.match(d.querySelector('.route-save-status').textContent,/24 месяцев/);
+    setValue(w,duration,'24');
+    assert.equal(duration.checkValidity(),true);assert.equal(d.querySelector('.study-duration-error').hidden,true);
+    assert.equal(JSON.parse(w.localStorage.getItem('jsgPersonalRouteResultV1')).studyPlan.months,24);
+    assert.equal(JSON.parse(w.localStorage.getItem('jsgPersonalRouteResultV1')).studyPlan.tuition,null);
+    d.querySelector('[data-flow-step="2"]').click();assert.equal(d.getElementById('routeResult').dataset.flowStage,'2');
+    d.querySelector('[data-save-route]').click();await tick();assert.equal(saves.length,1);
+    assert.equal(saves[0].metadata.answers.studyPlan.months,24);
+    assert.deepEqual(ctx.errors,[]);
+});
+
+test('changing a university to a language school preserves but invalidates the old long duration', async t => {
+    const ctx = await fixture(); t.after(()=>ctx.dom.window.close());
+    await completeRoute(ctx, { japanese:'n2', studyTarget:'undecided' });
+    const {document:d,window:w}=ctx, school=d.getElementById('study-school'), duration=d.getElementById('study-months');
+    const university=[...school.options].find(option=>option.value.startsWith('university-'));
+    const language=[...school.options].find(option=>option.value.startsWith('language-'));
+    assert.ok(university);assert.ok(language);
+    setValue(w,school,university.value);setValue(w,duration,'48');
+    assert.equal(duration.checkValidity(),true);
+    setValue(w,school,language.value);
+    assert.equal(duration.value,'48');assert.equal(duration.checkValidity(),false);
+    assert.equal([...duration.options].some(option=>!option.disabled && Number(option.value)>24),false);
+    assert.equal(JSON.parse(w.localStorage.getItem('jsgPersonalRouteResultV1')).studyPlan.months,48);
+    setValue(w,duration,'24');assert.equal(duration.checkValidity(),true);
+    assert.deepEqual(ctx.errors,[]);
+});
+
 test('complete trip action opens its saved route, survives language changes and returns to save after edits', async t => {
     let release, saves = 0;
     const ctx = await fixture('ru', {account:{ready:Promise.resolve(true), saveItem:() => { saves++; return new Promise(resolve => { release = resolve; }); }, saveChecklistItems:async () => true}});

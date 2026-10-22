@@ -688,6 +688,11 @@
         if (saving || !currentAnswers) return;
         if (tripController && !tripController.valid()) return;
         if (workController && !workController.valid()) return;
+        const invalidDuration = result.querySelector("#study-months");
+        if (studyController && invalidDuration && !invalidDuration.checkValidity()) {
+            result.querySelector(".route-save-status").textContent = invalidDuration.validationMessage;
+            flowController?.go(1); invalidDuration.focus(); invalidDuration.reportValidity(); return;
+        }
         const invalidCost = [...result.querySelectorAll(".study-config input, .study-continuation:not([hidden]) input")].find(field => !field.disabled && !field.closest('[data-continuation-content][hidden]') && field.value !== "" && !field.validity.valid);
         if (invalidCost) {
             result.querySelector(".route-save-status").textContent = { ru: "Исправь выделенную сумму или дату перед сохранением.", en: "Correct the highlighted amount or date before saving.", jp: "保存前に強調された金額・日付を修正してください。" }[language()];

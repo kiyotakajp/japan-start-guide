@@ -50,7 +50,8 @@ test("longer stays affect living costs, not a previously entered full-course quo
     const first = model.calculate({ ...base, months: 12, reserve: 0 }, now);
     const second = model.calculate({ ...base, reserve: 0 }, now);
     assert.equal(second.total - first.total, 121000 * 12);
-    assert.equal(model.calculate({ ...base, months: 72 }, now).end, "2034-01");
+    assert.equal(model.calculate({ ...base, school: "university-0", months: 72 }, now).end, "2034-01");
+    assert.equal(model.calculate({ ...base, months: 72 }, now), null);
 });
 
 test("invalid dates, durations and contingency cannot produce misleading totals", () => {
@@ -74,4 +75,19 @@ test("normalization resolves source-controlled schools and cities and does not r
     assert.equal(restored.months, 24);
     assert.equal(restored.city, "Tokyo");
     assert.deepEqual(Array.from(model.cities({ city: "Tokyo / Shinjuku / Online" })), ["Tokyo"]);
+});
+
+test("language stages are capped at 24 months without silently rewriting older plans", () => {
+    assert.deepEqual(Array.from(model.durationOptions({ type: 'language' })), [6,12,15,18,21,24]);
+    for (const months of [36,48,60,72]) {
+        const restored = model.normalize({ ...base, months }, answers, context.JSGGuideCatalog);
+        assert.equal(restored.months, months);
+        assert.equal(model.validDuration(restored), false);
+        assert.equal(model.calculate(restored, now), null);
+        for (const type of ['college','university']) {
+            assert.equal(model.validDuration({ ...restored, school: `${type}-0` }), true);
+            assert.ok(model.calculate({ ...restored, school: `${type}-0` }, now));
+        }
+    }
+    assert.equal(model.validDuration(base), true);
 });

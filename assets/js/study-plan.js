@@ -23,6 +23,14 @@
         jp: { unknownDate: "日程は未定", dateHint: "日程が未定なら空欄のまま概算予算を確認できます。カレンダーと毎月の貯蓄目標は日程を選ぶと表示されます。", dateLater: "日程は後で選ぶ" }
     };
     const durations = [6, 12, 15, 18, 21, 24, 36, 48, 60, 72];
+    const durationCopy = {
+        ru: { duration: "Длительность этого этапа учёбы", languageLabel: "Срок обучения в языковой школе", period: "Период этого этапа учёбы", title: "Языковая школа — обычно до 2 лет", text: "Для обучения в языковом образовательном учреждении со статусом «留学» обычный максимальный срок — 2 года. Поэтому здесь доступны сроки не более 24 месяцев. Это не срок визы и не обещание курса такой длительности у выбранной школы.", details: "Если уже учился или планируешь продолжение", history: "Уже учился в языковой школе в Японии? Сообщи школе предыдущие периоды обучения и уточни допустимый оставшийся срок — не считай, что тебе автоматически доступны ещё 24 месяца. Ограничение не означает запрет изучать язык дольше при любом другом статусе проживания.", next: "Колледж или университет после языковой школы — отдельный этап со своей длительностью. Например, 2 года языка + 4 года университета — это не 6 лет в языковой школе.", general: "Здесь считается только выбранный этап обучения: его расходы и календарь. Для колледжа или университета укажи срок конкретной программы; последующее обучение добавляется отдельно.", source: "Ограничение срока: ISA ↗", checked: "Проверено 22.10.2026", invalid: "Для языковой школы в этом планировщике выбери срок не более 24 месяцев. Прежнее значение сохранено для проверки; бюджет и календарь по нему не рассчитываются.", revise: "— выбери срок заново", courseNote: "Города взяты из каталога. Доступность кампуса, набора и курса на выбранный срок подтверди у школы. Длительность этого учебного этапа не определяет срок визы или статус проживания." },
+        en: { duration: "Duration of this study stage", languageLabel: "Language-school study duration", period: "Dates of this study stage", title: "Language school — usually up to 2 years", text: "Enrollment at a Japanese language education institution under Student status is normally limited to 2 years. This planner therefore offers no more than 24 months. This is not your visa duration or confirmation that this school offers such a course.", details: "Previous language study and further education", history: "Already studied at a Japanese language school? Tell the school about previous periods and confirm the remaining duration; do not assume another 24 months are available. This is not a ban on studying Japanese longer under every other residence status.", next: "College or university after language school is a separate stage with its own duration. Two years of language study plus four years of university do not mean six years at language school.", general: "This covers the costs and calendar of the selected study stage only. For a college or university, use the specific programme's duration; add further study separately.", source: "Duration guidance: ISA ↗", checked: "Checked 22 October 2026", invalid: "Choose no more than 24 months for language school in this planner. The previous value is retained for review; no budget or calendar is calculated from it.", revise: "— choose a duration again", courseNote: "Locations come from the catalogue. Confirm the campus, intake and course duration with the school. The duration of this study stage does not determine your visa or residence status." },
+        jp: { duration: "この学習段階の期間", languageLabel: "日本語学校での学習期間", period: "この学習段階の日程", title: "日本語学校は通常最長2年間", text: "在留資格「留学」で日本語教育機関に在籍できる期間は通常最長2年間です。この計画では24か月以内を選択できます。在留期間や、この学校にその期間のコースがあることを保証するものではありません。", details: "過去の日本語学校在籍と進学について", history: "日本の日本語学校で学んだことがある場合、以前の在籍期間を学校に伝え、残りの期間を確認してください。さらに24か月在籍できると自動的には判断できません。他の在留資格を含め日本語学習全般を2年間で禁止する意味ではありません。", next: "日本語学校の後の専門学校・大学は、それぞれ別の学習段階です。日本語学校2年＋大学4年は、日本語学校6年という意味ではありません。", general: "ここでは選択した学習段階だけの費用と日程を計算します。専門学校・大学は具体的な課程の期間を入力し、その後の進学は別に追加してください。", source: "在籍期間：出入国在留管理庁 ↗", checked: "2026年10月22日確認", invalid: "この計画の日本語学校は24か月以内を選んでください。以前の値は確認用に保持し、その値では費用・日程を計算しません。", revise: "— 期間を選び直してください", courseNote: "所在地はカタログの情報です。キャンパス・入学時期・期間に対応するコースを学校に確認してください。この学習期間は査証や在留資格を決定しません。" }
+    };
+    const languageStage = school => typeof school === "string" ? school.startsWith("language-") : school?.type === "language";
+    const durationOptions = school => durations.filter(months => !languageStage(school) || months <= 24);
+    const validDuration = state => Boolean(state && durationOptions(state.school).includes(Number(state.months)));
     const choiceCopy = {
         ru: { city: "Сначала выбери город", school: "Выбери школу в этом городе", empty: "В этом городе нет школ в нашем каталоге. Выбери другой город самостоятельно — мы не заменяем его автоматически.", pending: "Школа ещё не выбрана. Выбери город и конкретную школу для расчёта.", confirm: "Подтвердить эту школу и город", review: "Проверь школу и город из сохранённого плана и подтверди выбор.", confirmed: "Ты выбрал эту школу и город. Наличие курса и мест нужно подтвердить у школы." },
         en: { city: "Choose a city first", school: "Choose a school in this city", empty: "Our catalogue has no schools in this city. Choose another city yourself; it will not be substituted automatically.", pending: "No school selected yet. Choose a city and a specific school for your budget.", confirm: "Confirm this school and city", review: "Review the school and city in your saved plan and confirm your choice.", confirmed: "You selected this school and city. Confirm course availability and places with the school." },
@@ -59,7 +67,7 @@
         return state;
     }
     function calculate(state, now = new Date()) {
-        if (!state || !durations.includes(Number(state.months)) || (state.start !== "" && !/^20\d{2}-(0[1-9]|1[0-2])$/.test(state.start)) || numeric(state.reserve) === null || Number(state.reserve) > 100) return null;
+        if (!validDuration(state) || (state.start !== "" && !/^20\d{2}-(0[1-9]|1[0-2])$/.test(state.start)) || numeric(state.reserve) === null || Number(state.reserve) > 100) return null;
         const missing = moneyKeys.filter(key => numeric(state[key]) === null);
         const amounts = Object.fromEntries(moneyKeys.map(key => [key, numeric(state[key])]));
         const monthly = (amounts.rent || 0) + (amounts.living || 0);
@@ -78,7 +86,8 @@
     function mount(container, answers, lang, onChange) {
         const languagePreparation = root.JSGRouteMatcher?.languagePath(answers) || false;
         if (answers.goal !== "study" && !languagePreparation) return null;
-        const c = { ...(copy[lang] || copy.ru), ...(dateCopy[lang] || dateCopy.ru) };
+        const timing = durationCopy[lang] || durationCopy.ru;
+        const c = { ...(copy[lang] || copy.ru), ...(dateCopy[lang] || dateCopy.ru), duration: timing.duration, period: timing.period, courseNote: timing.courseNote };
         const catalog = root.JSGGuideCatalog;
         const choices = choiceCopy[lang] || choiceCopy.ru;
         const schoolType = languagePreparation ? "language" : answers.languagePath === "skip" || ["college", "university"].includes(answers.studyTarget) ? root.JSGRouteMatcher?.studyType(answers) : null;
@@ -95,6 +104,29 @@
         section.innerHTML = `<header><span class="route-result-kicker">04 · ${escape(c.selected)}</span><h3>${escape(c.title)}</h3><p>${escape(c.intro)}</p></header><form class="study-config" novalidate><fieldset><legend>${escape(c.basic)}</legend><div class="study-fields"><div class="study-wide">${select("school", list.map(x => [x.id, x.name]))}</div>${select("city", cities(list.find(x => x.id === state.school)).map(x => [x, x]))}${select("months", durations.map(x => [x, `${x} ${c.month}`]))}<label for="study-start">${escape(c.start)}<input id="study-start" name="start" type="month" min="2000-01" max="2099-12" aria-describedby="study-start-hint" value="${escape(state.start)}"><small id="study-start-hint">${escape(c.dateHint)}</small><button type="button" class="study-date-clear" data-date-later>${escape(c.dateLater)}</button></label>${select("housing", ["dorm", "share", "apartment", "other"].map((x, i) => [x, c.housingOptions[i]]))}</div><p>${escape(c.courseNote)}</p><a class="study-school-link" target="_blank" rel="noopener noreferrer">${escape(c.schoolLink)}</a></fieldset><fieldset><legend>${escape(c.expenses)}</legend><div class="study-fields"><div class="study-wide">${number("tuition", c.tuitionNote)}</div>${number("rent")}${number("living")}</div><p class="study-hint">${escape(c.estimate)}</p><div class="study-fields">${number("flight")}${number("setup")}</div><p class="study-hint">${escape(c.setupNote)}</p><div class="study-fields">${number("funds")}${number("reserve")}</div></fieldset></form><div class="study-budget" aria-live="polite" aria-atomic="true"></div><section class="study-timeline"><h3>${escape(c.timeline)}</h3><p>${escape(c.timelineNote)}</p><ol>${c.stages.map((title, index) => `<li><span aria-hidden="true">${String(index + 1).padStart(2, "0")}</span><div><h4>${escape(title)}</h4><p>${escape(c.stageNotes[index])}</p></div></li>`).join("")}</ol></section><div class="study-sources"><a href="https://www.studyinjapan.go.jp/en/life/cost-of-living/" target="_blank" rel="noopener noreferrer">${escape(c.source)}</a><a href="https://www.studyinjapan.go.jp/en/planning/academic-fees/" target="_blank" rel="noopener noreferrer">${escape(c.feesSource)}</a></div><p>${escape(c.disclaimer)}</p><div class="study-tools"><button type="button" class="btn btn-secondary" data-print-plan>${escape(c.print)}</button><p>${escape(c.saveNote)}</p></div>`;
         container.querySelector(".route-result-grid").before(section);
         const form = section.querySelector("form");
+        const durationHint = document.createElement("aside"); durationHint.className = "study-duration-hint study-wide"; durationHint.dataset.studyDuration = "";
+        durationHint.id = "study-duration-hint";
+        durationHint.innerHTML = `<strong data-duration-title>${escape(timing.title)}</strong><p data-duration-description></p><details><summary>${escape(timing.details)}</summary><p>${escape(timing.history)}</p><p>${escape(timing.next)}</p><a href="https://www.moj.go.jp/isa/applications/resources/nyuukokukanri07_00159.html" target="_blank" rel="noopener noreferrer">${escape(timing.source)}</a><small>${escape(timing.checked)}</small></details><p class="study-duration-error" role="status" hidden>${escape(timing.invalid)}</p>`;
+        form.querySelector(".study-fields").append(durationHint);
+        form.elements.months.setAttribute("aria-describedby", durationHint.id);
+        function updateDuration() {
+            const language = languageStage(state.school) || !state.school && schoolType === "language";
+            const allowed = durationOptions(language ? "language-" : state.school);
+            const invalid = !allowed.includes(Number(state.months));
+            const field = form.elements.months;
+            // Preserve an incompatible restored value visibly, never silently shorten a paid course.
+            field.innerHTML = options(allowed.map(months => [months, `${months} ${c.month}`]), state.months);
+            if (invalid) {
+                const previous = document.createElement("option"); previous.value = String(state.months ?? ""); previous.textContent = `${state.months ?? "—"} ${c.month} ${timing.revise}`; previous.disabled = true; field.prepend(previous); field.value = previous.value;
+            }
+            field.setCustomValidity(invalid ? timing.invalid : ""); field.setAttribute("aria-invalid", String(invalid));
+            field.closest("label").firstChild.textContent = language ? timing.languageLabel : c.duration;
+            durationHint.querySelector("[data-duration-title]").hidden = !language;
+            durationHint.querySelector("[data-duration-description]").textContent = language ? timing.text : timing.general;
+            durationHint.querySelector("details").hidden = !language;
+            durationHint.querySelector(".study-duration-error").hidden = !invalid;
+            durationHint.classList.toggle("is-invalid", invalid);
+        }
         const quickReceipt = document.createElement("div"); quickReceipt.className = "study-quick-receipt";
         form.querySelector("fieldset").append(quickReceipt);
         const academicCalendar = document.createElement("section"); academicCalendar.className = "route-academic-calendar"; academicCalendar.setAttribute("aria-live", "polite");
@@ -149,6 +181,7 @@
             changed({ target: form.elements.start });
         });
         function update() {
+            updateDuration();
             form.querySelector("[data-date-later]").hidden = !state.start;
             const chosen = Boolean(state.school);
             housingGuide?.update({ city: state.city, months: state.months, housing: state.housing, rent: state.rent, school: currentSchool() });
@@ -214,5 +247,5 @@
         update();
         return { state: () => ({ ...state }), selected: () => Boolean(state.school && state.confirmed), title: () => `${displayName(currentSchool())} · ${state.months} ${c.month}`.slice(0, 180), tasks: () => c.stages.map(title => `${title} — ${displayName(currentSchool())}`.slice(0, 200)), selectSchool(id) { const school = list.find(x => x.id === id && x.id); if (!school) return; section.scrollIntoView({ block: "start", behavior: "auto" }); if (!cities(school).includes(state.city)) { form.elements.city.focus(); picker.textContent = choices.city; return; } form.elements.school.value = id; changed({ target: form.elements.school }); form.elements.school.focus(); }, label: c.choose };
     }
-    root.JSGStudyPlan = Object.freeze({ normalize, calculate, mount, schools, cities });
+    root.JSGStudyPlan = Object.freeze({ normalize, calculate, mount, schools, cities, durationOptions, validDuration });
 })(globalThis);
