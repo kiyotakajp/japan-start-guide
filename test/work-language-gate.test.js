@@ -104,7 +104,8 @@ test('motion has a reduced-motion alternative and every changed asset has a cach
   assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{ \.route-choice-attention \{ animation: none/);
   assert.match(css, /@media \(forced-colors: active\)/);
   assert.ok(html.includes('route-matcher.js?v=work-language-gate-v1'));
-  for(const file of ['route-quiz.css','route-quiz.js']) assert.ok(html.includes(`${file}?v=education-gate-v1`));
+  assert.ok(html.includes('route-quiz.css?v=education-gate-v1'));
+  assert.ok(html.includes('route-quiz.js?v=sakura-work-question-v1'));
   assert.ok(html.includes('route-path.js?v=language-duration-v1'));
   assert.ok(html.includes('route-languages.js?v=sakura-next-v1'));
   assert.ok(html.includes('study-career.js?v=fixed-panels-v1'));

@@ -346,6 +346,7 @@
                 button.addEventListener("click", () => { key = name; trail.open = false; render(); focus(); form.dispatchEvent(new Event("input", { bubbles: true })); });
                 answers.append(button);
             }
+            root.JSGWorkQuizDesign?.update(form, key, getLanguage(), index, list.length);
         }
         function focus() { form.querySelector("[data-route-step]:not([hidden]) h2")?.focus(); }
         function validateEducation() {
