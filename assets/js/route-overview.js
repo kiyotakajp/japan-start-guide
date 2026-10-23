@@ -144,7 +144,7 @@
             const legs = node("ol", undefined, "overview-legs");
             const paths = [], compactCosts = [];
             legs.setAttribute("aria-label", v.stages);
-            const leg = ({name, city, start, end, months, url, type, edit, career}) => {
+            const leg = ({name, city, start, end, months, url, type, edit, career, school}) => {
                 const row = node("li", undefined, career ? "overview-leg overview-career" : "overview-leg");
                 const number = node("span", String(legs.children.length + 1).padStart(2, "0"), "overview-station"); number.setAttribute("aria-hidden", "true"); row.append(number);
                 const card = node("div", undefined, "overview-leg-card"); row.append(card);
@@ -180,15 +180,18 @@
                 }
                 if (url && /^https:\/\//.test(url)) { const link = node("a", language === "ru" ? "Сайт учебного заведения ↗" : language === "jp" ? "学校公式サイト ↗" : "Institution website ↗"); link.href = url; link.target = "_blank"; link.rel = "noopener noreferrer"; links.append(link); }
                 if (links.childNodes.length) body.append(links);
-                paths.push({ title: name, context: [root.JSGGuideCatalog?.cityLabel(city, language) || city || c.any, dates.textContent, months ? `${months} ${c.month}` : ''].filter(Boolean).join(' · ') });
+                const media = school && root.JSGSchoolMedia?.get(school.name, city);
+                paths.push({ title: name, context: [root.JSGGuideCatalog?.cityLabel(city, language) || city || c.any, dates.textContent, months ? `${months} ${c.month}` : ''].filter(Boolean).join(' · '),
+                    city: root.JSGGuideCatalog?.cityLabel(city, language) || city || c.any, dates: dates.textContent, duration: months ? `${months} ${c.month}` : '', type,
+                    media: media ? { ...media, alt: language === 'ru' ? media.alt : `${school.name} · ${city}` } : imagePath ? { src: imagePath, alt: '' } : undefined });
                 legs.append(row); return row;
             };
             if (data.first) {
-                leg({name: root.JSGGuideCatalog.campusName(data.first, state.city), city: state.city, start: state.start, end: data.budget?.end, months: state.months, url: root.JSGGuideCatalog.campusUrl(data.first, state.city), type: data.first.type, edit: "first"});
+                leg({name: root.JSGGuideCatalog.campusName(data.first, state.city), city: state.city, start: state.start, end: data.budget?.end, months: state.months, url: root.JSGGuideCatalog.campusUrl(data.first, state.city), type: data.first.type, edit: "first", school: data.first});
                 if (data.path) {
                     const second = root.JSGStudyContinuation.normalize(state.continuation, state);
                     const school = root.JSGStudyPlan.schools(root.JSGGuideCatalog).find(s => s.id === second.school);
-                    leg({name: school ? root.JSGGuideCatalog.campusName(school, second.city) : c.chooseSecond, city: second.city, start: second.start, end: data.path.end, months: second.months, url: school ? root.JSGGuideCatalog.campusUrl(school, second.city) : null, type: second.type, edit: "second"});
+                    leg({name: school ? root.JSGGuideCatalog.campusName(school, second.city) : c.chooseSecond, city: second.city, start: second.start, end: data.path.end, months: second.months, url: school ? root.JSGGuideCatalog.campusUrl(school, second.city) : null, type: second.type, edit: "second", school});
                 }
             } else {
                 leg({name: result.querySelector(".route-result-head h2")?.textContent || c[data.goal], city: answers.city === "any" ? c.any : answers.city, start: answers.targetDate, type: data.goal});
@@ -259,7 +262,7 @@
             fragment.append(clarifications, node("h3", c.next), node("p", actionText, "overview-next-print"));
             content.replaceChildren(fragment);
             if (brief) root.JSGRouteLanguages.summary(brief, {
-                language, paths, costs: compactCosts,
+                language, paths, costs: compactCosts, journey: Boolean(data.journey && root.JSGJourneyNext),
                 note: data.generic ? c.generic : [clarity[language][data.complete ? 'estimate' : 'partial'], data.journey?j.budgetNote:career?.note].filter(Boolean).join(' '),
                 pending: [
                     data.path && data.path.status !== 'ready' ? data.path.status === 'overlap' ? c.overlap : data.path.status === 'invalid' ? c.invalid : data.path.status === 'dates' ? dateCopy[language].path : c.chooseSecond : '',

@@ -107,12 +107,13 @@ test('motion has a reduced-motion alternative and every changed asset has a cach
   assert.ok(html.includes('route-quiz.css?v=education-gate-v1'));
   assert.ok(html.includes('route-quiz.js?v=sakura-work-question-v1'));
   assert.ok(html.includes('route-path.js?v=language-duration-v1'));
-  assert.ok(html.includes('route-languages.js?v=sakura-next-v1'));
+  assert.ok(html.includes('route-languages.js?v=sakura-plan-v1'));
   assert.ok(html.includes('study-career.js?v=fixed-panels-v1'));
   assert.ok(html.includes('study-continuation.js?v=school-link-v1'));
   assert.ok(html.includes('journey-plan.js?v=step-current-v1'));
-  for(const file of ['route-flow.css','route-overview.js','journey-next.css','journey-next.js','journey-housing.js','journey-housing.css']) assert.ok(html.includes(`${file}?v=split-work-v1`));
-  assert.ok(html.includes('route-flow.js?v=sakura-dates-v1'));
+  for(const file of ['route-flow.css','journey-next.css','journey-next.js','journey-housing.js','journey-housing.css']) assert.ok(html.includes(`${file}?v=split-work-v1`));
+  for(const file of ['route-overview.js','journey-summary.js','journey-summary.css']) assert.ok(html.includes(`${file}?v=sakura-plan-v1`));
+  assert.ok(html.includes('route-flow.js?v=sakura-plan-v1'));
   for(const file of ['school-media.js','journey-dates.js']) assert.ok(html.includes(`${file}?v=school-photos-v1`));
   assert.ok(html.includes('journey-dates.css?v=school-photo-fill-v1'));
   for(const file of ['personal-route.js','study-plan.js']) assert.ok(html.includes(`${file}?v=auto-housing-v1`));

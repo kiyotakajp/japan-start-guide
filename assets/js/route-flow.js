@@ -185,6 +185,7 @@
             quoteStatus.textContent = feeCopy[language]?.[kind] || feeCopy.ru[kind];
             quoteStatus.classList.toggle("flow-off", stage !== 1);
             root.JSGJourneyDates?.update(result, controller, language);
+            root.JSGJourneySummary?.update(result, language);
         }
         update();
         navigate = go;

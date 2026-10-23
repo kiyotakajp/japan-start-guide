@@ -58,16 +58,66 @@ const automaticScript=await read('assets/js/journey-housing.js');
 const nextDesignScript=await read('assets/js/journey-next.js');
 const datesDesignScript=await read('assets/js/journey-dates.js');
 const schoolMediaScript=await read('assets/js/school-media.js');
+const summaryDesignScript=await read('assets/js/journey-summary.js');
 async function fixture(answers=base,lang='ru',saveItem,automatic=false){
   const dom=new JSDOM(html,{url:'https://guide.example/personal-route.html?saved=study#result',runScripts:'outside-only',pretendToBeVisual:true}),w=dom.window,d=w.document,errors=[],saved=[];
   w.localStorage.setItem('siteLanguage',lang);w.matchMedia=()=>({matches:false,addEventListener(){},removeEventListener(){}});w.HTMLElement.prototype.scrollIntoView=function(){};
   w.HTMLDialogElement.prototype.showModal=function(){this.open=true;};w.HTMLDialogElement.prototype.close=function(){this.open=false;this.dispatchEvent(new w.Event('close'));};
   w.addEventListener('error',event=>errors.push(event.error));w.JapanStartAccount={ready:Promise.resolve(true),loadPersonalRoute:async()=>answers,saveItem:async item=>{saved.push(item);return saveItem?saveItem(item):true;},saveChecklistItems:async()=>true};
-  for(let i=0;i<scripts.length;i++){runInContext(scripts[i],dom.getInternalVMContext());if(automatic&&files[i]==='journey-plan'){runInContext(automaticScript,dom.getInternalVMContext());runInContext(nextDesignScript,dom.getInternalVMContext());runInContext(schoolMediaScript,dom.getInternalVMContext());runInContext(datesDesignScript,dom.getInternalVMContext());}}await tick();assert.deepEqual(errors,[]);
+  for(let i=0;i<scripts.length;i++){runInContext(scripts[i],dom.getInternalVMContext());if(automatic&&files[i]==='journey-plan'){runInContext(automaticScript,dom.getInternalVMContext());runInContext(nextDesignScript,dom.getInternalVMContext());runInContext(schoolMediaScript,dom.getInternalVMContext());runInContext(datesDesignScript,dom.getInternalVMContext());runInContext(summaryDesignScript,dom.getInternalVMContext());}}await tick();assert.deepEqual(errors,[]);
   return {dom,w,d,saved,errors,answers:()=>JSON.parse(w.localStorage.getItem('jsgPersonalRouteResultV1'))};
 }
 const set=(ctx,selector,value)=>{const input=ctx.d.querySelector(selector);assert.ok(input,selector);input.value=value;input.dispatchEvent(new ctx.w.Event('change',{bubbles:true}));};
 const visible=el=>el&&!el.closest('.flow-off,[hidden]')&&!((el.closest('details:not([open])'))&&!el.matches('summary'));
+
+test('final plan design reads existing totals, photos and dates and retains live controls',async()=>{
+  const ctx=await fixture(base,'ru',undefined,true);
+  try{
+    const before=ctx.answers(),value=ctx.w.JSGJourneyPlan.calculate(before),form=ctx.d.querySelector('.study-config'),flight=form.elements.flight;
+    ctx.w.JSGRouteFlow.goPage('plan');
+    const result=ctx.d.querySelector('#routeResult'),summary=result.querySelector('.plan-summary');
+    assert.equal(result.dataset.flowPage,'plan');assert.equal(visible(summary),true);
+    assert.equal(summary.querySelectorAll('.result-path li').length,3);
+    const school=ctx.w.JSGStudyPlan.schools(ctx.w.JSGGuideCatalog).find(s=>s.id===before.studyPlan.school);
+    const media=ctx.w.JSGSchoolMedia.get(school.name,before.studyPlan.city);
+    assert.equal(summary.querySelector('.plan-stage-photo img').getAttribute('src'),media.src);
+    assert.equal(summary.querySelector('.plan-stage-photo a').href,media.source);
+    const money=n=>new Intl.NumberFormat('ru-RU',{style:'currency',currency:'JPY',maximumFractionDigits:0}).format(n);
+    assert.equal(summary.querySelector('.result-total dd > span').textContent,money(value.total));
+    assert.ok(summary.textContent.includes('2028'));assert.ok(summary.textContent.includes('2031'));
+    assert.match(summary.querySelector('.plan-stage-intention').textContent,/не трудоустройство/);
+    assert.equal(result.querySelectorAll('[data-plan-detail]').length,7);
+    const print=result.querySelector('[data-print-plan]');assert.ok(result.querySelector('.route-result-actions').contains(print));
+    let printed=0;ctx.w.print=()=>printed++;print.click();assert.equal(printed,1);
+    const expense=result.querySelector('[data-plan-detail=expenses]');expense.open=true;
+    for(let i=0;i<3;i++){ctx.w.JSGRouteFlow.goPage('dates');assert.equal(visible(summary),false);assert.equal(result.querySelector('.plan-heading-note').hidden,true);ctx.w.JSGRouteFlow.goPage('plan');}
+    assert.equal(result.querySelectorAll('.plan-heading-note').length,1);assert.equal(result.querySelectorAll('[data-print-plan]').length,1);
+    assert.equal(expense.open,true);assert.equal(flight.form,form);assert.equal(form.elements.flight,flight);
+    assert.deepEqual(ctx.answers(),before);assert.equal(ctx.w.JSGJourneyPlan.calculate(ctx.answers()).total,value.total);
+    const rawFlight=Number(flight.value)||0;set(ctx,'[name=flight]',String(rawFlight+10000));
+    assert.equal(ctx.answers().studyPlan.flight,rawFlight+10000);
+    assert.notEqual(summary.querySelector('.result-total dd > span').textContent,money(value.total));
+    ctx.d.querySelector('[data-save-route]').click();await tick();assert.equal(ctx.saved.length,1);assert.deepEqual(ctx.errors,[]);
+  }finally{ctx.dom.window.close();}
+});
+
+test('final summary omits unselected stages and keeps missing dates and tuition explicit in every language',async()=>{
+  const unknownSchool=modelRoot.JSGStudyPlan.schools(modelRoot.JSGGuideCatalog).find(s=>s.name.startsWith('KCP International'));
+  for(const lang of ['ru','en','jp']){
+    const ctx=await fixture({...base,city:'tokyo',studyPlan:{...first,school:unknownSchool.id,city:'Tokyo',start:'',feeMode:'manual',tuition:null,continuation:{enabled:false}},careerPlan:{enabled:false}},lang,undefined,true);
+    try{
+      ctx.w.JSGRouteFlow.goPage('plan');const summary=ctx.d.querySelector('.plan-summary');
+      assert.equal(summary.querySelectorAll('.result-path li').length,1);
+      assert.equal(summary.querySelectorAll('.plan-stage-intention').length,0);
+      const value=ctx.w.JSGRouteOverview.model(ctx.answers().studyPlan,ctx.answers());
+      assert.equal(value.budget.dateKnown,false);assert.equal(value.budget.tuition.status,'unknown');
+      assert.ok(summary.querySelector('.result-pending').textContent.includes(ctx.w.JSGRouteLanguages.resultCopy[lang].pending));
+      assert.ok(summary.querySelector('.plan-estimate-note').textContent.length>20);
+      assert.equal(summary.querySelectorAll('.result-next button').length,1);
+      assert.deepEqual(ctx.errors,[]);
+    }finally{ctx.dom.window.close();}
+  }
+});
 
 test('dates redesign keeps live controls, fee provenance and saved dates without duplicate cards',async()=>{
   const ctx=await fixture({...base,studyTarget:'college',journeyPlan:{}},'ru',undefined,true);
