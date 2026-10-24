@@ -1,11 +1,11 @@
-/* Presentation for the work-path question. The quiz remains the sole answer model. */
+/* Shared quiz presentation. The quiz remains the sole owner of answers and gates. */
 (function (root) {
     "use strict";
     const previous = new WeakMap();
     const copy = {
-        ru: { choice: "Твой выбор", edit: "Изменить", help: "Покажем отличия путей и поможем выбрать, исходя из твоей ситуации." },
-        en: { choice: "Your choice", edit: "Change", help: "Compare the routes and find a starting point for your situation." },
-        jp: { choice: "選んだルート", edit: "変更", help: "ルートの違いを比べ、今の状況に合う出発点を探しましょう。" }
+        ru: { choice: "Твой выбор", answers: "Предыдущие ответы", edit: "Изменить", help: "Покажем отличия путей и поможем выбрать, исходя из твоей ситуации." },
+        en: { choice: "Your choice", answers: "Previous answers", edit: "Change", help: "Compare the routes and find a starting point for your situation." },
+        jp: { choice: "選んだルート", answers: "これまでの回答", edit: "変更", help: "ルートの違いを比べ、今の状況に合う出発点を探しましょう。" }
     };
     const shapes = {
         company: "M8 7V4h8v3M3 7h18v13H3V7Zm0 5c6 3 12 3 18 0M10 13v3h4v-3",
@@ -28,17 +28,39 @@
     }
     function update(form, key, lang, index, total) {
         const app = form.closest(".route-app"), active = key === "workTarget";
+        app.classList.add("journey-quiz");
+        app.dataset.quizGoal = form.elements.goal.value;
+        app.dataset.quizPage = key;
         app.classList.toggle("work-path-quiz", active);
         const note = app.querySelector(".quiz-resume"), actions = form.querySelector(".route-form-actions");
-        if (!active) { if (note && form.contains(note)) form.after(note); return; }
-        const c = copy[lang] || copy.ru, group = form.querySelector('[data-quiz-options="workTarget"]');
-        if (!group) return;
-        const selected = form.elements.workTarget.value, old = previous.get(group);
-        const paths = root.JSGWorkExplorer.paths, path = paths[selected], tr = values => values[lang === "en" ? 1 : lang === "jp" ? 2 : 0];
+        const c = copy[lang] || copy.ru;
+        form.querySelector('.quiz-trail > summary').textContent = c.answers;
         let percent = app.querySelector(".work-progress-percent");
         if (!percent) { percent = node("span", "", "work-progress-percent"); percent.setAttribute("aria-hidden", "true"); app.querySelector(".route-progress-wrap").append(percent); }
         percent.textContent = `${Math.round((index + 1) / total * 100)}%`;
-        if (note) actions.prepend(note);
+        if (note && note.parentElement !== actions) actions.prepend(note);
+        // A separate sibling summary never reparents or edits React-owned choices.
+        let selection = form.querySelector(".quiz-choice-summary");
+        if (!selection) { selection = node("section", "", "quiz-choice-summary"); form.querySelector(".quiz-trail").before(selection); }
+        const field = form.elements[key], options = form.querySelector(`[data-quiz-options="${key}"]`);
+        selection.hidden = active || !options || field?.tagName !== "SELECT" || !field.value;
+        if (!selection.hidden) {
+            const caption = node("strong", c.choice, "work-choice-caption"), detail = node("div", "", "work-choice-detail"), edit = node("button", "", "work-choice-edit");
+            const kind = key === "studyTarget" || key === "education" ? "baito" : key === "experience" ? "company" : "spark";
+            caption.prepend(icon("spark"));
+            detail.append(icon(kind), node("strong", field.selectedOptions[0].textContent), node("small", form.querySelector('[data-route-step]:not([hidden]) h2').textContent));
+            edit.type = "button"; edit.append(icon("edit", "work-edit-icon"), document.createTextNode(c.edit));
+            edit.addEventListener("click", () => {
+                const target = options.querySelector('[aria-pressed="true"]') || options.querySelector("button");
+                target?.focus({preventScroll:true}); target?.scrollIntoView({block:"center",behavior:"auto"});
+            });
+            selection.replaceChildren(caption, detail, edit);
+        }
+        if (!active) return;
+        const group = form.querySelector('[data-quiz-options="workTarget"]');
+        if (!group) return;
+        const selected = form.elements.workTarget.value, old = previous.get(group);
+        const paths = root.JSGWorkExplorer.paths, path = paths[selected], tr = values => values[lang === "en" ? 1 : lang === "jp" ? 2 : 0];
         const help = group.querySelector('.work-undecided > button');
         if (!help.querySelector(".work-path-icon")) {
             const text = node("span", "", "work-help-copy"); text.append(node("strong", root.JSGWorkExplorer.label("unknown", lang)), node("small", c.help));
