@@ -122,7 +122,8 @@
             controls.hidden=cities.hidden=!careerEnabled;
             study.hidden=!root.JSGStudyContinuation.eligible(answers.studyPlan);
             studyEmpty.hidden=!study.hidden;
-            advance.textContent=result.dataset.flowPage==="study"?pages.workNext:flowCopy(root.JSGJourneyPlan.copy[language]||root.JSGJourneyPlan.copy.ru,language).next[flow.work];
+            const pageFlow=flowCopy(root.JSGJourneyPlan.copy[language]||root.JSGJourneyPlan.copy.ru,language);
+            advance.textContent=pageFlow.next[flow[result.dataset.flowPage]]||c.continue;
             study.setAttribute("aria-pressed",String(studyEnabled));work.setAttribute("aria-pressed",String(careerEnabled));
             for(const button of [advance,study,work])button.disabled=busy();
             const actualSave=result.querySelector("[data-save-route]"),actualStatus=result.querySelector(".route-save-status"),actualLogin=result.querySelector(".route-login-link");
@@ -142,6 +143,10 @@
                 const detail=isWork?`${city} · ${c.workStart}: ${date(item.start)}`:`${city} · ${date(item.start)} → ${date(item.end)} · ${item.months} ${c.unit}`;
                 const li=row(item.key,heading,description,detail,isWork?"work":item.key==="first"?"school":"study");
                 if(item.key==="first")li.querySelector("strong").append(node("small",c.selected,"next-selected"));
+            }
+            if(!stages.some(item=>item.key==="first")){
+                const empty={ru:["Учебное заведение","Выбери город и школу"],en:["Institution","Choose a city and school"],jp:["留学先","都市と学校を選択"]}[language];
+                const firstRow=row("first",empty[0],empty[1],"","school");timeline.prepend(firstRow);
             }
             if(studyEnabled&&!stages.some(item=>item.key==="second"))row("second",c.next,c.study,c.pending,"study");
             if(!studyEnabled){const optional=row("optional",pages.study,pages.skip,"","study");const workRow=timeline.querySelector('[data-next-route="work"]');if(workRow)workRow.before(optional);}

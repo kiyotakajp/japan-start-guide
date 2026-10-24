@@ -1,0 +1,116 @@
+/* First study step: one normal-flow main column and a live route sidebar. */
+.route-result.route-journey[data-flow-page="school"] {
+  --school-panel: linear-gradient(135deg,#1b2941ed,#101d32f2);
+  --next-surface: linear-gradient(135deg,#1a2940f2,#0f1c31f2);
+  --ui-ink: #f5f3ff; --ui-text: #f5f3ff; --ui-muted: #bccbe5; --ui-line: #4a5d80;
+  --ui-surface: #122037; --ui-soft: #23304a; --ui-accent: #efabe2;
+  display: grid; grid-template-columns: minmax(0,1fr) 280px; align-items: start;
+  gap: 16px; padding: 0; color: var(--ui-ink);
+}
+.route-result.route-journey[data-flow-page="school"]::before { display: none; }
+.route-journey[data-flow-page="school"] > .flow-progress { grid-column: 1 / -1; margin: 0 0 2px; }
+.route-journey[data-flow-page="school"] .school-step-main {
+  min-width: 0; padding: 22px; border: 1px solid #7080a4; border-radius: 20px;
+  background: linear-gradient(140deg,#132139f2,#0e1b30f2); box-shadow: inset 0 1px 0 #ffffff08,0 18px 50px #06102535;
+}
+.route-journey[data-flow-page="school"] .school-step-main > .next-left { display: contents; }
+.route-journey[data-flow-page="school"] .flow-heading { position: relative; padding-left: 50px; margin: 0 0 9px; font-size: clamp(1.3rem,2.2vw,1.65rem); line-height: 1.4; }
+.route-journey[data-flow-page="school"] .flow-heading::before { content: ""; position: absolute; left: 0; top: 0; width: 35px; height: 35px; background: var(--housing-pink); mask: url("../images/ui/journey-study.svg") center / contain no-repeat; filter: drop-shadow(0 0 10px #ed96d55e); }
+.route-journey[data-flow-page="school"] .flow-hint { margin: 0 0 18px; font-size: .83rem; line-height: 1.65; color: var(--ui-muted); }
+.route-journey[data-flow-page="school"] .flow-status { margin: 12px 0; font-size: .83rem; }
+.route-journey[data-flow-page="school"] .housing-answers { margin: 0 0 12px; background: var(--school-panel); border: 1px solid var(--ui-line); border-radius: 12px; }
+.route-journey[data-flow-page="school"] .housing-answers > summary { padding: 13px 15px; gap: 12px; font-size: .86rem; }
+.route-journey[data-flow-page="school"] .housing-answers > summary small { font-size: .72rem; line-height: 1.5; }
+.route-journey[data-flow-page="school"] .housing-answers > summary::after { width: 30px; height: 33px; border-radius: 9px; background: #b18bd21c; }
+.route-journey[data-flow-page="school"] .school-step-main > .flow-details { margin: 12px 0 16px; border-radius: 12px; background: #0d1b3090; }
+.route-journey[data-flow-page="school"] .flow-details > summary { min-height: 44px; padding: 12px 15px; font-size: .8rem; line-height: 1.55; }
+.route-journey[data-flow-page="school"] .study-plan { margin: 0; }
+.route-journey[data-flow-page="school"] .study-config { display: block; }
+.route-journey[data-flow-page="school"] .study-config .school-step-picker {
+  position: relative; isolation: isolate; padding: 16px; margin: 0; border: 1px solid var(--ui-line); border-radius: 13px;
+  background: linear-gradient(110deg,#253149ee,#1c2a43ed 65%,#55405b8f),url("../images/home/japan-dusk-v1.webp") right center / cover;
+}
+.route-journey[data-flow-page="school"] .school-step-picker > .study-fields { display: grid; grid-template-columns: minmax(0,.8fr) minmax(0,1.2fr); gap: 14px; margin: 0; }
+.route-journey[data-flow-page="school"] .school-step-city { order: 1; }
+.route-journey[data-flow-page="school"] .school-step-school { order: 2; grid-column: auto; }
+.route-journey[data-flow-page="school"] .school-step-picker label { display: grid; gap: 7px; font-size: .78rem; line-height: 1.55; }
+.route-journey[data-flow-page="school"] .school-step-picker select { width: 100%; min-width: 0; min-height: 44px; border: 1px solid #60719a; border-radius: 8px; background: #101d34; color: var(--ui-ink); padding: 9px 10px; font: inherit; font-size: .8rem; color-scheme: dark; }
+.route-journey[data-flow-page="school"] .study-selection-status { margin: 14px 0 0; padding: 0; background: none; border: 0; color: var(--ui-muted); font-size: .74rem; line-height: 1.6; }
+.route-journey[data-flow-page="school"] .route-guide-links { position: relative; margin: 16px 0 0; padding: 16px 16px 16px 52px; border: 1px solid #70638f; border-radius: 13px; background: linear-gradient(100deg,#15243cf5,#243047e6 85%,#62435d80); }
+.route-journey[data-flow-page="school"] .route-guide-links::before { content: ""; position: absolute; top: 17px; left: 16px; width: 24px; height: 26px; background: var(--housing-pink); mask: url("../images/ui/journey-study.svg") center / contain no-repeat; }
+.route-journey[data-flow-page="school"] .route-guide-links strong { font-size: .82rem; }
+.route-journey[data-flow-page="school"] .route-guide-links > div { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 10px; }
+.route-journey[data-flow-page="school"] .route-guide-links a { font-size: .73rem; line-height: 1.55; }
+.route-journey[data-flow-page="school"] .route-catalog { margin: 24px 0 18px; }
+.route-journey[data-flow-page="school"] .route-catalog > h3 { position: relative; padding-left: 46px; margin: 0 0 8px; font-size: 1.2rem; line-height: 1.45; }
+.route-journey[data-flow-page="school"] .route-catalog > h3::before { content: ""; position: absolute; top: 0; left: 0; width: 31px; height: 31px; background: var(--housing-pink); mask: url("../images/ui/journey-fees.svg") center / contain no-repeat; }
+.route-journey[data-flow-page="school"] .route-catalog > p { margin: 0 0 16px; padding-left: 46px; font-size: .77rem; line-height: 1.65; }
+.route-journey[data-flow-page="school"] .route-catalog-grid { grid-template-columns: repeat(2,minmax(0,1fr)); align-items: stretch; gap: 14px; }
+.route-journey[data-flow-page="school"] .route-catalog-card { display: flex; flex-direction: column; grid-row: auto; gap: 9px; padding: 11px; border: 1px solid var(--ui-line); border-radius: 14px; background: var(--school-panel); }
+.route-journey[data-flow-page="school"] .route-catalog-card.school-card-selected { border-color: #ee9edb; box-shadow: inset 0 0 16px #eaa0dd14,0 0 12px #ed97db22; }
+.school-card-photo { margin: 0; min-width: 0; }
+.school-card-photo img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 9px; }
+.school-card-photo figcaption { margin: 5px 1px 0; color: var(--ui-muted); font-size: .64rem; line-height: 1.5; overflow-wrap: anywhere; }
+.school-card-photo a { color: inherit; text-underline-offset: 3px; }
+.route-journey[data-flow-page="school"] .route-catalog-card h4 { font-size: .9rem; line-height: 1.45; }
+.route-journey[data-flow-page="school"] .route-catalog-card .route-catalog-meta { font-size: .76rem; }
+.route-journey[data-flow-page="school"] .route-catalog-card .school-card-facts { display: grid; gap: 6px; padding: 1px 0; list-style: none; }
+.route-journey[data-flow-page="school"] .school-card-facts li { position: relative; padding-left: 21px; font-size: .73rem; line-height: 1.55; }
+.school-card-facts li::before { content: "✓"; position: absolute; left: 2px; color: var(--housing-pink); }
+.route-journey[data-flow-page="school"] .route-catalog-card > .flow-details { margin: 5px 0 0; border-radius: 10px; }
+.route-journey[data-flow-page="school"] .route-catalog-card .flow-details > summary { padding: 10px 12px; min-height: 44px; font-size: .75rem; }
+.route-journey[data-flow-page="school"] .route-catalog-card .flow-details > :not(summary) { padding: 12px; }
+.route-journey[data-flow-page="school"] .route-catalog-actions { margin-top: auto; display: flex; flex-direction: column; gap: 8px; }
+.route-journey[data-flow-page="school"] .route-catalog-card .btn { min-height: 44px; height: auto; max-width: 100%; padding: 10px; border-radius: 9px; font-size: .78rem; line-height: 1.5; white-space: normal; }
+.route-journey[data-flow-page="school"] .btn-primary { background: linear-gradient(110deg,#ef9cd8,#edb1ea); border-color: #efa3df; color: #231c32; box-shadow: 0 0 16px #e798d82b; }
+.route-journey[data-flow-page="school"] .route-catalog-card label { font-size: .75rem; line-height: 1.5; }
+.route-journey[data-flow-page="school"] .route-catalog-card input[type="checkbox"] { accent-color: #e9a4dd; width: 17px; height: 17px; }
+.route-journey[data-flow-page="school"] .school-compare-note { display: block; margin: 5px 0 0; color: var(--ui-muted); font-size: .72rem; font-weight: 400; }
+.route-journey[data-flow-page="school"] .flow-controls { justify-content: space-between; gap: 12px; padding: 0; border: 0; margin: 18px 0 0; }
+.route-journey[data-flow-page="school"] .flow-controls :is(.btn,.flow-edit) { min-height: 44px; margin: 0; border-radius: 9px; padding: 10px 16px; font-size: .8rem; }
+.route-journey[data-flow-page="school"] .flow-edit { border: 1px solid var(--ui-line); background: #1b2941; color: var(--ui-muted); }
+.route-journey[data-flow-page="school"] .school-step-side { display: grid; min-width: 0; align-content: start; gap: 16px; }
+.route-journey[data-flow-page="school"] .next-route-panel { padding: 20px 17px; border-color: #7281a7; }
+.route-journey[data-flow-page="school"] .next-timeline { margin-top: 24px; }
+.route-journey[data-flow-page="school"] .next-timeline li { padding-bottom: 27px; }
+.route-journey[data-flow-page="school"] .next-timeline li:last-child { padding-bottom: 0; }
+.route-journey[data-flow-page="school"] .next-route-panel .btn { margin-top: 12px; }
+.school-step-help { overflow: hidden; border: 1px solid #7281a7; border-radius: 17px; padding: 0 18px 20px; background: linear-gradient(155deg,#243049,#0d1a2e); color: var(--ui-ink); }
+.school-help-art { height: 155px; margin: 0 -18px 16px; background: linear-gradient(0deg,#19253d,transparent 75%),url("../images/home/japan-dusk-v1.webp") 77% center / cover; }
+.school-step-help h3 { margin: 0 0 6px; font-size: 1.15rem; }
+.school-step-help p { margin: 0 0 14px; color: var(--ui-muted); font-size: .86rem; line-height: 1.6; }
+.school-step-help .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; max-width: 100%; height: auto; padding: 10px 14px; white-space: normal; border-color: #de96d3; color: #f6b7e8; border-radius: 10px; font-size: .8rem; }
+.route-journey[data-flow-page="school"] :is(button,a,summary,input,select):focus-visible { outline: 3px solid var(--housing-pink); outline-offset: 3px; }
+@media (max-width: 1000px) and (min-width: 821px) {
+  .route-result.route-journey[data-flow-page="school"] { grid-template-columns: minmax(0,1fr) 250px; gap: 14px; }
+  .route-journey[data-flow-page="school"] .school-step-main { padding: 18px; }
+  .route-journey[data-flow-page="school"] .school-step-picker > .study-fields { grid-template-columns: minmax(0,1fr); }
+}
+@media (max-width: 820px) {
+  .route-result.route-journey[data-flow-page="school"] { grid-template-columns: minmax(0,1fr); }
+  .route-journey[data-flow-page="school"] .school-step-side { grid-template-columns: minmax(0,1fr) minmax(0,1fr); align-items: start; }
+}
+@media (max-width: 540px) {
+  .route-journey[data-flow-page="school"] .school-step-main { padding: 15px; border-radius: 16px; }
+  .route-journey[data-flow-page="school"] .flow-heading { padding-left: 43px; font-size: 1.2rem; }
+  .route-journey[data-flow-page="school"] .flow-heading::before { width: 30px; height: 30px; }
+  .route-journey[data-flow-page="school"] :is(.school-step-picker > .study-fields,.route-catalog-grid,.school-step-side) { grid-template-columns: minmax(0,1fr); }
+  .route-journey[data-flow-page="school"] .school-step-picker { padding: 12px; }
+  .route-journey[data-flow-page="school"] .housing-answers > summary { padding: 12px; gap: 10px; }
+  .route-journey[data-flow-page="school"] .housing-answers > summary small { font-size: .7rem; }
+  .route-journey[data-flow-page="school"] .route-catalog > h3 { font-size: 1.1rem; }
+  .route-journey[data-flow-page="school"] .route-catalog > p { padding-left: 0; margin-top: 12px; }
+  .route-journey[data-flow-page="school"] .flow-controls { display: flex; }
+  .route-journey[data-flow-page="school"] .flow-controls :is(.btn,.flow-edit) { flex: 1 1 115px; padding-inline: 10px; }
+}
+html[data-theme="light"] .route-journey[data-flow-page="school"] { --school-panel: linear-gradient(125deg,#fcf8ff,#f2ecf8); --next-surface: #f6f1fb; --ui-ink: #242239; --ui-text: #242239; --ui-muted: #555a75; --ui-line: #afa8c9; --ui-surface: #fff; --ui-soft: #eee7f4; --ui-accent: #873e83; }
+html[data-theme="light"] .route-journey[data-flow-page="school"] :is(.school-step-main,.school-step-main > .flow-details,.school-step-picker,.route-guide-links,.school-step-help) { background: #f6f1fb; }
+html[data-theme="light"] .route-journey[data-flow-page="school"] :is(.school-step-picker select,.flow-edit) { background: white; color: #242239; color-scheme: light; }
+html[data-theme="light"] .school-step-help .btn { color: #873e83; }
+html[data-theme="light"] .school-help-art { background-image: linear-gradient(0deg,#f6f1fb,transparent 75%),url("../images/home/japan-dusk-v1.webp"); }
+@media (forced-colors: active) { .route-journey[data-flow-page="school"] .school-card-selected { outline: 2px solid Highlight; } }
+@media print {
+  .route-journey[data-flow-page="school"] .school-step-main { display: contents !important; }
+  .route-journey[data-flow-page="school"] .school-step-side { display: none !important; }
+  .school-card-photo { display: none; }
+}

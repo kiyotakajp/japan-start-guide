@@ -59,16 +59,99 @@ const nextDesignScript=await read('assets/js/journey-next.js');
 const datesDesignScript=await read('assets/js/journey-dates.js');
 const schoolMediaScript=await read('assets/js/school-media.js');
 const summaryDesignScript=await read('assets/js/journey-summary.js');
+const schoolDesignScript=await read('assets/js/journey-school.js');
 async function fixture(answers=base,lang='ru',saveItem,automatic=false){
   const dom=new JSDOM(html,{url:'https://guide.example/personal-route.html?saved=study#result',runScripts:'outside-only',pretendToBeVisual:true}),w=dom.window,d=w.document,errors=[],saved=[];
   w.localStorage.setItem('siteLanguage',lang);w.matchMedia=()=>({matches:false,addEventListener(){},removeEventListener(){}});w.HTMLElement.prototype.scrollIntoView=function(){};
   w.HTMLDialogElement.prototype.showModal=function(){this.open=true;};w.HTMLDialogElement.prototype.close=function(){this.open=false;this.dispatchEvent(new w.Event('close'));};
   w.addEventListener('error',event=>errors.push(event.error));w.JapanStartAccount={ready:Promise.resolve(true),loadPersonalRoute:async()=>answers,saveItem:async item=>{saved.push(item);return saveItem?saveItem(item):true;},saveChecklistItems:async()=>true};
-  for(let i=0;i<scripts.length;i++){runInContext(scripts[i],dom.getInternalVMContext());if(automatic&&files[i]==='journey-plan'){runInContext(automaticScript,dom.getInternalVMContext());runInContext(nextDesignScript,dom.getInternalVMContext());runInContext(schoolMediaScript,dom.getInternalVMContext());runInContext(datesDesignScript,dom.getInternalVMContext());runInContext(summaryDesignScript,dom.getInternalVMContext());}}await tick();assert.deepEqual(errors,[]);
+  for(let i=0;i<scripts.length;i++){runInContext(scripts[i],dom.getInternalVMContext());if(automatic&&files[i]==='journey-plan'){runInContext(automaticScript,dom.getInternalVMContext());runInContext(nextDesignScript,dom.getInternalVMContext());runInContext(schoolMediaScript,dom.getInternalVMContext());runInContext(datesDesignScript,dom.getInternalVMContext());runInContext(summaryDesignScript,dom.getInternalVMContext());runInContext(schoolDesignScript,dom.getInternalVMContext());}}await tick();assert.deepEqual(errors,[]);
   return {dom,w,d,saved,errors,answers:()=>JSON.parse(w.localStorage.getItem('jsgPersonalRouteResultV1'))};
 }
 const set=(ctx,selector,value)=>{const input=ctx.d.querySelector(selector);assert.ok(input,selector);input.value=value;input.dispatchEvent(new ctx.w.Event('change',{bubbles:true}));};
 const visible=el=>el&&!el.closest('.flow-off,[hidden]')&&!((el.closest('details:not([open])'))&&!el.matches('summary'));
+
+test('school design relocates original controls and restores every later step without changing the budget',async()=>{
+  const ctx=await fixture(base,'ru',undefined,true);
+  try{
+    const result=ctx.d.querySelector('#routeResult'),form=result.querySelector('.study-config'),city=form.elements.city,school=form.elements.school;
+    const panel=result.querySelector('.next-route-panel'),left=result.querySelector('.next-left'),before=ctx.answers(),total=ctx.w.JSGJourneyPlan.calculate(before).total;
+    for(let i=0;i<2;i++){
+      ctx.w.JSGRouteFlow.goPage('school');
+      assert.equal(visible(result.querySelector('.school-step-main')),true);
+      assert.equal(panel.parentElement,result.querySelector('.school-step-side'));
+      assert.equal(left.parentElement,result.querySelector('.school-step-main'));
+      assert.equal(form.elements.city,city);assert.equal(form.elements.school,school);
+      assert.equal(result.querySelector('[data-next-continue]').textContent,'К срокам →');
+      assert.equal(panel.querySelector('[aria-current=step]').dataset.nextRoute,'first');
+      for(const photo of result.querySelectorAll('.school-card-photo')){
+        const card=photo.closest('article'),id=card.querySelector('[data-study-school]').dataset.studySchool;
+        const selected=ctx.w.JSGStudyPlan.schools(ctx.w.JSGGuideCatalog).find(s=>s.id===id);
+        const media=ctx.w.JSGSchoolMedia.get(selected.name,before.studyPlan.city);
+        assert.equal(photo.querySelector('img').getAttribute('src'),media.src);assert.equal(photo.querySelector('a').href,media.source);
+      }
+      for(const page of ['dates','study','work','housing','plan']){
+        ctx.w.JSGRouteFlow.goPage(page);
+        assert.equal(result.dataset.flowPage,page);assert.equal(visible(result.querySelector('.school-step-main')),false);
+        assert.equal(left.parentElement,result);assert.ok(panel.closest('.next-sidebar'));
+        assert.equal(form.elements.city,city);assert.equal(form.elements.school,school);
+      }
+    }
+    ctx.w.JSGRouteFlow.goPage('school');result.querySelector('[data-next-continue]').click();assert.equal(result.dataset.flowPage,'dates');
+    assert.equal(result.querySelectorAll('.next-route-panel').length,1);assert.equal(result.querySelectorAll('.school-step-main').length,1);
+    assert.deepEqual(ctx.answers(),before);assert.equal(ctx.w.JSGJourneyPlan.calculate(ctx.answers()).total,total);
+    ctx.w.JSGRouteFlow.goPage('school');result.querySelector('[data-next-save]').click();await tick();assert.equal(ctx.saved.length,1);
+    assert.deepEqual(ctx.errors,[]);
+  }finally{ctx.dom.window.close();}
+});
+
+test('school catalogue refresh keeps campus photos, comparison and selection live',async()=>{
+  const ctx=await fixture(base,'ru',undefined,true);
+  try{
+    const result=ctx.d.querySelector('#routeResult');ctx.w.JSGRouteFlow.goPage('school');
+    const oldCatalog=result.querySelector('.route-catalog');set(ctx,'#study-city','Osaka');
+    assert.equal(oldCatalog.isConnected,false);
+    assert.equal(result.querySelectorAll('.route-catalog').length,1);
+    assert.ok(result.querySelector('.school-step-main > .route-catalog'));
+    assert.equal(ctx.answers().studyPlan.confirmed,false);
+    const cards=[...result.querySelectorAll('.route-catalog-card')];assert.equal(cards.length,2);
+    for(const card of cards){
+      const id=card.querySelector('[data-study-school]').dataset.studySchool;
+      const school=ctx.w.JSGStudyPlan.schools(ctx.w.JSGGuideCatalog).find(s=>s.id===id),media=ctx.w.JSGSchoolMedia.get(school.name,'Osaka');
+      assert.equal(card.querySelector('.school-card-photo img').getAttribute('src'),media.src);
+      card.querySelector('[data-compare-school]').click();assert.equal(card.querySelector('[data-compare-school]').checked,true);
+    }
+    const comparison=result.querySelector('#schoolCompare');assert.equal(comparison.querySelectorAll('.compare-selected button').length,2);
+    const details=cards[0].querySelector('details');details.open=true;
+    ctx.w.JSGRouteFlow.goPage('school');assert.equal(details.open,true);assert.equal(result.querySelectorAll('.school-card-photo').length,2);
+    cards[0].querySelector('[data-study-school]').click();assert.equal(result.dataset.flowPage,'dates');
+    const selected=ctx.answers().studyPlan.school;assert.equal(ctx.answers().studyPlan.city,'Osaka');assert.equal(ctx.answers().studyPlan.confirmed,true);
+    assert.ok(result.querySelector(':scope > .route-catalog'));
+    ctx.w.JSGRouteFlow.goPage('school');assert.equal(result.querySelector('.school-card-selected [data-study-school]').dataset.studySchool,selected);
+    set(ctx,'#study-city','Hiroshima');assert.equal(result.querySelectorAll('.route-catalog-card').length,1);
+    assert.match(result.querySelector('.school-card-photo img').alt,/Hiroshima|Хиросим/);
+    assert.deepEqual(ctx.errors,[]);
+  }finally{ctx.dom.window.close();}
+});
+
+test('school design survives language rerenders and does not choose a school for the user',async()=>{
+  const ctx=await fixture({...base,studyPlan:{...first,school:'',city:'Osaka',confirmed:false}},'ru',undefined,true);
+  try{
+    for(const language of ['ru','en','jp','ru']){
+      ctx.w.appI18n.changeLanguage(language);await tick();ctx.w.JSGRouteFlow.goPage('school');
+      const result=ctx.d.querySelector('#routeResult');
+      assert.equal(result.querySelectorAll('.school-step-main').length,1);assert.equal(result.querySelectorAll('.school-step-help').length,1);
+      assert.equal(result.querySelectorAll('.school-step-side > .next-route-panel').length,1);
+      assert.equal(visible(result.querySelector('.school-step-main .study-plan')),true);
+      assert.equal(result.querySelector('[aria-current=step][data-next-route]').dataset.nextRoute,'first');
+      assert.equal(result.querySelectorAll('.school-card-selected').length,0);
+      result.querySelector('[data-next-continue]').click();assert.equal(result.dataset.flowPage,'school');
+      assert.equal(ctx.answers().studyPlan.confirmed,false);
+      if(language!=='ru')assert.doesNotMatch(result.querySelector('.school-step-help').textContent,/[А-Яа-яЁё]/);
+    }
+    assert.deepEqual(ctx.errors,[]);
+  }finally{ctx.dom.window.close();}
+});
 
 test('final plan design reads existing totals, photos and dates and retains live controls',async()=>{
   const ctx=await fixture(base,'ru',undefined,true);
@@ -343,7 +426,7 @@ test('main next-step panels are static and work explanations are direct guide li
 test('collapsing next-step sections keeps the left stack independent of the tall route sidebar',async()=>{
   const ctx=await fixture({...base,journeyPlan:{}},'ru',undefined,true);
   try{
-    for(const file of ['route-flow','journey-housing','journey-next']){
+    for(const file of ['route-flow','journey-housing','journey-school','journey-next']){
       const style=ctx.d.createElement('style');style.textContent=await read(`assets/css/${file}.css`);ctx.d.head.append(style);
     }
     ctx.w.JSGRouteFlow.go(2);

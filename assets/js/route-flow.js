@@ -186,6 +186,7 @@
             quoteStatus.classList.toggle("flow-off", stage !== 1);
             root.JSGJourneyDates?.update(result, controller, language);
             root.JSGJourneySummary?.update(result, language);
+            root.JSGJourneySchool?.update(result, controller, language, answers);
         }
         update();
         navigate = go;
