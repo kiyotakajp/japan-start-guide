@@ -1,0 +1,21 @@
+import { hydratePage } from './hydrate-page';
+import { GuidePage } from './guide/GuidePage';
+import { LazyPlanningPage } from './guide/LazyPlanningPage';
+import { LazyGuideArticle } from './guide/LazyGuideArticle';
+import './guide/guide.css';
+import './guide/practical-tools.css';
+import './guide/planning-tools.css';
+import './guide/planning-hub.css';
+import './guide/scholarships.css';
+import './guide/study-funding.css';
+import './guide/rental-help.css';
+import './guide/student-work.css';
+import './guide/jlpt-calendar.css';
+import './guide/family-life.css';
+import './guide/arrival-apps.css';
+import './guide/income-abroad.css';
+import './guide/japanese-letters.css';
+import './guide/document-fields.css';
+import './guide/hsp-calculator.css';
+
+hydratePage('guide', <GuidePage Planner={LazyPlanningPage} Article={LazyGuideArticle} />);

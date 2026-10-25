@@ -22,8 +22,7 @@ await build({ configFile: false, publicDir: false, define: { 'process.env.NODE_E
   lib: { entry: 'frontend/route/language-entry.tsx', name: 'JSGRouteLanguages', formats: ['iife'], fileName: () => 'assets/route-languages.js' },
 } });
 const manifest = JSON.parse(await readFile('dist/client/.vite/manifest.json', 'utf8')) as Manifest;
-const entry = manifest['frontend/main.tsx'];
-if (!entry?.isEntry) throw new Error('React build entrypoint is missing');
+const pageEntries = { home: 'frontend/main.tsx', guide: 'frontend/guide-main.tsx', services: 'frontend/services-main.tsx' };
 function stylesFor(key: string, visited = new Set<string>()): string[] {
   if (visited.has(key)) return [];
   visited.add(key);
@@ -31,12 +30,22 @@ function stylesFor(key: string, visited = new Set<string>()): string[] {
   if (!chunk) throw new Error(`Missing manifest chunk: ${key}`);
   return [...new Set([...(chunk.imports ?? []).flatMap(dependency => stylesFor(dependency, visited)), ...(chunk.css ?? [])])];
 }
+function preloadsFor(key: string, visited = new Set<string>()): string[] {
+  if (visited.has(key)) return [];
+  visited.add(key);
+  const chunk = manifest[key];
+  if (!chunk) throw new Error(`Missing manifest chunk: ${key}`);
+  // Preload only static dependencies, never optional guide tools or the map library.
+  return [...new Set((chunk.imports ?? []).flatMap(dependency => [manifest[dependency]!.file, ...preloadsFor(dependency, visited)]))];
+}
 const escape = (text: string) => text.replace(/[&<>"']/g, value => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[value] ?? value);
 const commonStyles = ['style.css?v=production-v5', 'site-ui.css?v=sakura-header-v1', 'visitor-tools.css?v=visitor-inline-v2'];
 await mkdir('dist/pages', { recursive: true });
 for (const name of Object.keys(pageConfig)) {
   if (!isPage(name)) throw new Error('Invalid page');
   const config = pageConfig[name];
+  const entryKey = pageEntries[name], entry = manifest[entryKey];
+  if (!entry?.isEntry) throw new Error(`React build entrypoint is missing: ${entryKey}`);
   const title = escape(messages.ru[config.title]);
   const description = escape(messages.ru[config.description]);
   const html = `<!doctype html>
@@ -50,7 +59,8 @@ for (const name of Object.keys(pageConfig)) {
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${title}"><meta name="twitter:description" content="${description}"><meta name="twitter:image" content="https://japan-start-guide-ru.onrender.com/og-glass.png">
 <link rel="icon" href="/assets/images/ui/favicon.svg" type="image/svg+xml">
 ${[...commonStyles, ...config.styles].map(style => `<link rel="stylesheet" href="/assets/css/${style}">`).join('\n')}
-${stylesFor('frontend/main.tsx').map(css => `<link rel="stylesheet" href="/react-assets/${escape(css)}">`).join('\n')}
+${stylesFor(entryKey).map(css => `<link rel="stylesheet" href="/react-assets/${escape(css)}">`).join('\n')}
+${preloadsFor(entryKey).map(file => `<link rel="modulepreload" href="/react-assets/${escape(file)}">`).join('\n')}
 </head><body class="${config.bodyClass}">
 <div id="react-root" data-page="${name}">${renderToString(createElement(App, { page: name }))}</div>
 <script type="module" src="/react-assets/${escape(entry.file)}"></script>
@@ -67,6 +77,7 @@ await writeFile('dist/pages/map.html', `<!doctype html>
 <link rel="icon" href="/assets/images/ui/favicon.svg" type="image/svg+xml">
 ${commonStyles.slice(0, 2).map(style => `<link rel="stylesheet" href="/assets/css/${style}">`).join('\n')}
 ${stylesFor('frontend/map-main.tsx').map(css => `<link rel="stylesheet" href="/react-assets/${escape(css)}">`).join('\n')}
+${preloadsFor('frontend/map-main.tsx').map(file => `<link rel="modulepreload" href="/react-assets/${escape(file)}">`).join('\n')}
 <link rel="stylesheet" href="/map-assets/map.css">
 </head><body class="site-refresh opportunity-page"><div id="react-root" data-page="map">${renderToString(createElement(MapApp))}</div>
 <script type="module" src="/react-assets/${escape(mapEntry.file)}"></script></body></html>`);

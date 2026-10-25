@@ -47,6 +47,9 @@ jobs:
       - name: Check JavaScript syntax
         run: pnpm check:js
 
+      - name: Check initial JavaScript budgets
+        run: pnpm check:bundle
+
       - name: Run application tests
         run: pnpm test
 

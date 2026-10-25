@@ -84,7 +84,7 @@ test('URL round trips, invalid and retired controls, and teaching OR toggles sta
 
 test('built pages include shared CSS and independent map entry, never legacy DOM/data scripts', async () => {
   const manifest = JSON.parse(await readFile('dist/client/.vite/manifest.json', 'utf8')) as Record<string, { file: string; css?: string[]; imports?: string[] }>;
-  for (const [name, key] of [['index', 'frontend/main.tsx'], ['services', 'frontend/main.tsx'], ['map', 'frontend/map-main.tsx']] as const) {
+  for (const [name, key] of [['index', 'frontend/main.tsx'], ['guide', 'frontend/guide-main.tsx'], ['services', 'frontend/services-main.tsx'], ['map', 'frontend/map-main.tsx']] as const) {
     const html = await readFile(`dist/pages/${name}.html`, 'utf8'), entry = manifest[key]!;
     for (const css of [...(entry.css ?? []), ...(entry.imports ?? []).flatMap(dependency => manifest[dependency]?.css ?? [])]) assert.ok(html.includes(css), `${name}:${css}`);
     assert.ok(html.includes(entry.file));

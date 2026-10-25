@@ -1,0 +1,41 @@
+import { readFile } from 'node:fs/promises';
+import { resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { gzipSync } from 'node:zlib';
+
+export const pageEntries = {
+  home: 'frontend/main.tsx', guide: 'frontend/guide-main.tsx',
+  services: 'frontend/services-main.tsx', map: 'frontend/map-main.tsx',
+};
+export const gzipBudgets = { home: 112_000, services: 108_000, guide: 300_000, map: 165_000 };
+
+export function staticChunks(manifest, entry, seen = new Set()) {
+  if (seen.has(entry)) return seen;
+  const chunk = manifest[entry];
+  if (!chunk) throw new Error(`Missing build chunk: ${entry}`);
+  seen.add(entry);
+  for (const dependency of chunk.imports ?? []) staticChunks(manifest, dependency, seen);
+  return seen;
+}
+
+export async function measureFrontend(directory = 'dist/client') {
+  const manifest = JSON.parse(await readFile(resolve(directory, '.vite/manifest.json'), 'utf8'));
+  const pages = {};
+  for (const [name, entry] of Object.entries(pageEntries)) {
+    const files = [...staticChunks(manifest, entry)].map(key => manifest[key].file);
+    const buffers = await Promise.all(files.map(file => readFile(resolve(directory, file))));
+    pages[name] = { files, bytes: buffers.reduce((sum, buffer) => sum + buffer.length, 0), gzip: buffers.reduce((sum, buffer) => sum + gzipSync(buffer).length, 0) };
+  }
+  return { manifest, pages };
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+  const { pages } = await measureFrontend();
+  let exceeded = false;
+  for (const [name, result] of Object.entries(pages)) {
+    const pass = result.gzip <= gzipBudgets[name];
+    console.log(`${pass ? 'PASS' : 'FAIL'} ${name}: ${(result.bytes / 1000).toFixed(1)} kB JS; ${(result.gzip / 1000).toFixed(1)} kB gzip / ${gzipBudgets[name] / 1000} kB budget (${result.files.length} files)`);
+    exceeded ||= !pass;
+  }
+  if (exceeded) process.exitCode = 1;
+}
