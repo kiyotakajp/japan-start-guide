@@ -1,5 +1,5 @@
 import { randomBytes, createHash, timingSafeEqual, randomUUID } from "node:crypto";
-import { dirname, join } from "node:path";
+import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { existsSync } from "node:fs";
 import { isDeepStrictEqual } from "node:util";
@@ -430,7 +430,7 @@ export function createApp({ database, config, mailer = null, exchangeRates = cre
         // Set before limiters, parsers and auth so errors cannot cache private responses either.
         res.setHeader("Cache-Control", "private, no-store");
         next();
-    }, commonLimiter, express.json({ limit: "32kb", strict: true }));
+    }, commonLimiter, express.json({ limit: "32kb", strict: true, inflate: false }));
     app.use("/api", (req, res, next) => {
         if (!unsafeMethods.has(req.method)) return next();
         const origin = req.get("origin");
@@ -1093,7 +1093,11 @@ export function createApp({ database, config, mailer = null, exchangeRates = cre
         fallthrough: false,
         immutable: config.isProduction && !privateMode,
         maxAge: config.isProduction && !privateMode ? "1y" : 0,
-        setHeaders: privateMode ? (res) => { res.setHeader("Cache-Control", "private, no-store"); } : undefined,
+        setHeaders: (res, file) => {
+            if (privateMode) res.setHeader("Cache-Control", "private, no-store");
+            // These legacy React islands have stable filenames, unlike Vite's hashed chunks.
+            else if (["route-languages.js", "study-context.js"].includes(basename(file))) res.setHeader("Cache-Control", "no-cache");
+        },
         index: false,
         dotfiles: "deny"
     }));
@@ -1127,7 +1131,13 @@ export function createApp({ database, config, mailer = null, exchangeRates = cre
     }
     app.get([...pages.keys()], (req, res) => {
         res.setHeader("Cache-Control", privateMode ? "private, no-store" : "no-cache");
-        const page = pages.get(req.path);
+        // Canonicalize aliases before serving HTML so relative assets keep the right base.
+        const canonicalPath = req.path.toLowerCase().replace(/\/$/, "") || "/";
+        if (req.path !== canonicalPath) {
+            const query = req.url.includes("?") ? req.url.slice(req.url.indexOf("?")) : "";
+            return res.redirect(308, canonicalPath + query);
+        }
+        const page = pages.get(canonicalPath);
         const builtPage = join(projectRoot, "dist", "pages", page);
         res.sendFile(reactPages.has(page) && existsSync(builtPage) ? builtPage : join(projectRoot, page));
     });
@@ -1142,26 +1152,29 @@ export function createApp({ database, config, mailer = null, exchangeRates = cre
         res.status(404).type("text/plain").send("Not found");
     });
 
-    app.use((error, req, res, _next) => {
+    app.use((error, req, res, next) => {
         const parserStatus = Number.isInteger(error?.status) && error.status >= 400 && error.status < 500
             ? error.status
             : null;
         const status = error instanceof HttpError ? error.status : parserStatus || 500;
-        const code = error instanceof HttpError
-            ? error.code
-            : status === 413
-                ? "PAYLOAD_TOO_LARGE"
-                : status === 400
-                    ? "INVALID_JSON"
-                    : "INTERNAL_ERROR";
+        const publicErrors = {
+            400: ["INVALID_JSON", "Invalid request body"],
+            403: ["FORBIDDEN", "Access denied"],
+            404: ["NOT_FOUND", "Not found"],
+            413: ["PAYLOAD_TOO_LARGE", "Request body is too large"],
+            415: ["UNSUPPORTED_MEDIA_TYPE", "Unsupported request encoding or content type"]
+        };
+        // Parser/static-file errors may contain request fragments or absolute paths.
+        const [code, message] = error instanceof HttpError ? [error.code, error.message]
+            : publicErrors[status] || ["INTERNAL_ERROR", "Internal server error"];
         if (status >= 500) {
             console.error(`[${req.requestId}]`, error);
         }
-        if (res.headersSent) return;
+        if (res.headersSent) return next(error);
         res.status(status).json({
             error: {
                 code,
-                message: status >= 500 ? "Internal server error" : error.message,
+                message,
                 requestId: req.requestId
             }
         });

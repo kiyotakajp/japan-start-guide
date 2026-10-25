@@ -38,6 +38,9 @@ jobs:
       - name: Install locked dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Check dependency advisories
+        run: pnpm audit --audit-level=moderate
+
       - name: Typecheck and build
         run: pnpm build
 

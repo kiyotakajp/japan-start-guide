@@ -128,8 +128,8 @@ test('school catalogue refresh keeps campus photos, comparison and selection liv
     const selected=ctx.answers().studyPlan.school;assert.equal(ctx.answers().studyPlan.city,'Osaka');assert.equal(ctx.answers().studyPlan.confirmed,true);
     assert.ok(result.querySelector(':scope > .route-catalog'));
     ctx.w.JSGRouteFlow.goPage('school');assert.equal(result.querySelector('.school-card-selected [data-study-school]').dataset.studySchool,selected);
-    set(ctx,'#study-city','Hiroshima');assert.equal(result.querySelectorAll('.route-catalog-card').length,1);
-    assert.match(result.querySelector('.school-card-photo img').alt,/Hiroshima|Хиросим/);
+    set(ctx,'#study-city','Nagano');assert.equal(result.querySelectorAll('.route-catalog-card').length,1);
+    assert.match(result.querySelector('.school-card-photo img').alt,/Nagano|Нагано/);
     assert.deepEqual(ctx.errors,[]);
   }finally{ctx.dom.window.close();}
 });
@@ -249,14 +249,15 @@ test('dates photo follows the selected school and campus; missing quotes are nev
   const ctx=await fixture({...base,journeyPlan:{}},'ru',undefined,true);
   try{
     ctx.w.JSGRouteFlow.goPage('school');
-    set(ctx,'#study-city','Hiroshima');
-    const school=ctx.w.JSGStudyPlan.schools(ctx.w.JSGGuideCatalog).find(s=>s.name.includes('Hiroshima YMCA'));
+    // Use a campus present in both the current catalogue and the pending catalogue edits.
+    set(ctx,'#study-city','Nagano');
+    const school=ctx.w.JSGStudyPlan.schools(ctx.w.JSGGuideCatalog).find(s=>s.name==='ISI Japanese Language School');
     set(ctx,'#study-school',school.id);ctx.w.JSGRouteFlow.goPage('dates');
     assert.equal(visible(ctx.d.querySelector('.dates-cost-card')),true);
-    assert.ok(ctx.d.querySelector('.dates-receipt-body h3').textContent.includes('Hiroshima YMCA'));
-    assert.equal(ctx.d.querySelector('.dates-school-photo img').getAttribute('src'),ctx.w.JSGSchoolMedia.get(school.name,'Hiroshima').src);
+    assert.ok(ctx.d.querySelector('.dates-receipt-body h3').textContent.includes(school.name));
+    assert.equal(ctx.d.querySelector('.dates-school-photo img').getAttribute('src'),ctx.w.JSGSchoolMedia.get(school.name,'Nagano').src);
     const cost=ctx.d.querySelector('.dates-cost-card'),amount=cost.querySelector('.tuition-amount').textContent;
-    assert.ok(amount.includes('827'));
+    assert.equal(amount.replace(/[^0-9]/g,''),'905000');
     ctx.w.JSGRouteFlow.goPage('school');set(ctx,'#study-city','Kyoto');
     assert.equal(visible(cost),false);
     const genki=ctx.w.JSGStudyPlan.schools(ctx.w.JSGGuideCatalog).find(s=>s.name.includes('Genki'));
