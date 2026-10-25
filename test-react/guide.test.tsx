@@ -673,6 +673,27 @@ test('unsuccessful bookmark saves stay retryable and never show a filled icon; r
   assert.equal((pending as AbortSignal).aborted,true);
 });
 
+test('guide hub keeps its static landscape with reduced transparency and leaves article backgrounds alone', async () => {
+  const css = await readFile('frontend/guide/guide.css','utf8');
+  const landscape = css.slice(css.indexOf('/* The hub has its own opaque'),css.indexOf('.guide-hub-view { padding:'));
+  assert.match(landscape,/guide-page:has\(\.guide-hub-view\)/);
+  for (const declaration of ['isolation: isolate','all: initial','display: block','position: fixed','inset: 0','z-index: -1','pointer-events: none','background-size: cover','background-repeat: no-repeat']) assert.ok(landscape.includes(declaration));
+  assert.match(landscape,/japan-dusk-v1\.webp/);
+  assert.match(landscape,/data-theme="dark"/);
+  assert.match(landscape,/max-width:600px/);
+  assert.match(landscape,/@media print/);
+  assert.match(landscape,/forced-colors:active/);
+  assert.doesNotMatch(landscape,/backdrop-filter|prefers-reduced-transparency/);
+  assert.match(landscape,/\.guide-main\.guide-hub-view::before \{ display: none; \}/);
+  const view = render(<App page="guide" />);
+  assert.ok(view.container.querySelector('.guide-hub-view'));
+  await go('admission');
+  assert.equal(view.container.querySelector('.guide-hub-view'),null);
+  assert.ok(view.container.querySelector('.guide-detail-view'));
+  await go('guides');
+  assert.ok(view.container.querySelector('.guide-hub-view'));
+});
+
 test('guide presentation is compact, responsive, theme-aware and does not restyle shared navigation', async () => {
   const css = await readFile('frontend/guide/guide.css','utf8');
   const source = css.slice(css.indexOf('/* Editorial guide hub.'));

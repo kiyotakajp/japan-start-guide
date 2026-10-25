@@ -158,6 +158,41 @@ html body.site-refresh.guide-page { --guide-panel: #fbfaff; --guide-panel-end: #
 html[data-theme="dark"] body.site-refresh.guide-page { --guide-panel: #151f37; --guide-panel-end: #0e1930; --guide-edge: #5b587e; --guide-pink: #ecb3f7; --guide-backdrop: linear-gradient(#101a324a,#101a3270 60%,#0d162bb3); background: #0d162b; }
 .guide-main { position: relative; isolation: isolate; }
 .guide-main::before { content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: var(--guide-backdrop),url('/assets/images/home/japan-dusk-v1.webp') center / cover no-repeat; }
+/* The hub has its own opaque, viewport-sized landscape. Keep it visible with
+   reduced transparency: this is static artwork, not a translucent UI surface. */
+html body.site-refresh.guide-page:has(.guide-hub-view) {
+  isolation: isolate;
+  --guide-hub-shade: linear-gradient(90deg,#eef1f9e6,#eef1f9e0 48%,#eef1f9b8),linear-gradient(0deg,#eef1f980,transparent 75%);
+}
+html[data-theme="dark"] body.site-refresh.guide-page:has(.guide-hub-view) {
+  --guide-hub-shade: linear-gradient(90deg,#081326a6,#0b1731b8 44%,#101b3080),linear-gradient(0deg,#081326a6,transparent 75%);
+}
+html body.site-refresh.guide-page:has(.guide-hub-view)::before {
+  all: initial;
+  content: '';
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-color: #0d162b;
+  background-image: var(--guide-hub-shade),url('/assets/images/home/japan-dusk-v1.webp');
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+}
+.guide-main.guide-hub-view::before { display: none; }
+@media(max-width:600px) {
+  html body.site-refresh.guide-page:has(.guide-hub-view)::before { background-position: 68% center; }
+  html[data-theme="dark"] body.site-refresh.guide-page:has(.guide-hub-view) { --guide-hub-shade: linear-gradient(180deg,#081326a6,#081326bf 48%,#0813268c); }
+}
+@media(forced-colors:active) {
+  html body.site-refresh.guide-page:has(.guide-hub-view) { background: Canvas; }
+  html body.site-refresh.guide-page:has(.guide-hub-view)::before { display: none; }
+}
+@media print {
+  html body.site-refresh.guide-page:has(.guide-hub-view)::before { display: none; }
+}
 .guide-hub-view { padding: 36px 0 26px; }
 .guide-hub-view > .container { width: min(1240px,calc(100% - 64px)); max-width: 1240px; }
 .guide-hub-view .guide-hub-heading { align-items: center; margin-bottom: 28px; gap: 36px; }
