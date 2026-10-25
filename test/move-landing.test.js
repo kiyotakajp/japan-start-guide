@@ -93,7 +93,7 @@ test("landing copy, disclosure labels and saved progress survive RU EN JP switch
 test("landing styles and assets are page-scoped, responsive and do not replace the header", async () => {
     const d = new JSDOM(html).window.document;
     assert.ok(d.querySelector('link[href="assets/css/site-ui.css?v=sakura-header-v1"]'));
-    assert.ok(d.querySelector('link[href="assets/css/move-landing.css?v=guide-art-v3"]'));
+    assert.ok(d.querySelector('link[href="assets/css/move-landing.css?v=sakura-move-background-v1"]'));
     assert.doesNotMatch(styles, /\.(?:header|logo|nav|theme-toggle|lang-buttons)\b|:root\s*\{/);
     assert.match(styles, /@media\(max-width:600px\)/);
     assert.match(styles, /@media\(forced-colors:active\)/);
@@ -104,6 +104,19 @@ test("landing styles and assets are page-scoped, responsive and do not replace t
     assert.equal(ids.length, new Set(ids).size, "no duplicate anchors");
     assert.equal(d.querySelectorAll('h1').length, 1);
     assert.equal(d.querySelectorAll(".move-roadmap-steps li").length, 4);
+});
+
+test("relocation landscape stays viewport-sized, noninteractive and separate from the hero", () => {
+    const backdrop = styles.match(/html body\.site-refresh\.move-page::before \{([^}]+)\}/)?.[1];
+    assert.ok(backdrop);
+    for (const declaration of ['all: initial','display: block','position: fixed','inset: 0','z-index: -1','pointer-events: none','background-size: cover','background-repeat: no-repeat']) assert.ok(backdrop.includes(declaration));
+    assert.match(backdrop,/var\(--move-landscape-shade\),url\("\.\.\/images\/home\/japan-dusk-v1\.webp"\)/);
+    assert.match(styles,/html body\.site-refresh\.move-page \{[^}]*isolation: isolate/);
+    assert.match(styles,/html\[data-theme="dark"\] body\.site-refresh\.move-page \{[^}]*--move-landscape-shade/);
+    assert.match(styles,/background-position: 68% center/);
+    assert.match(styles,/@media print/);
+    assert.doesNotMatch(backdrop,/backdrop-filter|animation|opacity/);
+    assert.match(styles,/html body\.move-page \.move-hero-surface::before \{[^}]*position: absolute/);
 });
 
 test("goal titles reserve room for the arrow instead of inheriting full-width text", async () => {

@@ -2,12 +2,31 @@
 html body.site-refresh.move-page {
     --move-surface: #fff; --move-surface-end: #f1f0fb; --move-line: #d8dcec;
     --move-pink: #a63b75; --move-chip: #eceefa; --move-muted: #53617b;
+    --move-landscape-shade: linear-gradient(90deg,#eef1f9e6,#eef1f9e0 48%,#eef1f9b8),linear-gradient(0deg,#eef1f980,transparent 75%);
+    isolation: isolate;
     background: radial-gradient(ellipse 850px 550px at 95% 0, #e8ddf2, transparent), #f3f5fb;
 }
 html[data-theme="dark"] body.site-refresh.move-page {
     --move-surface: #1e2945; --move-surface-end: #141d33; --move-line: #364263;
     --move-pink: #eba4cb; --move-chip: #2a3657; --move-muted: #aebbd3;
+    --move-landscape-shade: linear-gradient(90deg,#081326a6,#0b1731b8 44%,#101b3080),linear-gradient(0deg,#081326a6,transparent 75%);
     background: radial-gradient(ellipse 850px 550px at 95% 0, #30254099, transparent), linear-gradient(#10182d, #0b1427 58%, #0a1222);
+}
+/* A static opaque backdrop, separate from the hero and readable even with
+   reduced transparency. Its size follows the viewport, not the long catalogue. */
+html body.site-refresh.move-page::before {
+    all: initial;
+    content: "";
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-color: #0d162b;
+    background-image: var(--move-landscape-shade),url("../images/home/japan-dusk-v1.webp");
+    background-position: center;
+    background-size: cover;
+    background-repeat: no-repeat;
 }
 html body.move-page :is(.move-landing-hero,.move-landing-section) > .container { width: min(1360px, calc(100% - 64px)); }
 html body.move-page .move-landing-hero { padding: 24px 0 28px; }
@@ -110,6 +129,8 @@ html body.move-page > .footer { background: transparent; border-top: 1px solid v
     html body.move-page .move-video-art { min-height: 210px; }
 }
 @media(max-width:600px) {
+    html body.site-refresh.move-page::before { background-position: 68% center; }
+    html[data-theme="dark"] body.site-refresh.move-page { --move-landscape-shade: linear-gradient(180deg,#081326a6,#081326bf 48%,#0813268c); }
     html body.move-page :is(.move-landing-hero,.move-landing-section) > .container { width: calc(100% - 28px); }
     html body.move-page .move-landing-hero { padding: 18px 0; }
     html body.move-page .move-hero-surface { padding: 30px 22px 24px; border-radius: 22px; }
@@ -131,8 +152,14 @@ html body.move-page > .footer { background: transparent; border-top: 1px solid v
     html body.move-page .move-video-art { min-height: 180px; }
 }
 @media(forced-colors:active) {
+    html body.site-refresh.move-page { background: Canvas; }
+    html body.site-refresh.move-page::before { display: none; }
     html body.move-page .move-hero-surface::before { display: none; }
     html body.move-page :is(.move-hero-surface,.move-goal-card,.move-roadmap,.move-arrival-preview,.move-arrival-aside,.move-video-banner,.move-video-art) { background: Canvas; border-color: CanvasText; color: CanvasText; }
     html body.move-page .move-quick-checks input { appearance: auto; }
     html body.move-page :is(.move-hero-actions,.move-video-banner) .btn { background: ButtonFace; color: ButtonText; border-color: ButtonText; }
+}
+@media print {
+    html body.site-refresh.move-page { background: white; }
+    html body.site-refresh.move-page::before { display: none; }
 }
