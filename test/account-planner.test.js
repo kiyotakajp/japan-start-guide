@@ -6,6 +6,41 @@ import { JSDOM } from "jsdom";
 const html = await readFile(new URL("../account.html", import.meta.url), "utf8");
 const sources = await Promise.all(["script", "planner-model", "guide-catalog", "institution-data", "college-data", "school-fees", "school-profiles", "tuition-estimate", "housing-data", "housing-guide", "study-plan", "route-budget", "study-continuation", "work-explorer", "work-guide", "study-career", "account-visuals", "trip-rates", "trip-budget", "trip-plan", "work-budget", "work-plan", "account-route", "account-housing", "account-dashboard", "account-planner", "saved-notes", "account"].map((name) => readFile(new URL(`../assets/js/${name}.js`, import.meta.url), "utf8")));
 const tick = async () => { for (let i = 0; i < 4; i++) await new Promise(setImmediate); };
+const arrivalSources = await Promise.all(["arrival-model", "account-arrival"].map(name => readFile(new URL(`../assets/js/${name}.js`, import.meta.url), "utf8")));
+
+test("arrival mode integrates with the real account runtime, route selector, checklist and logout", async t => {
+    const ctx = await fixture(t,{empty:true}); const {w,document:d,data,calls} = ctx;
+    addPersonalRoute(ctx);
+    const route = w.testAccount.state.savedItems.find(item=>item.itemKey === "personal:study");
+    const originalMetadata = JSON.stringify(route.metadata);
+    const originalFetch = w.fetch;
+    let stored = {enabled:false,arrivalDate:null,accommodationAddress:"",schoolAddress:"",contactNote:""}, version = 0;
+    w.fetch = async (path,options={}) => {
+        if (path.endsWith("/arrival") && options.method === "PATCH") {
+            const body=JSON.parse(options.body); assert.equal(body.arrivalVersion,version); assert.equal(options.headers["X-CSRF-Token"],"csrf-test");
+            stored=body.arrivalState;version++;
+            return {ok:true,status:200,json:async()=>({savedItem:{arrivalState:structuredClone(stored),arrivalVersion:version}})};
+        }
+        return originalFetch(path,options);
+    };
+    w.testAccount.renderAccount();
+    d.querySelector('[data-arrival-focus="mode"]').click();await tick();
+    assert.equal(d.getElementById("view-overview").dataset.arrived,"true");assert.equal(d.getElementById("plannerViewTitle").textContent,"Я уже в Японии");
+    assert.ok(d.querySelector('.arrival-route-bar a[href^="https:"]'));
+    const input = d.querySelector('[name="accommodationAddress"]');input.value="Confirmed Osaka address";input.dispatchEvent(new w.Event("input"));
+    d.querySelector(".arrival-details").dispatchEvent(new w.Event("submit",{cancelable:true}));await tick();
+    assert.equal(stored.accommodationAddress,"Confirmed Osaka address");assert.equal(JSON.stringify(route.metadata),originalMetadata);
+    d.querySelector('[data-arrival-focus="add-tasks"]').click();await tick();
+    assert.equal(data.checklistItems.filter(task=>task.category === "arrival").length,7);
+    d.querySelector('[data-arrival-task="settle"]').click();await tick();
+    assert.equal(data.checklistItems.find(task=>task.itemKey === `arrival-v1:${route.id}:settle`).completed,true);
+    d.querySelector('[data-arrival-focus="all-tasks"]').click();assert.equal(d.getElementById("view-tasks").hidden,false);
+    w.testAccount.setPlannerView("overview");assert.equal(d.getElementById("plannerViewTitle").textContent,"Я уже в Японии");
+    for(const lang of ["en","jp"]) {w.testAccount.changeLanguage(lang);assert.doesNotMatch(d.querySelector(".arrival-hero").textContent,/[А-Яа-яЁё]/);}
+    assert.equal(calls.filter(call=>call.path.includes("budget") && call.method === "PATCH").length,0);
+    d.getElementById("logoutBtn").click();await tick();assert.equal(d.getElementById("accountArrival").textContent,"");assert.equal(d.getElementById("accountDashboard").hidden,true);
+    assert.deepEqual(ctx.errors,[]);
+});
 
 test('existing guide checklists appear as shared documents, count once and keep their original identities', async t => {
     const ctx=await fixture(t,{empty:true,url:'https://guide.example/account.html?documents=general#documents'});
@@ -763,7 +798,7 @@ async function fixture(t, { signedIn = true, empty = false, failLoad = false, sa
         else if (!path.startsWith("/api/auth/")) throw new Error(`Unexpected API request: ${method} ${path}`);
         return { ok: status < 400, status, json: async () => structuredClone(result) };
     };
-    w.eval(sources.join("\n;\n") + "\nwindow.testAccount = { get state() { return accountState; }, get translations() { return translations; }, changeLanguage, renderAccount, loadAccountData, setPlannerView, exportPlannerEntries, requestedAccountContinuation };\n");
+    w.eval(sources.join("\n;\n") + "\n;\n" + arrivalSources.join("\n;\n") + "\nwindow.testAccount = { get state() { return accountState; }, get translations() { return translations; }, changeLanguage, renderAccount, loadAccountData, setPlannerView, exportPlannerEntries, requestedAccountContinuation };\n");
     await tick();
     assert.deepEqual(errors, []);
     return { w, document: w.document, calls, data, user, errors, retry: () => { failure = false; }, submit: async (id) => { w.document.getElementById(id).dispatchEvent(new w.Event("submit", { bubbles: true, cancelable: true })); await tick(); } };

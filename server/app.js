@@ -110,10 +110,24 @@ const savedItemNoteSchema = z.object({
     noteVersion: z.number().int().min(0).max(2147483646)
 }).strict();
 
+const arrivalText = (max) => z.string().max(max).transform(value => value.replace(/\r\n?/g, "\n").replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "").trim());
+const arrivalStateSchema = z.object({
+    enabled: z.boolean(),
+    arrivalDate: z.iso.date().nullable().refine(value => value === null || value <= new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Tokyo", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date()), "Arrival cannot be in the future"),
+    accommodationAddress: arrivalText(400),
+    schoolAddress: arrivalText(400),
+    contactNote: arrivalText(600)
+}).strict();
+const arrivalUpdateSchema = z.object({
+    arrivalState: arrivalStateSchema,
+    arrivalVersion: z.number().int().min(0).max(2147483646)
+}).strict();
+
 function mapSavedItem(row) {
     return { id: row.id, itemType: row.item_type, itemKey: row.item_key, title: row.title,
         metadata: row.metadata, createdAt: row.created_at, personalNote: row.personal_note || "",
-        progressStatus: row.progress_status || "saved", noteVersion: row.note_version || 0 };
+        progressStatus: row.progress_status || "saved", noteVersion: row.note_version || 0,
+        arrivalState: row.arrival_state || {}, arrivalVersion: row.arrival_version || 0 };
 }
 
 const savedCollectionLimit = 500;
@@ -930,7 +944,7 @@ export function createApp({ database, config, mailer = null, exchangeRates = cre
             cursor = parseBody(z.tuple([z.iso.datetime({ offset: true }), uuidSchema]), decoded);
         }
         const result = await database.query(
-            `SELECT id, item_type, item_key, title, metadata, created_at, personal_note, progress_status, note_version,
+            `SELECT id, item_type, item_key, title, metadata, created_at, personal_note, progress_status, note_version, arrival_state, arrival_version,
                 to_char(created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS cursor_created_at
              FROM saved_items WHERE user_id = $1 ${cursor ? "AND (created_at, id) < ($2::timestamptz, $3::uuid)" : ""}
              ORDER BY created_at DESC, id DESC LIMIT 501`,
@@ -941,6 +955,37 @@ export function createApp({ database, config, mailer = null, exchangeRates = cre
         const nextCursor = result.rows.length > savedCollectionLimit
             ? Buffer.from(JSON.stringify([last.cursor_created_at, last.id])).toString("base64url") : null;
         res.json({ savedItems: rows.map(mapSavedItem), nextCursor });
+    }));
+
+    app.get("/api/saved-items/:itemId/arrival", requireAuth, asyncRoute(async (req, res) => {
+        const itemId = parseBody(uuidSchema, req.params.itemId);
+        const result = await database.query(
+            "SELECT arrival_state, arrival_version FROM saved_items WHERE id = $1 AND user_id = $2 AND item_type = 'route' AND item_key IN ('personal:study', 'personal:work', 'personal:move', 'personal:travel') AND item_key = 'personal:' || (metadata->>'goal')",
+            [itemId, req.auth.user_id]
+        );
+        if (!result.rowCount) throw new HttpError(404, "NOT_FOUND", "Personal route not found");
+        res.json({ arrivalState: result.rows[0].arrival_state || {}, arrivalVersion: result.rows[0].arrival_version || 0 });
+    }));
+
+    app.patch("/api/saved-items/:itemId/arrival", ...protectWrite, asyncRoute(async (req, res) => {
+        const itemId = parseBody(uuidSchema, req.params.itemId);
+        const data = parseBody(arrivalUpdateSchema, req.body);
+        // One indexed, owner-scoped compare-and-swap. No route, money, note or task is overwritten.
+        const result = await database.query(
+            `UPDATE saved_items SET arrival_state = $1, arrival_version = arrival_version + 1
+             WHERE id = $2 AND user_id = $3 AND arrival_version = $4 AND item_type = 'route'
+               AND item_key IN ('personal:study', 'personal:work', 'personal:move', 'personal:travel')
+               AND item_key = 'personal:' || (metadata->>'goal')
+             RETURNING *`,
+            [data.arrivalState, itemId, req.auth.user_id, data.arrivalVersion]
+        );
+        if (result.rowCount) return res.json({ savedItem: mapSavedItem(result.rows[0]) });
+        const current = await database.query(
+            "SELECT * FROM saved_items WHERE id = $1 AND user_id = $2 AND item_type = 'route' AND item_key IN ('personal:study', 'personal:work', 'personal:move', 'personal:travel') AND item_key = 'personal:' || (metadata->>'goal')",
+            [itemId, req.auth.user_id]
+        );
+        if (!current.rowCount) throw new HttpError(404, "NOT_FOUND", "Personal route not found");
+        return res.status(409).json({ error: { code: "ARRIVAL_CONFLICT", message: "Arrival details changed in another session" } });
     }));
 
     app.patch("/api/saved-items/:itemId", ...protectWrite, asyncRoute(async (req, res) => {

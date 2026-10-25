@@ -103,6 +103,7 @@ function setPlannerView(view, focus = false) {
     plannerText("plannerViewDescription", accountT(`${view}Description`, { name: accountState.user?.displayName || "" }));
     if (accountState.user) history.replaceState(null, "", `${location.pathname}${location.search}#${view}`);
     if (focus) plannerEl("plannerViewTitle").focus();
+    window.JSGAccountArrival?.heading();
 }
 
 function switchAuthTab(tab, focus = false) {
@@ -170,6 +171,7 @@ function renderPlannerOverview() {
     plannerEl("overviewTaskProgress").title = accountT("nextScope");
     plannerEl("checklistProgress").value = accountState.checklistItems.length ? accountState.checklistItems.filter(task => task.completed).length / accountState.checklistItems.length * 100 : 0;
     window.JSGAccountDashboard?.render();
+    window.JSGAccountArrival?.render();
 }
 
 function renderRecentSaved() {
