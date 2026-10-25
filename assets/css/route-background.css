@@ -1,0 +1,37 @@
+/* One static backdrop for every question and result, independent of the chosen path. */
+html body.site-refresh.personal-route-page {
+  --route-landscape-shade: linear-gradient(90deg,#eef1f9e6,#eef1f9e0 48%,#eef1f9b8),linear-gradient(0deg,#eef1f980,transparent 75%);
+  isolation: isolate;
+  background: #eff0f8;
+}
+html[data-theme="dark"] body.site-refresh.personal-route-page {
+  --route-landscape-shade: linear-gradient(90deg,#081326a6,#0b1731b8 44%,#101b3080),linear-gradient(0deg,#081326a6,transparent 75%);
+  background: #0d162b;
+}
+/* Opaque decorative art remains visible with reduced transparency; the form
+   keeps its existing solid surfaces. Do not stretch the image over the form. */
+html body.site-refresh.personal-route-page::before {
+  all: initial;
+  content: "";
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-color: #0d162b;
+  background-image: var(--route-landscape-shade),url("../images/home/japan-dusk-v1.webp");
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+}
+@media(max-width:600px) {
+  html body.site-refresh.personal-route-page::before { background-position: 68% center; }
+  html[data-theme="dark"] body.site-refresh.personal-route-page { --route-landscape-shade: linear-gradient(180deg,#081326a6,#081326bf 48%,#0813268c); }
+}
+@media(forced-colors:active) {
+  html body.site-refresh.personal-route-page { background: Canvas; }
+  html body.site-refresh.personal-route-page::before { display: none; }
+}
+@media print {
+  html body.site-refresh.personal-route-page::before { display: none; }
+}
