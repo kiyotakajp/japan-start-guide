@@ -529,6 +529,7 @@ function setFormBusy(form, busy) {
 }
 
 function showLoggedOut() {
+    window.JSGAccountNeighborhood?.reset();
     window.JSGAccountArrival?.reset();
     window.JSGSavedNotes?.reset();
     accountElements.savedList.replaceChildren();

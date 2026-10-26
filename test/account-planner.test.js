@@ -7,6 +7,36 @@ const html = await readFile(new URL("../account.html", import.meta.url), "utf8")
 const sources = await Promise.all(["script", "planner-model", "guide-catalog", "institution-data", "college-data", "school-fees", "school-profiles", "tuition-estimate", "housing-data", "housing-guide", "study-plan", "route-budget", "study-continuation", "work-explorer", "work-guide", "study-career", "account-visuals", "trip-rates", "trip-budget", "trip-plan", "work-budget", "work-plan", "account-route", "account-housing", "account-dashboard", "account-planner", "saved-notes", "account"].map((name) => readFile(new URL(`../assets/js/${name}.js`, import.meta.url), "utf8")));
 const tick = async () => { for (let i = 0; i < 4; i++) await new Promise(setImmediate); };
 const arrivalSources = await Promise.all(["arrival-model", "account-arrival"].map(name => readFile(new URL(`../assets/js/${name}.js`, import.meta.url), "utf8")));
+const neighborhoodSources = await Promise.all(["campus-access", "school-neighborhood-model", "account-neighborhood"].map(name => readFile(new URL(`../assets/js/${name}.js`, import.meta.url), "utf8")));
+
+test("school neighbourhood integrates with account navigation, saved stages, arrival mode and sign-out without writes", async t => {
+    const ctx=await fixture(t,{empty:true});const {w,document:d,calls}=ctx;
+    const route=addPersonalRoute(ctx);
+    route.metadata.answers.studyPlan.continuation={enabled:true,type:"college",school:"college-2",city:"Osaka",months:24,start:"2029-04"};
+    route.arrivalState={enabled:true,arrivalDate:"2026-10-20",accommodationAddress:"Shinsaibashi Station, Osaka, Japan",schoolAddress:"",contactNote:""};
+    w.testAccount.renderAccount();
+    const before=JSON.stringify(w.testAccount.state),writes=calls.filter(call=>["POST","PATCH","DELETE"].includes(call.method)).length;
+    const entry=d.querySelector('[data-route-focus="neighborhood"]');assert.equal(entry.getAttribute("href"),"#neighborhood");
+    await new Promise((resolve,reject)=>{
+        const timeout=setTimeout(()=>reject(new Error("Neighbourhood navigation did not update the hash")),3000);
+        w.addEventListener("hashchange",()=>{clearTimeout(timeout);resolve();},{once:true});entry.click();
+    });
+    assert.equal(d.getElementById("view-neighborhood").hidden,false);
+    w.testAccount.setPlannerView("overview");
+    d.querySelector('[data-arrival-focus="neighborhood"]').click();
+    assert.equal(d.getElementById("view-neighborhood").hidden,false);assert.equal(d.getElementById("plannerViewTitle").textContent,"Район школы");
+    assert.equal(d.getElementById("plannerMore").open,true);assert.equal(d.getElementById("plannerSectionSelect").value,"neighborhood");
+    assert.equal(d.querySelector('[data-view="neighborhood"]').getAttribute("aria-current"),"page");assert.equal(w.location.hash,"#neighborhood");
+    const campus=d.querySelector('[data-neighborhood-focus="campus"]');assert.equal(campus.value,"");
+    campus.value="minsai-tenjingawa";campus.dispatchEvent(new w.Event("change"));
+    assert.equal(d.querySelector('[data-neighborhood-focus="campus-map"]').disabled,false);
+    const stage=d.querySelector('[data-neighborhood-focus="stage"]');stage.value="next:college-2:Osaka";stage.dispatchEvent(new w.Event("change"));
+    assert.match(d.getElementById("schoolNeighborhood").textContent,/HAL Osaka/);assert.equal(d.querySelector('[data-neighborhood-focus="campus"]').value,"hal-osaka");
+    d.querySelector('[data-neighborhood-focus="import-housing"]').click();assert.equal(d.querySelector('[data-neighborhood-focus="origin"]').value,"Shinsaibashi Station, Osaka, Japan");
+    for(const lang of ["en","jp"]) {w.testAccount.changeLanguage(lang);assert.doesNotMatch(d.getElementById("schoolNeighborhood").textContent,/[А-Яа-яЁё]/);assert.notEqual(d.getElementById("plannerViewTitle").textContent,"Район школы");}
+    assert.equal(JSON.stringify(w.testAccount.state),before);assert.equal(calls.filter(call=>["POST","PATCH","DELETE"].includes(call.method)).length,writes);
+    d.getElementById("logoutBtn").click();await tick();assert.equal(d.getElementById("schoolNeighborhood").textContent,"");assert.equal(d.getElementById("accountDashboard").hidden,true);assert.deepEqual(ctx.errors,[]);
+});
 
 test("arrival mode integrates with the real account runtime, route selector, checklist and logout", async t => {
     const ctx = await fixture(t,{empty:true}); const {w,document:d,data,calls} = ctx;
@@ -798,7 +828,7 @@ async function fixture(t, { signedIn = true, empty = false, failLoad = false, sa
         else if (!path.startsWith("/api/auth/")) throw new Error(`Unexpected API request: ${method} ${path}`);
         return { ok: status < 400, status, json: async () => structuredClone(result) };
     };
-    w.eval(sources.join("\n;\n") + "\n;\n" + arrivalSources.join("\n;\n") + "\nwindow.testAccount = { get state() { return accountState; }, get translations() { return translations; }, changeLanguage, renderAccount, loadAccountData, setPlannerView, exportPlannerEntries, requestedAccountContinuation };\n");
+    w.eval(sources.join("\n;\n") + "\n;\n" + arrivalSources.join("\n;\n") + "\n;\n" + neighborhoodSources.join("\n;\n") + "\nwindow.testAccount = { get state() { return accountState; }, get translations() { return translations; }, changeLanguage, renderAccount, loadAccountData, setPlannerView, exportPlannerEntries, requestedAccountContinuation };\n");
     await tick();
     assert.deepEqual(errors, []);
     return { w, document: w.document, calls, data, user, errors, retry: () => { failure = false; }, submit: async (id) => { w.document.getElementById(id).dispatchEvent(new w.Event("submit", { bubbles: true, cancelable: true })); await tick(); } };

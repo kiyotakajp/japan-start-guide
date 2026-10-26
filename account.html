@@ -19,6 +19,7 @@
 <link rel="stylesheet" href="assets/css/housing-guide.css?v=housing-costs-v2">
     <link rel="stylesheet" href="assets/css/account-visuals.css?v=account-actions-v2">
     <link rel="stylesheet" href="assets/css/account-arrival.css?v=arrival-v1">
+    <link rel="stylesheet" href="assets/css/account-neighborhood.css?v=neighborhood-v1">
     <link rel="stylesheet" href="assets/css/account-workspace.css?v=life-tools-v1">
 <meta name="theme-color" content="#f4f6fc">
 </head>
@@ -173,7 +174,7 @@
             <aside class="planner-sidebar">
                 <div class="planner-brand"><span class="planner-mark" aria-hidden="true">日</span><div>Japan Start<small data-i18n="plannerSubtitle">Мой путь в Японию</small></div></div>
                 <label class="account-field planner-mobile-nav"><span data-i18n="plannerNavigation">Разделы кабинета</span><select id="plannerSectionSelect">
-                    <option value="overview" data-i18n="viewOverview">Мой план</option><option value="budget" data-i18n="viewBudget">Бюджет</option><option value="tasks" data-i18n="viewTasks">Мои дела</option><option value="documents" data-i18n="viewDocuments">Документы</option><option value="housing" data-i18n="viewHousing">Жильё и переезд</option><option value="saved" data-i18n="viewSaved">Сохранённое</option><option value="profile" data-i18n="viewProfile">Настройки</option>
+                    <option value="overview" data-i18n="viewOverview">Мой план</option><option value="budget" data-i18n="viewBudget">Бюджет</option><option value="tasks" data-i18n="viewTasks">Мои дела</option><option value="documents" data-i18n="viewDocuments">Документы</option><option value="housing" data-i18n="viewHousing">Жильё и переезд</option><option value="neighborhood" data-i18n="viewNeighborhood">Район школы</option><option value="saved" data-i18n="viewSaved">Сохранённое</option><option value="profile" data-i18n="viewProfile">Настройки</option>
                 </select></label>
                 <nav class="planner-nav" data-i18n-aria-label="plannerNavigation" aria-label="Разделы кабинета">
                     <button type="button" data-view="overview" aria-current="page" aria-controls="view-overview"><span aria-hidden="true">▦</span><span data-i18n="viewOverview">Обзор</span></button>
@@ -185,6 +186,7 @@
                 </nav>
                 <details class="planner-more" id="plannerMore"><summary data-i18n="moreTools">Ещё</summary><nav class="planner-nav" data-i18n-aria-label="moreTools" aria-label="Ещё">
                     <button type="button" data-view="housing" aria-controls="view-housing"><span aria-hidden="true">⌂</span><span data-i18n="viewHousing">Жильё и переезд</span></button>
+                    <button type="button" data-view="neighborhood" aria-controls="view-neighborhood"><span aria-hidden="true">⌖</span><span data-i18n="viewNeighborhood">Район школы</span></button>
                 </nav></details>
                 <div class="planner-sidebar-bottom"><a href="map.html" class="planner-link" data-i18n="mapExploreLink">Карта возможностей →</a><p class="planner-sidebar-note" data-i18n="cloudStorageNote">Твои планы сохраняются в аккаунте и доступны на других устройствах.</p><a href="index.html" class="planner-link" data-i18n="backToGuide">← К путеводителю</a></div>
                 <div class="dashboard-sidebar-art"><img src="assets/images/home/japan-dusk-v1.webp" width="1536" height="1024" alt="" loading="lazy"><p data-i18n="dashboardJourney">Твоя Япония начинается здесь</p></div>
@@ -314,6 +316,7 @@
                     </article>
                 </section>
                 <section class="planner-view" id="view-housing" aria-labelledby="plannerViewTitle" hidden><div id="housingPreparation"></div></section>
+                <section class="planner-view" id="view-neighborhood" aria-labelledby="plannerViewTitle" hidden><div id="schoolNeighborhood"></div></section>
                 <section class="planner-view" id="view-tasks" aria-labelledby="plannerViewTitle" hidden>
                     <article class="account-panel planner-card">
                         <div class="planner-card-head"><div><h2 data-i18n="checklistTitle">Личный чек-лист</h2><p id="checklistProgressText"></p></div><span class="account-counter" id="checklistCount">0/0</span></div>
@@ -395,15 +398,18 @@
 <script src="assets/js/work-budget.js?v=work-plan-v1"></script>
 <script src="assets/js/work-readiness.js?v=work-language-gate-v1"></script>
 <script src="assets/js/work-plan.js?v=clear-result-v1"></script>
-<script src="assets/js/account-route.js?v=route-progress-v2"></script>
+<script src="assets/js/account-route.js?v=neighborhood-v1"></script>
 <script src="assets/js/account-housing.js?v=account-helper-v1"></script>
 <script src="assets/js/account-dashboard.js?v=route-progress-v2"></script>
 <script src="assets/js/account-guide-tools.js?v=life-tools-v1"></script>
 <script src="assets/js/arrival-model.js?v=arrival-v1"></script>
-<script src="assets/js/account-arrival.js?v=arrival-v1"></script>
-<script src="assets/js/account-planner.js?v=life-tools-v1"></script>
+<script src="assets/js/account-arrival.js?v=neighborhood-v1"></script>
+<script src="assets/js/campus-access.js?v=neighborhood-v1"></script>
+<script src="assets/js/school-neighborhood-model.js?v=neighborhood-v1"></script>
+<script src="assets/js/account-neighborhood.js?v=neighborhood-v1"></script>
+<script src="assets/js/account-planner.js?v=neighborhood-v1"></script>
 <script src="assets/js/saved-notes.js?v=saved-notes-v1"></script>
-<script src="assets/js/account.js?v=trip-account-v1"></script>
+<script src="assets/js/account.js?v=neighborhood-v1"></script>
 <script src="assets/js/site-ui.js?v=sakura-header-v1"></script>
 <script src="assets/js/visitor-tools.js?v=currency-session-v1"></script>
 </body>

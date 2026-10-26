@@ -164,7 +164,13 @@
             routes.forEach(item=> { const option = el("option",item.title); option.value = item.itemKey; option.selected = item.id === route.id; select.append(option); });
             select.addEventListener("change",()=>JSGAccountRoute.selectRoute(select.value)); choose.append(select); routeBar.append(choose);
             const location = el("div"); location.append(el("small",copy.city),el("strong",model.city)); routeBar.append(location);
-            if (model.schoolName) { const school = el("div"); school.append(el("small",copy.school),el("strong",model.schoolName)); if (model.schoolUrl) school.append(link(copy.official,model.schoolUrl)); school.append(el("small",copy.schoolHint)); routeBar.append(school); }
+            if (model.schoolName) {
+                const school = el("div"); school.append(el("small",copy.school),el("strong",model.schoolName));
+                if (model.schoolUrl) school.append(link(copy.official,model.schoolUrl));
+                school.append(el("small",copy.schoolHint));
+                if (window.JSGAccountNeighborhood) school.append(button(JSGAccountNeighborhood.label(),()=>JSGAccountNeighborhood.open(),"neighborhood","btn btn-secondary account-neighborhood-entry"));
+                routeBar.append(school);
+            }
             host.append(routeBar);
             const columns = el("div","","arrival-columns"), main = el("div","","arrival-main"), side = el("aside","","arrival-side");
             const tasks = el("section","","arrival-card arrival-tasks"); tasks.append(el("h3",copy.tasks));

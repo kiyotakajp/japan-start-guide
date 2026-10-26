@@ -88,22 +88,23 @@ const plannerText = (id, text) => { plannerEl(id).textContent = text; };
 
 function setPlannerView(view, focus = false) {
     if (view === "preparation") view = "tasks"; // Keep older shared video links useful.
-    if (!["overview", "budget", "tasks", "documents", "housing", "saved", "profile"].includes(view)) view = "overview";
+    if (!["overview", "budget", "tasks", "documents", "housing", "neighborhood", "saved", "profile"].includes(view)) view = "overview";
     plannerUi.view = view;
-    plannerEl("plannerMore").open = view === "housing";
+    plannerEl("plannerMore").open = ["housing","neighborhood"].includes(view);
     plannerEl("plannerSectionSelect").value = view;
     document.querySelectorAll(".planner-view").forEach((section) => { section.hidden = section.id !== `view-${view}`; });
     document.querySelectorAll(".planner-nav [data-view]").forEach((button) => {
         if (button.dataset.view === view) button.setAttribute("aria-current", "page");
         else button.removeAttribute("aria-current");
     });
-    const titleKey = { overview: "viewOverview", budget: "viewBudget", tasks: "viewTasks", documents: "viewDocuments", housing: "viewHousing", saved: "viewSaved", profile: "viewProfile" }[view];
+    const titleKey = { overview: "viewOverview", budget: "viewBudget", tasks: "viewTasks", documents: "viewDocuments", housing: "viewHousing", neighborhood: "viewNeighborhood", saved: "viewSaved", profile: "viewProfile" }[view];
     plannerEl("plannerViewTitle").dataset.i18n = titleKey;
     plannerText("plannerViewTitle", accountT(titleKey));
     plannerText("plannerViewDescription", accountT(`${view}Description`, { name: accountState.user?.displayName || "" }));
     if (accountState.user) history.replaceState(null, "", `${location.pathname}${location.search}#${view}`);
     if (focus) plannerEl("plannerViewTitle").focus();
     window.JSGAccountArrival?.heading();
+    if (view === "neighborhood") window.JSGAccountNeighborhood?.render();
 }
 
 function switchAuthTab(tab, focus = false) {
@@ -172,6 +173,7 @@ function renderPlannerOverview() {
     plannerEl("checklistProgress").value = accountState.checklistItems.length ? accountState.checklistItems.filter(task => task.completed).length / accountState.checklistItems.length * 100 : 0;
     window.JSGAccountDashboard?.render();
     window.JSGAccountArrival?.render();
+    window.JSGAccountNeighborhood?.render();
 }
 
 function renderRecentSaved() {

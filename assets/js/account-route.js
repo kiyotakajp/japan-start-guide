@@ -179,6 +179,11 @@
         const edit = text("a", study ? c.edit : c.open, "btn btn-primary");
         edit.href = `personal-route.html?saved=${m.goal}${study ? "&edit=study" : ""}#result`;
         edit.dataset.routeFocus = "edit"; destinationCopy.append(edit);
+        if (study && window.JSGAccountNeighborhood) {
+            const nearby = text("a", JSGAccountNeighborhood.label(), "btn btn-secondary account-neighborhood-entry");
+            nearby.href = "#neighborhood"; nearby.dataset.routeFocus = "neighborhood";
+            destinationCopy.append(nearby);
+        }
         const estimate = document.createElement("details"); estimate.className = "planner-disclosure"; estimate.dataset.routeSection = "estimate"; estimate.open = Boolean(expanded.get("estimate"));
         const estimateSummary = text("summary", v.details); estimateSummary.dataset.routeFocus = "estimate"; estimate.append(estimateSummary);
         if (budget && Number.isFinite(budget.total)) {
