@@ -9,6 +9,18 @@ const l = (ru: string, en: string, jp: string): Localized => ({ ru, en, jp });
 
 // Curated navigation synonyms, not inferred legal/medical equivalences.
 export const searchTopics: readonly SearchTopic[] = [
+  { id: 'commuter-passes', title: l('Проездные и транспорт', 'Commuter passes', '通学定期券'), query: l('проездной', 'commuter pass', '通学定期券'),
+    aliases: ['проездной', 'проездные', 'проездного', 'тэйки', 'тейки', 'тэйкикэн', 'teikiken', 'commuter pass', '通学定期券', '定期券', 'suica', 'pasmo', 'icoca'],
+    articles: ['commuter-passes'], tools: [] },
+  { id: 'student-discounts', title: l('Скидки студентам', 'Student discounts', '学生割引'), query: l('скидки студентам', 'student discounts', '学割'),
+    aliases: ['студенческие скидки', 'скидки студентам', 'спотифай', 'spotify', 'убер', 'uber', 'prime student', 'student discounts', '学割', '学生割引'],
+    articles: ['student-discounts'], tools: [] },
+  { id: 'loyalty-points', title: l('Бонусные карты и баллы', 'Loyalty points', 'ポイントカード'), query: l('бонусные карты', 'loyalty points', 'ポイントカード'),
+    aliases: ['бонусные карты', 'бонусная карта', 'баллы', 'баллов', 'поинты', 'поинтов', 'rakuten', 'ракутен', 'ponta', 'понта', 'paypay', 'пейпей', 'dポイント', 'vポイント', 'ポイントカード', 'loyalty points'],
+    articles: ['loyalty-points'], tools: [] },
+  { id: 'bank-accounts-cards', title: l('Банки, дебетовые и кредитные карты', 'Bank accounts and cards', '銀行口座とカード'), query: l('банковский счёт', 'bank account', '銀行口座'),
+    aliases: ['банковский счёт', 'банковский счет', 'открыть счёт', 'открыть счет', 'кредитка', 'кредитную карту', 'дебетовая карта', 'дебетовую', 'ючо', 'юучо', 'bank account', 'credit card', 'debit card', '銀行口座', 'クレジットカード', 'デビットカード', 'ゆうちょ'],
+    articles: ['bank-accounts-cards'], tools: [] },
   { id: 'insurance', title: l('Медицинская страховка', 'Health insurance', '医療保険'), query: l('медстраховка', 'health insurance', '健康保険'),
     aliases: ['медстраховка', 'медстраховку', 'медстраховки', 'медстрахование', 'страховка', 'страховки', 'страховку', 'страхование', 'hoken', 'health insurance', '健康保険', '国保'],
     articles: ['insurance-pension'], tools: [] },

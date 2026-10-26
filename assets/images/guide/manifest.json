@@ -154,6 +154,30 @@
       "file": "leaving-japan-v3.webp",
       "prompt": "Use case: stylized-concept. Asset type: ONE original editorial image for a Japan Start Guide article card, NOT a website screenshot. Wide panoramic 3:1 composition. Style: refined soft semi-realistic digital painting, airy and calm, clear large forms, subtle natural textures, soft daylight with gentle lavender shadows and a restrained warm blush accent; complementary to a navy website. Not anime, not cartoon, no dramatic neon or heavy darkness. A single coherent scene with one unmistakable subject for the stated topic. Framing: horizontal composition, main subject completely inside the central 70% width and central 65% height so a 2.4:1 or 2.65:1 card crop preserves it; generous breathing room, all faces if any comfortably within frame. Background simplified, readable at 350px width. No collage, no borders, no embedded UI, no watermarks, logos, flags, official crests, approval stamps or readable document text. No gratuitous Fuji/pagoda/sakura motifs. Subject and scene: Closing obligations before permanently leaving Japan. A neatly packed suitcase lying open with organized packing cubes beside a nearly empty Japanese apartment doorway; a key ring and plain final-bills folder rest on a low console. Wide peaceful scene with afternoon light and plenty of space, readiness to hand back the home. No people, no hands, no photographs, no text, no airplane or tourist monument. Absolutely no written words or lettering anywhere in the image, including walls, books, signs and screens.",
       "generated": "2026-10-15"
+    },
+    {
+      "id": "commuter-passes",
+      "file": "commuter-passes-v3.webp",
+      "prompt": "Use case: stylized-concept. Asset type: Japan Start Guide article cover, one original editorial illustration. Wide panoramic 3:1 composition, landscape 1536x512 or equivalent. Refined soft semi-realistic digital painting, calm airy light, large clear forms, gentle lavender shadows, navy and restrained blush-pink accents matching a Japanese guide website. Central 70% crop-safe subject, generous margins. Not a website screenshot. No text, numbers, brand logos, personal information, watermark, borders or panels. A Japanese suburban rail station in soft morning light. A neat train behind a modern ticket gate; an unbranded pale-blue transit pass rests on the gate reader in the central foreground. Cherry blossoms outside the station. No people.",
+      "generated": "2026-10-26"
+    },
+    {
+      "id": "student-discounts",
+      "file": "student-discounts-v3.webp",
+      "prompt": "Use case: stylized-concept. Asset type: Japan Start Guide article cover, one original editorial illustration. Wide panoramic 3:1 composition, landscape 1536x512 or equivalent. Refined soft semi-realistic digital painting, calm airy light, large clear forms, gentle lavender shadows, navy and restrained blush-pink accents matching a Japanese guide website. Central 70% crop-safe subject, generous margins. Not a website screenshot. No text, numbers, brand logos, personal information, watermark, borders or panels. A student study desk beside a sunlit Japanese campus window with cherry blossoms. Central grouping of headphones resting beside a closed notebook, a simple unbranded student card with only abstract shapes, and a smartphone with a music-note symbol. Editorial still life about student benefits. No people.",
+      "generated": "2026-10-26"
+    },
+    {
+      "id": "loyalty-points",
+      "file": "loyalty-points-v3.webp",
+      "prompt": "Use case: stylized-concept. Asset type: Japan Start Guide article cover, one original editorial illustration. Wide panoramic 3:1 composition, landscape 1536x512 or equivalent. Refined soft semi-realistic digital painting, calm airy light, large clear forms, gentle lavender shadows, navy and restrained blush-pink accents matching a Japanese guide website. Central 70% crop-safe subject, generous margins. Not a website screenshot. No text, numbers, brand logos, personal information, watermark, borders or panels. An inviting neighborhood Japanese shop checkout counter. Central still life of a small wallet containing several pastel unbranded loyalty cards, a smartphone with a simple star symbol and a modest shopping bag. Soft daylight and pink blossoms outside. No cash piles, no numbers, no people.",
+      "generated": "2026-10-26"
+    },
+    {
+      "id": "bank-accounts-cards",
+      "file": "bank-accounts-cards-v3.webp",
+      "prompt": "Use case: stylized-concept. Asset type: Japan Start Guide article cover, one original editorial illustration. Wide panoramic 3:1 composition, landscape 1536x512 or equivalent. Refined soft semi-realistic digital painting, calm airy light, large clear forms, gentle lavender shadows, navy and restrained blush-pink accents matching a Japanese guide website. Central 70% crop-safe subject, generous margins. Not a website screenshot. No text, numbers, brand logos, personal information, watermark, borders or panels. A calm contemporary Japanese bank consultation desk by a window. Central still life of two unbranded matte payment cards, a plain passbook with no writing and a pen, with an ATM softly suggested in the background. Pale lavender, slate blue and warm blush light. No currency piles, no people, no official seals.",
+      "generated": "2026-10-26"
     }
   ]
 }

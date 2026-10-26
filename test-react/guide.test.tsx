@@ -17,6 +17,8 @@ import { resumeFiles, resumeDownloadCopy } from '../frontend/guide/ResumeDownloa
 import { visaGuideIds, visaTopics, visaHubCopy, isVisaTopic, type VisaTopic } from '../frontend/guide/visa-taxonomy';
 import { visaEntries } from '../frontend/guide/visa-content';
 import { visaChecked, visaSources } from '../frontend/guide/visa-model';
+import { everydayGuides, everydayReading } from '../frontend/guide/everyday-content';
+import { everydayChecked, type EverydayId } from '../frontend/guide/everyday-model';
 
 const dom = new JSDOM('<!doctype html><html><head><title></title></head><body></body></html>', { url: 'https://guide.example/guide.html', pretendToBeVisual: true, virtualConsole: new VirtualConsole() });
 const w = dom.window;
@@ -45,7 +47,7 @@ test('all guides have distinct IDs, complete localized copy, assets, dates and o
     for (const source of guide.sources) {
       const url = new URL(source.url);
       assert.equal(url.protocol, 'https:');
-      assert.ok(['www.studyinjapan.go.jp', 'www.jlpt.jp', 'www.jasso.go.jp', 'www.mofa.go.jp', 'www.moj.go.jp', 'www.fsa.go.jp', 'www.mhlw.go.jp', 'www.hellowork.mhlw.go.jp', 'www.check-roudou.mhlw.go.jp', 'sbibankllc.ru', 'www.jp-bank.japanpost.jp', 'www.nta.go.jp', 'www.ru.emb-japan.go.jp', 'www.ssw.go.jp', 'www.nenkin.go.jp', 'www.foreign.city.shinjuku.lg.jp', 'www.city.shinjuku.lg.jp', 'www.kyoukaikenpo.or.jp', 'studyinjapan.go.jp', 'www.iryou.teikyouseido.mhlw.go.jp', 'kakarikata.mhlw.go.jp', 'www.gov-online.go.jp', 'www.jda.or.jp', 'www.city.shibuya.tokyo.jp'].includes(url.hostname));
+      assert.ok(['www.studyinjapan.go.jp', 'www.jlpt.jp', 'www.jasso.go.jp', 'www.mofa.go.jp', 'www.moj.go.jp', 'www.fsa.go.jp', 'www.mhlw.go.jp', 'www.hellowork.mhlw.go.jp', 'www.check-roudou.mhlw.go.jp', 'sbibankllc.ru', 'www.jp-bank.japanpost.jp', 'www.nta.go.jp', 'www.ru.emb-japan.go.jp', 'www.ssw.go.jp', 'www.nenkin.go.jp', 'www.foreign.city.shinjuku.lg.jp', 'www.city.shinjuku.lg.jp', 'www.kyoukaikenpo.or.jp', 'studyinjapan.go.jp', 'www.iryou.teikyouseido.mhlw.go.jp', 'kakarikata.mhlw.go.jp', 'www.gov-online.go.jp', 'www.jda.or.jp', 'www.city.shibuya.tokyo.jp', 'www.jreast.co.jp', 'www.jr-odekake.net', 'www.tokyometro.jp', 'media.jreast.co.jp', 'www.spotify.com', 'support.spotify.com', 'www.uber.com', 'www.aboutamazon.jp', 'support.apple.com', 'www.apple.com', 'pointcard.rakuten.co.jp', 'ichiba.faq.rakuten.net', 'dpoint.docomo.ne.jp', 't-point.tsite.jp', 'www.ponta.jp', 'faq.ponta.jp', 'paypay.ne.jp', 'qa.smbc.co.jp', 'www.sbishinseibank.co.jp', 'www.jcb.co.jp', 'www.smbc.co.jp', 'faq.jp-bank.japanpost.jp', 'www.j-credit.or.jp'].includes(url.hostname));
     }
   }
 });
@@ -319,6 +321,60 @@ test('money guide saves with its own allowlisted identifier and no sensitive fie
     itemType: 'study', itemKey: 'guide:money-from-russia', title: moneyGuide.title.ru,
     metadata: {kind:'guide', note:moneyGuide.summary.ru, guideId:moneyGuide.id},
   });
+});
+
+test('everyday deep links, translations, table structure and source navigation work for all four articles', async () => {
+  for (const guide of everydayGuides) {
+    w.history.replaceState(null, '', `/guide.html#${guide.id}`);
+    const view = render(<App page="guide" />);
+    const reading = everydayReading[guide.id as EverydayId];
+    for (const language of ['ru', 'en', 'jp'] as const) {
+      fireEvent.click(view.getByRole('button', { name: {ru:'Русский',en:'English',jp:'日本語'}[language] }));
+      assert.equal(view.getByRole('heading', { level: 1 }).textContent, guide.title[language]);
+      assert.equal(view.container.querySelector('time')?.dateTime, everydayChecked);
+      assert.equal(view.container.querySelectorAll('.guide-reference-section').length, 4);
+      assert.equal(view.container.querySelectorAll('.guide-table').length, reading.sections.filter(section => section.table).length);
+      assert.equal(view.getByRole('link', { name: new RegExp(guide.action.title[language]) }).getAttribute('href'), 'account.html#saved');
+      for (const section of reading.sections) {
+        fireEvent.click(view.getByRole('button', { name: section.title[language] }));
+        assert.equal(w.document.activeElement?.id, `guide-section-${section.id}`);
+        assert.equal(w.location.hash, `#${guide.id}`);
+      }
+      for (const link of view.container.querySelectorAll<HTMLAnchorElement>('.guide-section-sources a')) {
+        assert.equal(new URL(link.href).protocol, 'https:');
+        assert.equal(link.target, '_blank');
+        assert.match(link.rel, /noopener/);
+        assert.match(link.rel, /noreferrer/);
+      }
+    }
+    view.unmount();
+  }
+});
+
+test('everyday saves use the existing authenticated CSRF flow and contain only guide metadata', async () => {
+  const requests: {url: string; options: RequestInit | undefined}[] = [];
+  globalThis.fetch = async (url, options) => {
+    requests.push({url: String(url), options});
+    return String(url) === '/api/auth/me' ? json({user:{},csrfToken:'everyday-test'}) : json({savedItem:{}}, 201);
+  };
+  for (const guide of everydayGuides) for (const language of ['ru', 'en', 'jp'] as const) {
+    assert.equal(await saveGuide(guide, language), 'saved');
+    const auth = requests.at(-2)!;
+    const saved = requests.at(-1)!;
+    assert.equal(auth.url, '/api/auth/me');
+    assert.equal(auth.options?.cache, 'no-store');
+    assert.equal(saved.url, '/api/saved-items');
+    assert.equal(saved.options?.credentials, 'same-origin');
+    assert.equal(new Headers(saved.options?.headers).get('X-CSRF-Token'), 'everyday-test');
+    assert.deepEqual(JSON.parse(String(saved.options?.body)), {
+      itemType:'study', itemKey:`guide:${guide.id}`, title:guide.title[language],
+      metadata:{kind:'guide',note:guide.summary[language],guideId:guide.id},
+    });
+  }
+  let unauthorizedRequests = 0;
+  globalThis.fetch = async () => { unauthorizedRequests++; return json({}, 401); };
+  for (const guide of everydayGuides) assert.equal(await saveGuide(guide, 'ru'), 'login');
+  assert.equal(unauthorizedRequests, 4, 'Never POST a saved item after an unauthenticated response');
 });
 
 test('exam tables preserve official thresholds and durations', () => {

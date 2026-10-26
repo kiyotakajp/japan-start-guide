@@ -50,3 +50,14 @@ test('article UI and all 17 planning tools remain on-demand, not part of the gui
     assert.ok(!css.some(file => /guide-/.test(file)), `${name} must not load guide/tool styles`);
   }
 });
+
+test('everyday reference data is split from the guide UI and never loaded by unrelated pages', async () => {
+  const { manifest } = await measureFrontend();
+  const entry = Object.entries(manifest).find(([, chunk]) => /^assets\/everyday-guides-[^/]+\.js$/.test(chunk.file));
+  assert.ok(entry, 'Everyday reference data needs its own cacheable chunk');
+  const [key, chunk] = entry;
+  const source = await readFile(`dist/client/${chunk.file}`, 'utf8');
+  for (const id of ['commuter-passes', 'student-discounts', 'loyalty-points', 'bank-accounts-cards']) assert.ok(source.includes(id));
+  assert.ok(staticChunks(manifest, pageEntries.guide).has(key), 'Full-text guide search still has the new data');
+  for (const page of ['home', 'services', 'map']) assert.ok(!staticChunks(manifest, pageEntries[page]).has(key), page);
+});

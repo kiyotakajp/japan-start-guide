@@ -8,6 +8,7 @@ import { salaryResult, attendanceResult, emptySalary, sampleSalary, snapshotValu
 import { loadSnapshot, saveSnapshot, saveTasks } from '../frontend/guide/practical-api';
 import { practicalIds } from '../frontend/guide/practical-model';
 import { practicalEntries } from '../frontend/guide/practical-content';
+import { everydayEntries } from '../frontend/guide/everyday-content';
 import { insuranceDirection } from '../frontend/guide/PracticalTools';
 import { taskTemplates } from '../frontend/guide/practical-tasks';
 
@@ -72,9 +73,11 @@ test('practical deep link and every tool render in all languages without automat
     view.unmount();
   }
 });
-test('life hub deep link shows only six new cards and article returns there', async () => {
+test('life hub lists practical tools and everyday guides and an article returns there', async () => {
   const view = open('life');
-  assert.equal(view.container.querySelectorAll('.guide-card').length, 6);
+  const entries = [...practicalEntries, ...everydayEntries];
+  assert.equal(view.container.querySelectorAll('.guide-card').length, entries.length);
+  for (const entry of entries) assert.equal(view.getByRole('link', {name:entry.title.ru}).getAttribute('href'), `guide.html#${entry.id}`);
   fireEvent.click(view.getByRole('link', {name:practicalEntries[0]!.title.ru}));
   await act(async () => { w.history.replaceState(null, '', '/guide.html#salary'); w.dispatchEvent(new w.HashChangeEvent('hashchange')); });
   assert.equal(view.container.querySelector('.guide-back')?.getAttribute('href'), '#life');
