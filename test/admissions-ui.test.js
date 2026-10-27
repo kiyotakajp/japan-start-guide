@@ -4,11 +4,13 @@ import {readFile} from "node:fs/promises";
 import {JSDOM} from "jsdom";
 
 const sources = await Promise.all(["admissions-model","account-admissions"].map(name=>readFile(new URL(`../assets/js/${name}.js`,import.meta.url),"utf8")));
+const catalogueSources = await Promise.all(["guide-catalog","study-plan"].map(name=>readFile(new URL(`../assets/js/${name}.js`,import.meta.url),"utf8")));
 const tick = async()=> {for(let i=0;i<5;i++) await new Promise(setImmediate);};
-async function fixture(t,{cards=[]}={}) {
+async function fixture(t,{cards=[],catalogue=false}={}) {
     const dom = new JSDOM('<div id="accountAdmissions"></div>',{url:"https://guide.example/account.html#admissions",runScripts:"outside-only",pretendToBeVisual:true}); t.after(()=>dom.window.close());
     const w = dom.window, calls = []; let stored = structuredClone(cards), fail = false, conflict = false, defer;
     w.eval('var translations={ru:{},en:{},jp:{}}, currentLanguage="ru", accountState={user:{id:"owner"},savedItems:[]}, plannerUi={view:"overview"};');
+    if (catalogue) for (const source of catalogueSources) w.eval(source);
     w.confirm = ()=>true;
     w.accountApi = async(path,options={})=> {
         calls.push({path,...structuredClone(options)});
@@ -97,9 +99,70 @@ test("refresh freezes a confirmed-to-discard draft so a save cannot race the rel
 });
 
 test("double submit sends one create and preserves the submitted draft while the response is pending",async t=> {
-    const ctx=await fixture(t);await ctx.open();ctx.click("add");ctx.fill("schoolName","School");ctx.fill("notes","Submitted draft");
+    const ctx=await fixture(t,{catalogue:true});await ctx.open();ctx.click("add");ctx.fill("schoolName","School");ctx.fill("notes","Submitted draft");
     const pending=ctx.defer(), first=ctx.save();await ctx.save();
     const writes=ctx.calls.filter(call=>call.method);assert.equal(writes.length,1);assert.equal(ctx.root.querySelector("textarea").disabled,true);
+    assert.ok([...ctx.root.querySelectorAll('.admissions-catalogue input,.admissions-catalogue select')].every(control=>control.disabled));
     pending.resolve({admission:{id:writes[0].body.id,details:writes[0].body.details,version:0}});await first;await tick();
     assert.equal(ctx.root.querySelector("form"),null);assert.match(ctx.root.textContent,/Submitted draft/);
+});
+
+function pick(ctx,key,value) {
+    const control = ctx.root.querySelector(`[data-admission-focus="catalogue-${key}"]`);
+    control.value=value;control.dispatchEvent(new ctx.w.Event(control.type === "search" ? "input" : "change"));
+}
+
+test("the editor offers the complete site catalogue without saved routes and persists only an explicit campus choice",async t=> {
+    const ctx=await fixture(t,{catalogue:true});await ctx.open();ctx.click("add");
+    assert.equal(ctx.w.accountState.savedItems.length,0);assert.ok(ctx.root.querySelector('[data-admission-focus="catalogue-school"]').options.length>50);
+    assert.equal(ctx.root.querySelector('[name="schoolName"]').value,"");
+    pick(ctx,"type","college");pick(ctx,"city","Kyoto");pick(ctx,"search","KCG");
+    const choices=ctx.root.querySelector('[data-admission-focus="catalogue-school"]').options;
+    assert.equal(choices.length,2);const key=choices[1].value;pick(ctx,"school",key);
+    assert.match(ctx.root.querySelector('[name="schoolName"]').value,/KCG/);assert.equal(ctx.root.querySelector('[name="city"]').value,"Kyoto");
+    assert.match(ctx.root.querySelector('[name="schoolUrl"]').value,/^https:\/\/(?:www\.)?kcg\.ac\.jp/);
+    assert.equal(ctx.root.querySelector('[name="deadlineDate"]').value,"");assert.equal(ctx.calls.filter(call=>call.method).length,0);
+    await ctx.save();assert.equal(ctx.stored().length,1);assert.equal(ctx.stored()[0].details.city,"Kyoto");assert.equal(ctx.stored()[0].details.deadlineDate,null);
+    assert.equal(Object.hasOwn(ctx.stored()[0].details,"picker"),false);
+});
+
+test("catalogue entries cover every school/campus and retain exact campus URLs without changing the source data",async t=> {
+    const ctx=await fixture(t,{catalogue:true}), {w}=ctx, catalog=w.JSGGuideCatalog, schools=w.JSGStudyPlan.schools(catalog);
+    const before=JSON.stringify(catalog.study), rows=w.JSGAdmissions.catalogue(catalog,schools);
+    assert.equal(rows.length,schools.reduce((count,school)=>count+new Set(catalog.schoolCities(school)).size,0));
+    assert.equal(new Set(rows.map(row=>row.key)).size,rows.length);
+    for (const school of schools) for (const city of catalog.schoolCities(school)) {
+        const row=rows.find(row=>row.key === JSON.stringify([school.id,city]));assert.ok(row,`${school.name}: ${city}`);
+        assert.equal(row.schoolName,catalog.campusName(school,city));assert.equal(row.schoolUrl,w.JSGAdmissions.https(catalog.campusUrl(school,city)));
+    }
+    const multi=schools.find(school=>school.name.includes("ISI")&&catalog.schoolCities(school).length>1);assert.ok(multi);
+    await ctx.open();ctx.click("add");
+    for (const city of catalog.schoolCities(multi)) { pick(ctx,"school",JSON.stringify([multi.id,city]));assert.equal(ctx.root.querySelector('[name="city"]').value,city);assert.equal(ctx.root.querySelector('[name="schoolUrl"]').value,w.JSGAdmissions.https(catalog.campusUrl(multi,city))); }
+    assert.equal(JSON.stringify(catalog.study),before);assert.equal(ctx.calls.filter(call=>call.method).length,0);
+});
+
+test("catalogue filters and translations preserve selected school and draft; replacing it is confirmed and does not clear other fields",async t=> {
+    const ctx=await fixture(t,{catalogue:true});await ctx.open();ctx.click("add");
+    const first=JSON.stringify(["college-2","Osaka"]), second=JSON.stringify(["college-0","Kyoto"]);
+    pick(ctx,"school",first);ctx.fill("program","Personal programme");ctx.fill("deadlineDate","2027-01-01");ctx.fill("deadlineSource","School email");ctx.fill("notes","Keep these notes");
+    const name=ctx.root.querySelector('[name="schoolName"]').value;
+    pick(ctx,"city","Kyoto");pick(ctx,"type","college");pick(ctx,"search","not-in-catalogue");
+    assert.equal(ctx.root.querySelector('[name="schoolName"]').value,name);assert.equal(ctx.root.querySelector('[data-admission-focus="catalogue-school"]').value,first);
+    assert.match(ctx.root.querySelector('.admissions-catalogue').textContent,/По этим фильтрам школ нет/);
+    for(const lang of ["en","jp"]) {ctx.w.currentLanguage=lang;ctx.render();assert.equal(ctx.root.querySelector('[data-admission-focus="catalogue-search"]').value,"not-in-catalogue");assert.equal(ctx.root.querySelector('[name="notes"]').value,"Keep these notes");assert.doesNotMatch(ctx.root.querySelector('.admissions-catalogue').textContent,/[А-Яа-яЁё]/);}
+    ctx.w.currentLanguage="ru";ctx.render();pick(ctx,"search","KCG");ctx.w.confirm=()=>false;pick(ctx,"school",second);
+    assert.equal(ctx.root.querySelector('[name="schoolName"]').value,name);
+    ctx.w.confirm=()=>true;pick(ctx,"school",second);
+    for(const [field,value] of [["program","Personal programme"],["deadlineDate","2027-01-01"],["deadlineSource","School email"],["notes","Keep these notes"]]) assert.equal(ctx.root.querySelector(`[name="${field}"]`).value,value);
+    assert.match(ctx.root.querySelector('.admissions-catalogue .admissions-warning').textContent,/Проверь программу/);
+    assert.equal(ctx.calls.filter(call=>call.method).length,0);
+});
+
+test("catalogue search preserves keyboard focus and manual school entry remains available without a catalogue match",async t=> {
+    const ctx=await fixture(t,{catalogue:true});await ctx.open();ctx.click("add");
+    const input=ctx.root.querySelector('[data-admission-focus="catalogue-search"]');input.focus();input.value="Kyoto";input.dispatchEvent(new ctx.w.Event("input"));
+    assert.equal(ctx.w.document.activeElement.dataset.admissionFocus,"catalogue-search");assert.equal(ctx.root.querySelector('[name="schoolName"]').value,"");
+    ctx.fill("schoolName","My other institution");ctx.fill("city","Other city");ctx.fill("schoolUrl","https://school.example/");await ctx.save();
+    assert.equal(ctx.stored()[0].details.schoolName,"My other institution");
+    ctx.click(`edit:${ctx.stored()[0].id}`);assert.equal(ctx.root.querySelector('[name="schoolName"]').value,"My other institution");assert.equal(ctx.root.querySelector('[data-admission-focus="catalogue-school"]').value,"");
 });

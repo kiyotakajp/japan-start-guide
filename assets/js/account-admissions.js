@@ -36,7 +36,7 @@
     }
     function open(value, card = null) {
         if (busy || loading || !loaded || !keepEditor()) return;
-        editor = {id:card?.id || crypto.randomUUID(),version:card?.version ?? null,value:{...value},dirty:false,conflict:false};
+        editor = {id:card?.id || crypto.randomUUID(),version:card?.version ?? null,value:{...value},dirty:false,conflict:false,picker:{type:"",city:"",query:""},schoolChanged:false};
         message = ""; render(); document.getElementById("admissionEditorTitle")?.focus();
     }
     async function save(event) {
@@ -86,10 +86,47 @@
         form.elements.deadlineSource.required = Boolean(editor.value.deadlineDate);
         form.elements.nextAction.required = Boolean(editor.value.nextActionDate);
     }
+    function cataloguePicker() {
+        const box = node("fieldset","","admissions-catalogue admissions-wide"); box.append(node("legend",c().catalogueTitle));
+        const catalog = window.JSGGuideCatalog;
+        const choices = model().catalogue(catalog,window.JSGStudyPlan?.schools(catalog) || []);
+        if (!choices.length) { box.append(node("p",c().catalogueMissing,"planner-muted")); return box; }
+        box.append(node("p",c().catalogueHint,"planner-muted"));
+        const picker = editor.picker, controls = node("div","","admissions-catalogue-filters");
+        const cityLabel = city => catalog.cityLabel(city,currentLanguage);
+        const selectField = (title,key,options,value,action) => {
+            const label = node("label","","account-field"), select = node("select"); label.append(node("span",title)); select.dataset.admissionFocus = key; select.disabled = busy || loading;
+            for (const [value,text] of options) { const option = node("option",text); option.value = value; select.append(option); }
+            select.value = value; select.addEventListener("change",()=>action(select.value)); label.append(select); return label;
+        };
+        controls.append(selectField(c().catalogueType,"catalogue-type",[["",c().catalogueAllTypes],...["language","college","university"].map(type=>[type,c()[type]])],picker.type,value=>{picker.type=value;render();}));
+        controls.append(selectField(c().catalogueCity,"catalogue-city",[["",c().catalogueAllCities],...[...new Set(choices.map(choice=>choice.city))].sort((a,b)=>cityLabel(a).localeCompare(cityLabel(b))).map(city=>[city,cityLabel(city)])],picker.city,value=>{picker.city=value;render();}));
+        const searchLabel = node("label","","account-field"), input = node("input"); searchLabel.append(node("span",c().catalogueSearch)); input.type = "search"; input.maxLength = 180; input.value = picker.query; input.disabled = busy || loading; input.dataset.admissionFocus = "catalogue-search";
+        input.addEventListener("input",()=>{picker.query=input.value;render();}); searchLabel.append(input); controls.append(searchLabel); box.append(controls);
+        const fold = value=>value.toLocaleLowerCase().replace(/ё/g,"е").trim();
+        const filtered = choices.filter(choice=>(!picker.type || choice.type === picker.type) && (!picker.city || choice.city === picker.city) && fold([choice.schoolName,choice.city,cityLabel(choice.city)].join(" ")).includes(fold(picker.query)));
+        const current = choices.find(choice=>choice.schoolName === editor.value.schoolName && choice.city === editor.value.city && choice.schoolUrl === model().https(editor.value.schoolUrl));
+        const label = choice=>[choice.schoolName,cityLabel(choice.city),c()[choice.type]].join(" · ");
+        const options = [["",c().choose],...filtered.map(choice=>[choice.key,label(choice)])];
+        // Filtering is read-only: keep the selected campus visible even outside new filters.
+        if (current && !filtered.includes(current)) options.splice(1,0,[current.key,`${c().catalogueCurrent}: ${label(current)}`]);
+        box.append(selectField(c().catalogueSchool,"catalogue-school",options,current?.key || "",key=> {
+            const chosen = choices.find(choice=>choice.key === key);
+            if (!chosen || busy || loading) {render();return;}
+            const replacing = Boolean(editor.value.schoolName) && ["schoolName","city","schoolUrl"].some(name=>editor.value[name] !== chosen[name]);
+            if (replacing && !window.confirm(c().catalogueReplace)) {render();return;}
+            for (const name of ["schoolName","city","schoolUrl"]) editor.value[name] = chosen[name];
+            editor.dirty = true; editor.schoolChanged = editor.schoolChanged || replacing; render();
+        }));
+        if (!filtered.length) box.append(node("p",c().catalogueEmpty,"planner-muted"));
+        if (editor.schoolChanged) box.append(node("p",c().catalogueChanged,"admissions-warning"));
+        return box;
+    }
     function form() {
         const box = node("section","","admissions-editor admissions-card");
         const heading = node("h2",editor.version === null ? c().newTitle : c().editTitle); heading.id = "admissionEditorTitle"; heading.tabIndex = -1; box.append(heading);
         const el = node("form","","admissions-fields"); el.addEventListener("submit",save);
+        el.append(cataloguePicker());
         for (const [name,type,max] of [["schoolName","text",180],["city","text",120],["program","text",180],["schoolUrl","url",2048],["stage","select"],["deadlineDate","date"],["deadlineSource","text",300],["nextAction","text",240],["nextActionDate","date"],["notes","textarea",2000]]) {
             const fieldEl = field(name,type,max,editor.value[name]);
             if (["deadlineSource","notes","nextAction"].includes(name)) fieldEl.classList.add("admissions-wide");

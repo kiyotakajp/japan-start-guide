@@ -10,6 +10,28 @@ const arrivalSources = await Promise.all(["arrival-model", "account-arrival"].ma
 const neighborhoodSources = await Promise.all(["campus-access", "school-neighborhood-model", "account-neighborhood"].map(name => readFile(new URL(`../assets/js/${name}.js`, import.meta.url), "utf8")));
 const admissionSources = await Promise.all(["admissions-model", "account-admissions"].map(name => readFile(new URL(`../assets/js/${name}.js`, import.meta.url), "utf8")));
 
+test("an empty account can choose and save a catalogue campus directly inside the application editor", async t => {
+    const ctx=await fixture(t,{empty:true}),{w,document:d}=ctx, original=w.fetch, requests=[];let cards=[];
+    w.fetch=async(path,options={})=> {
+        if(!path.startsWith("/api/admissions"))return original(path,options);
+        requests.push({path,...options});
+        if(options.method === "POST") {const body=JSON.parse(options.body);assert.equal(options.headers["X-CSRF-Token"],"csrf-test");cards=[{id:body.id,details:body.details,version:0}];return {ok:true,status:201,json:async()=>({admission:cards[0]})};}
+        return {ok:true,status:200,json:async()=>({admissions:cards})};
+    };
+    const before=JSON.stringify(w.testAccount.state);
+    d.querySelector('[data-view="admissions"]').click();await tick();d.querySelector('[data-admission-focus="add"]').click();
+    const choose=(key,value)=>{const input=d.querySelector(`[data-admission-focus="catalogue-${key}"]`);input.value=value;input.dispatchEvent(new w.Event("change"));};
+    choose("type","university");choose("city","Kyoto");
+    const picker=d.querySelector('[data-admission-focus="catalogue-school"]');assert.ok(picker.options.length>1);
+    const selected=picker.options[1].value, choice=w.JSGAdmissions.catalogue(w.JSGGuideCatalog,w.JSGStudyPlan.schools(w.JSGGuideCatalog)).find(item=>item.key === selected);
+    choose("school",selected);assert.equal(d.querySelector('[name="schoolName"]').value,choice.schoolName);assert.equal(d.querySelector('[name="city"]').value,"Kyoto");
+    d.querySelector('#accountAdmissions form').dispatchEvent(new w.Event("submit",{cancelable:true}));await tick();
+    assert.equal(cards[0].details.schoolUrl,choice.schoolUrl);assert.equal(cards[0].details.deadlineDate,null);assert.equal(JSON.stringify(w.testAccount.state),before);
+    assert.equal(requests.filter(item=>item.method === "POST").length,1);
+    d.querySelector('[data-admission-focus="refresh"]').click();await tick();d.querySelector('[data-admission-focus^="edit:"]').click();
+    assert.equal(d.querySelector('[data-admission-focus="catalogue-school"]').value,selected);assert.deepEqual(ctx.errors,[]);
+});
+
 test("admissions integrate with real desktop/mobile navigation, route stages, account CSRF and logout", async t => {
     const ctx = await fixture(t,{empty:true}); const {w,document:d} = ctx;
     const route = addPersonalRoute(ctx); route.metadata.answers.studyPlan.continuation={enabled:true,type:"college",school:"college-2",city:"Osaka",months:24,start:"2029-04"};

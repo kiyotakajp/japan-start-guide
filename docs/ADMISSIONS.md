@@ -16,6 +16,13 @@ The two valid study stages of a saved route and saved schools can prefill a new 
 Reading/prefilling is not saving. Existing notes, application-like saved statuses,
 tasks, financial plans and route metadata are never imported or overwritten.
 Manual entry supports institutions outside the catalogue and multiple programmes.
+The editor also offers the full current site catalogue without requiring saved schools:
+institution type, campus-city and name search, then an explicit school/campus choice.
+Each campus keeps its own name, city and URL using the shared catalogue helpers.
+Selection fills only those three draft fields. Dates, programme, stage and notes are
+unchanged; replacing an existing school requires confirmation and shows a reminder
+to review them. Filters and language changes do not replace or clear a selection.
+Manual entry and previous records remain supported; there is no API/schema change.
 Dates can stay unknown. A deadline requires a source; a next-action date requires an action.
 
 ## Persistence and security

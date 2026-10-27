@@ -4,6 +4,7 @@
     const stages = Object.freeze(["choosing", "contacted", "conditions", "submitted", "response"]);
     const copy = {
         ru: {
+            catalogueTitle:"Выбрать школу из каталога сайта", catalogueHint:"Выбери тип, город и школу — название, город и ссылка подставятся ниже. Или заполни эти поля вручную. Наличие программы, места и сроки уточняй у школы.", catalogueType:"Тип учебного заведения", catalogueCity:"Город кампуса", catalogueSearch:"Поиск школы по названию", catalogueSchool:"Школа / кампус из каталога", catalogueAllTypes:"Все типы", catalogueAllCities:"Все города", catalogueEmpty:"По этим фильтрам школ нет. Измени фильтры или введи школу вручную ниже.", catalogueMissing:"Каталог сейчас недоступен. Можно заполнить название, город и ссылку вручную ниже.", catalogueCurrent:"Сейчас выбрано", catalogueReplace:"Заменить название школы, город и ссылку? Программа, сроки и заметки останутся прежними — проверь, что они подходят новой школе.", catalogueChanged:"Школа заменена в черновике. Проверь программу, сроки и заметки: они не менялись. Нажми «Сохранить карточку», чтобы записать изменения.", language:"Языковая школа", college:"Колледж", university:"Университет",
             title:"Моё поступление", description:"От выбора школы до ответа на заявку — все твои поступления в одном месте.",
             hero:"От интереса — к поступлению", intro:"Отслеживай каждую школу отдельно. Маршрут, бюджет и прежние заметки не меняются.",
             disclaimer:"Это твои личные отметки, не подтверждение от школы. «Получил ответ» не означает зачисление. Даты, требования и результат уточняй у школы.",
@@ -19,6 +20,7 @@
             suggested:["Сравни требования и запроси условия у школы.","Уточни, когда ждать ответ, и проверь входящие.","Проверь документы, экзамены, оплату и подтверждённый срок подачи.","Уточни, что документы получены, и дальнейший порядок отбора.","Запиши результат и дальнейшие инструкции школы."],
         },
         en: {
+            catalogueTitle:"Choose a school from the site catalogue", catalogueHint:"Choose a type, city and school to fill the name, city and website below. You can also enter these fields manually. Confirm programmes, places and deadlines with the institution.", catalogueType:"Institution type", catalogueCity:"Campus city", catalogueSearch:"Search schools by name", catalogueSchool:"School / campus from the catalogue", catalogueAllTypes:"All types", catalogueAllCities:"All cities", catalogueEmpty:"No schools match these filters. Change the filters or enter a school manually below.", catalogueMissing:"The catalogue is unavailable. You can enter the school name, city and website manually below.", catalogueCurrent:"Currently selected", catalogueReplace:"Replace the school name, city and website? The programme, dates and notes will stay unchanged — check they still apply to the new school.", catalogueChanged:"School changed in this draft. Check the programme, dates and notes: they have not changed. Use Save application to store the changes.", language:"Language school", college:"Vocational college", university:"University",
             title:"My applications", description:"Track every school, from your shortlist to its response.", hero:"From interest to application", intro:"Track each institution separately. Your route, budget and existing notes stay unchanged.", disclaimer:"These are your own records, not school confirmations. “Response received” does not mean admission. Confirm dates, requirements and results with the institution.",
             add:"Add a school", fromSaved:"Use a school from a route or saved items", choose:"Choose a school", manual:"Add another school manually", sourceHint:"School and city fill a draft. Only Save writes a card; existing notes and statuses are not imported.", loading:"Loading applications…", loadError:"Applications could not be loaded. Nothing was deleted — try again.", retry:"Try again", refresh:"Refresh list", empty:"No applications yet", emptyHint:"Add a language school, college or university from a saved route, saved items or manually.",
             schoolName:"School / college / university", city:"City / campus", program:"Programme / intake", schoolUrl:"School website (HTTPS, optional)", official:"Open school website ↗", stage:"Application stage", choosing:"Choosing", contacted:"Contacted school", conditions:"Conditions received", submitted:"Documents submitted", response:"Response received",
@@ -27,6 +29,7 @@
             all:"All stages", search:"Find a school, programme or note", noMatches:"No applications match these filters.", count:"Applications: {count} / 100", ownStep:"Next step", suggestedStep:"Suggested next step", noDeadline:"Deadline not confirmed yet", noDate:"No date set", past:"Deadline passed — check with the school", today:"Today", stepOverdue:"Your next-step date has passed", confirmedBy:"Source: {source}", guide:"Admissions guide ↗", flow:"Preparation steps · JASSO ↗", noReminders:"Dates are displayed here. Email and push reminders are not sent.", updated:"Updated: {date}", suggested:["Compare requirements and request details from the school.","Check when to expect a response and watch your inbox.","Check documents, exams, payments and the confirmed application deadline.","Confirm receipt of your documents and the next selection steps.","Record the result and the school’s next instructions."],
         },
         jp: {
+            catalogueTitle:"サイトの学校一覧から選ぶ", catalogueHint:"学校の種類・都市・学校を選ぶと、下の名称・都市・ウェブサイトに反映します。手入力もできます。課程・空き・期限は学校に確認してください。", catalogueType:"学校の種類", catalogueCity:"キャンパスの都市", catalogueSearch:"学校名を検索", catalogueSchool:"学校・キャンパス一覧", catalogueAllTypes:"すべての種類", catalogueAllCities:"すべての都市", catalogueEmpty:"条件に合う学校がありません。条件を変えるか、下の欄に手入力してください。", catalogueMissing:"学校一覧を表示できません。下の名称・都市・ウェブサイト欄に手入力できます。", catalogueCurrent:"現在の選択", catalogueReplace:"学校名・都市・ウェブサイトを置き換えますか？課程・日付・メモは変更しません。新しい学校にも当てはまるか確認してください。", catalogueChanged:"下書きの学校を変更しました。課程・日付・メモは変更していませんので確認してください。保存ボタンで変更を登録します。", language:"日本語学校", college:"専門学校", university:"大学",
             title:"出願の進み具合", description:"学校選びから回答まで、学校ごとの進み具合を管理します。", hero:"興味を、次の一歩へ", intro:"学校ごとに記録します。既存のルート・予算・メモは変更しません。", disclaimer:"学校の確認情報ではなく、自分で付けた記録です。「回答あり」は合格を意味しません。日程・条件・結果は学校に確認してください。",
             add:"学校を追加", fromSaved:"保存ルート・保存項目から学校を選ぶ", choose:"学校を選択", manual:"別の学校を手入力", sourceHint:"学校と都市を下書きに反映します。保存ボタンでのみ登録し、既存のメモや進捗は引き継ぎません。", loading:"出願情報を読み込み中…", loadError:"読み込めませんでした。データは削除されていません。再試行してください。", retry:"再試行", refresh:"一覧を更新", empty:"出願の記録はまだありません", emptyHint:"保存ルート・保存項目または手入力で、日本語学校・専門学校・大学を追加してください。",
             schoolName:"学校・専門学校・大学", city:"都市・キャンパス", program:"課程・入学時期", schoolUrl:"学校のウェブサイト（HTTPS・任意）", official:"学校サイトを開く ↗", stage:"出願の段階", choosing:"検討中", contacted:"学校に連絡済み", conditions:"条件を確認済み", submitted:"書類を提出済み", response:"回答あり",
@@ -41,6 +44,20 @@
         catch { return ""; }
     }
     const blank = () => ({schoolName:"",city:"",program:"",schoolUrl:"",stage:"choosing",deadlineDate:null,deadlineSource:"",nextAction:"",nextActionDate:null,notes:""});
+    function catalogue(catalog, schools) {
+        if (!catalog?.schoolCities || !catalog.campusName || !catalog.campusUrl || !Array.isArray(schools)) return [];
+        const found = [], seen = new Set();
+        for (const school of schools) {
+            if (!["language","college","university"].includes(school.type)) continue;
+            for (const city of catalog.schoolCities(school)) {
+                const key = JSON.stringify([school.id,city]);
+                if (seen.has(key)) continue;
+                seen.add(key);
+                found.push({key,type:school.type,schoolName:catalog.campusName(school,city),city,schoolUrl:https(catalog.campusUrl(school,city))});
+            }
+        }
+        return found.sort((a,b)=>a.schoolName.localeCompare(b.schoolName,"en") || a.city.localeCompare(b.city,"en"));
+    }
     function suggestions(saved, catalog, schools) {
         const found = [], seen = new Set();
         const add = value => {
@@ -55,5 +72,5 @@
     }
     const match = (card, query, stage) => (!stage || card.details.stage === stage) &&
         [card.details.schoolName,card.details.city,card.details.program,card.details.notes,card.details.nextAction].join(" ").toLocaleLowerCase().replace(/ё/g,"е").includes(query.trim().toLocaleLowerCase().replace(/ё/g,"е"));
-    window.JSGAdmissions = Object.freeze({stages,copy:words,https,blank,suggestions,match});
+    window.JSGAdmissions = Object.freeze({stages,copy:words,https,blank,catalogue,suggestions,match});
 })();
