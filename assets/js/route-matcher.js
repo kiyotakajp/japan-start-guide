@@ -7,8 +7,11 @@
         const values = matches.map(value => Number(value.replace(/[^\d]/g, ""))).filter(value => value > 0);
         return values.length ? [Math.min(...values), Math.max(...values)] : null;
     }
-    // N3 is still a preparation milestone, not a universal admission threshold.
-    const needsLanguage = a => a.goal !== "travel" && !root.JSGRouteLanguages?.considersEnglish(a) && (a.goal === "work" && a.workTarget === "ssw" ? ["none", "n5"] : ["none", "n5", "n4", "n3"]).includes(a.japanese);
+    // The college planning threshold is N3; each programme checks actual admission requirements.
+    const needsLanguage = a => a.goal !== "travel" && !root.JSGRouteLanguages?.considersEnglish(a) &&
+        (a.goal === "study" && a.studyTarget === "college" ? ["none", "n5", "n4"] :
+            a.goal === "study" && a.studyTarget === "university" ? ["none", "n5", "n4", "n3"] :
+                a.goal === "work" && a.workTarget === "ssw" ? ["none", "n5"] : ["none", "n5", "n4", "n3"]).includes(a.japanese);
     const languagePath = a => a.goal !== "travel" && a.languagePath !== "skip" &&
         (a.languagePath === "school" || a.goal === "study" && (a.studyTarget === "language" || needsLanguage(a)));
     const studyType = a => languagePath(a) ? "language" : a.goal !== "study" ? null :

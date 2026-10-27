@@ -135,7 +135,8 @@
             if (!institutionGrid.children.length) institutionGrid.append(node("p", ec().empty));
         }
         refreshInstitutions();
-        const preparationGate = () => root.JSGRoutePath.workGate({ goal: field("goal").value, workTarget: field("workTarget").value, workSector: field("workSector").value, japanese: field("japanese").value }, getLanguage());
+        const preparationGate = () => root.JSGRoutePath.preparationGate({ goal: field("goal").value, workTarget: field("workTarget").value, workSector: field("workSector").value,
+            japanese: field("japanese").value, studyTarget: field("studyTarget").value, studyTeaching: field("studyTeaching").value }, getLanguage());
         const wrappers = new Map();
         const skips = new Map();
         const schoolStep = node("section", "", "route-step quiz-school-step");
@@ -318,8 +319,7 @@
             }
             shortcuts.hidden = key !== "targetDate";
             for (const button of shortcuts.children) button.textContent = c().months.replace("{n}", button.dataset.quizMonths);
-            // Ask about teaching language before suggesting preparation for a degree.
-            advice.classList.toggle("quiz-off", !(["studyTeaching", "english"].includes(key) || key === "japanese" && (field("goal").value !== "study" || field("studyTarget").value === "language")));
+            advice.classList.toggle("quiz-off", !["japanese", "studyTeaching", "english"].includes(key));
             const text = `${c().question} ${index + 1} ${c().of} ${list.length}`;
             document.getElementById("routeProgressText").textContent = text;
             document.getElementById("routeProgressName").textContent = key === "goal" ? "" : form.querySelector("[name=goal]:checked")?.closest("label").querySelector("strong").textContent || "";

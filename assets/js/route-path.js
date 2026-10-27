@@ -100,24 +100,78 @@
             required: c.required.replace("{level}", level), schoolError: c.schoolError.replace("{level}", level), explanation: ssw ? c.ssw : c.company,
             url: ssw ? "https://www.ssw.go.jp/en/about/sswv/exam/" : "https://www.jetro.go.jp/en/invest/setting_up/section2/page4.html" };
     }
+    const studyCopy = {
+        ru: {
+            college: "Сейчас твой японский ниже N3 или уровень пока неизвестен. Начни с языковой школы, чтобы подготовиться к учёбе в колледже.",
+            university: "Сейчас твой японский ниже N2 или уровень пока неизвестен. Рекомендуем сначала пройти подготовку в языковой школе, затем поступать в университет.",
+            schoolError: "Выбери языковую школу и город кампуса, чтобы добавить подготовку к поступлению в маршрут.",
+            next: "На следующем шаге выбери языковую школу. Колледж или университет останется твоей целью после подготовки.",
+            english: "Рассмотреть обучение на английском",
+            universityTarget: "Цель для университета — JLPT N1",
+            universityNote: "Для учёбы на японском ориентируйся на N2–N1; лучше готовиться к N1. Экзамены и условия выбранной программы проверяются отдельно."
+        },
+        en: {
+            college: "Your Japanese is below N3 or your level is not yet known. Start with language school to prepare for vocational-college study.",
+            university: "Your Japanese is below N2 or your level is not yet known. We recommend language-school preparation before university study.",
+            schoolError: "Choose a language school and campus city to add admission preparation to your route.",
+            next: "Choose a language school in the next step. Your college or university will remain the goal after preparation.",
+            english: "Consider English-taught study",
+            universityTarget: "University preparation target — JLPT N1",
+            universityNote: "For Japanese-taught study, aim for N2–N1, preferably N1. Check the chosen programme’s examinations and admission conditions separately."
+        },
+        jp: {
+            college: "現在の日本語力がN3未満、またはレベルが未確認です。まず日本語学校で専門学校進学の準備をしましょう。",
+            university: "現在の日本語力がN2未満、またはレベルが未確認です。大学進学の前に日本語学校で準備することをおすすめします。",
+            schoolError: "進学準備をルートに追加するため、日本語学校とキャンパスの都市を選んでください。",
+            next: "次の質問で日本語学校を選びましょう。準備後の目標である専門学校・大学はそのまま引き継ぎます。",
+            english: "英語で学ぶルートを検討する",
+            universityTarget: "大学進学の目標は JLPT N1",
+            universityNote: "日本語での進学はN2～N1が目安で、N1を目指して準備しましょう。選んだ課程の試験・出願条件は別途確認してください。"
+        }
+    };
+    function studyGate(answers, lang = "ru") {
+        if (answers.goal !== "study" || !["college", "university"].includes(answers.studyTarget) || !answers.japanese || root.JSGRouteLanguages?.considersEnglish(answers)) return null;
+        const c = studyCopy[lang] || studyCopy.ru, target = answers.studyTarget;
+        return { ...c, kind: "study", title: (copy[lang] || copy.ru).recommend,
+            level: target === "college" ? "N3+" : "N2–N1",
+            requiresSchool: !(target === "college" ? ["n3", "n2"] : ["n2"]).includes(answers.japanese),
+            required: c[target], explanation: (copy[lang] || copy.ru)[target],
+            source: (copy[lang] || copy.ru).source, url: sources[target] };
+    }
+    const preparationGate = (answers, lang = "ru") => workGate(answers, lang) || studyGate(answers, lang);
+    function universityTarget(host, lang) {
+        const c = studyCopy[lang] || studyCopy.ru, target = node("div", "", "route-study-language-target");
+        target.dataset.studyLanguageTarget = "N1";
+        target.append(node("strong", c.universityTarget), node("p", c.universityNote));
+        host.append(target);
+    }
     function panel(host, answers, lang, onChoose, { questionnaire = false } = {}) {
-        host.replaceChildren(); host.hidden = answers.goal === "travel" || !answers.japanese;
-        const gate = questionnaire && workGate(answers, lang);
+        const showUniversityTarget = answers.goal === "study" && answers.studyTarget === "university" && !root.JSGRouteLanguages?.considersEnglish(answers);
+        host.replaceChildren(); host.hidden = answers.goal === "travel" || !answers.japanese && !showUniversityTarget;
+        const gate = questionnaire && preparationGate(answers, lang);
         host.classList.toggle("route-language-required", Boolean(gate?.requiresSchool));
         if (host.hidden) return;
+        if (!answers.japanese) { universityTarget(host, lang); return; }
         if (gate?.requiresSchool) {
             const warning = node("p", gate.required, "route-language-error"); warning.setAttribute("role", "status"); warning.id = "routeLanguageRequirement";
             const button = node("button", copy[lang]?.questionnaireSchool || copy.ru.questionnaireSchool, "btn btn-primary"); button.type = "button"; button.dataset.languagePath = "school";
             button.setAttribute("aria-describedby", warning.id); button.addEventListener("click", () => onChoose("school"));
             const controls = node("div", "", "route-path-actions"); controls.append(button);
+            if (gate.kind === "study") {
+                const english = node("button", gate.english, "btn btn-secondary"); english.type = "button"; english.dataset.languagePath = "english";
+                english.addEventListener("click", () => onChoose("english")); controls.append(english);
+            }
             const source = node("a", gate.source); source.href = gate.url; source.target = "_blank"; source.rel = "noopener noreferrer";
-            host.append(node("h3", gate.title), warning, node("p", gate.explanation), controls, node("p", gate.next, "route-path-status"), source);
+            host.append(node("h3", gate.title), warning);
+            if (answers.studyTarget === "university" && gate.kind === "study") universityTarget(host, lang);
+            host.append(node("p", gate.explanation), controls, node("p", gate.next, "route-path-status"), source);
             return;
         }
         const c = copy[lang] || copy.ru, m = root.JSGRouteMatcher;
         const english = root.JSGRouteLanguages?.considersEnglish(answers);
         const lc = root.JSGRouteLanguages?.copy[lang] || root.JSGRouteLanguages?.copy.ru;
         host.append(node("h3", english ? lc.title : answers.japanese === 'unknown' ? lc?.unknownJapanese || c.ready : m.needsLanguage(answers) ? c.recommend : c.ready));
+        if (answers.goal === "study" && answers.studyTarget === "university" && !english) universityTarget(host, lang);
         const targets = answers.goal === "study" ? (["college", "university", "language"].includes(answers.studyTarget) ? [answers.studyTarget] : ["university", "college"]) : [answers.goal];
         if (english) {
             host.append(node('p', lc.explanation), node('p', lc.assessment));
@@ -184,5 +238,5 @@
         const a = node("a", c.timetable); a.href = sources.calendar; a.target = "_blank"; a.rel = "noopener noreferrer";
         host.append(details, a);
     }
-    root.JSGRoutePath = Object.freeze({ copy, panel, workGate, calendar, renderCalendar });
+    root.JSGRoutePath = Object.freeze({ copy, panel, workGate, studyGate, preparationGate, calendar, renderCalendar });
 })(globalThis);

@@ -197,6 +197,12 @@
         document.getElementById("routeStudyTargetLabel").textContent = c.target;
         [...form.elements.studyTarget.options].forEach((option, i) => { option.textContent = c.targets[i]; });
         JSGRoutePath.panel(document.getElementById("routeLanguageAdvice"), getAnswers(), language(), value => {
+            if (value === "english") {
+                form.elements.studyTeaching.value = "english";
+                form.elements.studyTeaching.dispatchEvent(new Event("change", { bubbles: true }));
+                quiz.restore("studyTeaching"); quiz.focus(); error.hidden = true; saveDraft();
+                return;
+            }
             if (!validateStep({ choosingPreparation: value === "school" })) return;
             form.elements.languagePath.value = value;
             if (value === "skip") form.elements.languageSchool.value = "";

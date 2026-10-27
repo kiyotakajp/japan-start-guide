@@ -102,9 +102,16 @@ async function completeRoute(context, answers = {}) {
         const value = Object.hasOwn(answers, name) ? answers[name] : defaults[name];
         if (["budget", "tripDays"].includes(name) && value === null || name === "targetDate" && value === "") {
             document.querySelector(`[data-quiz-unknown="${name}"]`).click();
-        } else if (name === 'languageSchool' && value !== 'later') {
-            [...document.querySelectorAll('[data-quiz-school]')].find(button => button.dataset.quizSchool === value).click();
+        } else if (name === 'languageSchool' && (value !== 'later' || document.querySelector('[data-quiz-school-later]').disabled)) {
+            const choices = [...document.querySelectorAll('[data-quiz-school]')];
+            const chosen = value !== 'later' ? choices.find(button => button.dataset.quizSchool === value) :
+                choices.find(button => button.dataset.quizSchool.split(':')[1].toLowerCase() === String(answers.city || defaults.city).toLowerCase()) || choices[0];
+            chosen.click();
         } else setValue(window, document.querySelector(`[name="${name}"]`), String(value));
+        if (name === 'japanese' && goal === 'study' && document.getElementById('routeLanguageAdvice').classList.contains('route-language-required')) {
+            const action = ['english', 'both'].includes(answers.studyTeaching) && answers.languagePath !== 'school' ? 'english' : 'school';
+            document.querySelector(`#routeLanguageAdvice [data-language-path="${action}"]`).click();
+        }
         if (name === 'education' && answers.educationReview) document.querySelector('[data-education-action="review"]').click();
         if (["japanese", "studyTeaching"].includes(name) && answers.languagePath && !document.getElementById('routeLanguageAdvice').classList.contains('quiz-off')) document.querySelector(`#routeLanguageAdvice [data-language-path="${answers.languagePath}"]`).click();
         // The language-preparation CTA itself advances the current question.
@@ -974,6 +981,10 @@ test("first-time quiz shows one question, keeps keyboard focus and localizes cho
             }
         }
         d.getElementById("routeNext").click();
+        assert.equal(form.dataset.quizQuestion, "japanese", "N5 university route asks for preparation first");
+        assert.equal(d.getElementById("routeFormError").hidden, false);
+        d.querySelector('[data-quiz-options=japanese] [data-quiz-value=n2]').click();
+        d.getElementById("routeNext").click();
         assert.equal(form.dataset.quizQuestion, "studyTeaching");
         d.querySelector('[data-quiz-options=studyTeaching] [data-quiz-value=japanese]').click();
         d.getElementById("routeNext").click();
@@ -985,7 +996,7 @@ test("first-time quiz shows one question, keeps keyboard focus and localizes cho
         assert.equal(form.elements.experience.disabled, true);
         d.querySelector('[data-quiz-edit=studyTarget]').click();
         assert.equal(form.dataset.quizQuestion, "studyTarget");
-        assert.equal(form.elements.japanese.value, "n5");
+        assert.equal(form.elements.japanese.value, "n2");
         assert.deepEqual(ctx.errors, []);
     } finally { ctx.dom.window.close(); }
 });
@@ -1286,22 +1297,21 @@ test("language-school CTA opens school choice immediately, preserves the work go
     }
 });
 
-test("language-school CTA does not skip an unanswered teaching-language question", async t => {
+test("university preparation starts at the language warning and requires a real school selection", async t => {
     const ctx = await fixture(); t.after(() => ctx.dom.window.close());
     const { document: d, window: w } = ctx, form = d.getElementById("routeForm");
     d.querySelector('[name=goal][value=study]').click(); d.getElementById("routeNext").click();
     setValue(w, form.elements.studyTarget, "university"); d.getElementById("routeNext").click();
     setValue(w, form.elements.japanese, "n5"); d.getElementById("routeNext").click();
-    assert.equal(form.dataset.quizQuestion, "studyTeaching");
-    d.querySelector('#routeLanguageAdvice [data-language-path="school"]').click();
-    assert.equal(form.dataset.quizQuestion, "studyTeaching");
+    assert.equal(form.dataset.quizQuestion, "japanese");
     assert.equal(d.getElementById("routeFormError").hidden, false);
     assert.equal(form.elements.languagePath.value, "");
-    setValue(w, form.elements.studyTeaching, "japanese");
     d.querySelector('#routeLanguageAdvice [data-language-path="school"]').click();
     assert.equal(form.dataset.quizQuestion, "languageSchool");
     assert.equal(form.elements.languagePath.value, "school");
-    d.querySelector('[data-quiz-school-later]').click(); d.getElementById('routeNext').click();
+    assert.equal(form.elements.studyTarget.value, "university");
+    assert.equal(d.querySelector('[data-quiz-school-later]').disabled, true);
+    d.querySelector('[data-quiz-school="language-10:Kyoto"]').click(); d.getElementById('routeNext').click();
     assert.equal(form.dataset.quizQuestion, 'english', 'school choice does not discard the English question');
     assert.deepEqual(ctx.errors, []);
 });
@@ -2005,7 +2015,7 @@ test("beginner plan keeps saving nearby, optional stages clear, field focus stab
     const ctx = await fixture(), { document: d, window: w } = ctx;
     try {
         await completeRoute(ctx, { city: "kyoto", japanese: "none", studyTarget: "university", chooseSchool: false });
-        assert.match(d.querySelector(".flow-hint").textContent, /Сначала выбираем языковую школу/);
+        assert.match(d.querySelector(".flow-hint").textContent, /Выбери срок/);
         setValue(w, d.getElementById("study-school"), "language-5");
         w.JSGRouteFlow.go(2);
         const overview = d.querySelector(".route-overview"), actions = d.querySelector(".route-result-actions");

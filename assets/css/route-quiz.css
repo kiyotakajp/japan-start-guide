@@ -129,6 +129,10 @@ html body.site-refresh .route-quiz .route-language-required [data-language-path=
   box-shadow: 0 0 16px rgb(225 82 116 / 16%);
 }
 html body.site-refresh .route-quiz .route-language-required [data-language-path="school"]:focus-visible { outline: 3px solid var(--ui-ink); outline-offset: 4px; }
+.route-study-language-target { margin: 16px 0; padding: 12px 16px; border-left: 3px solid var(--ui-accent); background: var(--ui-surface); border-radius: 0 10px 10px 0; }
+.route-study-language-target strong { display: block; font-size: 1.125rem; line-height: 1.5; }
+.route-study-language-target p { margin: 6px 0 0; line-height: 1.65; }
+.route-language-required .route-study-language-target { border-left-color: var(--ui-red); }
 @keyframes route-choice-attention {
   0%, 100% { transform: translateX(0); }
   25%, 75% { transform: translateX(-4px); }
