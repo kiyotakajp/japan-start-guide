@@ -20,6 +20,7 @@
     <link rel="stylesheet" href="assets/css/account-visuals.css?v=account-actions-v2">
     <link rel="stylesheet" href="assets/css/account-arrival.css?v=arrival-v1">
     <link rel="stylesheet" href="assets/css/account-neighborhood.css?v=neighborhood-v1">
+    <link rel="stylesheet" href="assets/css/account-admissions.css?v=admissions-v1">
     <link rel="stylesheet" href="assets/css/account-workspace.css?v=life-tools-v1">
 <meta name="theme-color" content="#f4f6fc">
 </head>
@@ -174,11 +175,12 @@
             <aside class="planner-sidebar">
                 <div class="planner-brand"><span class="planner-mark" aria-hidden="true">日</span><div>Japan Start<small data-i18n="plannerSubtitle">Мой путь в Японию</small></div></div>
                 <label class="account-field planner-mobile-nav"><span data-i18n="plannerNavigation">Разделы кабинета</span><select id="plannerSectionSelect">
-                    <option value="overview" data-i18n="viewOverview">Мой план</option><option value="budget" data-i18n="viewBudget">Бюджет</option><option value="tasks" data-i18n="viewTasks">Мои дела</option><option value="documents" data-i18n="viewDocuments">Документы</option><option value="housing" data-i18n="viewHousing">Жильё и переезд</option><option value="neighborhood" data-i18n="viewNeighborhood">Район школы</option><option value="saved" data-i18n="viewSaved">Сохранённое</option><option value="profile" data-i18n="viewProfile">Настройки</option>
+                    <option value="overview" data-i18n="viewOverview">Мой план</option><option value="admissions" data-i18n="viewAdmissions">Моё поступление</option><option value="budget" data-i18n="viewBudget">Бюджет</option><option value="tasks" data-i18n="viewTasks">Мои дела</option><option value="documents" data-i18n="viewDocuments">Документы</option><option value="housing" data-i18n="viewHousing">Жильё и переезд</option><option value="neighborhood" data-i18n="viewNeighborhood">Район школы</option><option value="saved" data-i18n="viewSaved">Сохранённое</option><option value="profile" data-i18n="viewProfile">Настройки</option>
                 </select></label>
                 <nav class="planner-nav" data-i18n-aria-label="plannerNavigation" aria-label="Разделы кабинета">
                     <button type="button" data-view="overview" aria-current="page" aria-controls="view-overview"><span aria-hidden="true">▦</span><span data-i18n="viewOverview">Обзор</span></button>
                     <button type="button" data-view="saved" aria-controls="view-saved"><span aria-hidden="true">☆</span><span data-i18n="workspaceSaved">Сохранено</span></button>
+                    <button type="button" data-view="admissions" aria-controls="view-admissions"><span aria-hidden="true">▤</span><span data-i18n="viewAdmissions">Моё поступление</span></button>
                     <button type="button" data-view="tasks" aria-controls="view-tasks"><span aria-hidden="true">☑</span><span data-i18n="viewTasks">Мои дела</span></button>
                     <button type="button" data-view="budget" aria-controls="view-budget"><span aria-hidden="true">◴</span><span data-i18n="viewBudget">Бюджет</span></button>
                     <button type="button" data-view="documents" aria-controls="view-documents"><span aria-hidden="true">▤</span><span data-i18n="viewDocuments">Документы</span></button>
@@ -197,6 +199,7 @@
                     <div class="dashboard-welcome"><button type="button" class="planner-avatar" id="plannerAvatar" data-go-view="profile" data-i18n-aria-label="viewProfile" aria-label="Настройки">日</button><div><strong id="dashboardGreeting"></strong><span data-i18n="dashboardWelcome">Маршрут продолжается!</span></div></div>
                 </div>
 
+                <section class="planner-view" id="view-admissions" aria-labelledby="plannerViewTitle" hidden><div id="accountAdmissions"></div></section>
                 <section class="planner-view" id="view-overview" aria-labelledby="plannerViewTitle">
                     <div id="accountArrival"></div>
                     <div class="dashboard-top-row">
@@ -407,9 +410,11 @@
 <script src="assets/js/campus-access.js?v=neighborhood-v1"></script>
 <script src="assets/js/school-neighborhood-model.js?v=neighborhood-v1"></script>
 <script src="assets/js/account-neighborhood.js?v=neighborhood-v1"></script>
-<script src="assets/js/account-planner.js?v=neighborhood-v1"></script>
+<script src="assets/js/admissions-model.js?v=admissions-v1"></script>
+<script src="assets/js/account-admissions.js?v=admissions-v1"></script>
+<script src="assets/js/account-planner.js?v=neighborhood-v1&amp;rev=admissions-v1"></script>
 <script src="assets/js/saved-notes.js?v=saved-notes-v1"></script>
-<script src="assets/js/account.js?v=neighborhood-v1"></script>
+<script src="assets/js/account.js?v=neighborhood-v1&amp;rev=admissions-v1"></script>
 <script src="assets/js/site-ui.js?v=sakura-header-v1"></script>
 <script src="assets/js/visitor-tools.js?v=currency-session-v1"></script>
 </body>

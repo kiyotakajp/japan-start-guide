@@ -88,7 +88,7 @@ const plannerText = (id, text) => { plannerEl(id).textContent = text; };
 
 function setPlannerView(view, focus = false) {
     if (view === "preparation") view = "tasks"; // Keep older shared video links useful.
-    if (!["overview", "budget", "tasks", "documents", "housing", "neighborhood", "saved", "profile"].includes(view)) view = "overview";
+    if (!["overview", "budget", "tasks", "documents", "housing", "neighborhood", "admissions", "saved", "profile"].includes(view)) view = "overview";
     plannerUi.view = view;
     plannerEl("plannerMore").open = ["housing","neighborhood"].includes(view);
     plannerEl("plannerSectionSelect").value = view;
@@ -97,7 +97,7 @@ function setPlannerView(view, focus = false) {
         if (button.dataset.view === view) button.setAttribute("aria-current", "page");
         else button.removeAttribute("aria-current");
     });
-    const titleKey = { overview: "viewOverview", budget: "viewBudget", tasks: "viewTasks", documents: "viewDocuments", housing: "viewHousing", neighborhood: "viewNeighborhood", saved: "viewSaved", profile: "viewProfile" }[view];
+    const titleKey = { overview: "viewOverview", budget: "viewBudget", tasks: "viewTasks", documents: "viewDocuments", housing: "viewHousing", neighborhood: "viewNeighborhood", admissions: "viewAdmissions", saved: "viewSaved", profile: "viewProfile" }[view];
     plannerEl("plannerViewTitle").dataset.i18n = titleKey;
     plannerText("plannerViewTitle", accountT(titleKey));
     plannerText("plannerViewDescription", accountT(`${view}Description`, { name: accountState.user?.displayName || "" }));
@@ -105,6 +105,7 @@ function setPlannerView(view, focus = false) {
     if (focus) plannerEl("plannerViewTitle").focus();
     window.JSGAccountArrival?.heading();
     if (view === "neighborhood") window.JSGAccountNeighborhood?.render();
+    window.JSGAccountAdmissions?.render();
 }
 
 function switchAuthTab(tab, focus = false) {

@@ -15,6 +15,7 @@ import { videoChannel, videoTopics, videoNextSteps, mergeVideos } from "./video-
 import { createExchangeService } from "./exchange-rates.js";
 import { siteAccessSettings, isSiteOwner, isPrivateAccessEntry } from "./site-access-policy.js";
 import { privateAccessPage } from "./site-access-page.js";
+import { registerAdmissions } from "./admissions.js";
 
 const projectRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
 const sessionCookieName = "jsg_session";
@@ -481,6 +482,7 @@ export function createApp({ database, config, mailer = null, exchangeRates = cre
         next();
     };
     const protectWrite = [writeLimiter, requireAuth, requireCsrf];
+    registerAdmissions(app, {database, requireAuth, protectWrite, asyncRoute, parseBody, HttpError});
 
     // Experimental pages live OUTSIDE /assets and the public HTML allowlist.
     // Every file, including the map data and JS, requires a live owner session.

@@ -529,6 +529,7 @@ function setFormBusy(form, busy) {
 }
 
 function showLoggedOut() {
+    window.JSGAccountAdmissions?.reset();
     window.JSGAccountNeighborhood?.reset();
     window.JSGAccountArrival?.reset();
     window.JSGSavedNotes?.reset();
@@ -1368,6 +1369,7 @@ async function initializeAccount() {
     accountElements.resetForm.addEventListener("submit", completePasswordReset);
     document.getElementById("logoutBtn").addEventListener("click", async () => {
         if (window.JSGSavedNotes && !JSGSavedNotes.confirmLeave()) return;
+        if (window.JSGAccountAdmissions && !JSGAccountAdmissions.confirmLeave()) return;
         try {
             await accountApi("/api/auth/logout", { method: "POST" });
             showLoggedOut();

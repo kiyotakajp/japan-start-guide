@@ -8,6 +8,32 @@ const sources = await Promise.all(["script", "planner-model", "guide-catalog", "
 const tick = async () => { for (let i = 0; i < 4; i++) await new Promise(setImmediate); };
 const arrivalSources = await Promise.all(["arrival-model", "account-arrival"].map(name => readFile(new URL(`../assets/js/${name}.js`, import.meta.url), "utf8")));
 const neighborhoodSources = await Promise.all(["campus-access", "school-neighborhood-model", "account-neighborhood"].map(name => readFile(new URL(`../assets/js/${name}.js`, import.meta.url), "utf8")));
+const admissionSources = await Promise.all(["admissions-model", "account-admissions"].map(name => readFile(new URL(`../assets/js/${name}.js`, import.meta.url), "utf8")));
+
+test("admissions integrate with real desktop/mobile navigation, route stages, account CSRF and logout", async t => {
+    const ctx = await fixture(t,{empty:true}); const {w,document:d} = ctx;
+    const route = addPersonalRoute(ctx); route.metadata.answers.studyPlan.continuation={enabled:true,type:"college",school:"college-2",city:"Osaka",months:24,start:"2029-04"};
+    const original = w.fetch, requests = []; let cards = [];
+    w.fetch = async (path, options={}) => {
+        if (!path.startsWith("/api/admissions")) return original(path,options);
+        requests.push({path,...options});
+        if (options.method === "POST") { const body=JSON.parse(options.body); assert.equal(options.headers["X-CSRF-Token"],"csrf-test"); cards=[{id:body.id,details:body.details,version:0}]; return {ok:true,status:201,json:async()=>({admission:cards[0]})}; }
+        return {ok:true,status:200,json:async()=>({admissions:cards})};
+    };
+    const before = JSON.stringify(w.testAccount.state);
+    d.querySelector('[data-view="admissions"]').click();await tick();
+    assert.equal(d.getElementById("view-admissions").hidden,false);assert.equal(d.getElementById("plannerViewTitle").textContent,"Моё поступление");assert.equal(w.location.hash,"#admissions");assert.equal(d.getElementById("plannerSectionSelect").value,"admissions");
+    const picker=d.querySelector('[data-admission-focus="source"]'); assert.ok(picker.textContent.includes("HAL Osaka"));
+    picker.value="1";picker.dispatchEvent(new w.Event("change"));assert.equal(d.querySelector('[name="schoolName"]').value,"HAL Osaka");
+    d.querySelector("#accountAdmissions form").dispatchEvent(new w.Event("submit",{cancelable:true}));await tick();assert.equal(cards.length,1);
+    assert.equal(JSON.stringify(w.testAccount.state),before);assert.equal(requests.filter(item=>["POST","PATCH","DELETE"].includes(item.method)).length,1);
+    w.testAccount.setPlannerView("tasks"); const mobile=d.getElementById("plannerSectionSelect");mobile.value="admissions";mobile.dispatchEvent(new w.Event("change"));assert.equal(d.getElementById("view-admissions").hidden,false);
+    for(const lang of ["en","jp"]) {w.testAccount.changeLanguage(lang);assert.doesNotMatch(d.getElementById("accountAdmissions").textContent,/[А-Яа-яЁё]/);assert.notEqual(d.getElementById("plannerViewTitle").textContent,"Моё поступление");}
+    d.querySelector('[data-admission-focus^="edit:"]').click();
+    const draft = d.querySelector('#accountAdmissions textarea');draft.value="Unsaved application note";draft.dispatchEvent(new w.Event("input"));
+    w.confirm=()=>false;d.getElementById("logoutBtn").click();await tick();assert.equal(d.getElementById("accountDashboard").hidden,false);assert.equal(d.querySelector('#accountAdmissions textarea').value,"Unsaved application note");
+    w.confirm=()=>true;d.getElementById("logoutBtn").click();await tick();assert.equal(d.getElementById("accountAdmissions").textContent,"");assert.deepEqual(ctx.errors,[]);
+});
 
 test("school neighbourhood integrates with account navigation, saved stages, arrival mode and sign-out without writes", async t => {
     const ctx=await fixture(t,{empty:true});const {w,document:d,calls}=ctx;
@@ -828,7 +854,7 @@ async function fixture(t, { signedIn = true, empty = false, failLoad = false, sa
         else if (!path.startsWith("/api/auth/")) throw new Error(`Unexpected API request: ${method} ${path}`);
         return { ok: status < 400, status, json: async () => structuredClone(result) };
     };
-    w.eval(sources.join("\n;\n") + "\n;\n" + arrivalSources.join("\n;\n") + "\n;\n" + neighborhoodSources.join("\n;\n") + "\nwindow.testAccount = { get state() { return accountState; }, get translations() { return translations; }, changeLanguage, renderAccount, loadAccountData, setPlannerView, exportPlannerEntries, requestedAccountContinuation };\n");
+    w.eval(sources.join("\n;\n") + "\n;\n" + arrivalSources.join("\n;\n") + "\n;\n" + neighborhoodSources.join("\n;\n") + "\n;\n" + admissionSources.join("\n;\n") + "\nwindow.testAccount = { get state() { return accountState; }, get translations() { return translations; }, changeLanguage, renderAccount, loadAccountData, setPlannerView, exportPlannerEntries, requestedAccountContinuation };\n");
     await tick();
     assert.deepEqual(errors, []);
     return { w, document: w.document, calls, data, user, errors, retry: () => { failure = false; }, submit: async (id) => { w.document.getElementById(id).dispatchEvent(new w.Event("submit", { bubbles: true, cancelable: true })); await tick(); } };
@@ -1475,7 +1501,7 @@ test("helper workspace prioritizes saves, reveals secondary tools and preserves 
     const ctx = await fixture(t); const {w,document:d,calls,data} = ctx;
     addPersonalRoute(ctx);
     const before = JSON.stringify(data);
-    assert.equal(d.querySelectorAll('.planner-sidebar > .planner-nav > [data-view]').length, 6);
+    assert.equal(d.querySelectorAll('.planner-sidebar > .planner-nav > [data-view]').length, 7);
     assert.equal(d.querySelector('#view-overview .planner-goal-card'), null);
     assert.ok(d.querySelector('#view-budget .planner-goal-card'));
     assert.equal(d.querySelector('#plannerMore').open, false);
