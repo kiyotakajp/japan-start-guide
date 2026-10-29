@@ -151,7 +151,7 @@
             ui.center();
             basic.querySelector("legend").textContent = c.steps[stage];
             // Dynamic model output is re-created on edits; fold only the new nodes.
-            const breakdown = budget.querySelector(":scope > .study-breakdown"); if (breakdown) fold(breakdown, c.breakdown);
+            root.JSGRouteLanguages.budgetReportFor(budget)?.fold(c.breakdown);
             for (const card of result.querySelectorAll(".route-catalog-card")) {
                 if (card.querySelector(":scope > .flow-details")) continue;
                 const detail = fold(card.querySelector(".route-catalog-price"), c.more);

@@ -59,6 +59,9 @@ import type { BudgetControlsState, BudgetControlsModel } from './budget-controls
 import { StudyMoneyField, studyMoneySchema, studyMoneyNames, moneyFieldInvalid } from './StudyMoneyFields';
 import type { StudyMoneyName } from './StudyMoneyFields';
 import { studyFeesCopy } from './study-fees-copy';
+import { BudgetReport, LegacyBudgetReport } from './BudgetReport';
+import { presentBudgetReport, legacyBudgetReportSchema } from './budget-report';
+import type { BudgetReportData, LegacyBudgetReportData } from './budget-report';
 import { WorkRegionPicker } from '../work/WorkRegionPicker';
 import { GuideLinks } from '../guide/GuideLinks';
 import type { PickerProps } from '../work/WorkRegionPicker';
@@ -85,6 +88,33 @@ export function unmount(host: Element | null) {
   if (!host) return;
   rootCleanup.get(host)?.(); rootCleanup.delete(host);
   roots.get(host)?.unmount(); roots.delete(host);
+}
+type BudgetReportView = { kind: 'message'; text: string } | { kind: 'unified'; data: BudgetReportData } | { kind: 'legacy'; data: LegacyBudgetReportData };
+interface BudgetReportBinding { fold: (label: string) => boolean; update: (view: BudgetReportView) => boolean }
+const budgetReports = new WeakMap<HTMLElement, BudgetReportBinding>(), retiredBudgetReports = new WeakSet<HTMLElement>();
+export const budgetReportFor = (host: HTMLElement) => budgetReports.get(host) ?? null;
+function reportBinding(host: HTMLElement) {
+  const existing = budgetReports.get(host); if (existing) return existing;
+  let retired = false, breakdown: string | null = null, view: BudgetReportView = { kind: 'message', text: '' };
+  host.dataset.summaryRoot = ''; host.dataset.budgetReportRoot = '';
+  const paint = () => render(host, view.kind === 'message' ? <p role="status">{view.text}</p> : view.kind === 'unified' ? <BudgetReport data={view.data} breakdown={breakdown} /> : <LegacyBudgetReport data={view.data} breakdown={breakdown} />);
+  const binding: BudgetReportBinding = {
+    fold(label) { if (retired) return false; if (breakdown !== label) { breakdown = label; paint(); } return true; },
+    update(value) { if (retired) return false; view = value; paint(); return true; },
+  };
+  rootCleanup.set(host, () => { retired = true; retiredBudgetReports.add(host); budgetReports.delete(host); });
+  budgetReports.set(host, binding); return binding;
+}
+export function budgetReportMessage(host: HTMLElement, text: string) {
+  return !retiredBudgetReports.has(host) && reportBinding(host).update({ kind: 'message', text: z.string().parse(text) });
+}
+export function renderBudgetReport(host: HTMLElement, value: unknown, language: string, copy: unknown, context = '') {
+  if (retiredBudgetReports.has(host)) return false;
+  const data = presentBudgetReport(value, language, copy, context); return reportBinding(host).update({ kind: 'unified', data });
+}
+export function renderLegacyBudgetReport(host: HTMLElement, value: unknown) {
+  if (retiredBudgetReports.has(host)) return false;
+  const data = legacyBudgetReportSchema.parse(value); return reportBinding(host).update({ kind: 'legacy', data });
 }
 interface StudyMoneyBinding {
   refresh: () => boolean;

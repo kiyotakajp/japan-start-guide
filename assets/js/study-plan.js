@@ -149,7 +149,6 @@
         } });
         const inquiry = root.JSGSchoolInquiry?.mount(section, () => state, answers, lang);
         const continuation = root.JSGRouteLanguages?.considersEnglish(answers) ? null : root.JSGStudyContinuation?.mount(section, state, lang, onChange, answers);
-        const currency = n => new Intl.NumberFormat(lang === "jp" ? "ja-JP" : lang === "en" ? "en-US" : "ru-RU", { style: "currency", currency: "JPY", maximumFractionDigits: 0 }).format(n);
         const date = value => { if (!value) return c.unknownDate; const [y, m] = value.split("-").map(Number); return new Intl.DateTimeFormat(lang === "jp" ? "ja-JP" : lang === "en" ? "en-US" : "ru-RU", { year: "numeric", month: "short" }).format(new Date(y, m - 1, 1)); };
         const budgetControls = root.JSGRouteBudget?.controls(form, state, lang);
         const housingHost = document.createElement("div");
@@ -200,23 +199,28 @@
             form.querySelectorAll("fieldset")[1].hidden = !chosen;
             section.querySelector(".study-timeline").hidden = !chosen;
             section.querySelector("[data-print-plan]").disabled = !chosen || !state.confirmed;
-            if (!chosen) { section.querySelector(".study-budget").textContent = choices.pending; return; }
+            if (!chosen) { root.JSGRouteLanguages.budgetReportMessage(section.querySelector(".study-budget"), choices.pending); return; }
             studyMoney.refresh();
             const budget = currentBudget();
             const budgetInputs = [...form.querySelectorAll("input")].filter(field => !field.closest(".housing-guide"));
             const invalid = budgetInputs.filter(field => field.value !== "" && !field.validity.valid);
             for (const field of budgetInputs) if (!field.closest("[data-study-timing-root],[data-budget-controls-root],[data-study-money-root]")) field.setAttribute("aria-invalid", String(invalid.includes(field)));
             const target = section.querySelector(".study-budget");
-            if (!budget || invalid.length) { target.textContent = c.invalid; return; }
+            if (!budget || invalid.length) { root.JSGRouteLanguages.budgetReportMessage(target, c.invalid); return; }
             if (root.JSGRouteBudget) {
-                root.JSGRouteBudget.render(target, budget, lang);
-                const context = document.createElement("p"); context.className = "route-budget-context";
-                context.textContent = `${displayName(currentSchool())} · ${state.city} · ${state.months} ${c.month} · ${budget.dateKnown ? `${date(state.start)} → ${date(budget.end)}` : c.unknownDate}`;
-                target.prepend(context);
+                const context = `${displayName(currentSchool())} · ${state.city} · ${state.months} ${c.month} · ${budget.dateKnown ? `${date(state.start)} → ${date(budget.end)}` : c.unknownDate}`;
+                root.JSGRouteBudget.render(target, budget, lang, context);
                 return;
             }
             const rows = [[c.tuition, state.tuition], [c.rentRow, budget.rentTotal], [c.livingRow, budget.livingTotal], [c.flight, state.flight], [c.setup, state.setup], [c.reserveRow, budget.contingency]];
-            target.innerHTML = `<div class="study-total"><span>${escape(budget.complete ? c.total : c.partial)}</span><strong>${escape(currency(budget.total))}</strong><p>${escape(displayName(currentSchool()))} · ${escape(state.city)} · ${state.months} ${escape(c.month)}</p><p>${escape(c.period)}: ${escape(date(state.start))} → ${escape(date(budget.end))}</p></div>${budget.missing.length ? `<p class="study-missing">${escape(c.missing + budget.missing.map(key => c[key]).join("; "))}</p>` : ""}<dl class="study-breakdown">${rows.map(([label, value]) => `<div><dt>${escape(label)}</dt><dd>${escape(value === null ? c.unknown : currency(value))}</dd></div>`).join("")}</dl><div class="study-stats"><div><span>${escape(c.monthly)}</span><strong>${state.rent === null || state.living === null ? "—" : escape(currency(budget.monthly))}</strong></div>${budget.complete ? `<div><span>${escape(c.gap)}</span><strong>${escape(currency(budget.gap))}</strong></div><div><span>${escape(c.savings)}</span><strong>${budget.monthsLeft ? escape(currency(budget.monthlySavings)) : "—"}</strong></div>` : ""}</div>${budget.complete ? `<p>${escape(!budget.dateKnown ? c.dateHint : budget.gap === 0 ? c.enough : budget.monthsLeft ? c.savingsNote : c.past)}</p>` : ""}`;
+            root.JSGRouteLanguages.renderLegacyBudgetReport(target, {
+                language: lang, title: budget.complete ? c.total : c.partial, total: budget.total,
+                school: `${displayName(currentSchool())} · ${state.city} · ${state.months} ${c.month}`, period: `${c.period}: ${date(state.start)} → ${date(budget.end)}`,
+                missing: budget.missing.length ? c.missing + budget.missing.map(key => c[key]).join("; ") : "", rows: rows.map(([label, value]) => ({ label, value })),
+                monthly: state.rent === null || state.living === null ? null : budget.monthly, complete: budget.complete, gap: budget.gap,
+                savings: budget.monthsLeft ? budget.monthlySavings : null, copy: { monthly: c.monthly, gap: c.gap, savings: c.savings, unknown: c.unknown },
+                note: budget.complete ? !budget.dateKnown ? c.dateHint : budget.gap === 0 ? c.enough : budget.monthsLeft ? c.savingsNote : c.past : ""
+            });
         }
         function changed(event) {
             const field = event.target;

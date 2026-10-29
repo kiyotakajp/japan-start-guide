@@ -50,14 +50,8 @@
         const monthlyLines = lines.filter(line => ["rent", "living", ...Object.keys(defaults)].includes(line.key));
         return { ...base, version: 1, missing, complete, totalLow, total, subtotal: high, contingency: reserve(high), contingencyLow: reserve(low), startupLow: startupLow + reserve(startupLow), startup: startupHigh + reserve(startupHigh), startupMonths, monthly: monthlyLines.some(line => line.monthly === null) ? null : monthlyLines.reduce((sum, line) => sum + line.monthly, 0), gap, monthlySavings: gap !== null && base.monthsLeft ? Math.ceil(gap / base.monthsLeft) : null, lines, tuition: fee, source };
     }
-    const escape = value => String(value).replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch]);
-    function render(host, budget, language) {
-        const c = copy[language] || copy.ru;
-        const money = value => value === null ? c.unknown : new Intl.NumberFormat(language === "jp" ? "ja-JP" : language === "en" ? "en-US" : "ru-RU", { style: "currency", currency: "JPY", maximumFractionDigits: 0 }).format(value);
-        const range = (low, high) => low === high ? money(high) : `${money(low)} – ${money(high)}`;
-        const card = (title, low, high) => `<div class="route-budget-total"><span>${escape(title)}</span><strong>${escape(range(low, high))}</strong><small>${escape(budget.complete ? c.estimate : c.partial)}</small></div>`;
-        const rows = [...budget.lines, { key: "reserve", low: budget.contingencyLow, high: budget.contingency, status: "scenario" }];
-        host.innerHTML = `<div class="route-budget-totals">${card(c.start, budget.startupLow, budget.startup)}${card(c.total, budget.totalLow, budget.total)}</div><p class="route-budget-assumption">${escape(c.startNote.replace("{n}", budget.startupMonths))}</p>${budget.missing.length ? `<p class="study-missing">${escape(c.missing + budget.missing.map(key => c[key]).join(" · "))}</p>` : ""}<dl class="study-breakdown">${rows.map(line => `<div><dt>${escape(c[line.key])}<small>${escape(line.low === null ? c.unknown : c[line.status])}</small></dt><dd>${escape(range(line.low, line.high))}</dd></div>`).join("")}</dl><div class="study-stats"><div><span>${escape(c.monthly)}</span><strong>${escape(money(budget.monthly))}</strong></div>${budget.gap !== null ? `<div><span>${escape(c.gap)}</span><strong>${escape(money(budget.gap))}</strong></div>` : ""}</div><p class="route-budget-caution">${escape(c.caution)}</p>${budget.tuition.insurance ? `<p>${escape(c.insurance)}</p>` : ""}${budget.tuition.low !== budget.tuition.high ? `<p>${escape(c.range)}</p>` : ""}${budget.tuition.sources.filter(item => /^https:\/\//.test(item.url)).map(item => `<a class="route-budget-source" href="${escape(item.url)}" target="_blank" rel="noopener noreferrer">${escape(c.source)}</a>`).join("")}`;
+    function render(host, budget, language, context = "") {
+        return root.JSGRouteLanguages.renderBudgetReport(host, budget, language, copy[language] || copy.ru, context);
     }
     function controls(form, state, language) {
         return root.JSGRouteLanguages.mountBudgetControls(form, state, copy[language] || copy.ru, source);
