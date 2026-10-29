@@ -23,7 +23,7 @@
             },
             workBudget: "Укажи доступные средства на подготовку и первое время. Это не цена переезда и не требование для визы. Пока не знаешь — пропусти.",
             schoolCity: "Город школы", allCities: "Все города", schoolLater: "Пока не выбрал(а) — решу позже", schoolPending: "Выбери школу или явно отложи выбор. Ничего не выберем за тебя.", schoolEmpty: "В этом городе пока нет языковых школ в каталоге. Можно посмотреть другой город или отложить выбор.", schoolWebsite: "О школе ↗",
-            trail: "Твой выбор", edit: "Изменить ответ", resume: "Ответы сохраняются в этом браузере. Можно вернуться позже.", japaneseNone: "С нуля / не уверен(а) в уровне"
+            trail: "Твой выбор", edit: "Изменить ответ", resume: "Ответы сохраняются в этом браузере. Можно вернуться позже."
         },
         en: {
             title: "Your first step towards Japan", intro: "Answer a few short questions. Find a starting point, then work through your options and costs one step at a time.",
@@ -46,7 +46,7 @@
             },
             workBudget: "Enter funds for preparation and your initial stay. This is not a relocation price or a visa requirement. You can skip it for now.",
             schoolCity: "School city", allCities: "All cities", schoolLater: "Not chosen yet — decide later", schoolPending: "Choose a school or explicitly leave it for later. We will not choose for you.", schoolEmpty: "Our catalogue has no language schools in this city yet. Browse another city or decide later.", schoolWebsite: "About the school ↗",
-            trail: "Your answers", edit: "Edit answer", resume: "Answers stay in this browser. You can come back later.", japaneseNone: "Starting from scratch / unsure of my level"
+            trail: "Your answers", edit: "Edit answer", resume: "Answers stay in this browser. You can come back later."
         },
         jp: {
             title: "日本への最初の一歩", intro: "短い質問に答えて、自分に合う出発点を見つけましょう。その後、選択肢と費用を一つずつ確認できます。",
@@ -69,7 +69,7 @@
             },
             workBudget: "準備と滞在初期に使える資金を入力してください。移住費用や査証の資金要件ではありません。未定でも続けられます。",
             schoolCity: "学校の都市", allCities: "すべての都市", schoolLater: "まだ決めていない・後で選ぶ", schoolPending: "学校を選ぶか、後で選ぶことを指定してください。自動選択はしません。", schoolEmpty: "この都市の日本語学校はまだ掲載されていません。別の都市を見るか、後で選べます。", schoolWebsite: "学校の詳細 ↗",
-            trail: "回答内容", edit: "回答を変更", resume: "回答はこのブラウザに保存されます。後で続けられます。", japaneseNone: "これから学ぶ／レベルがわからない"
+            trail: "回答内容", edit: "回答を変更", resume: "回答はこのブラウザに保存されます。後で続けられます。"
         }
     };
     const node = (tag, text, cls) => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; };
@@ -141,7 +141,7 @@
         const preparationGate = () => root.JSGRoutePath.preparationGate({ goal: field("goal").value, workTarget: field("workTarget").value, workSector: field("workSector").value,
             japanese: field("japanese").value, studyTarget: field("studyTarget").value, studyTeaching: field("studyTeaching").value }, getLanguage());
         const wrappers = new Map();
-        const skips = new Map();
+        const optionalHosts = new Map();
         const schoolStep = node("section", "", "route-step quiz-school-step");
         schoolStep.dataset.routeStep = "school"; schoolStep.hidden = true;
         const schoolHeading = node("header", "", "route-step-heading"), schoolTitle = node("h2"), schoolIntro = node("p"), schoolHeadingCopy = node("div");
@@ -183,8 +183,8 @@
         const advice = document.getElementById("routeLanguageAdvice");
         form.classList.add("route-quiz");
         const note = node("p", "", "quiz-resume"); form.after(note);
-        const trail = node("details", "", "quiz-trail"), summary = node("summary"), answers = node("div");
-        trail.append(summary, answers); form.querySelector(".route-form-actions").before(trail);
+        const trailHost = node("div", "", "quiz-trail-root");
+        form.querySelector(".route-form-actions").before(trailHost);
         const sequence = () => {
             return root.JSGRouteLanguages.questionSequence({ ...educationAnswers(),
                 ...Object.fromEntries(["goal","studyTarget","workTarget","languagePath","educationWorkTarget","studyTeaching","city"].map(name=>[name,field(name).value]))
@@ -196,26 +196,8 @@
         const unknownFlag = name => ({budget:'budgetUnknown', targetDate:'targetUnknown', tripDays:'tripDaysUnknown'})[name];
         const unknown = name => field(unknownFlag(name)).value === "true";
         for (const name of ["budget", "targetDate", "tripDays"]) {
-            const button = node("button", "", "quiz-skip"); button.type = "button"; button.dataset.quizUnknown = name;
-            field(name).closest("label").after(button); skips.set(name, button);
-            button.addEventListener("click", () => {
-                field(name).value = "";
-                field(unknownFlag(name)).value = "true";
-                field(name).required = false;
-                // A dedicated event must not be confused with typing a new amount/date.
-                form.dispatchEvent(new Event("change", { bubbles: true }));
-            });
-        }
-        const shortcuts = node("div", "", "quiz-shortcuts");
-        field("targetDate").closest("label").after(shortcuts);
-        for (const n of [6, 12, 24]) {
-            const button = node("button"); button.type = "button"; button.dataset.quizMonths = n;
-            button.addEventListener("click", () => {
-                const now = new Date(), total = now.getFullYear() * 12 + now.getMonth() + n;
-                field("targetDate").value = `${Math.floor(total / 12)}-${String(total % 12 + 1).padStart(2, "0")}`;
-                field("targetDate").dispatchEvent(new Event("change", { bubbles: true }));
-            });
-            shortcuts.append(button);
+            const host = node("div", "", "quiz-control-root");
+            field(name).closest("label").after(host); optionalHosts.set(name,host);
         }
         function refreshOptions() {
             for (const select of form.querySelectorAll(".route-fields select")) {
@@ -225,21 +207,11 @@
                     group.setAttribute("role", "group"); select.closest("label").after(group); wrappers.set(select.name, group);
                 }
                 group.setAttribute("aria-label", question(select.name)[0]);
-                if(root.JSGRouteLanguages.choices(group,select,getLanguage(),value=>{
+                // Only the SSW sector explorer remains imperative. Other choices
+                // receive their current value in render(), inside their React root.
+                if(select.name==="workSector")root.JSGWorkExplorer.quizOptions(group,select,getLanguage(),value=>{
                     select.value=value;select.dispatchEvent(new Event("change",{bubbles:true}));
-                }))continue;
-                if(root.JSGWorkExplorer?.quizOptions(group,select,getLanguage(),value=>{
-                    select.value=value;select.dispatchEvent(new Event("change",{bubbles:true}));
-                }))continue;
-                group.replaceChildren();
-                for (const option of [...select.options].filter(o => o.value)) {
-                    const title = select.name === "japanese" && option.value === "none" ? c().japaneseNone : option.textContent;
-                    const button = node("button", title, "quiz-option"); button.type = "button";
-                    button.dataset.quizValue = option.value;
-                    button.addEventListener("click", () => {
-                        select.value = option.value; select.dispatchEvent(new Event("change", { bubbles: true }));
-                    }); group.append(button);
-                }
+                });
             }
         }
         function render() {
@@ -293,12 +265,25 @@
             hint.id = `quiz-hint-${key}`;
             current.querySelector(".route-step-heading > span").textContent = String(index + 1).padStart(2, "0");
             if (element.tagName === "INPUT") element.setAttribute("aria-describedby", hint.id);
-            for (const [name, button] of skips) {
-                button.hidden = key !== name; button.textContent = name === "budget" ? c().unknownBudget : c().unknown;
-                button.setAttribute("aria-pressed", String(unknown(name))); field(name).required = !unknown(name);
+            for (const [name, host] of optionalHosts) {
+                field(name).required=!unknown(name);
+                root.JSGRouteLanguages.optionalControl(host,{
+                    field:name,visible:key===name,disabled:field(name).disabled,unknown:unknown(name),
+                    label:name==="budget"?c().unknownBudget:c().unknown,monthsLabel:c().months
+                },{
+                    onUnknown:()=>{
+                        if(field(name).disabled)return;
+                        field(name).value="";field(unknownFlag(name)).value="true";field(name).required=false;
+                        // Do not masquerade as a typed number/month: that clears the unknown flag.
+                        form.dispatchEvent(new Event("change",{bubbles:true}));
+                    },
+                    onMonth:months=>{
+                        if(name!=="targetDate"||field(name).disabled)return;
+                        const month=root.JSGRouteLanguages.monthShortcut(new Date(),months);if(!month)return;
+                        field(name).value=month;field(name).dispatchEvent(new Event("change",{bubbles:true}));
+                    }
+                });
             }
-            shortcuts.hidden = key !== "targetDate";
-            for (const button of shortcuts.children) button.textContent = c().months.replace("{n}", button.dataset.quizMonths);
             advice.classList.toggle("quiz-off", !["japanese", "studyTeaching", "english"].includes(key));
             const text = `${c().question} ${index + 1} ${c().of} ${list.length}`;
             document.getElementById("routeProgressText").textContent = text;
@@ -312,20 +297,18 @@
             document.querySelector(".route-intro h1").textContent = c().title;
             document.querySelector(".route-intro > div > p:last-child").textContent = c().intro;
             note.textContent = c().resume; note.hidden = form.hidden;
-            summary.textContent = c().trail; trail.hidden = index === 0;
-            answers.replaceChildren();
-            for (const name of list.slice(0, index)) {
+            const entries=list.slice(0,index).map(name=>{
                 let value;
-                if (name === "goal") value = form.querySelector("[name=goal]:checked")?.closest("label").querySelector("strong").textContent;
-                else if (["budget", "targetDate", "tripDays"].includes(name) && unknown(name)) value = c().unknown;
-                else if (field(name).tagName === "SELECT") value = field(name).selectedOptions[0]?.textContent;
-                else value = field(name).value;
-                const button = node("button"); button.type = "button"; button.dataset.quizEdit = name;
-                button.append(node("span", question(name)[0]), node("strong", value || c().unknown));
-                button.setAttribute("aria-label", `${c().edit}: ${question(name)[0]} ${value || ""}`);
-                button.addEventListener("click", () => { key = name; trail.open = false; render(); focus(); form.dispatchEvent(new Event("input", { bubbles: true })); });
-                answers.append(button);
-            }
+                if(name==="goal")value=form.querySelector("[name=goal]:checked")?.closest("label").querySelector("strong").textContent;
+                else if(["budget","targetDate","tripDays"].includes(name)&&unknown(name))value=c().unknown;
+                else if(field(name).tagName==="SELECT")value=field(name).selectedOptions[0]?.textContent;
+                else value=field(name).value;
+                return {id:name,question:question(name)[0],value:value||""};
+            });
+            root.JSGRouteLanguages.answerTrail(trailHost,{title:c().trail,edit:c().edit,unknown:c().unknown,entries,hidden:index===0,disabled:false},name=>{
+                if(!sequence().includes(name))return;
+                key=name;render();focus();form.dispatchEvent(new Event("input",{bubbles:true}));
+            });
             root.JSGWorkQuizDesign?.update(form, key, getLanguage(), index, list.length);
         }
         function focus() { form.querySelector("[data-route-step]:not([hidden]) h2")?.focus(); }

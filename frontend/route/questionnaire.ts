@@ -1,7 +1,8 @@
 import { considersEnglish } from './languages';
 import type { Answers } from './languages';
 
-export type QuestionId = 'goal' | 'workTarget' | 'workSector' | 'studyTarget' | 'japanese' | 'studyTeaching' | 'languageSchool' | 'english' | 'education' | 'educationInstitution' | 'experience' | 'age' | 'travelStyle' | 'tripDays' | 'city' | 'targetDate' | 'budget' | 'companions';
+export const questionIds = ['goal', 'workTarget', 'workSector', 'studyTarget', 'japanese', 'studyTeaching', 'languageSchool', 'english', 'education', 'educationInstitution', 'experience', 'age', 'travelStyle', 'tripDays', 'city', 'targetDate', 'budget', 'companions'] as const;
+export type QuestionId = typeof questionIds[number];
 export type QuestionnaireAnswers = Answers & { workTarget?: string; languagePath?: string; educationWorkTarget?: string };
 export type CampusSelection = { languageSchoolCity: string | null; institutionCity: string | null };
 

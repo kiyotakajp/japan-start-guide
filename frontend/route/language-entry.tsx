@@ -9,15 +9,18 @@ import { flushSync } from 'react-dom';
 import { z } from 'zod';
 import { WorkPathPicker, workChoiceSchema } from './WorkPathPicker';
 import { SchoolPicker } from './SchoolPicker';
+import { AnswerChoices, AnswerTrail, answerTrailSchema, isBasicChoice, OptionalAnswerControl, optionalControlSchema } from './QuizControls';
+import type { AnswerTrailProps, OptionalControlProps } from './QuizControls';
+export { monthShortcut } from './QuizControls';
 import type { SchoolPickerProps } from './SchoolPicker';
 import { schoolPickerSchema, schoolPickerState } from './school-choice';
 import { ImpactPreview } from './ImpactPreview';
 import { createRouteImpact } from './impact-controller';
 import type { LegacyRouteModels } from './impact-model';
 export { questionSequence, guardedQuestion } from './questionnaire';
-import { copy, considersEnglish, exploresEnglish, isField, normalize, options as languageOptions, question as languageQuestion } from './languages';
+import { copy, considersEnglish, exploresEnglish, normalize, options as languageOptions, question as languageQuestion } from './languages';
 import type { Answers, Language } from './languages';
-import { isProfileField, profileOptions, profileQuestion, profileCopy, profileNotes, needsStudyChoice as pendingStudyChoice } from './optional-answers';
+import { profileOptions, profileQuestion, profileCopy, profileNotes, needsStudyChoice as pendingStudyChoice } from './optional-answers';
 import type { ProfileAnswers } from './optional-answers';
 import { ResultSummary, resultCopy } from './result-summary';
 import type { ResultSummaryProps } from './result-summary';
@@ -66,7 +69,15 @@ export function guideLinks(container: HTMLElement, language: Language, kind: 'st
   render(host, <GuideLinks language={language} kind={kind} />);
 }
 export function unmountSummaries(container: Element) {
-  container.querySelectorAll('[data-summary-root], [data-work-regions-root], [data-education-root], [data-work-choices-root], [data-school-picker-root]').forEach(unmount);
+  container.querySelectorAll('[data-summary-root], [data-work-regions-root], [data-education-root], [data-work-choices-root], [data-school-picker-root], [data-quiz-choice-root], [data-quiz-trail-root], [data-quiz-optional-root]').forEach(unmount);
+}
+export function answerTrail(host: HTMLElement, value: unknown, onEdit: AnswerTrailProps['onEdit']) {
+  host.dataset.quizTrailRoot = '';
+  render(host, <AnswerTrail data={answerTrailSchema.parse(value)} onEdit={onEdit} />);
+}
+export function optionalControl(host: HTMLElement, value: unknown, callbacks: Omit<OptionalControlProps, 'data'>) {
+  host.dataset.quizOptionalRoot = '';
+  render(host, <OptionalAnswerControl data={optionalControlSchema.parse(value)} {...callbacks} />);
 }
 export function schoolPicker(host: HTMLElement, value: unknown, callbacks: Omit<SchoolPickerProps, 'data'>) {
   const data = schoolPickerSchema.parse(value), state = schoolPickerState(data);
@@ -84,10 +95,10 @@ export function workRegions(host: HTMLElement, props: PickerProps) {
   render(host, <WorkRegionPicker {...props} />);
 }
 export function choices(host: HTMLElement, select: HTMLSelectElement, lang: Language, onChoose: (value: string) => void): boolean {
-  if (!isField(select.name) && !isProfileField(select.name)) return false;
-  const available = languageOptions(select.name, lang) ?? [...select.options].filter(option => option.value).map(option => [option.value, option.textContent] as const);
-  render(host, <>{available.filter(([value]) => select.name !== 'education' || value !== 'school' || select.value === 'school').map(([value, label]) => <button type="button" className="quiz-option" key={value}
-    data-quiz-value={value} aria-pressed={select.value === value} onClick={() => onChoose(value)}>{label}</button>)}</>);
+  if (!isBasicChoice(select.name)) return false;
+  const available = languageOptions(select.name, lang) ?? [...select.options].filter(option => option.value).map(option => [option.value, option.textContent ?? ''] as const);
+  host.dataset.quizChoiceRoot = '';
+  render(host, <AnswerChoices name={select.name} value={select.value} options={available} disabled={select.disabled} onChoose={value => { if (!select.disabled) onChoose(value); }} />);
   return true;
 }
 export function educationNotice(host: HTMLElement, answers: EducationAnswers, language: Language, onAction: (action: string) => void) {

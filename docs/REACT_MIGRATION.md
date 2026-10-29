@@ -35,6 +35,7 @@ Status: **in progress, not a whole-site rewrite yet** (reviewed 2026-10-29).
 | Questionnaire branching | `questionnaire.ts` owns the typed question sequence and restored-draft guards. Parity covers 10,125 profile/campus combinations; form fields, startup restoration and persistence are still controlled by the legacy host |
 | Change preview | `ImpactPreview.tsx`, typed transaction controller and comparison projection replace the DOM builder. The old `route-impact.js` contains only a compatibility export; existing JS calculators remain the price/date source |
 | Questionnaire school choice | `SchoolPicker.tsx` owns the language-school and college/university filter, status, campus cards, links and explicit deferral/type-change controls. A validated TS projection handles catalogue identities; hidden host fields keep old drafts and FormData compatible |
+| Questionnaire controls | `QuizControls.tsx` owns all ten ordinary select-answer groups, the editable answer trail, unknown-date/budget/duration buttons and 6/12/24-month shortcuts. Native fields and the existing host remain the source of saved answers and validation |
 
 The existing CSS is deliberately reused: this is a behavior-preserving migration,
 not a redesign. `frontend/react.css` only handles the root layout and React hidden states.
@@ -89,6 +90,21 @@ campus selection. Required preparation still hides/disables deferral; validation
 focuses the visible filter rather than a hidden field. The two hidden school-value
 selects, questionnaire headings, form restoration and result school builder remain
 legacy code; this is not a claim that the complete planner is migrated.
+
+`AnswerChoices` updates selected/disabled states declaratively and retains the
+legacy education answer only when explicitly present in a draft. `AnswerTrail`
+owns its native disclosure, preserves inspection across translations, and closes
+before an edit returns focus to the target question. Its entries use the same
+typed question IDs as the branching model. Optional controls never supply a
+default budget, date or trip duration: they forward one explicit action to the
+host, retaining the existing unknown flags. Calendar shortcuts add whole local
+calendar months, not a fixed number of days or an assumed intake. Native input
+typing still clears the unknown flag, and an explicit zero budget stays zero.
+These roots are included in the common unmount lifecycle. The removed ordinary
+choice fallback, answer-trail DOM builder and skip/shortcut builders have no
+second imperative implementation. The first goal-radio screen, SSW sector UI,
+progress/navigation, language-preparation panel and form controller still need
+migration; the planner is not yet a complete React page.
 
 Changing a work card's disclosure or language never selects a path. Unknown and
 blank answers remain distinct. Change previews retain confirm/cancel/Escape,
