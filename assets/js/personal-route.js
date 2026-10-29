@@ -121,7 +121,7 @@
     let workController = null;
     let impactController = null;
     let updateWorkRegions = () => {};
-    const quiz = window.JSGRouteQuiz.mount(form, language);
+    const quiz = window.JSGRouteQuiz.mount(form, language, () => copy());
 
     function validAnswers(data) {
         if (!data || typeof data !== "object" || !["study", "work", "move", "travel"].includes(data.goal)) return false;

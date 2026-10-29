@@ -36,6 +36,7 @@ Status: **in progress, not a whole-site rewrite yet** (reviewed 2026-10-29).
 | Change preview | `ImpactPreview.tsx`, typed transaction controller and comparison projection replace the DOM builder. The old `route-impact.js` contains only a compatibility export; existing JS calculators remain the price/date source |
 | Questionnaire school choice | `SchoolPicker.tsx` owns the language-school and college/university filter, status, campus cards, links and explicit deferral/type-change controls. A validated TS projection handles catalogue identities; hidden host fields keep old drafts and FormData compatible |
 | Questionnaire controls | `QuizControls.tsx` owns all ten ordinary select-answer groups, the editable answer trail, unknown-date/budget/duration buttons and 6/12/24-month shortcuts. Native fields and the existing host remain the source of saved answers and validation |
+| Entry goals and SSW | `GoalPicker.tsx` owns the illustrated native-radio cards; `WorkSectorPicker.tsx` owns all 19 fields and four nested groups. Locale/restore and inspection state are synchronized without another answer-saving mechanism |
 
 The existing CSS is deliberately reused: this is a behavior-preserving migration,
 not a redesign. `frontend/react.css` only handles the root layout and React hidden states.
@@ -77,7 +78,9 @@ native form values and outer quiz layout. Result replacement unmounts those root
 destroying a preview also unmounts its native dialog and invalidates pending actions.
 The retired imperative path-card builder and its decoration script are removed;
 `work-quiz-design.js` now handles only the progress label and outer footer layout.
-The remaining SSW sector picker and work-result disclosures are still legacy UI.
+The work-result disclosures are still legacy UI. Both questionnaire work pickers
+now receive data-only presenters from `work-explorer.js`; it no longer builds any
+questionnaire cards or mutates their selected/expanded state.
 
 `SchoolPicker` receives localized catalogue data, not HTML. School/campus IDs are
 checked against each other, malformed or duplicate entries are ignored, and only
@@ -102,9 +105,27 @@ calendar months, not a fixed number of days or an assumed intake. Native input
 typing still clears the unknown flag, and an explicit zero budget stays zero.
 These roots are included in the common unmount lifecycle. The removed ordinary
 choice fallback, answer-trail DOM builder and skip/shortcut builders have no
-second imperative implementation. The first goal-radio screen, SSW sector UI,
-progress/navigation, language-preparation panel and form controller still need
-migration; the planner is not yet a complete React page.
+second imperative implementation. Progress/navigation, the language-preparation
+panel and form controller still need migration; the planner is not yet a complete
+React page.
+
+`GoalPicker` keeps real required `name="goal"` radios and their image/label
+activation, keyboard behavior and native FormData compatibility. React synchronizes
+an incoming restored/edited value; a user click updates its radio state before the
+browser's original change reaches the host. It dispatches no synthetic selection
+or storage write. Its labels receive the existing localized copy through a typed
+boundary, with no legacy translation attributes inside the React root. The static
+HTML cards remain a hidden startup/reference fallback, replaced before the quiz
+is unlocked, not a second running goal picker.
+
+SSW inspection is distinct from selection. One outer group and one field per group
+can be expanded, including rapid native toggle events. An inspected group and a
+manually collapsed field survive language refresh; choosing a field is explicit.
+The pending/restricted labels, field-specific language caveats and official sources
+come from the unchanged JS catalogue. The remaining guide UI and the React picker
+share its pure paragraph presenter. Strict field-ID/source validation, catalogue
+parity and complete root cleanup cover both new components. No new eligibility
+rules, availability claims or immigration calculations are introduced.
 
 Changing a work card's disclosure or language never selects a path. Unknown and
 blank answers remain distinct. Change previews retain confirm/cancel/Escape,

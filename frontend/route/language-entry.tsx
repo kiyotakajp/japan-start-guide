@@ -8,6 +8,8 @@ import type { Root } from 'react-dom/client';
 import { flushSync } from 'react-dom';
 import { z } from 'zod';
 import { WorkPathPicker, workChoiceSchema } from './WorkPathPicker';
+import { WorkSectorPicker, sectorChoiceSchema } from './WorkSectorPicker';
+import { GoalPicker, goalCopySchema } from './GoalPicker';
 import { SchoolPicker } from './SchoolPicker';
 import { AnswerChoices, AnswerTrail, answerTrailSchema, isBasicChoice, OptionalAnswerControl, optionalControlSchema } from './QuizControls';
 import type { AnswerTrailProps, OptionalControlProps } from './QuizControls';
@@ -69,7 +71,15 @@ export function guideLinks(container: HTMLElement, language: Language, kind: 'st
   render(host, <GuideLinks language={language} kind={kind} />);
 }
 export function unmountSummaries(container: Element) {
-  container.querySelectorAll('[data-summary-root], [data-work-regions-root], [data-education-root], [data-work-choices-root], [data-school-picker-root], [data-quiz-choice-root], [data-quiz-trail-root], [data-quiz-optional-root]').forEach(unmount);
+  container.querySelectorAll('[data-summary-root], [data-work-regions-root], [data-education-root], [data-work-choices-root], [data-school-picker-root], [data-quiz-choice-root], [data-quiz-trail-root], [data-quiz-optional-root], [data-goal-picker-root], [data-work-sectors-root]').forEach(unmount);
+}
+export function goals(host: HTMLFieldSetElement, value: string, copy: unknown) {
+  host.dataset.goalPickerRoot = '';
+  render(host, <GoalPicker value={value} copy={goalCopySchema.parse(copy)} disabled={host.disabled} />);
+}
+export function workSectors(host: HTMLElement, select: HTMLSelectElement, data: unknown, onChoose: (value: string) => void) {
+  host.dataset.workSectorsRoot = ''; host.classList.add('work-explorer');
+  render(host, <WorkSectorPicker data={sectorChoiceSchema.parse(data)} value={select.value} disabled={select.disabled} onChoose={value => { if (!select.disabled) onChoose(value); }} />);
 }
 export function answerTrail(host: HTMLElement, value: unknown, onEdit: AnswerTrailProps['onEdit']) {
   host.dataset.quizTrailRoot = '';

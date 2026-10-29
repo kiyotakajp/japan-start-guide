@@ -61,11 +61,6 @@
     const label=(key,lang)=>tr(words[key],lang);
     const external=(url,title)=>{const a=node("a",title);a.href=url;a.target="_blank";a.rel="noopener noreferrer";return a;};
     const source=field=>field.page?`https://www.ssw.go.jp/en/about/visa/${field.page}/`:root.JSGWorkGuide.sources.ssw[1];
-    function accordion(parent) {
-        parent.querySelectorAll(":scope > details").forEach(d=>d.addEventListener("toggle",()=>{
-            if(d.open)for(const other of parent.querySelectorAll(":scope > details"))if(other!==d)other.open=false;
-        }));
-    }
     function terms(parent,lang) {
         const d=node("details",undefined,"work-glossary");d.append(node("summary",label("terms",lang)));
         for(const value of words.termsList)d.append(node("p",tr(value,lang)));
@@ -77,49 +72,40 @@
             const block=node("div",undefined,"work-explanation");block.append(node("h4",label(key,lang)),node("p",tr(p[key],lang)));parent.append(block);
         }
     }
+    function fieldParagraphs(field,lang) {
+        const lines=[{text:tr(field.example,lang),caution:false}];
+        if(field.pending)lines.push({text:label("pendingNote",lang),caution:true});
+        else {
+            lines.push({text:label(field.id==="driving"?"driving":field.id==="rail"?"rail":"standard",lang),caution:false});
+            if(field.id==="care")lines.push({text:root.JSGWorkGuide.copy[lang].careLanguage,caution:false});
+            if(field.id==="food")lines.push({text:root.JSGWorkGuide.copy[lang].foodWarning,caution:true});
+        }
+        return lines;
+    }
     function fieldBody(parent,id,lang) {
         const field=sectors.find(f=>f.id===id);if(!field)return;
-        parent.append(node("p",tr(field.example,lang)));
-        if(field.pending)parent.append(node("p",label("pendingNote",lang),"work-caution"));
-        else {
-            parent.append(node("p",label(id==="driving"?"driving":id==="rail"?"rail":"standard",lang)));
-            if(id==="care")parent.append(node("p",root.JSGWorkGuide.copy[lang].careLanguage));
-            if(id==="food")parent.append(node("p",root.JSGWorkGuide.copy[lang].foodWarning,"work-caution"));
-        }
+        for(const line of fieldParagraphs(field,lang))parent.append(node("p",line.text,line.caution?"work-caution":undefined));
         parent.append(external(source(field),label("official",lang)));
     }
+    // A data-only presenter shared with the remaining work-guide result UI.
+    function sectorChoiceData(lang) {
+        return {
+            intro:label("fieldIntro",lang),unknown:root.JSGWorkGuide.copy[lang].sectorLabels[0],
+            selected:label("selected",lang),reviewed:label("reviewed",lang),choose:label("chooseField",lang),official:label("official",lang),
+            groups:words.groups.map((title,index)=>({
+                id:`group-${index}`,title:tr(title,lang),
+                items:sectors.filter(field=>field.group===index).map(field=>({
+                    id:field.id,title:tr(field.title,lang),example:tr(field.example,lang),
+                    flag:field.pending||field.id==="food"?label(field.pending?"pending":"limited",lang):null,
+                    paragraphs:fieldParagraphs(field,lang),url:source(field)
+                }))
+            }))
+        };
+    }
     function quizOptions(group,select,lang,onSelect,settings={}) {
-        if(!["workTarget","workSector"].includes(select.name))return false;
-        if(select.name==="workTarget") {
-            root.JSGRouteLanguages.workChoices(group,select,lang,workChoiceData(lang,settings),onSelect,Boolean(settings.excludeTargets?.length));
-            return true;
-        }
-        const value=select.value, wasBuilt=group.classList.contains("work-explorer"), oldOpen=[...group.querySelectorAll("details[open][data-work-option]")].map(d=>d.dataset.workOption);
-        const isOpen=id=>oldOpen.includes(id)||!wasBuilt&&value===id;
-        group.replaceChildren();group.classList.add("work-explorer");
-        const choose=(id,title)=>{const b=node("button",title,"quiz-option");b.type="button";b.dataset.quizValue=id;b.addEventListener("click",()=>onSelect(id));return b;};
-        group.append(node("p",label("fieldIntro",lang),"work-explorer-intro"));
-        const undecided=node("div",undefined,"work-undecided");undecided.append(choose("undecided",root.JSGWorkGuide.copy[lang].sectorLabels[0]));group.append(undecided);
-        const selected=node("p",undefined,"work-current-choice");selected.dataset.workSelection="";selected.setAttribute("role","status");group.append(selected);
-        {
-            group.append(node("p",label("reviewed",lang),"work-reviewed"));
-            const groups=node("div",undefined,"work-field-groups");group.append(groups);
-            for(let index=0;index<words.groups.length;index++) {
-                const items=sectors.filter(f=>f.group===index),d=node("details",undefined,"work-field-group");d.dataset.workOption=`group-${index}`;
-                d.open=oldOpen.includes(d.dataset.workOption)||!wasBuilt&&items.some(f=>f.id===value);
-                d.append(node("summary",`${tr(words.groups[index],lang)} · ${items.length}`));
-                const list=node("div",undefined,"work-field-list");d.append(list);
-                for(const field of items) {
-                    const detail=node("details",undefined,"work-explorer-card");detail.dataset.workOption=field.id;detail.open=isOpen(field.id);
-                    const summary=node("summary");summary.append(node("strong",tr(field.title,lang)),node("span",tr(field.example,lang)));
-                    if(field.pending||field.id==="food")summary.append(node("small",label(field.pending?"pending":"limited",lang),"work-field-flag"));
-                    detail.append(summary);const body=node("div",undefined,"work-explorer-body");fieldBody(body,field.id,lang);
-                    body.append(choose(field.id,label("chooseField",lang)));detail.append(body);list.append(detail);
-                }
-                accordion(list);groups.append(d);
-            }
-            accordion(groups);
-        }
+        if(select.name==="workTarget")root.JSGRouteLanguages.workChoices(group,select,lang,workChoiceData(lang,settings),onSelect,Boolean(settings.excludeTargets?.length));
+        else if(select.name==="workSector")root.JSGRouteLanguages.workSectors(group,select,sectorChoiceData(lang),onSelect);
+        else return false;
         return true;
     }
     function explainResult(parent,id,lang) {

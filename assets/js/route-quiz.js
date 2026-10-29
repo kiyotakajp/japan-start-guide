@@ -79,11 +79,12 @@
     // Resolve only real school/campus pairs, never trust a draft's name or URL.
     const selectedSchool = value => typeof value === "string" ? schoolChoices().find(choice => choice.value === value) || null : null;
     const selectedInstitution = (value, type) => ["college", "university"].includes(type) && typeof value === "string" ? schoolChoices(type).find(choice => choice.value === value) || null : null;
-    function mount(form, getLanguage) {
+    function mount(form, getLanguage, getGoalCopy) {
         let key = "goal", lastLanguage = "";
         const c = () => copy[getLanguage()] || copy.ru;
         const question = name => name === "educationInstitution" ? [ec().institutionTitle, ec().institutionHint] : root.JSGRouteLanguages.question(name, getLanguage()) || c().questions[name] || root.JSGWorkGuide.questions(getLanguage())[name];
         const field = name => form.elements[name];
+        const goalHost = form.querySelector(".route-choice-grid-goals");
         for (const name of ["educationBasis", "educationWorkTarget"]) {
             const input = node("input"); input.type = "hidden"; input.name = name; form.append(input);
         }
@@ -207,14 +208,10 @@
                     group.setAttribute("role", "group"); select.closest("label").after(group); wrappers.set(select.name, group);
                 }
                 group.setAttribute("aria-label", question(select.name)[0]);
-                // Only the SSW sector explorer remains imperative. Other choices
-                // receive their current value in render(), inside their React root.
-                if(select.name==="workSector")root.JSGWorkExplorer.quizOptions(group,select,getLanguage(),value=>{
-                    select.value=value;select.dispatchEvent(new Event("change",{bubbles:true}));
-                });
             }
         }
         function render() {
+            root.JSGRouteLanguages.goals(goalHost,field("goal").value,getGoalCopy());
             const list = sequence();
             key = root.JSGRouteLanguages.guardedQuestion(list,key,{
                 educationBlocked:educationGate().blocked,
@@ -237,18 +234,11 @@
                 if(root.JSGRouteLanguages.choices(group,field(name),getLanguage(),value=>{
                     field(name).value=value;field(name).dispatchEvent(new Event("change",{bubbles:true}));
                 }))continue;
-                if(name==="workTarget") {
+                if(name==="workTarget"||name==="workSector") {
                     root.JSGWorkExplorer.quizOptions(group,field(name),getLanguage(),value=>{
                         field(name).value=value;field(name).dispatchEvent(new Event("change",{bubbles:true}));
                     });
                     continue;
-                }
-                for (const button of group.querySelectorAll("button[data-quiz-value]")) button.setAttribute("aria-pressed", String(button.dataset.quizValue === field(name).value));
-                for (const card of group.querySelectorAll("[data-work-option]")) card.dataset.selected=String(card.dataset.workOption===field(name).value);
-                const chosen=group.querySelector("[data-work-selection]");
-                if(chosen) {
-                    chosen.hidden=!field(name).value||field(name).value==="undecided";
-                    chosen.textContent=`${root.JSGWorkExplorer.label("selected",getLanguage())}: ${field(name).selectedOptions[0]?.textContent||""}`;
                 }
             }
             educationNotice.hidden = key !== "education";
