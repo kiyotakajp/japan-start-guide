@@ -139,72 +139,45 @@
             source: (copy[lang] || copy.ru).source, url: sources[target] };
     }
     const preparationGate = (answers, lang = "ru") => workGate(answers, lang) || studyGate(answers, lang);
-    function universityTarget(host, lang) {
-        const c = studyCopy[lang] || studyCopy.ru, target = node("div", "", "route-study-language-target");
-        target.dataset.studyLanguageTarget = "N1";
-        target.append(node("strong", c.universityTarget), node("p", c.universityNote));
-        host.append(target);
+    // Data only: React owns the complete recommendation/mandatory-warning panel.
+    function adviceData(answers,lang,questionnaire) {
+        const c=copy[lang]||copy.ru,sc=studyCopy[lang]||studyCopy.ru;
+        const english=root.JSGRouteLanguages.considersEnglish(answers);
+        const university=answers.goal==="study"&&answers.studyTarget==="university"&&!english;
+        const data={kind:"hidden",disabled:false,title:null,target:university?{title:sc.universityTarget,note:sc.universityNote}:null,
+            warning:null,explanation:null,lead:null,details:[],detailsLabel:{ru:"Подробнее об уровнях и требованиях",en:"More about levels and requirements",jp:"日本語レベルと条件の詳細"}[lang]||"Подробнее",
+            actions:[],status:null,links:[]};
+        if(answers.goal==="travel"||!answers.japanese&&!university)return data;
+        if(!answers.japanese)return {...data,kind:"target"};
+        const gate=questionnaire&&preparationGate(answers,lang);
+        if(gate?.requiresSchool)return {...data,kind:"required",title:gate.title,warning:gate.required,explanation:gate.explanation,status:gate.next,
+            actions:[{value:"school",title:c.questionnaireSchool,primary:true,pressed:null},...(gate.kind==="study"?[{value:"english",title:gate.english,primary:false,pressed:null}]:[])],
+            links:[{title:gate.source,url:gate.url}]};
+        const m=root.JSGRouteMatcher,lc=root.JSGRouteLanguages.copy[lang]||root.JSGRouteLanguages.copy.ru;
+        const targets=answers.goal==="study"?(["college","university","language"].includes(answers.studyTarget)?[answers.studyTarget]:["university","college"]):[answers.goal];
+        const paragraphs=[];
+        if(english) {
+            paragraphs.push(lc.explanation,lc.assessment);
+            if(["unknown","beginner"].includes(root.JSGRouteLanguages.normalize(answers).english))paragraphs.push(lc.preparation);
+            if(root.JSGRouteLanguages.normalize(answers).studyTeaching==="both")paragraphs.push(lc.both);
+            if(answers.languagePath==="school")paragraphs.push(lc.schoolOnly);
+        }
+        for(const target of english?[]:[...new Set([...targets,"language"])])paragraphs.push(target==="work"&&root.JSGWorkGuide?root.JSGWorkGuide.languageAdvice(answers,lang):c[target]||"");
+        paragraphs.push(c.optional);
+        return {...data,kind:"optional",
+            title:english?lc.title:answers.japanese==="unknown"?lc.unknownJapanese||c.ready:m.needsLanguage(answers)?c.recommend:c.ready,
+            lead:paragraphs[0]||"",details:paragraphs.slice(1),
+            actions:[{value:"school",title:questionnaire?c.questionnaireSchool:c.school,primary:!english,pressed:m.languagePath(answers)},
+                {value:"skip",title:questionnaire?c.questionnaireSkip:c.skip,primary:english,pressed:answers.languagePath==="skip"}],
+            status:questionnaire&&answers.languagePath!=="skip"?c.questionnaire:answers.languagePath==="skip"?c.skipped:m.languagePath(answers)?c.chosen:english?lc.scope:c.cost,
+            links:[...new Set([...targets.filter(target=>sources[target]),"language"])].map(key=>({
+                title:`${c.source} · ${key==="language"?"ISI":key==="work"||key==="move"?"ISA":"Study in Japan"} ↗`,
+                url:key==="work"&&answers.workTarget==="ssw"&&root.JSGWorkGuide?root.JSGWorkGuide.sources.tests[1]:sources[key]
+            }))
+        };
     }
-    function panel(host, answers, lang, onChoose, { questionnaire = false } = {}) {
-        const showUniversityTarget = answers.goal === "study" && answers.studyTarget === "university" && !root.JSGRouteLanguages?.considersEnglish(answers);
-        host.replaceChildren(); host.hidden = answers.goal === "travel" || !answers.japanese && !showUniversityTarget;
-        const gate = questionnaire && preparationGate(answers, lang);
-        host.classList.toggle("route-language-required", Boolean(gate?.requiresSchool));
-        if (host.hidden) return;
-        if (!answers.japanese) { universityTarget(host, lang); return; }
-        if (gate?.requiresSchool) {
-            const warning = node("p", gate.required, "route-language-error"); warning.setAttribute("role", "status"); warning.id = "routeLanguageRequirement";
-            const button = node("button", copy[lang]?.questionnaireSchool || copy.ru.questionnaireSchool, "btn btn-primary"); button.type = "button"; button.dataset.languagePath = "school";
-            button.setAttribute("aria-describedby", warning.id); button.addEventListener("click", () => onChoose("school"));
-            const controls = node("div", "", "route-path-actions"); controls.append(button);
-            if (gate.kind === "study") {
-                const english = node("button", gate.english, "btn btn-secondary"); english.type = "button"; english.dataset.languagePath = "english";
-                english.addEventListener("click", () => onChoose("english")); controls.append(english);
-            }
-            const source = node("a", gate.source); source.href = gate.url; source.target = "_blank"; source.rel = "noopener noreferrer";
-            host.append(node("h3", gate.title), warning);
-            if (answers.studyTarget === "university" && gate.kind === "study") universityTarget(host, lang);
-            host.append(node("p", gate.explanation), controls, node("p", gate.next, "route-path-status"), source);
-            return;
-        }
-        const c = copy[lang] || copy.ru, m = root.JSGRouteMatcher;
-        const english = root.JSGRouteLanguages?.considersEnglish(answers);
-        const lc = root.JSGRouteLanguages?.copy[lang] || root.JSGRouteLanguages?.copy.ru;
-        host.append(node("h3", english ? lc.title : answers.japanese === 'unknown' ? lc?.unknownJapanese || c.ready : m.needsLanguage(answers) ? c.recommend : c.ready));
-        if (answers.goal === "study" && answers.studyTarget === "university" && !english) universityTarget(host, lang);
-        const targets = answers.goal === "study" ? (["college", "university", "language"].includes(answers.studyTarget) ? [answers.studyTarget] : ["university", "college"]) : [answers.goal];
-        if (english) {
-            host.append(node('p', lc.explanation), node('p', lc.assessment));
-            if (['unknown', 'beginner'].includes(root.JSGRouteLanguages.normalize(answers).english)) host.append(node('p', lc.preparation));
-            if (root.JSGRouteLanguages.normalize(answers).studyTeaching === 'both') host.append(node('p', lc.both));
-            if (answers.languagePath === 'school') host.append(node('p', lc.schoolOnly));
-        }
-        for (const target of english ? [] : [...new Set([...targets, "language"])]) {
-            host.append(node("p", target === "work" && root.JSGWorkGuide ? root.JSGWorkGuide.languageAdvice(answers,lang) : c[target]));
-        }
-        host.append(node("p", c.optional));
-        const controls = node("div", "", "route-path-actions");
-        for (const [value, label] of [["school", questionnaire ? c.questionnaireSchool : c.school], ["skip", questionnaire ? c.questionnaireSkip : c.skip]]) {
-            const button = node("button", label, value === (english ? "skip" : "school") ? "btn btn-primary" : "btn btn-secondary");
-            button.type = "button"; button.dataset.languagePath = value;
-            button.setAttribute("aria-pressed", String(value === "school" ? m.languagePath(answers) : answers.languagePath === "skip"));
-            button.addEventListener("click", () => onChoose(value)); controls.append(button);
-        }
-        host.append(controls, node("p", answers.languagePath === "skip" ? c.skipped : m.languagePath(answers) ? c.chosen : english ? lc.scope : c.cost, "route-path-status"));
-        if (questionnaire && answers.languagePath !== "skip") host.querySelector(".route-path-status").textContent = c.questionnaire;
-        const links = node("div", "", "route-path-sources");
-        for (const key of [...new Set([...targets.filter(x => sources[x]), "language"])]) {
-            const a = node("a", `${c.source} · ${key === "language" ? "ISI" : key === "work" || key === "move" ? "ISA" : "Study in Japan"} ↗`);
-            a.href = key === "work" && answers.workTarget === "ssw" && root.JSGWorkGuide ? root.JSGWorkGuide.sources.tests[1] : sources[key]; a.target = "_blank"; a.rel = "noopener noreferrer"; links.append(a);
-        }
-        host.append(links);
-        // Keep the recommendation and main language target visible; secondary
-        // explanations and source links remain available without filling the step.
-        const extra = node("details", "", "flow-details");
-        extra.append(node("summary", { ru: "Подробнее об уровнях и требованиях", en: "More about levels and requirements", jp: "日本語レベルと条件の詳細" }[lang] || "Подробнее"));
-        const paragraphs = [...host.querySelectorAll(":scope > p")];
-        paragraphs.slice(1, -1).forEach(p => extra.append(p));
-        extra.append(links); controls.before(extra);
+    function panel(host,answers,lang,onChoose,{questionnaire=false}={}) {
+        root.JSGRouteLanguages.languageAdvice(host,adviceData(answers,lang,questionnaire),onChoose);
     }
     function calendar(answers, state) {
         if (root.JSGRouteLanguages?.considersEnglish(answers)) return null;

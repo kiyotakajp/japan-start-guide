@@ -37,6 +37,8 @@ Status: **in progress, not a whole-site rewrite yet** (reviewed 2026-10-29).
 | Questionnaire school choice | `SchoolPicker.tsx` owns the language-school and college/university filter, status, campus cards, links and explicit deferral/type-change controls. A validated TS projection handles catalogue identities; hidden host fields keep old drafts and FormData compatible |
 | Questionnaire controls | `QuizControls.tsx` owns all ten ordinary select-answer groups, the editable answer trail, unknown-date/budget/duration buttons and 6/12/24-month shortcuts. Native fields and the existing host remain the source of saved answers and validation |
 | Entry goals and SSW | `GoalPicker.tsx` owns the illustrated native-radio cards; `WorkSectorPicker.tsx` owns all 19 fields and four nested groups. Locale/restore and inspection state are synchronized without another answer-saving mechanism |
+| Language preparation advice | `LanguageAdvice.tsx` owns both questionnaire warnings and result recommendations, N1 target, English alternative, disclosures, actions and safe source links. The existing gate rules and localized source copy are unchanged |
+| Questionnaire navigation state | `questionnaire-controller.ts` owns current question, forward/back, edit/restore/reset, progress metadata and preparation/education blocker decisions. The legacy host supplies a typed answer/campus/guard snapshot and performs only DOM focus, native validation and persistence |
 
 The existing CSS is deliberately reused: this is a behavior-preserving migration,
 not a redesign. `frontend/react.css` only handles the root layout and React hidden states.
@@ -105,9 +107,28 @@ calendar months, not a fixed number of days or an assumed intake. Native input
 typing still clears the unknown flag, and an explicit zero budget stays zero.
 These roots are included in the common unmount lifecycle. The removed ordinary
 choice fallback, answer-trail DOM builder and skip/shortcut builders have no
-second imperative implementation. Progress/navigation, the language-preparation
-panel and form controller still need migration; the planner is not yet a complete
-React page.
+second imperative implementation. The progress/navigation DOM renderer and the
+remaining form persistence/profile/result controllers still need migration; the
+planner is not yet a complete React page.
+
+`createQuestionnaire` has no DOM, storage or network dependencies and never owns a
+second copy of the answers. Dynamic sequences, restored-question guards and
+blocker decisions use the current typed context; invalid/retired restored steps
+return to the first question. Missing preparation or an institution cannot be
+bypassed by repeatedly advancing or restoring a later question. The legacy quiz
+no longer has its own mutable current-question variable or parallel navigation
+algorithm. Its adapters still animate errors, focus the real visible control and
+perform native field validation; async account restoration, saved-answer formats
+and route calculations are deliberately unchanged.
+
+`LanguageAdvice` receives a validated data-only presentation from `route-path.js`.
+That module keeps the shared planning rules, copy and calendar model, but no longer
+builds the preparation-panel DOM. Required preparation never offers a skip action;
+the university N1 target stays visible, and the English-programme exception stays
+available. Optional explanation disclosures retain their inspected state across
+translations. Result replacement unmounts these roots before deleting their host.
+Links must be HTTPS without credentials, and all text is rendered as text. These
+are the existing planner rules, not new admission or visa eligibility claims.
 
 `GoalPicker` keeps real required `name="goal"` radios and their image/label
 activation, keyboard behavior and native FormData compatibility. React synchronizes

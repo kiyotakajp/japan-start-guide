@@ -10,6 +10,9 @@ import { z } from 'zod';
 import { WorkPathPicker, workChoiceSchema } from './WorkPathPicker';
 import { WorkSectorPicker, sectorChoiceSchema } from './WorkSectorPicker';
 import { GoalPicker, goalCopySchema } from './GoalPicker';
+import { LanguageAdvice, languageAdviceSchema } from './LanguageAdvice';
+import type { PreparationAction } from './LanguageAdvice';
+export { createQuestionnaire } from './questionnaire-controller';
 import { SchoolPicker } from './SchoolPicker';
 import { AnswerChoices, AnswerTrail, answerTrailSchema, isBasicChoice, OptionalAnswerControl, optionalControlSchema } from './QuizControls';
 import type { AnswerTrailProps, OptionalControlProps } from './QuizControls';
@@ -71,7 +74,13 @@ export function guideLinks(container: HTMLElement, language: Language, kind: 'st
   render(host, <GuideLinks language={language} kind={kind} />);
 }
 export function unmountSummaries(container: Element) {
-  container.querySelectorAll('[data-summary-root], [data-work-regions-root], [data-education-root], [data-work-choices-root], [data-school-picker-root], [data-quiz-choice-root], [data-quiz-trail-root], [data-quiz-optional-root], [data-goal-picker-root], [data-work-sectors-root]').forEach(unmount);
+  container.querySelectorAll('[data-summary-root], [data-work-regions-root], [data-education-root], [data-work-choices-root], [data-school-picker-root], [data-quiz-choice-root], [data-quiz-trail-root], [data-quiz-optional-root], [data-goal-picker-root], [data-work-sectors-root], [data-language-advice-root]').forEach(unmount);
+}
+export function languageAdvice(host: HTMLElement, value: unknown, onChoose: (value: PreparationAction) => void) {
+  const data = languageAdviceSchema.parse(value);
+  host.dataset.languageAdviceRoot = ''; host.hidden = data.kind === 'hidden';
+  host.classList.toggle('route-language-required', data.kind === 'required');
+  render(host, <LanguageAdvice data={data} onChoose={onChoose} />);
 }
 export function goals(host: HTMLFieldSetElement, value: string, copy: unknown) {
   host.dataset.goalPickerRoot = '';
