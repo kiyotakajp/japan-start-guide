@@ -45,7 +45,7 @@
         view.title.textContent = c.title;
         view.cost.classList.toggle("flow-off", result.dataset.flowPage !== "dates");
         view.cost.hidden = receipt.hidden;
-        if (result.dataset.flowPage === "dates") result.querySelector(".flow-hint").textContent = c.hint;
+        if (result.dataset.flowPage === "dates") root.JSGRouteLanguages.flowNavigationFor(result)?.hint(c.hint);
         // The fee renderer replaces its children on edits. Decorate each fresh output once.
         let body = receipt.querySelector(":scope > .dates-receipt-body");
         if (!body) {

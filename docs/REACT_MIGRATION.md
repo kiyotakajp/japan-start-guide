@@ -45,6 +45,8 @@ Status: **in progress, not a whole-site rewrite yet** (reviewed 2026-10-29).
 | Account save lifecycle | `route-account-save.ts` owns the shared busy guard, auth wait, ordered route/task writes and explicit login/failure/partial/success outcomes. The legacy host only validates/focuses fields and presents the result; it no longer assembles payloads or owns a second save lock |
 | Result introduction | `ResultIntroduction.tsx` owns the recommendation heading, accessible assembled-plan indicator, four answer facts, reasons, next-action links and official source. Four real React roots retain the original movable hosts; typed fact updates replace direct city/date DOM writes |
 | Save controls and feedback | `SaveControls.tsx` owns the save/restart buttons, account links, live messages and sidebar mirror. `save-feedback.ts` provides one immutable presentation state across roots/locales; the existing typed account operation still owns writes and the actual request lock |
+| Planner stage navigation | `FlowNavigation.tsx` owns stage buttons and footer actions; React also owns heading, hint and live-status text in movable legacy hosts. `planner-navigation.ts` owns index bounds, page mappings and mount generations. Existing model/native-field blockers still run in their original order |
+| Reset confirmation | `ResetDialog.tsx` owns the native modal and explicit cancel/confirm actions. The typed bridge handles singleton opening, live busy checks, in-place localization, focus return and safe failure to open; only confirmed reset calls the existing local reset workflow |
 
 The existing CSS is deliberately reused: this is a behavior-preserving migration,
 not a redesign. `frontend/react.css` only handles the root layout and React hidden states.
@@ -198,6 +200,29 @@ Unmount unsubscribes retired roots before deleting them, so late outcomes update
 only the current presentation. The retired HTML toolbar, sidebar DOM builder and
 detached-status copying code are removed; legacy controllers report explicit
 dirty/notice actions rather than writing into React-owned controls.
+
+The study planner's navigation is separate from initial questionnaire branching.
+Its typed index model preserves valid stages across locale remounts, rejects
+non-integer/out-of-range targets and invalidates retired controller generations.
+Native course/date validity, continuation overlap/choice, career-field selection
+and housing-cost checks remain in `route-flow.js`, not copied into a new eligibility
+algorithm. It still folds/moves existing form/layout hosts and manages focus on
+invalid fields. React owns the navigation children and shared title/hint/status
+text; school/date/summary presenters update these through the checked bridge.
+The original classes, direct child structure, print wrappers and `.html` links
+are unchanged. Legacy work/travel tabs and the initial questionnaire's outer
+progress renderer still need migration; this is not a full React planner page.
+
+Reset uses a native `<dialog>` rendered by React. Cancel is focused initially;
+Escape/native close never confirms. Changing language updates the same open
+dialog without erasing the draft, and focus returns to the current matching
+opener (or the current heading if the opener is unavailable/disabled). Opening
+and confirmation both check the current account-save lock, not a captured flag.
+Duplicate or retired confirmations cannot run twice. Failure to open the native
+modal reports a localized notice without calling reset. The reset still affects
+only the same local route/draft workflow: no account deletion, database migration
+or new storage key is introduced. DOM tests shim native dialog methods; they do
+not claim a real-browser top-layer/focus-trap audit.
 
 `GoalPicker` keeps real required `name="goal"` radios and their image/label
 activation, keyboard behavior and native FormData compatibility. React synchronizes

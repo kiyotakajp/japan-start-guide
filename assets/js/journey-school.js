@@ -49,7 +49,7 @@
         place(result.querySelector(".flow-controls"), view.main);
         place(result.querySelector(".next-route-panel"), view.side, view.help);
         if (focused?.isConnected && focused !== document.body && document.activeElement !== focused) focused.focus({preventScroll:true});
-        result.querySelector(".flow-hint").textContent = c.hint;
+        root.JSGRouteLanguages.flowNavigationFor(result)?.hint(c.hint);
         const picker = study.querySelector(".study-config > fieldset"); picker.classList.add("school-step-picker");
         picker.querySelector('[name="city"]')?.closest("label").classList.add("school-step-city");
         picker.querySelector('[name="school"]')?.closest(".study-wide").classList.add("school-step-school");

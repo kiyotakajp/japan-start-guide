@@ -16,8 +16,9 @@
             heading.after(subtitle);
         }
         subtitle.textContent = c.subtitle; subtitle.hidden = !active;
-        if (active) { heading.setAttribute("aria-level", "1"); result.querySelector(".flow-hint").textContent = c.hint; }
-        else heading.removeAttribute("aria-level");
+        const navigation = root.JSGRouteLanguages.flowNavigationFor(result);
+        navigation?.level(active ? 1 : undefined);
+        if (active) navigation?.hint(c.hint);
         const mark = (element, key) => { if (element) element.dataset.planDetail = key; };
         mark(result.querySelector(".result-details"), "stages");
         mark(result.querySelector(".journey-housing-report"), "housing");

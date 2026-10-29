@@ -111,6 +111,7 @@
     let currentAnswers = null;
     const accountSave = JSGRouteLanguages.createRouteAccountSave();
     const saveFeedback = JSGRouteLanguages.createSaveFeedback();
+    const resetConfirmation = JSGRouteLanguages.createRouteReset({ language, busy: () => accountSave.busy, onConfirm: restart, onUnavailable: message => saveFeedback.notice(message) });
     let studyController = null;
     let careerController = null;
     let compareController = null;
@@ -219,6 +220,7 @@
         for (const [name, id] of [["english", "routeEnglishLabel"], ["studyTeaching", "routeTeachingLabel"]]) document.getElementById(id).textContent = JSGRouteLanguages.question(name, language())[0];
         quiz.refresh();
         if (currentAnswers) renderResult(currentAnswers, false);
+        resetConfirmation.refresh();
     }
 
     function updateProfiles() {
@@ -789,6 +791,7 @@
             trip: tripController ? { title: tripController.title(), tasks: tripController.tasks() } : null,
             work: workController ? { title: workController.title(), tasks: workController.tasks() } : null
         }));
+        resetConfirmation.refresh();
         tripController?.update();
         workController?.update();
         updateWorkRegions();
@@ -802,6 +805,7 @@
         } catch {
             saveFeedback.finish("failed");
         } finally {
+            resetConfirmation.refresh();
             result.querySelectorAll(".study-config fieldset, .study-continuation fieldset, [data-study-school]").forEach(field => { field.disabled = false; });
             tripController?.update();
             workController?.update();
@@ -888,22 +892,7 @@
         }
     }
 
-    function requestRestart() {
-        if (accountSave.busy) return;
-        if (document.querySelector(".route-reset-dialog")) return;
-        const c={
-            ru:{title:"Начать маршрут заново?",text:"Выбранные школы, расчёт и следующие этапы текущего черновика будут сброшены. Ранее сохранённый маршрут в кабинете останется.",cancel:"Продолжить текущий маршрут",confirm:"Да, начать заново"},
-            en:{title:"Start a new route?",text:"Schools, costs and next stages in this draft will be reset. A previously saved account route will remain.",cancel:"Keep my current route",confirm:"Yes, start again"},
-            jp:{title:"最初から作り直しますか？",text:"この下書きの学校・費用・次の段階はリセットされます。アカウントに保存済みのルートは残ります。",cancel:"現在のルートを続ける",confirm:"はい、作り直す"}
-        }[language()];
-        const trigger=document.activeElement, dialog=document.createElement("dialog");dialog.className="route-reset-dialog";
-        dialog.setAttribute("aria-labelledby","route-reset-title");dialog.setAttribute("aria-describedby","route-reset-text");
-        dialog.innerHTML=`<h2 id="route-reset-title">${escapeHtml(c.title)}</h2><p id="route-reset-text">${escapeHtml(c.text)}</p><button type="button" class="btn btn-primary" data-cancel-reset autofocus>${escapeHtml(c.cancel)}</button><button type="button" class="btn btn-secondary" data-confirm-reset>${escapeHtml(c.confirm)}</button>`;
-        dialog.querySelector("[data-cancel-reset]").addEventListener("click",()=>dialog.close());
-        dialog.querySelector("[data-confirm-reset]").addEventListener("click",()=>{if(accountSave.busy)return;dialog.close();restart();});
-        dialog.addEventListener("close",()=>{dialog.remove();if(trigger?.isConnected)trigger.focus({preventScroll:true});});
-        document.body.append(dialog);dialog.showModal();dialog.querySelector("[data-cancel-reset]").focus();
-    }
+    function requestRestart() { resetConfirmation.open(); }
 
     function restart() {
         if (accountSave.busy) return;
