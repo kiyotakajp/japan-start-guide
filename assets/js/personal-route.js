@@ -5,7 +5,11 @@
     const resultKey = "jsgPersonalRouteResultV1";
     const form = document.getElementById("routeForm");
     const result = document.getElementById("routeResult");
-    if (!form || !result) return;
+    if (!form || !result || form.dataset.routeInitialized === "true") return;
+    form.dataset.routeInitialized = "true";
+    // Do not expose the native, pre-quiz form before local answers are restored.
+    form.hidden = true;
+    form.setAttribute("inert", "");
 
     const localeData = {
         ru: {
@@ -101,6 +105,12 @@
     const nextButton = document.getElementById("routeNext");
     const backButton = document.getElementById("routeBack");
     const error = document.getElementById("routeFormError");
+    const startup = document.getElementById("routeStartup");
+    const startLocal = startup?.querySelector("[data-route-start-local]");
+    let startupComplete = false;
+    let restoringSaved = false;
+    let restoreCancelled = false;
+    let restoreTimer;
     let currentAnswers = null;
     let saving = false;
     let studyController = null;
@@ -131,6 +141,47 @@
     }
 
     function copy() { return localeData[language()]; }
+    function startupCopy() {
+        return {
+            ru: { loading: "Готовим анкету…", saved: "Открываем сохранённый маршрут… Можно не ждать и продолжить с местным черновиком.", local: "Продолжить с черновиком на этом устройстве", timeout: "Загрузка сохранённого маршрута заняла слишком много времени. Открыт черновик на этом устройстве; ответы не потеряны. Сохранённый маршрут можно открыть позже из кабинета." },
+            en: { loading: "Preparing your questionnaire…", saved: "Opening your saved route… You can continue with the draft on this device without waiting.", local: "Continue with the draft on this device", timeout: "Loading the saved route took too long. The draft on this device is open; your answers are preserved. You can open the saved route from your account later." },
+            jp: { loading: "質問を準備しています…", saved: "保存済みルートを開いています… 待たずに、この端末の下書きを続けることもできます。", local: "この端末の下書きを続ける", timeout: "保存済みルートの読み込みに時間がかかっています。この端末の下書きを開きました。回答は保持されています。保存済みルートは後でマイページから開けます。" }
+        }[language()];
+    }
+
+    function renderStartup() {
+        const status = startup?.querySelector("[data-route-startup-status]");
+        if (status) status.textContent = startupCopy()[restoringSaved ? "saved" : "loading"];
+        if (startLocal) { startLocal.textContent = startupCopy().local; startLocal.hidden = !restoringSaved; }
+    }
+
+    function finishStartup() {
+        if (startupComplete) return;
+        startupComplete = true;
+        window.clearTimeout(restoreTimer);
+        document.getElementById("routeApp")?.setAttribute("aria-busy", "false");
+        if (startup) startup.hidden = true;
+        form.removeAttribute("inert");
+        if (result.hidden) {
+            form.hidden = false;
+            document.querySelector(".route-progress-wrap").hidden = false;
+            quiz.render();
+        }
+    }
+
+    function continueLocally() {
+        if (!restoringSaved) return;
+        // A response from an abandoned restore must never replace newer input.
+        restoreCancelled = true;
+        restoringSaved = false;
+        const url = new URL(location.href);
+        url.searchParams.delete("saved");
+        url.searchParams.delete("edit");
+        if (url.hash === "#result") url.hash = "";
+        history.replaceState(null, "", url.pathname + url.search + url.hash);
+        finishStartup();
+        if (document.activeElement === startLocal) quiz.focus();
+    }
     function escapeHtml(value) { return String(value).replace(/[&<>'"]/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" })[character]); }
     function interpolate(text, values) { return text.replace(/\{\{(\w+)\}\}/g, (_match, key) => values[key] || ""); }
     function selectedLabel(group, value) { return (JSGRouteLanguages.options(group, language(), copy().options[group]) || copy().options[group])?.find(([key]) => key === value)?.[1] || value; }
@@ -144,6 +195,7 @@
     }
 
     function renderCopy() {
+        renderStartup();
         document.querySelectorAll("[data-route-copy]").forEach((element) => {
             const value = copy()[element.dataset.routeCopy];
             if (value) element.textContent = value;
@@ -849,9 +901,14 @@
         storeLocally(draftKey, values);
     }
 
+    function readLocal(key) {
+        try { return JSON.parse(localStorage.getItem(key) || "null"); }
+        catch { return null; } // A bad record must not delete a separate, valid draft/result.
+    }
+
     async function restore() {
         try {
-            const values = JSON.parse(localStorage.getItem(draftKey) || "null");
+            const values = readLocal(draftKey);
             if (values) {
                 Object.entries(values).forEach(([name, value]) => {
                     const field = form.elements[name];
@@ -881,19 +938,25 @@
                 form.elements.languageSchool.value = "";
                 updateProfiles(); quiz.restore(requestedWork === "ssw" ? "workSector" : "workTarget");
             }
-            const savedResult = JSON.parse(localStorage.getItem(resultKey) || "null");
+            const savedResult = readLocal(resultKey);
             if (!hasWorkEntry && !hasMapEntry && validAnswers(savedResult) && location.hash === "#result" && !new URLSearchParams(location.search).has("saved")) {
                 renderResult(savedResult, false);
                 flowController?.go(tripController ? 1 : 2);
             }
-        } catch (_error) {
-            localStorage.removeItem(draftKey);
-            localStorage.removeItem(resultKey);
-        }
+        } catch (_error) { /* Keep stored answers intact if a restore cannot be rendered. */ }
         const savedGoal = new URLSearchParams(location.search).get("saved");
         if (["study", "work", "move", "travel"].includes(savedGoal)) {
+            restoringSaved = true;
+            renderStartup();
+            restoreTimer = window.setTimeout(() => {
+                if (!restoringSaved) return;
+                continueLocally();
+                error.textContent = startupCopy().timeout;
+                error.hidden = false;
+            }, 8000);
             try {
                 const answers = await window.JapanStartAccount?.loadPersonalRoute?.(savedGoal);
+                if (restoreCancelled) return;
                 if (validAnswers(answers)) {
                     for (const [name, value] of Object.entries(answers)) {
                         if (form.elements[name]) form.elements[name].value = value;
@@ -915,8 +978,12 @@
                     error.replaceChildren(link);
                 }
             } catch {
+                if (restoreCancelled) return;
                 error.textContent = copy().saveFailed;
                 error.hidden = false;
+            } finally {
+                restoringSaved = false;
+                window.clearTimeout(restoreTimer);
             }
         }
     }
@@ -940,6 +1007,7 @@
 
     function restart() {
         if (saving) return;
+        continueLocally();
         window.JSGRouteFlow?.reset(); flowController = null;
         window.JSGSchoolCompare?.reset();
         compareController = null;
@@ -966,6 +1034,9 @@
         // Never turn an unchosen date into an apparently confirmed arrival month.
     }
 
+    // Also guard programmatic/autofill interaction during an outstanding restore.
+    for (const event of ["input", "change", "click", "educationStudy"]) form.addEventListener(event, continueLocally, true);
+    startLocal?.addEventListener("click", continueLocally);
     form.addEventListener("educationStudy", event => {
         if (!["college", "university"].includes(event.detail) || form.elements.goal.value !== "work" || form.elements.workTarget.value !== "company") return;
         form.elements.educationWorkTarget.value = "company";
@@ -1033,5 +1104,5 @@
 
     renderCopy();
     setDefaultTarget();
-    restore().then(refreshStudyLinks);
+    restore().finally(() => { finishStartup(); refreshStudyLinks(); });
 })();

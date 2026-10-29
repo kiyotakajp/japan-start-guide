@@ -18,7 +18,7 @@
 <link href="assets/css/style.css?v=production-v5" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/site-ui.css?v=sakura-header-v1">
 <link rel="stylesheet" href="assets/css/visitor-tools.css?v=visitor-inline-v2">
-<link rel="stylesheet" href="assets/css/personal-route.css?v=overview-v1">
+<link rel="stylesheet" href="assets/css/personal-route.css?v=overview-v1&amp;rev=quiz-startup-v1">
 <link rel="stylesheet" href="assets/css/route-quiz.css?v=education-gate-v1&amp;rev=study-language-gate-v1">
 <link rel="stylesheet" href="assets/css/route-goals.css?v=illustrated-v1">
 <link rel="stylesheet" href="assets/css/work-guide.css?v=choice-glow-v1">
@@ -68,12 +68,13 @@
 <div><p class="ui-eyebrow" data-route-copy="eyebrow">ТВОЙ ПУТЬ</p><h1 data-route-copy="title">Собери персональный маршрут в Японию</h1><p data-route-copy="intro">Ответь на несколько вопросов. Сайт подберёт понятную отправную точку и три ближайших действия.</p></div>
 <p class="route-privacy" data-route-copy="privacy">Ответы остаются в этом браузере. В аккаунт они попадут только после твоего нажатия.</p>
 </div>
-<section class="route-app" id="routeApp">
-<div class="route-progress-wrap">
+<section class="route-app" id="routeApp" aria-busy="true">
+<div class="route-startup" id="routeStartup"><p role="status" data-route-startup-status>Готовим анкету…</p><button type="button" class="btn btn-secondary" data-route-start-local hidden>Продолжить с черновиком на этом устройстве</button><noscript>Для анкеты нужен JavaScript. Включи его и обнови страницу.</noscript></div>
+<div class="route-progress-wrap" hidden>
 <div class="route-progress-copy"><span id="routeProgressText">Шаг 1 из 3</span><strong id="routeProgressName">Цель</strong></div>
 <div class="route-progress" role="progressbar" aria-valuemin="1" aria-valuemax="3" aria-valuenow="1" aria-labelledby="routeProgressText"><span id="routeProgressBar"></span></div>
 </div>
-<form id="routeForm" novalidate>
+<form id="routeForm" novalidate hidden inert>
 <input type="hidden" name="budgetUnknown" value="false">
 <input type="hidden" name="targetUnknown" value="false">
 <input type="hidden" name="tripDaysUnknown" value="false">
@@ -167,7 +168,7 @@
 <script src="/react-assets/assets/route-languages.js?v=sakura-plan-v1"></script>
 <script src="assets/js/work-quiz-design.js?v=sakura-work-question-v1"></script>
 <script src="assets/js/route-quiz.js?v=sakura-work-question-v1&amp;rev=study-language-gate-v1"></script>
-<script src="assets/js/personal-route.js?v=auto-housing-v1&amp;rev=study-language-gate-v1"></script>
+<script src="assets/js/personal-route.js?v=auto-housing-v1&amp;rev=quiz-startup-v1"></script>
 <script src="assets/js/site-ui.js?v=sakura-header-v1"></script>
 <script src="assets/js/visitor-tools.js?v=sakura-housing-v1"></script>
 </body>
