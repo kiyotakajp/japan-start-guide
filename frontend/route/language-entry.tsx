@@ -62,6 +62,8 @@ import { studyFeesCopy } from './study-fees-copy';
 import { BudgetReport, LegacyBudgetReport } from './BudgetReport';
 import { presentBudgetReport, legacyBudgetReportSchema } from './budget-report';
 import type { BudgetReportData, LegacyBudgetReportData } from './budget-report';
+import { StudyCalendar, StudyTimeline, studyCalendarSchema, studyTimelineSchema } from './StudyCalendar';
+import type { StudyCalendarData } from './StudyCalendar';
 import { WorkRegionPicker } from '../work/WorkRegionPicker';
 import { GuideLinks } from '../guide/GuideLinks';
 import type { PickerProps } from '../work/WorkRegionPicker';
@@ -88,6 +90,33 @@ export function unmount(host: Element | null) {
   if (!host) return;
   rootCleanup.get(host)?.(); rootCleanup.delete(host);
   roots.get(host)?.unmount(); roots.delete(host);
+}
+interface CalendarBinding { update: (data: StudyCalendarData, onDuration: (months: number) => void) => boolean }
+const calendars = new WeakMap<HTMLElement, CalendarBinding>(), retiredCalendars = new WeakSet<HTMLElement>(), retiredTimelines = new WeakSet<HTMLElement>();
+export function renderStudyCalendar(host: HTMLElement, value: unknown, language: string, copy: unknown, source: string, onDuration: (months: number) => void) {
+  if (retiredCalendars.has(host)) return false;
+  const data = studyCalendarSchema.parse({ model: value, language: language === 'en' || language === 'jp' ? language : 'ru', copy, source });
+  let binding = calendars.get(host);
+  if (!binding) {
+    let retired = false, current = data, choose = onDuration;
+    const act = (months: number) => {
+      if (!retired && !host.hidden && current.model?.gap && current.model.shorter === months && !host.closest('fieldset')?.disabled) choose(months);
+    };
+    binding = { update(value, callback) {
+      if (retired) return false;
+      current = value; choose = callback; host.hidden = !value.model;
+      render(host, <StudyCalendar data={value} onDuration={act} />); return true;
+    } };
+    host.dataset.summaryRoot = ''; host.dataset.studyCalendarRoot = '';
+    rootCleanup.set(host, () => { retired = true; retiredCalendars.add(host); calendars.delete(host); });
+    calendars.set(host, binding);
+  }
+  return binding.update(data, onDuration);
+}
+export function renderStudyTimeline(host: HTMLElement, value: unknown) {
+  if (retiredTimelines.has(host)) return false;
+  const data = studyTimelineSchema.parse(value); host.dataset.summaryRoot = ''; host.dataset.studyTimelineRoot = '';
+  rootCleanup.set(host, () => { retiredTimelines.add(host); }); render(host, <StudyTimeline data={data} />); return true;
 }
 type BudgetReportView = { kind: 'message'; text: string } | { kind: 'unified'; data: BudgetReportData } | { kind: 'legacy'; data: LegacyBudgetReportData };
 interface BudgetReportBinding { fold: (label: string) => boolean; update: (view: BudgetReportView) => boolean }

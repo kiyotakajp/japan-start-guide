@@ -66,7 +66,6 @@
             apply: "この期間を選ぶ", timetable: "準備の日程 — Study in Japan ↗"
         }
     };
-    const node = (tag, value, cls) => { const el = document.createElement(tag); if (value) el.textContent = value; if (cls) el.className = cls; return el; };
     const gateCopy = {
         ru: {
             title: "Сначала — языковая подготовка", required: "Для продолжения этого маршрута требуется японский {level}. При текущем или неизвестном уровне сначала выбери языковую школу для подготовки.",
@@ -192,24 +191,7 @@
         return { end: stamp(end), april: stamp(april), gap: april - end, shorter };
     }
     function renderCalendar(host, answers, state, lang, onDuration) {
-        host.replaceChildren(); const value = calendar(answers, state); host.hidden = !value;
-        if (!value) return;
-        const c = copy[lang] || copy.ru;
-        const date = s => new Intl.DateTimeFormat(lang === "jp" ? "ja-JP" : lang === "en" ? "en-US" : "ru-RU", { year: "numeric", month: "long" }).format(new Date(`${s}-01T12:00:00`));
-        host.append(node("h4", c.calendar));
-        const facts = node("dl", "", "route-path-dates");
-        for (const [label, text] of [[c.finish,date(value.end)],[c.intake,date(value.april)],[c.gap,`${value.gap} ${c.months}`]]) {
-            const item = node("div"); item.append(node("dt", label), node("dd", text)); facts.append(item);
-        }
-        host.append(facts, node("p", value.gap ? c.warning : c.aligned), node("p", c.deadlines));
-        if (value.shorter && value.gap) {
-            host.append(node("p", `${c.shorter}: ${value.shorter} ${c.months}. ${c.availability}`));
-            const button = node("button", `${c.apply} · ${value.shorter} ${c.months}`, "btn btn-secondary"); button.type = "button";
-            button.dataset.calendarDuration = value.shorter; button.addEventListener("click", () => onDuration(value.shorter)); host.append(button);
-        }
-        const details = node("details"); details.append(node("summary", c.finish), node("p", c.dates));
-        const a = node("a", c.timetable); a.href = sources.calendar; a.target = "_blank"; a.rel = "noopener noreferrer";
-        host.append(details, a);
+        return root.JSGRouteLanguages.renderStudyCalendar(host, calendar(answers, state), lang, copy[lang] || copy.ru, sources.calendar, onDuration);
     }
     root.JSGRoutePath = Object.freeze({ copy, panel, workGate, studyGate, preparationGate, calendar, renderCalendar });
 })(globalThis);
