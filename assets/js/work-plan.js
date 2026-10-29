@@ -113,7 +113,7 @@
         const actions=result.querySelector(".route-result-actions");screens[2].append(actions);
         brief.after(actions);
         result.prepend(section);for(const child of result.children)if(child!==section)child.hidden=true;
-        const status=actions.querySelector(".route-save-status");
+        const saveFeedback=root.JSGRouteLanguages.routeSaveFeedback(result);
         const alert=node("p",undefined,"trip-error");alert.setAttribute("role","alert");alert.hidden=true;section.insertBefore(alert,screens[0]);
         function openHelp(target){
             if(busy())return;
@@ -127,7 +127,7 @@
             if(!element)return;if(element.tagName==="DETAILS")element.open=true;
             const focus=element.tagName==="DETAILS"?element.querySelector("summary"):element;focus.tabIndex=focus.tabIndex<0?-1:focus.tabIndex;focus.focus({preventScroll:true});element.scrollIntoView({block:"center",behavior:"auto"});
         }
-        function valid(){const bad=[...form.elements].find(el=>el.tagName==="INPUT"&&!el.disabled&&!el.validity.valid);if(bad){go(1,false);advanced.open ||= advanced.contains(bad);bad.focus();bad.reportValidity();status.textContent=c.invalid;alert.textContent=c.invalid;alert.hidden=false;return false;}alert.hidden=true;return true;}
+        function valid(){const bad=[...form.elements].find(el=>el.tagName==="INPUT"&&!el.disabled&&!el.validity.valid);if(bad){go(1,false);advanced.open ||= advanced.contains(bad);bad.focus();bad.reportValidity();saveFeedback.notice(c.invalid);alert.textContent=c.invalid;alert.hidden=false;return false;}alert.hidden=true;return true;}
         function go(value,validate=true){if(busy()||value===2&&validate&&!valid())return;step=[0,1,2].includes(value)?value:0;render();if(validate){title.focus({preventScroll:true});section.scrollIntoView({block:"start",behavior:"auto"});}}
         function render(){section.dataset.workStep=String(step);screens.forEach((screen,i)=>screen.hidden=i!==step);tabs.forEach((b,i)=>{b.setAttribute("aria-current",i===step?"step":"false");b.disabled=busy();});fields.disabled=busy();
             root.JSGRouteLanguages.workRegions(regionHost,{

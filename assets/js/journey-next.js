@@ -58,11 +58,8 @@
         const timeline=node("ol",undefined,"next-timeline");panel.append(timeline);
         const advance=node("button",c.continue,"btn btn-primary next-continue");advance.type="button";advance.dataset.nextContinue="";
         advance.addEventListener("click",()=>{if(!busy())root.JSGRouteFlow.go(Number(result.dataset.flowStage)+1);});
-        const save=node("button",undefined,"btn btn-secondary next-save");save.type="button";save.dataset.nextSave="";save.append(icon("bookmark"),node("span",c.save));
-        const saveStatus=node("p",undefined,"next-save-status");saveStatus.setAttribute("role","status");
-        const login=node("a",undefined,"next-login");login.hidden=true;
-        save.addEventListener("click",()=>{if(!busy()){result.querySelector("[data-save-route]").click();update();}});
-        panel.append(advance,save,saveStatus,login);
+        panel.append(advance);
+        root.JSGRouteLanguages.sidebarSaveControls(panel,result,c);
         sidebar.append(panel,controls);
         const selectors=node("div",undefined,"next-choices");selectors.setAttribute("role","group");selectors.setAttribute("aria-label",c.choose);
         const study=node("button",undefined,"next-choice"),work=node("button",undefined,"next-choice");
@@ -126,10 +123,6 @@
             advance.textContent=pageFlow.next[flow[result.dataset.flowPage]]||c.continue;
             study.setAttribute("aria-pressed",String(studyEnabled));work.setAttribute("aria-pressed",String(careerEnabled));
             for(const button of [advance,study,work])button.disabled=busy();
-            const actualSave=result.querySelector("[data-save-route]"),actualStatus=result.querySelector(".route-save-status"),actualLogin=result.querySelector(".route-login-link");
-            save.disabled=busy()||actualSave.disabled;save.querySelector("span").textContent=busy()?c.saving:actualSave.disabled?c.saved:c.save;
-            saveStatus.textContent=actualStatus.textContent;login.hidden=actualLogin.hidden;
-            if(!login.hidden){login.href=actualLogin.href;login.textContent=actualLogin.textContent;}
             const stages=root.JSGJourneyPlan.itinerary(answers),nextSignature=JSON.stringify([stages,answers.careerPlan]);
             if(nextSignature===signature){highlightCurrent();return;}signature=nextSignature;timeline.replaceChildren();
             const date=value=>value?new Intl.DateTimeFormat(language==="jp"?"ja-JP":language==="en"?"en-US":"ru-RU",{month:"short",year:"numeric",timeZone:"UTC"}).format(new Date(`${value}-01T12:00:00Z`)):c.pending;

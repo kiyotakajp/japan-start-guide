@@ -44,6 +44,7 @@ Status: **in progress, not a whole-site rewrite yet** (reviewed 2026-10-29).
 | Account save preparation | `route-save-payload.ts` builds the existing route metadata, compact budget projections and stable task keys from one JSON snapshot. Narrow interfaces keep the existing JS calculators as the only source of amounts and dates |
 | Account save lifecycle | `route-account-save.ts` owns the shared busy guard, auth wait, ordered route/task writes and explicit login/failure/partial/success outcomes. The legacy host only validates/focuses fields and presents the result; it no longer assembles payloads or owns a second save lock |
 | Result introduction | `ResultIntroduction.tsx` owns the recommendation heading, accessible assembled-plan indicator, four answer facts, reasons, next-action links and official source. Four real React roots retain the original movable hosts; typed fact updates replace direct city/date DOM writes |
+| Save controls and feedback | `SaveControls.tsx` owns the save/restart buttons, account links, live messages and sidebar mirror. `save-feedback.ts` provides one immutable presentation state across roots/locales; the existing typed account operation still owns writes and the actual request lock |
 
 The existing CSS is deliberately reused: this is a behavior-preserving migration,
 not a redesign. `frontend/react.css` only handles the root layout and React hidden states.
@@ -72,7 +73,7 @@ session races, plus actual Leaflet initialization, keyboard selection and cleanu
 The planner's language island is built as a classic IIFE for its synchronous legacy
 host. React alone owns each language choice group's children and the English
 programme panel. The host still integrates native form values, result controllers
-and save-status presentation; navigation, drafts and the save lifecycle are typed
+and account outcome handoff; navigation, drafts and the save lifecycle are typed
 modules. It unmounts React results before replacement. Missing profile fields normalize to
 `unknown`/`any`, preserving old routes. English programme exploration never reuses
 generic faculty tuition or invents admission eligibility. Its full programme budget
@@ -165,8 +166,8 @@ Retry retains the existing route/task keys and uses the existing idempotent API;
 the two endpoints are not falsely presented as an atomic server transaction.
 No save path removes local answers or sends an account delete. Cookie sessions,
 CSRF transport and account limits remain in the existing account bridge. The
-save/status DOM, account transport, remaining result controllers and calculators
-still need migration; this slice prepares them for React without replacing them.
+account transport, remaining result controllers and calculators still need
+migration. Save/status DOM is now React-owned as described below.
 
 `ResultIntroduction` renders text and checked links, not trusted HTML. Its four
 roots keep the existing classes and direct child structure; legacy progressive
@@ -180,8 +181,23 @@ use the common unmount lifecycle. Root markers exclude imperative reading/price
 decorators; a React currency button delegates to the existing explicit converter
 event and does not modify amounts or storage. Next actions allow local `.html`
 routes, named in-page anchors or credential-free HTTPS; official sources require HTTPS. Unsafe links
-retain their text without becoming anchors. The save controls/status, study,
-work, travel and flow layout controllers remain legacy UI, not React wrappers.
+retain their text without becoming anchors. Study, work, travel and flow layout
+controllers remain legacy UI, not React wrappers.
+
+Save feedback is separate from the account operation and does not own answers,
+storage or HTTP requests. Both toolbar and sidebar subscribe to the same immutable
+snapshot; pending, login, failed, partial and fully saved outcomes localize from
+message keys instead of copying text/disabled flags between DOM nodes. Full
+success survives locale replacement for every goal; committed edits invalidate
+the receipt. A denied browser write stays a storage warning after translation,
+never a false local-save confirmation. Free-form native validation notices are
+cleared on locale replacement rather than carrying Russian text into Japanese.
+Each display-contents root owns its complete children. The unrooted outer action
+host can still move between legacy screens and accept the existing print tools.
+Unmount unsubscribes retired roots before deleting them, so late outcomes update
+only the current presentation. The retired HTML toolbar, sidebar DOM builder and
+detached-status copying code are removed; legacy controllers report explicit
+dirty/notice actions rather than writing into React-owned controls.
 
 `GoalPicker` keeps real required `name="goal"` radios and their image/label
 activation, keyboard behavior and native FormData compatibility. React synchronizes

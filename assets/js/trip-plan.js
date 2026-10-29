@@ -95,7 +95,7 @@
         result.prepend(section);
         // The integrated plan replaces the legacy travel-only summary and catalogue.
         for (const element of result.children) if (element !== section) element.hidden = true;
-        const status = actions.querySelector(".route-save-status");
+        const saveFeedback = root.JSGRouteLanguages.routeSaveFeedback(result);
         function populate() {
             const fill = (select, values, current) => { select.replaceChildren(); for (const [value,label] of values) {const option = node("option", label);option.value=value;select.append(option);}select.value=current; };
             fill(controls.origin, [["",c.select],...Object.entries(rates.origins[state.country]?.cities || {}).map(([k,v])=>[k,v.label[lang]])],state.origin);
@@ -104,8 +104,8 @@
         }
         function valid() {
             const bad = [...form.elements].find(input=>input.tagName === "INPUT" && !input.disabled && input.value !== "" && !input.validity.valid);
-            if (bad) {go(0, false); optional.open ||= optional.contains(bad);bad.focus();bad.reportValidity();status.textContent=c.invalidField;return false;}
-            if (model.calculate(state).invalid.length) {go(0,false);controls.start.focus();status.textContent=c.invalid;return false;}
+            if (bad) {go(0, false); optional.open ||= optional.contains(bad);bad.focus();bad.reportValidity();saveFeedback.notice(c.invalidField);return false;}
+            if (model.calculate(state).invalid.length) {go(0,false);controls.start.focus();saveFeedback.notice(c.invalid);return false;}
             return true;
         }
         function go(value, validate = true) { if (busy() || value === 1 && validate && !valid()) return; step=value; render(); if(validate){title.tabIndex=-1;title.focus({preventScroll:true});section.scrollIntoView({block:"start",behavior:"auto"});} }
@@ -150,7 +150,7 @@
             const preparation = node('details'); preparation.append(node('summary', c.tasks));
             const list=node("ol");for(const task of c.taskList)list.append(node("li",task));preparation.append(list);plan.append(preparation);
             const nextRefine = estimate.querySelector('[data-trip-refine]');
-            const savedLink = actions.querySelector('.route-login-link[data-route-saved="true"]');
+            const savedLink = saveFeedback.snapshot().phase === 'saved' ? actions.querySelector('.route-login-link') : null;
             root.JSGRouteLanguages.summary(brief, {
                 language: lang,
                 paths: [{title: data.route?.title[lang] || c.custom, context: `${title.textContent} · ${timing.textContent}`}],
@@ -163,7 +163,7 @@
         }
         form.addEventListener("change", event => {
             if (busy() || !event.target.name) return;
-            if (event.target.value !== "" && !event.target.validity.valid) {event.target.setAttribute("aria-invalid", "true");estimate.replaceChildren(node("p",c.invalidField,"trip-error"));status.textContent=c.invalidField;return;}
+            if (event.target.value !== "" && !event.target.validity.valid) {event.target.setAttribute("aria-invalid", "true");estimate.replaceChildren(node("p",c.invalidField,"trip-error"));saveFeedback.notice(c.invalidField);return;}
             event.target.removeAttribute("aria-invalid");
             const key=event.target.name; let nextState={...state,[key]:event.target.value};
             if (key==="country") nextState.origin="";

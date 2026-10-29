@@ -41,6 +41,10 @@ import { ResultSummary, resultCopy } from './result-summary';
 import type { ResultSummaryProps } from './result-summary';
 import { ResultHeading, ResultFacts, ResultReasons, ResultSource, resultIntroductionSchema, resultFactPatchSchema, factKeys } from './ResultIntroduction';
 import type { ResultFactPatch } from './ResultIntroduction';
+import { SaveControls, SidebarSaveControls, saveControlsSchema, sidebarSaveSchema } from './SaveControls';
+import type { SaveControlsData } from './SaveControls';
+import type { SaveFeedback } from './save-feedback';
+export { createSaveFeedback } from './save-feedback';
 import { WorkRegionPicker } from '../work/WorkRegionPicker';
 import { GuideLinks } from '../guide/GuideLinks';
 import type { PickerProps } from '../work/WorkRegionPicker';
@@ -56,6 +60,7 @@ export function studyChoicePlan(lang: Language) {
   return [c.chooseTitle, c.chooseText, [c.notes.education], [[c.map, 'map.html'], [c.documents, 'move.html#study'], [c.costs, 'move.html#study']]];
 }
 const roots = new WeakMap<Element, Root>();
+const rootCleanup = new WeakMap<Element, () => void>();
 function render(host: Element, content: React.ReactNode) {
   let root = roots.get(host);
   if (!root) { root = createRoot(host); roots.set(host, root); }
@@ -64,7 +69,30 @@ function render(host: Element, content: React.ReactNode) {
 }
 export function unmount(host: Element | null) {
   if (!host) return;
+  rootCleanup.get(host)?.(); rootCleanup.delete(host);
   roots.get(host)?.unmount(); roots.delete(host);
+}
+const feedbackHosts = new WeakMap<HTMLElement, { feedback: SaveFeedback; data: SaveControlsData; onSave: () => void }>();
+function saveRoot(parent: HTMLElement) {
+  const host = parent.ownerDocument.createElement('div');
+  host.dataset.summaryRoot = ''; host.dataset.saveControlsRoot = ''; host.style.display = 'contents';
+  parent.append(host); return host;
+}
+export function mountSaveControls(container: HTMLElement, feedback: SaveFeedback, value: unknown, callbacks: { onSave: () => void; onRestart: () => void }) {
+  const data = saveControlsSchema.parse(value), actions = container.ownerDocument.createElement('div'); actions.className = 'route-result-actions'; container.append(actions);
+  const host = saveRoot(actions), update = () => render(host, <SaveControls state={feedback.snapshot()} data={data} {...callbacks} />);
+  feedbackHosts.set(container, { feedback, data, onSave: callbacks.onSave });
+  rootCleanup.set(host, feedback.subscribe(update)); update(); return actions;
+}
+export function routeSaveFeedback(container: HTMLElement) {
+  const binding = feedbackHosts.get(container); if (!binding) throw new Error('Route save controls are not mounted');
+  return binding.feedback;
+}
+export function sidebarSaveControls(parent: HTMLElement, container: HTMLElement, value: unknown) {
+  const binding = feedbackHosts.get(container); if (!binding) throw new Error('Route save controls are not mounted');
+  const copy = sidebarSaveSchema.parse(value), host = saveRoot(parent);
+  const update = () => render(host, <SidebarSaveControls state={binding.feedback.snapshot()} data={binding.data} copy={copy} onSave={binding.onSave} />);
+  rootCleanup.set(host, binding.feedback.subscribe(update)); update();
 }
 // Explicit compatibility boundary: these checked-in calculators are still JS.
 // React owns the preview; the adapter does not replace their budget calculations.
