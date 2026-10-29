@@ -93,7 +93,7 @@ test("landing copy, disclosure labels and saved progress survive RU EN JP switch
 test("landing styles and assets are page-scoped, responsive and do not replace the header", async () => {
     const d = new JSDOM(html).window.document;
     assert.ok(d.querySelector('link[href="assets/css/site-ui.css?v=sakura-header-v1"]'));
-    assert.ok(d.querySelector('link[href="assets/css/move-landing.css?v=sakura-move-background-v1"]'));
+    assert.ok(d.querySelector('link[href="assets/css/move-landing.css?v=sakura-move-background-v1&rev=roadmap-glow-v2"]'));
     assert.doesNotMatch(styles, /\.(?:header|logo|nav|theme-toggle|lang-buttons)\b|:root\s*\{/);
     assert.match(styles, /@media\(max-width:600px\)/);
     assert.match(styles, /@media\(forced-colors:active\)/);
@@ -133,4 +133,51 @@ test("goal titles reserve room for the arrow instead of inheriting full-width te
         assert.equal(heading.wordBreak, "normal");
         assert.equal(dom.window.getComputedStyle(d.querySelector(".move-arrival-open")).minHeight, "44px");
     } finally { dom.window.close(); }
+});
+
+test("illustrated roadmap preserves its four working links and text while all decoration stays noninteractive", async t => {
+    const {w,d}=await fixture(t), section=d.querySelector('.move-roadmap');
+    assert.deepEqual([...section.querySelectorAll('a')].map(link=>link.getAttribute('href')),['#goalOptions','guide.html','personal-route.html','#student-life']);
+    assert.deepEqual([...section.querySelectorAll('.move-step-number')].map(node=>node.textContent),['01','02','03','04']);
+    assert.equal(section.querySelectorAll('.move-step-card').length,4);
+    assert.equal(section.querySelectorAll('.move-step-icon').length,4);
+    assert.equal(section.querySelectorAll('.move-step-connector').length,3);
+    for(const svg of section.querySelectorAll('svg')) {assert.equal(svg.getAttribute('aria-hidden'),'true');assert.equal(svg.getAttribute('focusable'),'false');assert.equal(svg.hasAttribute('tabindex'),false);}
+    for(const [language,title,accent] of [
+        ['ru','Переезд — это путь. И у него есть план.','путь.'],
+        ['en','A new beginning, one step at a time.','beginning,'],
+        ['jp','日本での暮らしへ、一歩ずつ。','暮らし']
+    ]) {
+        w.appI18n.changeLanguage(language);await tick();
+        assert.equal(d.getElementById('moveRoadmapTitle').textContent,title);
+        assert.equal(d.querySelector('#moveRoadmapTitle em').textContent,accent);
+        assert.equal(section.querySelectorAll('.move-step-icon').length,4);
+        assert.ok([...section.querySelectorAll('a')].every(link=>link.querySelector('strong').textContent && link.querySelector('small').textContent));
+    }
+    await new Promise((resolve,reject)=> {
+        const timeout=setTimeout(()=>reject(new Error('Roadmap anchor did not navigate')),3000);
+        w.addEventListener('hashchange',()=>{clearTimeout(timeout);resolve();},{once:true});section.querySelector('a').click();
+    });
+    assert.equal(w.location.hash,'#goalOptions');
+});
+
+test("roadmap cards keep circular numbers, readable night-scene text and keyboard focus without changing global styling", async () => {
+    const dom=new JSDOM(html), d=dom.window.document;
+    try {
+        for(const stylesheet of d.querySelectorAll('link[rel="stylesheet"]')) {
+            const style=d.createElement('style');style.textContent=await read(stylesheet.getAttribute('href').split('?')[0]);d.head.append(style);
+        }
+        const computed=node=>dom.window.getComputedStyle(node);
+        assert.equal(computed(d.querySelector('.move-step-number')).borderRadius,'50%');
+        assert.equal(computed(d.querySelector('.move-step-card')).minHeight,'100px');
+        assert.equal(computed(d.querySelector('.move-roadmap-steps a')).display,'grid');
+        assert.equal(computed(d.querySelector('.move-roadmap-steps strong')).textDecoration,'none');
+        assert.equal(computed(d.querySelector('.move-roadmap-steps strong')).color,'rgb(246, 241, 252)');
+        assert.equal(computed(d.querySelector('.move-step-connector')).pointerEvents,'none');
+        assert.match(styles,/\.move-roadmap-steps a:focus-visible/);
+        assert.match(styles,/@media\(max-width:1180px\)/);
+        assert.match(styles,/@media\(prefers-reduced-motion:reduce\)/);
+        assert.doesNotMatch(styles,/@keyframes/);
+        assert.match(styles,/grid-template-columns: minmax\(0,1fr\); gap: 18px/);
+    } finally {dom.window.close();}
 });
