@@ -10,9 +10,6 @@
         const c = labels[language] || labels.ru;
         const locale = language === "jp" ? "ja-JP" : language === "en" ? "en-US" : "ru-RU";
         const money = amount => new Intl.NumberFormat(locale, { style: "currency", currency: "JPY", maximumFractionDigits: 0 }).format(amount);
-        for (const option of form.elements.school.options) {
-            if (JSGSchoolFees.list(option.textContent).length) option.textContent += ` · ${c.badge}`;
-        }
         const field = document.createElement("label");
         field.htmlFor = "study-feeOption";
         field.className = "study-wide";
@@ -68,5 +65,10 @@
             else if (["school", "city", "months", "start", "feeOption"].includes(key)) { syncOptions(key !== "feeOption"); apply(); }
         } };
     }
-    root.JSGSchoolFeesUI = Object.freeze({ mount });
+    // Data-only presentation: React owns the school option nodes.
+    function schoolLabel(name, language) {
+        const c = labels[language] || labels.ru;
+        return name + (JSGSchoolFees.list(name).length ? ` · ${c.badge}` : "");
+    }
+    root.JSGSchoolFeesUI = Object.freeze({ mount, schoolLabel });
 })(globalThis);

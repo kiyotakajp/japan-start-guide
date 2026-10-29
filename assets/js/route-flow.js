@@ -84,6 +84,7 @@
         mark(result.querySelector(".study-quick-receipt"), "1");
         mark(result.querySelector(".route-academic-calendar"), "1");
         for (const element of basic.querySelectorAll(":scope > p, :scope > a, :scope > button")) mark(element, element.classList.contains("study-selection-status") || element.tagName === "BUTTON" ? "0" : "1");
+        mark(basic.querySelector("[data-study-selection-actions]"), "0");
         const budget = mark(result.querySelector(".study-budget"), String(finalStage)); form.before(budget);
         const inquiry = mark(result.querySelector(".school-inquiry"), String(finalStage)); if (inquiry) budget.after(inquiry);
         const continuation = mark(result.querySelector(".study-continuation"), "2"); if (continuation) (inquiry || budget).after(continuation);

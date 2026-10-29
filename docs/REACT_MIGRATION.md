@@ -48,6 +48,7 @@ Status: **in progress, not a whole-site rewrite yet** (reviewed 2026-10-29).
 | Planner stage navigation | `FlowNavigation.tsx` owns stage buttons and footer actions; React also owns heading, hint and live-status text in movable legacy hosts. `planner-navigation.ts` owns index bounds, page mappings and mount generations. Existing model/native-field blockers still run in their original order |
 | Reset confirmation | `ResetDialog.tsx` owns the native modal and explicit cancel/confirm actions. The typed bridge handles singleton opening, live busy checks, in-place localization, focus return and safe failure to open; only confirmed reset calls the existing local reset workflow |
 | Study duration and arrival settings | `StudyTiming.tsx` owns duration options/labels, arrival input/help/deferral and the language-course notice. Native form names/events remain compatible with the existing study controller; invalid restored durations stay visible and unknown arrival dates stay unknown |
+| Study school/campus settings | `StudySchool.tsx` owns the native city/school fields, catalogue-projected options, live selection status and explicit confirmation. Movable native hosts preserve the existing layout and native events; the fee UI supplies badge text without mutating React options, including after city changes. The existing study controller still owns catalogue filtering, budgets and resets |
 
 The existing CSS is deliberately reused: this is a behavior-preserving migration,
 not a redesign. `frontend/react.css` only handles the root layout and React hidden states.

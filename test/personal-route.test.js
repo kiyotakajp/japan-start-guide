@@ -2485,7 +2485,7 @@ test("explicit Kyoto ARC choice selects only Kyoto fees and retains campus throu
     assert.equal(d.getElementById("study-tuition").value, "");
     assert.equal(d.getElementById("study-feeOption").options.length, 0);
     assert.ok([...d.querySelectorAll(".route-catalog-meta")].every(item => item.textContent.endsWith("Tokyo")));
-    assert.ok([...d.getElementById("study-school").options].some(option => option.textContent === "ARC Tokyo Japanese Language School"));
+    assert.ok([...d.getElementById("study-school").options].some(option => option.textContent === w.JSGSchoolFeesUI.schoolLabel("ARC Tokyo Japanese Language School", "jp")));
     w.appI18n.changeLanguage("en");
     assert.ok([...d.querySelectorAll(".route-catalog-meta")].every(item => item.textContent.endsWith("Tokyo")));
     assert.equal(d.getElementById("study-school").value, "");

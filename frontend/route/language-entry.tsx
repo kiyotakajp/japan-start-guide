@@ -49,6 +49,7 @@ export { createPlannerNavigation } from './planner-navigation';
 import { FlowSteps, FlowControls, flowNavigationSchema, flowViewSchema } from './FlowNavigation';
 import { ResetDialog, resetCopy } from './ResetDialog';
 import { StudyDurationField, StudyArrivalField, StudyDurationNotice, studyTimingSchema, studyTimingState } from './StudyTiming';
+import { StudySchoolField, StudySchoolSelection, studySchoolSchema } from './StudySchool';
 import { WorkRegionPicker } from '../work/WorkRegionPicker';
 import { GuideLinks } from '../guide/GuideLinks';
 import type { PickerProps } from '../work/WorkRegionPicker';
@@ -75,6 +76,25 @@ export function unmount(host: Element | null) {
   if (!host) return;
   rootCleanup.get(host)?.(); rootCleanup.delete(host);
   roots.get(host)?.unmount(); roots.delete(host);
+}
+export function mountStudySchool(form: HTMLFormElement, value: unknown, callbacks: { onConfirm: () => void }) {
+  const slot = form.querySelector('[data-study-school-slot]'); if (!slot) throw new Error('Study school slot is missing');
+  const city = form.ownerDocument.createElement('label'), school = form.ownerDocument.createElement('label');
+  const wide = form.ownerDocument.createElement('div'), selection = form.ownerDocument.createElement('div');
+  city.htmlFor = 'study-city'; school.htmlFor = 'study-school'; wide.className = 'study-wide'; wide.append(school);
+  selection.dataset.studySelectionActions = ''; selection.style.display = 'contents';
+  for (const host of [city, school, selection]) { host.dataset.summaryRoot = ''; host.dataset.studySchoolRoot = ''; }
+  slot.replaceWith(city, wide); form.querySelector('fieldset')!.append(selection);
+  let retired = false, data = studySchoolSchema.parse(value);
+  const confirm = () => { if (!retired) callbacks.onConfirm(); };
+  const update = (value: unknown): boolean => {
+    if (retired) return false;
+    data = studySchoolSchema.parse(value);
+    render(city, <StudySchoolField data={data} kind="city" />); render(school, <StudySchoolField data={data} kind="school" />);
+    render(selection, <StudySchoolSelection data={data} onConfirm={confirm} />); return true;
+  };
+  rootCleanup.set(city, () => { retired = true; }); update(data);
+  return { update, notice(text: string) { if (!retired) render(selection, <StudySchoolSelection data={{ ...data, status: text }} onConfirm={confirm} />); } };
 }
 export function mountStudyTiming(form: HTMLFormElement, value: unknown, callbacks: { onLater: () => void }) {
   const slot = form.querySelector('[data-study-timing-slot]'); if (!slot) throw new Error('Study timing slot is missing');

@@ -105,7 +105,7 @@
         const options = (items, selected) => items.map(([value, label]) => `<option value="${escape(value)}"${String(value) === String(selected) ? " selected" : ""}>${escape(label)}</option>`).join("");
         const select = (name, items) => `<label for="study-${name}">${escape(c[name] || c.duration)}<select id="study-${name}" name="${name}">${options(items, state[name])}</select></label>`;
         const number = (name, help = "") => `<label for="study-${name}">${escape(c[name])}<input id="study-${name}" name="${name}" type="number" inputmode="numeric" min="0" max="${name === "reserve" ? 100 : limit}" step="1" value="${state[name] ?? ""}" placeholder="${escape(c.unknown)}" required${help ? ` aria-describedby="study-${name}-hint"` : ""}>${help ? `<small id="study-${name}-hint">${escape(help)}</small>` : ""}</label>`;
-        section.innerHTML = `<header><span class="route-result-kicker">04 · ${escape(c.selected)}</span><h3>${escape(c.title)}</h3><p>${escape(c.intro)}</p></header><form class="study-config" novalidate><fieldset><legend>${escape(c.basic)}</legend><div class="study-fields"><div class="study-wide">${select("school", list.map(x => [x.id, x.name]))}</div>${select("city", cities(list.find(x => x.id === state.school)).map(x => [x, x]))}<span data-study-timing-slot></span>${select("housing", ["dorm", "share", "apartment", "other"].map((x, i) => [x, c.housingOptions[i]]))}</div><p>${escape(c.courseNote)}</p><a class="study-school-link" target="_blank" rel="noopener noreferrer">${escape(c.schoolLink)}</a></fieldset><fieldset><legend>${escape(c.expenses)}</legend><div class="study-fields"><div class="study-wide">${number("tuition", c.tuitionNote)}</div>${number("rent")}${number("living")}</div><p class="study-hint">${escape(c.estimate)}</p><div class="study-fields">${number("flight")}${number("setup")}</div><p class="study-hint">${escape(c.setupNote)}</p><div class="study-fields">${number("funds")}${number("reserve")}</div></fieldset></form><div class="study-budget" aria-live="polite" aria-atomic="true"></div><section class="study-timeline"><h3>${escape(c.timeline)}</h3><p>${escape(c.timelineNote)}</p><ol>${c.stages.map((title, index) => `<li><span aria-hidden="true">${String(index + 1).padStart(2, "0")}</span><div><h4>${escape(title)}</h4><p>${escape(c.stageNotes[index])}</p></div></li>`).join("")}</ol></section><div class="study-sources"><a href="https://www.studyinjapan.go.jp/en/life/cost-of-living/" target="_blank" rel="noopener noreferrer">${escape(c.source)}</a><a href="https://www.studyinjapan.go.jp/en/planning/academic-fees/" target="_blank" rel="noopener noreferrer">${escape(c.feesSource)}</a></div><p>${escape(c.disclaimer)}</p><div class="study-tools"><button type="button" class="btn btn-secondary" data-print-plan>${escape(c.print)}</button><p>${escape(c.saveNote)}</p></div>`;
+        section.innerHTML = `<header><span class="route-result-kicker">04 · ${escape(c.selected)}</span><h3>${escape(c.title)}</h3><p>${escape(c.intro)}</p></header><form class="study-config" novalidate><fieldset><legend>${escape(c.basic)}</legend><div class="study-fields"><span data-study-school-slot></span><span data-study-timing-slot></span>${select("housing", ["dorm", "share", "apartment", "other"].map((x, i) => [x, c.housingOptions[i]]))}</div><p>${escape(c.courseNote)}</p><a class="study-school-link" target="_blank" rel="noopener noreferrer">${escape(c.schoolLink)}</a></fieldset><fieldset><legend>${escape(c.expenses)}</legend><div class="study-fields"><div class="study-wide">${number("tuition", c.tuitionNote)}</div>${number("rent")}${number("living")}</div><p class="study-hint">${escape(c.estimate)}</p><div class="study-fields">${number("flight")}${number("setup")}</div><p class="study-hint">${escape(c.setupNote)}</p><div class="study-fields">${number("funds")}${number("reserve")}</div></fieldset></form><div class="study-budget" aria-live="polite" aria-atomic="true"></div><section class="study-timeline"><h3>${escape(c.timeline)}</h3><p>${escape(c.timelineNote)}</p><ol>${c.stages.map((title, index) => `<li><span aria-hidden="true">${String(index + 1).padStart(2, "0")}</span><div><h4>${escape(title)}</h4><p>${escape(c.stageNotes[index])}</p></div></li>`).join("")}</ol></section><div class="study-sources"><a href="https://www.studyinjapan.go.jp/en/life/cost-of-living/" target="_blank" rel="noopener noreferrer">${escape(c.source)}</a><a href="https://www.studyinjapan.go.jp/en/planning/academic-fees/" target="_blank" rel="noopener noreferrer">${escape(c.feesSource)}</a></div><p>${escape(c.disclaimer)}</p><div class="study-tools"><button type="button" class="btn btn-secondary" data-print-plan>${escape(c.print)}</button><p>${escape(c.saveNote)}</p></div>`;
         container.querySelector(".route-result-grid").before(section);
         const form = section.querySelector("form");
         function timingData() {
@@ -128,23 +128,23 @@
         const academicCalendar = document.createElement("section"); academicCalendar.className = "route-academic-calendar"; academicCalendar.setAttribute("aria-live", "polite");
         quickReceipt.after(academicCalendar);
         const currentSchool = () => list.find(x => x.id === state.school) || list[0];
+        const displayName = school => school.id ? catalog.campusName(school, state.city) : choices.school;
+        // City is independent; retain a saved city without silently substituting a campus.
+        const availableCities = [...new Set(list.flatMap(cities))].sort();
+        function schoolData() {
+            const available = list.filter(school => school.id && cities(school).includes(state.city));
+            return { city: state.city, school: state.school, confirmed: Boolean(state.confirmed),
+                cities: availableCities.map(city => ({ value: city, label: city })),
+                schools: available.map(school => ({ value: school.id, label: root.JSGSchoolFeesUI?.schoolLabel(displayName(school), lang) || displayName(school) })),
+                cityLabel: c.city, schoolLabel: c.school, cityPlaceholder: choices.city, schoolPlaceholder: choices.school, confirmLabel: choices.confirm,
+                status: !state.school ? (state.city && !available.length ? choices.empty : choices.pending) : state.confirmed ? choices.confirmed : choices.review,
+            };
+        }
+        const studySchool = root.JSGRouteLanguages.mountStudySchool(form, schoolData(), { onConfirm() {
+            state.confirmed = Boolean(state.school); update(); onChange({ ...state }, c.changed, c.storage);
+        } });
         const inquiry = root.JSGSchoolInquiry?.mount(section, () => state, answers, lang);
         const continuation = root.JSGRouteLanguages?.considersEnglish(answers) ? null : root.JSGStudyContinuation?.mount(section, state, lang, onChange, answers);
-        const displayName = school => school.id ? catalog.campusName(school, state.city) : choices.school;
-        const picker = document.createElement("p"); picker.className = "study-selection-status"; picker.setAttribute("role", "status");
-        const confirm = document.createElement("button"); confirm.type = "button"; confirm.className = "btn btn-secondary"; confirm.textContent = choices.confirm;
-        form.querySelector("fieldset").append(picker, confirm);
-        // City is independent and comes before school, so a school cannot change it.
-        const cityLabel = form.elements.city.closest("label");
-        form.querySelector(".study-fields").prepend(cityLabel);
-        const availableCities = [...new Set(list.flatMap(cities))].sort();
-        form.elements.city.innerHTML = options([["", choices.city], ...availableCities.map(city => [city, city])], state.city);
-        function schoolOptions() {
-            const available = list.filter(school => school.id && cities(school).includes(state.city));
-            form.elements.school.innerHTML = options([["", choices.school], ...available.map(school => [school.id, displayName(school)])], state.school);
-            form.elements.school.disabled = !available.length;
-        }
-        schoolOptions();
         const currency = n => new Intl.NumberFormat(lang === "jp" ? "ja-JP" : lang === "en" ? "en-US" : "ru-RU", { style: "currency", currency: "JPY", maximumFractionDigits: 0 }).format(n);
         const date = value => { if (!value) return c.unknownDate; const [y, m] = value.split("-").map(Number); return new Intl.DateTimeFormat(lang === "jp" ? "ja-JP" : lang === "en" ? "en-US" : "ru-RU", { year: "numeric", month: "short" }).format(new Date(y, m - 1, 1)); };
         const budgetControls = root.JSGRouteBudget?.controls(form, state, lang);
@@ -180,6 +180,7 @@
         }
         function update() {
             updateDuration();
+            studySchool.update(schoolData());
             const chosen = Boolean(state.school);
             housingGuide?.update({ city: state.residenceCity||state.city, months: state.months, housing: state.housing, rent: state.rent, school: state.residenceCity&&state.residenceCity!==state.city?null:currentSchool() });
             inquiry?.update();
@@ -192,8 +193,6 @@
             quickReceipt.hidden = !chosen || !root.JSGTuitionEstimate;
             if (chosen && root.JSGTuitionEstimate) root.JSGTuitionEstimate.receipt(quickReceipt, currentSchool(), state.city, state.months, lang, state);
             section.querySelector(".route-result-kicker").textContent = `04 · ${chosen ? c.selected : c.school}`;
-            picker.textContent = !chosen ? (state.city && form.elements.school.options.length === 1 ? choices.empty : choices.pending) : state.confirmed ? choices.confirmed : choices.review;
-            confirm.hidden = !chosen || state.confirmed;
             form.querySelectorAll("fieldset")[1].hidden = !chosen;
             section.querySelector(".study-timeline").hidden = !chosen;
             section.querySelector("[data-print-plan]").disabled = !chosen || !state.confirmed;
@@ -226,7 +225,6 @@
             if (key === "city") {
                 state.school = ""; state.confirmed = false;
                 if(!state.residenceCity)state.rent = state.city === "Tokyo" ? 57000 : 41000;
-                schoolOptions();
             }
             if (["school", "city"].includes(key)) schoolLink();
             if (["school", "months", "city"].includes(key)) { state.tuition = null; form.elements.tuition.value = ""; form.elements.rent.value = state.rent ?? ""; }
@@ -238,12 +236,11 @@
         form.addEventListener("input", event => { if (event.target.tagName !== "SELECT") changed(event); });
         form.addEventListener("change", changed);
         form.addEventListener("submit", event => event.preventDefault());
-        confirm.addEventListener("click", () => { state.confirmed = Boolean(state.school); update(); onChange({ ...state }, c.changed, c.storage); });
         section.querySelector("[data-print-plan]").addEventListener("click", () => root.print());
         root.JSGRouteLanguages?.guideLinks?.(section, lang, "study");
         schoolLink();
         update();
-        return { state: () => ({ ...state }), selected: () => Boolean(state.school && state.confirmed), title: () => `${displayName(currentSchool())} · ${state.months} ${c.month}`.slice(0, 180), tasks: () => c.stages.map(title => `${title} — ${displayName(currentSchool())}`.slice(0, 200)), selectSchool(id) { const school = list.find(x => x.id === id && x.id); if (!school) return; section.scrollIntoView({ block: "start", behavior: "auto" }); if (!cities(school).includes(state.city)) { form.elements.city.focus(); picker.textContent = choices.city; return; } form.elements.school.value = id; changed({ target: form.elements.school }); form.elements.school.focus(); }, label: c.choose };
+        return { state: () => ({ ...state }), selected: () => Boolean(state.school && state.confirmed), title: () => `${displayName(currentSchool())} · ${state.months} ${c.month}`.slice(0, 180), tasks: () => c.stages.map(title => `${title} — ${displayName(currentSchool())}`.slice(0, 200)), selectSchool(id) { const school = list.find(x => x.id === id && x.id); if (!school) return; section.scrollIntoView({ block: "start", behavior: "auto" }); if (!cities(school).includes(state.city)) { form.elements.city.focus(); studySchool.notice(choices.city); return; } form.elements.school.value = id; changed({ target: form.elements.school }); form.elements.school.focus(); }, label: c.choose };
     }
     root.JSGStudyPlan = Object.freeze({ normalize, calculate, mount, schools, cities, durationOptions, validDuration });
 })(globalThis);
