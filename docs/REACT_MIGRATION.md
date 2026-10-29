@@ -47,6 +47,7 @@ Status: **in progress, not a whole-site rewrite yet** (reviewed 2026-10-29).
 | Save controls and feedback | `SaveControls.tsx` owns the save/restart buttons, account links, live messages and sidebar mirror. `save-feedback.ts` provides one immutable presentation state across roots/locales; the existing typed account operation still owns writes and the actual request lock |
 | Planner stage navigation | `FlowNavigation.tsx` owns stage buttons and footer actions; React also owns heading, hint and live-status text in movable legacy hosts. `planner-navigation.ts` owns index bounds, page mappings and mount generations. Existing model/native-field blockers still run in their original order |
 | Reset confirmation | `ResetDialog.tsx` owns the native modal and explicit cancel/confirm actions. The typed bridge handles singleton opening, live busy checks, in-place localization, focus return and safe failure to open; only confirmed reset calls the existing local reset workflow |
+| Study duration and arrival settings | `StudyTiming.tsx` owns duration options/labels, arrival input/help/deferral and the language-course notice. Native form names/events remain compatible with the existing study controller; invalid restored durations stay visible and unknown arrival dates stay unknown |
 
 The existing CSS is deliberately reused: this is a behavior-preserving migration,
 not a redesign. `frontend/react.css` only handles the root layout and React hidden states.
@@ -223,6 +224,21 @@ modal reports a localized notice without calling reset. The reset still affects
 only the same local route/draft workflow: no account deletion, database migration
 or new storage key is introduced. DOM tests shim native dialog methods; they do
 not claim a real-browser top-layer/focus-trap audit.
+
+The first study-settings slice deliberately stops at duration/arrival. Three
+independent roots use movable native label/aside hosts, so existing flow layout,
+FormData, focus and native validation continue to work. The React inputs are
+uncontrolled native fields: the existing controller still receives the original
+input/change events and is the only answer/fee/date source. Layout effects sync
+model values and native validity without dispatching synthetic changes or keeping
+another answer store. The notice keeps native disclosure inspection across edits;
+the date-deferral action checks inherited fieldset locking. Incompatible restored
+periods are shown as disabled legacy options with custom validity, not silently
+shortened. Allowed choices and fixed college/university periods still come from
+the existing models; tuition invalidation and downstream date calculations are
+unchanged. The retired timing HTML/options/notice/date-button builders and direct
+timing-child DOM writes are removed. School/campus choice, financial fields,
+tariffs, calendar and budget output remain legacy UI and need later migration.
 
 `GoalPicker` keeps real required `name="goal"` radios and their image/label
 activation, keyboard behavior and native FormData compatibility. React synchronizes

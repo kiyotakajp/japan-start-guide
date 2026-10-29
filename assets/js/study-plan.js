@@ -105,33 +105,23 @@
         const options = (items, selected) => items.map(([value, label]) => `<option value="${escape(value)}"${String(value) === String(selected) ? " selected" : ""}>${escape(label)}</option>`).join("");
         const select = (name, items) => `<label for="study-${name}">${escape(c[name] || c.duration)}<select id="study-${name}" name="${name}">${options(items, state[name])}</select></label>`;
         const number = (name, help = "") => `<label for="study-${name}">${escape(c[name])}<input id="study-${name}" name="${name}" type="number" inputmode="numeric" min="0" max="${name === "reserve" ? 100 : limit}" step="1" value="${state[name] ?? ""}" placeholder="${escape(c.unknown)}" required${help ? ` aria-describedby="study-${name}-hint"` : ""}>${help ? `<small id="study-${name}-hint">${escape(help)}</small>` : ""}</label>`;
-        section.innerHTML = `<header><span class="route-result-kicker">04 · ${escape(c.selected)}</span><h3>${escape(c.title)}</h3><p>${escape(c.intro)}</p></header><form class="study-config" novalidate><fieldset><legend>${escape(c.basic)}</legend><div class="study-fields"><div class="study-wide">${select("school", list.map(x => [x.id, x.name]))}</div>${select("city", cities(list.find(x => x.id === state.school)).map(x => [x, x]))}${select("months", durations.map(x => [x, `${x} ${c.month}`]))}<label for="study-start">${escape(c.start)}<input id="study-start" name="start" type="month" min="2000-01" max="2099-12" aria-describedby="study-start-hint" value="${escape(state.start)}"><small id="study-start-hint">${escape(c.dateHint)}</small><button type="button" class="study-date-clear" data-date-later>${escape(c.dateLater)}</button></label>${select("housing", ["dorm", "share", "apartment", "other"].map((x, i) => [x, c.housingOptions[i]]))}</div><p>${escape(c.courseNote)}</p><a class="study-school-link" target="_blank" rel="noopener noreferrer">${escape(c.schoolLink)}</a></fieldset><fieldset><legend>${escape(c.expenses)}</legend><div class="study-fields"><div class="study-wide">${number("tuition", c.tuitionNote)}</div>${number("rent")}${number("living")}</div><p class="study-hint">${escape(c.estimate)}</p><div class="study-fields">${number("flight")}${number("setup")}</div><p class="study-hint">${escape(c.setupNote)}</p><div class="study-fields">${number("funds")}${number("reserve")}</div></fieldset></form><div class="study-budget" aria-live="polite" aria-atomic="true"></div><section class="study-timeline"><h3>${escape(c.timeline)}</h3><p>${escape(c.timelineNote)}</p><ol>${c.stages.map((title, index) => `<li><span aria-hidden="true">${String(index + 1).padStart(2, "0")}</span><div><h4>${escape(title)}</h4><p>${escape(c.stageNotes[index])}</p></div></li>`).join("")}</ol></section><div class="study-sources"><a href="https://www.studyinjapan.go.jp/en/life/cost-of-living/" target="_blank" rel="noopener noreferrer">${escape(c.source)}</a><a href="https://www.studyinjapan.go.jp/en/planning/academic-fees/" target="_blank" rel="noopener noreferrer">${escape(c.feesSource)}</a></div><p>${escape(c.disclaimer)}</p><div class="study-tools"><button type="button" class="btn btn-secondary" data-print-plan>${escape(c.print)}</button><p>${escape(c.saveNote)}</p></div>`;
+        section.innerHTML = `<header><span class="route-result-kicker">04 · ${escape(c.selected)}</span><h3>${escape(c.title)}</h3><p>${escape(c.intro)}</p></header><form class="study-config" novalidate><fieldset><legend>${escape(c.basic)}</legend><div class="study-fields"><div class="study-wide">${select("school", list.map(x => [x.id, x.name]))}</div>${select("city", cities(list.find(x => x.id === state.school)).map(x => [x, x]))}<span data-study-timing-slot></span>${select("housing", ["dorm", "share", "apartment", "other"].map((x, i) => [x, c.housingOptions[i]]))}</div><p>${escape(c.courseNote)}</p><a class="study-school-link" target="_blank" rel="noopener noreferrer">${escape(c.schoolLink)}</a></fieldset><fieldset><legend>${escape(c.expenses)}</legend><div class="study-fields"><div class="study-wide">${number("tuition", c.tuitionNote)}</div>${number("rent")}${number("living")}</div><p class="study-hint">${escape(c.estimate)}</p><div class="study-fields">${number("flight")}${number("setup")}</div><p class="study-hint">${escape(c.setupNote)}</p><div class="study-fields">${number("funds")}${number("reserve")}</div></fieldset></form><div class="study-budget" aria-live="polite" aria-atomic="true"></div><section class="study-timeline"><h3>${escape(c.timeline)}</h3><p>${escape(c.timelineNote)}</p><ol>${c.stages.map((title, index) => `<li><span aria-hidden="true">${String(index + 1).padStart(2, "0")}</span><div><h4>${escape(title)}</h4><p>${escape(c.stageNotes[index])}</p></div></li>`).join("")}</ol></section><div class="study-sources"><a href="https://www.studyinjapan.go.jp/en/life/cost-of-living/" target="_blank" rel="noopener noreferrer">${escape(c.source)}</a><a href="https://www.studyinjapan.go.jp/en/planning/academic-fees/" target="_blank" rel="noopener noreferrer">${escape(c.feesSource)}</a></div><p>${escape(c.disclaimer)}</p><div class="study-tools"><button type="button" class="btn btn-secondary" data-print-plan>${escape(c.print)}</button><p>${escape(c.saveNote)}</p></div>`;
         container.querySelector(".route-result-grid").before(section);
         const form = section.querySelector("form");
-        const durationHint = document.createElement("aside"); durationHint.className = "study-duration-hint study-wide"; durationHint.dataset.studyDuration = "";
-        durationHint.id = "study-duration-hint";
-        durationHint.innerHTML = `<strong data-duration-title>${escape(timing.title)}</strong><p data-duration-description></p><details><summary>${escape(timing.details)}</summary><p>${escape(timing.history)}</p><p>${escape(timing.next)}</p><a href="https://www.moj.go.jp/isa/applications/resources/nyuukokukanri07_00159.html" target="_blank" rel="noopener noreferrer">${escape(timing.source)}</a><small>${escape(timing.checked)}</small></details><p class="study-duration-error" role="status" hidden>${escape(timing.invalid)}</p>`;
-        form.querySelector(".study-fields").append(durationHint);
-        form.elements.months.setAttribute("aria-describedby", durationHint.id);
-        function updateDuration() {
+        function timingData() {
             const language = languageStage(state.school) || !state.school && schoolType === "language";
+            return { months: state.months, allowed: durationOptions(language ? "language-" : state.school), language,
+                durationLabel: c.duration, month: c.month, description: language ? timing.text : root.JSGJourneyHousing?.copy[lang]?.fixed || timing.general,
+                start: state.start, startLabel: c.start, dateHint: c.dateHint, dateLater: c.dateLater, copy: timing };
+        }
+        const studyTiming = root.JSGRouteLanguages.mountStudyTiming(form, timingData(), { onLater() {
+            form.elements.start.value = "";
+            changed({ target: form.elements.start });
+        } });
+        function updateDuration() {
             const fixed=root.JSGJourneyHousing?.duration(state.school);
             if(fixed&&state.months!==fixed){state.months=fixed;state.tuition=null;form.elements.tuition.value="";state.feeMode="";}
-            const allowed = durationOptions(language ? "language-" : state.school);
-            const invalid = !allowed.includes(Number(state.months));
-            const field = form.elements.months;
-            // Preserve an incompatible restored value visibly, never silently shorten a paid course.
-            field.innerHTML = options(allowed.map(months => [months, `${months} ${c.month}`]), state.months);
-            if (invalid) {
-                const previous = document.createElement("option"); previous.value = String(state.months ?? ""); previous.textContent = `${state.months ?? "—"} ${c.month} ${timing.revise}`; previous.disabled = true; field.prepend(previous); field.value = previous.value;
-            }
-            field.setCustomValidity(invalid ? timing.invalid : ""); field.setAttribute("aria-invalid", String(invalid));
-            field.closest("label").firstChild.textContent = language ? timing.languageLabel : c.duration;
-            durationHint.querySelector("[data-duration-title]").hidden = !language;
-            durationHint.querySelector("[data-duration-description]").textContent = language ? timing.text : root.JSGJourneyHousing?.copy[lang]?.fixed||timing.general;
-            durationHint.querySelector("details").hidden = !language;
-            durationHint.querySelector(".study-duration-error").hidden = !invalid;
-            durationHint.classList.toggle("is-invalid", invalid);
+            studyTiming.update(timingData());
         }
         const quickReceipt = document.createElement("div"); quickReceipt.className = "study-quick-receipt";
         form.querySelector("fieldset").append(quickReceipt);
@@ -188,13 +178,8 @@
             link.hidden = !state.school;
             link.href = /^https:\/\//.test(url) ? url : `move.html?school=${encodeURIComponent(school.id)}#study`;
         }
-        form.querySelector("[data-date-later]").addEventListener("click", () => {
-            form.elements.start.value = "";
-            changed({ target: form.elements.start });
-        });
         function update() {
             updateDuration();
-            form.querySelector("[data-date-later]").hidden = !state.start;
             const chosen = Boolean(state.school);
             housingGuide?.update({ city: state.residenceCity||state.city, months: state.months, housing: state.housing, rent: state.rent, school: state.residenceCity&&state.residenceCity!==state.city?null:currentSchool() });
             inquiry?.update();
@@ -216,7 +201,7 @@
             const budget = currentBudget();
             const budgetInputs = [...form.querySelectorAll("input")].filter(field => !field.closest(".housing-guide"));
             const invalid = budgetInputs.filter(field => field.value !== "" && !field.validity.valid);
-            for (const field of budgetInputs) field.setAttribute("aria-invalid", String(invalid.includes(field)));
+            for (const field of budgetInputs) if (!field.closest("[data-study-timing-root]")) field.setAttribute("aria-invalid", String(invalid.includes(field)));
             const target = section.querySelector(".study-budget");
             if (!budget || invalid.length) { target.textContent = c.invalid; return; }
             if (root.JSGRouteBudget) {

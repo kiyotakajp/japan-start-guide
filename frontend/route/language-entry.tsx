@@ -48,6 +48,7 @@ export { createSaveFeedback } from './save-feedback';
 export { createPlannerNavigation } from './planner-navigation';
 import { FlowSteps, FlowControls, flowNavigationSchema, flowViewSchema } from './FlowNavigation';
 import { ResetDialog, resetCopy } from './ResetDialog';
+import { StudyDurationField, StudyArrivalField, StudyDurationNotice, studyTimingSchema, studyTimingState } from './StudyTiming';
 import { WorkRegionPicker } from '../work/WorkRegionPicker';
 import { GuideLinks } from '../guide/GuideLinks';
 import type { PickerProps } from '../work/WorkRegionPicker';
@@ -74,6 +75,22 @@ export function unmount(host: Element | null) {
   if (!host) return;
   rootCleanup.get(host)?.(); rootCleanup.delete(host);
   roots.get(host)?.unmount(); roots.delete(host);
+}
+export function mountStudyTiming(form: HTMLFormElement, value: unknown, callbacks: { onLater: () => void }) {
+  const slot = form.querySelector('[data-study-timing-slot]'); if (!slot) throw new Error('Study timing slot is missing');
+  const months = form.ownerDocument.createElement('label'), start = form.ownerDocument.createElement('label'), hint = form.ownerDocument.createElement('aside');
+  months.htmlFor = 'study-months'; start.htmlFor = 'study-start';
+  hint.className = 'study-duration-hint study-wide'; hint.id = 'study-duration-hint'; hint.dataset.studyDuration = '';
+  for (const host of [months, start, hint]) { host.dataset.summaryRoot = ''; host.dataset.studyTimingRoot = ''; }
+  slot.replaceWith(months, start); form.querySelector('.study-fields')!.append(hint);
+  let retired = false;
+  const update = (value: unknown): boolean => {
+    if (retired) return false;
+    const data = studyTimingSchema.parse(value);
+    render(months, <StudyDurationField data={data} />); render(start, <StudyArrivalField data={data} onLater={callbacks.onLater} />); render(hint, <StudyDurationNotice data={data} />);
+    hint.classList.toggle('is-invalid', studyTimingState(data).invalid); return true;
+  };
+  rootCleanup.set(months, () => { retired = true; }); update(value); return { update };
 }
 interface FlowBinding {
   update: (value: unknown) => boolean;
