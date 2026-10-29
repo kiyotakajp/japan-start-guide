@@ -1,0 +1,14 @@
+/* Applied by the synchronous head bootstrap, before untranslated markup paints.
+   Visibility preserves layout and removes controls from keyboard/AX navigation. */
+html[data-language-pending] body > :not(.language-startup),
+html[data-language-pending] body > :not(.language-startup) * { visibility: hidden !important; }
+.language-startup { position: fixed; z-index: 10000; inset: 16vh 20px auto; width: min(440px, calc(100% - 40px)); margin: 0 auto; padding: 20px; border: 1px solid var(--ui-line, #44547d); border-radius: 16px; background: var(--ui-surface, #141f36); color: var(--ui-ink, #f7f5ff); text-align: center; font: 1rem/1.6 system-ui, sans-serif; }
+.language-startup p { margin: 0; }
+.language-startup button { margin-top: 14px; padding: 10px 16px; border: 1px solid currentColor; border-radius: 10px; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.language-startup button:focus-visible { outline: 3px solid var(--ui-accent, #edb1df); outline-offset: 3px; }
+.language-startup [hidden] { display: none !important; }
+@media print {
+  html[data-language-pending] body > :not(.language-startup),
+  html[data-language-pending] body > :not(.language-startup) * { visibility: visible !important; }
+  .language-startup { display: none !important; }
+}

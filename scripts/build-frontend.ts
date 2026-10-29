@@ -52,7 +52,8 @@ for (const name of Object.keys(pageConfig)) {
 <html lang="ru"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="color-scheme" content="light dark"><meta name="theme-color" content="#f4f6fc">
-<script src="/assets/js/theme-init.js?v=production-v5"></script>
+<link rel="stylesheet" href="/assets/css/language-init.css?v=language-first-paint-v1">
+<script src="/assets/js/theme-init.js?v=production-v5&amp;rev=language-first-paint-v1"></script>
 <title>${title}</title><meta name="description" content="${description}">
 <meta property="og:title" content="${title}"><meta property="og:description" content="${description}"><meta property="og:type" content="website">
 <meta property="og:image" content="https://japan-start-guide-ru.onrender.com/og-glass.png"><meta property="og:image:alt" content="Japan Start Guide — Учёба · Переезд · Путешествия">
@@ -73,7 +74,8 @@ await writeFile('dist/pages/map.html', `<!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light dark"><title>Карта возможностей · Japan Start Guide</title>
 <meta name="description" content="Выбери город Японии по языковым школам, университетам, колледжам и языку обучения. Сравни варианты на интерактивной карте и составь свой маршрут.">
-<script src="/assets/js/theme-init.js?v=production-v5"></script>
+<link rel="stylesheet" href="/assets/css/language-init.css?v=language-first-paint-v1">
+<script src="/assets/js/theme-init.js?v=production-v5&amp;rev=language-first-paint-v1"></script>
 <link rel="icon" href="/assets/images/ui/favicon.svg" type="image/svg+xml">
 ${commonStyles.slice(0, 2).map(style => `<link rel="stylesheet" href="/assets/css/${style}">`).join('\n')}
 ${stylesFor('frontend/map-main.tsx').map(css => `<link rel="stylesheet" href="/react-assets/${escape(css)}">`).join('\n')}

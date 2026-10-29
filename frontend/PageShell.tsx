@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useLayoutEffect } from 'react';
 import type { PropsWithChildren } from 'react';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { SiteHeader } from './components/SiteHeader';
@@ -9,7 +9,7 @@ import type { Page } from './pages';
 
 function Metadata({ page }: { page: Page }) {
   const { t, language } = usePreferences();
-  useEffect(() => {
+  useLayoutEffect(() => {
     document.title = t(pageConfig[page].title);
     for (const selector of ['meta[name="description"]', 'meta[property="og:description"]', 'meta[name="twitter:description"]']) {
       document.querySelector(selector)?.setAttribute('content', t(pageConfig[page].description));

@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState } from 'react';
+import { createContext, useContext, useLayoutEffect, useState } from 'react';
 import type { PropsWithChildren } from 'react';
 import { messages } from '../content/messages';
 import { readStorage, writeStorage } from './storage';
@@ -22,25 +22,32 @@ export function isLanguage(value: unknown): value is Language {
 const Context = createContext<Preferences | null>(null);
 
 export function PreferencesProvider({ children }: PropsWithChildren) {
-  // First client render matches prerendered HTML. Restore preferences after hydration.
+  // Match prerendered HTML, then restore before paint. The head bootstrap keeps
+  // non-Russian preferences behind a localized status until this commit is ready.
   const [language, updateLanguage] = useState<Language>('ru');
   const [theme, updateTheme] = useState<Theme>('light');
-  useEffect(() => {
+  const [restored, setRestored] = useState(false);
+  useLayoutEffect(() => {
     const restore = () => {
       const value = readStorage('siteLanguage');
       updateLanguage(isLanguage(value) ? value : 'ru');
       const savedTheme = readStorage('siteTheme') === 'dark' ? 'dark' : 'light';
       updateTheme(savedTheme);
       document.documentElement.dataset.theme = savedTheme;
+      setRestored(true);
     };
     restore();
     const storage = (event: StorageEvent) => {
       if (event.key === null || event.key === 'siteLanguage' || event.key === 'siteTheme') restore();
     };
     window.addEventListener('storage', storage);
-    return () => window.removeEventListener('storage', storage);
+    window.addEventListener('pageshow', restore);
+    return () => { window.removeEventListener('storage', storage); window.removeEventListener('pageshow', restore); };
   }, []);
-  useEffect(() => { document.documentElement.lang = language === 'jp' ? 'ja' : language; }, [language]);
+  useLayoutEffect(() => {
+    document.documentElement.lang = language === 'jp' ? 'ja' : language;
+    if (restored) window.dispatchEvent(new window.CustomEvent('jsg:language-ready', { detail: { language } }));
+  }, [language, restored]);
   const setLanguage = (next: Language) => {
     updateLanguage(next);
     writeStorage('siteLanguage', next);
