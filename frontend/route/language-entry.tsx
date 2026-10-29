@@ -13,6 +13,12 @@ import { GoalPicker, goalCopySchema } from './GoalPicker';
 import { LanguageAdvice, languageAdviceSchema } from './LanguageAdvice';
 import type { PreparationAction } from './LanguageAdvice';
 export { createQuestionnaire } from './questionnaire-controller';
+import { collectAnswers, formValues, validAnswers as validateRouteAnswers } from './answers';
+import type { AnswerModels } from './answers';
+export { createRouteStore, captureDraft, restoreForm, draftKey, resultKey } from './draft-store';
+export { createSavedRouteRestore } from './saved-route-restore';
+export { validateRouteAnswers };
+export function readRouteAnswers(form: HTMLFormElement) { return collectAnswers(formValues(form), globalThis as unknown as AnswerModels); }
 import { SchoolPicker } from './SchoolPicker';
 import { AnswerChoices, AnswerTrail, answerTrailSchema, isBasicChoice, OptionalAnswerControl, optionalControlSchema } from './QuizControls';
 import type { AnswerTrailProps, OptionalControlProps } from './QuizControls';

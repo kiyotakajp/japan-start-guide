@@ -39,6 +39,8 @@ Status: **in progress, not a whole-site rewrite yet** (reviewed 2026-10-29).
 | Entry goals and SSW | `GoalPicker.tsx` owns the illustrated native-radio cards; `WorkSectorPicker.tsx` owns all 19 fields and four nested groups. Locale/restore and inspection state are synchronized without another answer-saving mechanism |
 | Language preparation advice | `LanguageAdvice.tsx` owns both questionnaire warnings and result recommendations, N1 target, English alternative, disclosures, actions and safe source links. The existing gate rules and localized source copy are unchanged |
 | Questionnaire navigation state | `questionnaire-controller.ts` owns current question, forward/back, edit/restore/reset, progress metadata and preparation/education blocker decisions. The legacy host supplies a typed answer/campus/guard snapshot and performs only DOM focus, native validation and persistence |
+| Route answers and drafts | `answers.ts` owns FormData projection, profile normalization, selected-campus/degree handoffs and saved-answer envelope validation. `draft-store.ts` owns version-compatible JSON storage, draft capture and scalar native-form restoration; existing calculators are behind explicit interfaces |
+| Saved-route restore safety | `saved-route-restore.ts` owns generations, cancellation and timeout cleanup. Late resolve/reject/finally cannot overwrite local work or finish a newer restore; the existing host still presents the loading/timeout UI and calls the account API |
 
 The existing CSS is deliberately reused: this is a behavior-preserving migration,
 not a redesign. `frontend/react.css` only handles the root layout and React hidden states.
@@ -118,8 +120,8 @@ return to the first question. Missing preparation or an institution cannot be
 bypassed by repeatedly advancing or restoring a later question. The legacy quiz
 no longer has its own mutable current-question variable or parallel navigation
 algorithm. Its adapters still animate errors, focus the real visible control and
-perform native field validation; async account restoration, saved-answer formats
-and route calculations are deliberately unchanged.
+perform native field validation. Saved-answer formats and route calculations are
+deliberately unchanged; the restore generation guard is now a separate typed module.
 
 `LanguageAdvice` receives a validated data-only presentation from `route-path.js`.
 That module keeps the shared planning rules, copy and calendar model, but no longer
@@ -129,6 +131,25 @@ available. Optional explanation disclosures retain their inspected state across
 translations. Result replacement unmounts these roots before deleting their host.
 Links must be HTTPS without credentials, and all text is rendered as text. These
 are the existing planner rules, not new admission or visa eligibility claims.
+
+`collectAnswers` replaces the host's answer builder without copying tuition,
+housing or career formulas. Unknown date/budget/trip duration flags still mean
+unknown rather than zero, while an explicitly entered zero budget remains zero.
+The validator receives the existing catalogue-backed option IDs and preserves
+legacy education choices; parity tests cover 7,680 envelope combinations. Real
+school/campus resolution remains mandatory before a stage is confirmed. Nested
+route settings are kept as-is when reading saved JSON, not rebuilt or pruned.
+
+The local store retains `jsgPersonalRouteDraftV1` / `jsgPersonalRouteResultV1` and
+never writes or deletes during a read. Bad JSON is preserved; denied reads/writes,
+quota errors and failed removals report through the existing localized warning.
+Native form restoration accepts only scalar values for real input/select/textarea
+controls, never files or model objects, and capture excludes prototype keys. The
+restore-session module owns no form data or API client: the host must accept its
+current generation before applying an account response. Timeout, explicit local
+continuation and newer loads invalidate old generations, including stale finally
+handlers. Profile UI synchronization, actual account saving and the result renderer
+are still legacy adapters; this is not a complete React planner rewrite yet.
 
 `GoalPicker` keeps real required `name="goal"` radios and their image/label
 activation, keyboard behavior and native FormData compatibility. React synchronizes

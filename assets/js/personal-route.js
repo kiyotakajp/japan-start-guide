@@ -1,8 +1,7 @@
 (function () {
     "use strict";
 
-    const draftKey = "jsgPersonalRouteDraftV1";
-    const resultKey = "jsgPersonalRouteResultV1";
+    const {draftKey,resultKey}=JSGRouteLanguages;
     const form = document.getElementById("routeForm");
     const result = document.getElementById("routeResult");
     if (!form || !result || form.dataset.routeInitialized === "true") return;
@@ -108,9 +107,7 @@
     const startup = document.getElementById("routeStartup");
     const startLocal = startup?.querySelector("[data-route-start-local]");
     let startupComplete = false;
-    let restoringSaved = false;
-    let restoreCancelled = false;
-    let restoreTimer;
+    const savedRestore=JSGRouteLanguages.createSavedRouteRestore();
     let currentAnswers = null;
     let saving = false;
     let studyController = null;
@@ -122,19 +119,16 @@
     let impactController = null;
     let updateWorkRegions = () => {};
     const quiz = window.JSGRouteQuiz.mount(form, language, () => copy());
+    const routeStore=JSGRouteLanguages.createRouteStore(()=>localStorage,storageWarning);
 
     function validAnswers(data) {
-        if (!data || typeof data !== "object" || !["study", "work", "move", "travel"].includes(data.goal)) return false;
-        const groups = ["city", "companions", ...(data.goal === "travel" ? ["travelStyle"] : ["age", "education", "japanese", ...(data.goal === "study" ? [] : ["experience"])])];
-        return groups.every((group) => (JSGRouteLanguages.options(group, "en", localeData.en.options[group]) || localeData.en.options[group]).some(([key]) => key === data[group]))
-            && (data.budget === null && data.budgetUnknown === true || Number.isSafeInteger(data.budget) && data.budget >= 0 && data.budget <= 50000000)
-            && (data.targetDate === "" && data.targetUnknown === true || typeof data.targetDate === "string" && /^20\d{2}-(0[1-9]|1[0-2])$/.test(data.targetDate))
-            && (data.goal !== "travel" || data.tripDays === null && data.tripDaysUnknown === true || Number.isInteger(data.tripDays) && data.tripDays >= 1 && data.tripDays <= 60);
+        const options=Object.fromEntries(["city","companions","age","education","japanese","experience","travelStyle"].map(group=>[
+            group,(JSGRouteLanguages.options(group,"en",localeData.en.options[group])||localeData.en.options[group]).map(([key])=>key)
+        ]));
+        return JSGRouteLanguages.validateRouteAnswers(data,options);
     }
 
-    function storeLocally(key, value) {
-        try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch { storageWarning(); return false; }
-    }
+    function storeLocally(key,value) { return routeStore.write(key,value); }
 
     function language() {
         let preference;
@@ -168,14 +162,13 @@
 
     function renderStartup() {
         const status = startup?.querySelector("[data-route-startup-status]");
-        if (status) status.textContent = startupCopy()[restoringSaved ? "saved" : "loading"];
-        if (startLocal) { startLocal.textContent = startupCopy().local; startLocal.hidden = !restoringSaved; }
+        if (status) status.textContent = startupCopy()[savedRestore.pending() ? "saved" : "loading"];
+        if (startLocal) { startLocal.textContent = startupCopy().local; startLocal.hidden = !savedRestore.pending(); }
     }
 
     function finishStartup() {
         if (startupComplete) return;
         startupComplete = true;
-        window.clearTimeout(restoreTimer);
         document.getElementById("routeApp")?.setAttribute("aria-busy", "false");
         if (startup) startup.hidden = true;
         form.removeAttribute("inert");
@@ -187,10 +180,8 @@
     }
 
     function continueLocally() {
-        if (!restoringSaved) return;
         // A response from an abandoned restore must never replace newer input.
-        restoreCancelled = true;
-        restoringSaved = false;
+        if (!savedRestore.cancel()) return;
         const url = new URL(location.href);
         url.searchParams.delete("saved");
         url.searchParams.delete("edit");
@@ -302,51 +293,7 @@
         return false;
     }
 
-    function getAnswers() {
-        const values = Object.fromEntries(new FormData(form).entries());
-        const answers = {
-            goal: values.goal,
-            age: values.age,
-            education: values.education || "",
-            educationBasis: values.educationBasis || "",
-            educationWorkTarget: values.goal === "study" && values.educationWorkTarget === "company" ? "company" : "",
-            educationInstitution: values.educationInstitution || "",
-            japanese: values.japanese || "",
-            ...JSGRouteLanguages.normalize(values),
-            studyTarget: values.studyTarget || "undecided",
-            ...JSGWorkGuide.normalize({workTarget: values.workTarget, workSector: values.workSector}),
-            languagePath: ["school", "skip"].includes(values.languagePath) ? values.languagePath : "",
-            experience: values.experience || "",
-            travelStyle: values.travelStyle || "",
-            tripDays: values.tripDaysUnknown === "true" ? null : Number(values.tripDays || 0),
-            tripDaysUnknown: values.tripDaysUnknown === "true",
-            budget: values.budgetUnknown === "true" ? null : Number(values.budget || 0),
-            budgetUnknown: values.budgetUnknown === "true",
-            targetDate: values.targetUnknown === "true" ? "" : values.targetDate,
-            targetUnknown: values.targetUnknown === "true",
-            city: values.city,
-            companions: values.companions
-        };
-        if (answers.languagePath === "school" && answers.goal !== "travel") {
-            const selected = JSGRouteQuiz.selectedSchool(values.languageSchool);
-            answers.languageSchool = selected?.value || (values.languageSchool === "later" ? "later" : "");
-            if (selected && selected.city.toLowerCase() === answers.city) {
-                answers.studyPlan = { ...JSGStudyPlan.normalize(undefined, answers, JSGGuideCatalog), school: selected.school.id, city: selected.city, confirmed: true };
-            }
-        }
-        if (answers.educationWorkTarget === "company") {
-            answers.careerPlan = JSGStudyCareer.normalize({ enabled: true, workTarget: "company" });
-            const chosen = JSGRouteQuiz.selectedInstitution(values.educationInstitution, answers.studyTarget);
-            if (chosen && !JSGRouteLanguages.educationState(answers).blocked) {
-                if (answers.studyPlan?.confirmed) {
-                    answers.studyPlan.continuation = JSGStudyContinuation.normalize({ enabled: true, type: answers.studyTarget, school: chosen.school.id, city: chosen.city }, answers.studyPlan, answers.studyTarget);
-                } else if (answers.languagePath !== "school") {
-                    answers.studyPlan = JSGStudyPlan.normalize({ school: chosen.school.id, city: chosen.city, confirmed: true, months: answers.studyTarget === "university" ? 48 : 24 }, answers, JSGGuideCatalog);
-                }
-            }
-        }
-        return answers;
-    }
+    function getAnswers() { return JSGRouteLanguages.readRouteAnswers(form); }
 
     // School-detail links are only applied after the visitor completes the chosen
     // route. They never open a second calculator or override a different city/goal.
@@ -941,30 +888,15 @@
         }
     }
 
-    function saveDraft() {
-        const values = {};
-        new FormData(form).forEach((value, key) => { values[key] = value; });
-        values.__question = quiz.current();
-        storeLocally(draftKey, values);
-    }
+    function saveDraft() { storeLocally(draftKey,JSGRouteLanguages.captureDraft(form,quiz.current())); }
 
-    function readLocal(key) {
-        let stored;
-        try { stored = localStorage.getItem(key); } catch { storageWarning(); return null; }
-        try { return JSON.parse(stored || "null"); }
-        catch { return null; } // A bad record must not delete a separate, valid draft/result.
-    }
+    function readLocal(key) { return routeStore.read(key); }
 
     async function restore() {
         try {
             const values = readLocal(draftKey);
             if (values) {
-                Object.entries(values).forEach(([name, value]) => {
-                    const field = form.elements[name];
-                    if (!field) return;
-                    if (field.length && !field.tagName) [...field].forEach((radio) => { radio.checked = radio.value === value; });
-                    else field.value = value;
-                });
+                JSGRouteLanguages.restoreForm(form,values);
             }
             updateProfiles();
             quiz.restore(values?.__question);
@@ -995,21 +927,17 @@
         } catch (_error) { /* Keep stored answers intact if a restore cannot be rendered. */ }
         const savedGoal = new URLSearchParams(location.search).get("saved");
         if (["study", "work", "move", "travel"].includes(savedGoal)) {
-            restoringSaved = true;
-            renderStartup();
-            restoreTimer = window.setTimeout(() => {
-                if (!restoringSaved) return;
+            const token=savedRestore.begin(() => {
                 continueLocally();
                 error.textContent = startupCopy().timeout;
                 error.hidden = false;
-            }, 8000);
+            });
+            renderStartup();
             try {
                 const answers = await window.JapanStartAccount?.loadPersonalRoute?.(savedGoal);
-                if (restoreCancelled) return;
+                if (!savedRestore.accepts(token)) return;
                 if (validAnswers(answers)) {
-                    for (const [name, value] of Object.entries(answers)) {
-                        if (form.elements[name]) form.elements[name].value = value;
-                    }
+                    JSGRouteLanguages.restoreForm(form,answers);
                     updateProfiles();
                     renderResult(answers);
                     if (studyController && new URLSearchParams(location.search).get("edit") === "study") {
@@ -1027,12 +955,11 @@
                     error.replaceChildren(link);
                 }
             } catch {
-                if (restoreCancelled) return;
+                if (!savedRestore.accepts(token)) return;
                 error.textContent = copy().saveFailed;
                 error.hidden = false;
             } finally {
-                restoringSaved = false;
-                window.clearTimeout(restoreTimer);
+                savedRestore.finish(token);
             }
         }
     }
@@ -1061,7 +988,7 @@
         window.JSGRouteFlow?.reset(); flowController = null;
         window.JSGSchoolCompare?.reset();
         compareController = null;
-        try { localStorage.removeItem(resultKey); } catch { storageWarning(); }
+        routeStore.remove(resultKey);
         currentAnswers = null;
         updateWorkRegions = () => {};
         result.hidden = true;
