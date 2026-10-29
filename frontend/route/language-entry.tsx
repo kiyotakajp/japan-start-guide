@@ -50,6 +50,9 @@ import { FlowSteps, FlowControls, flowNavigationSchema, flowViewSchema } from '.
 import { ResetDialog, resetCopy } from './ResetDialog';
 import { StudyDurationField, StudyArrivalField, StudyDurationNotice, studyTimingSchema, studyTimingState } from './StudyTiming';
 import { StudySchoolField, StudySchoolSelection, studySchoolSchema } from './StudySchool';
+import { StudyProgrammeField, StudyFeeDetails, StudyFeeHint } from './StudyFees';
+import { createStudyFees, schoolFeeLabel as feeLabel } from './study-fees';
+import type { StudyFeeState, StudyFeesModel } from './study-fees';
 import { WorkRegionPicker } from '../work/WorkRegionPicker';
 import { GuideLinks } from '../guide/GuideLinks';
 import type { PickerProps } from '../work/WorkRegionPicker';
@@ -76,6 +79,27 @@ export function unmount(host: Element | null) {
   if (!host) return;
   rootCleanup.get(host)?.(); rootCleanup.delete(host);
   roots.get(host)?.unmount(); roots.delete(host);
+}
+const schoolFeesModel = () => (globalThis as unknown as { JSGSchoolFees: StudyFeesModel }).JSGSchoolFees;
+export const schoolFeeLabel = (name: string, language: string) => feeLabel(name, language, schoolFeesModel());
+export function mountStudyFees(form: HTMLFormElement, state: StudyFeeState, schoolName: () => string, language: string, notify: () => void) {
+  const doc = form.ownerDocument, field = doc.createElement('label'), panel = doc.createElement('div');
+  const tuition = form.querySelector<HTMLInputElement>('[name="tuition"]'), hint = form.querySelector<HTMLElement>('#study-tuition-hint');
+  if (!tuition || !hint) throw new Error('Study tuition controls are missing');
+  field.htmlFor = 'study-feeOption'; field.className = 'study-wide'; panel.className = 'study-tariff'; panel.setAttribute('aria-live', 'polite');
+  for (const host of [field, panel, hint]) { host.dataset.summaryRoot = ''; host.dataset.studyFeesRoot = ''; }
+  form.querySelector('.study-fields')!.append(field); tuition.closest('.study-wide')!.after(panel);
+  let controller: ReturnType<typeof createStudyFees> | undefined;
+  controller = createStudyFees(state, schoolName, language, schoolFeesModel(), {
+    paint(data) {
+      field.hidden = !data.options.length;
+      render(field, <StudyProgrammeField data={data} />); render(panel, <StudyFeeDetails data={data} onApply={() => controller?.useOfficial()} />);
+      render(hint, <StudyFeeHint language={data.language} />);
+    },
+    tuition(amount) { tuition.value = amount === null ? '' : String(amount); }, notify,
+    locked: () => Boolean(field.closest('fieldset')?.disabled || tuition.disabled || tuition.closest('fieldset')?.disabled),
+  });
+  rootCleanup.set(field, controller.destroy); return controller;
 }
 export function mountStudySchool(form: HTMLFormElement, value: unknown, callbacks: { onConfirm: () => void }) {
   const slot = form.querySelector('[data-study-school-slot]'); if (!slot) throw new Error('Study school slot is missing');
