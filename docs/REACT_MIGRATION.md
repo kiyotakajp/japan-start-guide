@@ -31,6 +31,9 @@ Status: **in progress, not a whole-site rewrite yet** (reviewed 2026-10-29).
 | Opportunity map | Real React filters, city list/details, mobile dialog, typed matching model and Leaflet lifecycle; `/map.html` and `/owner/map.html` keep their existing access rules |
 | Map catalogue contract | Validated build-time JSON from the checked-in institutions, English programmes and credited photographs; no second hand-maintained catalogue |
 | Planner profile and result | Strict TS preferences, isolated React choices/programme shortlist and a shared four-block result summary. Separate language abilities, optional context and explicit study-type choice. The surrounding planner is still legacy JS, not a migrated page |
+| Work-path questionnaire | `WorkPathPicker.tsx` owns the cards, disclosures, explicit selection and focus, both in the initial questionnaire and optional post-study choices. Localized content still comes from the existing work catalogue through a validated data-only adapter |
+| Questionnaire branching | `questionnaire.ts` owns the typed question sequence and restored-draft guards. Parity covers 10,125 profile/campus combinations; form fields, startup restoration and persistence are still controlled by the legacy host |
+| Change preview | `ImpactPreview.tsx`, typed transaction controller and comparison projection replace the DOM builder. The old `route-impact.js` contains only a compatibility export; existing JS calculators remain the price/date source |
 
 The existing CSS is deliberately reused: this is a behavior-preserving migration,
 not a redesign. `frontend/react.css` only handles the root layout and React hidden states.
@@ -64,6 +67,22 @@ it unmounts React results before replacement. Missing profile fields normalize t
 generic faculty tuition or invents admission eligibility. Its full programme budget
 and post-degree career builder remain follow-up work. Existing Japanese-language
 study, work and travel calculators are unchanged.
+
+The same planner bundle now also renders the work-path picker and route-change
+dialog; it does not add another React runtime. React controls the complete children
+of each marked work-choice root. Legacy scripts only update the host's visibility,
+native form values and outer quiz layout. Result replacement unmounts those roots;
+destroying a preview also unmounts its native dialog and invalidates pending actions.
+The retired imperative path-card builder and its decoration script are removed;
+`work-quiz-design.js` now handles only the progress label and outer footer layout.
+The remaining SSW sector picker and work-result disclosures are still legacy UI.
+
+Changing a work card's disclosure or language never selects a path. Unknown and
+blank answers remain distinct. Change previews retain confirm/cancel/Escape,
+keyboard focus, batched candidate edits and unknown/range warnings; neither partial
+costs nor future salary are presented as guaranteed savings. `impact-model.ts`
+defines narrow interfaces for the JS calculators rather than duplicating formulas.
+The transaction has no storage or account API of its own.
 
 The optional-answers slice adds explicit unknown/other/still-studying answers without changing
 existing IDs. Missing education must not select a vocational college or SSW by

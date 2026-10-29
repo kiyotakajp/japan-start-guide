@@ -61,10 +61,11 @@
         const select=node("select");select.name="workTarget";for(const [id,title] of root.JSGWorkGuide.options(lang).workTarget.filter(([id])=>targets.includes(id)))select.add(new Option(title,id));select.value=state.workTarget;
         const choices=node("details",undefined,"career-choices");choices.append(node("summary",c.choice));content.append(choices);
         const group=node("div",undefined,"quiz-options");group.dataset.careerChoices="";group.setAttribute("role","group");group.setAttribute("aria-label",c.choice);choices.append(group);
-        root.JSGWorkExplorer.quizOptions(group,select,lang,id=>{
+        const choosePath=id=>{
             if(busy())return;state=normalize({...state,workTarget:id,workSector:id===state.workTarget?state.workSector:"undecided"});select.value=id;choices.open=false;guideDetails.open=false;changed();
             (state.workTarget==="ssw"?sector:choices.querySelector("summary")).focus();
-        },{excludeTargets:["baito"]});
+        };
+        root.JSGWorkExplorer.quizOptions(group,select,lang,choosePath,{excludeTargets:["baito"]});
         // Required choices stay visible; explanations do not unfold a long page by themselves.
         const sectorLabel=node("label",c.field),sector=node("select");sector.dataset.workSector="";
         for(const [id,title]of root.JSGWorkGuide.options(lang).workSector)sector.add(new Option(title,id));
@@ -122,9 +123,8 @@
             const date=value?.end?new Intl.DateTimeFormat(lang==="jp"?"ja-JP":lang==="en"?"en-US":"ru-RU",{year:"numeric",month:"long"}).format(new Date(`${value.end}-01T12:00:00`)):c.unknownDate;
             after.textContent=`${c.after}: ${date}`;qualification.hidden=!value?.languageOnly;
             choices.querySelector("summary").textContent=state.workTarget==="undecided"?c.choice:`${c.change}: ${root.JSGWorkExplorer.pathLabel(state.workTarget,lang)}`;
-            for(const b of group.querySelectorAll("button[data-quiz-value]")){b.disabled=busy();b.setAttribute("aria-pressed",String(b.dataset.quizValue===state.workTarget));}
-            for(const card of group.querySelectorAll("[data-work-option]"))card.dataset.selected=String(card.dataset.workOption===state.workTarget);
-            const selected=group.querySelector("[data-work-selection]");selected.hidden=state.workTarget==="undecided";selected.textContent=`${root.JSGWorkExplorer.label("selected",lang)}: ${root.JSGWorkExplorer.pathLabel(state.workTarget,lang)}`;
+            select.disabled=busy();
+            root.JSGWorkExplorer.quizOptions(group,select,lang,choosePath,{excludeTargets:["baito"]});
             const key=JSON.stringify([state,getAnswers().education,getAnswers().japanese,getAnswers().companions,busy()]);
             if(key!==guideKey){guideKey=key;guide.replaceChildren();
                 root.JSGWorkGuide.mount(guide,{...getAnswers(),goal:"work",workTarget:state.workTarget,workSector:state.workSector,city:state.city},lang,patch=>{

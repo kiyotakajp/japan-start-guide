@@ -204,19 +204,12 @@
         const trail = node("details", "", "quiz-trail"), summary = node("summary"), answers = node("div");
         trail.append(summary, answers); form.querySelector(".route-form-actions").before(trail);
         const sequence = () => {
-            const goal = field("goal").value;
-            const school = goal !== "travel" && field("languagePath").value === "school";
-            const degree = goal === "study" && field("studyTarget").value !== "language";
-            const profile = goal === "travel" ? ["travelStyle", "tripDays"] : [
-                ...(goal === "work" ? ["workTarget", ...(field("workTarget").value === "ssw" ? ["workSector"] : [])] : []),
-                ...(goal === "study" ? ["studyTarget"] : []), "japanese",
-                ...(degree ? ["studyTeaching"] : []), ...(school ? ["languageSchool"] : []), ...(degree ? ["english"] : []), "education",
-                ...(goal === "study" && field("educationWorkTarget").value === "company" && ["college", "university"].includes(field("studyTarget").value) && !root.JSGRouteLanguages.considersEnglish({ ...educationAnswers(), studyTeaching: field("studyTeaching").value }) ? ["educationInstitution"] : []),
-                ...(goal === "study" ? [] : ["experience"]), "age"
-            ];
-            const chosen = school ? selectedSchool(schoolValue.value) : goal === "study" && field("educationWorkTarget").value === "company" && profile.includes("educationInstitution") ? selectedInstitution(institutionValue.value, field("studyTarget").value) : null;
-            const cityAnswered = chosen && field("city").value === chosen.city.toLowerCase();
-            return ["goal", ...profile, ...(!cityAnswered ? ["city"] : []), "targetDate", "budget", "companions"];
+            return root.JSGRouteLanguages.questionSequence({ ...educationAnswers(),
+                ...Object.fromEntries(["goal","studyTarget","workTarget","languagePath","educationWorkTarget","studyTeaching","city"].map(name=>[name,field(name).value]))
+            }, {
+                languageSchoolCity:selectedSchool(schoolValue.value)?.city||null,
+                institutionCity:selectedInstitution(institutionValue.value,field("studyTarget").value)?.city||null
+            });
         };
         const unknownFlag = name => ({budget:'budgetUnknown', targetDate:'targetUnknown', tripDays:'tripDaysUnknown'})[name];
         const unknown = name => field(unknownFlag(name)).value === "true";
@@ -268,14 +261,13 @@
             }
         }
         function render() {
-            const list = sequence(); if (!list.includes(key)) key = "goal";
-            if (educationGate().blocked && list.includes("education") && list.indexOf(key) > list.indexOf("education")) key = "education";
-            if (list.includes("educationInstitution") && list.indexOf(key) > list.indexOf("educationInstitution") && !selectedInstitution(institutionValue.value, field("studyTarget").value)) key = "educationInstitution";
-            // A restored draft or editing an earlier answer cannot bypass preparation.
-            if (preparationGate()?.requiresSchool && list.indexOf(key) > list.indexOf("japanese")) {
-                if (field("languagePath").value !== "school") key = "japanese";
-                else if (!selectedSchool(schoolValue.value) && list.indexOf(key) > list.indexOf("languageSchool")) key = "languageSchool";
-            }
+            const list = sequence();
+            key = root.JSGRouteLanguages.guardedQuestion(list,key,{
+                educationBlocked:educationGate().blocked,
+                institutionSelected:Boolean(selectedInstitution(institutionValue.value,field("studyTarget").value)),
+                requiresSchool:Boolean(preparationGate()?.requiresSchool),
+                languageSchoolSelected:Boolean(selectedSchool(schoolValue.value)),languagePath:field("languagePath").value
+            });
             schoolValue.disabled = cityFilter.disabled = !list.includes("languageSchool"); schoolValue.required = !schoolValue.disabled;
             if (key === "languageSchool") renderSchoolChoice();
             institutionValue.disabled = institutionCity.disabled = !list.includes("educationInstitution"); institutionValue.required = !institutionValue.disabled;
@@ -291,6 +283,12 @@
                 if(root.JSGRouteLanguages.choices(group,field(name),getLanguage(),value=>{
                     field(name).value=value;field(name).dispatchEvent(new Event("change",{bubbles:true}));
                 }))continue;
+                if(name==="workTarget") {
+                    root.JSGWorkExplorer.quizOptions(group,field(name),getLanguage(),value=>{
+                        field(name).value=value;field(name).dispatchEvent(new Event("change",{bubbles:true}));
+                    });
+                    continue;
+                }
                 for (const button of group.querySelectorAll("button[data-quiz-value]")) button.setAttribute("aria-pressed", String(button.dataset.quizValue === field(name).value));
                 for (const card of group.querySelectorAll("[data-work-option]")) card.dataset.selected=String(card.dataset.workOption===field(name).value);
                 const chosen=group.querySelector("[data-work-selection]");

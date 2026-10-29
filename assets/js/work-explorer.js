@@ -90,35 +90,18 @@
     }
     function quizOptions(group,select,lang,onSelect,settings={}) {
         if(!["workTarget","workSector"].includes(select.name))return false;
+        if(select.name==="workTarget") {
+            root.JSGRouteLanguages.workChoices(group,select,lang,workChoiceData(lang,settings),onSelect,Boolean(settings.excludeTargets?.length));
+            return true;
+        }
         const value=select.value, wasBuilt=group.classList.contains("work-explorer"), oldOpen=[...group.querySelectorAll("details[open][data-work-option]")].map(d=>d.dataset.workOption);
         const isOpen=id=>oldOpen.includes(id)||!wasBuilt&&value===id;
         group.replaceChildren();group.classList.add("work-explorer");
         const choose=(id,title)=>{const b=node("button",title,"quiz-option");b.type="button";b.dataset.quizValue=id;b.addEventListener("click",()=>onSelect(id));return b;};
-        const beginner=select.name==="workTarget";
-        if(beginner)group.append(node("h3",label("intro",lang)));
-        const lead=settings.excludeTargets?.length?({ru:"Прочитай описание, раскрой подходящую ситуацию и выбери путь для своего плана.",en:"Read the descriptions, expand a relevant situation and choose a route for your plan.",jp:"説明を読み、気になる状況を開いてからプランのルートを選びましょう。"}[lang]):label(beginner?"lead":"fieldIntro",lang);
-        group.append(node("p",lead,"work-explorer-intro"));
-        const undecided=node("div",undefined,"work-undecided");undecided.append(choose("undecided",beginner?label("unknown",lang):root.JSGWorkGuide.copy[lang].sectorLabels[0]));
-        if(beginner)undecided.append(node("p",settings.excludeTargets?.length?({ru:"Можно пока оставить выбор открытым, изучить варианты ниже и вернуться к нему позже.",en:"You can leave this open, explore the options below and decide later.",jp:"今は未定のまま、下の選択肢を調べてから後で決めることもできます。"}[lang]):label("unknownHint",lang)));group.append(undecided);
+        group.append(node("p",label("fieldIntro",lang),"work-explorer-intro"));
+        const undecided=node("div",undefined,"work-undecided");undecided.append(choose("undecided",root.JSGWorkGuide.copy[lang].sectorLabels[0]));group.append(undecided);
         const selected=node("p",undefined,"work-current-choice");selected.dataset.workSelection="";selected.setAttribute("role","status");group.append(selected);
-        if(beginner) {
-            const options=node("div",undefined,"work-explorer-paths");group.append(options);
-            for(const [id,p] of Object.entries(paths)) {
-                if(settings.excludeTargets?.includes(id))continue;
-                const d=node("details",undefined,"work-explorer-card");d.dataset.workOption=id;d.open=isOpen(id);
-                const summary=node("summary");summary.append(node("strong",tr(p.title,lang)),node("span",tr(p.short,lang)));d.append(summary);
-                const body=node("div",undefined,"work-explorer-body");pathBody(body,id,lang);
-                const req=node("details",undefined,"work-mini-requirements");req.append(node("summary",label("requirements",lang)));
-                for(const line of root.JSGWorkGuide.copy[lang].paths[id][2])req.append(node("p",line));
-                const refs=node("div",undefined,"work-links");
-                for(const key of {company:["company"],ssw:["ssw","tests"],transfer:["company","statuses"],hsp:["hsp","hspQa"],baito:["baito"]}[id]) {
-                    const [title,url]=root.JSGWorkGuide.sources[key];refs.append(external(url,title));
-                }
-                req.append(refs);body.append(req);
-                body.append(choose(id,label("choose",lang)));d.append(body);options.append(d);
-            }
-            accordion(options);terms(group,lang);
-        } else {
+        {
             group.append(node("p",label("reviewed",lang),"work-reviewed"));
             const groups=node("div",undefined,"work-field-groups");group.append(groups);
             for(let index=0;index<words.groups.length;index++) {
@@ -142,6 +125,26 @@
     function explainResult(parent,id,lang) {
         if(paths[id]) {const d=node("details",undefined,"work-fold work-beginner-result");d.append(node("summary",label("overview",lang)));pathBody(d,id,lang);parent.append(d);}
         terms(parent,lang);
+    }
+    // A localized data boundary only. React owns the work-path controls and disclosures.
+    function workChoiceData(lang,settings={}) {
+        const compact=Boolean(settings.excludeTargets?.length);
+        const refs=keys=>keys.map(key=>({title:root.JSGWorkGuide.sources[key][0],url:root.JSGWorkGuide.sources[key][1]}));
+        return {
+            ...Object.fromEntries(["intro","lead","unknown","unknownHint","selected","choose","requirements","terms"].map(key=>[key,label(key,lang)])),
+            ...(compact?{
+                lead:({ru:"Прочитай описание, раскрой подходящую ситуацию и выбери путь для своего плана.",en:"Read the descriptions, expand a relevant situation and choose a route for your plan.",jp:"説明を読み、気になる状況を開いてからプランのルートを選びましょう。"}[lang]),
+                unknownHint:({ru:"Можно пока оставить выбор открытым, изучить варианты ниже и вернуться к нему позже.",en:"You can leave this open, explore the options below and decide later.",jp:"今は未定のまま、下の選択肢を調べてから後で決めることもできます。"}[lang])
+            }:{}),
+            glossary:words.termsList.map(value=>tr(value,lang)),
+            glossarySources:[{title:"MOFA",url:root.JSGWorkGuide.sources.statuses[1]},{title:"ISA",url:root.JSGWorkGuide.sources.tests[1]},{title:"JLPT",url:"https://www.jlpt.jp/e/about/levelsummary.html"}],
+            items:Object.entries(paths).filter(([id])=>!settings.excludeTargets?.includes(id)).map(([id,p])=>({
+                id,title:tr(p.title,lang),short:tr(p.short,lang),
+                blocks:["audience","example","start","caution"].map(key=>({key,title:label(key,lang),text:tr(p[key],lang)})),
+                requirements:root.JSGWorkGuide.copy[lang].paths[id][2],
+                sources:refs({company:["company"],ssw:["ssw","tests"],transfer:["company","statuses"],hsp:["hsp","hspQa"],baito:["baito"]}[id])
+            }))
+        };
     }
     root.JSGWorkExplorer=Object.freeze({sectors,paths,label,quizOptions,fieldBody,explainResult,fieldOptions:lang=>sectors.map(f=>[f.id,tr(f.title,lang)]),pathLabel:(id,lang)=>paths[id]?tr(paths[id].title,lang):label("unknown",lang)});
 })(globalThis);

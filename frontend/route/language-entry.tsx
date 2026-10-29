@@ -7,6 +7,11 @@ export { studyContext };
 import type { Root } from 'react-dom/client';
 import { flushSync } from 'react-dom';
 import { z } from 'zod';
+import { WorkPathPicker, workChoiceSchema } from './WorkPathPicker';
+import { ImpactPreview } from './ImpactPreview';
+import { createRouteImpact } from './impact-controller';
+import type { LegacyRouteModels } from './impact-model';
+export { questionSequence, guardedQuestion } from './questionnaire';
 import { copy, considersEnglish, exploresEnglish, isField, normalize, options as languageOptions, question as languageQuestion } from './languages';
 import type { Answers, Language } from './languages';
 import { isProfileField, profileOptions, profileQuestion, profileCopy, profileNotes, needsStudyChoice as pendingStudyChoice } from './optional-answers';
@@ -42,6 +47,11 @@ export function unmount(host: Element | null) {
   if (!host) return;
   roots.get(host)?.unmount(); roots.delete(host);
 }
+// Explicit compatibility boundary: these checked-in calculators are still JS.
+// React owns the preview; the adapter does not replace their budget calculations.
+export const routeImpact = createRouteImpact(globalThis as unknown as LegacyRouteModels, {
+  render: (host, props) => render(host, <ImpactPreview {...props} />), unmount,
+});
 export function summary(host: HTMLElement, props: ResultSummaryProps) {
   host.dataset.summaryRoot = '';
   render(host, <ResultSummary {...props} />);
@@ -53,7 +63,12 @@ export function guideLinks(container: HTMLElement, language: Language, kind: 'st
   render(host, <GuideLinks language={language} kind={kind} />);
 }
 export function unmountSummaries(container: Element) {
-  container.querySelectorAll('[data-summary-root], [data-work-regions-root], [data-education-root]').forEach(unmount);
+  container.querySelectorAll('[data-summary-root], [data-work-regions-root], [data-education-root], [data-work-choices-root]').forEach(unmount);
+}
+export function workChoices(host: HTMLElement, select: HTMLSelectElement, language: Language, data: unknown, onChoose: (value: string) => void, compact: boolean) {
+  const parsed = workChoiceSchema.parse(data);
+  host.classList.add('work-explorer'); host.dataset.workChoicesRoot = '';
+  render(host, <WorkPathPicker data={parsed} language={language} value={select.value} disabled={select.disabled} compact={compact} onChoose={onChoose} />);
 }
 export function workRegions(host: HTMLElement, props: PickerProps) {
   host.dataset.workRegionsRoot = '';

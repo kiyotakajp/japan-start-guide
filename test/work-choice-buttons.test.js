@@ -6,7 +6,7 @@ import { JSDOM } from 'jsdom';
 
 const read = path => readFile(new URL(`../${path}`, import.meta.url), 'utf8');
 const css = await read('assets/css/work-guide.css');
-const sources = await Promise.all(['work-explorer', 'work-guide'].map(name => read(`assets/js/${name}.js`)));
+const sources = await Promise.all(['dist/client/assets/route-languages.js', 'assets/js/work-explorer.js', 'assets/js/work-guide.js'].map(read));
 const choice = '.work-explorer-body > button[data-quiz-value], .work-route-options button[data-work-choose]';
 const styledChoice = `html body.site-refresh :is(${choice})`;
 
@@ -28,6 +28,7 @@ for (const lang of ['ru', 'en', 'jp']) {
         group.className = 'quiz-options';
         select.name = name;
         for (const [id, title] of w.JSGWorkGuide.options(lang)[name]) select.add(new w.Option(title, id));
+        w.JSGRouteLanguages.unmountSummaries(d.querySelector('main'));
         d.querySelector('main').replaceChildren(group);
         assert.equal(w.JSGWorkExplorer.quizOptions(group, select, lang, id => picked.push(id), settings), true);
         const buttons = [...group.querySelectorAll(choice)];
