@@ -56,6 +56,9 @@ import type { StudyFeeState, StudyFeesModel } from './study-fees';
 import { BudgetExtraControls, BudgetLivingControls } from './BudgetControls';
 import { createBudgetControls } from './budget-controls';
 import type { BudgetControlsState, BudgetControlsModel } from './budget-controls';
+import { StudyMoneyField, studyMoneySchema, studyMoneyNames, moneyFieldInvalid } from './StudyMoneyFields';
+import type { StudyMoneyName } from './StudyMoneyFields';
+import { studyFeesCopy } from './study-fees-copy';
 import { WorkRegionPicker } from '../work/WorkRegionPicker';
 import { GuideLinks } from '../guide/GuideLinks';
 import type { PickerProps } from '../work/WorkRegionPicker';
@@ -83,6 +86,47 @@ export function unmount(host: Element | null) {
   rootCleanup.get(host)?.(); rootCleanup.delete(host);
   roots.get(host)?.unmount(); roots.delete(host);
 }
+interface StudyMoneyBinding {
+  refresh: () => boolean;
+  hint: (name: StudyMoneyName, text: string) => boolean;
+  readOnly: (name: StudyMoneyName, active: boolean) => boolean;
+}
+const moneyBindings = new WeakMap<HTMLFormElement, StudyMoneyBinding>();
+export const studyMoneyFieldsFor = (form: HTMLFormElement) => moneyBindings.get(form) ?? null;
+export function mountStudyMoneyFields(form: HTMLFormElement, value: unknown): StudyMoneyBinding {
+  const data = studyMoneySchema.parse(value), doc = form.ownerDocument;
+  const slots = studyMoneyNames.map(name => ({ name, slot: form.querySelector(`[data-study-money-slot="${name}"]`) }));
+  if (slots.some(item => !item.slot)) throw new Error('Study money slots are missing');
+  const fields = slots.map(({ name, slot }) => {
+    const host = doc.createElement('label'); host.htmlFor = `study-${name}`; host.dataset.summaryRoot = ''; host.dataset.studyMoneyRoot = '';
+    slot!.replaceWith(host); return { name, host, readOnly: false };
+  });
+  let retired = false;
+  const paint = (field: typeof fields[number]) => render(field.host, <StudyMoneyField name={field.name} data={data} readOnly={field.readOnly} />);
+  const binding: StudyMoneyBinding = {
+    refresh() {
+      if (retired) return false;
+      for (const field of fields) {
+        const input = field.host.querySelector('input');
+        if (input && input.getAttribute('aria-invalid') !== String(moneyFieldInvalid(input))) paint(field);
+      }
+      return true;
+    },
+    hint(name, text) {
+      if (retired) return false;
+      const field = fields.find(field => field.name === name)!;
+      if (data.fields[name].help !== text) { data.fields[name].help = text; paint(field); } return true;
+    },
+    readOnly(name, active) {
+      if (retired) return false;
+      const field = fields.find(field => field.name === name)!;
+      if (field.readOnly !== active) { field.readOnly = active; paint(field); } return true;
+    },
+  };
+  const retire = () => { retired = true; if (moneyBindings.get(form) === binding) moneyBindings.delete(form); };
+  for (const field of fields) { rootCleanup.set(field.host, retire); paint(field); }
+  moneyBindings.set(form, binding); return binding;
+}
 export function mountBudgetControls(form: HTMLFormElement, state: BudgetControlsState, copy: unknown, source: string) {
   const doc = form.ownerDocument, extra = doc.createElement('div'), details = doc.createElement('details');
   const living = form.querySelector<HTMLInputElement>('[name="living"]'), expenses = form.querySelectorAll('fieldset')[1];
@@ -94,7 +138,10 @@ export function mountBudgetControls(form: HTMLFormElement, state: BudgetControls
   const controller = createBudgetControls(state, copy, source, model, {
     paint(data) { render(extra, <BudgetExtraControls data={data} />); render(details, <BudgetLivingControls data={data} />); },
     readPart: key => form.querySelector<HTMLInputElement>(`[name="budget-${key}"]`)!.value,
-    aggregate(active, amount) { living.readOnly = active; if (active) living.value = amount === null ? '' : String(amount); },
+    aggregate(active, amount) {
+      if (active) living.value = amount === null ? '' : String(amount);
+      const money = studyMoneyFieldsFor(form); if (money) money.readOnly('living', active); else living.readOnly = active;
+    },
     clearExtras() { form.querySelector<HTMLInputElement>('[name="budgetExtras"]')!.value = ''; },
   });
   rootCleanup.set(extra, controller.destroy); return controller;
@@ -104,16 +151,18 @@ export const schoolFeeLabel = (name: string, language: string) => feeLabel(name,
 export function mountStudyFees(form: HTMLFormElement, state: StudyFeeState, schoolName: () => string, language: string, notify: () => void) {
   const doc = form.ownerDocument, field = doc.createElement('label'), panel = doc.createElement('div');
   const tuition = form.querySelector<HTMLInputElement>('[name="tuition"]'), hint = form.querySelector<HTMLElement>('#study-tuition-hint');
-  if (!tuition || !hint) throw new Error('Study tuition controls are missing');
+  const money = studyMoneyFieldsFor(form);
+  if (!tuition || !hint && !money) throw new Error('Study tuition controls are missing');
   field.htmlFor = 'study-feeOption'; field.className = 'study-wide'; panel.className = 'study-tariff'; panel.setAttribute('aria-live', 'polite');
-  for (const host of [field, panel, hint]) { host.dataset.summaryRoot = ''; host.dataset.studyFeesRoot = ''; }
+  for (const host of [field, panel, ...(!money && hint ? [hint] : [])]) { host.dataset.summaryRoot = ''; host.dataset.studyFeesRoot = ''; }
   form.querySelector('.study-fields')!.append(field); tuition.closest('.study-wide')!.after(panel);
   let controller: ReturnType<typeof createStudyFees> | undefined;
   controller = createStudyFees(state, schoolName, language, schoolFeesModel(), {
     paint(data) {
       field.hidden = !data.options.length;
       render(field, <StudyProgrammeField data={data} />); render(panel, <StudyFeeDetails data={data} onApply={() => controller?.useOfficial()} />);
-      render(hint, <StudyFeeHint language={data.language} />);
+      if (money) money.hint('tuition', studyFeesCopy[data.language].note);
+      else if (hint) render(hint, <StudyFeeHint language={data.language} />);
     },
     tuition(amount) { tuition.value = amount === null ? '' : String(amount); }, notify,
     locked: () => Boolean(field.closest('fieldset')?.disabled || tuition.disabled || tuition.closest('fieldset')?.disabled),
