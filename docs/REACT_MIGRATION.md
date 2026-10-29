@@ -34,6 +34,7 @@ Status: **in progress, not a whole-site rewrite yet** (reviewed 2026-10-29).
 | Work-path questionnaire | `WorkPathPicker.tsx` owns the cards, disclosures, explicit selection and focus, both in the initial questionnaire and optional post-study choices. Localized content still comes from the existing work catalogue through a validated data-only adapter |
 | Questionnaire branching | `questionnaire.ts` owns the typed question sequence and restored-draft guards. Parity covers 10,125 profile/campus combinations; form fields, startup restoration and persistence are still controlled by the legacy host |
 | Change preview | `ImpactPreview.tsx`, typed transaction controller and comparison projection replace the DOM builder. The old `route-impact.js` contains only a compatibility export; existing JS calculators remain the price/date source |
+| Questionnaire school choice | `SchoolPicker.tsx` owns the language-school and college/university filter, status, campus cards, links and explicit deferral/type-change controls. A validated TS projection handles catalogue identities; hidden host fields keep old drafts and FormData compatible |
 
 The existing CSS is deliberately reused: this is a behavior-preserving migration,
 not a redesign. `frontend/react.css` only handles the root layout and React hidden states.
@@ -76,6 +77,18 @@ destroying a preview also unmounts its native dialog and invalidates pending act
 The retired imperative path-card builder and its decoration script are removed;
 `work-quiz-design.js` now handles only the progress label and outer footer layout.
 The remaining SSW sector picker and work-result disclosures are still legacy UI.
+
+`SchoolPicker` receives localized catalogue data, not HTML. School/campus IDs are
+checked against each other, malformed or duplicate entries are ignored, and only
+HTTPS school links without embedded credentials become anchors. The visible city
+filter is React-controlled and unnamed; its separate hidden native field retains
+the existing `languageSchoolCity` / `educationInstitutionCity` draft keys. Exactly
+one host change event records a filter edit. Browsing never selects a school or
+changes the destination, and filtering another city does not erase an explicit
+campus selection. Required preparation still hides/disables deferral; validation
+focuses the visible filter rather than a hidden field. The two hidden school-value
+selects, questionnaire headings, form restoration and result school builder remain
+legacy code; this is not a claim that the complete planner is migrated.
 
 Changing a work card's disclosure or language never selects a path. Unknown and
 blank answers remain distinct. Change previews retain confirm/cancel/Escape,

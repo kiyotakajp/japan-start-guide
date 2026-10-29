@@ -8,6 +8,9 @@ import type { Root } from 'react-dom/client';
 import { flushSync } from 'react-dom';
 import { z } from 'zod';
 import { WorkPathPicker, workChoiceSchema } from './WorkPathPicker';
+import { SchoolPicker } from './SchoolPicker';
+import type { SchoolPickerProps } from './SchoolPicker';
+import { schoolPickerSchema, schoolPickerState } from './school-choice';
 import { ImpactPreview } from './ImpactPreview';
 import { createRouteImpact } from './impact-controller';
 import type { LegacyRouteModels } from './impact-model';
@@ -63,7 +66,13 @@ export function guideLinks(container: HTMLElement, language: Language, kind: 'st
   render(host, <GuideLinks language={language} kind={kind} />);
 }
 export function unmountSummaries(container: Element) {
-  container.querySelectorAll('[data-summary-root], [data-work-regions-root], [data-education-root], [data-work-choices-root]').forEach(unmount);
+  container.querySelectorAll('[data-summary-root], [data-work-regions-root], [data-education-root], [data-work-choices-root], [data-school-picker-root]').forEach(unmount);
+}
+export function schoolPicker(host: HTMLElement, value: unknown, callbacks: Omit<SchoolPickerProps, 'data'>) {
+  const data = schoolPickerSchema.parse(value), state = schoolPickerState(data);
+  host.dataset.schoolPickerRoot = '';
+  render(host, <SchoolPicker data={data} {...callbacks} />);
+  return { filter: state.filter, invalid: state.invalid };
 }
 export function workChoices(host: HTMLElement, select: HTMLSelectElement, language: Language, data: unknown, onChoose: (value: string) => void, compact: boolean) {
   const parsed = workChoiceSchema.parse(data);
