@@ -43,6 +43,7 @@ Status: **in progress, not a whole-site rewrite yet** (reviewed 2026-10-29).
 | Saved-route restore safety | `saved-route-restore.ts` owns generations, cancellation and timeout cleanup. Late resolve/reject/finally cannot overwrite local work or finish a newer restore; the existing host still presents the loading/timeout UI and calls the account API |
 | Account save preparation | `route-save-payload.ts` builds the existing route metadata, compact budget projections and stable task keys from one JSON snapshot. Narrow interfaces keep the existing JS calculators as the only source of amounts and dates |
 | Account save lifecycle | `route-account-save.ts` owns the shared busy guard, auth wait, ordered route/task writes and explicit login/failure/partial/success outcomes. The legacy host only validates/focuses fields and presents the result; it no longer assembles payloads or owns a second save lock |
+| Result introduction | `ResultIntroduction.tsx` owns the recommendation heading, accessible assembled-plan indicator, four answer facts, reasons, next-action links and official source. Four real React roots retain the original movable hosts; typed fact updates replace direct city/date DOM writes |
 
 The existing CSS is deliberately reused: this is a behavior-preserving migration,
 not a redesign. `frontend/react.css` only handles the root layout and React hidden states.
@@ -166,6 +167,21 @@ No save path removes local answers or sends an account delete. Cookie sessions,
 CSRF transport and account limits remain in the existing account bridge. The
 save/status DOM, account transport, remaining result controllers and calculators
 still need migration; this slice prepares them for React without replacing them.
+
+`ResultIntroduction` renders text and checked links, not trusted HTML. Its four
+roots keep the existing classes and direct child structure; legacy progressive
+disclosures may move/fold only the host elements, not their React-owned children.
+Dates, currency strings, reasons and priorities still come from the existing
+presenters/models. The static assembled-plan indicator is not an admission or
+visa score. A typed partial fact update keeps the other displayed answers intact,
+and an update from a retired controller is ignored after root unmount. Locale
+replacement, reset, impact-preview commit/cancel and print/disclosure wrappers
+use the common unmount lifecycle. Root markers exclude imperative reading/price
+decorators; a React currency button delegates to the existing explicit converter
+event and does not modify amounts or storage. Next actions allow local `.html`
+routes, named in-page anchors or credential-free HTTPS; official sources require HTTPS. Unsafe links
+retain their text without becoming anchors. The save controls/status, study,
+work, travel and flow layout controllers remain legacy UI, not React wrappers.
 
 `GoalPicker` keeps real required `name="goal"` radios and their image/label
 activation, keyboard behavior and native FormData compatibility. React synchronizes

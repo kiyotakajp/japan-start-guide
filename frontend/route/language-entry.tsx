@@ -39,6 +39,8 @@ import { profileOptions, profileQuestion, profileCopy, profileNotes, needsStudyC
 import type { ProfileAnswers } from './optional-answers';
 import { ResultSummary, resultCopy } from './result-summary';
 import type { ResultSummaryProps } from './result-summary';
+import { ResultHeading, ResultFacts, ResultReasons, ResultSource, resultIntroductionSchema, resultFactPatchSchema, factKeys } from './ResultIntroduction';
+import type { ResultFactPatch } from './ResultIntroduction';
 import { WorkRegionPicker } from '../work/WorkRegionPicker';
 import { GuideLinks } from '../guide/GuideLinks';
 import type { PickerProps } from '../work/WorkRegionPicker';
@@ -72,6 +74,29 @@ export const routeImpact = createRouteImpact(globalThis as unknown as LegacyRout
 export function summary(host: HTMLElement, props: ResultSummaryProps) {
   host.dataset.summaryRoot = '';
   render(host, <ResultSummary {...props} />);
+}
+export function resultIntroduction(container: HTMLElement, value: unknown) {
+  const data = resultIntroductionSchema.parse(value);
+  const host = <K extends keyof HTMLElementTagNameMap,>(tag: K, className: string) => {
+    const element = container.ownerDocument.createElement(tag);
+    element.className = className; element.dataset.summaryRoot = ''; element.dataset.resultIntroductionRoot = '';
+    return element;
+  };
+  const heading = host('div', 'route-result-head'), facts = host('div', 'route-facts'), reasons = host('div', 'route-result-grid'), source = host('p', 'route-source-note');
+  // The caller unmounts the previous result before replacing the unrooted container.
+  container.replaceChildren(heading, facts, reasons, source);
+  render(heading, <ResultHeading data={data} />); render(facts, <ResultFacts facts={data.facts} language={data.language} />);
+  render(reasons, <ResultReasons data={data} />); render(source, <ResultSource data={data} />);
+  return {
+    updateFacts(value: ResultFactPatch): boolean {
+      // A retired controller cannot resurrect a root after result replacement/reset.
+      if (!roots.has(facts)) return false;
+      const patch = resultFactPatchSchema.parse(value);
+      for (const key of factKeys) if (patch[key] !== undefined) data.facts[key] = { ...data.facts[key], value: patch[key] };
+      render(facts, <ResultFacts facts={data.facts} language={data.language} />);
+      return true;
+    },
+  };
 }
 export function guideLinks(container: HTMLElement, language: Language, kind: 'study' | 'work') {
   const host = document.createElement('div');

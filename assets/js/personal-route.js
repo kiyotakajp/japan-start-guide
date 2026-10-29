@@ -505,14 +505,22 @@
         currentAnswers = data;
         const c = copy();
         const rec = recommendation(data);
-        const readiness = 100;
         const source = officialSource(data.goal);
         JSGRouteLanguages.unmount(result.querySelector('[data-language-programmes]'));
         JSGRouteLanguages.unmount(result.querySelector('[data-study-choice]'));
         JSGRouteLanguages.unmountSummaries(result);
         result.classList.remove('route-short-result');
-        const facts = [[c.factDate, dateLabel(data.targetDate)], [c.factCity, data.studyPlan?.city || (data.city === "any" ? c.anyCity : selectedLabel("city", data.city))], [c.factBudget, formatBudget(data.budget)], [c.factContext, rec.context]];
-        result.innerHTML = `<div class="route-result-head"><div><span class="route-result-kicker">${escapeHtml(c.resultKicker)}</span><h2>${escapeHtml(rec.title)}</h2><p class="route-result-summary">${escapeHtml(rec.summary)}</p></div><div class="route-score"><span>${escapeHtml(c.scoreLabel)}</span><strong>3 / 3</strong><progress class="route-score-progress" max="100" value="${readiness}"></progress><small>${escapeHtml(c.scoreHint)}</small></div></div><div class="route-facts">${facts.map(([label, value]) => `<div class="route-fact"><span>${escapeHtml(label)}</span><strong>${escapeHtml(value)}</strong></div>`).join("")}</div><div class="route-result-grid"><section class="route-reasons"><h3>${escapeHtml(c.why)}</h3><ul>${rec.reasons.map((reason) => `<li>${escapeHtml(reason)}</li>`).join("")}</ul></section><section class="route-next"><h3>${escapeHtml(c.nextActions)}</h3><ol>${rec.actions.map(([title, href]) => `<li><a href="${escapeHtml(href)}"><span>${escapeHtml(title)}</span><b aria-hidden="true">→</b></a></li>`).join("")}</ol></section></div><p class="route-source-note">${escapeHtml(c.source)} <a href="${escapeHtml(source[1])}" target="_blank" rel="noopener noreferrer">${escapeHtml(source[0])} ↗</a></p><div class="route-result-actions"><button class="btn btn-primary" type="button" data-save-route>${escapeHtml(c.saveAccount)}</button><button class="btn btn-secondary" type="button" data-restart-route>${escapeHtml(c.restart)}</button><a class="route-login-link" href="account.html#saved" hidden>${escapeHtml(c.login)}</a><p class="route-save-status" role="status">${escapeHtml(c.localSaved)}</p></div>`;
+        const introduction = JSGRouteLanguages.resultIntroduction(result, {
+            language: language(), copy: c, recommendation: rec, source,
+            facts: {
+                date: { label: c.factDate, value: dateLabel(data.targetDate) },
+                city: { label: c.factCity, value: data.studyPlan?.city || (data.city === "any" ? c.anyCity : selectedLabel("city", data.city)) },
+                budget: { label: c.factBudget, value: formatBudget(data.budget) },
+                context: { label: c.factContext, value: rec.context }
+            }
+        });
+        // Save/status controls remain a legacy host until their lifecycle is migrated.
+        result.insertAdjacentHTML("beforeend", `<div class="route-result-actions"><button class="btn btn-primary" type="button" data-save-route>${escapeHtml(c.saveAccount)}</button><button class="btn btn-secondary" type="button" data-restart-route>${escapeHtml(c.restart)}</button><a class="route-login-link" href="account.html#saved" hidden>${escapeHtml(c.login)}</a><p class="route-save-status" role="status">${escapeHtml(c.localSaved)}</p></div>`);
         if (savedTripHref) {
             const link = result.querySelector(".route-login-link");
             link.href = savedTripHref; link.dataset.routeSaved = "true"; link.hidden = false;
@@ -572,10 +580,12 @@
                 currentAnswers = next; previousJourneyHomes=homes;
                 if (dateChanged) {
                     form.elements.targetDate.value = state.start;
-                    result.querySelector(".route-fact strong").textContent = dateLabel(state.start);
                 }
+                if (dateChanged || cityChanged) introduction.updateFacts({
+                    ...(dateChanged ? { date: dateLabel(state.start) } : {}),
+                    ...(cityChanged ? { city: state.city || copy().anyCity } : {})
+                });
                 if (cityChanged) {
-                    result.querySelectorAll(".route-fact strong")[1].textContent = state.city || copy().anyCity;
                     result.querySelector(".route-catalog")?.remove();
                     renderCatalog({ ...currentAnswers, city: state.city.toLowerCase() || "any" });
                     refreshStudyLinks();
@@ -636,7 +646,6 @@
         result.querySelector("[data-restart-route]").addEventListener("click", requestRestart);
         result.querySelector("[data-save-route]").disabled = accountSave.busy || Boolean(savedTripHref);
         result.querySelector("[data-restart-route]").disabled = accountSave.busy;
-        result.querySelector(".route-score-progress").setAttribute("aria-label", c.scoreLabel);
         if (data.goal === "travel" && window.JSGTripPlan) {
             result.classList.remove("route-guided", "route-calm"); delete result.dataset.flowStage;
             window.JSGRouteFlow?.reset();

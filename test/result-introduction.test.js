@@ -1,0 +1,70 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { runInContext } from 'node:vm';
+import { JSDOM, VirtualConsole } from 'jsdom';
+
+const read = path => readFile(new URL(`../${path}`, import.meta.url), 'utf8');
+const [bundle, visitor, html] = await Promise.all([read('dist/client/assets/route-languages.js'), read('assets/js/visitor-tools.js'), read('personal-route.html')]);
+const excluded = new Set(['theme-init.js', 'account-sync.js', 'site-ui.js', 'visitor-tools.js']);
+const sources = await Promise.all([...html.matchAll(/<script src="([^"?]+)[^"]*"><\/script>/g)].map(match => match[1]).filter(path => !excluded.has(path.split('/').pop())).map(path => read(path.startsWith('/react-assets/') ? path.replace('/react-assets/', 'dist/client/') : path)));
+const tick = async () => { for (let i = 0; i < 4; i++) await new Promise(setImmediate); };
+const base = { goal: 'study', city: 'tokyo', age: '20-29', education: 'bachelor', japanese: 'n3', experience: 'none', companions: 'solo', budget: 2000000, targetDate: '2028-04', studyTarget: 'language', studyPlan: { version: 2, confirmed: true, school: 'language-0', city: 'Tokyo', months: 12, start: '2028-04', housing: 'dorm', tuition: 900000, feeMode: 'manual', rent: 57000, living: 64000, flight: 100000, setup: 200000, funds: 2000000, reserve: 15, budgetOptions: { extras: 0 }, continuation: { enabled: false } }, careerPlan: { enabled: false }, journeyPlan: { first: { housing: 'dorm' }, work: { months: 3 } } };
+const data = () => ({ language: 'ru', copy: { resultKicker: 'Route', scoreLabel: 'Assembled', scoreHint: 'Not eligibility', why: 'Why', nextActions: 'Next', source: 'Check:' }, recommendation: { title: 'Title', summary: 'Summary', reasons: ['Reason'], actions: [['Choose', 'move.html#study']] }, facts: { date: { label: 'Date', value: '2028-04' }, city: { label: 'City', value: 'Tokyo' }, budget: { label: 'Budget', value: '0 ¥' }, context: { label: 'Context', value: 'Unknown' } }, source: ['Official', 'https://www.studyinjapan.go.jp/en/'] });
+function fixture(t, full = false, language = 'ru') {
+  const errors = [], console = new VirtualConsole(); console.on('jsdomError', error => errors.push(error));
+  const dom = new JSDOM(full ? html : '<main><section id="routeResult"><p>Old result</p></section></main>', { url: 'https://guide.example/personal-route.html#result', runScripts: 'outside-only', pretendToBeVisual: true, virtualConsole: console });
+  t.after(() => dom.window.close()); const w = dom.window, d = w.document;
+  w.localStorage.setItem('siteLanguage', language); if (full) w.localStorage.setItem('jsgPersonalRouteResultV1', JSON.stringify(base));
+  w.matchMedia = () => ({ matches: false, addEventListener() {}, removeEventListener() {} }); w.HTMLElement.prototype.scrollIntoView = function () {};
+  w.HTMLDialogElement.prototype.showModal = function () { this.open = true; }; w.HTMLDialogElement.prototype.close = function () { this.open = false; this.dispatchEvent(new w.Event('close')); };
+  w.fetch = async () => ({ ok: true, json: async () => ({ base: 'JPY', rates: {}, stale: false }) });
+  w.addEventListener('error', event => errors.push(event.error));
+  for (const source of full ? sources : [bundle]) runInContext(source, dom.getInternalVMContext());
+  return { w, d, dom, errors, result: d.getElementById('routeResult') };
+}
+test('introduction roots keep legacy hosts, survive folding/extra siblings, and ignore retired updates after unmount', t => {
+  const { w, d, errors, result } = fixture(t), api = w.JSGRouteLanguages;
+  const intro = api.resultIntroduction(result, data());
+  assert.equal(result.querySelectorAll('[data-result-introduction-root][data-summary-root]').length, 4);
+  const facts = result.querySelector('.route-facts'), details = d.createElement('details'), itinerary = d.createElement('section');
+  facts.before(details); details.append(facts, itinerary); details.open = true;
+  assert.equal(intro.updateFacts({ city: 'Kyoto', date: '2030-04' }), true);
+  assert.equal(facts.querySelector('[data-result-fact="city"] strong').textContent, 'Kyoto'); assert.equal(details.open, true);
+  assert.equal(details.lastElementChild, itinerary); assert.equal(result.querySelector('.route-facts'), facts);
+  api.unmountSummaries(result); assert.equal(intro.updateFacts({ city: 'Stale' }), false);
+  api.resultIntroduction(result, { ...data(), language: 'jp' });
+  assert.equal(result.querySelectorAll('[data-result-introduction-root]').length, 4); assert.equal(intro.updateFacts({ city: 'Stale' }), false);
+  assert.equal(result.querySelector('[data-result-fact="city"] strong').textContent, 'Tokyo'); assert.deepEqual(errors, []);
+  api.unmountSummaries(result);
+});
+test('visitor decorators never modify React-owned text or duplicate currency controls; conversion still opens', async t => {
+  const { w, d, dom, errors, result } = fixture(t), api = w.JSGRouteLanguages;
+  const value = data(); value.recommendation.summary = '専門学校';
+  const intro = api.resultIntroduction(result, value); runInContext(visitor, dom.getInternalVMContext()); await tick();
+  assert.equal(result.querySelectorAll('.visitor-price').length, 1); assert.equal(result.querySelector('.visitor-term'), null);
+  result.querySelector('.visitor-price').click(); await tick();
+  assert.equal(d.querySelector('#currencyConverter').open, true); assert.equal(d.querySelector('#currencyConverter [name="yen"]').value, '0');
+  intro.updateFacts({ budget: '100,000 ¥' }); await tick(); assert.equal(result.querySelectorAll('.visitor-price').length, 1);
+  assert.equal(result.querySelector('[data-result-fact="budget"] strong').textContent, '100,000 ¥'); assert.deepEqual(errors, []);
+  api.unmountSummaries(result);
+});
+for (const language of ['ru', 'en', 'jp']) test(`planner date previews leave facts committed until apply and reset unmounts all introduction roots (${language})`, async t => {
+  const ctx = fixture(t, true, language), { w, d, result, errors } = ctx; await tick(); assert.equal(result.hidden, false);
+  const before = result.querySelector('[data-result-fact="date"] strong').textContent;
+  const field = d.getElementById('study-start'); field.value = '2029-04'; field.dispatchEvent(new w.Event('change', { bubbles: true })); await tick();
+  assert.equal(result.querySelector('[data-result-fact="date"] strong').textContent, before); assert.ok(d.querySelector('[data-impact-apply]'));
+  d.querySelector('[data-impact-apply]').click(); await tick();
+  assert.match(result.querySelector('[data-result-fact="date"] strong').textContent, /2029/); assert.equal(JSON.parse(w.localStorage.getItem('jsgPersonalRouteResultV1')).targetDate, '2029-04');
+  result.querySelector('[data-flow-step="0"]').click();
+  const changeCity = () => { const city = d.getElementById('study-city'); city.value = 'Osaka'; city.dispatchEvent(new w.Event('change', { bubbles: true })); };
+  const previousCity = result.querySelector('[data-result-fact="city"] strong').textContent;
+  changeCity(); await tick(); assert.equal(result.querySelector('[data-result-fact="city"] strong').textContent, previousCity);
+  d.querySelector('[data-impact-cancel]').click(); await tick(); assert.equal(result.querySelector('[data-result-fact="city"] strong').textContent, previousCity);
+  changeCity(); await tick(); d.querySelector('[data-impact-apply]').click(); await tick();
+  assert.equal(result.querySelector('[data-result-fact="city"] strong').textContent, 'Osaka');
+  w.appI18n.changeLanguage(language === 'jp' ? 'en' : 'jp'); assert.equal(result.querySelectorAll('[data-result-introduction-root]').length, 4);
+  assert.match(result.querySelector('[data-result-fact="date"] strong').textContent, /2029/);
+  result.querySelector('[data-restart-route]').click(); d.querySelector('[data-confirm-reset]').click(); await tick();
+  assert.equal(result.querySelector('[data-result-introduction-root]'), null); assert.equal(result.childElementCount, 0); assert.equal(d.getElementById('routeForm').hidden, false); assert.deepEqual(errors, []);
+});
