@@ -101,11 +101,6 @@
             copy.options.city.push([city.toLowerCase(), JSGGuideCatalog.cityLabel(city, lang)]);
         }
     }
-    const error = document.getElementById("routeFormError");
-    const startup = document.getElementById("routeStartup");
-    const startLocal = startup?.querySelector("[data-route-start-local]");
-    let startupComplete = false;
-    const savedRestore=JSGRouteLanguages.createSavedRouteRestore();
     let currentAnswers = null;
     const accountSave = JSGRouteLanguages.createRouteAccountSave();
     const saveFeedback = JSGRouteLanguages.createSaveFeedback();
@@ -118,17 +113,35 @@
     let workController = null;
     let impactController = null;
     let updateWorkRegions = () => {};
+    const shell=JSGRouteLanguages.mountPlannerShell(form,result,shellData(),{
+        onContinue:()=>boot.continueLocal(),onReady:()=>quiz.render(),onRetire:()=>{boot.destroy();questionnaire.destroy();}
+    });
     const quiz = window.JSGRouteQuiz.mount(form, language, () => copy(), {
         onNext: () => questionnaire.advance(),
-        onBack: () => questionnaire.back()
+        onBack: () => questionnaire.back(),onError:message=>shell.error(message)
     });
     const routeStore=JSGRouteLanguages.createRouteStore(()=>localStorage,storageWarning);
     const questionnaire=JSGRouteLanguages.mountQuestionnaireForm(form,quiz,{
         active:()=>!accountSave.busy,continueLocal:continueLocally,advice:updateLanguageAdvice,
-        clearError:()=>{error.hidden=true;},invalid:()=>{error.textContent=copy().error;error.hidden=false;},
+        clearError:()=>shell.clearError(),invalid:()=>shell.notice("validation"),
         draft:saveDraft,links:refreshStudyLinks,answers:getAnswers,valid:validAnswers,
         prefersEnglish:()=>JSGRouteLanguages.considersEnglish(getAnswers()),
         complete:answers=>{renderResult(applyRequestedSchool(answers));result.focus();}
+    });
+    const boot=JSGRouteLanguages.createPlannerRestore({
+        href:()=>location.href,replaceURL:path=>history.replaceState(null,"",path),
+        workTargets:()=>JSGWorkGuide.options("en").workTarget.map(([id])=>id),readLocal,
+        restoreForm:value=>JSGRouteLanguages.restoreForm(form,value),profile:updateProfiles,question:value=>quiz.restore(value),
+        patch:values=>{for(const [name,value] of Object.entries(values))form.elements[name].value=value;},
+        valid:validAnswers,result:renderResult,localStage:()=>flowController?.go(tripController?1:2),
+        accountStage:editStudy=>{
+            if(studyController&&editStudy){
+                flowController?.go(0);const settings=result.querySelector(".study-config");
+                settings?.scrollIntoView({block:"start",behavior:"auto"});settings?.querySelector("select")?.focus({preventScroll:true});
+            }else flowController?.go(tripController?1:flowController?.finalStage??2);
+        },
+        load:goal=>window.JapanStartAccount?.loadPersonalRoute?.(goal),loading:pending=>shell.loading(pending),ready:()=>{shell.ready();refreshStudyLinks();},
+        notice:kind=>shell.notice(kind),localFocused:()=>shell.localFocused(),focusQuestion:()=>quiz.focus()
     });
 
     function validAnswers(data) {
@@ -147,59 +160,13 @@
         return localeData[value] ? value : "ru";
     }
 
-    function storageWarning() {
-        let notice = document.getElementById("routeStorageWarning");
-        if (!notice) {
-            notice = document.createElement("p"); notice.id = "routeStorageWarning";
-            notice.className = "route-privacy"; notice.setAttribute("role", "status");
-            document.getElementById("routeApp").prepend(notice);
-        }
-        notice.textContent = {
-            ru: "Браузер не даёт изменить локальные данные. Анкета работает, но сохранение и сброс черновика на этом устройстве не подтверждены. Сохрани маршрут в кабинет перед закрытием.",
-            en: "Browser storage is unavailable. The questionnaire works, but saving or resetting this device's draft cannot be confirmed. Save your route to your account before closing.",
-            jp: "ブラウザの保存領域を利用できません。質問には回答できますが、この端末の下書きの保存・リセットは確認できません。閉じる前にマイページへ保存してください。"
-        }[language()];
-    }
-
+    function storageWarning() { shell.storageWarning(); }
     function copy() { return localeData[language()]; }
-    function startupCopy() {
-        return {
-            ru: { loading: "Готовим анкету…", saved: "Открываем сохранённый маршрут… Можно не ждать и продолжить с местным черновиком.", local: "Продолжить с черновиком на этом устройстве", timeout: "Загрузка сохранённого маршрута заняла слишком много времени. Открыт черновик на этом устройстве; ответы не потеряны. Сохранённый маршрут можно открыть позже из кабинета." },
-            en: { loading: "Preparing your questionnaire…", saved: "Opening your saved route… You can continue with the draft on this device without waiting.", local: "Continue with the draft on this device", timeout: "Loading the saved route took too long. The draft on this device is open; your answers are preserved. You can open the saved route from your account later." },
-            jp: { loading: "質問を準備しています…", saved: "保存済みルートを開いています… 待たずに、この端末の下書きを続けることもできます。", local: "この端末の下書きを続ける", timeout: "保存済みルートの読み込みに時間がかかっています。この端末の下書きを開きました。回答は保持されています。保存済みルートは後でマイページから開けます。" }
-        }[language()];
+    function shellData() {
+        const c=copy(),q=JSGRouteQuiz.copy[language()];
+        return {language:language(),intro:{eyebrow:c.eyebrow,title:q.title,text:q.intro,privacy:c.privacy},validation:c.error,login:c.login,failed:c.saveFailed};
     }
-
-    function renderStartup() {
-        const status = startup?.querySelector("[data-route-startup-status]");
-        if (status) status.textContent = startupCopy()[savedRestore.pending() ? "saved" : "loading"];
-        if (startLocal) { startLocal.textContent = startupCopy().local; startLocal.hidden = !savedRestore.pending(); }
-    }
-
-    function finishStartup() {
-        if (startupComplete) return;
-        startupComplete = true;
-        document.getElementById("routeApp")?.setAttribute("aria-busy", "false");
-        if (startup) startup.hidden = true;
-        form.removeAttribute("inert");
-        if (result.hidden) {
-            form.hidden = false;
-            document.querySelector(".route-progress-wrap").hidden = false;
-            quiz.render();
-        }
-    }
-
-    function continueLocally() {
-        // A response from an abandoned restore must never replace newer input.
-        if (!savedRestore.cancel()) return;
-        const url = new URL(location.href);
-        url.searchParams.delete("saved");
-        url.searchParams.delete("edit");
-        if (url.hash === "#result") url.hash = "";
-        history.replaceState(null, "", url.pathname + url.search + url.hash);
-        finishStartup();
-        if (document.activeElement === startLocal) quiz.focus();
-    }
+    function continueLocally() { boot.continueLocal(); }
     function escapeHtml(value) { return String(value).replace(/[&<>'"]/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" })[character]); }
     function interpolate(text, values) { return text.replace(/\{\{(\w+)\}\}/g, (_match, key) => values[key] || ""); }
     function selectedLabel(group, value) { return (JSGRouteLanguages.options(group, language(), copy().options[group]) || copy().options[group])?.find(([key]) => key === value)?.[1] || value; }
@@ -213,8 +180,7 @@
     }
 
     function renderCopy() {
-        renderStartup();
-        if (document.getElementById("routeStorageWarning")) storageWarning();
+        shell.localize(shellData());boot.refresh();
         document.querySelectorAll("[data-route-copy]").forEach((element) => {
             const value = copy()[element.dataset.routeCopy];
             if (value) element.textContent = value;
@@ -764,77 +730,6 @@
 
     function readLocal(key) { return routeStore.read(key); }
 
-    async function restore() {
-        try {
-            const values = readLocal(draftKey);
-            if (values) {
-                JSGRouteLanguages.restoreForm(form,values);
-            }
-            updateProfiles();
-            quiz.restore(values?.__question);
-            // Explicit handoff from the owner map: only validated catalogue cities
-            // and enumerated goals. No saved result/account record is overwritten.
-            const mapParams = new URLSearchParams(location.search);
-            const entry = JSGRouteLanguages.studyContext.read(location.search);
-            const hasMapEntry = Boolean(entry) && !mapParams.has("saved") && !mapParams.has("work");
-            if (hasMapEntry) {
-                for (const [name, value] of Object.entries(JSGRouteLanguages.studyContext.answers(entry))) form.elements[name].value = value;
-                updateProfiles(); quiz.restore("japanese");
-            }
-            const requestedWork = new URLSearchParams(location.search).get("work");
-            const hasWorkEntry = JSGWorkGuide.options("en").workTarget.some(([id]) => id === requestedWork) && !new URLSearchParams(location.search).has("saved");
-            if (hasWorkEntry) {
-                form.elements.goal.value = "work";
-                form.elements.workTarget.value = requestedWork;
-                form.elements.workSector.value = "undecided";
-                form.elements.languagePath.value = "";
-                form.elements.languageSchool.value = "";
-                updateProfiles(); quiz.restore(requestedWork === "ssw" ? "workSector" : "workTarget");
-            }
-            const savedResult = readLocal(resultKey);
-            if (!hasWorkEntry && !hasMapEntry && validAnswers(savedResult) && location.hash === "#result" && !new URLSearchParams(location.search).has("saved")) {
-                renderResult(savedResult, false);
-                flowController?.go(tripController ? 1 : 2);
-            }
-        } catch (_error) { /* Keep stored answers intact if a restore cannot be rendered. */ }
-        const savedGoal = new URLSearchParams(location.search).get("saved");
-        if (["study", "work", "move", "travel"].includes(savedGoal)) {
-            const token=savedRestore.begin(() => {
-                continueLocally();
-                error.textContent = startupCopy().timeout;
-                error.hidden = false;
-            });
-            renderStartup();
-            try {
-                const answers = await window.JapanStartAccount?.loadPersonalRoute?.(savedGoal);
-                if (!savedRestore.accepts(token)) return;
-                if (validAnswers(answers)) {
-                    JSGRouteLanguages.restoreForm(form,answers);
-                    updateProfiles();
-                    renderResult(answers);
-                    if (studyController && new URLSearchParams(location.search).get("edit") === "study") {
-                        flowController?.go(0);
-                        const settings = result.querySelector(".study-config");
-                        settings?.scrollIntoView({ block: "start", behavior: "auto" });
-                        settings?.querySelector("select")?.focus({ preventScroll: true });
-                    } else flowController?.go(tripController ? 1 : flowController?.finalStage??2);
-                } else {
-                    error.textContent = copy().login;
-                    error.hidden = false;
-                    const link = document.createElement("a");
-                    link.href = "account.html#saved";
-                    link.textContent = copy().login;
-                    error.replaceChildren(link);
-                }
-            } catch {
-                if (!savedRestore.accepts(token)) return;
-                error.textContent = copy().saveFailed;
-                error.hidden = false;
-            } finally {
-                savedRestore.finish(token);
-            }
-        }
-    }
 
     function requestRestart() { resetConfirmation.open(); }
 
@@ -856,7 +751,7 @@
         form.hidden = false;
         document.querySelector(".route-progress-wrap").hidden = false;
         quiz.reset();
-        error.hidden = true;
+        shell.clearError();
         history.replaceState(null, "", location.pathname);
         form.querySelector("[name=goal]").focus();
     }
@@ -868,10 +763,9 @@
         // Never turn an unchosen date into an apparently confirmed arrival month.
     }
 
-    startLocal?.addEventListener("click", continueLocally);
     window.addEventListener("languageChanged", renderCopy);
 
     renderCopy();
     setDefaultTarget();
-    restore().finally(() => { finishStartup(); refreshStudyLinks(); });
+    boot.run();
 })();

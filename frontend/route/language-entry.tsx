@@ -18,6 +18,7 @@ import { collectAnswers, formValues, validAnswers as validateRouteAnswers } from
 import type { AnswerModels } from './answers';
 export { createRouteStore, captureDraft, restoreForm, draftKey, resultKey } from './draft-store';
 export { createSavedRouteRestore } from './saved-route-restore';
+export { createPlannerRestore } from './planner-restore';
 export { createRouteAccountSave } from './route-account-save';
 import { prepareRouteSave as prepareSave } from './route-save-payload';
 import type { RouteSaveContext, RouteSaveModels } from './route-save-payload';
@@ -67,6 +68,8 @@ import { StudyCalendar, StudyTimeline, studyCalendarSchema, studyTimelineSchema 
 import type { StudyCalendarData } from './StudyCalendar';
 import { QuizProgress, QuizHeading, QuizActions, quizFrameSchema } from './QuizFrame';
 import type { QuizFrameData } from './QuizFrame';
+import { PlannerIntroduction, PlannerStartup, PlannerError, plannerShellSchema, plannerShellCopy } from './PlannerShell';
+import type { PlannerShellData, PlannerNotice } from './PlannerShell';
 import { WorkRegionPicker } from '../work/WorkRegionPicker';
 import { GuideLinks } from '../guide/GuideLinks';
 import type { PickerProps } from '../work/WorkRegionPicker';
@@ -93,6 +96,47 @@ export function unmount(host: Element | null) {
   if (!host) return;
   rootCleanup.get(host)?.(); rootCleanup.delete(host);
   roots.get(host)?.unmount(); roots.delete(host);
+}
+interface PlannerShellBinding {
+  localize: (value: unknown) => boolean; loading: (pending: boolean) => void; ready: () => void; localFocused: () => boolean;
+  error: (text: string) => void; notice: (kind: 'validation' | 'login' | 'failed' | 'timeout') => void;
+  clearError: () => void; storageWarning: () => void; destroy: () => void;
+}
+const plannerShells = new WeakMap<HTMLFormElement, PlannerShellBinding>(), retiredPlannerShells = new WeakSet<HTMLFormElement>();
+export function mountPlannerShell(form: HTMLFormElement, result: HTMLElement, value: unknown, callbacks: { onContinue: () => void; onReady: () => void; onRetire?: () => void }): PlannerShellBinding | null {
+  if (retiredPlannerShells.has(form)) return null;
+  const existing = plannerShells.get(form); if (existing) return existing;
+  const doc = form.ownerDocument, app = form.closest<HTMLElement>('.route-app'), intro = doc.querySelector<HTMLElement>('.route-intro'), startup = app?.querySelector<HTMLElement>('#routeStartup'), error = form.querySelector<HTMLElement>('#routeFormError'), progress = app?.querySelector<HTMLElement>('.route-progress-wrap');
+  if (!app || !intro || !startup || !error || !progress || result.ownerDocument !== doc) throw new Error('Planner shell hosts are missing');
+  const view = { app, intro, startup, error, progress };
+  let data: PlannerShellData = plannerShellSchema.parse(value), phase: 'loading' | 'saved' | 'ready' = 'loading', notice: PlannerNotice | null = null, warning: HTMLElement | null = null, retired = false, disposed = false;
+  const hosts = [intro, startup, error];
+  const retire = () => { if (retired) return; retired = true; retiredPlannerShells.add(form); plannerShells.delete(form); callbacks.onRetire?.(); };
+  const register = (host: HTMLElement) => { host.dataset.plannerShellRoot = ''; rootCleanup.set(host, retire); };
+  hosts.forEach(register);
+  const paintError = () => { render(view.error, <PlannerError data={data} notice={notice} />); view.error.hidden = notice === null; };
+  const paintStartup = () => render(view.startup, <PlannerStartup language={data.language} pending={phase === 'saved'} onContinue={() => { if (!retired && phase === 'saved' && form.isConnected) callbacks.onContinue(); }} />);
+  const paintWarning = () => { if (warning) render(warning, plannerShellCopy[data.language].storage); };
+  function paint() { render(view.intro, <PlannerIntroduction data={data} />); paintStartup(); paintError(); paintWarning(); }
+  const binding: PlannerShellBinding = {
+    localize(value) { if (retired) return false; const next = plannerShellSchema.parse(value); if (next.language !== data.language && notice?.kind === 'text') notice = null; data = next; paint(); return true; },
+    loading(pending) { if (retired) return; if (phase !== 'ready') phase = pending ? 'saved' : 'loading'; paintStartup(); },
+    ready() {
+      if (retired || phase === 'ready') return; phase = 'ready'; paintStartup(); view.app.setAttribute('aria-busy', 'false'); view.startup.hidden = true; form.removeAttribute('inert');
+      if (result.hidden) { form.hidden = false; view.progress.hidden = false; callbacks.onReady(); }
+    },
+    localFocused: () => !retired && doc.activeElement === view.startup.querySelector('[data-route-start-local]'),
+    error(text) { if (retired) return; notice = { kind: 'text', text }; paintError(); },
+    notice(kind) { if (retired) return; notice = { kind }; paintError(); },
+    clearError() { if (retired) return; notice = null; paintError(); },
+    storageWarning() {
+      if (retired) return;
+      if (!warning) { warning = doc.createElement('p'); warning.id = 'routeStorageWarning'; warning.className = 'route-privacy'; warning.setAttribute('role', 'status'); register(warning); hosts.push(warning); view.app.prepend(warning); }
+      paintWarning();
+    },
+    destroy() { if (disposed) return; disposed = true; retire(); for (const host of hosts) unmount(host); warning?.remove(); },
+  };
+  plannerShells.set(form, binding); paint(); return binding;
 }
 interface QuizFrameBinding { update: (header: HTMLElement, value: unknown) => boolean; hideResume: () => void; destroy: () => void }
 const quizFrames = new WeakMap<HTMLFormElement, QuizFrameBinding>(), retiredQuizForms = new WeakSet<HTMLFormElement>();
@@ -432,7 +476,7 @@ export function guideLinks(container: HTMLElement, language: Language, kind: 'st
   render(host, <GuideLinks language={language} kind={kind} />);
 }
 export function unmountSummaries(container: Element) {
-  container.querySelectorAll('[data-summary-root], [data-work-regions-root], [data-education-root], [data-work-choices-root], [data-school-picker-root], [data-quiz-choice-root], [data-quiz-trail-root], [data-quiz-optional-root], [data-goal-picker-root], [data-work-sectors-root], [data-language-advice-root], [data-quiz-frame-root]').forEach(unmount);
+  container.querySelectorAll('[data-summary-root], [data-work-regions-root], [data-education-root], [data-work-choices-root], [data-school-picker-root], [data-quiz-choice-root], [data-quiz-trail-root], [data-quiz-optional-root], [data-goal-picker-root], [data-work-sectors-root], [data-language-advice-root], [data-quiz-frame-root], [data-planner-shell-root]').forEach(unmount);
 }
 export function languageAdvice(host: HTMLElement, value: unknown, onChoose: (value: PreparationAction) => void) {
   const data = languageAdviceSchema.parse(value);

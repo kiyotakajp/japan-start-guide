@@ -269,8 +269,6 @@
                 });
             }
             advice.classList.toggle("quiz-off", !["japanese", "studyTeaching", "english"].includes(key));
-            document.querySelector(".route-intro h1").textContent = c().title;
-            document.querySelector(".route-intro > div > p:last-child").textContent = c().intro;
             const entries=list.slice(0,index).map(name=>{
                 let value;
                 if(name==="goal")value=form.querySelector("[name=goal]:checked")?.closest("label").querySelector("strong").textContent;
@@ -291,7 +289,7 @@
             const gate=educationGate();navigation.restore(blocked);render();
             const target=blocked==="education"?educationNotice:institutionStep;
             const message=blocked==="education"?(gate.kind==="work"?ec().error:ec().nineError):ec().institutionPending;
-            const error = document.getElementById("routeFormError"); error.textContent = message; error.hidden = false;
+            actions.onError(message);
             target.classList.remove("route-choice-attention"); void target.offsetWidth; target.classList.add("route-choice-attention");
             target.scrollIntoView({ block: "nearest", behavior: "auto" });
             (target === institutionStep ? institutionHost.querySelector("select") : target.querySelector("button, summary"))?.focus({ preventScroll: true });
@@ -301,7 +299,7 @@
             const blocked=navigation.preparationBlock();if(!blocked)return true;
             const gate=preparationGate();navigation.restore(blocked);render();
             const target=blocked==="japanese"?advice:schoolStep,message=blocked==="japanese"?gate.required:gate.schoolError;
-            const error = document.getElementById("routeFormError"); error.textContent = message; error.hidden = false;
+            actions.onError(message);
             target.classList.remove("route-choice-attention");
             // Restart the short feedback animation on repeated clicks; CSS respects reduced motion.
             void target.offsetWidth;
