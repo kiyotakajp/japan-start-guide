@@ -119,6 +119,7 @@
     let flowController = null;
     let tripController = null;
     let workController = null;
+    let impactController = null;
     let updateWorkRegions = () => {};
     const quiz = window.JSGRouteQuiz.mount(form, language);
 
@@ -514,8 +515,14 @@
         if (studyController.selected()) flowController?.go(1);
     }
 
+    function changePlan(next, commit) {
+        const apply = () => { commit(); impactController?.remember(); };
+        if (!impactController?.request(next, apply)) apply();
+    }
+
     function renderResult(data, persist = true) {
         if (!validAnswers(data)) return;
+        impactController?.destroy(); impactController = null;
         // A language-only render keeps the successful save; changed answers do not.
         const savedTripHref = !persist && data.goal === "travel" ? result.querySelector('.route-login-link[data-route-saved="true"]')?.getAttribute("href") : null;
         const tripStep = data.goal === "travel" ? Number(result.querySelector(".trip-plan")?.dataset.tripStep) : null;
@@ -580,41 +587,47 @@
         compareController = null;
         let previousJourneyHomes = data.studyPlan ? [data.studyPlan.residenceCity||data.studyPlan.city,data.studyPlan.continuation?.city] : [];
         studyController = !englishRoute && !studyChoice && window.JSGStudyPlan?.mount(result, data, language(), (state, message, storageError) => {
+            const previous = impactController?.current() || currentAnswers;
             const cityChanged = currentAnswers.studyPlan?.city !== state.city;
             const dateChanged = currentAnswers.studyPlan?.start !== state.start;
-            currentAnswers = { ...currentAnswers, studyPlan: state };
+            let next = { ...previous, studyPlan: state };
+            const homes=[state.residenceCity||state.city,state.continuation?.city];
             if(data.goal==="study"&&window.JSGJourneyPlan){
-                const homes=[state.residenceCity||state.city,state.continuation?.city],journeyPlan=JSGJourneyPlan.normalize(currentAnswers.journeyPlan);
+                const journeyPlan=JSGJourneyPlan.normalize(previous.journeyPlan);
                 if(previousJourneyHomes.length && homes[0]!==previousJourneyHomes[0]){journeyPlan.second.moving=null;if(!state.continuation?.enabled)journeyPlan.work.moving=null;}
                 if(previousJourneyHomes.length && homes[1]!==previousJourneyHomes[1]){
                     journeyPlan.second.moving=null;journeyPlan.work.moving=null;
                     if(!journeyPlan.second.city)journeyPlan.second.setup=null;
                 }
-                previousJourneyHomes=homes;currentAnswers={...currentAnswers,journeyPlan};
+                next={...next,journeyPlan};
             }
-            if (dateChanged) {
-                currentAnswers.targetDate = state.start;
-                currentAnswers.targetUnknown = !state.start;
-                form.elements.targetDate.value = state.start;
-                result.querySelector(".route-fact strong").textContent = dateLabel(state.start);
-            }
-            if (cityChanged) {
-                result.querySelectorAll(".route-fact strong")[1].textContent = state.city || copy().anyCity;
-                result.querySelector(".route-catalog")?.remove();
-                renderCatalog({ ...currentAnswers, city: state.city.toLowerCase() || "any" });
-                refreshStudyLinks();
-                result.querySelectorAll("[data-study-school]").forEach(button => button.addEventListener("click", () => selectStudySchool(button.dataset.studySchool)));
-            }
-            const stored = storeLocally(resultKey, currentAnswers);
-            storeLocally(draftKey, currentAnswers);
-            result.querySelector(".route-save-status").textContent = stored ? message : storageError;
-            result.querySelector("[data-save-route]").disabled = saving;
-            compareController?.update();
-            careerController?.update();
-            flowController?.update(currentAnswers);
+            if (dateChanged) { next.targetDate = state.start; next.targetUnknown = !state.start; }
+            // Controllers keep editable nested objects; committed answers must not share them.
+            next = JSON.parse(JSON.stringify(next));
+            changePlan(next, () => {
+                currentAnswers = next; previousJourneyHomes=homes;
+                if (dateChanged) {
+                    form.elements.targetDate.value = state.start;
+                    result.querySelector(".route-fact strong").textContent = dateLabel(state.start);
+                }
+                if (cityChanged) {
+                    result.querySelectorAll(".route-fact strong")[1].textContent = state.city || copy().anyCity;
+                    result.querySelector(".route-catalog")?.remove();
+                    renderCatalog({ ...currentAnswers, city: state.city.toLowerCase() || "any" });
+                    refreshStudyLinks();
+                    result.querySelectorAll("[data-study-school]").forEach(button => button.addEventListener("click", () => selectStudySchool(button.dataset.studySchool)));
+                }
+                const stored = storeLocally(resultKey, currentAnswers);
+                storeLocally(draftKey, currentAnswers);
+                result.querySelector(".route-save-status").textContent = stored ? message : storageError;
+                result.querySelector("[data-save-route]").disabled = saving;
+                compareController?.update();
+                careerController?.update();
+                flowController?.update(currentAnswers);
+            });
         }) || null;
         if (studyController) {
-            currentAnswers = { ...data, studyPlan: studyController.state() };
+            currentAnswers = { ...data, studyPlan: JSON.parse(JSON.stringify(studyController.state())) };
             result.querySelectorAll("[data-study-school]").forEach(button => button.addEventListener("click", () => selectStudySchool(button.dataset.studySchool)));
             result.querySelectorAll(".study-config fieldset, .study-continuation fieldset, [data-study-school]").forEach(field => { field.disabled = saving; });
             compareController = window.JSGSchoolCompare?.mount(result, () => studyController.state(), (id, programme, amounts = {}) => {
@@ -685,34 +698,44 @@
             const next = { ...currentAnswers, studyPlan };
             if (studyPlan.start !== currentAnswers.studyPlan.start) {
                 next.targetDate = studyPlan.start; next.targetUnknown = false;
-                form.elements.targetDate.value = next.targetDate;
             }
-            renderResult(next);
-            flowController?.go(flowController?.finalStage??2);
-            result.querySelector(".route-save-status").textContent = message;
-            result.querySelector("#route-overview-heading")?.focus();
+            changePlan(next,()=>{
+                form.elements.targetDate.value = next.targetDate;
+                renderResult(next);
+                flowController?.go(flowController?.finalStage??2);
+                result.querySelector(".route-save-status").textContent = message;
+                result.querySelector("#route-overview-heading")?.focus();
+            });
         }) || null;
         careerController=JSGStudyCareer.mount(result,studyController,()=>currentAnswers,language(),careerPlan=>{
             if(saving)return;
-            if(window.JSGJourneyPlan&&currentAnswers.careerPlan?.city!==careerPlan.city){
-                const journeyPlan=JSGJourneyPlan.normalize(currentAnswers.journeyPlan);
+            const previous=impactController?.current()||currentAnswers;
+            let next={...previous,careerPlan:JSGStudyCareer.normalize(careerPlan)};
+            if(window.JSGJourneyPlan&&previous.careerPlan?.city!==careerPlan.city){
+                const journeyPlan=JSGJourneyPlan.normalize(previous.journeyPlan);
                 journeyPlan.work={...journeyPlan.work,city:"",rent:null,setup:null,moving:null};
-                currentAnswers={...currentAnswers,journeyPlan};
+                next={...next,journeyPlan};
             }
-            currentAnswers={...currentAnswers,careerPlan:JSGStudyCareer.normalize(careerPlan)};
-            const stored=storeLocally(resultKey,currentAnswers);storeLocally(draftKey,currentAnswers);
-            result.querySelector(".route-save-status").textContent=JSGStudyCareer.copy[language()][stored?"saved":"storage"];
-            result.querySelector("[data-save-route]").disabled=false;
-            flowController?.update(currentAnswers);
+            changePlan(next,()=>{
+                currentAnswers=JSON.parse(JSON.stringify(next));
+                const stored=storeLocally(resultKey,currentAnswers);storeLocally(draftKey,currentAnswers);
+                result.querySelector(".route-save-status").textContent=JSGStudyCareer.copy[language()][stored?"saved":"storage"];
+                result.querySelector("[data-save-route]").disabled=false;
+                careerController?.update();
+                flowController?.update(currentAnswers);
+            });
         },()=>saving);
         if(window.JSGJourneyPlan&&studyController&&data.goal==="study"){
             const journey=JSGJourneyPlan.mount(result,studyController,()=>currentAnswers,language(),(journeyPlan,message)=>{
                 if(saving)return;
-                currentAnswers={...currentAnswers,journeyPlan};
-                const stored=storeLocally(resultKey,currentAnswers);storeLocally(draftKey,currentAnswers);
-                result.querySelector('.route-save-status').textContent=stored?message:JSGStudyCareer.copy[language()].storage;
-                result.querySelector('[data-save-route]').disabled=false;
-                flowController?.update(currentAnswers);
+                const next={...(impactController?.current()||currentAnswers),journeyPlan};
+                changePlan(next,()=>{
+                    currentAnswers=JSON.parse(JSON.stringify(next));
+                    const stored=storeLocally(resultKey,currentAnswers);storeLocally(draftKey,currentAnswers);
+                    result.querySelector('.route-save-status').textContent=stored?message:JSGStudyCareer.copy[language()].storage;
+                    result.querySelector('[data-save-route]').disabled=false;
+                    flowController?.update(currentAnswers);
+                });
             },()=>saving);
             flowController?.attachJourney?.(journey);
         }
@@ -754,6 +777,12 @@
             });
             updateWorkRegions();
         }
+        if (studyController && window.JSGRouteImpact) impactController = JSGRouteImpact.mount(result,()=>currentAnswers,language(),(previous,stage,trigger)=>{
+            renderResult(previous,false);
+            if (stage !== undefined && Number.isInteger(Number(stage))) flowController?.go(Number(stage));
+            const focus=[...result.querySelectorAll('[id], [name], [data-study-school]')].find(el=>trigger&&(trigger.id&&el.id===trigger.id||trigger.name&&el.getAttribute('name')===trigger.name||trigger.school&&el.dataset.studySchool===trigger.school));
+            focus?.focus({preventScroll:true});
+        },()=>saving);
         if (persist) {
             storeLocally(resultKey, currentAnswers);
             storeLocally(draftKey, currentAnswers);
@@ -769,6 +798,7 @@
     }
 
     async function saveToAccount(event) {
+        if (impactController?.isPending()) return;
         if (saving || !currentAnswers) return;
         if (tripController && !tripController.valid()) return;
         if (workController && !workController.valid()) return;
@@ -1007,6 +1037,7 @@
 
     function restart() {
         if (saving) return;
+        impactController?.destroy(); impactController = null;
         continueLocally();
         window.JSGRouteFlow?.reset(); flowController = null;
         window.JSGSchoolCompare?.reset();

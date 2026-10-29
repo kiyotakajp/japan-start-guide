@@ -1,0 +1,26 @@
+.route-impact-dialog { width: min(850px, calc(100% - 28px)); max-height: min(88dvh, 900px); padding: 26px; color: var(--ui-ink); background: var(--ui-surface); border: 1px solid var(--ui-accent); border-radius: 22px; box-shadow: 0 18px 85px rgb(0 0 0 / 45%); }
+.route-impact-dialog::backdrop { background: rgb(4 10 25 / 78%); backdrop-filter: blur(5px); }
+.route-impact-dialog h2 { margin: 0 0 10px; font-size: clamp(1.35rem, 3vw, 1.8rem); }
+.route-impact-dialog p { line-height: 1.6; }
+.route-impact-dialog > p, .route-impact-note { color: var(--ui-muted); }
+.route-impact-content { overflow: auto; max-height: 57dvh; overscroll-behavior: contain; }
+.route-impact-dialog table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: .9rem; }
+.route-impact-dialog th, .route-impact-dialog td { padding: 13px 10px; border-bottom: 1px solid var(--ui-line); text-align: start; vertical-align: top; overflow-wrap: anywhere; }
+.route-impact-dialog thead th { color: var(--ui-accent); background: var(--ui-soft); }
+.route-impact-dialog tbody th { font-weight: 600; }
+.route-impact-dialog td:last-child { background: var(--ui-soft); }
+.route-impact-difference { font-weight: 750; color: var(--ui-accent); }
+.route-impact-warning { border-inline-start: 3px solid var(--ui-accent); padding-inline-start: 12px; }
+.route-impact-missing { padding: 14px; border: 1px solid var(--ui-line); border-radius: 12px; }
+.route-impact-missing h3 { margin: 0; font-size: 1rem; }
+.route-impact-missing ul { padding-inline-start: 22px; margin-bottom: 0; }
+.route-impact-dialog footer { display: flex; justify-content: flex-end; gap: 12px; padding-top: 20px; }
+.route-impact-dialog footer .btn { white-space: normal; }
+@media (max-width: 600px) {
+  .route-impact-dialog { padding: 18px 12px; }
+  .route-impact-dialog th, .route-impact-dialog td { padding: 10px 6px; font-size: .8rem; }
+  .route-impact-dialog footer { flex-direction: column-reverse; }
+  .route-impact-dialog footer .btn { width: 100%; }
+}
+@media (forced-colors: active) { .route-impact-dialog { border: 2px solid CanvasText; } }
+@media print { .route-impact-dialog { display: none !important; } }

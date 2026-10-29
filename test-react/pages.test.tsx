@@ -22,6 +22,16 @@ const { render, cleanup, fireEvent, act } = await import('@testing-library/react
 const { hydrateRoot } = await import('react-dom/client');
 afterEach(() => { cleanup(); w.localStorage.clear(); w.history.replaceState(null, '', '/services.html'); });
 
+test('home hero has no decorative eyebrow badge in React or the static fallback', async () => {
+  const view = render(<App page="home" />);
+  assert.equal(view.container.querySelector('.home-hero-kicker'), null);
+  assert.ok(view.container.querySelector('#homeTitle'));
+  assert.ok(view.container.querySelector('.home-actions a[href="personal-route.html"]'));
+  const fallback = new JSDOM(await readFile('index.html', 'utf8'));
+  assert.equal(fallback.window.document.querySelector('[data-i18n="uiHomeKicker"]'), null);
+  fallback.window.close();
+});
+
 test('home video preview is bounded, uses a sharp source and falls back without losing its link', async () => {
   for (const failure of ['error', 'placeholder'] as const) {
     const view = render(<App page="home" />);

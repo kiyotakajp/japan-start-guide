@@ -39,7 +39,6 @@ export function HomePage() {
       <img className="home-hero-art" src="assets/images/home/japan-dusk-v1.webp" width="1536" height="1024" alt="" fetchPriority="high" decoding="async"/>
       <div className="container home-hero-content">
         <div className="home-hero-copy">
-          <p className="home-eyebrow home-hero-kicker">{t('uiHomeKicker')}</p>
           <h1 id="homeTitle"><span>{title.slice(0, firstWordEnd)}</span>{title.slice(firstWordEnd)}</h1>
           <p className="home-hero-text">{t('heroText')}</p>
           <div className="home-actions">
