@@ -12,7 +12,7 @@ const copyKeys = {
   study: ['goalStudy', 'goalStudyHint'], work: ['goalWork', 'goalWorkHint'],
   move: ['goalMove', 'goalMoveHint'], travel: ['goalTravel', 'goalTravelHint'],
 } as const;
-export function GoalPicker({ value, copy, disabled = false }: { value: string; copy: GoalCopy; disabled?: boolean }) {
+export function GoalPicker({ value, copy, disabled = false, describedBy }: { value: string; copy: GoalCopy; disabled?: boolean; describedBy?: string }) {
   const requested = goals.find(goal => goal === value) ?? '';
   const [selection, setSelection] = useState({ external: requested, chosen: requested });
   // The native form is still the saved-answer model. A user click updates React
@@ -22,7 +22,7 @@ export function GoalPicker({ value, copy, disabled = false }: { value: string; c
   return <>
     <legend className="site-sr-only">{copy.goalLegend}</legend>
     {goals.map(goal => <label key={goal} className={`route-choice route-goal-card route-goal-card--${goal}`}>
-      <input type="radio" name="goal" value={goal} required disabled={disabled} checked={selection.chosen === goal} onChange={event => {
+      <input type="radio" name="goal" value={goal} required disabled={disabled} aria-describedby={describedBy || undefined} checked={selection.chosen === goal} onChange={event => {
         if (!disabled && event.currentTarget.checked) setSelection(old => ({ ...old, chosen: goal }));
       }} />
       <span className="route-goal-surface"><span className="route-goal-art" aria-hidden="true">

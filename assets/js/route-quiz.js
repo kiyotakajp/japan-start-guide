@@ -79,7 +79,7 @@
     // Resolve only real school/campus pairs, never trust a draft's name or URL.
     const selectedSchool = value => typeof value === "string" ? schoolChoices().find(choice => choice.value === value) || null : null;
     const selectedInstitution = (value, type) => ["college", "university"].includes(type) && typeof value === "string" ? schoolChoices(type).find(choice => choice.value === value) || null : null;
-    function mount(form, getLanguage, getGoalCopy) {
+    function mount(form, getLanguage, getGoalCopy, actions) {
         let lastLanguage = "";
         const c = () => copy[getLanguage()] || copy.ru;
         const question = name => name === "educationInstitution" ? [ec().institutionTitle, ec().institutionHint] : root.JSGRouteLanguages.question(name, getLanguage()) || c().questions[name] || root.JSGWorkGuide.questions(getLanguage())[name];
@@ -95,8 +95,7 @@
         field("education").closest(".route-fields").after(educationNotice);
         const institutionStep = node("section", "", "route-step quiz-institution-step");
         institutionStep.dataset.routeStep = "institution"; institutionStep.hidden = true;
-        const institutionHeading = node("header", "", "route-step-heading"), institutionTitle = node("h2"), institutionIntro = node("p"), institutionHeadingCopy = node("div");
-        institutionTitle.tabIndex = -1; institutionHeadingCopy.append(institutionTitle, institutionIntro); institutionHeading.append(node("span"), institutionHeadingCopy);
+        const institutionHeading = node("header", "", "route-step-heading");
         const institutionValue = node("select"); institutionValue.name = "educationInstitution"; institutionValue.hidden = true;
         // Hidden native fields preserve FormData and old drafts. React owns the visible filter.
         const institutionCity = node("input"); institutionCity.type = "hidden"; institutionCity.name = "educationInstitutionCity";
@@ -145,8 +144,7 @@
         const optionalHosts = new Map();
         const schoolStep = node("section", "", "route-step quiz-school-step");
         schoolStep.dataset.routeStep = "school"; schoolStep.hidden = true;
-        const schoolHeading = node("header", "", "route-step-heading"), schoolTitle = node("h2"), schoolIntro = node("p"), schoolHeadingCopy = node("div");
-        schoolTitle.tabIndex = -1; schoolHeadingCopy.append(schoolTitle, schoolIntro); schoolHeading.append(node("span"), schoolHeadingCopy);
+        const schoolHeading = node("header", "", "route-step-heading");
         const schoolValue = node("select"); schoolValue.name = "languageSchool"; schoolValue.hidden = true;
         const cityFilter = node("input"); cityFilter.type = "hidden"; cityFilter.name = "languageSchoolCity";
         const schoolHost = node("div");
@@ -183,7 +181,7 @@
         const steps = [...form.querySelectorAll("[data-route-step]")];
         const advice = document.getElementById("routeLanguageAdvice");
         form.classList.add("route-quiz");
-        const note = node("p", "", "quiz-resume"); form.after(note);
+        const frame = root.JSGRouteLanguages.mountQuizFrame(form, actions);
         const trailHost = node("div", "", "quiz-trail-root");
         form.querySelector(".route-form-actions").before(trailHost);
         const navigation=root.JSGRouteLanguages.createQuestionnaire(()=>({
@@ -212,7 +210,7 @@
             }
         }
         function render() {
-            root.JSGRouteLanguages.goals(goalHost,field("goal").value,getGoalCopy());
+            root.JSGRouteLanguages.goals(goalHost,field("goal").value,getGoalCopy(),"quiz-hint-goal");
             const state=navigation.snapshot(),key=state.current,list=state.questions;
             schoolValue.disabled = cityFilter.disabled = !list.includes("languageSchool"); schoolValue.required = !schoolValue.disabled;
             if (key === "languageSchool") renderSchoolChoice();
@@ -244,12 +242,13 @@
                 } else form.dispatchEvent(new CustomEvent("educationStudy", { detail: action }));
             });
             const [title, explanation] = question(key);
-            const heading = current.querySelector("h2"), hint = current.querySelector(".route-step-heading p");
-            heading.textContent = title; heading.id = `quiz-question-${key}`;
-            hint.textContent = key === "budget" && ["move", "work"].includes(field("goal").value) ? c().workBudget : explanation;
-            hint.id = `quiz-hint-${key}`;
-            current.querySelector(".route-step-heading > span").textContent = String(index + 1).padStart(2, "0");
-            if (element.tagName === "INPUT") element.setAttribute("aria-describedby", hint.id);
+            frame.update(current.querySelector(".route-step-heading"), {
+                question:key,position:index+1,total:list.length,title,
+                hint:key === "budget" && ["move", "work"].includes(field("goal").value) ? c().workBudget : explanation,
+                goal:form.querySelector("[name=goal]:checked")?.closest("label").querySelector("strong").textContent || "", disabled:false,
+                copy:{...c(),back:getGoalCopy().back}
+            });
+            if (key !== "goal" && element.tagName === "INPUT") element.setAttribute("aria-describedby", `quiz-hint-${key}`);
             for (const [name, host] of optionalHosts) {
                 field(name).required=!unknown(name);
                 root.JSGRouteLanguages.optionalControl(host,{
@@ -270,18 +269,8 @@
                 });
             }
             advice.classList.toggle("quiz-off", !["japanese", "studyTeaching", "english"].includes(key));
-            const text = `${c().question} ${index + 1} ${c().of} ${list.length}`;
-            document.getElementById("routeProgressText").textContent = text;
-            document.getElementById("routeProgressName").textContent = key === "goal" ? "" : form.querySelector("[name=goal]:checked")?.closest("label").querySelector("strong").textContent || "";
-            const progress = document.querySelector(".route-progress"); progress.setAttribute("aria-valuemax", list.length); progress.setAttribute("aria-valuenow", index + 1);
-            const bar = document.getElementById("routeProgressBar"); bar.dataset.step = index + 1;
-            // No inline styles: the app's CSP permits external stylesheets only.
-            bar.dataset.quizTotal = list.length;
-            document.getElementById("routeBack").hidden = state.first;
-            document.getElementById("routeNext").textContent = state.last ? c().build : c().next;
             document.querySelector(".route-intro h1").textContent = c().title;
             document.querySelector(".route-intro > div > p:last-child").textContent = c().intro;
-            note.textContent = c().resume; note.hidden = form.hidden;
             const entries=list.slice(0,index).map(name=>{
                 let value;
                 if(name==="goal")value=form.querySelector("[name=goal]:checked")?.closest("label").querySelector("strong").textContent;
@@ -294,7 +283,7 @@
                 if(!sequence().includes(name))return;
                 navigation.restore(name);render();focus();form.dispatchEvent(new Event("input",{bubbles:true}));
             });
-            root.JSGWorkQuizDesign?.update(form, key, getLanguage(), index, list.length);
+            root.JSGWorkQuizDesign?.update(form, key);
         }
         function focus() { form.querySelector("[data-route-step]:not([hidden]) h2")?.focus(); }
         function validateEducation() {
@@ -330,7 +319,7 @@
             fields() { const key=navigation.current();return key === "goal" ? [...form.querySelectorAll("[name=goal]")] : [field(key)]; },
             invalidFocus() { const key=navigation.current();(key === "goal" ? form.querySelector("[name=goal]") : key === "languageSchool" ? schoolHost.querySelector("select") : key === "educationInstitution" ? institutionHost.querySelector("select") : wrappers.get(key)?.querySelector("button") || field(key))?.focus(); },
             refresh() { lastLanguage = ""; refreshSchoolOptions(); refreshInstitutions(); render(); },
-            hideNote() { note.hidden = true; }
+            hideNote() { frame.hideResume(); }
         };
     }
     root.JSGRouteQuiz = Object.freeze({ mount, copy, selectedSchool, selectedInstitution });

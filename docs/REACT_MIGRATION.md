@@ -54,6 +54,7 @@ Status: **in progress, not a whole-site rewrite yet** (reviewed 2026-10-29).
 | Main study amount fields | `StudyMoneyFields.tsx` owns all seven native money/percentage fields, labels, hints and validity presentation. A typed form binding coordinates the tariff hint and living-cost read-only mode without nested React roots. Existing IDs, limits, native values/events, comparison/housing handoffs and saved amounts remain compatible; invalid drafts are not replaced by model null. Existing JS calculators still own totals, missing costs and savings projections |
 | Detailed budget output | `BudgetReport.tsx` owns startup/whole-stay totals, cost ranges/statuses, missing amounts, monthly costs, funding shortfall, sources and pending/invalid messages. `budget-report.ts` validates and formats the unchanged model; the legacy-calculator fallback also renders with React. A single movable host retains disclosure inspection and print behavior; flow code requests a React breakdown rather than moving its children, and explicit events preserve currency conversion. No budget or savings formulas moved or duplicated |
 | Study calendar and preparation stages | `StudyCalendar.tsx` owns the period/intake/gap facts, caveats, explicit duration suggestion, source/disclosure and preparation-stage list. The unchanged `route-path.js` calendar remains the date/alternative model; no dates or durations are chosen on render. Typed bridges retain movable native hosts, live suggestion/save-lock checks, root retirement and print inspection. Existing preparation task titles and saved formats are unchanged |
+| Questionnaire frame | `QuizFrame.tsx` owns progress text/bar, work-question percentage, question headings/hints and native back/next buttons. A validated navigation snapshot drives the existing IDs, CSP-safe progress attributes and build label; the typed bridge renders the movable resume host and retires stale actions. The host still owns branching, native validation, intro/startup/error presentation and answer persistence. `work-quiz-design.js` only moves whole layout hosts, not React children |
 
 The existing CSS is deliberately reused: this is a behavior-preserving migration,
 not a redesign. `frontend/react.css` only handles the root layout and React hidden states.
@@ -95,7 +96,7 @@ of each marked work-choice root. Legacy scripts only update the host's visibilit
 native form values and outer quiz layout. Result replacement unmounts those roots;
 destroying a preview also unmounts its native dialog and invalidates pending actions.
 The retired imperative path-card builder and its decoration script are removed;
-`work-quiz-design.js` now handles only the progress label and outer footer layout.
+`work-quiz-design.js` now handles only the outer footer/resume layout.
 The work-result disclosures are still legacy UI. Both questionnaire work pickers
 now receive data-only presenters from `work-explorer.js`; it no longer builds any
 questionnaire cards or mutates their selected/expanded state.
@@ -109,7 +110,7 @@ one host change event records a filter edit. Browsing never selects a school or
 changes the destination, and filtering another city does not erase an explicit
 campus selection. Required preparation still hides/disables deferral; validation
 focuses the visible filter rather than a hidden field. The two hidden school-value
-selects, questionnaire headings, form restoration and result school builder remain
+selects, profile synchronization and result school builder remain
 legacy code; this is not a claim that the complete planner is migrated.
 
 `AnswerChoices` updates selected/disabled states declaratively and retains the
@@ -123,8 +124,8 @@ calendar months, not a fixed number of days or an assumed intake. Native input
 typing still clears the unknown flag, and an explicit zero budget stays zero.
 These roots are included in the common unmount lifecycle. The removed ordinary
 choice fallback, answer-trail DOM builder and skip/shortcut builders have no
-second imperative implementation. The progress/navigation DOM renderer and the
-remaining form persistence/profile/result controllers still need migration; the
+second imperative implementation. The frame is now rendered by `QuizFrame`; the
+remaining profile/result controllers still need migration; the
 planner is not yet a complete React page.
 
 `createQuestionnaire` has no DOM, storage or network dependencies and never owns a
@@ -216,9 +217,10 @@ and housing-cost checks remain in `route-flow.js`, not copied into a new eligibi
 algorithm. It still folds/moves existing form/layout hosts and manages focus on
 invalid fields. React owns the navigation children and shared title/hint/status
 text; school/date/summary presenters update these through the checked bridge.
-The original classes, direct child structure, print wrappers and `.html` links
-are unchanged. Legacy work/travel tabs and the initial questionnaire's outer
-progress renderer still need migration; this is not a full React planner page.
+The original classes, print wrappers and `.html` links are unchanged. The initial
+questionnaire frame is now React-owned, with a display-contents controls host so
+the existing work-question resume layout can move only its whole native host.
+Legacy work/travel result tabs still need migration; this is not a full React planner page.
 
 Reset uses a native `<dialog>` rendered by React. Cancel is focused initially;
 Escape/native close never confirms. Changing language updates the same open
@@ -244,7 +246,7 @@ shortened. Allowed choices and fixed college/university periods still come from
 the existing models; tuition invalidation and downstream date calculations are
 unchanged. The retired timing HTML/options/notice/date-button builders and direct
 timing-child DOM writes are removed. School/campus choice, financial fields,
-tariffs, calendar and budget output remain legacy UI and need later migration.
+tariffs, calendar and budget output were migrated in subsequent slices listed above.
 
 `GoalPicker` keeps real required `name="goal"` radios and their image/label
 activation, keyboard behavior and native FormData compatibility. React synchronizes
@@ -333,8 +335,8 @@ directly; do not regenerate over reviewed React changes.
   validated cursor traversal. Salary, attendance and HSP restores reuse it; a
   record beyond the first page is no longer mistaken for an empty account.
 - The legacy host still owns questionnaire state. In particular,
-  `assets/js/route-impact.js` is a legacy modal, **not** a React migration.
-  Its tested transaction/draft contract must survive the planner migration.
+  `assets/js/route-impact.js` is now only a compatibility bridge to the React
+  preview and typed transaction controller. Its tested draft contract remains intact.
 - Do not delete `assets/js/script.js`, the old catalogues, HTML reference pages,
   or server compatibility re-exports as "unused": remaining pages, build-time
   adapters and regression tests still require them.

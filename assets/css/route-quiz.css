@@ -7,7 +7,7 @@
 .route-quiz [hidden], .route-quiz .quiz-off, .quiz-resume[hidden] { display: none !important; }
 .route-quiz .route-fields { grid-template-columns: minmax(0, 1fr); gap: 14px; max-width: 780px; }
 .route-quiz .route-fields-subgrid { display: contents; }
-.route-quiz :is(.quiz-control-root, .quiz-trail-root) { display: contents; }
+.route-quiz :is(.quiz-control-root, .quiz-trail-root, .quiz-frame-controls) { display: contents; }
 .route-quiz .route-step-heading { max-width: 800px; }
 .route-quiz .route-step-heading p { line-height: 1.65; }
 .route-quiz .route-fields label { max-width: 520px; font-size: 1rem; font-weight: 500; }

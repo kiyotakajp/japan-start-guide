@@ -101,8 +101,6 @@
             copy.options.city.push([city.toLowerCase(), JSGGuideCatalog.cityLabel(city, lang)]);
         }
     }
-    const nextButton = document.getElementById("routeNext");
-    const backButton = document.getElementById("routeBack");
     const error = document.getElementById("routeFormError");
     const startup = document.getElementById("routeStartup");
     const startLocal = startup?.querySelector("[data-route-start-local]");
@@ -120,7 +118,10 @@
     let workController = null;
     let impactController = null;
     let updateWorkRegions = () => {};
-    const quiz = window.JSGRouteQuiz.mount(form, language, () => copy());
+    const quiz = window.JSGRouteQuiz.mount(form, language, () => copy(), {
+        onNext: advanceQuiz,
+        onBack: () => { quiz.go(-1); error.hidden = true; saveDraft(); }
+    });
     const routeStore=JSGRouteLanguages.createRouteStore(()=>localStorage,storageWarning);
 
     function validAnswers(data) {
@@ -214,7 +215,6 @@
         document.querySelectorAll("[data-route-options]").forEach(populateSelect);
         document.title = `${copy().title} — Japan Start Guide`;
         document.querySelector('[data-route-copy="budgetLabel"]').textContent = catalogCopy[language()].budgetLabel;
-        document.querySelector('[data-route-copy="planText"]').textContent = catalogCopy[language()].budgetNote;
         updateLanguageAdvice();
         for (const [name, id] of [["workTarget", "routeWorkTargetLabel"], ["workSector", "routeWorkSectorLabel"]]) document.getElementById(id).textContent = JSGWorkGuide.questions(language())[name][0];
         for (const [name, id] of [["english", "routeEnglishLabel"], ["studyTeaching", "routeTeachingLabel"]]) document.getElementById(id).textContent = JSGRouteLanguages.question(name, language())[0];
@@ -969,7 +969,7 @@
         }
         saveDraft();
     });
-    form.addEventListener("submit", (event) => { event.preventDefault(); nextButton.click(); });
+    form.addEventListener("submit", (event) => { event.preventDefault(); document.getElementById("routeNext")?.click(); });
     function advanceQuiz() {
         if (!validateStep()) return;
         if (!quiz.last()) {
@@ -984,12 +984,6 @@
             result.focus();
         }
     }
-    nextButton.addEventListener("click", advanceQuiz);
-    backButton.addEventListener("click", () => {
-        quiz.go(-1);
-        error.hidden = true;
-        saveDraft();
-    });
     window.addEventListener("languageChanged", renderCopy);
 
     renderCopy();

@@ -64,6 +64,8 @@ import { presentBudgetReport, legacyBudgetReportSchema } from './budget-report';
 import type { BudgetReportData, LegacyBudgetReportData } from './budget-report';
 import { StudyCalendar, StudyTimeline, studyCalendarSchema, studyTimelineSchema } from './StudyCalendar';
 import type { StudyCalendarData } from './StudyCalendar';
+import { QuizProgress, QuizHeading, QuizActions, quizFrameSchema } from './QuizFrame';
+import type { QuizFrameData } from './QuizFrame';
 import { WorkRegionPicker } from '../work/WorkRegionPicker';
 import { GuideLinks } from '../guide/GuideLinks';
 import type { PickerProps } from '../work/WorkRegionPicker';
@@ -90,6 +92,35 @@ export function unmount(host: Element | null) {
   if (!host) return;
   rootCleanup.get(host)?.(); rootCleanup.delete(host);
   roots.get(host)?.unmount(); roots.delete(host);
+}
+interface QuizFrameBinding { update: (header: HTMLElement, value: unknown) => boolean; hideResume: () => void; destroy: () => void }
+const quizFrames = new WeakMap<HTMLFormElement, QuizFrameBinding>(), retiredQuizForms = new WeakSet<HTMLFormElement>();
+export function mountQuizFrame(form: HTMLFormElement, callbacks: { onNext: () => void; onBack: () => void }): QuizFrameBinding | null {
+  if (retiredQuizForms.has(form)) return null;
+  const existing = quizFrames.get(form); if (existing) return existing;
+  const progress = form.closest('.route-app')?.querySelector<HTMLElement>('.route-progress-wrap'), footer = form.querySelector<HTMLElement>('.route-form-actions');
+  if (!progress || !footer) throw new Error('Questionnaire frame hosts are missing');
+  const headers = [...form.querySelectorAll<HTMLElement>('.route-step-heading')], doc = form.ownerDocument;
+  const controls = doc.createElement('span'), note = doc.createElement('p'); controls.className = 'quiz-frame-controls'; note.className = 'quiz-resume';
+  footer.replaceChildren(controls); form.after(note);
+  const hosts = [progress, controls, note, ...headers]; let retired = false, disposed = false, current: QuizFrameData | null = null, visibleHeader: HTMLElement | null = null;
+  const retire = () => { retired = true; retiredQuizForms.add(form); quizFrames.delete(form); };
+  for (const host of hosts) { host.dataset.quizFrameRoot = ''; rootCleanup.set(host, retire); render(host, null); }
+  const active = () => !retired && !!current && !current.disabled && form.isConnected && controls.isConnected && !form.hidden && !form.hasAttribute('inert');
+  const binding: QuizFrameBinding = {
+    update(header, value) {
+      if (retired) return false;
+      if (!headers.includes(header)) throw new Error('Unknown questionnaire heading host');
+      const data = quizFrameSchema.parse(value); current = data;
+      if (visibleHeader && visibleHeader !== header) render(visibleHeader, null); visibleHeader = header;
+      render(header, <QuizHeading data={data} />); render(progress, <QuizProgress data={data} />);
+      render(controls, <QuizActions data={data} onNext={() => { if (active()) callbacks.onNext(); }} onBack={() => { if (active() && current && current.position > 1) callbacks.onBack(); }} />);
+      render(note, data.copy.resume); note.hidden = form.hidden; return true;
+    },
+    hideResume() { note.hidden = true; },
+    destroy() { if (disposed) return; disposed = true; retire(); for (const host of hosts) unmount(host); controls.remove(); note.remove(); },
+  };
+  quizFrames.set(form, binding); return binding;
 }
 interface CalendarBinding { update: (data: StudyCalendarData, onDuration: (months: number) => void) => boolean }
 const calendars = new WeakMap<HTMLElement, CalendarBinding>(), retiredCalendars = new WeakSet<HTMLElement>(), retiredTimelines = new WeakSet<HTMLElement>();
@@ -400,7 +431,7 @@ export function guideLinks(container: HTMLElement, language: Language, kind: 'st
   render(host, <GuideLinks language={language} kind={kind} />);
 }
 export function unmountSummaries(container: Element) {
-  container.querySelectorAll('[data-summary-root], [data-work-regions-root], [data-education-root], [data-work-choices-root], [data-school-picker-root], [data-quiz-choice-root], [data-quiz-trail-root], [data-quiz-optional-root], [data-goal-picker-root], [data-work-sectors-root], [data-language-advice-root]').forEach(unmount);
+  container.querySelectorAll('[data-summary-root], [data-work-regions-root], [data-education-root], [data-work-choices-root], [data-school-picker-root], [data-quiz-choice-root], [data-quiz-trail-root], [data-quiz-optional-root], [data-goal-picker-root], [data-work-sectors-root], [data-language-advice-root], [data-quiz-frame-root]').forEach(unmount);
 }
 export function languageAdvice(host: HTMLElement, value: unknown, onChoose: (value: PreparationAction) => void) {
   const data = languageAdviceSchema.parse(value);
@@ -408,9 +439,9 @@ export function languageAdvice(host: HTMLElement, value: unknown, onChoose: (val
   host.classList.toggle('route-language-required', data.kind === 'required');
   render(host, <LanguageAdvice data={data} onChoose={onChoose} />);
 }
-export function goals(host: HTMLFieldSetElement, value: string, copy: unknown) {
+export function goals(host: HTMLFieldSetElement, value: string, copy: unknown, describedBy = '') {
   host.dataset.goalPickerRoot = '';
-  render(host, <GoalPicker value={value} copy={goalCopySchema.parse(copy)} disabled={host.disabled} />);
+  render(host, <GoalPicker value={value} copy={goalCopySchema.parse(copy)} disabled={host.disabled} describedBy={describedBy} />);
 }
 export function workSectors(host: HTMLElement, select: HTMLSelectElement, data: unknown, onChoose: (value: string) => void) {
   host.dataset.workSectorsRoot = ''; host.classList.add('work-explorer');

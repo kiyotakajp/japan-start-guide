@@ -93,6 +93,11 @@ function setValue(window, field, value) {
 async function completeRoute(context, answers = {}) {
     const { window, document } = context;
     const goal = answers.goal || "study";
+    // Start another route through the real visible reset action, not hidden quiz buttons.
+    if (document.getElementById("routeForm").hidden) {
+        document.querySelector("[data-restart-route]").click();
+        document.querySelector("[data-confirm-reset]").click();
+    }
     while (document.getElementById("routeForm").dataset.quizQuestion !== "goal") document.getElementById("routeBack").click();
     document.querySelector(`[name="goal"][value="${goal}"]`).click();
     document.getElementById("routeNext").click();
