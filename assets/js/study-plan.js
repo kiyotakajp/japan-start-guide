@@ -200,7 +200,7 @@
             const budget = currentBudget();
             const budgetInputs = [...form.querySelectorAll("input")].filter(field => !field.closest(".housing-guide"));
             const invalid = budgetInputs.filter(field => field.value !== "" && !field.validity.valid);
-            for (const field of budgetInputs) if (!field.closest("[data-study-timing-root]")) field.setAttribute("aria-invalid", String(invalid.includes(field)));
+            for (const field of budgetInputs) if (!field.closest("[data-study-timing-root],[data-budget-controls-root]")) field.setAttribute("aria-invalid", String(invalid.includes(field)));
             const target = section.querySelector(".study-budget");
             if (!budget || invalid.length) { target.textContent = c.invalid; return; }
             if (root.JSGRouteBudget) {

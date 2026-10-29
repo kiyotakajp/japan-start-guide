@@ -53,6 +53,9 @@ import { StudySchoolField, StudySchoolSelection, studySchoolSchema } from './Stu
 import { StudyProgrammeField, StudyFeeDetails, StudyFeeHint } from './StudyFees';
 import { createStudyFees, schoolFeeLabel as feeLabel } from './study-fees';
 import type { StudyFeeState, StudyFeesModel } from './study-fees';
+import { BudgetExtraControls, BudgetLivingControls } from './BudgetControls';
+import { createBudgetControls } from './budget-controls';
+import type { BudgetControlsState, BudgetControlsModel } from './budget-controls';
 import { WorkRegionPicker } from '../work/WorkRegionPicker';
 import { GuideLinks } from '../guide/GuideLinks';
 import type { PickerProps } from '../work/WorkRegionPicker';
@@ -79,6 +82,22 @@ export function unmount(host: Element | null) {
   if (!host) return;
   rootCleanup.get(host)?.(); rootCleanup.delete(host);
   roots.get(host)?.unmount(); roots.delete(host);
+}
+export function mountBudgetControls(form: HTMLFormElement, state: BudgetControlsState, copy: unknown, source: string) {
+  const doc = form.ownerDocument, extra = doc.createElement('div'), details = doc.createElement('details');
+  const living = form.querySelector<HTMLInputElement>('[name="living"]'), expenses = form.querySelectorAll('fieldset')[1];
+  if (!living || !expenses) throw new Error('Study living-cost controls are missing');
+  extra.className = 'study-fields route-budget-controls'; details.className = 'route-budget-living';
+  for (const host of [extra, details]) { host.dataset.summaryRoot = ''; host.dataset.budgetControlsRoot = ''; }
+  expenses.append(extra); living.closest('label')!.after(details);
+  const model = (globalThis as unknown as { JSGRouteBudget: BudgetControlsModel }).JSGRouteBudget;
+  const controller = createBudgetControls(state, copy, source, model, {
+    paint(data) { render(extra, <BudgetExtraControls data={data} />); render(details, <BudgetLivingControls data={data} />); },
+    readPart: key => form.querySelector<HTMLInputElement>(`[name="budget-${key}"]`)!.value,
+    aggregate(active, amount) { living.readOnly = active; if (active) living.value = amount === null ? '' : String(amount); },
+    clearExtras() { form.querySelector<HTMLInputElement>('[name="budgetExtras"]')!.value = ''; },
+  });
+  rootCleanup.set(extra, controller.destroy); return controller;
 }
 const schoolFeesModel = () => (globalThis as unknown as { JSGSchoolFees: StudyFeesModel }).JSGSchoolFees;
 export const schoolFeeLabel = (name: string, language: string) => feeLabel(name, language, schoolFeesModel());

@@ -60,36 +60,7 @@
         host.innerHTML = `<div class="route-budget-totals">${card(c.start, budget.startupLow, budget.startup)}${card(c.total, budget.totalLow, budget.total)}</div><p class="route-budget-assumption">${escape(c.startNote.replace("{n}", budget.startupMonths))}</p>${budget.missing.length ? `<p class="study-missing">${escape(c.missing + budget.missing.map(key => c[key]).join(" · "))}</p>` : ""}<dl class="study-breakdown">${rows.map(line => `<div><dt>${escape(c[line.key])}<small>${escape(line.low === null ? c.unknown : c[line.status])}</small></dt><dd>${escape(range(line.low, line.high))}</dd></div>`).join("")}</dl><div class="study-stats"><div><span>${escape(c.monthly)}</span><strong>${escape(money(budget.monthly))}</strong></div>${budget.gap !== null ? `<div><span>${escape(c.gap)}</span><strong>${escape(money(budget.gap))}</strong></div>` : ""}</div><p class="route-budget-caution">${escape(c.caution)}</p>${budget.tuition.insurance ? `<p>${escape(c.insurance)}</p>` : ""}${budget.tuition.low !== budget.tuition.high ? `<p>${escape(c.range)}</p>` : ""}${budget.tuition.sources.filter(item => /^https:\/\//.test(item.url)).map(item => `<a class="route-budget-source" href="${escape(item.url)}" target="_blank" rel="noopener noreferrer">${escape(c.source)}</a>`).join("")}`;
     }
     function controls(form, state, language) {
-        const c = copy[language] || copy.ru, options = normalize(state.budgetOptions);
-        state.budgetOptions = options;
-        const expenses = form.querySelectorAll("fieldset")[1];
-        const extra = document.createElement("div"); extra.className = "study-fields route-budget-controls";
-        extra.innerHTML = `<label>${escape(c.startupMonths)}<select name="budgetStartup">${[1, 3, 6].map(n => `<option value="${n}"${n === options.startupMonths ? " selected" : ""}>${n} ${escape(c.months)}</option>`).join("")}</select></label><label>${escape(c.extrasInput)}<input name="budgetExtras" type="number" min="0" max="100000000" step="1" inputmode="numeric" value="${options.extras ?? ""}" placeholder="${escape(c.unknown)}" aria-describedby="budget-extras-help"><small id="budget-extras-help">${escape(c.extraNote)}</small></label>`;
-        expenses.append(extra);
-        const details = document.createElement("details"); details.className = "route-budget-living";
-        details.innerHTML = `<summary>${escape(c.details)}</summary><label>${escape(c.details)}<select name="budgetLivingMode"><option value="bundle">${escape(c.bundle)}</option><option value="categories"${options.livingParts ? " selected" : ""}>${escape(c.categories)}</option></select></label><div class="study-fields" data-living-parts${options.livingParts ? "" : " hidden"}>${Object.keys(defaults).map(key => `<label>${escape(c[key])} · ${escape(c.perMonth)}<input name="budget-${key}" type="number" min="0" max="100000000" step="1" inputmode="numeric" value="${options.livingParts ? options.livingParts[key] ?? "" : defaults[key]}"></label>`).join("")}</div><p>${escape(c.categoriesNote)}</p><a href="${source}" target="_blank" rel="noopener noreferrer">${escape(c.sourceLiving)}</a>`;
-        form.elements.living.closest("label").after(details);
-        const syncLiving = () => {
-            form.elements.living.readOnly = Boolean(options.livingParts);
-            details.querySelector("[data-living-parts]").hidden = !options.livingParts;
-            for (const key of Object.keys(defaults)) form.elements[`budget-${key}`].disabled = !options.livingParts;
-            if (options.livingParts) {
-                const values = Object.values(options.livingParts);
-                state.living = values.some(x => x === null) ? null : values.reduce((sum, n) => sum + n, 0);
-                form.elements.living.value = state.living ?? "";
-            }
-        };
-        syncLiving();
-        return { change(field) {
-            // The comparison can explicitly replace the aggregate even while it is read-only in this UI.
-            if (field.name === "living" && options.livingParts) { options.livingParts = null; form.elements.budgetLivingMode.value = "bundle"; syncLiving(); return false; }
-            if (field.name === "budgetStartup") options.startupMonths = Number(field.value);
-            else if (field.name === "budgetExtras") options.extras = number(field.value);
-            else if (field.name === "budgetLivingMode") options.livingParts = field.value === "categories" ? Object.fromEntries(Object.keys(defaults).map(key => [key, number(form.elements[`budget-${key}`].value)])) : null;
-            else if (field.name.startsWith("budget-") && options.livingParts) options.livingParts[field.name.slice(7)] = number(field.value);
-            else return false;
-            syncLiving(); return true;
-        }, resetFees() { options.extras = null; form.elements.budgetExtras.value = ""; } };
+        return root.JSGRouteLanguages.mountBudgetControls(form, state, copy[language] || copy.ru, source);
     }
-    root.JSGRouteBudget = Object.freeze({ normalize, calculate, controls, render, defaults });
+    root.JSGRouteBudget = Object.freeze({ normalize, calculate, controls, render, defaults, amount: number });
 })(globalThis);
