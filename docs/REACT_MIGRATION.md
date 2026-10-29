@@ -32,7 +32,7 @@ Status: **in progress, not a whole-site rewrite yet** (reviewed 2026-10-29).
 | Map catalogue contract | Validated build-time JSON from the checked-in institutions, English programmes and credited photographs; no second hand-maintained catalogue |
 | Planner profile and result | Strict TS preferences, isolated React choices/programme shortlist and a shared four-block result summary. Separate language abilities, optional context and explicit study-type choice. The surrounding planner is still legacy JS, not a migrated page |
 | Work-path questionnaire | `WorkPathPicker.tsx` owns the cards, disclosures, explicit selection and focus, both in the initial questionnaire and optional post-study choices. Localized content still comes from the existing work catalogue through a validated data-only adapter |
-| Questionnaire branching | `questionnaire.ts` owns the typed question sequence and restored-draft guards. Parity covers 10,125 profile/campus combinations; form fields, startup restoration and persistence are still controlled by the legacy host |
+| Questionnaire branching | `questionnaire.ts` owns the typed question sequence and restored-draft guards. Parity covers 10,125 profile/campus combinations; the legacy host integrates the native fields with the typed navigation, restore and persistence modules below |
 | Change preview | `ImpactPreview.tsx`, typed transaction controller and comparison projection replace the DOM builder. The old `route-impact.js` contains only a compatibility export; existing JS calculators remain the price/date source |
 | Questionnaire school choice | `SchoolPicker.tsx` owns the language-school and college/university filter, status, campus cards, links and explicit deferral/type-change controls. A validated TS projection handles catalogue identities; hidden host fields keep old drafts and FormData compatible |
 | Questionnaire controls | `QuizControls.tsx` owns all ten ordinary select-answer groups, the editable answer trail, unknown-date/budget/duration buttons and 6/12/24-month shortcuts. Native fields and the existing host remain the source of saved answers and validation |
@@ -41,6 +41,8 @@ Status: **in progress, not a whole-site rewrite yet** (reviewed 2026-10-29).
 | Questionnaire navigation state | `questionnaire-controller.ts` owns current question, forward/back, edit/restore/reset, progress metadata and preparation/education blocker decisions. The legacy host supplies a typed answer/campus/guard snapshot and performs only DOM focus, native validation and persistence |
 | Route answers and drafts | `answers.ts` owns FormData projection, profile normalization, selected-campus/degree handoffs and saved-answer envelope validation. `draft-store.ts` owns version-compatible JSON storage, draft capture and scalar native-form restoration; existing calculators are behind explicit interfaces |
 | Saved-route restore safety | `saved-route-restore.ts` owns generations, cancellation and timeout cleanup. Late resolve/reject/finally cannot overwrite local work or finish a newer restore; the existing host still presents the loading/timeout UI and calls the account API |
+| Account save preparation | `route-save-payload.ts` builds the existing route metadata, compact budget projections and stable task keys from one JSON snapshot. Narrow interfaces keep the existing JS calculators as the only source of amounts and dates |
+| Account save lifecycle | `route-account-save.ts` owns the shared busy guard, auth wait, ordered route/task writes and explicit login/failure/partial/success outcomes. The legacy host only validates/focuses fields and presents the result; it no longer assembles payloads or owns a second save lock |
 
 The existing CSS is deliberately reused: this is a behavior-preserving migration,
 not a redesign. `frontend/react.css` only handles the root layout and React hidden states.
@@ -68,8 +70,9 @@ session races, plus actual Leaflet initialization, keyboard selection and cleanu
 
 The planner's language island is built as a classic IIFE for its synchronous legacy
 host. React alone owns each language choice group's children and the English
-programme panel. The host owns form values, question progression and saving;
-it unmounts React results before replacement. Missing profile fields normalize to
+programme panel. The host still integrates native form values, result controllers
+and save-status presentation; navigation, drafts and the save lifecycle are typed
+modules. It unmounts React results before replacement. Missing profile fields normalize to
 `unknown`/`any`, preserving old routes. English programme exploration never reuses
 generic faculty tuition or invents admission eligibility. Its full programme budget
 and post-degree career builder remain follow-up work. Existing Japanese-language
@@ -148,8 +151,21 @@ controls, never files or model objects, and capture excludes prototype keys. The
 restore-session module owns no form data or API client: the host must accept its
 current generation before applying an account response. Timeout, explicit local
 continuation and newer loads invalidate old generations, including stale finally
-handlers. Profile UI synchronization, actual account saving and the result renderer
-are still legacy adapters; this is not a complete React planner rewrite yet.
+handlers. Profile UI synchronization and the result renderer remain legacy
+adapters; this is not a complete React planner rewrite yet.
+
+The account-save operation captures its payload before the first auth/network
+await. A language render or later edits cannot mix titles, answer snapshots and
+task sets within that request. The host's controls all consult the same typed
+busy state, including restart and impact-preview guards. A failed route write
+never starts checklist import; a successful route followed by a failed checklist
+write is explicitly reported as partial, not as full success or total failure.
+Retry retains the existing route/task keys and uses the existing idempotent API;
+the two endpoints are not falsely presented as an atomic server transaction.
+No save path removes local answers or sends an account delete. Cookie sessions,
+CSRF transport and account limits remain in the existing account bridge. The
+save/status DOM, account transport, remaining result controllers and calculators
+still need migration; this slice prepares them for React without replacing them.
 
 `GoalPicker` keeps real required `name="goal"` radios and their image/label
 activation, keyboard behavior and native FormData compatibility. React synchronizes

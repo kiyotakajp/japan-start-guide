@@ -109,7 +109,7 @@
     let startupComplete = false;
     const savedRestore=JSGRouteLanguages.createSavedRouteRestore();
     let currentAnswers = null;
-    let saving = false;
+    const accountSave = JSGRouteLanguages.createRouteAccountSave();
     let studyController = null;
     let careerController = null;
     let compareController = null;
@@ -526,7 +526,7 @@
             const advice = document.createElement("section"); advice.className = "route-path-advice";
             result.querySelector(".route-facts").after(advice);
             JSGRoutePath.panel(advice, data, language(), value => {
-                if (saving) return;
+                if (accountSave.busy) return;
                 if (value === "school" && JSGRouteMatcher.languagePath(currentAnswers)) {
                     flowController?.go(0);
                     result.querySelector(".route-catalog")?.scrollIntoView({ block: "start", behavior: "auto" });
@@ -584,7 +584,7 @@
                 const stored = storeLocally(resultKey, currentAnswers);
                 storeLocally(draftKey, currentAnswers);
                 result.querySelector(".route-save-status").textContent = stored ? message : storageError;
-                result.querySelector("[data-save-route]").disabled = saving;
+                result.querySelector("[data-save-route]").disabled = accountSave.busy;
                 compareController?.update();
                 careerController?.update();
                 flowController?.update(currentAnswers);
@@ -593,9 +593,9 @@
         if (studyController) {
             currentAnswers = { ...data, studyPlan: JSON.parse(JSON.stringify(studyController.state())) };
             result.querySelectorAll("[data-study-school]").forEach(button => button.addEventListener("click", () => selectStudySchool(button.dataset.studySchool)));
-            result.querySelectorAll(".study-config fieldset, .study-continuation fieldset, [data-study-school]").forEach(field => { field.disabled = saving; });
+            result.querySelectorAll(".study-config fieldset, .study-continuation fieldset, [data-study-school]").forEach(field => { field.disabled = accountSave.busy; });
             compareController = window.JSGSchoolCompare?.mount(result, () => studyController.state(), (id, programme, amounts = {}) => {
-                if (saving) return;
+                if (accountSave.busy) return;
                 studyController.selectSchool(id);
                 const field = result.querySelector("#study-feeOption");
                 if (programme && field && [...field.options].some(option => option.value === programme)) {
@@ -609,13 +609,13 @@
                     input.dispatchEvent(new Event("change", { bubbles: true }));
                 }
                 flowController?.go(1);
-            }, language(), () => saving, JSGRouteMatcher.languagePath(data) ? "language" : data.languagePath === "skip" || ["college", "university"].includes(data.studyTarget) ? JSGRouteMatcher.studyType(data) : null) || null;
+            }, language(), () => accountSave.busy, JSGRouteMatcher.languagePath(data) ? "language" : data.languagePath === "skip" || ["college", "university"].includes(data.studyTarget) ? JSGRouteMatcher.studyType(data) : null) || null;
         }
         if (englishRoute) {
             const host = document.createElement('div'); host.dataset.languageProgrammes = '';
             result.querySelector('.route-result-grid').before(host);
             JSGRouteLanguages.programmes(host, data, language(), JSGEnglishPrograms.programmes, Object.fromEntries(JSGStudyPlan.schools(JSGGuideCatalog).map(s => [s.id, s.name])), () => {
-                if (saving) return;
+                if (accountSave.busy) return;
                 form.elements.studyTeaching.value = 'japanese'; form.elements.languagePath.value = '';
                 renderResult({ ...currentAnswers, studyTeaching: 'japanese', languagePath: '' });
             });
@@ -624,7 +624,7 @@
             const host = document.createElement('div'); host.dataset.studyChoice = '';
             result.querySelector('.route-result-grid').before(host);
             JSGRouteLanguages.studyChoice(host, language(), value => {
-                if (saving) return;
+                if (accountSave.busy) return;
                 form.elements.studyTarget.value = value;
                 renderResult({ ...currentAnswers, studyTarget: value });
                 result.querySelector('#study-school')?.focus();
@@ -634,8 +634,8 @@
         result.hidden = false;
         result.querySelector("[data-save-route]").addEventListener("click", saveToAccount);
         result.querySelector("[data-restart-route]").addEventListener("click", requestRestart);
-        result.querySelector("[data-save-route]").disabled = saving || Boolean(savedTripHref);
-        result.querySelector("[data-restart-route]").disabled = saving;
+        result.querySelector("[data-save-route]").disabled = accountSave.busy || Boolean(savedTripHref);
+        result.querySelector("[data-restart-route]").disabled = accountSave.busy;
         result.querySelector(".route-score-progress").setAttribute("aria-label", c.scoreLabel);
         if (data.goal === "travel" && window.JSGTripPlan) {
             result.classList.remove("route-guided", "route-calm"); delete result.dataset.flowStage;
@@ -644,10 +644,10 @@
                 currentAnswers = { ...currentAnswers, tripPlan: state };
                 const stored = storeLocally(resultKey, currentAnswers); storeLocally(draftKey, currentAnswers);
                 result.querySelector(".route-save-status").textContent = stored ? message : storageError;
-                result.querySelector("[data-save-route]").disabled = saving;
+                result.querySelector("[data-save-route]").disabled = accountSave.busy;
                 result.querySelector(".route-login-link").hidden = true;
                 delete result.querySelector(".route-login-link").dataset.routeSaved;
-            }, () => saving, tripStep);
+            }, () => accountSave.busy, tripStep);
             currentAnswers = { ...currentAnswers, tripPlan: tripController.state() };
             flowController = tripController;
         } else if (data.goal === "work" && !studyController && window.JSGWorkPlan) {
@@ -656,9 +656,9 @@
         } else if (englishRoute || studyChoice) {
             result.classList.remove('route-guided', 'route-calm'); delete result.dataset.flowStage;
             window.JSGRouteFlow?.reset();
-            flowController = JSGRouteFlow.mount(result, null, language(), () => saving, currentAnswers);
-        } else flowController = window.JSGRouteFlow?.mount(result, studyController, language(), () => saving, currentAnswers, (studyPlan, message) => {
-            if (saving) return;
+            flowController = JSGRouteFlow.mount(result, null, language(), () => accountSave.busy, currentAnswers);
+        } else flowController = window.JSGRouteFlow?.mount(result, studyController, language(), () => accountSave.busy, currentAnswers, (studyPlan, message) => {
+            if (accountSave.busy) return;
             const next = { ...currentAnswers, studyPlan };
             if (studyPlan.start !== currentAnswers.studyPlan.start) {
                 next.targetDate = studyPlan.start; next.targetUnknown = false;
@@ -672,7 +672,7 @@
             });
         }) || null;
         careerController=JSGStudyCareer.mount(result,studyController,()=>currentAnswers,language(),careerPlan=>{
-            if(saving)return;
+            if(accountSave.busy)return;
             const previous=impactController?.current()||currentAnswers;
             let next={...previous,careerPlan:JSGStudyCareer.normalize(careerPlan)};
             if(window.JSGJourneyPlan&&previous.careerPlan?.city!==careerPlan.city){
@@ -688,10 +688,10 @@
                 careerController?.update();
                 flowController?.update(currentAnswers);
             });
-        },()=>saving);
+        },()=>accountSave.busy);
         if(window.JSGJourneyPlan&&studyController&&data.goal==="study"){
             const journey=JSGJourneyPlan.mount(result,studyController,()=>currentAnswers,language(),(journeyPlan,message)=>{
-                if(saving)return;
+                if(accountSave.busy)return;
                 const next={...(impactController?.current()||currentAnswers),journeyPlan};
                 changePlan(next,()=>{
                     currentAnswers=JSON.parse(JSON.stringify(next));
@@ -700,11 +700,11 @@
                     result.querySelector('[data-save-route]').disabled=false;
                     flowController?.update(currentAnswers);
                 });
-            },()=>saving);
+            },()=>accountSave.busy);
             flowController?.attachJourney?.(journey);
         }
         JSGWorkGuide.mount(result, currentAnswers, language(), patch => {
-            if (saving) return;
+            if (accountSave.busy) return;
             const next = {...currentAnswers, ...patch};
             // Changing the career destination must not erase an explicitly
             // chosen language school, dates or manually entered costs.
@@ -714,15 +714,15 @@
             renderResult({...next, ...work});
             workController?.go(0);
             result.querySelector(".work-guide h3")?.focus();
-        }, () => saving);
+        }, () => accountSave.busy);
         if (data.goal === "work" && !studyController && window.JSGWorkPlan) {
             workController = JSGWorkPlan.mount(result, currentAnswers, language(), (state, message, storageError) => {
                 currentAnswers = {...currentAnswers, workPlan: state};
                 const stored = storeLocally(resultKey, currentAnswers); storeLocally(draftKey, currentAnswers);
                 result.querySelector(".route-save-status").textContent = stored ? message : storageError;
-                result.querySelector("[data-save-route]").disabled = saving;
+                result.querySelector("[data-save-route]").disabled = accountSave.busy;
                 result.querySelector(".route-login-link").hidden = true;
-            }, () => saving, workStep);
+            }, () => accountSave.busy, workStep);
             currentAnswers = {...currentAnswers, workPlan: workController.state()};
             flowController = workController;
         }
@@ -733,9 +733,9 @@
             const wrap=document.createElement("details");wrap.className="flow-details";wrap.dataset.flowAt="2";wrap.classList.toggle("flow-off",result.dataset.flowStage!=="2");
             const heading=document.createElement("summary");heading.textContent={ru:"Где работать после языковой подготовки?",en:"Where to work after language preparation?",jp:"日本語学習後、どこで働く？"}[language()];
             const host=document.createElement("div");wrap.append(heading,host);result.querySelector(".route-result-actions").after(wrap);
-            const change=patch=>{if(saving)return;currentAnswers={...currentAnswers,workPlan:JSGWorkBudget.normalize({...currentAnswers.workPlan,...patch})};const stored=storeLocally(resultKey,currentAnswers);storeLocally(draftKey,currentAnswers);result.querySelector(".route-save-status").textContent=stored?copy().localSaved:JSGWorkPlan.copy[language()].storage;result.querySelector("[data-save-route]").disabled=false;result.querySelector(".route-login-link").hidden=true;updateWorkRegions();};
+            const change=patch=>{if(accountSave.busy)return;currentAnswers={...currentAnswers,workPlan:JSGWorkBudget.normalize({...currentAnswers.workPlan,...patch})};const stored=storeLocally(resultKey,currentAnswers);storeLocally(draftKey,currentAnswers);result.querySelector(".route-save-status").textContent=stored?copy().localSaved:JSGWorkPlan.copy[language()].storage;result.querySelector("[data-save-route]").disabled=false;result.querySelector(".route-login-link").hidden=true;updateWorkRegions();};
             updateWorkRegions=()=>JSGRouteLanguages.workRegions(host,{
-                language:language(),value:currentAnswers.workPlan.regions,city:currentAnswers.workPlan.city,profile:currentAnswers,study:true,disabled:saving,
+                language:language(),value:currentAnswers.workPlan.regions,city:currentAnswers.workPlan.city,profile:currentAnswers,study:true,disabled:accountSave.busy,
                 rents:JSGHousingData.cities.flatMap(city=>JSGHousingData.get(city).examples).filter(item=>item.type==="apartment"&&item.high!==null).map(item=>({...item,area:item.area[{ru:0,en:1,jp:2}[language()]]})),
                 onChange:regions=>change({regions}),onPick:(region,regions)=>change({city:region.city,regions,...(region.city!==currentAnswers.workPlan.city?Object.fromEntries(JSGWorkBudget.housingKeys.map(key=>[key,null])):{})})
             });
@@ -746,7 +746,7 @@
             if (stage !== undefined && Number.isInteger(Number(stage))) flowController?.go(Number(stage));
             const focus=[...result.querySelectorAll('[id], [name], [data-study-school]')].find(el=>trigger&&(trigger.id&&el.id===trigger.id||trigger.name&&el.getAttribute('name')===trigger.name||trigger.school&&el.dataset.studySchool===trigger.school));
             focus?.focus({preventScroll:true});
-        },()=>saving);
+        },()=>accountSave.busy);
         if (persist) {
             storeLocally(resultKey, currentAnswers);
             storeLocally(draftKey, currentAnswers);
@@ -763,7 +763,7 @@
 
     async function saveToAccount(event) {
         if (impactController?.isPending()) return;
-        if (saving || !currentAnswers) return;
+        if (accountSave.busy || !currentAnswers) return;
         if (tripController && !tripController.valid()) return;
         if (workController && !workController.valid()) return;
         const journey=currentAnswers.goal==="study"&&window.JSGJourneyPlan?.calculate(currentAnswers);
@@ -786,70 +786,36 @@
             result.querySelector("#study-school")?.focus();
             return;
         }
-        saving = true;
+        const button = event.currentTarget;
+        const status = result.querySelector(".route-save-status");
+        const loginLink = result.querySelector(".route-login-link");
+        const completion = accountSave.save(window.JapanStartAccount, () => JSGRouteLanguages.prepareRouteSave(currentAnswers, language(), {
+            recommendation: recommendation(currentAnswers),
+            study: studyController ? { title: studyController.title(), tasks: studyController.tasks() } : null,
+            trip: tripController ? { title: tripController.title(), tasks: tripController.tasks() } : null,
+            work: workController ? { title: workController.title(), tasks: workController.tasks() } : null
+        }));
         tripController?.update();
         workController?.update();
         updateWorkRegions();
         careerController?.update();
         compareController?.update();
         flowController?.update(currentAnswers);
-        const button = event.currentTarget;
-        const status = result.querySelector(".route-save-status");
-        const loginLink = result.querySelector(".route-login-link");
-        const account = window.JapanStartAccount;
         button.disabled = true;
+        result.querySelector("[data-restart-route]").disabled = true;
         result.querySelectorAll(".study-config fieldset, .study-continuation fieldset, [data-study-school]").forEach(field => { field.disabled = true; });
         status.textContent = copy().saving;
         try {
-        const signedIn = account && await account.ready;
-        if (!signedIn) {
+        const outcome = await completion;
+        if (outcome.status === "login") {
             status.textContent = { ru: "План пока только в этом браузере. Войди — вернём тебя к нему, чтобы завершить сохранение в кабинет.", en: "Your plan is still only in this browser. Sign in and we will bring you back to finish saving it to your account.", jp: "プランはまだこのブラウザーにのみ保存されています。ログイン後、このプランに戻ってアカウントへの保存を完了できます。" }[language()];
             loginLink.href = "account.html?continue=route";
             loginLink.hidden = false;
             button.disabled = false;
             return;
         }
-        const snapshot = JSON.parse(JSON.stringify(currentAnswers));
-        const rec = recommendation(snapshot);
-        const metadata = { url: `personal-route.html?saved=${snapshot.goal}#result`, goal: snapshot.goal, planKey: rec.planKey, answers: snapshot, generatedAt: new Date().toISOString() };
-        if(snapshot.goal==="study"&&snapshot.careerPlan?.enabled)metadata.note=JSGStudyCareer.accountNote(snapshot,language());
-        if(snapshot.goal==="work"&&studyController&&snapshot.workPlan?.city)metadata.note=[JSGRouteLanguages.workLabel(snapshot.workPlan.regions,language()),JSGGuideCatalog.cityLabel(snapshot.workPlan.city,language()),JSGStudyCareer.copy[language()].budget].filter(Boolean).join(" · ");
-        if (studyController) metadata.studyBudget = window.JSGRouteBudget
-            ? JSGRouteBudget.calculate(snapshot.studyPlan, JSGStudyPlan.schools(JSGGuideCatalog).find(school => school.id === snapshot.studyPlan.school))
-            : JSGStudyPlan.calculate(snapshot.studyPlan);
-        if (studyController && window.JSGStudyContinuation) metadata.studyPathBudget = JSGStudyContinuation.calculate(snapshot.studyPlan);
-        if (studyController && snapshot.goal==="study" && window.JSGJourneyPlan) {
-            const total=JSGJourneyPlan.calculate(snapshot);
-            if(total){metadata.studyBudget=total.budget;metadata.studyPathBudget=total.path;}
-            // Answers are the source of truth; do not duplicate the school budgets
-            // and source records inside the API's 32 KB payload.
-            if(total)metadata.journeyBudget=Object.fromEntries(["version","total","totalLow","complete","datesReady","start","end","months","work","transitions","missing","fundingGap","monthlySavings"].map(key=>[key,total[key]]));
-            if(total?.housing?.length)metadata.journeyBudget.housing=total.housing.map(h=>Object.fromEntries(["key","city","type","start","end","months","rent","utilities","management","monthly","setup","upfront","renewal","total"].map(key=>[key,h[key]])));
-        }
-        if (studyController && window.JSGSchoolFees) {
-            const school = JSGStudyPlan.schools(JSGGuideCatalog).find(item => item.id === snapshot.studyPlan.school);
-            const fees = JSGSchoolFees.quote(school.name, snapshot.studyPlan);
-            if (snapshot.studyPlan.feeMode === "official" && fees.status === "available") metadata.studyFees = { source: fees.option.source, version: fees.version, parts: fees.parts, total: fees.total, low: fees.low };
-        }
-        if (window.JSGRouteMatcher && window.JSGGuideCatalog) metadata.recommendations = JSGRouteMatcher.match(currentAnswers, JSGGuideCatalog).items.map(item => ({ id: item.id, kind: item.kind }));
-        if (studyController) metadata.recommendations = [{ id: snapshot.studyPlan.school, kind: "school" }];
-        if (JSGRouteLanguages.exploresEnglish(snapshot)) metadata.recommendations = [];
-        if (tripController) {
-            const trip = JSGTripBudget.calculate(snapshot.tripPlan);
-            metadata.tripBudget = { version: trip.version, total: trip.total, totalLow: trip.totalLow, complete: trip.complete, missing: trip.missing };
-            metadata.recommendations = trip.route ? [{id: trip.route.id, kind: "route"}] : [];
-        }
-        if (workController) {
-            const work = JSGWorkBudget.calculate(snapshot.workPlan);
-            metadata.workBudget = {version: work.version, total: work.total, totalLow: work.totalLow, complete: work.complete, missing: work.missing};
-            metadata.recommendations = [];
-        }
-        const routeSaved = await account.saveItem({ itemType: "route", itemKey: `personal:${currentAnswers.goal}`, title: workController ? workController.title() : tripController ? tripController.title() : studyController ? studyController.title() : rec.title, metadata });
-        const tasks = studyController ? studyController.tasks() : rec.actions.map(([title]) => title);
-        const taskItems = workController ? workController.tasks() : tripController ? tripController.tasks() : tasks.map((title, index) => ({ category: "personal-route", itemKey: studyController ? `personal-route:${snapshot.goal}:${snapshot.studyPlan.school}:stage:${index + 1}` : `personal-route:${snapshot.goal}:${rec.planKey}:${index + 1}`, title, completed: false, dueDate: null }));
-        taskItems.push(...JSGStudyCareer.tasks(snapshot,language()));
-        const tasksSaved = routeSaved && await account.saveChecklistItems(taskItems);
-        if (routeSaved && tasksSaved) {
+        if (outcome.status === "saved") {
+            const snapshot = outcome.payload.item.metadata.answers;
             loginLink.href = `account.html?route=${encodeURIComponent(snapshot.goal)}#overview`;
             loginLink.dataset.routeSaved = "true";
             loginLink.textContent = { ru: "Перейти к моему маршруту в кабинете →", en: "Open my route in the account →", jp: "アカウントでマイルートを見る →" }[language()];
@@ -859,14 +825,17 @@
             if(workController)status.textContent=JSGWorkPlan.copy[language()].saveDone;
             button.disabled = true;
         } else {
-            status.textContent = copy().saveFailed;
+            status.textContent = outcome.status === "partial" ? {
+                ru: "Сам маршрут сохранён в кабинете, но задачи добавлены не полностью. Нажми «Сохранить» ещё раз, чтобы повторить запись. План на устройстве не изменён.",
+                en: "The route is saved to your account, but not all tasks were added. Press Save again to retry. Your device's plan is unchanged.",
+                jp: "ルートはアカウントに保存されましたが、タスクの保存は完了していません。保存ボタンで再試行できます。この端末のプランは変更されていません。"
+            }[language()] : copy().saveFailed;
             button.disabled = false;
         }
         } catch {
             status.textContent = copy().saveFailed;
             button.disabled = false;
         } finally {
-            saving = false;
             result.querySelectorAll(".study-config fieldset, .study-continuation fieldset, [data-study-school]").forEach(field => { field.disabled = false; });
             const activeStatus = result.querySelector(".route-save-status");
             if (activeStatus !== status && activeStatus) {
@@ -965,7 +934,7 @@
     }
 
     function requestRestart() {
-        if (saving) return;
+        if (accountSave.busy) return;
         if (document.querySelector(".route-reset-dialog")) return;
         const c={
             ru:{title:"Начать маршрут заново?",text:"Выбранные школы, расчёт и следующие этапы текущего черновика будут сброшены. Ранее сохранённый маршрут в кабинете останется.",cancel:"Продолжить текущий маршрут",confirm:"Да, начать заново"},
@@ -976,13 +945,13 @@
         dialog.setAttribute("aria-labelledby","route-reset-title");dialog.setAttribute("aria-describedby","route-reset-text");
         dialog.innerHTML=`<h2 id="route-reset-title">${escapeHtml(c.title)}</h2><p id="route-reset-text">${escapeHtml(c.text)}</p><button type="button" class="btn btn-primary" data-cancel-reset autofocus>${escapeHtml(c.cancel)}</button><button type="button" class="btn btn-secondary" data-confirm-reset>${escapeHtml(c.confirm)}</button>`;
         dialog.querySelector("[data-cancel-reset]").addEventListener("click",()=>dialog.close());
-        dialog.querySelector("[data-confirm-reset]").addEventListener("click",()=>{if(saving)return;dialog.close();restart();});
+        dialog.querySelector("[data-confirm-reset]").addEventListener("click",()=>{if(accountSave.busy)return;dialog.close();restart();});
         dialog.addEventListener("close",()=>{dialog.remove();if(trigger?.isConnected)trigger.focus({preventScroll:true});});
         document.body.append(dialog);dialog.showModal();dialog.querySelector("[data-cancel-reset]").focus();
     }
 
     function restart() {
-        if (saving) return;
+        if (accountSave.busy) return;
         impactController?.destroy(); impactController = null;
         continueLocally();
         window.JSGRouteFlow?.reset(); flowController = null;

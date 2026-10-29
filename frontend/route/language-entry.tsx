@@ -17,6 +17,10 @@ import { collectAnswers, formValues, validAnswers as validateRouteAnswers } from
 import type { AnswerModels } from './answers';
 export { createRouteStore, captureDraft, restoreForm, draftKey, resultKey } from './draft-store';
 export { createSavedRouteRestore } from './saved-route-restore';
+export { createRouteAccountSave } from './route-account-save';
+import { prepareRouteSave as prepareSave } from './route-save-payload';
+import type { RouteSaveContext, RouteSaveModels } from './route-save-payload';
+export function prepareRouteSave(value: unknown, language: Language, context: RouteSaveContext) { return prepareSave(value, language, context, globalThis as unknown as RouteSaveModels); }
 export { validateRouteAnswers };
 export function readRouteAnswers(form: HTMLFormElement) { return collectAnswers(formValues(form), globalThis as unknown as AnswerModels); }
 import { SchoolPicker } from './SchoolPicker';
@@ -38,12 +42,8 @@ import type { ResultSummaryProps } from './result-summary';
 import { WorkRegionPicker } from '../work/WorkRegionPicker';
 import { GuideLinks } from '../guide/GuideLinks';
 import type { PickerProps } from '../work/WorkRegionPicker';
-import { fields as workFields, normalizePreferences, specialties } from '../work/regions';
+export { workLabel } from './work-label';
 export { normalizePreferences as normalizeWorkRegions, workCities } from '../work/regions';
-export function workLabel(value: unknown, language: Language): string {
-  const prefs=normalizePreferences(value);
-  return prefs.field === 'undecided' ? '' : `${workFields[prefs.field][language]}${prefs.specialty === 'any' ? '' : ` · ${specialties[prefs.specialty][language]}`}`;
-}
 
 export { copy, considersEnglish, exploresEnglish, normalize, profileCopy, profileNotes, resultCopy };
 export const options = (name: string, lang: Language, base?: readonly (readonly [string, string])[]) => languageOptions(name, lang) ?? profileOptions(name, lang, base);
