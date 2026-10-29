@@ -119,10 +119,17 @@
     let impactController = null;
     let updateWorkRegions = () => {};
     const quiz = window.JSGRouteQuiz.mount(form, language, () => copy(), {
-        onNext: advanceQuiz,
-        onBack: () => { quiz.go(-1); error.hidden = true; saveDraft(); }
+        onNext: () => questionnaire.advance(),
+        onBack: () => questionnaire.back()
     });
     const routeStore=JSGRouteLanguages.createRouteStore(()=>localStorage,storageWarning);
+    const questionnaire=JSGRouteLanguages.mountQuestionnaireForm(form,quiz,{
+        active:()=>!accountSave.busy,continueLocal:continueLocally,advice:updateLanguageAdvice,
+        clearError:()=>{error.hidden=true;},invalid:()=>{error.textContent=copy().error;error.hidden=false;},
+        draft:saveDraft,links:refreshStudyLinks,answers:getAnswers,valid:validAnswers,
+        prefersEnglish:()=>JSGRouteLanguages.considersEnglish(getAnswers()),
+        complete:answers=>{renderResult(applyRequestedSchool(answers));result.focus();}
+    });
 
     function validAnswers(data) {
         const options=Object.fromEntries(["city","companions","age","education","japanese","experience","travelStyle"].map(group=>[
@@ -223,77 +230,14 @@
         resetConfirmation.refresh();
     }
 
-    function updateProfiles() {
-        const travel = form.elements.goal.value === "travel";
-        for (const field of document.querySelectorAll("[data-relocation-profile] select")) {
-            field.disabled = travel;
-            field.required = !travel;
-        }
-        const travelGroup = document.querySelector("[data-travel-profile]");
-        travelGroup.hidden = !travel;
-        for (const field of travelGroup.querySelectorAll("input,select")) {
-            field.disabled = !travel;
-            field.required = travel;
-        }
-        document.querySelector("[data-relocation-profile]").hidden = travel;
-        const target = form.elements.studyTarget;
-        target.disabled = form.elements.goal.value !== "study";
-        target.required = false;
-        target.closest("label").hidden = target.disabled;
-        form.elements.workTarget.disabled = form.elements.goal.value !== "work";
-        form.elements.workTarget.required = false;
-        form.elements.workSector.disabled = form.elements.workTarget.disabled || form.elements.workTarget.value !== "ssw";
-        form.elements.workSector.required = false;
-        form.elements.experience.disabled = travel || form.elements.goal.value === "study";
-        form.elements.experience.required = !form.elements.experience.disabled;
-        form.elements.age.disabled = travel;
-        form.elements.age.required = !travel;
-        for (const name of ["studyTeaching", "english"]) {
-            form.elements[name].disabled = target.disabled || target.value === "language";
-            form.elements[name].required = !form.elements[name].disabled;
-        }
-        updateLanguageAdvice();
-    }
+    function updateProfiles() { questionnaire.profile(); }
 
     function updateLanguageAdvice() {
         if (!window.JSGRoutePath) return;
         const c = JSGRoutePath.copy[language()];
         document.getElementById("routeStudyTargetLabel").textContent = c.target;
         [...form.elements.studyTarget.options].forEach((option, i) => { option.textContent = c.targets[i]; });
-        JSGRoutePath.panel(document.getElementById("routeLanguageAdvice"), getAnswers(), language(), value => {
-            if (value === "english") {
-                form.elements.studyTeaching.value = "english";
-                form.elements.studyTeaching.dispatchEvent(new Event("change", { bubbles: true }));
-                quiz.restore("studyTeaching"); quiz.focus(); error.hidden = true; saveDraft();
-                return;
-            }
-            if (!validateStep({ choosingPreparation: value === "school" })) return;
-            form.elements.languagePath.value = value;
-            if (value === "skip") form.elements.languageSchool.value = "";
-            // "Japanese only" and "skip Japanese school" must not contradict.
-            if (value === "skip" && form.elements.studyTarget.value === "language") form.elements.studyTarget.value = "undecided";
-            updateProfiles();
-            if (value === "school") {
-                quiz.restore("languageSchool"); quiz.focus(); error.hidden = true; saveDraft();
-            } else advanceQuiz();
-        }, { questionnaire: true });
-    }
-
-    function updateStep() {
-        quiz.render();
-        error.hidden = true;
-    }
-
-    function validateStep({ choosingPreparation = false } = {}) {
-        if (!choosingPreparation && !quiz.validatePreparation()) return false;
-        if (!quiz.validateEducation()) return false;
-        const fields = quiz.fields().filter((field) => !field.disabled && field.required);
-        const invalid = fields.find((field) => field.type === "radio" ? !form.elements[field.name].value : !field.value || !field.checkValidity());
-        if (!invalid) return true;
-        error.textContent = copy().error;
-        error.hidden = false;
-        quiz.invalidFocus();
-        return false;
+        JSGRoutePath.panel(document.getElementById("routeLanguageAdvice"), getAnswers(), language(), value => questionnaire.preparation(value), { questionnaire: true });
     }
 
     function getAnswers() { return JSGRouteLanguages.readRouteAnswers(form); }
@@ -924,66 +868,7 @@
         // Never turn an unchosen date into an apparently confirmed arrival month.
     }
 
-    // Also guard programmatic/autofill interaction during an outstanding restore.
-    for (const event of ["input", "change", "click", "educationStudy"]) form.addEventListener(event, continueLocally, true);
     startLocal?.addEventListener("click", continueLocally);
-    form.addEventListener("educationStudy", event => {
-        if (!["college", "university"].includes(event.detail) || form.elements.goal.value !== "work" || form.elements.workTarget.value !== "company") return;
-        form.elements.educationWorkTarget.value = "company";
-        form.elements.educationBasis.value = "";
-        form.elements.educationInstitution.value = "";
-        form.elements.goal.value = "study";
-        form.elements.studyTarget.value = event.detail;
-        // Preserve completed education and any explicitly selected language school.
-        form.elements.studyTeaching.value ||= "japanese";
-        form.elements.english.value ||= "unknown";
-        updateProfiles(); quiz.restore(JSGRouteLanguages.considersEnglish(getAnswers()) ? "studyTeaching" : "educationInstitution"); quiz.focus(); error.hidden = true; saveDraft();
-    });
-    form.addEventListener("change", (event) => {
-        if (["goal", "studyTarget", "workTarget", "education"].includes(event.target.name)) {
-            form.elements.educationBasis.value = "";
-            form.elements.educationInstitution.value = "";
-        }
-        if (["goal", "workTarget"].includes(event.target.name)) form.elements.educationWorkTarget.value = "";
-        if (["budget", "targetDate", "tripDays"].includes(event.target.name)) {
-            form.elements[{budget:'budgetUnknown',targetDate:'targetUnknown',tripDays:'tripDaysUnknown'}[event.target.name]].value = "false";
-        }
-        // Changing proficiency or teaching language must not erase an explicit preparation choice.
-        if (["goal", "studyTarget", "workTarget", "workSector"].includes(event.target.name)) {
-            form.elements.languagePath.value = "";
-            form.elements.languageSchool.value = "";
-            form.elements.languageSchoolCity.value = "";
-        }
-        if (event.target.name === "workTarget") form.elements.workSector.value = "undecided";
-        if (["goal", "studyTarget", "workTarget"].includes(event.target.name)) updateProfiles();
-        else updateLanguageAdvice();
-        updateStep();
-        saveDraft();
-        error.hidden = true;
-        refreshStudyLinks();
-    });
-    form.addEventListener("input", (event) => {
-        if (["budget", "targetDate", "tripDays"].includes(event.target.name)) {
-            form.elements[{budget:'budgetUnknown',targetDate:'targetUnknown',tripDays:'tripDaysUnknown'}[event.target.name]].value = "false";
-            quiz.render();
-        }
-        saveDraft();
-    });
-    form.addEventListener("submit", (event) => { event.preventDefault(); document.getElementById("routeNext")?.click(); });
-    function advanceQuiz() {
-        if (!validateStep()) return;
-        if (!quiz.last()) {
-            quiz.go(1);
-            error.hidden = true;
-            saveDraft();
-        } else {
-            if (!validAnswers(getAnswers())) {
-                quiz.reset(); error.textContent = copy().error; error.hidden = false; quiz.focus(); return;
-            }
-            renderResult(applyRequestedSchool(getAnswers()));
-            result.focus();
-        }
-    }
     window.addEventListener("languageChanged", renderCopy);
 
     renderCopy();

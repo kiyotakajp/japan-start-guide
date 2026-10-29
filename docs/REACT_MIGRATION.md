@@ -1,6 +1,6 @@
 # React + TypeScript migration
 
-Status: **in progress, not a whole-site rewrite yet** (reviewed 2026-10-29).
+Status: **in progress, not a whole-site rewrite yet** (reviewed 2026-10-30).
 
 ## Invariants
 
@@ -55,6 +55,7 @@ Status: **in progress, not a whole-site rewrite yet** (reviewed 2026-10-29).
 | Detailed budget output | `BudgetReport.tsx` owns startup/whole-stay totals, cost ranges/statuses, missing amounts, monthly costs, funding shortfall, sources and pending/invalid messages. `budget-report.ts` validates and formats the unchanged model; the legacy-calculator fallback also renders with React. A single movable host retains disclosure inspection and print behavior; flow code requests a React breakdown rather than moving its children, and explicit events preserve currency conversion. No budget or savings formulas moved or duplicated |
 | Study calendar and preparation stages | `StudyCalendar.tsx` owns the period/intake/gap facts, caveats, explicit duration suggestion, source/disclosure and preparation-stage list. The unchanged `route-path.js` calendar remains the date/alternative model; no dates or durations are chosen on render. Typed bridges retain movable native hosts, live suggestion/save-lock checks, root retirement and print inspection. Existing preparation task titles and saved formats are unchanged |
 | Questionnaire frame | `QuizFrame.tsx` owns progress text/bar, work-question percentage, question headings/hints and native back/next buttons. A validated navigation snapshot drives the existing IDs, CSP-safe progress attributes and build label; the typed bridge renders the movable resume host and retires stale actions. The host still owns branching, native validation, intro/startup/error presentation and answer persistence. `work-quiz-design.js` only moves whole layout hosts, not React children |
+| Questionnaire coordination | `questionnaire-runtime.ts` coordinates answer edits, dependent-answer invalidation, forward/back/completion, validation priority, preparation and education-to-study handoffs. `questionnaire-policy.ts` contains pure transition/profile rules; `questionnaire-form.ts` owns the single native event binding, required/disabled projection, restore-cancellation ordering and cleanup. Existing quiz navigation, React views, native fields, draft store and calculation models remain the sources of truth; the old duplicate host handlers are removed. This is a typed coordinator, not a claim that the entire planner is one React root |
 
 The existing CSS is deliberately reused: this is a behavior-preserving migration,
 not a redesign. `frontend/react.css` only handles the root layout and React hidden states.
@@ -341,7 +342,9 @@ directly; do not regenerate over reviewed React changes.
   or server compatibility re-exports as "unused": remaining pages, build-time
   adapters and regression tests still require them.
 - Next architectural step: move questionnaire state and dependent study dates
-  into a typed model/reducer, then migrate its view to React while preserving
+  into one React-owned page. Answer transitions and native event coordination
+  are now typed; the native form remains canonical until its remaining layout,
+  initial copy/restore presentation and result controllers migrate. Preserve
   local keys, saved JSON, optional answers and existing URLs. After parity tests,
   migrate account UI/API contracts and split the remaining Express routes.
 - Large shared styles and mirrored translation/catalogue data are technical

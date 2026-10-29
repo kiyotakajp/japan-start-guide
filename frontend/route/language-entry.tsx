@@ -13,6 +13,7 @@ import { GoalPicker, goalCopySchema } from './GoalPicker';
 import { LanguageAdvice, languageAdviceSchema } from './LanguageAdvice';
 import type { PreparationAction } from './LanguageAdvice';
 export { createQuestionnaire } from './questionnaire-controller';
+export { mountQuestionnaireForm } from './questionnaire-form';
 import { collectAnswers, formValues, validAnswers as validateRouteAnswers } from './answers';
 import type { AnswerModels } from './answers';
 export { createRouteStore, captureDraft, restoreForm, draftKey, resultKey } from './draft-store';
