@@ -15,8 +15,16 @@ const expandedRouteIds = new Set();
 const mapMarkers = {};
 const customMarkers = {};
 
-const savedPlaceStatuses = JSON.parse(localStorage.getItem("japanPlaceStatuses")) || {};
-const customPlaces = JSON.parse(localStorage.getItem("customJapanPlaces")) || [];
+function readTravelLocal(key, fallback, valid) {
+    try {
+        const value = JSON.parse(localStorage.getItem(key) || "null");
+        return valid(value) ? value : fallback;
+    } catch { return fallback; } // A failed read must not erase the original record.
+}
+const savedPlaceStatuses = readTravelLocal("japanPlaceStatuses", {}, value => value && typeof value === "object" && !Array.isArray(value));
+const customPlaces = readTravelLocal("customJapanPlaces", [], Array.isArray).filter(place =>
+    place && typeof place === "object" && typeof place.id === "string" && place.id.length > 0 &&
+    Number.isFinite(place.lat) && Math.abs(place.lat) <= 90 && Number.isFinite(place.lng) && Math.abs(place.lng) <= 180);
 
 const cities = [
     {
@@ -3198,7 +3206,7 @@ function getCustomPlaceDisplayName(place) {
 }
 
 function saveCustomPlaces() {
-    localStorage.setItem("customJapanPlaces", JSON.stringify(customPlaces));
+    try { localStorage.setItem("customJapanPlaces", JSON.stringify(customPlaces)); } catch { /* Keep in-memory places usable. */ }
 }
 
 function setAddingMode(isActive) {
@@ -3255,7 +3263,7 @@ function createPopupContent(city) {
 
 function setPlaceStatus(cityId, status) {
     savedPlaceStatuses[cityId] = status;
-    localStorage.setItem("japanPlaceStatuses", JSON.stringify(savedPlaceStatuses));
+    try { localStorage.setItem("japanPlaceStatuses", JSON.stringify(savedPlaceStatuses)); } catch { /* Server saving below is independent of local preferences. */ }
     const city = cities.find(function (item) {
         return item.id === cityId;
     });

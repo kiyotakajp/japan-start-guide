@@ -8,7 +8,7 @@ const html = await read("travel.html");
 const sources = await Promise.all(["server/owner-map/assets/leaflet.js", "assets/js/script.js", "assets/js/guide-catalog.js", "assets/js/trip-rates.js", "assets/js/trip-budget.js", "assets/js/travel-map.js", "assets/js/travel.js"].map(read));
 const geography = JSON.parse(await read("server/owner-map/assets/geography.json"));
 const tick = async () => { for (let i = 0; i < 3; i++) await new Promise(setImmediate); };
-async function fixture(t, { fail = false, query = "" } = {}) {
+async function fixture(t, { fail = false, query = "", setup = () => {} } = {}) {
     const dom = new JSDOM(html, { url: `https://example.test/travel.html${query}`, runScripts: "outside-only", pretendToBeVisual: true });
     const w = dom.window, d = w.document, requests = [], errors = [];
     t.after(() => { runInContext("japanMap?.remove()", dom.getInternalVMContext()); w.close(); });
@@ -18,12 +18,22 @@ async function fixture(t, { fail = false, query = "" } = {}) {
     w.fetch = async url => { requests.push(url); return { ok: !fail, json: async () => geography }; };
     w.localStorage.setItem("japanPlaceStatuses", JSON.stringify({ tokyo: "favorite" }));
     w.localStorage.setItem("customJapanPlaces", JSON.stringify([{ id: "kept-place", name: "My saved place", lat: 35.7, lng: 139.8, status: "want", note: "Keep me" }]));
+    setup(w);
     const saved = [w.localStorage.getItem("japanPlaceStatuses"), w.localStorage.getItem("customJapanPlaces")];
     for (let i = 0; i < sources.length; i++) { runInContext(sources[i], dom.getInternalVMContext()); if (i === 0) w.L.Browser.svg = true; }
     await tick();
     assert.deepEqual(errors, []);
     return { w, d, requests, errors, saved, recover: () => { fail = false; } };
 }
+
+test("malformed local map records do not break the page or delete existing storage", async t => {
+    for (const value of ['{broken', '{}', '[null,{"id":"bad","lat":"not-a-number","lng":139}]']) {
+        const { w, d, saved, errors } = await fixture(t, { setup(window) { window.localStorage.setItem('customJapanPlaces', value); window.localStorage.setItem('japanPlaceStatuses', '{broken'); } });
+        assert.deepEqual(errors, []); assert.ok(d.querySelector('#japanMap .leaflet-overlay-pane svg path'));
+        assert.equal(w.localStorage.getItem('customJapanPlaces'), saved[1]);
+        assert.equal(w.localStorage.getItem('japanPlaceStatuses'), saved[0]);
+    }
+});
 
 test("travel map uses local geometry and Leaflet, never tile images, preserving saved places", async t => {
     const { w, d, requests, saved } = await fixture(t);

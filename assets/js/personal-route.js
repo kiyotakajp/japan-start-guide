@@ -133,12 +133,28 @@
     }
 
     function storeLocally(key, value) {
-        try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch { return false; }
+        try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch { storageWarning(); return false; }
     }
 
     function language() {
-        const value = window.appI18n?.getLanguage?.() || localStorage.getItem("siteLanguage") || "ru";
+        let preference;
+        try { preference = localStorage.getItem("siteLanguage"); } catch { /* Optional preference. */ }
+        const value = window.appI18n?.getLanguage?.() || preference || "ru";
         return localeData[value] ? value : "ru";
+    }
+
+    function storageWarning() {
+        let notice = document.getElementById("routeStorageWarning");
+        if (!notice) {
+            notice = document.createElement("p"); notice.id = "routeStorageWarning";
+            notice.className = "route-privacy"; notice.setAttribute("role", "status");
+            document.getElementById("routeApp").prepend(notice);
+        }
+        notice.textContent = {
+            ru: "Браузер не даёт изменить локальные данные. Анкета работает, но сохранение и сброс черновика на этом устройстве не подтверждены. Сохрани маршрут в кабинет перед закрытием.",
+            en: "Browser storage is unavailable. The questionnaire works, but saving or resetting this device's draft cannot be confirmed. Save your route to your account before closing.",
+            jp: "ブラウザの保存領域を利用できません。質問には回答できますが、この端末の下書きの保存・リセットは確認できません。閉じる前にマイページへ保存してください。"
+        }[language()];
     }
 
     function copy() { return localeData[language()]; }
@@ -197,6 +213,7 @@
 
     function renderCopy() {
         renderStartup();
+        if (document.getElementById("routeStorageWarning")) storageWarning();
         document.querySelectorAll("[data-route-copy]").forEach((element) => {
             const value = copy()[element.dataset.routeCopy];
             if (value) element.textContent = value;
@@ -932,7 +949,9 @@
     }
 
     function readLocal(key) {
-        try { return JSON.parse(localStorage.getItem(key) || "null"); }
+        let stored;
+        try { stored = localStorage.getItem(key); } catch { storageWarning(); return null; }
+        try { return JSON.parse(stored || "null"); }
         catch { return null; } // A bad record must not delete a separate, valid draft/result.
     }
 
@@ -1042,7 +1061,7 @@
         window.JSGRouteFlow?.reset(); flowController = null;
         window.JSGSchoolCompare?.reset();
         compareController = null;
-        localStorage.removeItem(resultKey);
+        try { localStorage.removeItem(resultKey); } catch { storageWarning(); }
         currentAnswers = null;
         updateWorkRegions = () => {};
         result.hidden = true;

@@ -1,6 +1,6 @@
 # React + TypeScript migration
 
-Status: **in progress, not a whole-site rewrite yet** (2026-10-01).
+Status: **in progress, not a whole-site rewrite yet** (reviewed 2026-10-29).
 
 ## Invariants
 
@@ -18,6 +18,7 @@ Status: **in progress, not a whole-site rewrite yet** (2026-10-01).
 | --- | --- |
 | Homepage | Real TSX; existing content, images, links and visual system preserved |
 | Services | React state for detail panels and form; safe mailto generation; local draft key retained |
+| Guide | Real React articles, search and 17 on-demand planning tools; typed models and source-controlled content |
 | Shared navigation | Accessible mobile menu, Escape/focus, pointer guard, language and theme controls |
 | Localization | Typed RU/EN/JP message keys; local preference compatibility; no DOM translation mutation |
 | HTML delivery | Build-time React prerender + hydration, no empty initial document |
@@ -28,7 +29,7 @@ Status: **in progress, not a whole-site rewrite yet** (2026-10-01).
 | Dependency security | Updated Nodemailer and rate limiter, refreshed vulnerable transitive IP parser; production audit clean at verification |
 | Regression coverage | Existing feature tests plus actual React interactions and hydration tests |
 | Opportunity map | Real React filters, city list/details, mobile dialog, typed matching model and Leaflet lifecycle; `/map.html` and `/owner/map.html` keep their existing access rules |
-| Map catalogue contract | Validated build-time JSON from the same 59 institutions, 14 English programmes and 11 credited photographs; no second hand-maintained catalogue |
+| Map catalogue contract | Validated build-time JSON from the checked-in institutions, English programmes and credited photographs; no second hand-maintained catalogue |
 | Planner profile and result | Strict TS preferences, isolated React choices/programme shortlist and a shared four-block result summary. Separate language abilities, optional context and explicit study-type choice. The surrounding planner is still legacy JS, not a migrated page |
 
 The existing CSS is deliberately reused: this is a behavior-preserving migration,
@@ -119,3 +120,22 @@ stage includes the data-adapter sources; the runtime needs only its generated JS
 `scripts/migrations/react-content.mjs` was used once for mechanical content conversion.
 It is not part of the build. Edit `frontend/pages` and `frontend/content/messages.ts`
 directly; do not regenerate over reviewed React changes.
+
+## Code review follow-up (2026-10-29)
+
+- `frontend/lib/account-api.ts` owns cookie-session/CSRF transport and bounded,
+  validated cursor traversal. Salary, attendance and HSP restores reuse it; a
+  record beyond the first page is no longer mistaken for an empty account.
+- The legacy host still owns questionnaire state. In particular,
+  `assets/js/route-impact.js` is a legacy modal, **not** a React migration.
+  Its tested transaction/draft contract must survive the planner migration.
+- Do not delete `assets/js/script.js`, the old catalogues, HTML reference pages,
+  or server compatibility re-exports as "unused": remaining pages, build-time
+  adapters and regression tests still require them.
+- Next architectural step: move questionnaire state and dependent study dates
+  into a typed model/reducer, then migrate its view to React while preserving
+  local keys, saved JSON, optional answers and existing URLs. After parity tests,
+  migrate account UI/API contracts and split the remaining Express routes.
+- Large shared styles and mirrored translation/catalogue data are technical
+  debt, not safe bulk-deletion candidates. Remove each legacy slice only after
+  its replacement passes behavior, access-control and asset-reference checks.

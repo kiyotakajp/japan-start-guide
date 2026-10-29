@@ -1,6 +1,6 @@
 import type { Localized } from './content';
 import { calculateHsp, initialHsp, hspChecked, hspCriteria, hspTracks, hspEducation, hspJapanese, hspInnovation, hspTraining, hspPositions, type HspAnswers, type HspCriterion } from './hsp-model';
-import { session, write, type ToolResult } from './practical-api';
+import { findSavedItem, write, type ToolResult } from '../lib/account-api';
 
 const record = (value: unknown): value is Record<string, unknown> => !!value && typeof value === 'object' && !Array.isArray(value);
 // Copy only known fields. Saved metadata is untrusted; stored scores are never used to calculate.
@@ -48,27 +48,10 @@ export function saveHspSnapshot(values: HspAnswers, language: keyof Localized, s
 }
 
 export async function loadHspSnapshot(signal?: AbortSignal): Promise<{ status: ToolResult | 'loaded'; snapshot?: NonNullable<ReturnType<typeof readHspSnapshot>> }> {
-  try {
-    if (!await session(signal)) return { status: 'login' };
-    let cursor = '';
-    const seen = new Set<string>();
-    do {
-      const response = await fetch(`/api/saved-items${cursor ? `?cursor=${encodeURIComponent(cursor)}` : ''}`, { credentials: 'same-origin', cache: 'no-store', headers: { Accept: 'application/json' }, ...(signal ? { signal } : {}) });
-      if (response.status === 401) return { status: 'login' };
-      if (!response.ok) return { status: 'failed' };
-      const data = await response.json();
-      if (!Array.isArray(data?.savedItems)) return { status: 'failed' };
-      const item = data.savedItems.find((v: unknown) => record(v) && v.itemType === 'study' && v.itemKey === 'tool:hsp');
-      if (item) {
-        const snapshot = readHspSnapshot(item.metadata);
-        return snapshot ? { status: 'loaded', snapshot } : { status: 'failed' };
-      }
-      if (data.nextCursor == null) return { status: 'empty' };
-      if (typeof data.nextCursor !== 'string' || !/^[A-Za-z0-9_-]{1,240}$/.test(data.nextCursor) || seen.has(data.nextCursor) || seen.size >= 20) return { status: 'failed' };
-      cursor = data.nextCursor; seen.add(cursor);
-    } while (cursor);
-  } catch { /* Keep the current form intact on a failed read. */ }
-  return { status: 'failed' };
+  const found = await findSavedItem('study', 'tool:hsp', signal);
+  if (found.status !== 'found') return found;
+  const snapshot = readHspSnapshot(found.metadata);
+  return snapshot ? { status: 'loaded', snapshot } : { status: 'failed' };
 }
 
 export function hspEvidenceTasks(values: HspAnswers, language: keyof Localized) {

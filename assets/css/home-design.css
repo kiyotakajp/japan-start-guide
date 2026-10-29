@@ -29,7 +29,6 @@ html body.index-page .home-redesign .home-secondary:hover { background: #252d4b;
 .home-redesign .home-hero::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg,rgb(10 18 36 / 78%),rgb(10 18 36 / 40%) 39%,transparent 68%),linear-gradient(0deg,var(--home-bg),transparent 17%); }
 .home-redesign .home-hero-content { position: relative; z-index: 1; }
 .home-redesign .home-hero-copy { max-width: 560px; }
-.home-redesign .home-hero-kicker { display: inline-block; color: #c5caff; font-size: 10px; padding: 4px 9px; border: 1px solid #424f70; border-radius: 999px; background: rgb(12 21 40 / 65%); margin-bottom: 16px; }
 html body.index-page .home-redesign h1 { color: #f7f5ff; font-size: clamp(36px,4.4vw,58px); line-height: 1.08; letter-spacing: -.045em; font-weight: 750; max-width: 570px; margin: 0 0 20px; text-wrap: balance; }
 .home-redesign h1 > span { color: #ff9aac; }
 .home-redesign .home-hero-text { color: #cbd2e8; max-width: 500px; font-size: 17px; margin: 0 0 25px; }

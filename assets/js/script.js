@@ -2589,7 +2589,13 @@ Object.entries({
     }
 }).forEach(([language, values]) => Object.assign(translations[language], values));
 
-let currentLanguage = localStorage.getItem("siteLanguage") || "ru";
+function readPreference(key) {
+    try { return localStorage.getItem(key); } catch { return null; }
+}
+function writePreference(key, value) {
+    try { localStorage.setItem(key, value); } catch { /* Preferences must never block the page. */ }
+}
+let currentLanguage = readPreference("siteLanguage") || "ru";
 
 function t(key) {
     if (translations[currentLanguage] && translations[currentLanguage][key]) {
@@ -2683,7 +2689,7 @@ function translatePage() {
 
 function changeLanguage(language) {
     currentLanguage = language;
-    localStorage.setItem("siteLanguage", language);
+    writePreference("siteLanguage", language);
 
     translatePage();
 
@@ -2714,14 +2720,14 @@ window.appI18n = {
 /* ===== Light / dark theme ===== */
 
 const themeStorageKey = "siteTheme";
-let currentTheme = localStorage.getItem(themeStorageKey) || "light";
+let currentTheme = readPreference(themeStorageKey) || "light";
 
 function applyTheme(theme) {
     currentTheme = theme === "dark" ? "dark" : "light";
 
     document.documentElement.setAttribute("data-theme", currentTheme);
     document.querySelector('meta[name="theme-color"]')?.setAttribute("content", currentTheme === "dark" ? "#101320" : "#f4f6fc");
-    localStorage.setItem(themeStorageKey, currentTheme);
+    writePreference(themeStorageKey, currentTheme);
 
     document.querySelectorAll(".theme-toggle").forEach(function (button) {
         button.dataset.theme = currentTheme;
