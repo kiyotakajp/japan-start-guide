@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { receiptCoreSchema } from './tuition-receipt';
 
 export const comparisonExpenses = ['rent', 'living', 'flight', 'setup', 'reserve'] as const;
 export type ComparisonExpense = typeof comparisonExpenses[number];
@@ -20,15 +21,8 @@ export const comparisonQuoteSchema = z.discriminatedUnion('status', [
   z.object({ status: z.literal('reference'), option, total: money, parts }),
 ]);
 
-const receiptKeys = ['ready', 'unknown', 'checked', 'edition', 'website', 'firstYear', 'price', 'months', 'caution', 'source', 'coverage', 'reference', 'period', 'range', 'excludes', 'insurance', 'noProgramme'] as const;
-export const comparisonReceiptSchema = z.object({
-  name: text, months: z.number().nullable(), website: text, copy: copySchema(receiptKeys),
-  estimate: z.discriminatedUnion('status', [
-    z.object({ status: z.literal('unknown') }),
-    z.object({ status: z.literal('estimate'), low: money, high: money, firstYear: z.boolean().optional(), insurance: z.boolean().optional(), items: z.array(z.object({ source, label: z.union([text, z.object({ ru: text, en: text, jp: text })]).optional() })) }),
-  ]), record: z.object({ source, fees: text }).nullable(),
-}).refine(value => value.estimate.status !== 'estimate' || value.estimate.low <= value.estimate.high, 'Inverted reference range');
-export type ComparisonReceiptData = z.infer<typeof comparisonReceiptSchema>;
+export { receiptCoreSchema as comparisonReceiptSchema } from './tuition-receipt';
+export type { ReceiptCoreData as ComparisonReceiptData } from './tuition-receipt';
 
 const copyKeys = ['title', 'intro', 'mark', 'compare', 'add', 'placeholder', 'city', 'limit', 'minimum', 'reset', 'remove', 'terms', 'months', 'change', 'programme', 'selectProgramme', 'price', 'unknown', 'noProgramme', 'schedule', 'date', 'included', 'requirements', 'deadline', 'housing', 'source', 'checked', 'coverage', 'school', 'choose', 'review', 'saved', 'academic', 'career', 'culture', 'general', 'advanced', 'application', 'admission', 'tuition', 'materials', 'facilities', 'activities', 'package', 'bookNote', 'study', 'intake', 'budgetTitle', 'budgetNote', 'defaults', 'rent', 'living', 'flight', 'setup', 'reserve', 'sample', 'routeValue', 'ownValue', 'invalid', 'total', 'partial', 'missing', 'rentTotal', 'livingTotal', 'reserveTotal', 'sourceFacts', 'factsChecked', 'summary', 'schedules', 'livingSource', 'details', 'referencePrice', 'reference', 'referenceTotal', 'referenceCoverage', 'chooseReference', 'referenceSave', 'noTotal', 'extra'] as const;
 const school = z.object({ id: schoolId, name: text });
@@ -37,7 +31,7 @@ const calculation = z.object({ missing: z.array(z.enum(['tuition', ...comparison
 const card = school.extend({
   summary: text.nullable(), programme: text, options: z.array(option), quote: comparisonQuoteSchema, calculation,
   facts: z.array(z.object({ key: z.enum(comparisonFacts), text, source: text.nullable(), checked: text.nullable() })),
-  website: text, receipt: comparisonReceiptSchema.nullable(),
+  website: text, receipt: receiptCoreSchema.nullable(),
 });
 export const schoolComparisonSchema = z.object({
   language: z.enum(['ru', 'en', 'jp']), copy: copySchema(copyKeys), city: text, start: text, months: z.number().nullable(),

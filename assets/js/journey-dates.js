@@ -46,49 +46,16 @@
         view.cost.classList.toggle("flow-off", result.dataset.flowPage !== "dates");
         view.cost.hidden = receipt.hidden;
         if (result.dataset.flowPage === "dates") root.JSGRouteLanguages.flowNavigationFor(result)?.hint(c.hint);
-        // The fee renderer replaces its children on edits. Decorate each fresh output once.
-        let body = receipt.querySelector(":scope > .dates-receipt-body");
-        if (!body) {
-            body = node("div", "", "dates-receipt-body");
-            body.append(...receipt.childNodes); receipt.append(body);
-        }
-        // Keep the price and its limitations, but send programme details to the school.
-        // Other uses of the shared tuition receipt retain their detailed breakdowns.
-        body.querySelectorAll("details, :scope > a").forEach(element => element.remove());
         const state = controller.state(), city = state.city;
         const school = root.JSGStudyPlan.schools(root.JSGGuideCatalog).find(item => item.id === state.school);
         const media = root.JSGSchoolMedia?.get(school?.name, city);
+        root.JSGRouteLanguages.tuitionReceiptFor(receipt)?.dates({ school: school?.name || "", city, label: c.photo, media: media || null });
         const official = view.cost.querySelector(".study-school-link");
         if (official) {
             official.textContent = c.programs;
             official.href = media?.programs || root.JSGGuideCatalog.campusUrl(school, city);
             official.hidden = !school;
         }
-        let figure = receipt.querySelector(":scope > .dates-school-photo");
-        if (!media?.src) figure?.remove();
-        else {
-            if (!figure) {
-                figure = node("figure", "", "dates-school-photo");
-                const img = node("img"); img.alt = ""; img.width = 240; img.height = 180;
-                img.loading = "lazy"; img.decoding = "async";
-                img.addEventListener("error", () => { figure.hidden = true; receipt.classList.remove("dates-has-art"); });
-                const caption = node("figcaption"), credit = node("a");
-                credit.target = "_blank"; credit.rel = "noopener noreferrer";
-                caption.append(credit); figure.append(img, caption); receipt.prepend(figure);
-            }
-            const image = figure.querySelector("img"), credit = figure.querySelector("a");
-            if (image.getAttribute("src") !== media.src) { image.src = media.src; figure.hidden = false; }
-            image.alt = language === "ru" ? media.alt : `${school.name} · ${city}`;
-            image.style.objectPosition = media.position || "center";
-            credit.textContent = media.author ? `${media.author} ↗` : c.photo; credit.href = media.source;
-            const caption = figure.querySelector("figcaption"); caption.replaceChildren(credit);
-            if (media.license && media.licenseUrl) {
-                const license = node("a", media.license); license.href = media.licenseUrl;
-                license.target = "_blank"; license.rel = "noopener noreferrer";
-                caption.append(document.createTextNode(" · "), license);
-            }
-        }
-        receipt.classList.toggle("dates-has-art", Boolean(media?.src && !figure?.hidden));
     }
     root.JSGJourneyDates = Object.freeze({ update });
 })(globalThis);

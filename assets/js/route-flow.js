@@ -154,10 +154,7 @@
             root.JSGRouteLanguages.budgetReportFor(budget)?.fold(c.breakdown);
             root.JSGRouteLanguages.resultCatalogueFor(catalogue)?.fold(c.more);
             const receipt = result.querySelector(".study-quick-receipt");
-            if (receipt?.querySelector(".tuition-amount") && !receipt.querySelector(".flow-details")) {
-                const extra = [...receipt.children].filter(el => el.tagName === "P" && !el.classList.contains("tuition-caution") && !el.classList.contains("tuition-important") && el !== receipt.querySelector("p"));
-                if (extra.length) { const detail = fold(extra[0], c.receipt); extra.slice(1).forEach(el => detail.append(el)); }
-            }
+            root.JSGRouteLanguages.tuitionReceiptFor(receipt)?.fold(c.receipt);
             let quoteStatus = basic.querySelector(".flow-course-status");
             if (!quoteStatus) { quoteStatus = node("p", "", "flow-course-status"); receipt.before(quoteStatus); mark(quoteStatus, "1"); }
             const state = controller.state(), school = root.JSGStudyPlan.schools(root.JSGGuideCatalog).find(item => item.id === state.school);

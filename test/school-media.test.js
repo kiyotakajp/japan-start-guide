@@ -44,5 +44,8 @@ test('school photo changes preserve self-only image hosting and direct programme
   assert.match(server,/imgSrc: \["'self'", "data:", "https:\/\/unpkg.com", "https:\/\/\*\.tile.openstreetmap.org", "https:\/\/i.ytimg.com"\]/);
   const design=await read('assets/js/journey-dates.js');
   assert.doesNotMatch(design,/cityArt|images\/travel\//);
-  assert.match(design,/body\.querySelectorAll\("details, :scope > a"\)/);
+  assert.match(design,/tuitionReceiptFor\(receipt\)\?\.dates\(/);
+  assert.doesNotMatch(design,/body\.querySelectorAll|receipt\.childNodes/);
+  const receipt=await read('frontend/route/TuitionReceipt.tsx');
+  assert.match(receipt,/compact=\{view\.mode === 'dates'\}/);
 });

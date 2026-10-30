@@ -76,6 +76,9 @@ import type { CatalogueView, CatalogueComparison } from './result-catalogue';
 import { SchoolComparison } from './SchoolComparison';
 import { schoolComparisonSchema, comparisonExpenses, comparisonCanChoose } from './school-comparison';
 import type { SchoolComparisonActions } from './school-comparison';
+import { TuitionReceipt } from './TuitionReceipt';
+import { tuitionReceiptSchema, receiptDatesSchema, receiptPhoto } from './tuition-receipt';
+import type { TuitionReceiptData, TuitionReceiptView } from './tuition-receipt';
 import { WorkRegionPicker } from '../work/WorkRegionPicker';
 import { GuideLinks } from '../guide/GuideLinks';
 import type { PickerProps } from '../work/WorkRegionPicker';
@@ -106,6 +109,28 @@ export function unmount(host: Element | null) {
 interface ResultCatalogueBinding {
   view: (value: unknown) => boolean; fold: (label: string) => boolean; lock: (busy: boolean) => boolean;
   comparison: (value: unknown, onToggle: (id: string, checked: boolean) => void) => boolean;
+}
+interface TuitionReceiptBinding {
+  update: (value: unknown) => boolean; fold: (label: string) => boolean; dates: (value: unknown) => boolean;
+}
+const tuitionReceipts = new WeakMap<HTMLElement, TuitionReceiptBinding>(), retiredReceipts = new WeakSet<HTMLElement>();
+export const tuitionReceiptFor = (host: Element | null) => host ? tuitionReceipts.get(host as HTMLElement) ?? null : null;
+export function mountTuitionReceipt(host: HTMLElement, value: unknown): TuitionReceiptBinding | null {
+  if (retiredReceipts.has(host)) return null;
+  const existing = tuitionReceipts.get(host); if (existing) { existing.update(value); return existing; }
+  let data: TuitionReceiptData = tuitionReceiptSchema.parse(value), retired = false;
+  const view: TuitionReceiptView = { mode: 'plain', foldLabel: '', photo: null };
+  const art = (shown: boolean) => { if (!retired) host.classList.toggle('dates-has-art', shown); };
+  const identity = () => data.school ? `${data.school.name}::${data.school.city}` : '';
+  function paint() { render(host, <TuitionReceipt key={`${identity()}::${view.photo?.src ?? ''}`} data={data} view={view} onArt={art} />); }
+  const binding: TuitionReceiptBinding = {
+    update(value) { if (retired) return false; const previous = identity(); data = tuitionReceiptSchema.parse(value); if (previous !== identity()) view.photo = null; paint(); return true; },
+    fold(label) { if (retired) return false; if (view.mode !== 'dates') { view.mode = 'folded'; view.foldLabel = label; paint(); } return true; },
+    dates(value) { if (retired) return false; const requested = receiptDatesSchema.parse(value); view.mode = 'dates'; view.photo = receiptPhoto(requested, data); paint(); return true; },
+  };
+  host.dataset.summaryRoot = ''; host.dataset.tuitionReceiptRoot = ''; host.classList.add('tuition-receipt');
+  rootCleanup.set(host, () => { retired = true; retiredReceipts.add(host); tuitionReceipts.delete(host); });
+  tuitionReceipts.set(host, binding); paint(); return binding;
 }
 interface SchoolComparisonBinding { update: (value: unknown) => boolean; active: () => boolean }
 const schoolComparisons = new WeakMap<HTMLElement, SchoolComparisonBinding>(), retiredComparisons = new WeakSet<HTMLElement>();

@@ -1,18 +1,10 @@
-import { Fragment, useLayoutEffect, useRef } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 import type { ReactNode } from 'react';
-import { resultHref } from './ResultIntroduction';
+import { ReceiptSource as Source, ReceiptAmount as Amount, TuitionReceiptContents } from './TuitionReceipt';
 import { comparisonCanChoose } from './school-comparison';
-import type { ComparisonCard, ComparisonReceiptData, SchoolComparisonActions, SchoolComparisonData } from './school-comparison';
+import type { ComparisonCard, SchoolComparisonActions, SchoolComparisonData } from './school-comparison';
 
 const localeFor = (language: SchoolComparisonData['language']) => language === 'jp' ? 'ja-JP' : language === 'en' ? 'en-US' : 'ru-RU';
-function Source({ href, children, className }: { href: string; children: ReactNode; className?: string }) {
-  const safe = resultHref(href, false);
-  return safe ? <a href={safe} className={className} target="_blank" rel="noopener noreferrer">{children}</a> : <span className={className}>{children}</span>;
-}
-function Amount({ text, language }: { text: string; language: SchoolComparisonData['language'] }) {
-  return <>{text}<button type="button" className="visitor-price" onClick={event => window.dispatchEvent(new CustomEvent('jsg:convert-yen', { detail: { text, trigger: event.currentTarget } }))}>
-    {{ ru: 'В другой валюте', en: 'In another currency', jp: '別の通貨で見る' }[language]}</button></>;
-}
 
 /** The shared native change binding commits fields once, as the old comparison did. */
 function Expense({ field, copy }: { field: SchoolComparisonData['expenses'][number]; copy: SchoolComparisonData['copy'] }) {
@@ -29,20 +21,6 @@ function Programme({ card, copy }: { card: ComparisonCard; copy: SchoolCompariso
     <option value="">{card.options.length ? copy.selectProgramme : copy.unknown}</option>{card.options.map(option => <option key={option.id} value={option.id}>{option.campus} · {copy[option.program]}</option>)}
   </select></label>;
 }
-function ReferenceReceipt({ data, language }: { data: ComparisonReceiptData; language: SchoolComparisonData['language'] }) {
-  const { copy: c, estimate, record } = data;
-  const money = (value: number) => new Intl.NumberFormat(localeFor(language), { style: 'currency', currency: 'JPY', maximumFractionDigits: 0 }).format(value);
-  if (estimate.status !== 'estimate') return <div className="compare-reference-receipt tuition-receipt"><h3>{data.name}</h3><p>{c.unknown}</p>
-    {record && <small>{c.checked}: {record.source.checked} · {c.edition}: {record.source.edition}</small>}<Source href={data.website}>{c.website}</Source></div>;
-  const sources = [...new Map(estimate.items.map(item => [item.source.url, item.source])).values()];
-  return <div className="compare-reference-receipt tuition-receipt"><h3>{data.name}</h3><p>{estimate.firstYear ? c.firstYear : `${c.price} ${data.months} ${c.months}`}</p>
-    <strong className="tuition-amount"><Amount text={`≈ ${estimate.low === estimate.high ? money(estimate.high) : `${money(estimate.low)} – ${money(estimate.high)}`}`} language={language} /></strong>
-    <p className="tuition-caution">{c.caution}</p>{record && estimate.items.some(item => item.label) && <p className="tuition-important">{record.fees}</p>}
-    {sources.map(source => <Fragment key={source.url}><Source href={source.url} className="tuition-source">{c.source}</Source><small>{c.checked}: {source.checked} · {source.edition ? `${c.edition} ${source.edition}` : `${c.coverage}: ${source.from} → ${source.until}`}</small>
-      {source.edition && <p className="tuition-important">{c.reference}</p>}</Fragment>)}
-    {estimate.firstYear && <p className="tuition-important">{c.period}</p>}{estimate.low !== estimate.high && <p>{c.range}</p>}
-    <p className="tuition-important">{c.excludes}</p>{estimate.insurance && <p className="tuition-important tuition-insurance-note">{c.insurance}</p>}<p>{c.noProgramme}</p></div>;
-}
 function Card({ card, data, onChoose }: { card: ComparisonCard; data: SchoolComparisonData; onChoose: (id: string) => void }) {
   const { copy: c, language } = data, { quote, calculation } = card;
   const selected = card.options.find(option => option.id === card.programme), priced = quote.status === 'available' || quote.status === 'reference';
@@ -56,7 +34,7 @@ function Card({ card, data, onChoose }: { card: ComparisonCard; data: SchoolComp
     <Programme card={card} copy={c} />{selected && <p>{c.schedules}: {Object.entries(selected.schedules).map(([duration, starts]) => `${duration} ${c.months}: ${starts.map(month).join(', ')}`).join('; ')}</p>}
     <div className="compare-total"><span>{calculation.budget ? quote.status === 'reference' ? c.referenceTotal : c.total : c.partial}</span><strong>{calculation.budget ? <Amount text={`≈ ${money(calculation.budget.total)}`} language={language} /> : '—'}</strong>
       {!!calculation.missing.length && <p>{c.missing}{calculation.missing.map(key => c[key]).join(' · ')}</p>}{!priced && <p>{c.noTotal}</p>}</div>
-    {!priced && card.receipt && <ReferenceReceipt data={card.receipt} language={language} />}
+    {!priced && card.receipt && <div className="compare-reference-receipt tuition-receipt"><TuitionReceiptContents data={card.receipt} language={language} /></div>}
     <dl>{row(quote.status === 'reference' ? c.referencePrice : c.price, priced ? amount(quote.total) : c.unknown, 'compare-price')}
       {calculation.budget && <>{row(c.rentTotal, amount(calculation.budget.rentTotal))}{row(c.livingTotal, amount(calculation.budget.livingTotal))}
         {row(c.flight, amount(Number(data.expenses.find(field => field.key === 'flight')?.value)))}{row(c.setup, amount(Number(data.expenses.find(field => field.key === 'setup')?.value)))}{row(c.reserveTotal, amount(calculation.budget.contingency))}</>}

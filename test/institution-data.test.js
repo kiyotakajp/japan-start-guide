@@ -7,10 +7,11 @@ import { runInContext } from "node:vm";
 
 const files = ["guide-catalog", "institution-data", "college-data", "school-fees", "school-profiles", "tuition-estimate", "route-matcher"];
 const sources = await Promise.all(files.map(name => readFile(new URL(`../assets/js/${name}.js`, import.meta.url), "utf8")));
+const receiptReact = await readFile(new URL('../dist/client/assets/route-languages.js', import.meta.url), 'utf8');
 function fixture(t) {
     const dom = new JSDOM("<main></main>", { runScripts: "outside-only", url: "https://guide.example" });
     t.after(() => dom.window.close());
-    for (const source of sources) runInContext(source, dom.getInternalVMContext());
+    for (const source of [receiptReact, ...sources]) runInContext(source, dom.getInternalVMContext());
     return dom.window;
 }
 
