@@ -328,6 +328,7 @@
         }
         const context = JSGRouteLanguages.studyContext.fromAnswers({ ...selected, languagePath: JSGRouteMatcher.languagePath(selected) ? "school" : selected.languagePath });
         for (const link of document.querySelectorAll('#routeResult a[href], #siteNavigation a[href]')) {
+            if(link.closest('[data-result-catalog-root]'))continue;
             const url = new URL(link.href, location.href);
             if (url.origin !== location.origin) continue;
             if (link.closest('#siteNavigation') && ['/map.html', '/move.html'].includes(url.pathname)) {
@@ -352,42 +353,18 @@
         const c = catalogCopy[language()];
         const section = document.createElement("section");
         section.className = "route-catalog";
-        const cards = selection.items.map(item => {
-            const title = typeof item.title === "string" ? item.title : item.title[language()];
-            const hasFees = item.kind === "school" && window.JSGSchoolFees?.list(item.schoolName || title, item.campusCity || undefined).length;
-            const reasons = [data.city === "any" ? copy().anyCity : item.city ? c.city : c.otherCity];
-            const duration = `${c.days}: ${item.days} ${language() === "jp" ? "日" : language() === "en" ? "days" : "дн."}`;
-            if (item.kind === "route") {
-                if (item.duration === false) reasons.push(c.long);
-                if (item.interest) reasons.push(c.interest);
-                if (item.seasonal) reasons.push({
-                    ru: item.season === false ? "Сезон маршрута не совпадает с выбранным месяцем" : item.season === true ? "Месяц соответствует сезону маршрута; погоду и природные события уточни отдельно" : "Сезонный маршрут: сначала уточни месяц поездки",
-                    en: item.season === false ? "The route's season does not match your month" : item.season === true ? "Your month matches the route's season; check weather and natural events separately" : "Seasonal route: confirm your travel month first",
-                    jp: item.season === false ? "選択した月はこのルートの季節と一致しません" : item.season === true ? "選択月はルートの季節に合います。天候や自然の見頃は別途確認してください" : "季節限定のルートです。まず旅行月を確認してください"
-                }[language()]);
-            }
-            if (item.budget !== null && !hasFees) reasons.push(item.budget ? c.fitsBudget : c.overBudget);
-            const unknownPrice = { ru: "Стоимость уточняется", en: "Price to be confirmed", jp: "費用は要確認" }[language()];
-            const cost = hasFees ? { ru: "Есть официальные тарифы", en: "Official fees available", jp: "公式料金データあり" }[language()] : item.range ? `${formatBudget(item.range[0])}–${formatBudget(item.range[1])}` : unknownPrice;
-            const costNote = hasFees ? { ru: "Выбери кампус, программу, срок и дату начала в расчёте ниже.", en: "Choose campus, programme, duration and start date in the calculator below.", jp: "下の計算欄でキャンパス・コース・期間・開始月を選んでください。" }[language()] : item.range ? (item.kind === "route" ? c.travelCost : c.schoolCost) : c.unknown;
-            const meta = item.type ? `${c[item.type]} · ${item.cityText}` : duration;
-            const choose = item.kind === "school" && window.JSGStudyPlan ? `<button type="button" class="btn btn-primary study-select" data-study-school="${escapeHtml(item.id)}">${escapeHtml({ ru: "Выбрать для расчёта", en: "Use in my budget", jp: "費用計算に選ぶ" }[language()])}</button>` : "";
-            return `<article class="route-catalog-card"><h4>${escapeHtml(title)}</h4><p class="route-catalog-meta">${escapeHtml(meta)}</p><div class="route-catalog-price"><strong>${escapeHtml(cost)}</strong><p>${escapeHtml(costNote)}</p></div><ul>${reasons.map(reason => `<li>${escapeHtml(reason)}</li>`).join("")}</ul><div class="route-catalog-actions"><a class="btn btn-secondary" href="${escapeHtml(item.href)}">${escapeHtml(c.open)}</a>${choose}</div></article>`;
-        }).join("");
-        section.innerHTML = `<h3>${escapeHtml(selection.alternatives ? c.alternative : c.title)}</h3><p>${escapeHtml(!selection.items.length ? c[selection.mode] : selection.alternatives ? c.none : c.note)}</p><div class="route-catalog-grid">${cards}</div>`;
-        if (selection.mode === "study") section.querySelector("p").textContent = !selection.items.length
-            ? { ru: "В выбранном городе нет вариантов для этого учебного пути в нашем каталоге. Измени город или выбери школу вручную в настройках ниже. Другой город автоматически не подставляется.", en: "Our catalogue has no options for this study path in your city. Change the city or choose a school in the settings below. We do not substitute another city.", jp: "この都市には希望の進路に合う候補がカタログにありません。都市を変更するか、下の設定で学校を選んでください。都市を自動変更することはありません。" }[language()]
-            : { ru: "Варианты в выбранном городе и подходящем типе обучения. Это не рейтинг школ: при равных условиях порядок алфавитный. Стоимость, требования и набор уточняются отдельно. Выбери школу сам — в расчёт она попадёт только после твоего выбора.", en: "Options in your city and the suggested study category. This is not a school ranking; ties are alphabetical. Check fees, requirements and intake separately. You choose which school enters your budget.", jp: "希望都市と提案された進路の候補です。学校ランキングではなく、同条件では名前順です。費用・入学条件・募集は別途確認してください。費用計算に使う学校はご自身で選択します。" }[language()];
-        if (selection.mode === "travel" && !selection.alternatives) section.querySelector("p").textContent = {
-            ru: "Учитываем город, длительность и бюджет, затем интересы и сезонные ограничения. Это идеи поездки из каталога: цены и доступность на свои даты проверь перед бронированием.",
-            en: "We consider city, duration and budget, then interests and seasonal limits. These are catalogue trip ideas: confirm prices and availability for your dates before booking.",
-            jp: "都市・日数・予算に加え、興味や季節の条件を考慮した旅行案です。予約前に旅行日の料金と空き状況を確認してください。"
-        }[language()];
-        if (selection.mode === "work") section.querySelector("h3").textContent = copy().goalWork;
+        JSGRouteLanguages.mountResultCatalogue(section,{
+            language:language(),city:data.city,anyCity:copy().anyCity,workTitle:copy().goalWork,canChoose:Boolean(window.JSGStudyPlan),
+            navigation:JSGRouteLanguages.studyContext.fromAnswers(data),copy:c,
+            selection:{...selection,items:selection.items.map(item=>({...item,
+                ...(item.kind==="school"?{hasFees:Boolean(window.JSGSchoolFees?.list(item.schoolName,item.campusCity||undefined).length),media:window.JSGSchoolMedia?.get(item.schoolName,item.campusCity)}:{})
+            }))}
+        },{onChoose:selectStudySchool,busy:()=>accountSave.busy});
         (result.querySelector(".study-plan") || result.querySelector(".route-result-grid")).before(section);
     }
 
     function selectStudySchool(id) {
+        if(accountSave.busy||!studyController)return;
         studyController.selectSchool(id);
         if (studyController.selected()) flowController?.go(1);
     }
@@ -495,10 +472,9 @@
                     ...(cityChanged ? { city: state.city || copy().anyCity } : {})
                 });
                 if (cityChanged) {
-                    result.querySelector(".route-catalog")?.remove();
+                    const previousCatalog=result.querySelector(".route-catalog");JSGRouteLanguages.unmount(previousCatalog);previousCatalog?.remove();
                     renderCatalog({ ...currentAnswers, city: state.city.toLowerCase() || "any" });
                     refreshStudyLinks();
-                    result.querySelectorAll("[data-study-school]").forEach(button => button.addEventListener("click", () => selectStudySchool(button.dataset.studySchool)));
                 }
                 const stored = storeLocally(resultKey, currentAnswers);
                 storeLocally(draftKey, currentAnswers);
@@ -510,8 +486,8 @@
         }) || null;
         if (studyController) {
             currentAnswers = { ...data, studyPlan: JSON.parse(JSON.stringify(studyController.state())) };
-            result.querySelectorAll("[data-study-school]").forEach(button => button.addEventListener("click", () => selectStudySchool(button.dataset.studySchool)));
-            result.querySelectorAll(".study-config fieldset, .study-continuation fieldset, [data-study-school]").forEach(field => { field.disabled = accountSave.busy; });
+            result.querySelectorAll(".study-config fieldset, .study-continuation fieldset").forEach(field => { field.disabled = accountSave.busy; });
+            JSGRouteLanguages.resultCatalogueFor(result.querySelector(".route-catalog"))?.lock(accountSave.busy);
             compareController = window.JSGSchoolCompare?.mount(result, () => studyController.state(), (id, programme, amounts = {}) => {
                 if (accountSave.busy) return;
                 studyController.selectSchool(id);
@@ -708,7 +684,8 @@
         careerController?.update();
         compareController?.update();
         flowController?.update(currentAnswers);
-        result.querySelectorAll(".study-config fieldset, .study-continuation fieldset, [data-study-school]").forEach(field => { field.disabled = true; });
+        result.querySelectorAll(".study-config fieldset, .study-continuation fieldset").forEach(field => { field.disabled = true; });
+        JSGRouteLanguages.resultCatalogueFor(result.querySelector(".route-catalog"))?.lock(true);
         try {
             const outcome = await completion;
             saveFeedback.finish(outcome.status === "busy" ? "failed" : outcome.status, kind);
@@ -716,7 +693,8 @@
             saveFeedback.finish("failed");
         } finally {
             resetConfirmation.refresh();
-            result.querySelectorAll(".study-config fieldset, .study-continuation fieldset, [data-study-school]").forEach(field => { field.disabled = false; });
+            result.querySelectorAll(".study-config fieldset, .study-continuation fieldset").forEach(field => { field.disabled = false; });
+            JSGRouteLanguages.resultCatalogueFor(result.querySelector(".route-catalog"))?.lock(false);
             tripController?.update();
             workController?.update();
             updateWorkRegions();

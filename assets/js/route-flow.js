@@ -152,11 +152,7 @@
             basic.querySelector("legend").textContent = c.steps[stage];
             // Dynamic model output is re-created on edits; fold only the new nodes.
             root.JSGRouteLanguages.budgetReportFor(budget)?.fold(c.breakdown);
-            for (const card of result.querySelectorAll(".route-catalog-card")) {
-                if (card.querySelector(":scope > .flow-details")) continue;
-                const detail = fold(card.querySelector(".route-catalog-price"), c.more);
-                if (detail) { const list = card.querySelector(":scope > ul"), link = card.querySelector(".route-catalog-actions > a"); if (list) detail.append(list); if (link) detail.append(link); }
-            }
+            root.JSGRouteLanguages.resultCatalogueFor(catalogue)?.fold(c.more);
             const receipt = result.querySelector(".study-quick-receipt");
             if (receipt?.querySelector(".tuition-amount") && !receipt.querySelector(".flow-details")) {
                 const extra = [...receipt.children].filter(el => el.tagName === "P" && !el.classList.contains("tuition-caution") && !el.classList.contains("tuition-important") && el !== receipt.querySelector("p"));

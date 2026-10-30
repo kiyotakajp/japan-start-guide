@@ -3,9 +3,9 @@
     "use strict";
     const views = new WeakMap();
     const copy = {
-        ru: { hint: "Выбери первый учебный этап своего пути. От этого зависят сроки и дальнейшие шаги.", photo: "Фото школы · источник ↗", selected: "Выбрано для расчёта ✓", question: "Вопросы?", help: "Посмотри гиды: документы, поступление и подготовка к жизни в Японии.", guide: "Перейти к гидам →", compare: "Выбери несколько школ, чтобы сравнить условия и стоимость." },
-        en: { hint: "Choose the first study stage of your journey. It shapes your dates and next steps.", photo: "School photo · source ↗", selected: "Selected for your budget ✓", question: "Questions?", help: "Explore the guides to documents, admission and preparing for life in Japan.", guide: "Explore the guides →", compare: "Choose a few schools to compare conditions and fees." },
-        jp: { hint: "最初の留学先を選びましょう。日程と次のステップにつながります。", photo: "学校写真・出典 ↗", selected: "費用計算に選択済み ✓", question: "疑問がありますか？", help: "書類・出願・日本での生活準備について、ガイドで確認できます。", guide: "ガイドを見る →", compare: "複数の学校を選び、条件や学費を比較できます。" }
+        ru: { hint: "Выбери первый учебный этап своего пути. От этого зависят сроки и дальнейшие шаги.", question: "Вопросы?", help: "Посмотри гиды: документы, поступление и подготовка к жизни в Японии.", guide: "Перейти к гидам →", compare: "Выбери несколько школ, чтобы сравнить условия и стоимость." },
+        en: { hint: "Choose the first study stage of your journey. It shapes your dates and next steps.", question: "Questions?", help: "Explore the guides to documents, admission and preparing for life in Japan.", guide: "Explore the guides →", compare: "Choose a few schools to compare conditions and fees." },
+        jp: { hint: "最初の留学先を選びましょう。日程と次のステップにつながります。", question: "疑問がありますか？", help: "書類・出願・日本での生活準備について、ガイドで確認できます。", guide: "ガイドを見る →", compare: "複数の学校を選び、条件や学費を比較できます。" }
     };
     const node = (tag, text, cls) => { const el = document.createElement(tag); if (text) el.textContent = text; if (cls) el.className = cls; return el; };
     function update(result, controller, language, answers) {
@@ -55,29 +55,7 @@
         picker.querySelector('[name="school"]')?.closest(".study-wide").classList.add("school-step-school");
         if (compare && !compare.querySelector(".school-compare-note")) compare.querySelector(":scope > summary").append(node("small", c.compare, "school-compare-note"));
         const state = controller.state();
-        const matches = root.JSGRouteMatcher.match({...answers, studyPlan:state, city:state.city?.toLowerCase() || "any"}, root.JSGGuideCatalog).items;
-        for (const card of catalogue?.querySelectorAll(".route-catalog-card") || []) {
-            const choose = card.querySelector("[data-study-school]"), item = matches.find(item => item.id === choose?.dataset.studySchool);
-            if (!item) continue;
-            const selected = state.confirmed && state.school === item.id;
-            card.classList.toggle("school-card-selected", selected);
-            choose.dataset.schoolChoiceLabel ||= choose.textContent;
-            choose.textContent = selected ? c.selected : choose.dataset.schoolChoiceLabel;
-            choose.setAttribute("aria-pressed", String(selected));
-            const reasons = card.querySelector(":scope > details > ul");
-            if (reasons) { reasons.classList.add("school-card-facts"); card.querySelector(".route-catalog-meta").after(reasons); }
-            if (card.querySelector(".school-card-photo")) continue;
-            // Exact campus only. Never substitute another school's building.
-            const media = root.JSGSchoolMedia?.get(item.schoolName, item.campusCity);
-            if (!media?.src) continue;
-            const figure = node("figure", "", "school-card-photo"), image = node("img"), caption = node("figcaption"), credit = node("a", media.author ? `${media.author} ↗` : c.photo);
-            image.src = media.src; image.alt = language === "ru" ? media.alt : `${item.schoolName} · ${item.campusCity}`;
-            image.width = 600; image.height = 330; image.loading = "lazy"; image.decoding = "async"; image.style.objectPosition = media.position || "center";
-            image.addEventListener("error", () => { figure.hidden = true; });
-            credit.href = media.source; credit.target = "_blank"; credit.rel = "noopener noreferrer"; caption.append(credit);
-            if (media.license && media.licenseUrl) { const license = node("a", media.license); license.href = media.licenseUrl; license.target = "_blank"; license.rel = "noopener noreferrer"; caption.append(" · ", license); }
-            figure.append(image, caption); card.prepend(figure);
-        }
+        root.JSGRouteLanguages.resultCatalogueFor(catalogue)?.view({schoolLayout:true,selected:state.school,confirmed:Boolean(state.confirmed)});
     }
     root.JSGJourneySchool = Object.freeze({ update });
 })(globalThis);

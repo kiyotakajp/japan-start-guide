@@ -60,20 +60,9 @@
             }
             const available = schools.filter(school => catalog.schoolCities(school).includes(city));
             selected = selected.filter(id => available.some(school => school.id === id)).slice(0, 3);
-            // Decorate newly rendered recommendation cards without duplicate listeners.
-            for (const action of result.querySelectorAll(".route-catalog [data-study-school]")) {
-                const id = action.dataset.studySchool;
-                let checkbox = action.parentElement.querySelector("[data-compare-school]");
-                if (!checkbox) {
-                    const label = node("label", undefined, "compare-check");
-                    checkbox = document.createElement("input"); checkbox.type = "checkbox"; checkbox.dataset.compareSchool = id;
-                    checkbox.setAttribute("aria-label", `${c.mark}: ${action.closest("article").querySelector("h4").textContent}`);
-                    checkbox.addEventListener("change", () => toggle(id, checkbox.checked));
-                    label.append(checkbox, node("span", c.mark)); action.parentElement.append(label);
-                }
-                checkbox.checked = selected.includes(id);
-                checkbox.disabled = !available.some(school => school.id === id) || selected.length >= 3 && !checkbox.checked;
-            }
+            root.JSGRouteLanguages.resultCatalogueFor(result.querySelector(".route-catalog"))?.comparison({
+                selected:[...selected],available:available.map(school=>school.id),label:c.mark
+            },toggle);
             host.replaceChildren();
             const title = node("h3", c.title); title.id = "schoolCompareTitle";
             host.append(title, node("p", c.intro), status);

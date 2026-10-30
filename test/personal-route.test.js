@@ -2673,7 +2673,7 @@ test("comparison requires two schools, limits selection to three and never chang
     const { document: d, window: w } = context;
     assert.equal(d.querySelector('#schoolCompare [data-compare-focus="open"]').disabled, true);
     const check = d.querySelector('[data-compare-school="language-10"]');
-    check.checked = true; check.dispatchEvent(new w.Event("change"));
+    check.click();
     addComparison(context, "language-0");
     assert.equal(d.querySelector('#schoolCompare [data-compare-focus="open"]').disabled, false);
     addComparison(context, "language-5");
