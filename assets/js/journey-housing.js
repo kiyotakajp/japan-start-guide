@@ -112,15 +112,22 @@
         host.dataset.housingCurrencyRoot="";host.setAttribute("aria-label",c.title);
         const facts=result.querySelector(".route-facts")?.closest("details");
         if(facts){facts.classList.add("housing-answers");const summary=facts.querySelector("summary"),label=node("span",summary.textContent);label.append(node("small",design.answers));summary.replaceChildren(icon("receipt"),label);}
-        const cards=node("div",undefined,"journey-housing-cards"),total=node("section",undefined,"journey-housing-total");host.append(cards,total);
-        const details=node("details"),summary=node("summary",c.basis);details.append(summary,node("p",c.method),node("p",c.movingNote),node("p",c.note));
-        for(const [title,url]of [[c.moveSource,source],[c.feesSource,"guide.html#rental-help"]]){const a=node("a",title);a.href=url;a.target="_blank";a.rel="noopener noreferrer";details.append(a);}
-        details.append(node("p",c.legacy));details.className="housing-method";host.append(details);
         const future=result.querySelector(".flow-future");
         // Every editor in this old wrapper belongs to Next stage now. Keeping its
         // outer frame on Housing would display an empty college/university box.
         future.dataset.flowAt=root.JSGJourneyNext?"2 3":"2";future.after(host);
         const report=node("details",undefined,"journey-housing-report"),reportBody=node("div");report.append(node("summary",c.grand),reportBody);result.querySelector("#route-overview").append(report);
+        const view=root.JSGRouteLanguages.mountJourneyHousing(host,reportBody,{
+            busy,
+            type(key,type){
+                if(busy()||!view.active()||!root.JSGJourneyPlan.calculate({...getAnswers(),studyPlan:controller.state()})?.housing.some(stage=>stage.key===key))return;
+                const latest=root.JSGJourneyPlan.normalize(getAnswers().journeyPlan);latest[key]={...latest[key],housing:type};notify(latest,c.title);update();
+            },
+            buffer(months){
+                if(busy()||!view.active()||!root.JSGJourneyPlan.calculate({...getAnswers(),studyPlan:controller.state()})?.housing.some(stage=>stage.key==="work"))return;
+                const latest=root.JSGJourneyPlan.normalize(getAnswers().journeyPlan);latest.work.months=months;notify(latest,c.title);update();
+            }
+        });
         result.querySelectorAll(".journey-home").forEach(el=>el.remove());
         const expenses=result.querySelector("[data-flow-expenses]");expenses.dataset.flowAt=String(root.JSGJourneyNext?.flow.plan??4);expenses.open=false;
         expenses.querySelector("summary").textContent=({ru:"Уточнить обучение, перелёт и остальные расходы",en:"Refine tuition, flights and other costs",jp:"学費・航空券・その他の費用を調整"})[language];
@@ -133,73 +140,27 @@
             const input=costs.querySelector('[name="continuation-transition"]');input.closest("label").firstChild.textContent=text;
             costs.querySelector(":scope > p").textContent=c.legacy;
             const confirm=node("button",({ru:"Подтвердить дополнительные расходы без переезда",en:"Confirm extras exclude moving",jp:"引越しを除く追加費用を確認"})[language],"btn btn-secondary");confirm.type="button";confirm.dataset.housingConfirmExtras="";input.after(confirm);
-            confirm.addEventListener("click",()=>{if(busy())return;input.dispatchEvent(new Event("change",{bubbles:true}));});
+            confirm.addEventListener("click",()=>{if(busy()||!view.active())return;input.dispatchEvent(new Event("change",{bubbles:true}));});
         }
-        let signature="";
         function update(){
+            if(!view.active())return;
             const answers={...getAnswers(),studyPlan:controller.state()},value=root.JSGJourneyPlan.calculate(answers);
             if(!value)return;
             const budget=result.querySelector(".study-budget");if(budget)root.JSGRouteBudget.render(budget,value.budget,language);
             const confirm=result.querySelector('[data-housing-confirm-extras]');if(confirm){confirm.hidden=answers.studyPlan.continuation?.transitionScope==="exams";confirm.disabled=busy();}
-            const sig=JSON.stringify([value.housing,busy(),value.path?.gapMonths]);if(sig===signature)return;signature=sig;cards.replaceChildren();
-            const money=n=>new Intl.NumberFormat(language==="jp"?"ja-JP":language==="en"?"en-US":"ru-RU",{style:"currency",currency:"JPY",maximumFractionDigits:0}).format(n);
-            const convert=(amount,caption)=>{
-                const button=node("button",design.convert,"housing-convert");button.type="button";button.disabled=busy();button.dataset.yen=amount;
-                button.setAttribute("aria-label",`${caption}: ${money(amount)} — ${design.convert}`);
-                button.addEventListener("click",()=>{if(!busy())root.dispatchEvent(new CustomEvent("jsg:convert-yen",{detail:{text:`${amount} JPY`,trigger:button}}));});return button;
-            };
-            for(const h of value.housing){
-                const article=node("article",undefined,"journey-housing-card");article.dataset.housingStage=h.key;
-                article.dataset.housingCity=h.city;
-                const index=value.housing.indexOf(h)+1,header=node("header",undefined,"housing-stage-header"),heading=node("div",undefined,"housing-stage-heading");
-                heading.append(node("h4",`${c.names[["first","second","work"].indexOf(h.key)]} — ${root.JSGGuideCatalog.cityLabel(h.city,language)}`),node("p",`${h.start||c.pending} → ${h.end||"—"} · ${h.months} ${c.months}`,"journey-period"));
-                const number=node("span",String(index).padStart(2,"0"),"housing-stage-number");number.setAttribute("aria-hidden","true");header.append(number,heading,node("span",`${design.stage} ${index}`,"housing-stage-badge"));article.append(header);
-                const label=node("label",c.type,"housing-type"),select=node("select");select.dataset.housingType=h.key;
-                for(const [i,type]of ["dorm","share","apartment"].entries())select.add(new Option(c.types[i],type));select.value=h.type;select.disabled=busy();label.append(select);article.append(label);
-                if(h.rentBasis==="osaka-dorm-plan"){const note=node("p",osakaDorm.label[language],"work-note housing-rent-note");note.dataset.housingRentNote="";article.append(note);}
-                select.addEventListener("change",()=>{if(busy())return;const latest=root.JSGJourneyPlan.normalize(getAnswers().journeyPlan);latest[h.key]={...latest[h.key],housing:select.value};notify(latest,c.title);update();host.querySelector(`[data-housing-type="${h.key}"]`)?.focus({preventScroll:true});});
-                const columns=node("div",undefined,"housing-cost-columns");
-                for(const keys of [["rent","utilities","management","monthly"],["setup","upfront","renewal","total"]]){
-                    const dl=node("dl",undefined,"housing-breakdown");
-                    for(const key of keys){
-                        const row=node("div",undefined,`housing-cost-row${["monthly","total"].includes(key)?" housing-cost-highlight":""}`);row.dataset.housingCost=key;
-                        const term=node("dt"),amount=node("dd");term.append(icon(({rent:"home",monthly:"calculator",total:"flower"})[key]||key),node("span",c[key]));
-                        amount.append(node("strong",money(h[key]),"housing-money"));if(!["monthly","total"].includes(key))amount.append(convert(h[key],c[key]));
-                        row.append(term,amount);dl.append(row);
-                    }
-                    columns.append(dl);
-                }
-                article.append(columns);
-                const basis=({ru:h.example?"Пример оператора, в том числе цена «от»; не подтверждённый тариф твоего общежития.":`${h.regional?"Региональный":"Общенациональный"} ориентир JASSO 2023 + плановый коэффициент типа жилья.`,en:h.example?"Operator example, possibly a starting rate; not your dormitory's confirmed quote.":`${h.regional?"Regional":"National"} JASSO 2023 reference with a planning factor.`,jp:h.example?"事業者の例・最低表示料金の場合があります。選択した寮の確定料金ではありません。":`JASSO 2023の${h.regional?"地域":"全国"}値＋計画係数。`})[language];
-                const sources=node("details",undefined,"housing-stage-source");sources.append(node("summary",c.basis),node("p",`${h.rentBasis==="osaka-dorm-plan"?osakaDorm.basis[language]:basis} · ${h.checked}`,"work-note"));
-                const a=node("a",c.source);a.href=h.source;a.target="_blank";a.rel="noopener noreferrer";sources.append(a);article.append(sources);
-                cards.append(article);
-                if(h.moving){
-                    const move=node("section",undefined,"housing-moving"),description=node("div",undefined,"housing-moving-copy");move.dataset.housingMove=h.key;
-                    const from=value.transitions.find(t=>t.stage===h.key)?.from||"";
-                    description.append(node("h4",`${c.move}: ${h.moving.total?`${root.JSGGuideCatalog.cityLabel(from,language)} → ${root.JSGGuideCatalog.cityLabel(h.city,language)}`:c.noMove}`));
-                    if(h.moving.total)description.append(node("p",`${c.shipment}: ${money(h.moving.shipment)} + ${c.ticket}: ${money(h.moving.ticket)}`));
-                    move.append(icon("truck"),description);
-                    if(h.moving.total){const price=node("div",undefined,"housing-moving-amount");price.append(node("strong",money(h.moving.total)),convert(h.moving.total,c.move));move.append(price);}
-                    cards.append(move);
-                }
-                if(h.key==="work"){
-                    const workNote=node("div",undefined,"housing-work-note");workNote.append(node("p",c.work,"work-note"));const extra=node("details");extra.append(node("summary",c.adjust));const buffer=node("label",c.period),input=node("select");input.dataset.housingBuffer="";
-                    for(const n of [1,3,6,12,24])input.add(new Option(`${n} ${c.months}`,n));input.value=h.months;input.disabled=busy();buffer.append(input);extra.append(buffer);workNote.append(extra);cards.append(workNote);
-                    input.addEventListener("change",()=>{if(busy())return;const latest=root.JSGJourneyPlan.normalize(getAnswers().journeyPlan);latest.work.months=Number(input.value);notify(latest,c.title);update();});
-                }
-            }
-            const incomplete=answers.studyPlan.continuation?.enabled&&!value.housing.some(h=>h.key==="second")||answers.careerPlan?.enabled&&!value.housing.some(h=>h.key==="work");
-            if(incomplete)cards.append(node("p",c.missing));
+            const incomplete=Boolean(answers.studyPlan.continuation?.enabled&&!value.housing.some(h=>h.key==="second")||answers.careerPlan?.enabled&&!value.housing.some(h=>h.key==="work"));
             const gap=value.path?.status==="ready"?value.path.gapMonths*value.housing[0].monthly:0;
-            if(gap)cards.append(node("p",`${c.gap}: ${value.path.gapMonths} ${c.months} · ${money(gap)}`));
             const totalAmount=value.housing.reduce((sum,h)=>sum+h.total+(h.moving?.total||0),0)+gap;
-            total.replaceChildren();const totalTop=node("div",undefined,"housing-total-top"),totalCopy=node("div");totalCopy.append(node("h4",design.housing),node("p",c.formula));totalTop.append(icon("calculator"),totalCopy);
-            const totalPrice=node("div",undefined,"housing-total-price");totalPrice.append(node("strong",value.overlap?root.JSGJourneyPlan.copy[language].overlap:`${incomplete||!value.datesReady?"≈ ":""}${money(totalAmount)}`));if(!value.overlap)totalPrice.append(convert(totalAmount,design.housing));totalTop.append(totalPrice);
-            const warning=node("aside",undefined,"housing-estimate-note"),warningCopy=node("div");warningCopy.append(node("strong",design.estimate),node("p",design.caution),node("small",c.note));warning.append(icon("info"),warningCopy);total.append(totalTop,warning);
-            const receipt=cards.cloneNode(true);receipt.querySelectorAll("label,details,button").forEach(el=>el.remove());
-            reportBody.replaceChildren(node("p",c.note),receipt,total.cloneNode(true),node("p",c.formula));
-            reportBody.querySelectorAll("button").forEach(el=>el.remove());
+            view.update({language,busy:busy(),copy:c,design,
+                incomplete,approximate:incomplete||!value.datesReady,overlap:value.overlap?root.JSGJourneyPlan.copy[language].overlap:null,total:totalAmount,
+                gap:gap?{months:value.path.gapMonths,amount:gap}:null,
+                sources:[{title:c.moveSource,href:source},{title:c.feesSource,href:"guide.html#rental-help"}],
+                stages:value.housing.map(h=>{
+                    const basis=({ru:h.example?"Пример оператора, в том числе цена «от»; не подтверждённый тариф твоего общежития.":`${h.regional?"Региональный":"Общенациональный"} ориентир JASSO 2023 + плановый коэффициент типа жилья.`,en:h.example?"Operator example, possibly a starting rate; not your dormitory's confirmed quote.":`${h.regional?"Regional":"National"} JASSO 2023 reference with a planning factor.`,jp:h.example?"事業者の例・最低表示料金の場合があります。選択した寮の確定料金ではありません。":`JASSO 2023の${h.regional?"地域":"全国"}値＋計画係数。`})[language];
+                    return {...h,cityLabel:root.JSGGuideCatalog.cityLabel(h.city,language),fromLabel:root.JSGGuideCatalog.cityLabel(value.transitions.find(t=>t.stage===h.key)?.from||"",language),
+                        basis:h.rentBasis==="osaka-dorm-plan"?osakaDorm.basis[language]:basis,note:h.rentBasis==="osaka-dorm-plan"?osakaDorm.label[language]:null};
+                })
+            });
         }
         update();return {update,element:host};
     }

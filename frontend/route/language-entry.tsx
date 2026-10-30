@@ -79,6 +79,9 @@ import type { SchoolComparisonActions } from './school-comparison';
 import { TuitionReceipt } from './TuitionReceipt';
 import { tuitionReceiptSchema, receiptDatesSchema, receiptPhoto } from './tuition-receipt';
 import type { TuitionReceiptData, TuitionReceiptView } from './tuition-receipt';
+import { JourneyHousing, JourneyHousingReport } from './JourneyHousing';
+import { journeyHousingSchema } from './journey-housing';
+import type { JourneyHousingData, JourneyHousingActions } from './journey-housing';
 import { WorkRegionPicker } from '../work/WorkRegionPicker';
 import { GuideLinks } from '../guide/GuideLinks';
 import type { PickerProps } from '../work/WorkRegionPicker';
@@ -109,6 +112,33 @@ export function unmount(host: Element | null) {
 interface ResultCatalogueBinding {
   view: (value: unknown) => boolean; fold: (label: string) => boolean; lock: (busy: boolean) => boolean;
   comparison: (value: unknown, onToggle: (id: string, checked: boolean) => void) => boolean;
+}
+interface JourneyHousingBinding { update: (value: unknown) => boolean; active: () => boolean }
+const journeyHousingRoots = new WeakMap<HTMLElement, JourneyHousingBinding>(), retiredHousing = new WeakSet<HTMLElement>();
+export function mountJourneyHousing(host: HTMLElement, report: HTMLElement, actions: JourneyHousingActions): JourneyHousingBinding {
+  if (retiredHousing.has(host) || retiredHousing.has(report)) return { update: () => false, active: () => false };
+  const existing = journeyHousingRoots.get(host); if (existing) return existing;
+  let data: JourneyHousingData | null = null, retired = false;
+  const active = () => !retired && host.isConnected && report.isConnected;
+  const live = () => active() && data !== null && !data.busy && !actions.busy();
+  const callbacks = {
+    type(stage: Parameters<JourneyHousingActions['type']>[0], type: Parameters<JourneyHousingActions['type']>[1]) {
+      if (live() && data!.stages.some(item => item.key === stage)) actions.type(stage, type);
+    },
+    buffer(months: Parameters<JourneyHousingActions['buffer']>[0]) { if (live() && data!.stages.some(stage => stage.key === 'work')) actions.buffer(months); },
+    convert(amount: number, trigger: HTMLButtonElement) {
+      if (live() && trigger.isConnected && host.contains(trigger) && !trigger.disabled) host.ownerDocument.defaultView?.dispatchEvent(new CustomEvent('jsg:convert-yen', { detail: { text: `${amount} JPY`, trigger } }));
+    },
+  };
+  for (const element of [host, report]) { element.dataset.summaryRoot = ''; element.dataset.journeyHousingRoot = ''; }
+  host.dataset.housingCurrencyRoot = '';
+  const retire = () => { retired = true; data = null; retiredHousing.add(host); retiredHousing.add(report); journeyHousingRoots.delete(host); };
+  rootCleanup.set(host, retire); rootCleanup.set(report, retire);
+  const binding: JourneyHousingBinding = {
+    active,
+    update(value) { if (!active()) return false; data = journeyHousingSchema.parse(value); render(host, <JourneyHousing data={data} actions={callbacks} />); render(report, <JourneyHousingReport data={data} />); return true; },
+  };
+  journeyHousingRoots.set(host, binding); return binding;
 }
 interface TuitionReceiptBinding {
   update: (value: unknown) => boolean; fold: (label: string) => boolean; dates: (value: unknown) => boolean;
