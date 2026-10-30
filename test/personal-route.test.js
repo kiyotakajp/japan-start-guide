@@ -2704,7 +2704,7 @@ test("comparison quotes the exact campus programme and transfers it without writ
     const { document: d, window: w } = context;
     d.querySelector('[data-compare-focus="open"]').click();
     let arc = d.querySelector('[data-comparison-school="language-10"]');
-    assert.equal(arc.querySelector("button").disabled, true);
+    assert.equal(arc.querySelector("[data-compare-choose]").disabled, true);
     setValue(w, arc.querySelector("select"), "arc-kyoto-culture");
     arc = d.querySelector('[data-comparison-school="language-10"]');
     const state = JSON.parse(w.localStorage.getItem("jsgPersonalRouteResultV1")).studyPlan;

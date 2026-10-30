@@ -73,6 +73,9 @@ import type { PlannerShellData, PlannerNotice } from './PlannerShell';
 import { ResultCatalogue } from './ResultCatalogue';
 import { resultCatalogueSchema, presentResultCatalogue, catalogueViewSchema, catalogueComparisonSchema } from './result-catalogue';
 import type { CatalogueView, CatalogueComparison } from './result-catalogue';
+import { SchoolComparison } from './SchoolComparison';
+import { schoolComparisonSchema, comparisonExpenses, comparisonCanChoose } from './school-comparison';
+import type { SchoolComparisonActions } from './school-comparison';
 import { WorkRegionPicker } from '../work/WorkRegionPicker';
 import { GuideLinks } from '../guide/GuideLinks';
 import type { PickerProps } from '../work/WorkRegionPicker';
@@ -103,6 +106,58 @@ export function unmount(host: Element | null) {
 interface ResultCatalogueBinding {
   view: (value: unknown) => boolean; fold: (label: string) => boolean; lock: (busy: boolean) => boolean;
   comparison: (value: unknown, onToggle: (id: string, checked: boolean) => void) => boolean;
+}
+interface SchoolComparisonBinding { update: (value: unknown) => boolean; active: () => boolean }
+const schoolComparisons = new WeakMap<HTMLElement, SchoolComparisonBinding>(), retiredComparisons = new WeakSet<HTMLElement>();
+export function mountSchoolComparison(host: HTMLElement, actions: SchoolComparisonActions): SchoolComparisonBinding {
+  if (retiredComparisons.has(host)) return { update: () => false, active: () => false };
+  const existing = schoolComparisons.get(host); if (existing) return existing;
+  let data: ReturnType<typeof schoolComparisonSchema.parse> | null = null, retired = false;
+  const live = () => !retired && host.isConnected && data !== null;
+  const callbacks = {
+    toggle(id: string, checked: boolean) {
+      if (live() && data!.available.some(school => school.id === id) && (!checked || data!.selected.includes(id) || data!.selected.length < 3)) actions.toggle(id, checked);
+    },
+    expand() { if (live() && data!.selected.length >= 2) actions.expand(); },
+    choose(id: string) {
+      const card = data?.cards.find(item => item.id === id);
+      if (live() && card && !data!.busy && !actions.busy() && comparisonCanChoose(card)) actions.choose(id);
+    },
+    terms() { if (live() && !actions.busy()) actions.terms(); },
+  };
+  function changed(event: Event) {
+    if (!live()) return;
+    const target = event.target;
+    if (!(target instanceof HTMLInputElement || target instanceof HTMLSelectElement) || target.disabled) return;
+    const key = target.dataset.compareFocus;
+    if (key === 'add' && target.value) callbacks.toggle(target.value, true);
+    else if (key?.startsWith('expense-')) {
+      const expense = comparisonExpenses.find(item => `expense-${item}` === key);
+      if (expense) actions.expense(expense, target.value);
+    } else if (key?.startsWith('programme-')) {
+      const card = data!.cards.find(item => `programme-${item.id}` === key);
+      if (card && (!target.value || card.options.some(option => option.id === target.value))) actions.programme(card.id, target.value);
+    }
+  }
+  host.dataset.summaryRoot = ''; host.dataset.schoolComparisonRoot = '';
+  host.addEventListener('change', changed);
+  rootCleanup.set(host, () => { retired = true; data = null; retiredComparisons.add(host); schoolComparisons.delete(host); host.removeEventListener('change', changed); });
+  const binding: SchoolComparisonBinding = {
+    active: () => !retired && host.isConnected,
+    update(value: unknown) {
+      if (retired) return false;
+      const focused = host.contains(host.ownerDocument.activeElement) ? host.ownerDocument.activeElement as HTMLElement : null;
+      data = schoolComparisonSchema.parse(value);
+      render(host, <SchoolComparison data={data} actions={callbacks} />);
+      if (focused && !focused.isConnected) {
+        const key = focused.dataset.compareFocus;
+        const fallback = [...host.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLButtonElement>('[data-compare-focus]')].find(field => field.dataset.compareFocus === key && !field.disabled) ?? host.querySelector<HTMLSelectElement>('[data-compare-focus="add"]');
+        fallback?.focus({ preventScroll: true });
+      }
+      return true;
+    },
+  };
+  schoolComparisons.set(host, binding); return binding;
 }
 const resultCatalogues = new WeakMap<HTMLElement, ResultCatalogueBinding>(), retiredResultCatalogues = new WeakSet<HTMLElement>();
 export const resultCatalogueFor = (host: Element | null) => host ? resultCatalogues.get(host as HTMLElement) ?? null : null;

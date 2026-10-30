@@ -30,169 +30,88 @@
     // Temporary comparison choices only; account data is written by the route's Save button.
     let city = null, selected = [], expanded = false;
     const programmes = new Map();
-    const node = (tag, value, className) => { const el = document.createElement(tag); if (value !== undefined) el.textContent = value; if (className) el.className = className; return el; };
     function mount(result, getState, choose, language, busy = () => false, schoolType = null) {
-        const c = copy[language] || copy.ru;
-        const catalog = root.JSGGuideCatalog;
+        const c = copy[language] || copy.ru, catalog = root.JSGGuideCatalog;
         const schools = root.JSGStudyPlan.schools(catalog).filter(school => !schoolType || school.type === schoolType);
-        const host = node("section", undefined, "school-compare"); host.id = "schoolCompare";
-        host.setAttribute("aria-labelledby", "schoolCompareTitle");
+        const host = document.createElement("section");
+        host.className = "school-compare"; host.id = "schoolCompare"; host.setAttribute("aria-labelledby", "schoolCompareTitle");
         result.querySelector(".study-plan").before(host);
-        const status = node("p", "", "compare-status"); status.setAttribute("role", "status");
+        let status = "";
+        const available = () => schools.filter(school => catalog.schoolCities(school).includes(getState().city));
+        const model = school => {
+            const state = getState(), amounts = expenses(state);
+            const options = [...root.JSGSchoolFees.list(school.name, state.city), ...(root.JSGSchoolProfiles?.options(school.name, state.city) || [])];
+            const optionId = options.some(option => option.id === programmes.get(school.id)) ? programmes.get(school.id) : "";
+            const option = options.find(item => item.id === optionId);
+            const quote = option?.reference ? root.JSGSchoolProfiles.quote(school.name, { ...state, feeOption: optionId }) : root.JSGSchoolFees.quote(school.name, { ...state, feeOption: optionId });
+            return { state, amounts, options, optionId, option, quote, calculation: estimate(state, amounts, quote) };
+        };
         function toggle(id, checked) {
+            if (!panel.active() || !available().some(school => school.id === id)) return;
             if (checked && !selected.includes(id)) {
-                if (selected.length >= 3) { status.textContent = c.limit; update(); return; }
+                if (selected.length >= 3) { status = c.limit; update(); return; }
                 selected.push(id);
             } else if (!checked) selected = selected.filter(key => key !== id);
-            status.textContent = "";
-            update();
+            status = ""; update();
+        }
+        const panel = root.JSGRouteLanguages.mountSchoolComparison(host, {
+            toggle, busy,
+            expand() { expanded = !expanded; update(); },
+            expense(key, value) { overrides[key] = value; update(); },
+            programme(id, value) { programmes.set(id, value); update(); },
+            terms() {
+                root.JSGRouteFlow?.go(1);
+                const field = result.querySelector("#study-months");
+                field?.scrollIntoView({ block: "center", behavior: "auto" }); field?.focus();
+            },
+            choose(id) {
+                const school = available().find(item => item.id === id);
+                if (busy() || !school || !selected.includes(id)) return;
+                // Re-read the exact current campus, programme, date and expenses.
+                const current = model(school);
+                if (current.options.length && !current.optionId || current.calculation.missing.some(key => key !== "tuition")) { update(); return; }
+                choose(id, current.option?.reference ? "" : current.optionId, { ...current.amounts });
+                status = current.option?.reference ? c.referenceSave : c.saved; update();
+            }
+        });
+        function projectCard(school) {
+            const { state, options, optionId, quote, calculation } = model(school);
+            const profile = root.JSGSchoolProfiles?.get(school.name, state.city);
+            const priced = ["available", "reference"].includes(quote.status);
+            return { id: school.id, name: catalog.campusName(school, state.city),
+                summary: profile?.summary ? profile.summary.text[language] || profile.summary.text.ru : null,
+                programme: optionId, options, quote, calculation, website: catalog.campusUrl(school, state.city),
+                receipt: !priced && root.JSGTuitionEstimate ? root.JSGTuitionEstimate.comparisonData(school, state.city, state.months, language) : null,
+                facts: ["summary", "fees", "requirements", "deadline", "housing"].map(key => {
+                    const entry = profile?.[key];
+                    return { key, text: entry ? entry.text[language] || entry.text.ru : c.unknown, source: entry?.source || null, checked: entry?.checked || null };
+                })
+            };
         }
         function update() {
-            const focus = host.contains(document.activeElement) ? document.activeElement.dataset.compareFocus : null;
+            if (!panel.active()) return;
             const state = getState();
             if (city !== state.city) {
-                if (city !== null && selected.length) status.textContent = c.reset;
+                if (city !== null && selected.length) status = c.reset;
                 city = state.city; selected = []; programmes.clear(); expanded = false; overrides = {}; previousExpenses = {};
             }
             for (const key of expenseKeys) {
                 if (Object.hasOwn(previousExpenses, key) && previousExpenses[key] !== state[key]) delete overrides[key];
                 previousExpenses[key] = state[key];
             }
-            const available = schools.filter(school => catalog.schoolCities(school).includes(city));
-            selected = selected.filter(id => available.some(school => school.id === id)).slice(0, 3);
+            const local = available(), amounts = expenses(state);
+            selected = selected.filter(id => local.some(school => school.id === id)).slice(0, 3);
             root.JSGRouteLanguages.resultCatalogueFor(result.querySelector(".route-catalog"))?.comparison({
-                selected:[...selected],available:available.map(school=>school.id),label:c.mark
-            },toggle);
-            host.replaceChildren();
-            const title = node("h3", c.title); title.id = "schoolCompareTitle";
-            host.append(title, node("p", c.intro), status);
-            if (!city) { host.append(node("p", c.city)); return; }
-            const controls = node("div", undefined, "compare-controls");
-            const label = node("label", c.add);
-            const add = document.createElement("select"); add.dataset.compareFocus = "add";
-            add.append(new Option(c.placeholder, ""));
-            for (const school of available.filter(school => !selected.includes(school.id))) add.append(new Option(catalog.campusName(school, city), school.id));
-            add.disabled = selected.length >= 3 || add.options.length === 1;
-            add.addEventListener("change", () => { if (add.value) toggle(add.value, true); });
-            label.append(add); controls.append(label);
-            const open = node("button", `${c.compare} · ${selected.length}/3`, "btn btn-secondary"); open.type = "button"; open.disabled = selected.length < 2; open.dataset.compareFocus = "open";
-            open.setAttribute("aria-expanded", String(expanded)); open.setAttribute("aria-controls", "schoolCompareGrid");
-            open.addEventListener("click", () => { expanded = !expanded; update(); });
-            controls.append(open); host.append(controls);
-            const chips = node("div", undefined, "compare-selected");
-            for (const id of selected) {
-                const school = available.find(item => item.id === id);
-                const remove = node("button", `${catalog.campusName(school, city)} ×`); remove.type = "button"; remove.dataset.compareFocus = `remove-${id}`;
-                remove.setAttribute("aria-label", `${c.remove}: ${catalog.campusName(school, city)}`);
-                remove.addEventListener("click", () => toggle(id, false)); chips.append(remove);
-            }
-            host.append(chips);
-            if (selected.length < 2) host.append(node("p", c.minimum));
-            const grid = node("div", undefined, "compare-grid"); grid.id = "schoolCompareGrid"; grid.hidden = !expanded || selected.length < 2;
-            if (expanded && selected.length >= 2) {
-                host.append(node("p", `${c.terms}: ${city} · ${state.start} · ${state.months} ${c.months}`, "compare-terms"));
-                const terms = node("button", c.change, "btn btn-secondary"); terms.type = "button";
-                terms.addEventListener("click", () => { root.JSGRouteFlow?.go(1); const field = result.querySelector("#study-months"); field.scrollIntoView({ block: "center", behavior: "auto" }); field.focus(); }); host.append(terms);
-                host.append(budgetControls(state));
-                for (const id of selected) grid.append(card(available.find(school => school.id === id), state));
-                host.append(node("p", c.review));
-            }
-            host.append(grid);
-            if (focus) ([...host.querySelectorAll("[data-compare-focus]")].find(el => el.dataset.compareFocus === focus && !el.disabled) || add).focus({ preventScroll: true });
+                selected: [...selected], available: local.map(school => school.id), label: c.mark
+            }, toggle);
+            panel.update({ language, copy: c, city: state.city, start: state.start, months: state.months, status, expanded, busy: busy(),
+                available: local.map(school => ({ id: school.id, name: catalog.campusName(school, state.city) })), selected: [...selected],
+                expenses: expenseKeys.map(key => ({ key, value: amounts[key], origin: Object.hasOwn(overrides, key) ? "ownValue" : state[key] === null || state[key] === undefined ? "sample" : "routeValue",
+                    invalid: numeric(amounts[key]) === null || key === "reserve" && Number(amounts[key]) > 100 })),
+                cards: city && expanded && selected.length >= 2 ? selected.map(id => projectCard(local.find(school => school.id === id))) : []
+            });
         }
-        function budgetControls(state) {
-            const box = node("fieldset", undefined, "compare-budget-controls");
-            box.append(node("legend", c.budgetTitle), node("p", c.budgetNote), node("p", c.defaults));
-            const fields = node("div", undefined, "compare-expenses");
-            const amounts = expenses(state);
-            for (const key of expenseKeys) {
-                const label = node("label", c[key]);
-                const input = document.createElement("input"); input.type = "number"; input.inputMode = "numeric"; input.min = "0"; input.max = key === "reserve" ? "100" : "100000000"; input.step = "1";
-                input.required = true; input.dataset.compareFocus = `expense-${key}`; input.value = amounts[key] ?? "";
-                input.setAttribute("aria-invalid", String(numeric(amounts[key]) === null || key === "reserve" && Number(amounts[key]) > 100));
-                input.addEventListener("change", () => { overrides[key] = input.value; update(); });
-                const hint = node("small", Object.hasOwn(overrides, key) ? c.ownValue : state[key] === null || state[key] === undefined ? c.sample : c.routeValue);
-                hint.id = `compare-hint-${key}`; input.setAttribute("aria-describedby", hint.id);
-                if (input.getAttribute("aria-invalid") === "true") hint.textContent = c.invalid;
-                label.append(input, hint); fields.append(label);
-            }
-            box.append(fields, node("p", c.extra));
-            const link = node("a", c.livingSource); link.href = "https://www.studyinjapan.go.jp/en/life/cost-of-living/"; link.target = "_blank"; link.rel = "noopener noreferrer";
-            box.append(link); return box;
-        }
-        function card(school, state) {
-            const article = node("article", undefined, "compare-card"); article.dataset.comparisonSchool = school.id;
-            const name = catalog.campusName(school, city);
-            article.append(node("h4", name), node("p", city, "compare-campus"));
-            const profile = root.JSGSchoolProfiles?.get(school.name, city);
-            if (profile?.summary) article.append(node("p", profile.summary.text[language] || profile.summary.text.ru, "compare-summary"));
-            const options = [...root.JSGSchoolFees.list(school.name, city), ...(root.JSGSchoolProfiles?.options(school.name, city) || [])];
-            let optionId = programmes.get(school.id) || "";
-            if (!options.some(option => option.id === optionId)) optionId = "";
-            const programmeLabel = node("label", c.programme);
-            const select = document.createElement("select"); select.dataset.compareFocus = `programme-${school.id}`;
-            select.setAttribute("aria-label", `${c.programme}: ${name}`);
-            select.append(new Option(options.length ? c.selectProgramme : c.unknown, ""));
-            for (const option of options) select.append(new Option(`${option.campus} · ${c[option.program]}`, option.id));
-            select.value = optionId; select.disabled = !options.length;
-            select.addEventListener("change", () => { programmes.set(school.id, select.value); update(); });
-            programmeLabel.append(select); article.append(programmeLabel);
-            const selectedOption = options.find(option => option.id === optionId);
-            const quote = selectedOption?.reference ? root.JSGSchoolProfiles.quote(school.name, { ...state, feeOption: optionId }) : root.JSGSchoolFees.quote(school.name, { ...state, feeOption: optionId });
-            const priced = ["available", "reference"].includes(quote.status);
-            if (selectedOption) {
-                const month = n => new Intl.DateTimeFormat(language === "jp" ? "ja" : language, { month: "short" }).format(new Date(2027, n - 1, 1));
-                article.append(node("p", `${c.schedules}: ${Object.entries(selectedOption.schedules).map(([duration, starts]) => `${duration} ${c.months}: ${starts.map(month).join(", ")}`).join("; ")}`));
-            }
-            const money = amount => new Intl.NumberFormat(language === "jp" ? "ja-JP" : language === "en" ? "en-US" : "ru-RU", { style: "currency", currency: "JPY", maximumFractionDigits: 0 }).format(amount);
-            const dl = document.createElement("dl");
-            const row = (label, content, className = "") => { const box = node("div", undefined, className); const value = node("dd"); if (typeof content === "string") value.textContent = content; else value.append(content); box.append(node("dt", label), value); dl.append(box); };
-            const amounts = expenses(state);
-            const calculation = estimate(state, amounts, quote);
-            const total = node("div", undefined, "compare-total");
-            total.append(node("span", calculation.budget ? quote.status === "reference" ? c.referenceTotal : c.total : c.partial), node("strong", calculation.budget ? `≈ ${money(calculation.budget.total)}` : "—"));
-            if (calculation.missing.length) total.append(node("p", c.missing + calculation.missing.map(key => c[key]).join(" · ")));
-            if (!priced) total.append(node("p", c.noTotal));
-            article.append(total);
-            row(quote.status === "reference" ? c.referencePrice : c.price, priced ? money(quote.total) : c.unknown, "compare-price");
-            if (calculation.budget) {
-                row(c.rentTotal, money(calculation.budget.rentTotal)); row(c.livingTotal, money(calculation.budget.livingTotal));
-                row(c.flight, money(Number(amounts.flight))); row(c.setup, money(Number(amounts.setup))); row(c.reserveTotal, money(calculation.budget.contingency));
-            }
-            row(c.included, priced ? quote.parts.map(([key]) => c[key]).join(" · ") : c.unknown);
-            if (!priced && root.JSGTuitionEstimate) {
-                const receipt = node("div", undefined, "compare-reference-receipt");
-                root.JSGTuitionEstimate.receipt(receipt, school, city, state.months, language);
-                receipt.querySelector(".institution-facts")?.remove();
-                article.append(receipt);
-            }
-            const details = node("details", undefined, "compare-school-details"); details.append(node("summary", c.details));
-            for (const key of ["summary", "fees", "requirements", "deadline", "housing"]) {
-                const entry = profile?.[key];
-                const section = node("section"); section.append(node("h5", key === "fees" ? c.price : c[key]), node("p", entry ? entry.text[language] || entry.text.ru : c.unknown));
-                if (entry) {
-                    const link = node("a", c.sourceFacts); link.href = entry.source; link.target = "_blank"; link.rel = "noopener noreferrer";
-                    section.append(link, node("small", `${c.factsChecked}: ${entry.checked}`));
-                }
-                details.append(section);
-            }
-            if (quote.option) {
-                const source = node("a", c.source); source.href = quote.option.source.url; source.target = "_blank"; source.rel = "noopener noreferrer";
-                row(c.source, source); row(c.checked, quote.option.source.checked);
-                row(c.coverage, quote.option.reference ? c.referenceCoverage : `${c[quote.option.source.scope]}: ${quote.option.source.from} → ${quote.option.source.until}`);
-            } else { row(c.source, c.unknown); row(c.checked, c.unknown); }
-            article.append(dl, details);
-            const explanation = quote.status === "reference" ? c.reference : quote.status === "available" ? (quote.estimatedMaterials ? c.bookNote : "") : !optionId && options.length ? c.selectProgramme : c[quote.status] || c.noProgramme;
-            article.append(node("p", explanation, "compare-explanation"));
-            const website = node("a", c.school); website.href = catalog.campusUrl(school, city); website.target = "_blank"; website.rel = "noopener noreferrer"; article.append(website);
-            const apply = node("button", selectedOption?.reference ? c.chooseReference : c.choose, "btn btn-primary"); apply.type = "button"; apply.dataset.compareChoose = school.id;
-            apply.disabled = busy() || options.length > 0 && !optionId || calculation.missing.some(key => key !== "tuition");
-            apply.addEventListener("click", () => { choose(school.id, selectedOption?.reference ? "" : optionId, { ...amounts }); status.textContent = selectedOption?.reference ? c.referenceSave : c.saved; });
-            article.append(apply);
-            return article;
-        }
-        update();
-        return { update };
+        update(); return { update };
     }
     root.JSGSchoolCompare = Object.freeze({ mount, estimate, reset() { city = null; selected = []; programmes.clear(); expanded = false; overrides = {}; previousExpenses = {}; } });
 })(globalThis);

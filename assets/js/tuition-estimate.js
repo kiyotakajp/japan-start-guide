@@ -92,5 +92,12 @@
         return { school: school.id, city: requestedCity || (locations.length === 1 ? locations[0] : ""),
             months: durations.includes(Number(query.get("quickMonths"))) ? Number(query.get("quickMonths")) : 12 };
     }
-    root.JSGTuitionEstimate = Object.freeze({ get, receipt, readRequest });
+    // Data-only handoff for React comparison receipts; no DOM or substitute campus.
+    function comparisonData(school, city, months, language) {
+        const record = root.JSGInstitutionData?.get(school.name, city);
+        return { name: root.JSGGuideCatalog.campusName(school, city), months, website: root.JSGGuideCatalog.campusUrl(school, city),
+            copy: copy[language] || copy.ru, estimate: get(school.name, city, months),
+            record: record ? { source: record.source, fees: record.fees.text[language] || record.fees.text.ru } : null };
+    }
+    root.JSGTuitionEstimate = Object.freeze({ get, receipt, readRequest, comparisonData });
 })(globalThis);
