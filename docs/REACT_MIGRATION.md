@@ -74,6 +74,16 @@ forwards its four compatibility exports. Repeated mounts reuse the controller;
 retired content cannot be revived by stale callbacks. This does not replace the
 remaining planner/result assembly, calculators or catalogue data with new models.
 
+Result change orchestration now lives in `result-coordinator.ts`: validated begin,
+existing preference/model normalization, explicit preparation/work proposals,
+confirmed study/career/journey edits, trip/work commits, two-key browser persistence
+and one-time entry-hint consumption. It borrows the host's canonical answer reference
+through narrow ports rather than creating another answer store. A session generation
+retires pending changes on replacement/reset/teardown; real account locks still apply.
+Model calculations and JSON keys/formats are unchanged. The surrounding native
+controller mounting, layout/focus projection and recommendation copy remain in the
+legacy host; this is not yet a whole-planner single-root migration.
+
 The existing CSS is deliberately reused: this is a behavior-preserving migration,
 not a redesign. `frontend/react.css` only handles the root layout and React hidden states.
 Legacy `index.html` and `services.html` remain migration references for parity tests

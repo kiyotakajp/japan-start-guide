@@ -1,4 +1,7 @@
 import { createRoot } from 'react-dom/client';
+import { createResultCoordinator as resultCoordinator } from './result-coordinator';
+import type { ResultCoordinatorModels, ResultCoordinatorPorts } from './result-coordinator';
+export function createResultCoordinator(ports: ResultCoordinatorPorts) { return resultCoordinator(ports, globalThis as unknown as ResultCoordinatorModels); }
 import { mountQuizAdapter } from './quiz-adapter';
 import type { QuizActions as RouteQuizActions, QuizGoalCopy } from './quiz-adapter';
 import { selectedQuizSchool as quizSchool, selectedQuizInstitution as quizInstitution } from './quiz-models';

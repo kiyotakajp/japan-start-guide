@@ -113,9 +113,17 @@
     let workController = null;
     let impactController = null;
     let updateWorkRegions = () => {};
+    const resultCoordinator = JSGRouteLanguages.createResultCoordinator({
+        valid: validAnswers, live: () => result.isConnected, busy: () => accountSave.busy,
+        read: () => currentAnswers, commit: value => { currentAnswers = value; },
+        preview: () => impactController?.current() || null, change: changePlan,
+        before: () => { impactController?.destroy(); impactController = null; },
+        feedback: saveFeedback, write: storeLocally, href: () => location.href,
+        replaceURL: path => history.replaceState(null, "", path)
+    });
     const nativeFields=JSGRouteLanguages.mountQuestionnaireFields(form,questionnaireFieldsData(copy().budgetLabel));
     const shell=JSGRouteLanguages.mountPlannerShell(form,result,shellData(),{
-        onContinue:()=>boot.continueLocal(),onReady:()=>quiz.render(),onRetire:()=>{boot.destroy();questionnaire.destroy();}
+        onContinue:()=>boot.continueLocal(),onReady:()=>quiz.render(),onRetire:()=>{resultCoordinator.invalidate();boot.destroy();questionnaire.destroy();}
     });
     const quiz = window.JSGRouteQuiz.mount(form, language, () => copy(), {
         canEdit:()=>!accountSave.busy,
@@ -371,30 +379,22 @@
     }
 
     function changePlan(next, commit) {
-        const apply = () => { commit(); impactController?.remember(); };
+        const apply = () => { if (commit() !== false) impactController?.remember(); };
         if (!impactController?.request(next, apply)) apply();
     }
 
     function renderResult(data, persist = true) {
-        if (!validAnswers(data)) return;
-        impactController?.destroy(); impactController = null;
-        // Feedback survives locale/DOM replacement, but changed answers invalidate the receipt.
-        if (persist || saveFeedback.snapshot().goal !== data.goal) saveFeedback.reset(data.goal);
-        else saveFeedback.localize();
+        const session = resultCoordinator.begin(data, persist);
+        if (!session) return;
         const tripStep = data.goal === "travel" ? Number(result.querySelector(".trip-plan")?.dataset.tripStep) : null;
         const workStep = data.goal === "work" ? Number(result.querySelector(".work-plan")?.dataset.workStep) : null;
-        data = { ...data, ...JSGRouteLanguages.normalize(data), ...JSGWorkGuide.normalize(data.goal === "work" ? data : {}) };
-        const englishRoute = JSGRouteLanguages.exploresEnglish(data);
-        const studyChoice = JSGRouteLanguages.needsStudyChoice(data, JSGRouteMatcher.languagePath(data));
-        if (englishRoute || studyChoice) delete data.studyPlan;
-        if(data.goal==="study"){data.careerPlan=JSGStudyCareer.normalize(data.careerPlan);if(window.JSGJourneyPlan)data.journeyPlan=JSGJourneyPlan.normalize(data.journeyPlan);}
-        else delete data.careerPlan;
+        data = session.data;
+        const { englishRoute, studyChoice } = session;
         flowController = null;
         tripController = null;
         workController = null;
         updateWorkRegions = () => {};
         careerController = null;
-        currentAnswers = data;
         const c = copy();
         const rec = recommendation(data);
         const source = officialSource(data.goal);
@@ -417,20 +417,16 @@
             const advice = document.createElement("section"); advice.className = "route-path-advice";
             result.querySelector(".route-facts").after(advice);
             JSGRoutePath.panel(advice, data, language(), value => {
-                if (accountSave.busy) return;
-                if (value === "school" && JSGRouteMatcher.languagePath(currentAnswers)) {
+                const action = session.preparation(value);
+                if (!action) return;
+                if (action.kind === "inspect") {
                     flowController?.go(0);
                     result.querySelector(".route-catalog")?.scrollIntoView({ block: "start", behavior: "auto" });
                     result.querySelector("[data-study-school]")?.focus({ preventScroll: true });
                     return;
                 }
-                if (value === "skip" && currentAnswers.languagePath === "skip") return;
                 window.JSGSchoolCompare?.reset();
-                const next = { ...currentAnswers, languagePath: value };
-                if (value === "skip" && next.studyTarget === "language") next.studyTarget = "undecided";
-                // A changed preparation path requires a new explicit school choice.
-                delete next.studyPlan;
-                delete next.languageSchool;
+                const next = action.answers;
                 form.elements.languageSchool.value = "";
                 form.elements.languagePath.value = value;
                 form.elements.studyTarget.value = next.studyTarget || "undecided";
@@ -440,30 +436,9 @@
         }
         renderCatalog(data);
         compareController = null;
-        let previousJourneyHomes = data.studyPlan ? [data.studyPlan.residenceCity||data.studyPlan.city,data.studyPlan.continuation?.city] : [];
         studyController = !englishRoute && !studyChoice && window.JSGStudyPlan?.mount(result, data, language(), (state, message, storageError) => {
-            const previous = impactController?.current() || currentAnswers;
-            const cityChanged = currentAnswers.studyPlan?.city !== state.city;
-            const dateChanged = currentAnswers.studyPlan?.start !== state.start;
-            let next = { ...previous, studyPlan: state };
-            const homes=[state.residenceCity||state.city,state.continuation?.city];
-            if(data.goal==="study"&&window.JSGJourneyPlan){
-                const journeyPlan=JSGJourneyPlan.normalize(previous.journeyPlan);
-                if(previousJourneyHomes.length && homes[0]!==previousJourneyHomes[0]){journeyPlan.second.moving=null;if(!state.continuation?.enabled)journeyPlan.work.moving=null;}
-                if(previousJourneyHomes.length && homes[1]!==previousJourneyHomes[1]){
-                    journeyPlan.second.moving=null;journeyPlan.work.moving=null;
-                    if(!journeyPlan.second.city)journeyPlan.second.setup=null;
-                }
-                next={...next,journeyPlan};
-            }
-            if (dateChanged) { next.targetDate = state.start; next.targetUnknown = !state.start; }
-            // Controllers keep editable nested objects; committed answers must not share them.
-            next = JSON.parse(JSON.stringify(next));
-            changePlan(next, () => {
-                currentAnswers = next; previousJourneyHomes=homes;
-                if (dateChanged) {
-                    form.elements.targetDate.value = state.start;
-                }
+            session.study(state, { saved: message, storage: storageError }, ({ state, cityChanged, dateChanged }) => {
+                if (dateChanged) form.elements.targetDate.value = state.start;
                 if (dateChanged || cityChanged) introduction.updateFacts({
                     ...(dateChanged ? { date: dateLabel(state.start) } : {}),
                     ...(cityChanged ? { city: state.city || copy().anyCity } : {})
@@ -473,16 +448,14 @@
                     renderCatalog({ ...currentAnswers, city: state.city.toLowerCase() || "any" });
                     refreshStudyLinks();
                 }
-                const stored = storeLocally(resultKey, currentAnswers);
-                storeLocally(draftKey, currentAnswers);
-                saveFeedback.dirty(stored ? message : storageError, stored);
+            }, () => {
                 compareController?.update();
                 careerController?.update();
                 flowController?.update(currentAnswers);
             });
         }) || null;
         if (studyController) {
-            currentAnswers = { ...data, studyPlan: JSON.parse(JSON.stringify(studyController.state())) };
+            session.adoptStudy(studyController.state());
             result.querySelectorAll(".study-config fieldset, .study-continuation fieldset").forEach(field => { field.disabled = accountSave.busy; });
             JSGRouteLanguages.resultCatalogueFor(result.querySelector(".route-catalog"))?.lock(accountSave.busy);
             compareController = window.JSGSchoolCompare?.mount(result, () => studyController.state(), (id, programme, amounts = {}) => {
@@ -508,14 +481,16 @@
         } : studyChoice ? { kind: "choice", language: language() } : { kind: "none" }, {
             editable: () => !accountSave.busy,
             onJapanese() {
-                if (accountSave.busy) return;
+                const next = session.preferences({ studyTeaching: 'japanese', languagePath: '' });
+                if (!next) return;
                 form.elements.studyTeaching.value = 'japanese'; form.elements.languagePath.value = '';
-                renderResult({ ...currentAnswers, studyTeaching: 'japanese', languagePath: '' });
+                renderResult(next);
             },
             onChoose(value) {
-                if (accountSave.busy) return;
+                const next = session.preferences({ studyTarget: value });
+                if (!next) return;
                 form.elements.studyTarget.value = value;
-                renderResult({ ...currentAnswers, studyTarget: value });
+                renderResult(next);
                 result.querySelector('#study-school')?.focus();
             }
         });
@@ -525,11 +500,9 @@
             result.classList.remove("route-guided", "route-calm"); delete result.dataset.flowStage;
             window.JSGRouteFlow?.reset();
             tripController = JSGTripPlan.mount(result, currentAnswers, language(), (state, message, storageError) => {
-                currentAnswers = { ...currentAnswers, tripPlan: state };
-                const stored = storeLocally(resultKey, currentAnswers); storeLocally(draftKey, currentAnswers);
-                saveFeedback.dirty(stored ? message : storageError, stored);
+                session.plan("tripPlan", state, { saved: message, storage: storageError });
             }, () => accountSave.busy, tripStep);
-            currentAnswers = { ...currentAnswers, tripPlan: tripController.state() };
+            session.adopt("tripPlan", tripController.state());
             flowController = tripController;
         } else if (data.goal === "work" && !studyController && window.JSGWorkPlan) {
             result.classList.remove("route-guided", "route-calm"); delete result.dataset.flowStage;
@@ -539,12 +512,7 @@
             window.JSGRouteFlow?.reset();
             flowController = JSGRouteFlow.mount(result, null, language(), () => accountSave.busy, currentAnswers);
         } else flowController = window.JSGRouteFlow?.mount(result, studyController, language(), () => accountSave.busy, currentAnswers, (studyPlan, message) => {
-            if (accountSave.busy) return;
-            const next = { ...currentAnswers, studyPlan };
-            if (studyPlan.start !== currentAnswers.studyPlan.start) {
-                next.targetDate = studyPlan.start; next.targetUnknown = false;
-            }
-            changePlan(next,()=>{
+            session.alternative(studyPlan, next => {
                 form.elements.targetDate.value = next.targetDate;
                 renderResult(next);
                 flowController?.go(flowController?.finalStage??2);
@@ -553,64 +521,48 @@
             });
         }) || null;
         careerController=JSGStudyCareer.mount(result,studyController,()=>currentAnswers,language(),careerPlan=>{
-            if(accountSave.busy)return;
-            const previous=impactController?.current()||currentAnswers;
-            let next={...previous,careerPlan:JSGStudyCareer.normalize(careerPlan)};
-            if(window.JSGJourneyPlan&&previous.careerPlan?.city!==careerPlan.city){
-                const journeyPlan=JSGJourneyPlan.normalize(previous.journeyPlan);
-                journeyPlan.work={...journeyPlan.work,city:"",rent:null,setup:null,moving:null};
-                next={...next,journeyPlan};
-            }
-            changePlan(next,()=>{
-                currentAnswers=JSON.parse(JSON.stringify(next));
-                const stored=storeLocally(resultKey,currentAnswers);storeLocally(draftKey,currentAnswers);
-                saveFeedback.dirty(JSGStudyCareer.copy[language()][stored?"saved":"storage"], stored);
+            const c = JSGStudyCareer.copy[language()];
+            session.career(careerPlan, { saved: c.saved, storage: c.storage }, () => {
                 careerController?.update();
                 flowController?.update(currentAnswers);
             });
         },()=>accountSave.busy);
         if(window.JSGJourneyPlan&&studyController&&data.goal==="study"){
             const journey=JSGJourneyPlan.mount(result,studyController,()=>currentAnswers,language(),(journeyPlan,message)=>{
-                if(accountSave.busy)return;
-                const next={...(impactController?.current()||currentAnswers),journeyPlan};
-                changePlan(next,()=>{
-                    currentAnswers=JSON.parse(JSON.stringify(next));
-                    const stored=storeLocally(resultKey,currentAnswers);storeLocally(draftKey,currentAnswers);
-                    saveFeedback.dirty(stored?message:JSGStudyCareer.copy[language()].storage, stored);
+                session.journey(journeyPlan, { saved: message, storage: JSGStudyCareer.copy[language()].storage }, () => {
                     flowController?.update(currentAnswers);
                 });
             },()=>accountSave.busy);
             flowController?.attachJourney?.(journey);
         }
         JSGWorkGuide.mount(result, currentAnswers, language(), patch => {
-            if (accountSave.busy) return;
-            const next = {...currentAnswers, ...patch};
-            // Changing the career destination must not erase an explicitly
-            // chosen language school, dates or manually entered costs.
-            const work = JSGWorkGuide.normalize(next);
-            form.elements.workTarget.value = work.workTarget; form.elements.workSector.value = work.workSector;
+            const next = session.workChoice(patch);
+            if (!next) return;
+            form.elements.workTarget.value = next.workTarget; form.elements.workSector.value = next.workSector;
             updateProfiles();
-            renderResult({...next, ...work});
+            renderResult(next);
             workController?.go(0);
             result.querySelector(".work-guide h3")?.focus();
         }, () => accountSave.busy);
         if (data.goal === "work" && !studyController && window.JSGWorkPlan) {
             workController = JSGWorkPlan.mount(result, currentAnswers, language(), (state, message, storageError) => {
-                currentAnswers = {...currentAnswers, workPlan: state};
-                const stored = storeLocally(resultKey, currentAnswers); storeLocally(draftKey, currentAnswers);
-                saveFeedback.dirty(stored ? message : storageError, stored);
+                session.plan("workPlan", state, { saved: message, storage: storageError });
             }, () => accountSave.busy, workStep);
-            currentAnswers = {...currentAnswers, workPlan: workController.state()};
+            session.adopt("workPlan", workController.state());
             flowController = workController;
         }
         // A worker who chooses language preparation still needs a future work city.
         // Keep that city in workPlan, never in the selected school/campus settings.
         if (data.goal === "work" && studyController) {
-            currentAnswers = {...currentAnswers,workPlan:JSGWorkBudget.normalize(currentAnswers.workPlan,{...currentAnswers,city:""})};
+            session.adopt("workPlan", JSGWorkBudget.normalize(currentAnswers.workPlan,{...currentAnswers,city:""}));
             const wrap=document.createElement("details");wrap.className="flow-details";wrap.dataset.flowAt="2";wrap.classList.toggle("flow-off",result.dataset.flowStage!=="2");
             const heading=document.createElement("summary");heading.textContent={ru:"Где работать после языковой подготовки?",en:"Where to work after language preparation?",jp:"日本語学習後、どこで働く？"}[language()];
             const host=document.createElement("div");wrap.append(heading,host);result.querySelector(".route-result-actions").after(wrap);
-            const change=patch=>{if(accountSave.busy)return;currentAnswers={...currentAnswers,workPlan:JSGWorkBudget.normalize({...currentAnswers.workPlan,...patch})};const stored=storeLocally(resultKey,currentAnswers);storeLocally(draftKey,currentAnswers);saveFeedback.dirty(stored?copy().localSaved:JSGWorkPlan.copy[language()].storage,stored);updateWorkRegions();};
+            const change = patch => {
+                if (!session.active() || !currentAnswers) return;
+                session.plan("workPlan", JSGWorkBudget.normalize({ ...currentAnswers.workPlan, ...patch }),
+                    { saved: copy().localSaved, storage: JSGWorkPlan.copy[language()].storage }, updateWorkRegions);
+            };
             updateWorkRegions=()=>JSGRouteLanguages.workRegions(host,{
                 language:language(),value:currentAnswers.workPlan.regions,city:currentAnswers.workPlan.city,profile:currentAnswers,study:true,disabled:accountSave.busy,
                 rents:JSGHousingData.cities.flatMap(city=>JSGHousingData.get(city).examples).filter(item=>item.type==="apartment"&&item.high!==null).map(item=>({...item,area:item.area[{ru:0,en:1,jp:2}[language()]]})),
@@ -624,18 +576,7 @@
             const focus=[...result.querySelectorAll('[id], [name], [data-study-school]')].find(el=>trigger&&(trigger.id&&el.id===trigger.id||trigger.name&&el.getAttribute('name')===trigger.name||trigger.school&&el.dataset.studySchool===trigger.school));
             focus?.focus({preventScroll:true});
         },()=>accountSave.busy);
-        if (persist) {
-            const stored = storeLocally(resultKey, currentAnswers);
-            storeLocally(draftKey, currentAnswers);
-            if (!stored) saveFeedback.dirty(null, false);
-            // Consume an entry hint once a route has been built, so reloading
-            // a saved study route cannot force the visitor back to work.
-            const routeUrl = new URL(location.href);
-            routeUrl.searchParams.delete("work");
-            for (const key of ['mapCity', 'mapPath', 'mapTeaching', 'path', 'teaching', 'city', 'goal', 'preparation']) routeUrl.searchParams.delete(key);
-            routeUrl.hash = "result";
-            history.replaceState(null, "", routeUrl.pathname + routeUrl.search + routeUrl.hash);
-        }
+        session.finish();
         refreshStudyLinks();
     }
 
@@ -708,6 +649,7 @@
 
     function restart() {
         if (accountSave.busy) return;
+        resultCoordinator.invalidate();
         impactController?.destroy(); impactController = null;
         continueLocally();
         window.JSGRouteFlow?.reset(); flowController = null;
