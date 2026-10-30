@@ -398,8 +398,6 @@
         const c = copy();
         const rec = recommendation(data);
         const source = officialSource(data.goal);
-        JSGRouteLanguages.unmount(result.querySelector('[data-language-programmes]'));
-        JSGRouteLanguages.unmount(result.querySelector('[data-study-choice]'));
         result.classList.remove('route-short-result');
         const introduction = JSGRouteLanguages.mountResultShell(result, { introduction: {
             language: language(), copy: c, recommendation: rec, source,
@@ -504,25 +502,23 @@
                 flowController?.go(1);
             }, language(), () => accountSave.busy, JSGRouteMatcher.languagePath(data) ? "language" : data.languagePath === "skip" || ["college", "university"].includes(data.studyTarget) ? JSGRouteMatcher.studyType(data) : null) || null;
         }
-        if (englishRoute) {
-            const host = document.createElement('div'); host.dataset.languageProgrammes = '';
-            result.querySelector('.route-result-grid').before(host);
-            JSGRouteLanguages.programmes(host, data, language(), JSGEnglishPrograms.programmes, Object.fromEntries(JSGStudyPlan.schools(JSGGuideCatalog).map(s => [s.id, s.name])), () => {
+        introduction.studyOptions(englishRoute ? {
+            kind: "english", language: language(), answers: data, catalogue: JSGEnglishPrograms.programmes,
+            schoolNames: Object.fromEntries(JSGStudyPlan.schools(JSGGuideCatalog).map(s => [s.id, s.name]))
+        } : studyChoice ? { kind: "choice", language: language() } : { kind: "none" }, {
+            editable: () => !accountSave.busy,
+            onJapanese() {
                 if (accountSave.busy) return;
                 form.elements.studyTeaching.value = 'japanese'; form.elements.languagePath.value = '';
                 renderResult({ ...currentAnswers, studyTeaching: 'japanese', languagePath: '' });
-            });
-        }
-        if (studyChoice) {
-            const host = document.createElement('div'); host.dataset.studyChoice = '';
-            result.querySelector('.route-result-grid').before(host);
-            JSGRouteLanguages.studyChoice(host, language(), value => {
+            },
+            onChoose(value) {
                 if (accountSave.busy) return;
                 form.elements.studyTarget.value = value;
                 renderResult({ ...currentAnswers, studyTarget: value });
                 result.querySelector('#study-school')?.focus();
-            });
-        }
+            }
+        });
         document.querySelector(".route-progress-wrap").hidden = true;
         result.hidden = false;
         if (data.goal === "travel" && window.JSGTripPlan) {
@@ -721,8 +717,6 @@
         currentAnswers = null;
         updateWorkRegions = () => {};
         result.hidden = true;
-        JSGRouteLanguages.unmount(result.querySelector('[data-language-programmes]'));
-        JSGRouteLanguages.unmount(result.querySelector('[data-study-choice]'));
         JSGRouteLanguages.unmountSummaries(result);
         result.replaceChildren();
         form.hidden = false;

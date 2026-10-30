@@ -53,6 +53,9 @@ import { ResultSummary, resultCopy } from './result-summary';
 import type { ResultSummaryProps } from './result-summary';
 import { resultIntroductionSchema } from './ResultIntroduction';
 import { resultShellSchema } from './ResultShell';
+import { ResultStudyOptions } from './ResultStudyOptions';
+import { presentStudyOptions } from './result-study-options';
+export { matchingProgrammes } from './result-study-options';
 import { bindResultShell, resultShellFor } from './result-shell-binding';
 import type { ResultSaveActions } from './result-shell-binding';
 import { SidebarSaveControls, saveControlsSchema, sidebarSaveSchema } from './SaveControls';
@@ -776,25 +779,10 @@ export function educationNotice(host: HTMLElement, answers: EducationAnswers, la
   host.dataset.educationRoot = '';
   render(host, <EducationNotice answers={answers} language={language} onAction={onAction} />);
 }
+// Compatibility entry points for older planner callers; the current page uses ResultShell's portal.
 export function studyChoice(host: HTMLElement, lang: Language, onChoose: (value: 'college' | 'university') => void) {
-  const c = profileCopy[lang];
-  render(host, <section className="route-catalog" aria-labelledby="route-study-choice-title">
-    <h3 id="route-study-choice-title">{c.chooseTitle}</h3><p>{c.chooseText}</p>
-    <div className="route-catalog-actions">{(['college', 'university'] as const).map(value =>
-      <button key={value} type="button" className="btn btn-secondary" data-study-target={value} onClick={() => onChoose(value)}>{c[value]}</button>
-    )}</div>
-  </section>);
-}
-const safeLink = z.string().url().refine(value => new URL(value).protocol === 'https:');
-const programmeSchema = z.object({ id: z.string(), schoolId: z.string(), name: z.string(), cities: z.array(z.string()),
-  summary: z.object({ ru: z.string(), en: z.string(), jp: z.string() }), admissions: safeLink,
-  teaching: z.literal('english'), degree: z.literal('bachelor') });
-export function matchingProgrammes(value: unknown, answers: Answers) {
-  if (!Array.isArray(value) || !considersEnglish(answers) || answers.studyTarget === 'college') return [];
-  return value.flatMap((item: unknown) => {
-    const parsed = programmeSchema.safeParse(item);
-    return parsed.success && (answers.city === 'any' || parsed.data.cities.some(city => city.toLowerCase() === answers.city)) ? [parsed.data] : [];
-  });
+  host.dataset.summaryRoot = '';
+  render(host, <ResultStudyOptions data={{ kind: 'choice', language: lang }} disabled={false} onChoose={onChoose} onJapanese={() => {}} />);
 }
 export function recommendation(answers: Answers, lang: Language) {
   const c = copy[lang];
@@ -803,23 +791,7 @@ export function recommendation(answers: Answers, lang: Language) {
     [[c.map, 'map.html'], [c.admissions, 'https://www.studyinjapan.go.jp/en/planning/learn-about-schools/universities/'], [c.feesAction, '#route-english-title']]];
 }
 export function programmes(host: HTMLElement, answers: Answers, lang: Language, catalogue: unknown, schoolNames: Record<string, string>, onJapanese: () => void) {
-  const c = copy[lang], matches = matchingProgrammes(catalogue, answers);
-  const card = (item: typeof matches[number]) => <article className="route-catalog-card" key={item.id} data-english-programme={item.id}>
-    <p className="route-catalog-meta">{schoolNames[item.schoolId] ?? item.schoolId} · {item.cities.join(' · ')}</p>
-    <h4>{item.name}</h4><p>{item.summary[lang]}</p>
-    <a className="btn btn-secondary" href={item.admissions} target="_blank" rel="noopener noreferrer">{c.admissions}</a>
-  </article>;
-  render(host, <section className="route-catalog" aria-labelledby="route-english-title">
-    <h3 id="route-english-title">{c.programmes}</h3><p>{c.scope}</p>
-    <details className="flow-details"><summary>{c.saved}</summary><dl>{(['japanese', 'english', 'studyTeaching'] as const).map(field =>
-      <div key={field}><dt>{c.questions[field][0]}</dt><dd>{c.options[field].find(([value]) => value === answers[field])?.[1] ?? c.options[field].at(-1)?.[1]}</dd></div>
-    )}</dl></details>
-    {normalize(answers).studyTeaching === 'both' && <p>{c.both}</p>}
-    <p>{c.fees}</p>
-    {matches.length ? <div className="route-catalog-grid">{matches.slice(0, 3).map(card)}</div> : <p role="status">{c.empty}</p>}
-    {matches.length > 3 && <details className="flow-details"><summary>{c.more} · {matches.length - 3}</summary><div className="route-catalog-grid">{matches.slice(3).map(card)}</div></details>}
-    <div className="route-catalog-actions"><a className="btn btn-secondary" href={studyContext.mapUrl(studyContext.fromAnswers(answers))}>{c.map}</a>
-      {normalize(answers).studyTeaching === 'both' && <button type="button" className="btn btn-secondary" onClick={onJapanese}>{c.japanese}</button>}
-    </div>
-  </section>);
+  const data = presentStudyOptions({ kind: 'english', language: lang, answers, catalogue, schoolNames });
+  host.dataset.summaryRoot = '';
+  render(host, <ResultStudyOptions data={data} disabled={false} onChoose={() => {}} onJapanese={onJapanese} />);
 }

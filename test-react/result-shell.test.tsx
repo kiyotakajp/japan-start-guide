@@ -71,3 +71,31 @@ test('retirement unsubscribes the cohort, clears every portal and invalidates st
   assert.equal(f.binding.updateFacts({ city: 'Late' }), false); assert.equal(f.binding.attachSave(f.tracked, save(), { onSave() {}, onRestart() {} }), null); assert.equal(f.binding.saving(), null);
   assert.deepEqual(f.calls, []); assert.equal(f.roots.size, 0); assert.equal(f.container.querySelector('[data-save-route]'), null);
 });
+
+test('study options join the same root and subscription, validate atomically and preserve their host while switching modes', async t => {
+  const f = await fixture(t); f.attach(); let editable = true;
+  const actions = { editable: () => editable, onChoose: (value: string) => { f.calls.push(value); }, onJapanese: () => { f.calls.push('japanese'); } };
+  act(() => { f.binding.studyOptions({ kind: 'choice', language: 'en' }, actions); });
+  const host = f.container.querySelector<HTMLElement>('[data-result-study-options]')!, button = host.querySelector<HTMLButtonElement>('button')!, before = host.innerHTML;
+  assert.equal(f.roots.size, 1); assert.equal(f.subscriptions(), 1); assert.throws(() => f.binding.studyOptions({ kind: 'choice', language: 'jp' }, actions)); assert.equal(host.innerHTML, before);
+  editable = false; act(() => button.click()); assert.deepEqual(f.calls, []); editable = true;
+  act(() => button.click()); assert.deepEqual(f.calls, ['college']);
+  act(() => { f.feedback.begin(); button.dispatchEvent(new f.w.MouseEvent('click', { bubbles: true })); }); assert.deepEqual(f.calls, ['college']); assert.equal(button.disabled, true);
+  act(() => { f.feedback.finish('failed'); });
+  act(() => { f.binding.studyOptions({ kind: 'english', language: 'en', answers: { goal: 'study', studyTeaching: 'both', city: 'any' }, catalogue: [], schoolNames: {} }, actions); });
+  assert.equal(f.container.querySelector('[data-result-study-options]'), host); assert.equal(host.hasAttribute('data-study-choice'), false); assert.equal(host.hasAttribute('data-language-programmes'), true);
+  act(() => button.click()); assert.deepEqual(f.calls, ['college']);
+  act(() => host.querySelector<HTMLButtonElement>('button')!.click()); assert.deepEqual(f.calls, ['college','japanese']);
+  act(() => { f.binding.studyOptions({ kind: 'none' }, actions); }); assert.equal(host.isConnected, false); assert.equal(host.childNodes.length, 0); assert.equal(f.roots.size, 1);
+});
+test('study actions reject hidden, inert, inherited-disabled and retired targets, and retire with the result cohort', async t => {
+  const f = await fixture(t); f.attach();
+  const actions = { editable: () => true, onChoose: (value: string) => { f.calls.push(value); }, onJapanese() {} };
+  act(() => { f.binding.studyOptions({ kind: 'choice', language: 'en' }, actions); });
+  const host = f.container.querySelector<HTMLElement>('[data-study-choice]')!, button = host.querySelector<HTMLButtonElement>('button')!, fieldset = f.w.document.createElement('fieldset');
+  f.container.before(fieldset); fieldset.append(f.container);
+  for (const attr of ['hidden','inert']) { host.setAttribute(attr, ''); act(() => button.click()); host.removeAttribute(attr); }
+  fieldset.disabled = true; act(() => button.dispatchEvent(new f.w.MouseEvent('click', { bubbles: true }))); fieldset.disabled = false; assert.deepEqual(f.calls, []);
+  f.retire(); act(() => button.click()); assert.equal(host.childNodes.length, 0);
+  assert.equal(f.binding.studyOptions(null, actions), false); assert.deepEqual(f.calls, []);
+});
