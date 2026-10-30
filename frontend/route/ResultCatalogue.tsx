@@ -13,10 +13,11 @@ const Price = ({ card, currency }: { card: CatalogueCard; currency: string }) =>
 }}>{currency}</button>}</strong><p>{card.note}</p></div>;
 const Reasons = ({ card, school }: { card: CatalogueCard; school: boolean }) => <ul className={school ? 'school-card-facts' : undefined}>{card.reasons.map((reason, index) => <li key={index}>{reason}</li>)}</ul>;
 const Open = ({ card, label }: { card: CatalogueCard; label: string }) => card.href ? <a className="btn btn-secondary" href={card.href}>{label}</a> : <span className="btn btn-secondary">{label}</span>;
-export function ResultCatalogue({ data, view, comparison, onChoose, onCompare }: { data: ResultCatalogueData; view: CatalogueView; comparison: CatalogueComparison | null; onChoose: (id: string) => void; onCompare: (id: string, checked: boolean) => void }) {
+export interface ResultCatalogueProps { data: ResultCatalogueData; view: CatalogueView; comparison: CatalogueComparison | null; onChoose: (id: string) => void; onCompare: (id: string, checked: boolean) => void }
+export function ResultCatalogue({ data, view, comparison, onChoose, onCompare }: ResultCatalogueProps) {
   return <><h3>{data.title}</h3><p>{data.intro}</p><div className="route-catalog-grid">{data.cards.map(card => {
     const selected = view.schoolLayout && view.confirmed && view.selected === card.id, checked = !!comparison?.selected.includes(card.id);
-    const compareDisabled = !comparison?.available.includes(card.id) || comparison.selected.length >= 3 && !checked;
+    const compareDisabled = view.busy || !comparison?.available.includes(card.id) || comparison.selected.length >= 3 && !checked;
     return <article key={card.id} className={`route-catalog-card${selected ? ' school-card-selected' : ''}`}>
       {view.schoolLayout && card.photo && <SchoolPhoto key={card.photo.src} photo={card.photo} />}
       <h4>{card.title}</h4><p className="route-catalog-meta">{card.meta}</p>

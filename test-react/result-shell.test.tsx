@@ -9,6 +9,11 @@ import { resultIntroductionSchema } from '../frontend/route/ResultIntroduction';
 import { saveControlsSchema } from '../frontend/route/SaveControls';
 import { createSaveFeedback } from '../frontend/route/save-feedback';
 import type { SaveFeedback } from '../frontend/route/save-feedback';
+import { resultCatalogueFor } from '../frontend/route/result-catalogue-binding';
+
+const catalogueData = () => ({ language: 'en', city: 'kyoto', anyCity: 'Any', workTitle: 'Work', canChoose: true, navigation: { path: 'language', teaching: 'japanese', city: 'kyoto' },
+  copy: Object.fromEntries(['title','alternative','note','none','work','move','open','city','otherCity','interest','days','long','fitsBudget','overBudget','unknown','travelCost','schoolCost','language','university','college'].map(key => [key, key])),
+  selection: { mode: 'study', alternatives: false, items: [{ kind: 'school', id: 'language-10', title: 'Kyoto', type: 'language', schoolName: 'School', campusCity: 'Kyoto', cityText: 'Kyoto', hasFees: false, city: true, budget: null, range: null, href: 'move.html#study' }] } });
 
 const adviceData = () => ({ kind: 'optional', disabled: false, title: 'Language preparation', target: null, warning: null, explanation: null, lead: 'Choose explicitly', details: ['More information'], detailsLabel: 'Details', actions: [{ value: 'school', title: 'School', primary: true, pressed: false }], status: null, links: [{ title: 'Official', url: 'https://school.example/' }] });
 const workData = () => ({ kind: 'work', language: 'en', city: '', value: { field: 'software', specialty: 'any' }, profile: { japanese: 'n5' }, rents: [], disabled: false });
@@ -147,4 +152,27 @@ test('all preparation portals retire together and detached or inherited-disabled
   f.retire(); assert.equal(advice.childNodes.length, 0); assert.equal(work.childNodes.length, 0); assert.equal(f.subscriptions(), 0);
   act(() => { button.click(); pick.click(); }); assert.deepEqual(f.calls, []);
   assert.equal(f.binding.preparationAdvice(null, actions), false); assert.equal(f.binding.workPreparation(null, actions), false);
+});
+
+test('catalogue shares the result root, registry and feedback while keeping inspected details and focus', async t => {
+  const f = await fixture(t); f.attach(); const actions = { busy: () => false, onChoose: (id: string) => { f.calls.push(id); } };
+  act(() => { f.binding.catalogue(catalogueData(), actions); });
+  const host = f.container.querySelector<HTMLElement>('[data-result-catalog-root]')!, controller = resultCatalogueFor(host)!;
+  act(() => { controller.fold('More'); controller.view({ schoolLayout: true }); controller.comparison({ selected: [], available: ['language-10'], label: 'Compare' }, () => { f.calls.push('compare'); }); });
+  const details = host.querySelector('details')!, button = host.querySelector<HTMLButtonElement>('[data-study-school]')!, checkbox = host.querySelector<HTMLInputElement>('[data-compare-school]')!; details.open = true; button.focus();
+  act(() => { f.feedback.begin(); }); assert.equal(button.disabled, true); assert.equal(checkbox.disabled, true);
+  act(() => { button.dispatchEvent(new f.w.MouseEvent('click', { bubbles: true })); checkbox.dispatchEvent(new f.w.MouseEvent('click', { bubbles: true })); }); assert.deepEqual(f.calls, []);
+  act(() => { f.feedback.finish('failed'); f.binding.updateFacts({ city: 'Kyoto' }); });
+  assert.equal(host.querySelector('details'), details); assert.equal(details.open, true); assert.equal(f.w.document.activeElement, button); assert.equal(f.roots.size, 1); assert.equal(f.subscriptions(), 1);
+  act(() => button.click()); assert.deepEqual(f.calls, ['language-10']);
+  f.retire(); assert.equal(host.childNodes.length, 0); assert.equal(resultCatalogueFor(host), null); assert.equal(controller.view(null), false); assert.equal(f.binding.catalogue(null), false);
+});
+
+test('catalogue replacement is atomic, removes old portals and keeps compatibility handles retired across cities', async t => {
+  const f = await fixture(t); f.attach(); const actions = { busy: () => false, onChoose: () => { f.calls.push('choose'); } };
+  act(() => { f.binding.catalogue(catalogueData(), actions); }); const host = f.container.querySelector<HTMLElement>('.route-catalog')!, old = resultCatalogueFor(host)!, button = host.querySelector<HTMLButtonElement>('button')!, before = host.innerHTML;
+  for (const value of [{}, { ...catalogueData(), language: 'jp' }]) assert.throws(() => f.binding.catalogue(value, actions)); assert.equal(host.innerHTML, before); assert.equal(resultCatalogueFor(host), old);
+  act(() => { f.binding.catalogue({ ...catalogueData(), city: 'osaka' }, actions); }); const current = f.container.querySelector<HTMLElement>('.route-catalog')!;
+  assert.notEqual(current, host); assert.equal(host.isConnected, false); assert.equal(host.childNodes.length, 0); assert.equal(resultCatalogueFor(host), null); assert.equal(old.view(null), false); act(() => button.click()); assert.deepEqual(f.calls, []); assert.equal(f.roots.size, 1);
+  const currentBinding = resultCatalogueFor(current)!; act(() => { f.binding.catalogue(null); }); assert.equal(current.childNodes.length, 0); assert.equal(current.isConnected, false); assert.equal(resultCatalogueFor(current), null); assert.equal(currentBinding.lock(false), false);
 });

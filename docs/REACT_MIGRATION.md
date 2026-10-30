@@ -379,6 +379,27 @@ directly; do not regenerate over reviewed React changes.
   debt, not safe bulk-deletion candidates. Remove each legacy slice only after
   its replacement passes behavior, access-control and asset-reference checks.
 
+## Result catalogue composition (2026-10-31)
+
+`ResultShell.tsx` now renders the school/travel catalogue through the same result
+root and save-feedback subscription. `result-shell-binding.tsx` owns replacement
+and removal of its complete movable target. A malformed or mixed-locale packet
+is rejected before the old target or its inspection state is retired.
+
+`result-catalogue-binding.ts` supplies one typed view/controller and registry for
+both the cohort and the retained standalone bridge. Existing flow, school-step
+layout and comparison callers can still look up their handle and update folding,
+selection and comparisons without a nested React root. City/locale replacement,
+reset, explicit unmount and cohort retirement invalidate old handles and actions.
+Save feedback and live busy/inert/inherited-disabled checks guard both school
+selection and comparison; ordinary refreshes preserve disclosure state and focus.
+
+The main host now only projects the unchanged matcher/catalogue/fee/media data.
+It no longer creates, places or independently unmounts catalogue roots. Card
+identities, exact campus photos, links, ordering, costs and saved formats remain
+unchanged. Matching/calculation models and wider study/result controllers are
+still legacy; this does not mark the whole site as migrated.
+
 ## Result preparation composition (2026-10-31)
 
 `ResultShell.tsx` now also composes the language-preparation advice and the future

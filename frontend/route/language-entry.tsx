@@ -94,8 +94,10 @@ import type { SchoolQuestionMode, SchoolQuestionActions, SchoolQuestionSlot, Sch
 import { mountQuestionnaireContent as mountContent } from './questionnaire-content-binding';
 import type { QuestionnaireContentActions } from './questionnaire-content-binding';
 import { ResultCatalogue } from './ResultCatalogue';
-import { resultCatalogueSchema, presentResultCatalogue, catalogueViewSchema, catalogueComparisonSchema } from './result-catalogue';
-import type { CatalogueView, CatalogueComparison } from './result-catalogue';
+import { resultCatalogueSchema, presentResultCatalogue } from './result-catalogue';
+import { bindResultCatalogue, resultCatalogueFor, resultCatalogueRetired } from './result-catalogue-binding';
+import type { ResultCatalogueBinding, ResultCatalogueActions } from './result-catalogue-binding';
+export { resultCatalogueFor };
 import { SchoolComparison } from './SchoolComparison';
 import { schoolComparisonSchema, comparisonExpenses, comparisonCanChoose } from './school-comparison';
 import type { SchoolComparisonActions } from './school-comparison';
@@ -234,10 +236,6 @@ export function mountSchoolQuestions(form: HTMLFormElement, value: unknown, call
   for (const mode of schoolQuestionModes) { data[mode].value = ''; data[mode].filter = ''; }
   schoolQuestionBindings.set(form, binding); paint(); return binding;
 }
-interface ResultCatalogueBinding {
-  view: (value: unknown) => boolean; fold: (label: string) => boolean; lock: (busy: boolean) => boolean;
-  comparison: (value: unknown, onToggle: (id: string, checked: boolean) => void) => boolean;
-}
 interface JourneyHousingBinding { update: (value: unknown) => boolean; active: () => boolean }
 const journeyHousingRoots = new WeakMap<HTMLElement, JourneyHousingBinding>(), retiredHousing = new WeakSet<HTMLElement>();
 export function mountJourneyHousing(host: HTMLElement, report: HTMLElement, actions: JourneyHousingActions): JourneyHousingBinding {
@@ -339,25 +337,14 @@ export function mountSchoolComparison(host: HTMLElement, actions: SchoolComparis
   };
   schoolComparisons.set(host, binding); return binding;
 }
-const resultCatalogues = new WeakMap<HTMLElement, ResultCatalogueBinding>(), retiredResultCatalogues = new WeakSet<HTMLElement>();
-export const resultCatalogueFor = (host: Element | null) => host ? resultCatalogues.get(host as HTMLElement) ?? null : null;
-export function mountResultCatalogue(host: HTMLElement, value: unknown, actions: { onChoose: (id: string) => void; busy: () => boolean }): ResultCatalogueBinding | null {
-  if (retiredResultCatalogues.has(host)) return null;
-  const existing = resultCatalogues.get(host); if (existing) return existing;
+export function mountResultCatalogue(host: HTMLElement, value: unknown, actions: ResultCatalogueActions): ResultCatalogueBinding | null {
+  if (resultCatalogueRetired(host)) return null;
+  const existing = resultCatalogueFor(host); if (existing) return existing;
   const data = presentResultCatalogue(resultCatalogueSchema.parse(value));
-  let view: CatalogueView = { folded: false, more: '', schoolLayout: false, selected: '', confirmed: false, busy: actions.busy() }, comparison: CatalogueComparison | null = null, toggle = (_id: string, _checked: boolean) => {}, retired = false;
-  const live = () => !retired && host.isConnected;
-  function paint() { render(host, <ResultCatalogue data={data} view={view} comparison={comparison}
-    onChoose={id => { if (live() && !view.busy && !actions.busy() && data.cards.some(card => card.id === id && card.selectable)) actions.onChoose(id); }}
-    onCompare={(id, checked) => { if (live() && comparison?.available.includes(id) && data.cards.some(card => card.id === id && card.selectable) && (!checked || comparison.selected.includes(id) || comparison.selected.length < 3)) toggle(id, checked); }} />); }
-  const binding: ResultCatalogueBinding = {
-    view(value) { if (retired) return false; const patch = catalogueViewSchema.parse(value); view = { folded: patch.folded ?? view.folded, more: patch.more ?? view.more, schoolLayout: patch.schoolLayout ?? view.schoolLayout, selected: patch.selected ?? view.selected, confirmed: patch.confirmed ?? view.confirmed, busy: patch.busy ?? view.busy }; paint(); return true; },
-    fold(label) { return binding.view({ folded: true, more: label }); }, lock(busy) { return binding.view({ busy }); },
-    comparison(value, callback) { if (retired) return false; comparison = catalogueComparisonSchema.parse(value); toggle = callback; paint(); return true; },
-  };
+  const controller = bindResultCatalogue(host, data, actions, { paint: () => render(host, <ResultCatalogue {...controller.snapshot()} />), live: () => true, busy: () => false });
   host.dataset.summaryRoot = ''; host.dataset.resultCatalogRoot = '';
-  rootCleanup.set(host, () => { retired = true; retiredResultCatalogues.add(host); resultCatalogues.delete(host); });
-  resultCatalogues.set(host, binding); paint(); return binding;
+  rootCleanup.set(host, controller.retire);
+  render(host, <ResultCatalogue {...controller.snapshot()} />); return controller.binding;
 }
 interface PlannerShellBinding {
   localize: (value: unknown) => boolean; loading: (pending: boolean) => void; ready: () => void; localFocused: () => boolean;

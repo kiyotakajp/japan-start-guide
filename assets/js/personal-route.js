@@ -353,23 +353,20 @@
     result.addEventListener("click", refreshStudyLinks, true);
     document.getElementById("siteNavigation")?.addEventListener("click", refreshStudyLinks, true);
 
-    function renderCatalog(data) {
-        if (JSGRouteLanguages.exploresEnglish(data) || JSGRouteLanguages.needsStudyChoice(data, JSGRouteMatcher.languagePath(data))) return;
-        if (!window.JSGRouteMatcher || !window.JSGGuideCatalog) return;
-        if (data.goal === "work" && !JSGRouteMatcher.languagePath(data)) return;
+    function renderCatalog(data, introduction) {
+        if (JSGRouteLanguages.exploresEnglish(data) || JSGRouteLanguages.needsStudyChoice(data, JSGRouteMatcher.languagePath(data))) return introduction.catalogue(null);
+        if (!window.JSGRouteMatcher || !window.JSGGuideCatalog) return introduction.catalogue(null);
+        if (data.goal === "work" && !JSGRouteMatcher.languagePath(data)) return introduction.catalogue(null);
         if ((data.goal === "study" || JSGRouteMatcher.languagePath(data)) && data.studyPlan) data = { ...data, city: data.studyPlan.city?.toLowerCase() || "any" };
         const selection = JSGRouteMatcher.match(data, JSGGuideCatalog);
         const c = catalogCopy[language()];
-        const section = document.createElement("section");
-        section.className = "route-catalog";
-        JSGRouteLanguages.mountResultCatalogue(section,{
+        introduction.catalogue({
             language:language(),city:data.city,anyCity:copy().anyCity,workTitle:copy().goalWork,canChoose:Boolean(window.JSGStudyPlan),
             navigation:JSGRouteLanguages.studyContext.fromAnswers(data),copy:c,
             selection:{...selection,items:selection.items.map(item=>({...item,
                 ...(item.kind==="school"?{hasFees:Boolean(window.JSGSchoolFees?.list(item.schoolName,item.campusCity||undefined).length),media:window.JSGSchoolMedia?.get(item.schoolName,item.campusCity)}:{})
             }))}
         },{onChoose:selectStudySchool,busy:()=>accountSave.busy});
-        (result.querySelector(".study-plan") || result.querySelector(".route-result-grid")).before(section);
     }
 
     function selectStudySchool(id) {
@@ -432,7 +429,7 @@
                 result.querySelector(".route-path-advice")?.querySelector(`[data-language-path="${value}"]`)?.focus();
             } });
         }
-        renderCatalog(data);
+        renderCatalog(data, introduction);
         compareController = null;
         studyController = !englishRoute && !studyChoice && window.JSGStudyPlan?.mount(result, data, language(), (state, message, storageError) => {
             session.study(state, { saved: message, storage: storageError }, ({ state, cityChanged, dateChanged }) => {
@@ -442,8 +439,7 @@
                     ...(cityChanged ? { city: state.city || copy().anyCity } : {})
                 });
                 if (cityChanged) {
-                    const previousCatalog=result.querySelector(".route-catalog");JSGRouteLanguages.unmount(previousCatalog);previousCatalog?.remove();
-                    renderCatalog({ ...currentAnswers, city: state.city.toLowerCase() || "any" });
+                    renderCatalog({ ...currentAnswers, city: state.city.toLowerCase() || "any" }, introduction);
                     refreshStudyLinks();
                 }
             }, () => {

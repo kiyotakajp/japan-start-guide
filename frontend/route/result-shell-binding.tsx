@@ -14,6 +14,9 @@ import type { ResultAdviceData, ResultWorkPreparationData } from './result-prepa
 import type { PreparationAction } from './LanguageAdvice';
 import { normalizePreferences, regions } from '../work/regions';
 import type { WorkPreferences, WorkRegion } from '../work/regions';
+import { resultCatalogueSchema, presentResultCatalogue } from './result-catalogue';
+import { bindResultCatalogue } from './result-catalogue-binding';
+import type { ResultCatalogueController, ResultCatalogueActions } from './result-catalogue-binding';
 
 export interface ResultSaveActions { onSave: () => void; onRestart: () => void }
 export interface ResultStudyActions extends ResultStudyOptionsActions { editable: () => boolean }
@@ -30,6 +33,7 @@ const bindings = new WeakMap<HTMLElement, ReturnType<typeof bindResultShell>>();
 export function bindResultShell(container: HTMLElement, introduction: ResultIntroductionData | null, roots: ResultRootPorts) {
   let retired = false, unsubscribe = () => {}, save: SaveBinding | null = null, options: StudyBinding | null = null;
   let advice: AdviceBinding | null = null, work: WorkBinding | null = null;
+  let catalogue: { host: HTMLElement; controller: ResultCatalogueController } | null = null;
   const doc = container.ownerDocument;
   const slot = <K extends keyof HTMLElementTagNameMap,>(tag: K, className: string) => {
     const node = doc.createElement(tag); node.className = className;
@@ -67,10 +71,31 @@ export function bindResultShell(container: HTMLElement, introduction: ResultIntr
     if (!active()) return;
     roots.render(host, <ResultShell introduction={introduction} slots={slots} save={save ? { host: save.host, state: save.feedback.snapshot(), data: save.data, onSave, onRestart } : null} options={options ? { host: options.host, data: options.data, disabled: !optionsEditable(), onChoose, onJapanese } : null}
       advice={advice ? { host: advice.host, data: advice.data, disabled: advice.data.advice.disabled || !editable(advice), onChoose: onPreparation } : null}
-      work={work ? { host: work.host, data: work.data, disabled: work.data.disabled || !editable(work), onChange: onRegions, onPick: onRegion } : null} />);
+      work={work ? { host: work.host, data: work.data, disabled: work.data.disabled || !editable(work), onChange: onRegions, onPick: onRegion } : null}
+      catalogue={catalogue ? { host: catalogue.host, props: catalogue.controller.snapshot() } : null} />);
   };
   const binding = {
     active,
+    catalogue(value: unknown, actions?: ResultCatalogueActions): boolean {
+      if (!active()) return false;
+      // Validate/project before retiring the current catalogue: a malformed refresh
+      // must not discard its inspection state, selection or live comparison handle.
+      const packet = value === null ? null : resultCatalogueSchema.parse(value);
+      if (packet && !actions) throw Error('Catalogue actions are required');
+      if (packet && (!slots || !container.contains(slots.reasons) || introduction?.language !== packet.language)) throw Error('Catalogue needs a matching result shell');
+      const data = packet ? presentResultCatalogue(packet) : null, previous = catalogue;
+      previous?.controller.retire();
+      if (previous) roots.cleanup(previous.host, () => {});
+      catalogue = null;
+      if (data && slots && actions) {
+        const target = doc.createElement('section'); target.className = 'route-catalog'; target.dataset.summaryRoot = ''; target.dataset.resultCatalogRoot = '';
+        (container.querySelector('.study-plan') || slots.reasons).before(target);
+        const controller = bindResultCatalogue(target, data, actions, { paint, live: () => active() && container.contains(target), busy: () => save?.feedback.snapshot().phase === 'saving' });
+        catalogue = { host: target, controller };
+        roots.cleanup(target, () => { controller.retire(); if (catalogue?.controller === controller) { catalogue = null; paint(); } });
+      }
+      paint(); previous?.host.remove(); return true;
+    },
     preparationAdvice(value: unknown, actions: ResultAdviceActions): boolean {
       if (!active()) return false;
       const data = resultAdviceSchema.parse(value);
@@ -122,7 +147,7 @@ export function bindResultShell(container: HTMLElement, introduction: ResultIntr
     // A visible sidebar may save while the main toolbar is on another flow page.
     saving() { return saveActive() && save ? { feedback: save.feedback, data: save.data, onSave: commitSave } : null; },
   };
-  roots.cleanup(host, () => { retired = true; unsubscribe(); unsubscribe = () => {}; save = null; options = null; advice = null; work = null; introduction = null; if (bindings.get(container) === binding) bindings.delete(container); });
+  roots.cleanup(host, () => { retired = true; unsubscribe(); unsubscribe = () => {}; catalogue?.controller.retire(); if (catalogue) roots.cleanup(catalogue.host, () => {}); catalogue = null; save = null; options = null; advice = null; work = null; introduction = null; if (bindings.get(container) === binding) bindings.delete(container); });
   bindings.set(container, binding); paint(); return binding;
 }
 export function resultShellFor(container: HTMLElement) { const binding = bindings.get(container); return binding?.active() ? binding : null; }
