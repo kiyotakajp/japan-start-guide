@@ -414,9 +414,7 @@
         form.hidden = true;
         quiz.hideNote();
         if (window.JSGRoutePath) {
-            const advice = document.createElement("section"); advice.className = "route-path-advice";
-            result.querySelector(".route-facts").after(advice);
-            JSGRoutePath.panel(advice, data, language(), value => {
+            introduction.preparationAdvice({ language: language(), advice: JSGRoutePath.adviceData(data, language()) }, { editable: () => session.active() && !accountSave.busy, onChoose: value => {
                 const action = session.preparation(value);
                 if (!action) return;
                 if (action.kind === "inspect") {
@@ -432,7 +430,7 @@
                 form.elements.studyTarget.value = next.studyTarget || "undecided";
                 renderResult(next);
                 result.querySelector(".route-path-advice")?.querySelector(`[data-language-path="${value}"]`)?.focus();
-            });
+            } });
         }
         renderCatalog(data);
         compareController = null;
@@ -555,17 +553,15 @@
         // Keep that city in workPlan, never in the selected school/campus settings.
         if (data.goal === "work" && studyController) {
             session.adopt("workPlan", JSGWorkBudget.normalize(currentAnswers.workPlan,{...currentAnswers,city:""}));
-            const wrap=document.createElement("details");wrap.className="flow-details";wrap.dataset.flowAt="2";wrap.classList.toggle("flow-off",result.dataset.flowStage!=="2");
-            const heading=document.createElement("summary");heading.textContent={ru:"Где работать после языковой подготовки?",en:"Where to work after language preparation?",jp:"日本語学習後、どこで働く？"}[language()];
-            const host=document.createElement("div");wrap.append(heading,host);result.querySelector(".route-result-actions").after(wrap);
             const change = patch => {
                 if (!session.active() || !currentAnswers) return;
                 session.plan("workPlan", JSGWorkBudget.normalize({ ...currentAnswers.workPlan, ...patch }),
                     { saved: copy().localSaved, storage: JSGWorkPlan.copy[language()].storage }, updateWorkRegions);
             };
-            updateWorkRegions=()=>JSGRouteLanguages.workRegions(host,{
-                language:language(),value:currentAnswers.workPlan.regions,city:currentAnswers.workPlan.city,profile:currentAnswers,study:true,disabled:accountSave.busy,
+            updateWorkRegions=()=>introduction.workPreparation({
+                kind:"work",language:language(),value:currentAnswers.workPlan.regions,city:currentAnswers.workPlan.city,profile:currentAnswers,disabled:accountSave.busy,
                 rents:JSGHousingData.cities.flatMap(city=>JSGHousingData.get(city).examples).filter(item=>item.type==="apartment"&&item.high!==null).map(item=>({...item,area:item.area[{ru:0,en:1,jp:2}[language()]]})),
+            },{editable:()=>session.active()&&!accountSave.busy,
                 onChange:regions=>change({regions}),onPick:(region,regions)=>change({city:region.city,regions,...(region.city!==currentAnswers.workPlan.city?Object.fromEntries(JSGWorkBudget.housingKeys.map(key=>[key,null])):{})})
             });
             updateWorkRegions();

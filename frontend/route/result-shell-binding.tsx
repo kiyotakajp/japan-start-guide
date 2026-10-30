@@ -9,17 +9,27 @@ import { presentStudyOptions } from './result-study-options';
 import type { ResultStudyOptionsData } from './result-study-options';
 import type { ResultStudyOptionsActions } from './ResultStudyOptions';
 import { normalize } from './languages';
+import { resultAdviceSchema, resultWorkPreparationSchema } from './result-preparation';
+import type { ResultAdviceData, ResultWorkPreparationData } from './result-preparation';
+import type { PreparationAction } from './LanguageAdvice';
+import { normalizePreferences, regions } from '../work/regions';
+import type { WorkPreferences, WorkRegion } from '../work/regions';
 
 export interface ResultSaveActions { onSave: () => void; onRestart: () => void }
 export interface ResultStudyActions extends ResultStudyOptionsActions { editable: () => boolean }
+export interface ResultAdviceActions { editable: () => boolean; onChoose: (value: PreparationAction) => void }
+export interface ResultWorkPreparationActions { editable: () => boolean; onChange: (value: WorkPreferences) => void; onPick: (region: WorkRegion, preferences: WorkPreferences) => void }
 export interface ResultRootPorts { render: (host: HTMLElement, content: ReactNode) => void; cleanup: (host: HTMLElement, retire: () => void) => void }
 interface SaveBinding { feedback: SaveFeedback; data: SaveControlsData; callbacks: ResultSaveActions; actions: HTMLElement; host: HTMLElement }
 interface StudyBinding { host: HTMLElement; data: Exclude<ResultStudyOptionsData, { kind: 'none' }>; actions: ResultStudyActions }
+interface AdviceBinding { host: HTMLElement; data: ResultAdviceData; actions: ResultAdviceActions }
+interface WorkBinding { host: HTMLDetailsElement; data: ResultWorkPreparationData; actions: ResultWorkPreparationActions }
 const bindings = new WeakMap<HTMLElement, ReturnType<typeof bindResultShell>>();
 
 /** View lifecycle only: no answers, prices, account writes or persistence live here. */
 export function bindResultShell(container: HTMLElement, introduction: ResultIntroductionData | null, roots: ResultRootPorts) {
   let retired = false, unsubscribe = () => {}, save: SaveBinding | null = null, options: StudyBinding | null = null;
+  let advice: AdviceBinding | null = null, work: WorkBinding | null = null;
   const doc = container.ownerDocument;
   const slot = <K extends keyof HTMLElementTagNameMap,>(tag: K, className: string) => {
     const node = doc.createElement(tag); node.className = className;
@@ -41,12 +51,48 @@ export function bindResultShell(container: HTMLElement, introduction: ResultIntr
   const optionsLive = () => active() && !!options && options.host.isConnected && container.contains(options.host) && !options.host.closest('[hidden],[inert],.flow-off,fieldset[disabled]') && optionsEditable();
   const onChoose = (value: 'college' | 'university') => { if (optionsLive() && options?.data.kind === 'choice' && (value === 'college' || value === 'university')) options.actions.onChoose(value); };
   const onJapanese = () => { if (optionsLive() && options?.data.kind === 'english' && normalize(options.data.answers).studyTeaching === 'both') options.actions.onJapanese(); };
+  const editable = (view: AdviceBinding | WorkBinding | null) => !!view && view.actions.editable() && save?.feedback.snapshot().phase !== 'saving';
+  // These are route-edit actions, including existing folded-page proxies. Do not
+  // confuse CSS flow pages with a real lock or revive detached/retired targets.
+  const live = (view: AdviceBinding | WorkBinding | null) => active() && !!view && view.host.isConnected && container.contains(view.host) && !view.host.closest('[inert],fieldset[disabled]') && editable(view);
+  const onPreparation = (value: PreparationAction) => {
+    if (live(advice) && advice && !advice.data.advice.disabled && ['optional', 'required'].includes(advice.data.advice.kind) && advice.data.advice.actions.some(item => item.value === value)) advice.actions.onChoose(value);
+  };
+  const onRegions = (value: WorkPreferences) => { if (live(work) && work && !work.data.disabled) work.actions.onChange(normalizePreferences(value)); };
+  const onRegion = (value: WorkRegion, preferences: WorkPreferences) => {
+    const region = regions.find(region => region.id === value.id);
+    if (region && live(work) && work && !work.data.disabled) work.actions.onPick(region, normalizePreferences(preferences));
+  };
   const paint = () => {
     if (!active()) return;
-    roots.render(host, <ResultShell introduction={introduction} slots={slots} save={save ? { host: save.host, state: save.feedback.snapshot(), data: save.data, onSave, onRestart } : null} options={options ? { host: options.host, data: options.data, disabled: !optionsEditable(), onChoose, onJapanese } : null} />);
+    roots.render(host, <ResultShell introduction={introduction} slots={slots} save={save ? { host: save.host, state: save.feedback.snapshot(), data: save.data, onSave, onRestart } : null} options={options ? { host: options.host, data: options.data, disabled: !optionsEditable(), onChoose, onJapanese } : null}
+      advice={advice ? { host: advice.host, data: advice.data, disabled: advice.data.advice.disabled || !editable(advice), onChoose: onPreparation } : null}
+      work={work ? { host: work.host, data: work.data, disabled: work.data.disabled || !editable(work), onChange: onRegions, onPick: onRegion } : null} />);
   };
   const binding = {
     active,
+    preparationAdvice(value: unknown, actions: ResultAdviceActions): boolean {
+      if (!active()) return false;
+      const data = resultAdviceSchema.parse(value);
+      if (!slots || !container.contains(slots.facts) || introduction?.language !== data.language) throw new Error('Advice needs a matching result shell');
+      const target = advice?.host ?? doc.createElement('section');
+      target.className = `route-path-advice${data.advice.kind === 'required' ? ' route-language-required' : ''}`;
+      target.dataset.summaryRoot = ''; target.dataset.resultLanguageAdvice = ''; target.hidden = data.advice.kind === 'hidden';
+      if (!advice) slots.facts.after(target);
+      advice = { host: target, data, actions }; paint(); return true;
+    },
+    workPreparation(value: unknown, actions: ResultWorkPreparationActions): boolean {
+      if (!active()) return false;
+      const data = resultWorkPreparationSchema.parse(value);
+      if (data.kind === 'none') { const previous = work; work = null; paint(); previous?.host.remove(); return true; }
+      if (!save || !container.contains(save.actions) || introduction?.language !== data.language) throw new Error('Work preparation needs a matching result shell');
+      const target = work?.host ?? doc.createElement('details');
+      if (!work) {
+        target.className = 'flow-details'; target.dataset.flowAt = '2'; target.classList.toggle('flow-off', container.dataset.flowStage !== '2');
+        target.dataset.summaryRoot = ''; target.dataset.resultWorkPreparation = ''; save.actions.after(target);
+      }
+      work = { host: target, data, actions }; paint(); return true;
+    },
     studyOptions(value: unknown, actions: ResultStudyActions): boolean {
       if (!active()) return false;
       const next = presentStudyOptions(value);
@@ -76,7 +122,7 @@ export function bindResultShell(container: HTMLElement, introduction: ResultIntr
     // A visible sidebar may save while the main toolbar is on another flow page.
     saving() { return saveActive() && save ? { feedback: save.feedback, data: save.data, onSave: commitSave } : null; },
   };
-  roots.cleanup(host, () => { retired = true; unsubscribe(); unsubscribe = () => {}; save = null; options = null; introduction = null; if (bindings.get(container) === binding) bindings.delete(container); });
+  roots.cleanup(host, () => { retired = true; unsubscribe(); unsubscribe = () => {}; save = null; options = null; advice = null; work = null; introduction = null; if (bindings.get(container) === binding) bindings.delete(container); });
   bindings.set(container, binding); paint(); return binding;
 }
 export function resultShellFor(container: HTMLElement) { const binding = bindings.get(container); return binding?.active() ? binding : null; }

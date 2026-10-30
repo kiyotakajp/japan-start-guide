@@ -379,6 +379,30 @@ directly; do not regenerate over reviewed React changes.
   debt, not safe bulk-deletion candidates. Remove each legacy slice only after
   its replacement passes behavior, access-control and asset-reference checks.
 
+## Result preparation composition (2026-10-31)
+
+`ResultShell.tsx` now also composes the language-preparation advice and the future
+work-region picker for a worker who explicitly chose a language school. They use
+the existing result root and save-feedback subscription, not additional roots.
+`result-shell-binding.tsx` owns their movable targets and retires their actions
+with the result. React owns the work disclosure's summary/body; native flow code
+may still move or show/hide the whole disclosure.
+
+`result-preparation.ts` validates locale, readonly advice, existing work preferences,
+the limited profile projection and credential-free HTTPS rent evidence. The
+unchanged `route-path.js` exports its data-only advice presenter for this cohort;
+its old panel API remains for the questionnaire and other compatibility callers.
+No eligibility, recommendation, tuition, date or housing formula is duplicated.
+The main result host no longer builds these panels or separately mounts them.
+
+Same-cohort refreshes preserve work comparisons, native disclosure state and
+focus. Save feedback updates both views, while live save/session/inert guards
+reject late writes. The picker checks its disabled state before resetting local
+comparison state. Locale replacement/reset clears the old portals and pending
+picker listeners. Existing school and work-city settings remain independent;
+account/local saved JSON and production access rules are unchanged. The result
+catalogue and wider native result orchestration still need further migration.
+
 ## Test resource lifecycle (2026-10-30)
 
 The planner integration suite uses `test/helpers/browser-fixtures.js`: compiled

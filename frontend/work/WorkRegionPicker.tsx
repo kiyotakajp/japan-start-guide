@@ -40,7 +40,7 @@ export function WorkRegionPicker({ language, value, city, profile, rents = [], d
     !['up2','under3','3plus'].includes(profile.experience ?? '') ? t('experience') : null,
     t('education'), Number(profile.budget) > 0 ? t('budget') : null,
   ].filter(Boolean) : [];
-  const change = (next: WorkPreferences) => { setCompared([]); setShowAll(false); onChange(next); };
+  const change = (next: WorkPreferences) => { if (disabled) return; setCompared([]); setShowAll(false); onChange(next); };
   const fieldButton = (field: WorkField) => <button key={field} type="button" data-work-field={field} aria-label={fields[field][language]} title={fields[field][language]} aria-pressed={prefs.field === field} onClick={() => change(normalizePreferences({field}))}><WorkIcon field={field}/><span>{fieldLabels[field][language]}</span></button>;
   const rent = (region: WorkRegion) => {
     const example = rents.find(item => item.city === region.city);

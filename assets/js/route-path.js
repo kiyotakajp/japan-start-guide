@@ -193,5 +193,5 @@
     function renderCalendar(host, answers, state, lang, onDuration) {
         return root.JSGRouteLanguages.renderStudyCalendar(host, calendar(answers, state), lang, copy[lang] || copy.ru, sources.calendar, onDuration);
     }
-    root.JSGRoutePath = Object.freeze({ copy, panel, workGate, studyGate, preparationGate, calendar, renderCalendar });
+    root.JSGRoutePath = Object.freeze({ copy, adviceData, panel, workGate, studyGate, preparationGate, calendar, renderCalendar });
 })(globalThis);

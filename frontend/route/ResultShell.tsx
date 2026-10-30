@@ -8,15 +8,23 @@ import type { SaveFeedbackState } from './save-feedback';
 import { ResultStudyOptions } from './ResultStudyOptions';
 import type { ResultStudyOptionsActions } from './ResultStudyOptions';
 import type { ResultStudyOptionsData } from './result-study-options';
+import { LanguageAdvice } from './LanguageAdvice';
+import type { PreparationAction } from './LanguageAdvice';
+import { WorkRegionPicker } from '../work/WorkRegionPicker';
+import type { WorkPreferences, WorkRegion } from '../work/regions';
+import { workPreparationTitle } from './result-preparation';
+import type { ResultAdviceData, ResultWorkPreparationData } from './result-preparation';
 
 export const resultShellSchema = z.object({ introduction: resultIntroductionSchema, save: saveControlsSchema })
   .refine(data => data.introduction.language === data.save.language, 'Result and save controls must use one language');
 export interface ResultIntroductionSlots { heading: HTMLElement; facts: HTMLElement; reasons: HTMLElement; source: HTMLElement }
 export interface ResultSaveView { host: HTMLElement; data: SaveControlsData; state: SaveFeedbackState; onSave: () => void; onRestart: () => void }
 export interface ResultStudyOptionsView extends ResultStudyOptionsActions { host: HTMLElement; data: ResultStudyOptionsData; disabled: boolean }
+export interface ResultAdviceView { host: HTMLElement; data: ResultAdviceData; disabled: boolean; onChoose: (value: PreparationAction) => void }
+export interface ResultWorkPreparationView { host: HTMLElement; data: ResultWorkPreparationData; disabled: boolean; onChange: (value: WorkPreferences) => void; onPick: (region: WorkRegion, preferences: WorkPreferences) => void }
 
 /** One render tree; native layout/print code may move whole portal targets only. */
-export function ResultShell({ introduction, slots, save, options = null }: { introduction: ResultIntroductionData | null; slots: ResultIntroductionSlots | null; save: ResultSaveView | null; options?: ResultStudyOptionsView | null }) {
+export function ResultShell({ introduction, slots, save, options = null, advice = null, work = null }: { introduction: ResultIntroductionData | null; slots: ResultIntroductionSlots | null; save: ResultSaveView | null; options?: ResultStudyOptionsView | null; advice?: ResultAdviceView | null; work?: ResultWorkPreparationView | null }) {
   return <>
     {introduction && slots && <>
       {createPortal(<ResultHeading data={introduction} />, slots.heading, 'heading')}
@@ -26,5 +34,9 @@ export function ResultShell({ introduction, slots, save, options = null }: { int
     </>}
     {save && createPortal(<SaveControls state={save.state} data={save.data} onSave={save.onSave} onRestart={save.onRestart} />, save.host, 'save')}
     {options && createPortal(<ResultStudyOptions data={options.data} disabled={options.disabled} onChoose={options.onChoose} onJapanese={options.onJapanese} />, options.host, 'study-options')}
+    {advice && createPortal(<LanguageAdvice data={{ ...advice.data.advice, disabled: advice.disabled }} onChoose={advice.onChoose} />, advice.host, 'preparation-advice')}
+    {work && createPortal(<><summary>{workPreparationTitle[work.data.language]}</summary><div>
+      <WorkRegionPicker language={work.data.language} value={work.data.value} city={work.data.city} profile={work.data.profile} rents={work.data.rents} study disabled={work.disabled} onChange={work.onChange} onPick={work.onPick} />
+    </div></>, work.host, 'work-preparation')}
   </>;
 }

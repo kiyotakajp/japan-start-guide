@@ -10,6 +10,9 @@ import { saveControlsSchema } from '../frontend/route/SaveControls';
 import { createSaveFeedback } from '../frontend/route/save-feedback';
 import type { SaveFeedback } from '../frontend/route/save-feedback';
 
+const adviceData = () => ({ kind: 'optional', disabled: false, title: 'Language preparation', target: null, warning: null, explanation: null, lead: 'Choose explicitly', details: ['More information'], detailsLabel: 'Details', actions: [{ value: 'school', title: 'School', primary: true, pressed: false }], status: null, links: [{ title: 'Official', url: 'https://school.example/' }] });
+const workData = () => ({ kind: 'work', language: 'en', city: '', value: { field: 'software', specialty: 'any' }, profile: { japanese: 'n5' }, rents: [], disabled: false });
+
 const intro = () => resultIntroductionSchema.parse({ language: 'en', copy: { resultKicker: 'Route', scoreLabel: 'Ready', scoreHint: 'Estimate', why: 'Why', nextActions: 'Next', source: 'Source' },
   recommendation: { title: 'Plan', summary: 'Keep dates', reasons: ['Reason'], actions: [['Study', 'move.html#study']] },
   facts: Object.fromEntries(['date', 'city', 'budget', 'context'].map(key => [key, { label: key, value: key === 'budget' ? '0 ¥' : key }])), source: ['Official', 'https://www.studyinjapan.go.jp/en/'] });
@@ -98,4 +101,50 @@ test('study actions reject hidden, inert, inherited-disabled and retired targets
   fieldset.disabled = true; act(() => button.dispatchEvent(new f.w.MouseEvent('click', { bubbles: true }))); fieldset.disabled = false; assert.deepEqual(f.calls, []);
   f.retire(); act(() => button.click()); assert.equal(host.childNodes.length, 0);
   assert.equal(f.binding.studyOptions(null, actions), false); assert.deepEqual(f.calls, []);
+});
+
+test('preparation advice joins the result root, keeps folded disclosures and rejects malformed updates atomically', async t => {
+  const f = await fixture(t); f.attach(); let allowed = true;
+  const actions = { editable: () => allowed, onChoose: (value: string) => { f.calls.push(value); } };
+  act(() => { f.binding.preparationAdvice({ language: 'en', advice: adviceData() }, actions); });
+  const host = f.container.querySelector<HTMLElement>('[data-result-language-advice]')!, button = host.querySelector<HTMLButtonElement>('button')!, details = host.querySelector('details')!;
+  details.open = true; const folded = f.w.document.createElement('details'); host.before(folded); folded.append(host); folded.className = 'flow-details flow-off';
+  const before = host.innerHTML; assert.throws(() => f.binding.preparationAdvice({ language: 'jp', advice: adviceData() }, actions)); assert.equal(host.innerHTML, before);
+  assert.throws(() => f.binding.preparationAdvice({ language: 'en', advice: {} }, actions)); assert.equal(host.innerHTML, before);
+  act(() => { f.feedback.begin(); button.dispatchEvent(new f.w.MouseEvent('click', { bubbles: true })); }); assert.deepEqual(f.calls, []); assert.equal(button.disabled, true);
+  act(() => { f.feedback.finish('failed'); }); assert.equal(details.open, true); assert.equal(host.querySelector('details'), details);
+  allowed = false; act(() => button.click()); assert.deepEqual(f.calls, []); allowed = true;
+  host.setAttribute('inert', ''); act(() => button.click()); host.removeAttribute('inert'); assert.deepEqual(f.calls, []);
+  act(() => button.click()); assert.deepEqual(f.calls, ['school']); assert.equal(f.roots.size, 1); assert.equal(f.subscriptions(), 1);
+  act(() => { f.binding.preparationAdvice({ language: 'en', advice: { ...adviceData(), kind: 'hidden' } }, actions); }); assert.equal(host.hidden, true); assert.equal(host.childNodes.length, 0);
+});
+
+test('work preparation keeps one picker, comparison state, native details and focus across save and fact refreshes', async t => {
+  const f = await fixture(t); f.attach();
+  const actions = { editable: () => true, onChange: () => { f.calls.push('field'); }, onPick: (region: { id: string }) => { f.calls.push(region.id); } };
+  act(() => { f.binding.workPreparation(workData(), actions); });
+  const host = f.container.querySelector<HTMLDetailsElement>('[data-result-work-preparation]')!; host.open = true; host.classList.remove('flow-off');
+  const checks = host.querySelectorAll<HTMLInputElement>('.wr-compare input'); act(() => { checks[0]!.click(); checks[1]!.click(); }); assert.equal(host.querySelectorAll('.wr-comparison .wr-card').length, 2);
+  const button = host.querySelector<HTMLButtonElement>('[data-work-pick]')!, field = host.querySelector<HTMLButtonElement>('[data-work-field="engineering"]')!; button.focus();
+  const before = host.innerHTML; assert.throws(() => f.binding.workPreparation({ ...workData(), rents: [{ city: 'Tokyo' }] }, actions)); assert.throws(() => f.binding.workPreparation({ ...workData(), language: 'jp' }, actions)); assert.equal(host.innerHTML, before);
+  act(() => { f.feedback.begin(); });
+  act(() => { field.dispatchEvent(new f.w.MouseEvent('click', { bubbles: true })); button.dispatchEvent(new f.w.MouseEvent('click', { bubbles: true })); }); assert.deepEqual(f.calls, []);
+  act(() => { f.feedback.finish('failed'); f.binding.updateFacts({ budget: 'Unknown' }); f.binding.workPreparation(workData(), actions); });
+  assert.equal(host.open, true); assert.equal(host.classList.contains('flow-off'), false); assert.equal(f.container.querySelector('[data-result-work-preparation]'), host); assert.equal(host.querySelector('[data-work-pick]'), button); assert.equal(f.w.document.activeElement, button);
+  assert.equal(host.querySelectorAll('.wr-comparison .wr-card').length, 2); assert.equal(f.roots.size, 1); assert.equal(f.subscriptions(), 1);
+  act(() => button.click()); assert.equal(f.calls.length, 1);
+  act(() => { f.binding.workPreparation({ kind: 'none' }, actions); }); assert.equal(host.childNodes.length, 0); assert.equal(host.isConnected, false); act(() => button.click()); assert.equal(f.calls.length, 1);
+});
+
+test('all preparation portals retire together and detached or inherited-disabled targets have no write authority', async t => {
+  const f = await fixture(t); f.attach();
+  const actions = { editable: () => true, onChoose: () => { f.calls.push('advice'); }, onChange: () => { f.calls.push('field'); }, onPick: () => { f.calls.push('city'); } };
+  act(() => { f.binding.preparationAdvice({ language: 'en', advice: adviceData() }, actions); f.binding.workPreparation(workData(), actions); });
+  const advice = f.container.querySelector<HTMLElement>('[data-result-language-advice]')!, work = f.container.querySelector<HTMLElement>('[data-result-work-preparation]')!, button = advice.querySelector<HTMLButtonElement>('button')!, pick = work.querySelector<HTMLButtonElement>('[data-work-pick]')!;
+  const fieldset = f.w.document.createElement('fieldset'); f.container.before(fieldset); fieldset.append(f.container); fieldset.disabled = true;
+  act(() => { button.dispatchEvent(new f.w.MouseEvent('click', { bubbles: true })); pick.dispatchEvent(new f.w.MouseEvent('click', { bubbles: true })); }); fieldset.disabled = false; assert.deepEqual(f.calls, []);
+  work.remove(); act(() => pick.click()); assert.deepEqual(f.calls, []); f.container.append(work);
+  f.retire(); assert.equal(advice.childNodes.length, 0); assert.equal(work.childNodes.length, 0); assert.equal(f.subscriptions(), 0);
+  act(() => { button.click(); pick.click(); }); assert.deepEqual(f.calls, []);
+  assert.equal(f.binding.preparationAdvice(null, actions), false); assert.equal(f.binding.workPreparation(null, actions), false);
 });
