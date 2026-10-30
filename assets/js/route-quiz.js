@@ -85,27 +85,17 @@
         const question = name => name === "educationInstitution" ? [ec().institutionTitle, ec().institutionHint] : root.JSGRouteLanguages.question(name, getLanguage()) || c().questions[name] || root.JSGWorkGuide.questions(getLanguage())[name];
         const field = name => form.elements[name];
         const goalHost = form.querySelector(".route-choice-grid-goals");
-        for (const name of ["educationBasis", "educationWorkTarget"]) {
-            const input = node("input"); input.type = "hidden"; input.name = name; form.append(input);
-        }
         const educationAnswers = () => Object.fromEntries(["goal", "workTarget", "studyTarget", "education", "educationBasis", "educationWorkTarget"].map(name => [name, field(name).value]));
         const educationGate = () => root.JSGRouteLanguages.educationState(educationAnswers());
         const ec = () => root.JSGRouteLanguages.educationCopy[getLanguage()];
         const educationNotice = node("div"); educationNotice.id = "routeEducationAdvice";
         field("education").closest(".route-fields").after(educationNotice);
-        const institutionStep = node("section", "", "route-step quiz-institution-step");
-        institutionStep.dataset.routeStep = "institution"; institutionStep.hidden = true;
-        const institutionHeading = node("header", "", "route-step-heading");
-        const institutionValue = node("select"); institutionValue.name = "educationInstitution"; institutionValue.hidden = true;
-        // Hidden native fields preserve FormData and old drafts. React owns the visible filter.
-        const institutionCity = node("input"); institutionCity.type = "hidden"; institutionCity.name = "educationInstitutionCity";
-        const institutionHost = node("div");
-        institutionStep.append(institutionHeading, institutionValue, institutionCity, institutionHost);
-        form.querySelector(".route-form-actions").before(institutionStep);
+        const institutionStep = form.querySelector('[data-school-question="institution"]');
+        const institutionHost = institutionStep.querySelector('[data-school-picker-root]');
         const pickerCities = () => [...field("city").options].filter(option => option.value && option.value !== "any").map(option => ({ value: option.value, label: option.textContent }));
         const pickerData = (type, value, filter, required, requiredMessage, title) => ({
             kind:type, value, filter, required, requiredMessage, title, disabled:false, cities:pickerCities(),
-            choices:schoolChoices(type).map(choice=>({
+            choices:(type==="language"?["language"]:["college","university"]).flatMap(kind=>schoolChoices(kind)).map(choice=>({
                 value:choice.value, schoolId:choice.school.id, type:choice.school.type, city:choice.city,
                 name:root.JSGGuideCatalog.campusName(choice.school,choice.city),
                 cityLabel:root.JSGGuideCatalog.cityLabel(choice.city,getLanguage()),
@@ -114,18 +104,12 @@
             copy:{city:c().schoolCity,allCities:c().allCities,pending:type==="language"?c().schoolPending:ec().institutionPending,
                 later:c().schoolLater,empty:type==="language"?c().schoolEmpty:ec().empty,website:c().schoolWebsite,chosen:c().chosen,change:ec().change}
         });
-        function refreshInstitutions() {
-            const value = institutionValue.value;
-            institutionValue.replaceChildren(new Option(ec().institutionPending, ""), ...["college", "university"].flatMap(type => schoolChoices(type)).map(choice => new Option(`${root.JSGGuideCatalog.campusName(choice.school, choice.city)} · ${root.JSGGuideCatalog.cityLabel(choice.city, getLanguage())}`, choice.value)));
-            institutionValue.value = value;
-            if (!pickerCities().some(city=>city.value===institutionCity.value)) institutionCity.value="";
-        }
-        function renderInstitutions() {
-            refreshInstitutions(); institutionValue.setAttribute("aria-label", ec().institutionTitle);
-            const state = root.JSGRouteLanguages.schoolPicker(institutionHost,{
-                ...pickerData(field("studyTarget").value,institutionValue.value,institutionCity.value,true,ec().institutionPending,ec().institutionTitle),
-                disabled:institutionValue.disabled
-            },{
+        const schoolQuestions=root.JSGRouteLanguages.mountSchoolQuestions(form,{
+            language:pickerData("language","","",false,"",c().questions.languageSchool[0]),
+            institution:pickerData("college","","",true,ec().institutionPending,ec().institutionTitle)
+        },{
+            editable:()=>actions.canEdit?.()!==false,
+            institution:{
                 onFilter:value=>{institutionCity.value=value;institutionCity.dispatchEvent(new Event("change",{bubbles:true}));},
                 onChoose:value=>{
                     const choice=selectedInstitution(value,field("studyTarget").value);if(!choice||institutionValue.disabled)return;
@@ -134,37 +118,8 @@
                     institutionValue.dispatchEvent(new Event("change",{bubbles:true}));
                 },
                 onChangeType:()=>{navigation.restore("studyTarget");render();focus();}
-            });
-            institutionCity.value=state.filter;institutionStep.classList.toggle("route-language-required",state.invalid);
-        }
-        refreshInstitutions();
-        const preparationGate = () => root.JSGRoutePath.preparationGate({ goal: field("goal").value, workTarget: field("workTarget").value, workSector: field("workSector").value,
-            japanese: field("japanese").value, studyTarget: field("studyTarget").value, studyTeaching: field("studyTeaching").value }, getLanguage());
-        const wrappers = new Map();
-        const optionalHosts = new Map();
-        const schoolStep = node("section", "", "route-step quiz-school-step");
-        schoolStep.dataset.routeStep = "school"; schoolStep.hidden = true;
-        const schoolHeading = node("header", "", "route-step-heading");
-        const schoolValue = node("select"); schoolValue.name = "languageSchool"; schoolValue.hidden = true;
-        const cityFilter = node("input"); cityFilter.type = "hidden"; cityFilter.name = "languageSchoolCity";
-        const schoolHost = node("div");
-        schoolStep.append(schoolHeading, schoolValue, cityFilter, schoolHost);
-        form.querySelector(".route-form-actions").before(schoolStep);
-        schoolStep.after(institutionStep);
-        const choiceLabel = choice => `${root.JSGGuideCatalog.campusName(choice.school, choice.city)} · ${root.JSGGuideCatalog.cityLabel(choice.city, getLanguage())}`;
-        function refreshSchoolOptions() {
-            const value = schoolValue.value;
-            schoolValue.replaceChildren(new Option(c().schoolPending, ""), new Option(c().schoolLater, "later"), ...schoolChoices().map(choice => new Option(choiceLabel(choice), choice.value)));
-            schoolValue.value = value;
-            if (!pickerCities().some(city=>city.value===cityFilter.value)) cityFilter.value="";
-        }
-        function renderSchoolChoice() {
-            refreshSchoolOptions();schoolValue.setAttribute("aria-label",c().questions.languageSchool[0]);
-            const gate=preparationGate(),required=Boolean(gate?.requiresSchool);
-            const state=root.JSGRouteLanguages.schoolPicker(schoolHost,{
-                ...pickerData("language",schoolValue.value,cityFilter.value,required,gate?.schoolError||"",c().questions.languageSchool[0]),
-                disabled:schoolValue.disabled
-            },{
+            },
+            language:{
                 onFilter:value=>{cityFilter.value=value;cityFilter.dispatchEvent(new Event("change",{bubbles:true}));},
                 onChoose:value=>{
                     if(schoolValue.disabled)return;
@@ -174,10 +129,24 @@
                     schoolValue.dispatchEvent(new Event("change",{bubbles:true}));
                 },
                 onChangeType:()=>{}
-            });
-            cityFilter.value=state.filter;schoolStep.classList.toggle("route-language-required",state.invalid);
-        }
-        refreshSchoolOptions();
+            }
+        });
+        const institutionValue=field("educationInstitution"),institutionCity=field("educationInstitutionCity");
+        const schoolValue=field("languageSchool"),cityFilter=field("languageSchoolCity");
+        const schoolStep=form.querySelector('[data-school-question="language"]'),schoolHost=schoolStep.querySelector('[data-school-picker-root]');
+        const preparationGate = () => root.JSGRoutePath.preparationGate({ goal: field("goal").value, workTarget: field("workTarget").value, workSector: field("workSector").value,
+            japanese: field("japanese").value, studyTarget: field("studyTarget").value, studyTeaching: field("studyTeaching").value }, getLanguage());
+        const institutionData=()=>({...pickerData(["college","university"].includes(field("studyTarget").value)?field("studyTarget").value:"college",institutionValue.value,institutionCity.value,true,ec().institutionPending,ec().institutionTitle),disabled:institutionValue.disabled});
+        const languageData=()=>{
+            const gate=preparationGate();
+            return {...pickerData("language",schoolValue.value,cityFilter.value,Boolean(gate?.requiresSchool),gate?.schoolError||"",c().questions.languageSchool[0]),disabled:schoolValue.disabled};
+        };
+        function refreshInstitutions() { schoolQuestions.refresh("institution",institutionData()); }
+        function refreshSchoolOptions() { schoolQuestions.refresh("language",languageData()); }
+        function renderInstitutions() { schoolQuestions.show("institution",institutionData()); }
+        function renderSchoolChoice() { schoolQuestions.show("language",languageData()); }
+        const wrappers = new Map();
+        const optionalHosts = new Map();
         const steps = [...form.querySelectorAll("[data-route-step]")];
         const advice = document.getElementById("routeLanguageAdvice");
         form.classList.add("route-quiz");

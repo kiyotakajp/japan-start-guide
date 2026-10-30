@@ -72,6 +72,8 @@ import { PlannerIntroduction, PlannerStartup, PlannerError, plannerShellSchema, 
 import type { PlannerShellData, PlannerNotice } from './PlannerShell';
 import { QuestionnaireFields, questionnaireFieldsSchema, questionnaireFieldNames } from './QuestionnaireFields';
 import type { QuestionnaireFieldSlot } from './QuestionnaireFields';
+import { SchoolQuestions, schoolQuestionsSchema, schoolQuestionModes, schoolQuestionChoices } from './SchoolQuestions';
+import type { SchoolQuestionMode, SchoolQuestionActions, SchoolQuestionSlot, SchoolQuestionsData } from './SchoolQuestions';
 import { ResultCatalogue } from './ResultCatalogue';
 import { resultCatalogueSchema, presentResultCatalogue, catalogueViewSchema, catalogueComparisonSchema } from './result-catalogue';
 import type { CatalogueView, CatalogueComparison } from './result-catalogue';
@@ -145,6 +147,70 @@ export function mountQuestionnaireFields(form: HTMLFormElement, value: unknown):
   const binding: QuestionnaireFieldsBinding = { update(value) { if (retired) return false; data = questionnaireFieldsSchema.parse(value); paint(); return true; } };
   rootCleanup.set(host, () => { retired = true; retiredFieldForms.add(form); questionnaireFieldBindings.delete(form); });
   questionnaireFieldBindings.set(form, binding); paint(); return binding;
+}
+interface SchoolQuestionsBinding {
+  refresh: (mode: SchoolQuestionMode, value: unknown) => ReturnType<typeof schoolPickerState> | null;
+  show: (mode: SchoolQuestionMode, value: unknown) => ReturnType<typeof schoolPickerState> | null;
+}
+const schoolQuestionBindings = new WeakMap<HTMLFormElement, SchoolQuestionsBinding>(), retiredSchoolQuestionForms = new WeakSet<HTMLFormElement>();
+export function mountSchoolQuestions(form: HTMLFormElement, value: unknown, callbacks: Record<SchoolQuestionMode, SchoolQuestionActions> & { editable: () => boolean }): SchoolQuestionsBinding | null {
+  if (retiredSchoolQuestionForms.has(form)) return null;
+  const existing = schoolQuestionBindings.get(form); if (existing) return existing;
+  let data: SchoolQuestionsData = schoolQuestionsSchema.parse(value), retired = false;
+  const slots: SchoolQuestionSlot[] = schoolQuestionModes.map(mode => {
+    const steps = form.querySelectorAll<HTMLElement>(`[data-school-question="${mode}"]`), step = steps[0];
+    const fields = step?.querySelector<HTMLElement>('[data-school-question-fields]'), picker = step?.querySelector<HTMLElement>('[data-school-picker-root]');
+    if (steps.length !== 1 || !step || !fields || !picker || fields.childNodes.length || picker.childNodes.length || step.closest('form') !== form) throw new Error(`Missing or occupied school question slot: ${mode}`);
+    return { mode, step, fields, picker };
+  });
+  for (const name of ['educationBasis', 'educationWorkTarget']) if (form.elements.namedItem(name)) throw new Error(`Duplicate questionnaire metadata: ${name}`);
+  const shown: Record<SchoolQuestionMode, boolean> = { language: false, institution: false };
+  const slot = (mode: SchoolQuestionMode) => slots.find(item => item.mode === mode)!;
+  const native = (mode: SchoolQuestionMode) => ({ value: slot(mode).fields.querySelector<HTMLSelectElement>('select'), filter: slot(mode).fields.querySelector<HTMLInputElement>('input') });
+  const host = form.ownerDocument.createElement('span'); host.hidden = true; host.dataset.schoolQuestionsRoot = ''; form.append(host);
+  const live = (mode: SchoolQuestionMode) => {
+    const field = native(mode).value;
+    return !retired && shown[mode] && form.isConnected && !form.hidden && !form.hasAttribute('inert') && !slot(mode).step.closest('[hidden],[inert]') && !data[mode].disabled && !!field && !field.matches(':disabled') && callbacks.editable();
+  };
+  const actions = Object.fromEntries(schoolQuestionModes.map(mode => [mode, {
+    onFilter(value: string) { if (live(mode) && (value === '' || data[mode].cities.some(city => city.value === value))) callbacks[mode].onFilter(value); },
+    onChoose(value: string) {
+      if (!live(mode)) return;
+      const allowed = mode === 'language' && value === 'later' ? !data[mode].required : schoolPickerState(data[mode]).visible.some(choice => choice.value === value);
+      if (allowed) callbacks[mode].onChoose(value);
+    },
+    onChangeType() { if (mode === 'institution' && live(mode)) callbacks[mode].onChangeType(); },
+  }])) as Record<SchoolQuestionMode, SchoolQuestionActions>;
+  function paint() {
+    const previous = schoolQuestionModes.map(mode => { const fields = native(mode); return { mode, value: fields.value?.value ?? '', filter: fields.filter?.value ?? '', disabled: fields.value?.disabled, required: fields.value?.required, filterDisabled: fields.filter?.disabled }; });
+    const metadata = ['educationBasis', 'educationWorkTarget'].map(name => ({ name, field: form.querySelector<HTMLInputElement>(`input[name="${name}"]`) }));
+    const values = metadata.map(item => item.field?.value ?? '');
+    render(host, <SchoolQuestions slots={slots} data={data} shown={shown} actions={actions} />);
+    metadata.forEach((item, index) => { form.querySelector<HTMLInputElement>(`input[name="${item.name}"]`)!.value = values[index]!; });
+    for (const state of previous) {
+      const fields = native(state.mode);
+      fields.value!.value = [...fields.value!.options].some(option => option.value === state.value) ? state.value : '';
+      fields.filter!.value = state.filter;
+      if (state.disabled !== undefined) fields.value!.disabled = state.disabled;
+      if (state.required !== undefined) fields.value!.required = state.required;
+      if (state.filterDisabled !== undefined) fields.filter!.disabled = state.filterDisabled;
+    }
+  }
+  function update(mode: SchoolQuestionMode, value: unknown, present: boolean) {
+    if (retired) return null;
+    if (!schoolQuestionModes.some(item => item === mode)) throw new Error('Unknown school question mode');
+    const next = schoolQuestionsSchema.parse({ ...data, [mode]: value }), fields = native(mode), chosen = fields.value?.value ?? '';
+    next[mode].value = (mode === 'language' && chosen === 'later' || schoolQuestionChoices(mode, next[mode]).some(choice => choice.value === chosen)) ? chosen : '';
+    next[mode].filter = schoolPickerState({ ...next[mode], filter: fields.filter?.value ?? '' }).filter;
+    data = next; shown[mode] ||= present; paint();
+    native(mode).filter!.value = data[mode].filter;
+    slot(mode).step.classList.toggle('route-language-required', schoolPickerState(data[mode]).invalid);
+    return schoolPickerState(data[mode]);
+  }
+  const binding: SchoolQuestionsBinding = { refresh: (mode, value) => update(mode, value, false), show: (mode, value) => update(mode, value, true) };
+  rootCleanup.set(host, () => { retired = true; retiredSchoolQuestionForms.add(form); schoolQuestionBindings.delete(form); });
+  for (const mode of schoolQuestionModes) { data[mode].value = ''; data[mode].filter = ''; }
+  schoolQuestionBindings.set(form, binding); paint(); return binding;
 }
 interface ResultCatalogueBinding {
   view: (value: unknown) => boolean; fold: (label: string) => boolean; lock: (busy: boolean) => boolean;
@@ -650,7 +716,7 @@ export function guideLinks(container: HTMLElement, language: Language, kind: 'st
   render(host, <GuideLinks language={language} kind={kind} />);
 }
 export function unmountSummaries(container: Element) {
-  container.querySelectorAll('[data-summary-root], [data-work-regions-root], [data-education-root], [data-work-choices-root], [data-school-picker-root], [data-quiz-choice-root], [data-quiz-trail-root], [data-quiz-optional-root], [data-goal-picker-root], [data-work-sectors-root], [data-language-advice-root], [data-quiz-frame-root], [data-planner-shell-root], [data-questionnaire-fields-root]').forEach(unmount);
+  container.querySelectorAll('[data-summary-root], [data-work-regions-root], [data-education-root], [data-work-choices-root], [data-school-picker-root], [data-quiz-choice-root], [data-quiz-trail-root], [data-quiz-optional-root], [data-goal-picker-root], [data-work-sectors-root], [data-language-advice-root], [data-quiz-frame-root], [data-planner-shell-root], [data-questionnaire-fields-root], [data-school-questions-root]').forEach(unmount);
 }
 export function languageAdvice(host: HTMLElement, value: unknown, onChoose: (value: PreparationAction) => void) {
   const data = languageAdviceSchema.parse(value);

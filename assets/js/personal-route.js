@@ -118,6 +118,7 @@
         onContinue:()=>boot.continueLocal(),onReady:()=>quiz.render(),onRetire:()=>{boot.destroy();questionnaire.destroy();}
     });
     const quiz = window.JSGRouteQuiz.mount(form, language, () => copy(), {
+        canEdit:()=>!accountSave.busy,
         onNext: () => questionnaire.advance(),
         onBack: () => questionnaire.back(),onError:message=>shell.error(message)
     });

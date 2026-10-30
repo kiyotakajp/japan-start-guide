@@ -96,7 +96,7 @@
     function priceShortcuts() {
         for (const [node, action] of prices) if (!node.isConnected || !node.contains(action)) { action.remove(); prices.delete(node); }
         for (const node of main.querySelectorAll("strong, b, dd, output, .yen-range, .yen-amount, .route-cost, .price-value, .summary-value, .tuition-amount")) {
-            if (node.closest("button,a,label,select,textarea,[contenteditable],[data-summary-root],[data-quiz-frame-root],[data-planner-shell-root],[data-questionnaire-field],[data-work-regions-root],[data-housing-currency-root],.journey-housing-report,[data-inline-currency],.visitor-tools,.visitor-reading,.planner-saved-note,.saved-note,.saved-item-note")) continue;
+if (node.closest("button,a,label,select,textarea,[contenteditable],[data-summary-root],[data-quiz-frame-root],[data-planner-shell-root],[data-questionnaire-field],[data-school-question],[data-work-regions-root],[data-housing-currency-root],.journey-housing-report,[data-inline-currency],.visitor-tools,.visitor-reading,.planner-saved-note,.saved-note,.saved-item-note")) continue;
             if (node.matches('.yen-amount') && node.closest('.yen-range')) continue;
             if ([...node.children].some(child => !child.matches(".visitor-price,.yen-amount,.yen-separator"))) continue;
             const raw = [...node.childNodes].filter(child => child.nodeType === 3 || child.nodeType === 1 && child.matches('.yen-amount,.yen-separator')).map(child => child.textContent).join("");
@@ -140,7 +140,7 @@
         const nodes = [];
         while (walker.nextNode()) {
             const node = walker.currentNode;
-            if (annotated.has(node) || node.parentElement?.closest("script,style,textarea,input,option:not([value]),[contenteditable],[data-summary-root],[data-quiz-frame-root],[data-planner-shell-root],[data-questionnaire-field],[data-work-regions-root],[aria-hidden=true],.visitor-tools,.visitor-price,.visitor-term,.planner-saved-note,.saved-note,.saved-item-note")) continue;
+            if (annotated.has(node) || node.parentElement?.closest("script,style,textarea,input,option:not([value]),[contenteditable],[data-summary-root],[data-quiz-frame-root],[data-planner-shell-root],[data-questionnaire-field],[data-school-question],[data-work-regions-root],[aria-hidden=true],.visitor-tools,.visitor-price,.visitor-term,.planner-saved-note,.saved-note,.saved-item-note")) continue;
             nodes.push(node);
         }
         for (const node of nodes) {
