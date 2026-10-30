@@ -51,10 +51,11 @@ import { profileOptions, profileQuestion, profileCopy, profileNotes, needsStudyC
 import type { ProfileAnswers } from './optional-answers';
 import { ResultSummary, resultCopy } from './result-summary';
 import type { ResultSummaryProps } from './result-summary';
-import { ResultHeading, ResultFacts, ResultReasons, ResultSource, resultIntroductionSchema, resultFactPatchSchema, factKeys } from './ResultIntroduction';
-import type { ResultFactPatch } from './ResultIntroduction';
-import { SaveControls, SidebarSaveControls, saveControlsSchema, sidebarSaveSchema } from './SaveControls';
-import type { SaveControlsData } from './SaveControls';
+import { resultIntroductionSchema } from './ResultIntroduction';
+import { resultShellSchema } from './ResultShell';
+import { bindResultShell, resultShellFor } from './result-shell-binding';
+import type { ResultSaveActions } from './result-shell-binding';
+import { SidebarSaveControls, saveControlsSchema, sidebarSaveSchema } from './SaveControls';
 import type { SaveFeedback } from './save-feedback';
 export { createSaveFeedback } from './save-feedback';
 export { createPlannerNavigation } from './planner-navigation';
@@ -670,26 +671,38 @@ export function createRouteReset(options: { language: () => Language; busy: () =
     dispose: () => close(false),
   };
 }
-const feedbackHosts = new WeakMap<HTMLElement, { feedback: SaveFeedback; data: SaveControlsData; onSave: () => void }>();
+const resultRootPorts = { render, cleanup: (host: HTMLElement, retire: () => void) => { rootCleanup.set(host, retire); } };
 function saveRoot(parent: HTMLElement) {
   const host = parent.ownerDocument.createElement('div');
   host.dataset.summaryRoot = ''; host.dataset.saveControlsRoot = ''; host.style.display = 'contents';
   parent.append(host); return host;
 }
-export function mountSaveControls(container: HTMLElement, feedback: SaveFeedback, value: unknown, callbacks: { onSave: () => void; onRestart: () => void }) {
-  const data = saveControlsSchema.parse(value), actions = container.ownerDocument.createElement('div'); actions.className = 'route-result-actions'; container.append(actions);
-  const host = saveRoot(actions), update = () => render(host, <SaveControls state={feedback.snapshot()} data={data} {...callbacks} />);
-  feedbackHosts.set(container, { feedback, data, onSave: callbacks.onSave });
-  rootCleanup.set(host, feedback.subscribe(update)); update(); return actions;
+export function mountResultShell(container: HTMLElement, value: unknown, feedback: SaveFeedback, callbacks: ResultSaveActions) {
+  const data = resultShellSchema.parse(value);
+  unmountSummaries(container);
+  const binding = bindResultShell(container, data.introduction, resultRootPorts);
+  binding.attachSave(feedback, data.save, callbacks); return binding;
+}
+export function mountSaveControls(container: HTMLElement, feedback: SaveFeedback, value: unknown, callbacks: ResultSaveActions) {
+  const data = saveControlsSchema.parse(value);
+  const binding = resultShellFor(container) ?? bindResultShell(container, null, resultRootPorts);
+  return binding.attachSave(feedback, data, callbacks);
 }
 export function routeSaveFeedback(container: HTMLElement) {
-  const binding = feedbackHosts.get(container); if (!binding) throw new Error('Route save controls are not mounted');
+  const binding = resultShellFor(container)?.saving(); if (!binding) throw new Error('Route save controls are not mounted');
   return binding.feedback;
 }
 export function sidebarSaveControls(parent: HTMLElement, container: HTMLElement, value: unknown) {
-  const binding = feedbackHosts.get(container); if (!binding) throw new Error('Route save controls are not mounted');
+  const binding = resultShellFor(container)?.saving(); if (!binding) throw new Error('Route save controls are not mounted');
   const copy = sidebarSaveSchema.parse(value), host = saveRoot(parent);
-  const update = () => render(host, <SidebarSaveControls state={binding.feedback.snapshot()} data={binding.data} copy={copy} onSave={binding.onSave} />);
+  const onSave = () => {
+    const latest = resultShellFor(container)?.saving();
+    if (latest?.feedback === binding.feedback && host.isConnected && container.contains(host) && !host.closest('[hidden],[inert],.flow-off,fieldset[disabled]')) latest.onSave();
+  };
+  const update = () => {
+    const latest = resultShellFor(container)?.saving(); if (!latest || latest.feedback !== binding.feedback) return;
+    render(host, <SidebarSaveControls state={latest.feedback.snapshot()} data={latest.data} copy={copy} onSave={onSave} />);
+  };
   rootCleanup.set(host, binding.feedback.subscribe(update)); update();
 }
 // Explicit compatibility boundary: these checked-in calculators are still JS.
@@ -703,26 +716,8 @@ export function summary(host: HTMLElement, props: ResultSummaryProps) {
 }
 export function resultIntroduction(container: HTMLElement, value: unknown) {
   const data = resultIntroductionSchema.parse(value);
-  const host = <K extends keyof HTMLElementTagNameMap,>(tag: K, className: string) => {
-    const element = container.ownerDocument.createElement(tag);
-    element.className = className; element.dataset.summaryRoot = ''; element.dataset.resultIntroductionRoot = '';
-    return element;
-  };
-  const heading = host('div', 'route-result-head'), facts = host('div', 'route-facts'), reasons = host('div', 'route-result-grid'), source = host('p', 'route-source-note');
-  // The caller unmounts the previous result before replacing the unrooted container.
-  container.replaceChildren(heading, facts, reasons, source);
-  render(heading, <ResultHeading data={data} />); render(facts, <ResultFacts facts={data.facts} language={data.language} />);
-  render(reasons, <ResultReasons data={data} />); render(source, <ResultSource data={data} />);
-  return {
-    updateFacts(value: ResultFactPatch): boolean {
-      // A retired controller cannot resurrect a root after result replacement/reset.
-      if (!roots.has(facts)) return false;
-      const patch = resultFactPatchSchema.parse(value);
-      for (const key of factKeys) if (patch[key] !== undefined) data.facts[key] = { ...data.facts[key], value: patch[key] };
-      render(facts, <ResultFacts facts={data.facts} language={data.language} />);
-      return true;
-    },
-  };
+  unmountSummaries(container);
+  return bindResultShell(container, data, resultRootPorts);
 }
 export function guideLinks(container: HTMLElement, language: Language, kind: 'study' | 'work') {
   const host = document.createElement('div');
@@ -731,7 +726,7 @@ export function guideLinks(container: HTMLElement, language: Language, kind: 'st
   render(host, <GuideLinks language={language} kind={kind} />);
 }
 export function unmountSummaries(container: Element) {
-  container.querySelectorAll('[data-summary-root], [data-work-regions-root], [data-education-root], [data-work-choices-root], [data-school-picker-root], [data-quiz-choice-root], [data-quiz-trail-root], [data-quiz-optional-root], [data-goal-picker-root], [data-work-sectors-root], [data-language-advice-root], [data-quiz-frame-root], [data-planner-shell-root], [data-questionnaire-fields-root], [data-school-questions-root], [data-questionnaire-content-root]').forEach(unmount);
+  container.querySelectorAll('[data-result-shell-root], [data-summary-root], [data-work-regions-root], [data-education-root], [data-work-choices-root], [data-school-picker-root], [data-quiz-choice-root], [data-quiz-trail-root], [data-quiz-optional-root], [data-goal-picker-root], [data-work-sectors-root], [data-language-advice-root], [data-quiz-frame-root], [data-planner-shell-root], [data-questionnaire-fields-root], [data-school-questions-root], [data-questionnaire-content-root]').forEach(unmount);
 }
 export function languageAdvice(host: HTMLElement, value: unknown, onChoose: (value: PreparationAction) => void) {
   const data = languageAdviceSchema.parse(value);

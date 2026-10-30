@@ -25,8 +25,8 @@ export function resultHref(value: string, local = true): string | null {
   } catch { return null; }
 }
 
-// Four independent roots keep their existing layout/print hosts movable by the legacy flow.
-// Only these components own the hosts' children; no HTML strings or price/date formulas.
+// ResultShell composes these views in one root with movable layout/print targets.
+// Only React owns the targets' children; no HTML strings or price/date formulas.
 export function ResultHeading({ data }: { data: ResultIntroductionData }) {
   const { copy: c, recommendation: rec } = data;
   return <><div><span className="route-result-kicker">{c.resultKicker}</span><h2>{rec.title}</h2><p className="route-result-summary">{rec.summary}</p></div>

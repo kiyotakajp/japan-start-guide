@@ -400,9 +400,8 @@
         const source = officialSource(data.goal);
         JSGRouteLanguages.unmount(result.querySelector('[data-language-programmes]'));
         JSGRouteLanguages.unmount(result.querySelector('[data-study-choice]'));
-        JSGRouteLanguages.unmountSummaries(result);
         result.classList.remove('route-short-result');
-        const introduction = JSGRouteLanguages.resultIntroduction(result, {
+        const introduction = JSGRouteLanguages.mountResultShell(result, { introduction: {
             language: language(), copy: c, recommendation: rec, source,
             facts: {
                 date: { label: c.factDate, value: dateLabel(data.targetDate) },
@@ -410,11 +409,10 @@
                 budget: { label: c.factBudget, value: formatBudget(data.budget) },
                 context: { label: c.factContext, value: rec.context }
             }
-        });
-        JSGRouteLanguages.mountSaveControls(result, saveFeedback, {
+        }, save: {
             language: language(), copy: c,
             success: { career: JSGStudyCareer.copy[language()].accountSaved, work: window.JSGWorkPlan?.copy[language()].saveDone || c.accountSaved, travel: window.JSGTripPlan?.copy[language()].saveDone || c.accountSaved }
-        }, { onSave: saveToAccount, onRestart: requestRestart });
+        } }, saveFeedback, { onSave: saveToAccount, onRestart: requestRestart });
         form.hidden = true;
         quiz.hideNote();
         if (window.JSGRoutePath) {
