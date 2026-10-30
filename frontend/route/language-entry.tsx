@@ -1,4 +1,14 @@
 import { createRoot } from 'react-dom/client';
+import { mountQuizAdapter } from './quiz-adapter';
+import type { QuizActions as RouteQuizActions, QuizGoalCopy } from './quiz-adapter';
+import { selectedQuizSchool as quizSchool, selectedQuizInstitution as quizInstitution } from './quiz-models';
+import type { QuizModels } from './quiz-models';
+export { quizCopy } from './quiz-copy';
+export function mountRouteQuiz(form: HTMLFormElement, getLanguage: () => Language, getGoalCopy: () => QuizGoalCopy, actions: RouteQuizActions) {
+  return mountQuizAdapter(form, getLanguage, getGoalCopy, actions, globalThis as unknown as QuizModels, { goals, mountQuestionnaireContent, mountSchoolQuestions, mountQuizFrame });
+}
+export function selectedQuizSchool(value: unknown) { return quizSchool(globalThis as unknown as QuizModels, value); }
+export function selectedQuizInstitution(value: unknown, type: unknown) { return quizInstitution(globalThis as unknown as QuizModels, value, type); }
 import { EducationNotice } from './education';
 import type { EducationAnswers } from './education';
 export { educationCopy, educationState } from './education';

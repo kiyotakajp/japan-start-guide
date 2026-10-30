@@ -65,6 +65,15 @@ Status: **in progress, not a whole-site rewrite yet** (reviewed 2026-10-30).
 | Tuition receipts and dates-step artwork | `TuitionReceipt.tsx` owns price/unknown states, sources, caveats, institution disclosures, explicit currency actions and the compact dates/photo view. `tuition-receipt.ts` validates the unchanged model's data, exact-campus media and evidence; comparison receipts reuse the same contents instead of a second renderer. `tuition-estimate.js` retains only its price/request models, data projection and React bridge; flow/date scripts request declarative views and move whole hosts. Legacy receipt HTML/DOM and photo decorators are removed. Roots retire on replacement, disclosures/focus survive same-school updates, and image errors remove artwork layout immediately. No fee/date formulas, saved amounts or school choices moved |
 | Route housing and moving output | `JourneyHousing.tsx` owns the derived stage cards, housing-type and post-study-buffer controls, two-column costs, source/method disclosures, explicit currency controls and the read-only report. `journey-housing.ts` validates one data-only snapshot for both views; no report is cloned from live DOM. Existing JS `stage/project/calculate` models retain every rent, deposit, renewal, move, gap and date formula. Typed root bindings retain native focus/disclosures, check live saving/retirement and prevent old controls from changing a replacement result. The imperative card/total/report builders are removed. Outer flow layout, the answers header, extra-exam confirmation and the separate housing-guide calculator remain legacy |
 
+The questionnaire entry is now a typed composition layer:
+`quiz-adapter.ts` connects the existing React content, schools and frame to native
+answers and typed navigation. `quiz-models.ts` resolves live, exact campus identities
+through narrow read-only ports; `quiz-copy.ts` carries unchanged RU/EN/JP text with
+compile-time coverage and a regression fingerprint. `assets/js/route-quiz.js` only
+forwards its four compatibility exports. Repeated mounts reuse the controller;
+retired content cannot be revived by stale callbacks. This does not replace the
+remaining planner/result assembly, calculators or catalogue data with new models.
+
 The existing CSS is deliberately reused: this is a behavior-preserving migration,
 not a redesign. `frontend/react.css` only handles the root layout and React hidden states.
 Legacy `index.html` and `services.html` remain migration references for parity tests
