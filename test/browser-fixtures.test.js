@@ -1,9 +1,27 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createContext } from 'node:vm';
-import { readFile } from 'node:fs/promises';
+import { readFile, readdir } from 'node:fs/promises';
 import { JSDOM } from 'jsdom';
 import { browserFixtures, runBrowserScript } from './helpers/browser-fixtures.js';
+
+test('planner integration suites stay process-bounded and close pages after every case', async () => {
+    const names = (await readdir(new URL('./', import.meta.url))).filter(name => /^personal-route(?:-.+)?\.test\.js$/.test(name));
+    assert.ok(names.length > 1, 'Do not recombine the planner into one growing jsdom process');
+    const titles = new Set();
+    for (const name of names) {
+        const source = await readFile(new URL(name, import.meta.url), 'utf8');
+        const cases = [...source.matchAll(/^test\((['"])(.+)\1,/gm)];
+        assert.ok(cases.length > 0 && cases.length <= 14, `${name}: split suites larger than 14 cases`);
+        assert.equal(cases.length, [...source.matchAll(/^test\(/gm)].length, `${name}: every case needs a unique static title`);
+        assert.match(source, /import \{ closeFixtures[, }].+from "\.\/helpers\/personal-route-fixture\.js";/);
+        assert.equal([...source.matchAll(/^afterEach\(closeFixtures\);$/gm)].length, 1, `${name}: missing fixture cleanup`);
+        for (const [, , title] of cases) {
+            assert.equal(titles.has(title), false, `Duplicated planner test: ${title}`);
+            titles.add(title);
+        }
+    }
+});
 
 test('compiled browser scripts keep isolated globals, functions and repeated execution per page', () => {
     const source = 'globalThis.count = (globalThis.count || 0) + 1; globalThis.next = () => ++globalThis.count;';

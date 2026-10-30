@@ -394,3 +394,25 @@ with the same Node major and a constrained heap rather than simply raising its
 limit. Keep testing the clean staged export when the worktree has unrelated edits.
 The overall CI job is bounded at 20 minutes so both complete regression suites
 can finish on a hosted runner; this does not change heap limits or skip tests.
+
+### Process-bounded planner regression suites (2026-10-31)
+
+The Linux CI run for `892b333` still exhausted its approximately 2 GiB V8 heap
+inside the single 99-case `personal-route.test.js` process. Compiled-script reuse
+and React/window cleanup remain necessary, but did not bound that process's
+accumulated VM/jsdom cost across the entire suite. This was a test-runner failure,
+not a failed Render deployment or a reported application assertion.
+
+The same 99 test bodies now run in ten thematic `personal-route*.test.js` files,
+with shared setup in `test/helpers/personal-route-fixture.js`. Node's normal
+file-level isolation releases each worker after its suite; concurrency stays at
+two. No heap limit, assertion, test selection or runtime behavior was changed.
+Every suite retains `afterEach(closeFixtures)` and page-local storage/globals.
+`browser-fixtures.test.js` checks unique titles, mandatory cleanup and a maximum
+of 14 cases per planner suite so future additions cannot silently recreate the
+monolithic worker. Split a suite instead of increasing that budget.
+
+Local verification: 849 application tests passed with a 1 GiB V8 heap per
+worker, and all 516 React tests passed. The final bootstrap/import checks and
+the separate dirty-worktree recovery test also passed. Production access rules
+and application files are not changed by this test-only restructuring.
