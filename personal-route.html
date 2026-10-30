@@ -92,20 +92,20 @@
 <section class="route-step" data-route-step="2" hidden>
 <header class="route-step-heading"><span>02</span><div><h2 tabindex="-1" data-route-copy="profileTitle">Какая у тебя исходная ситуация?</h2><p data-route-copy="profileText">Возраст — только контекст. Рекомендация строится по сочетанию ответов.</p></div></header>
 <div class="route-fields">
-<label><span data-route-copy="ageLabel">Возрастная группа</span><select name="age" required data-route-options="age"></select></label>
+<label data-questionnaire-field="age"></label>
 <div data-relocation-profile class="route-fields-subgrid">
-<label><span id="routeWorkTargetLabel">Какой рабочий путь тебе ближе?</span><select name="workTarget" data-route-options="workTarget" aria-labelledby="routeWorkTargetLabel"><option value="undecided">Помоги сравнить варианты</option></select></label>
-<label><span id="routeWorkSectorLabel">Какая сфера 特定技能 интересует?</span><select name="workSector" data-route-options="workSector" aria-labelledby="routeWorkSectorLabel"><option value="undecided">Пока выбираю сферу</option></select></label>
-<label><span data-route-copy="educationLabel">Образование</span><select name="education" required data-route-options="education"></select></label>
-<label><span data-route-copy="japaneseLabel">Японский язык</span><select name="japanese" required data-route-options="japanese"></select></label>
-<label><span id="routeTeachingLabel">Язык обучения</span><select name="studyTeaching" aria-labelledby="routeTeachingLabel" data-route-options="studyTeaching"></select></label>
-<label><span id="routeEnglishLabel">Английский язык</span><select name="english" aria-labelledby="routeEnglishLabel" data-route-options="english"></select></label>
-<label data-study-target><span id="routeStudyTargetLabel">К чему хочешь прийти после подготовки?</span><select name="studyTarget" aria-labelledby="routeStudyTargetLabel"><option value="undecided">Пока выбираю учебный путь</option><option value="language">Изучать только японский</option><option value="college">Поступить в колледж</option><option value="university">Поступить в университет</option></select></label>
-<label><span data-route-copy="experienceLabel">Опыт работы</span><select name="experience" required data-route-options="experience"></select></label>
+<label data-questionnaire-field="workTarget"></label>
+<label data-questionnaire-field="workSector"></label>
+<label data-questionnaire-field="education"></label>
+<label data-questionnaire-field="japanese"></label>
+<label data-questionnaire-field="studyTeaching"></label>
+<label data-questionnaire-field="english"></label>
+<label data-study-target data-questionnaire-field="studyTarget"></label>
+<label data-questionnaire-field="experience"></label>
 </div>
 <div data-travel-profile class="route-fields-subgrid" hidden>
-<label><span data-route-copy="travelStyleLabel">Что интереснее всего?</span><select name="travelStyle" required data-route-options="travelStyle" disabled></select></label>
-<label><span data-route-copy="tripDaysLabel">Сколько дней?</span><input name="tripDays" type="number" min="1" max="60" inputmode="numeric" required disabled></label>
+<label data-questionnaire-field="travelStyle"></label>
+<label data-questionnaire-field="tripDays"></label>
 </div>
 </div>
 <input type="hidden" name="languagePath" value="">
@@ -114,10 +114,10 @@
 <section class="route-step" data-route-step="3" hidden>
 <header class="route-step-heading"><span>03</span><div><h2 tabindex="-1" data-route-copy="planTitle">Какие у тебя условия?</h2><p data-route-copy="planText">Это ориентир для первого плана, а не проверка права на визу или поступление.</p></div></header>
 <div class="route-fields route-fields-final">
-<label><span data-route-copy="budgetLabel">Доступный бюджет, ¥</span><input name="budget" type="number" min="0" max="50000000" step="1" inputmode="numeric" placeholder="800000" required></label>
-<label><span data-route-copy="targetLabel">Когда хочешь приехать?</span><input name="targetDate" type="month" required></label>
-<label><span data-route-copy="cityLabel">Предпочтительный город</span><select name="city" required data-route-options="city"></select></label>
-<label><span data-route-copy="companionsLabel">С кем планируешь?</span><select name="companions" required data-route-options="companions"></select></label>
+<label data-questionnaire-field="budget"></label>
+<label data-questionnaire-field="targetDate"></label>
+<label data-questionnaire-field="city"></label>
+<label data-questionnaire-field="companions"></label>
 </div>
 </section>
 <p class="route-form-error" id="routeFormError" role="alert" hidden></p>
@@ -167,13 +167,13 @@
 <script src="assets/js/journey-school.js?v=sakura-school-v1&amp;navigation=react-v1&amp;catalogue=react-v1"></script>
 <script src="assets/js/route-flow.js?v=sakura-school-v1&amp;campus=react-v1&amp;navigation=react-v1&amp;report=react-v1&amp;catalogue=react-v1&amp;receipt=react-v1"></script>
 <script src="assets/js/english-programs.js?v=catalog-october-v1"></script>
-<script src="/react-assets/assets/route-languages.js?v=sakura-plan-v1&amp;budget=react-v1&amp;fees=react-v1&amp;timing=react-v1&amp;campus=react-v1&amp;rev=react-planner-v1&amp;school=react-v1&amp;controls=react-v1&amp;entry=react-v1&amp;navigation=react-v1&amp;answers=typed-v1&amp;save=typed-v1&amp;result=react-v1&amp;feedback=react-v1&amp;flow=react-v1&amp;money=react-v1&amp;report=react-v1&amp;calendar=react-v1&amp;frame=react-v1&amp;coordinator=typed-v1&amp;shell=react-v1&amp;catalogue=react-v1&amp;comparison=react-v1&amp;receipt=react-v1&amp;housing=react-v1"></script>
+<script src="/react-assets/assets/route-languages.js?v=sakura-plan-v1&amp;budget=react-v1&amp;fees=react-v1&amp;timing=react-v1&amp;campus=react-v1&amp;rev=react-planner-v1&amp;school=react-v1&amp;controls=react-v1&amp;entry=react-v1&amp;navigation=react-v1&amp;answers=typed-v1&amp;save=typed-v1&amp;result=react-v1&amp;feedback=react-v1&amp;flow=react-v1&amp;money=react-v1&amp;report=react-v1&amp;calendar=react-v1&amp;frame=react-v1&amp;coordinator=typed-v1&amp;shell=react-v1&amp;catalogue=react-v1&amp;comparison=react-v1&amp;receipt=react-v1&amp;housing=react-v1&amp;fields=react-v1"></script>
 <script src="assets/js/work-quiz-design.js?v=sakura-work-question-v1&amp;rev=react-planner-v1&amp;frame=react-v1"></script>
 <script src="assets/js/route-quiz.js?v=sakura-work-question-v1&amp;rev=study-language-gate-v1&amp;react=planner-v1&amp;schools=react-v1&amp;controls=react-v1&amp;entry=react-v1&amp;navigation=react-v1&amp;frame=react-v1&amp;shell=react-v1"></script>
 <script src="assets/js/route-impact.js?v=plan-preview-v1&amp;rev=react-planner-v1"></script>
-<script src="assets/js/personal-route.js?v=auto-housing-v1&amp;rev=storage-fallback-v1&amp;entry=react-v1&amp;answers=typed-v1&amp;save=typed-v1&amp;result=react-v1&amp;feedback=react-v1&amp;flow=react-v1&amp;frame=react-v1&amp;coordinator=typed-v1&amp;shell=react-v1&amp;catalogue=react-v1"></script>
+<script src="assets/js/personal-route.js?v=auto-housing-v1&amp;rev=storage-fallback-v1&amp;entry=react-v1&amp;answers=typed-v1&amp;save=typed-v1&amp;result=react-v1&amp;feedback=react-v1&amp;flow=react-v1&amp;frame=react-v1&amp;coordinator=typed-v1&amp;shell=react-v1&amp;catalogue=react-v1&amp;fields=react-v1"></script>
 <script src="assets/js/site-ui.js?v=sakura-header-v1"></script>
-<script src="assets/js/visitor-tools.js?v=sakura-housing-v1&amp;frame=react-v1&amp;shell=react-v1"></script>
+<script src="assets/js/visitor-tools.js?v=sakura-housing-v1&amp;frame=react-v1&amp;shell=react-v1&amp;fields=react-v1"></script>
 <script src="assets/js/language-ready.js?v=language-first-paint-v1"></script>
 </body>
 </html>

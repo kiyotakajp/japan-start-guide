@@ -113,6 +113,7 @@
     let workController = null;
     let impactController = null;
     let updateWorkRegions = () => {};
+    const nativeFields=JSGRouteLanguages.mountQuestionnaireFields(form,questionnaireFieldsData(copy().budgetLabel));
     const shell=JSGRouteLanguages.mountPlannerShell(form,result,shellData(),{
         onContinue:()=>boot.continueLocal(),onReady:()=>quiz.render(),onRetire:()=>{boot.destroy();questionnaire.destroy();}
     });
@@ -171,12 +172,17 @@
     function interpolate(text, values) { return text.replace(/\{\{(\w+)\}\}/g, (_match, key) => values[key] || ""); }
     function selectedLabel(group, value) { return (JSGRouteLanguages.options(group, language(), copy().options[group]) || copy().options[group])?.find(([key]) => key === value)?.[1] || value; }
 
-    function populateSelect(select) {
-        const value = select.value;
-        const group = select.dataset.routeOptions;
-        const choices = JSGRouteLanguages.options(group, language(), copy().options[group]) || copy().options[group] || JSGWorkGuide.options(language())[group];
-        select.replaceChildren(new Option(copy().select, ""), ...choices.map(([key, label]) => new Option(label, key)));
-        if ([...select.options].some((option) => option.value === value)) select.value = value;
+    function questionnaireFieldsData(budgetLabel) {
+        const c=copy(),lang=language(),path=JSGRoutePath.copy[lang];
+        const labels=Object.fromEntries(["age","education","japanese","experience","travelStyle","tripDays","city","companions"].map(name=>[name,c[`${name}Label`]]));
+        labels.budget=budgetLabel;labels.targetDate=c.targetLabel;labels.studyTarget=path.target;
+        for(const name of ["workTarget","workSector"])labels[name]=JSGWorkGuide.questions(lang)[name][0];
+        for(const name of ["studyTeaching","english"])labels[name]=JSGRouteLanguages.question(name,lang)[0];
+        const options=Object.fromEntries(["age","workTarget","workSector","education","japanese","studyTeaching","english","experience","travelStyle","city","companions"].map(name=>[
+            name,JSGRouteLanguages.options(name,lang,c.options[name])||c.options[name]||JSGWorkGuide.options(lang)[name]
+        ]));
+        options.studyTarget=["undecided","language","college","university"].map((value,index)=>[value,path.targets[index]]);
+        return {prompt:c.select,labels,options};
     }
 
     function renderCopy() {
@@ -185,12 +191,9 @@
             const value = copy()[element.dataset.routeCopy];
             if (value) element.textContent = value;
         });
-        document.querySelectorAll("[data-route-options]").forEach(populateSelect);
+        nativeFields.update(questionnaireFieldsData(catalogCopy[language()].budgetLabel));
         document.title = `${copy().title} — Japan Start Guide`;
-        document.querySelector('[data-route-copy="budgetLabel"]').textContent = catalogCopy[language()].budgetLabel;
         updateLanguageAdvice();
-        for (const [name, id] of [["workTarget", "routeWorkTargetLabel"], ["workSector", "routeWorkSectorLabel"]]) document.getElementById(id).textContent = JSGWorkGuide.questions(language())[name][0];
-        for (const [name, id] of [["english", "routeEnglishLabel"], ["studyTeaching", "routeTeachingLabel"]]) document.getElementById(id).textContent = JSGRouteLanguages.question(name, language())[0];
         quiz.refresh();
         if (currentAnswers) renderResult(currentAnswers, false);
         resetConfirmation.refresh();
@@ -200,9 +203,6 @@
 
     function updateLanguageAdvice() {
         if (!window.JSGRoutePath) return;
-        const c = JSGRoutePath.copy[language()];
-        document.getElementById("routeStudyTargetLabel").textContent = c.target;
-        [...form.elements.studyTarget.options].forEach((option, i) => { option.textContent = c.targets[i]; });
         JSGRoutePath.panel(document.getElementById("routeLanguageAdvice"), getAnswers(), language(), value => questionnaire.preparation(value), { questionnaire: true });
     }
 

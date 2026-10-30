@@ -70,6 +70,8 @@ import { QuizProgress, QuizHeading, QuizActions, quizFrameSchema } from './QuizF
 import type { QuizFrameData } from './QuizFrame';
 import { PlannerIntroduction, PlannerStartup, PlannerError, plannerShellSchema, plannerShellCopy } from './PlannerShell';
 import type { PlannerShellData, PlannerNotice } from './PlannerShell';
+import { QuestionnaireFields, questionnaireFieldsSchema, questionnaireFieldNames } from './QuestionnaireFields';
+import type { QuestionnaireFieldSlot } from './QuestionnaireFields';
 import { ResultCatalogue } from './ResultCatalogue';
 import { resultCatalogueSchema, presentResultCatalogue, catalogueViewSchema, catalogueComparisonSchema } from './result-catalogue';
 import type { CatalogueView, CatalogueComparison } from './result-catalogue';
@@ -108,6 +110,41 @@ export function unmount(host: Element | null) {
   if (!host) return;
   rootCleanup.get(host)?.(); rootCleanup.delete(host);
   roots.get(host)?.unmount(); roots.delete(host);
+}
+interface QuestionnaireFieldsBinding { update: (value: unknown) => boolean }
+const questionnaireFieldBindings = new WeakMap<HTMLFormElement, QuestionnaireFieldsBinding>(), retiredFieldForms = new WeakSet<HTMLFormElement>();
+export function mountQuestionnaireFields(form: HTMLFormElement, value: unknown): QuestionnaireFieldsBinding | null {
+  if (retiredFieldForms.has(form)) return null;
+  const existing = questionnaireFieldBindings.get(form); if (existing) return existing;
+  let data = questionnaireFieldsSchema.parse(value), retired = false;
+  const slots: QuestionnaireFieldSlot[] = questionnaireFieldNames.map(name => {
+    const hosts = form.querySelectorAll<HTMLLabelElement>(`label[data-questionnaire-field="${name}"]`);
+    if (hosts.length !== 1 || hosts[0]!.closest('form') !== form || hosts[0]!.childNodes.length) throw new Error(`Missing or occupied questionnaire field slot: ${name}`);
+    return { name, host: hosts[0]! };
+  });
+  const host = form.ownerDocument.createElement('span'); host.hidden = true; host.dataset.questionnaireFieldsRoot = '';
+  form.append(host);
+  function paint() {
+    const previous = slots.map(slot => {
+      const field = slot.host.querySelector<HTMLInputElement | HTMLSelectElement>('input,select');
+      return field ? { field, value: field.value, disabled: field.disabled, required: field.required } : null;
+    });
+    render(host, <QuestionnaireFields slots={slots} data={data} />);
+    for (const state of previous) {
+      if (!state) continue;
+      // Reconcile native option selection after React translates/replaces options.
+      // The existing coordinator still owns profile flags and all typed values.
+      if (state.field.tagName === 'SELECT') {
+        const select = state.field as HTMLSelectElement;
+        if ([...select.options].some(option => option.value === state.value)) select.value = state.value;
+        else select.selectedIndex = 0;
+      }
+      state.field.disabled = state.disabled; state.field.required = state.required;
+    }
+  }
+  const binding: QuestionnaireFieldsBinding = { update(value) { if (retired) return false; data = questionnaireFieldsSchema.parse(value); paint(); return true; } };
+  rootCleanup.set(host, () => { retired = true; retiredFieldForms.add(form); questionnaireFieldBindings.delete(form); });
+  questionnaireFieldBindings.set(form, binding); paint(); return binding;
 }
 interface ResultCatalogueBinding {
   view: (value: unknown) => boolean; fold: (label: string) => boolean; lock: (busy: boolean) => boolean;
@@ -613,7 +650,7 @@ export function guideLinks(container: HTMLElement, language: Language, kind: 'st
   render(host, <GuideLinks language={language} kind={kind} />);
 }
 export function unmountSummaries(container: Element) {
-  container.querySelectorAll('[data-summary-root], [data-work-regions-root], [data-education-root], [data-work-choices-root], [data-school-picker-root], [data-quiz-choice-root], [data-quiz-trail-root], [data-quiz-optional-root], [data-goal-picker-root], [data-work-sectors-root], [data-language-advice-root], [data-quiz-frame-root], [data-planner-shell-root]').forEach(unmount);
+  container.querySelectorAll('[data-summary-root], [data-work-regions-root], [data-education-root], [data-work-choices-root], [data-school-picker-root], [data-quiz-choice-root], [data-quiz-trail-root], [data-quiz-optional-root], [data-goal-picker-root], [data-work-sectors-root], [data-language-advice-root], [data-quiz-frame-root], [data-planner-shell-root], [data-questionnaire-fields-root]').forEach(unmount);
 }
 export function languageAdvice(host: HTMLElement, value: unknown, onChoose: (value: PreparationAction) => void) {
   const data = languageAdviceSchema.parse(value);
