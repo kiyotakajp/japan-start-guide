@@ -132,5 +132,5 @@
             }))
         };
     }
-    root.JSGWorkExplorer=Object.freeze({sectors,paths,label,quizOptions,fieldBody,explainResult,fieldOptions:lang=>sectors.map(f=>[f.id,tr(f.title,lang)]),pathLabel:(id,lang)=>paths[id]?tr(paths[id].title,lang):label("unknown",lang)});
+root.JSGWorkExplorer=Object.freeze({sectors,paths,label,workChoiceData,sectorChoiceData,quizOptions,fieldBody,explainResult,fieldOptions:lang=>sectors.map(f=>[f.id,tr(f.title,lang)]),pathLabel:(id,lang)=>paths[id]?tr(paths[id].title,lang):label("unknown",lang)});
 })(globalThis);

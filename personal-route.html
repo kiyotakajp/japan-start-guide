@@ -82,7 +82,7 @@
 <input type="hidden" name="tripDaysUnknown" value="false">
 <section class="route-step" data-route-step="1">
 <header class="route-step-heading"><span>01</span><div><h2 id="routeStepTitle" tabindex="-1" data-route-copy="goalTitle">Что ты хочешь сделать в Японии?</h2><p data-route-copy="goalText">Выбери главную цель. Её всегда можно изменить позже.</p></div></header>
-<fieldset class="route-choice-grid route-choice-grid-goals"><legend class="site-sr-only" data-route-copy="goalLegend">Главная цель</legend>
+<fieldset class="route-choice-grid route-choice-grid-goals" data-questionnaire-content="goal"><legend class="site-sr-only" data-route-copy="goalLegend">Главная цель</legend>
 <label class="route-choice route-goal-card route-goal-card--study"><input type="radio" name="goal" value="study" required><span class="route-goal-surface"><span class="route-goal-art" aria-hidden="true"><img src="assets/images/route-goals/study-v1.webp" width="768" height="512" alt="" decoding="async"><span class="route-goal-indicator"></span></span><span class="route-goal-copy"><strong data-route-copy="goalStudy">Учиться</strong><small data-route-copy="goalStudyHint">Школа, колледж или университет</small></span></span></label>
 <label class="route-choice route-goal-card route-goal-card--work"><input type="radio" name="goal" value="work" required><span class="route-goal-surface"><span class="route-goal-art" aria-hidden="true"><img src="assets/images/route-goals/work-v1.webp" width="768" height="512" alt="" decoding="async"><span class="route-goal-indicator"></span></span><span class="route-goal-copy"><strong data-route-copy="goalWork">Работать</strong><small data-route-copy="goalWorkHint">Подготовка к поиску работы</small></span></span></label>
 <label class="route-choice route-goal-card route-goal-card--move"><input type="radio" name="goal" value="move" required><span class="route-goal-surface"><span class="route-goal-art" aria-hidden="true"><img src="assets/images/route-goals/move-v1.webp" width="768" height="512" alt="" decoding="async"><span class="route-goal-indicator"></span></span><span class="route-goal-copy"><strong data-route-copy="goalMove">Переехать</strong><small data-route-copy="goalMoveHint">Хочу жить в Японии, но пока выбираю между учёбой и работой</small></span></span></label>
@@ -93,21 +93,33 @@
 <header class="route-step-heading"><span>02</span><div><h2 tabindex="-1" data-route-copy="profileTitle">Какая у тебя исходная ситуация?</h2><p data-route-copy="profileText">Возраст — только контекст. Рекомендация строится по сочетанию ответов.</p></div></header>
 <div class="route-fields">
 <label data-questionnaire-field="age"></label>
+<div class="quiz-options" data-quiz-options="age" data-quiz-choice-root data-questionnaire-content="age" role="group" hidden></div>
 <div data-relocation-profile class="route-fields-subgrid">
 <label data-questionnaire-field="workTarget"></label>
+<div class="quiz-options work-explorer" data-quiz-options="workTarget" data-work-choices-root data-questionnaire-content="workTarget" role="group" hidden></div>
 <label data-questionnaire-field="workSector"></label>
+<div class="quiz-options work-explorer" data-quiz-options="workSector" data-work-sectors-root data-questionnaire-content="workSector" role="group" hidden></div>
 <label data-questionnaire-field="education"></label>
+<div class="quiz-options" data-quiz-options="education" data-quiz-choice-root data-questionnaire-content="education" role="group" hidden></div>
 <label data-questionnaire-field="japanese"></label>
+<div class="quiz-options" data-quiz-options="japanese" data-quiz-choice-root data-questionnaire-content="japanese" role="group" hidden></div>
 <label data-questionnaire-field="studyTeaching"></label>
+<div class="quiz-options" data-quiz-options="studyTeaching" data-quiz-choice-root data-questionnaire-content="studyTeaching" role="group" hidden></div>
 <label data-questionnaire-field="english"></label>
+<div class="quiz-options" data-quiz-options="english" data-quiz-choice-root data-questionnaire-content="english" role="group" hidden></div>
 <label data-study-target data-questionnaire-field="studyTarget"></label>
+<div class="quiz-options" data-quiz-options="studyTarget" data-quiz-choice-root data-questionnaire-content="studyTarget" role="group" hidden></div>
 <label data-questionnaire-field="experience"></label>
+<div class="quiz-options" data-quiz-options="experience" data-quiz-choice-root data-questionnaire-content="experience" role="group" hidden></div>
 </div>
 <div data-travel-profile class="route-fields-subgrid" hidden>
 <label data-questionnaire-field="travelStyle"></label>
+<div class="quiz-options" data-quiz-options="travelStyle" data-quiz-choice-root data-questionnaire-content="travelStyle" role="group" hidden></div>
 <label data-questionnaire-field="tripDays"></label>
+<div class="quiz-control-root" data-quiz-optional-root data-questionnaire-content="optional-tripDays"></div>
 </div>
 </div>
+<div id="routeEducationAdvice" data-education-root data-questionnaire-content="education-notice" hidden></div>
 <input type="hidden" name="languagePath" value="">
 <section class="route-path-advice" id="routeLanguageAdvice" aria-live="polite" hidden></section>
 </section>
@@ -115,14 +127,19 @@
 <header class="route-step-heading"><span>03</span><div><h2 tabindex="-1" data-route-copy="planTitle">Какие у тебя условия?</h2><p data-route-copy="planText">Это ориентир для первого плана, а не проверка права на визу или поступление.</p></div></header>
 <div class="route-fields route-fields-final">
 <label data-questionnaire-field="budget"></label>
+<div class="quiz-control-root" data-quiz-optional-root data-questionnaire-content="optional-budget"></div>
 <label data-questionnaire-field="targetDate"></label>
+<div class="quiz-control-root" data-quiz-optional-root data-questionnaire-content="optional-targetDate"></div>
 <label data-questionnaire-field="city"></label>
+<div class="quiz-options" data-quiz-options="city" data-quiz-choice-root data-questionnaire-content="city" role="group" hidden></div>
 <label data-questionnaire-field="companions"></label>
+<div class="quiz-options" data-quiz-options="companions" data-quiz-choice-root data-questionnaire-content="companions" role="group" hidden></div>
 </div>
 </section>
 <p class="route-form-error" id="routeFormError" role="alert" hidden></p>
 <section class="route-step quiz-school-step" data-route-step="school" data-school-question="language" hidden><header class="route-step-heading"></header><span data-school-question-fields hidden></span><div data-school-picker-root></div></section>
 <section class="route-step quiz-institution-step" data-route-step="institution" data-school-question="institution" hidden><header class="route-step-heading"></header><span data-school-question-fields hidden></span><div data-school-picker-root></div></section>
+<div class="quiz-trail-root" data-quiz-trail-root data-questionnaire-content="trail"></div>
 <footer class="route-form-actions"><button class="btn btn-secondary" id="routeBack" type="button" data-route-copy="back" hidden>Назад</button><button class="btn btn-primary" id="routeNext" type="button" data-route-copy="next">Продолжить</button></footer>
 </form>
 <section class="route-result" id="routeResult" tabindex="-1" hidden aria-live="polite"></section>
@@ -136,7 +153,7 @@
 <script src="assets/js/guide-catalog.js?v=catalog-october-v1"></script>
 <script src="assets/js/institution-data.js?v=catalog-october-v1"></script>
 <script src="assets/js/college-data.js?v=colleges-v1"></script>
-<script src="assets/js/work-explorer.js?v=study-career-v1&amp;rev=react-planner-v1&amp;sectors=react-v1"></script>
+<script src="assets/js/work-explorer.js?v=study-career-v1&amp;rev=react-planner-v1&amp;sectors=react-v1&amp;content=react-v1"></script>
 <script src="assets/js/work-guide.js?v=optional-answers-v1"></script>
 <script src="assets/js/route-matcher.js?v=work-language-gate-v1&amp;rev=study-language-gate-v1"></script>
 <script src="assets/js/route-path.js?v=language-duration-v1&amp;rev=study-language-gate-v1&amp;advice=react-v1&amp;calendar=react-v1"></script>
@@ -169,13 +186,13 @@
 <script src="assets/js/journey-school.js?v=sakura-school-v1&amp;navigation=react-v1&amp;catalogue=react-v1"></script>
 <script src="assets/js/route-flow.js?v=sakura-school-v1&amp;campus=react-v1&amp;navigation=react-v1&amp;report=react-v1&amp;catalogue=react-v1&amp;receipt=react-v1"></script>
 <script src="assets/js/english-programs.js?v=catalog-october-v1"></script>
-<script src="/react-assets/assets/route-languages.js?v=sakura-plan-v1&amp;budget=react-v1&amp;fees=react-v1&amp;timing=react-v1&amp;campus=react-v1&amp;rev=react-planner-v1&amp;school=react-v1&amp;controls=react-v1&amp;entry=react-v1&amp;navigation=react-v1&amp;answers=typed-v1&amp;save=typed-v1&amp;result=react-v1&amp;feedback=react-v1&amp;flow=react-v1&amp;money=react-v1&amp;report=react-v1&amp;calendar=react-v1&amp;frame=react-v1&amp;coordinator=typed-v1&amp;shell=react-v1&amp;catalogue=react-v1&amp;comparison=react-v1&amp;receipt=react-v1&amp;housing=react-v1&amp;fields=react-v1&amp;school-questions=react-v1"></script>
+<script src="/react-assets/assets/route-languages.js?v=sakura-plan-v1&amp;budget=react-v1&amp;fees=react-v1&amp;timing=react-v1&amp;campus=react-v1&amp;rev=react-planner-v1&amp;school=react-v1&amp;controls=react-v1&amp;entry=react-v1&amp;navigation=react-v1&amp;answers=typed-v1&amp;save=typed-v1&amp;result=react-v1&amp;feedback=react-v1&amp;flow=react-v1&amp;money=react-v1&amp;report=react-v1&amp;calendar=react-v1&amp;frame=react-v1&amp;coordinator=typed-v1&amp;shell=react-v1&amp;catalogue=react-v1&amp;comparison=react-v1&amp;receipt=react-v1&amp;housing=react-v1&amp;fields=react-v1&amp;school-questions=react-v1&amp;content=react-v1"></script>
 <script src="assets/js/work-quiz-design.js?v=sakura-work-question-v1&amp;rev=react-planner-v1&amp;frame=react-v1"></script>
-<script src="assets/js/route-quiz.js?v=sakura-work-question-v1&amp;rev=study-language-gate-v1&amp;react=planner-v1&amp;schools=react-v1&amp;controls=react-v1&amp;entry=react-v1&amp;navigation=react-v1&amp;frame=react-v1&amp;shell=react-v1&amp;school-questions=react-v1"></script>
+<script src="assets/js/route-quiz.js?v=sakura-work-question-v1&amp;rev=study-language-gate-v1&amp;react=planner-v1&amp;schools=react-v1&amp;controls=react-v1&amp;entry=react-v1&amp;navigation=react-v1&amp;frame=react-v1&amp;shell=react-v1&amp;school-questions=react-v1&amp;content=react-v1"></script>
 <script src="assets/js/route-impact.js?v=plan-preview-v1&amp;rev=react-planner-v1"></script>
-<script src="assets/js/personal-route.js?v=auto-housing-v1&amp;rev=storage-fallback-v1&amp;entry=react-v1&amp;answers=typed-v1&amp;save=typed-v1&amp;result=react-v1&amp;feedback=react-v1&amp;flow=react-v1&amp;frame=react-v1&amp;coordinator=typed-v1&amp;shell=react-v1&amp;catalogue=react-v1&amp;fields=react-v1&amp;school-questions=react-v1"></script>
+<script src="assets/js/personal-route.js?v=auto-housing-v1&amp;rev=storage-fallback-v1&amp;entry=react-v1&amp;answers=typed-v1&amp;save=typed-v1&amp;result=react-v1&amp;feedback=react-v1&amp;flow=react-v1&amp;frame=react-v1&amp;coordinator=typed-v1&amp;shell=react-v1&amp;catalogue=react-v1&amp;fields=react-v1&amp;school-questions=react-v1&amp;content=react-v1"></script>
 <script src="assets/js/site-ui.js?v=sakura-header-v1"></script>
-<script src="assets/js/visitor-tools.js?v=sakura-housing-v1&amp;frame=react-v1&amp;shell=react-v1&amp;fields=react-v1&amp;school-questions=react-v1"></script>
+<script src="assets/js/visitor-tools.js?v=sakura-housing-v1&amp;frame=react-v1&amp;shell=react-v1&amp;fields=react-v1&amp;school-questions=react-v1&amp;content=react-v1"></script>
 <script src="assets/js/language-ready.js?v=language-first-paint-v1"></script>
 </body>
 </html>

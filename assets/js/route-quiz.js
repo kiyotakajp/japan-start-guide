@@ -72,7 +72,6 @@
             trail: "回答内容", edit: "回答を変更", resume: "回答はこのブラウザに保存されます。後で続けられます。"
         }
     };
-    const node = (tag, text, cls) => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; };
     const schoolChoices = (type = "language") => root.JSGStudyPlan.schools(root.JSGGuideCatalog)
         .filter(school => school.type === type)
         .flatMap(school => root.JSGGuideCatalog.schoolCities(school).map(city => ({ value: `${school.id}:${city}`, school, city })));
@@ -80,7 +79,6 @@
     const selectedSchool = value => typeof value === "string" ? schoolChoices().find(choice => choice.value === value) || null : null;
     const selectedInstitution = (value, type) => ["college", "university"].includes(type) && typeof value === "string" ? schoolChoices(type).find(choice => choice.value === value) || null : null;
     function mount(form, getLanguage, getGoalCopy, actions) {
-        let lastLanguage = "";
         const c = () => copy[getLanguage()] || copy.ru;
         const question = name => name === "educationInstitution" ? [ec().institutionTitle, ec().institutionHint] : root.JSGRouteLanguages.question(name, getLanguage()) || c().questions[name] || root.JSGWorkGuide.questions(getLanguage())[name];
         const field = name => form.elements[name];
@@ -88,8 +86,16 @@
         const educationAnswers = () => Object.fromEntries(["goal", "workTarget", "studyTarget", "education", "educationBasis", "educationWorkTarget"].map(name => [name, field(name).value]));
         const educationGate = () => root.JSGRouteLanguages.educationState(educationAnswers());
         const ec = () => root.JSGRouteLanguages.educationCopy[getLanguage()];
-        const educationNotice = node("div"); educationNotice.id = "routeEducationAdvice";
-        field("education").closest(".route-fields").after(educationNotice);
+        const educationNotice = form.querySelector("#routeEducationAdvice");
+        const presentation = () => ({language:getLanguage(),work:root.JSGWorkExplorer.workChoiceData(getLanguage()),sectors:root.JSGWorkExplorer.sectorChoiceData(getLanguage())});
+        const content = root.JSGRouteLanguages.mountQuestionnaireContent(form,presentation(),{
+            editable:()=>actions.canEdit?.()!==false,
+            education:action=>{
+                if(action==="review"){field("educationBasis").value=educationGate().token;field("educationBasis").dispatchEvent(new Event("change",{bubbles:true}));}
+                else form.dispatchEvent(new CustomEvent("educationStudy",{detail:action}));
+            },
+            edit:name=>{if(!sequence().includes(name))return;navigation.restore(name);render();content.focus();form.dispatchEvent(new Event("input",{bubbles:true}));}
+        });
         const institutionStep = form.querySelector('[data-school-question="institution"]');
         const institutionHost = institutionStep.querySelector('[data-school-picker-root]');
         const pickerCities = () => [...field("city").options].filter(option => option.value && option.value !== "any").map(option => ({ value: option.value, label: option.textContent }));
@@ -117,7 +123,7 @@
                     if(field("languagePath").value!=="school")field("city").value=choice.city.toLowerCase();
                     institutionValue.dispatchEvent(new Event("change",{bubbles:true}));
                 },
-                onChangeType:()=>{navigation.restore("studyTarget");render();focus();}
+                onChangeType:()=>{navigation.restore("studyTarget");render();content.focus();}
             },
             language:{
                 onFilter:value=>{cityFilter.value=value;cityFilter.dispatchEvent(new Event("change",{bubbles:true}));},
@@ -137,156 +143,75 @@
         const preparationGate = () => root.JSGRoutePath.preparationGate({ goal: field("goal").value, workTarget: field("workTarget").value, workSector: field("workSector").value,
             japanese: field("japanese").value, studyTarget: field("studyTarget").value, studyTeaching: field("studyTeaching").value }, getLanguage());
         const institutionData=()=>({...pickerData(["college","university"].includes(field("studyTarget").value)?field("studyTarget").value:"college",institutionValue.value,institutionCity.value,true,ec().institutionPending,ec().institutionTitle),disabled:institutionValue.disabled});
-        const languageData=()=>{
-            const gate=preparationGate();
-            return {...pickerData("language",schoolValue.value,cityFilter.value,Boolean(gate?.requiresSchool),gate?.schoolError||"",c().questions.languageSchool[0]),disabled:schoolValue.disabled};
-        };
-        function refreshInstitutions() { schoolQuestions.refresh("institution",institutionData()); }
-        function refreshSchoolOptions() { schoolQuestions.refresh("language",languageData()); }
-        function renderInstitutions() { schoolQuestions.show("institution",institutionData()); }
-        function renderSchoolChoice() { schoolQuestions.show("language",languageData()); }
-        const wrappers = new Map();
-        const optionalHosts = new Map();
-        const steps = [...form.querySelectorAll("[data-route-step]")];
-        const advice = document.getElementById("routeLanguageAdvice");
+        const languageData=()=>{const gate=preparationGate();return {...pickerData("language",schoolValue.value,cityFilter.value,Boolean(gate?.requiresSchool),gate?.schoolError||"",c().questions.languageSchool[0]),disabled:schoolValue.disabled};};
+        const advice = form.querySelector("#routeLanguageAdvice");
         form.classList.add("route-quiz");
         const frame = root.JSGRouteLanguages.mountQuizFrame(form, actions);
-        const trailHost = node("div", "", "quiz-trail-root");
-        form.querySelector(".route-form-actions").before(trailHost);
         const navigation=root.JSGRouteLanguages.createQuestionnaire(()=>({
             answers:{...educationAnswers(),...Object.fromEntries(["goal","studyTarget","workTarget","languagePath","educationWorkTarget","studyTeaching","city"].map(name=>[name,field(name).value]))},
             campus:{languageSchoolCity:selectedSchool(schoolValue.value)?.city||null,institutionCity:selectedInstitution(institutionValue.value,field("studyTarget").value)?.city||null},
-            guards:{educationBlocked:educationGate().blocked,
-                institutionSelected:Boolean(selectedInstitution(institutionValue.value,field("studyTarget").value)),
-                requiresSchool:Boolean(preparationGate()?.requiresSchool),
-                languageSchoolSelected:Boolean(selectedSchool(schoolValue.value)),languagePath:field("languagePath").value}
+            guards:{educationBlocked:educationGate().blocked,institutionSelected:Boolean(selectedInstitution(institutionValue.value,field("studyTarget").value)),
+                requiresSchool:Boolean(preparationGate()?.requiresSchool),languageSchoolSelected:Boolean(selectedSchool(schoolValue.value)),languagePath:field("languagePath").value}
         }));
-        const sequence=()=>navigation.sequence();
-        const unknownFlag = name => ({budget:'budgetUnknown', targetDate:'targetUnknown', tripDays:'tripDaysUnknown'})[name];
+        const sequence=()=>content.active()?navigation.sequence():[];
+        const unknownFlag = name => ({budget:"budgetUnknown",targetDate:"targetUnknown",tripDays:"tripDaysUnknown"})[name];
         const unknown = name => field(unknownFlag(name)).value === "true";
-        for (const name of ["budget", "targetDate", "tripDays"]) {
-            const host = node("div", "", "quiz-control-root");
-            field(name).closest("label").after(host); optionalHosts.set(name,host);
-        }
-        function refreshOptions() {
-            for (const select of form.querySelectorAll(".route-fields select")) {
-                let group = wrappers.get(select.name);
-                if (!group) {
-                    group = node("div", "", "quiz-options"); group.dataset.quizOptions = select.name;
-                    group.setAttribute("role", "group"); select.closest("label").after(group); wrappers.set(select.name, group);
-                }
-                group.setAttribute("aria-label", question(select.name)[0]);
-            }
-        }
         function render() {
+            if(!content.active())return;
             root.JSGRouteLanguages.goals(goalHost,field("goal").value,getGoalCopy(),"quiz-hint-goal");
-            const state=navigation.snapshot(),key=state.current,list=state.questions;
-            schoolValue.disabled = cityFilter.disabled = !list.includes("languageSchool"); schoolValue.required = !schoolValue.disabled;
-            if (key === "languageSchool") renderSchoolChoice();
-            institutionValue.disabled = institutionCity.disabled = !list.includes("educationInstitution"); institutionValue.required = !institutionValue.disabled;
-            if (key === "educationInstitution") renderInstitutions();
-            if (lastLanguage !== getLanguage() || !wrappers.size) { refreshOptions(); lastLanguage = getLanguage(); }
-            const index = state.index, element = key === "goal" ? form.querySelector("[name=goal]") : field(key);
-            const current = element.closest("[data-route-step]");
-            form.dataset.quizQuestion = key;
-            steps.forEach(step => { step.hidden = step !== current; });
-            for (const label of form.querySelectorAll(".route-fields label")) label.hidden = !label.contains(element) || element.tagName === "SELECT";
-            for (const [name, group] of wrappers) {
-                group.hidden = name !== key;
-                if(root.JSGRouteLanguages.choices(group,field(name),getLanguage(),value=>{
-                    field(name).value=value;field(name).dispatchEvent(new Event("change",{bubbles:true}));
-                }))continue;
-                if(name==="workTarget"||name==="workSector") {
-                    root.JSGWorkExplorer.quizOptions(group,field(name),getLanguage(),value=>{
-                        field(name).value=value;field(name).dispatchEvent(new Event("change",{bubbles:true}));
-                    });
-                    continue;
-                }
-            }
-            educationNotice.hidden = key !== "education";
-            root.JSGRouteLanguages.educationNotice(educationNotice, educationAnswers(), getLanguage(), action => {
-                if (action === "review") {
-                    field("educationBasis").value = educationGate().token;
-                    field("educationBasis").dispatchEvent(new Event("change", { bubbles: true }));
-                } else form.dispatchEvent(new CustomEvent("educationStudy", { detail: action }));
-            });
-            const [title, explanation] = question(key);
-            frame.update(current.querySelector(".route-step-heading"), {
-                question:key,position:index+1,total:list.length,title,
-                hint:key === "budget" && ["move", "work"].includes(field("goal").value) ? c().workBudget : explanation,
-                goal:form.querySelector("[name=goal]:checked")?.closest("label").querySelector("strong").textContent || "", disabled:false,
-                copy:{...c(),back:getGoalCopy().back}
-            });
-            if (key !== "goal" && element.tagName === "INPUT") element.setAttribute("aria-describedby", `quiz-hint-${key}`);
-            for (const [name, host] of optionalHosts) {
-                field(name).required=!unknown(name);
-                root.JSGRouteLanguages.optionalControl(host,{
-                    field:name,visible:key===name,disabled:field(name).disabled,unknown:unknown(name),
-                    label:name==="budget"?c().unknownBudget:c().unknown,monthsLabel:c().months
-                },{
-                    onUnknown:()=>{
-                        if(field(name).disabled)return;
-                        field(name).value="";field(unknownFlag(name)).value="true";field(name).required=false;
-                        // Do not masquerade as a typed number/month: that clears the unknown flag.
-                        form.dispatchEvent(new Event("change",{bubbles:true}));
-                    },
-                    onMonth:months=>{
-                        if(name!=="targetDate"||field(name).disabled)return;
-                        const month=root.JSGRouteLanguages.monthShortcut(new Date(),months);if(!month)return;
-                        field(name).value=month;field(name).dispatchEvent(new Event("change",{bubbles:true}));
-                    }
-                });
-            }
-            advice.classList.toggle("quiz-off", !["japanese", "studyTeaching", "english"].includes(key));
+            const state=navigation.snapshot(),key=state.current,list=state.questions,index=state.index;
+            schoolValue.disabled=cityFilter.disabled=!list.includes("languageSchool");schoolValue.required=!schoolValue.disabled;
+            if(key==="languageSchool")schoolQuestions.show("language",languageData());
+            institutionValue.disabled=institutionCity.disabled=!list.includes("educationInstitution");institutionValue.required=!institutionValue.disabled;
+            if(key==="educationInstitution")schoolQuestions.show("institution",institutionData());
             const entries=list.slice(0,index).map(name=>{
-                let value;
-                if(name==="goal")value=form.querySelector("[name=goal]:checked")?.closest("label").querySelector("strong").textContent;
-                else if(["budget","targetDate","tripDays"].includes(name)&&unknown(name))value=c().unknown;
-                else if(field(name).tagName==="SELECT")value=field(name).selectedOptions[0]?.textContent;
-                else value=field(name).value;
+                const value=name==="goal"?form.querySelector("[name=goal]:checked")?.closest("label").querySelector("strong").textContent
+                    :["budget","targetDate","tripDays"].includes(name)&&unknown(name)?c().unknown
+                        :field(name).tagName==="SELECT"?field(name).selectedOptions[0]?.textContent:field(name).value;
                 return {id:name,question:question(name)[0],value:value||""};
             });
-            root.JSGRouteLanguages.answerTrail(trailHost,{title:c().trail,edit:c().edit,unknown:c().unknown,entries,hidden:index===0,disabled:false},name=>{
-                if(!sequence().includes(name))return;
-                navigation.restore(name);render();focus();form.dispatchEvent(new Event("input",{bubbles:true}));
+            const header=content.update({
+                question:key,
+                choices:Object.fromEntries(["age","workTarget","workSector","education","japanese","studyTeaching","english","studyTarget","experience","travelStyle","city","companions"].map(name=>[
+                    name,{title:question(name)[0],value:field(name).value,disabled:field(name).disabled,options:[...field(name).options].map(option=>[option.value,option.textContent])}
+                ])),
+                education:educationAnswers(),
+                optional:Object.fromEntries(["budget","targetDate","tripDays"].map(name=>[name,{unknown:unknown(name),disabled:field(name).disabled,label:name==="budget"?c().unknownBudget:c().unknown,monthsLabel:c().months}])),
+                trail:{title:c().trail,edit:c().edit,unknown:c().unknown,entries,hidden:index===0,disabled:false}
             });
-            root.JSGWorkQuizDesign?.update(form, key);
+            if(!header)return;
+            const [title,explanation]=question(key);
+            frame.update(header,{question:key,position:index+1,total:list.length,title,
+                hint:key==="budget"&&["move","work"].includes(field("goal").value)?c().workBudget:explanation,
+                goal:form.querySelector("[name=goal]:checked")?.closest("label").querySelector("strong").textContent||"",disabled:false,copy:{...c(),back:getGoalCopy().back}});
+            root.JSGWorkQuizDesign?.update(form,key);
         }
-        function focus() { form.querySelector("[data-route-step]:not([hidden]) h2")?.focus(); }
         function validateEducation() {
+            if(!content.active())return false;
             const blocked=navigation.educationBlock();if(!blocked)return true;
             const gate=educationGate();navigation.restore(blocked);render();
             const target=blocked==="education"?educationNotice:institutionStep;
-            const message=blocked==="education"?(gate.kind==="work"?ec().error:ec().nineError):ec().institutionPending;
-            actions.onError(message);
-            target.classList.remove("route-choice-attention"); void target.offsetWidth; target.classList.add("route-choice-attention");
-            target.scrollIntoView({ block: "nearest", behavior: "auto" });
-            (target === institutionStep ? institutionHost.querySelector("select") : target.querySelector("button, summary"))?.focus({ preventScroll: true });
-            return false;
+            actions.onError(blocked==="education"?(gate.kind==="work"?ec().error:ec().nineError):ec().institutionPending);
+            target.classList.remove("route-choice-attention");void target.offsetWidth;target.classList.add("route-choice-attention");
+            target.scrollIntoView({block:"nearest",behavior:"auto"});(target===institutionStep?institutionHost.querySelector("select"):target.querySelector("button, summary"))?.focus({preventScroll:true});return false;
         }
         function validatePreparation() {
+            if(!content.active())return false;
             const blocked=navigation.preparationBlock();if(!blocked)return true;
             const gate=preparationGate();navigation.restore(blocked);render();
-            const target=blocked==="japanese"?advice:schoolStep,message=blocked==="japanese"?gate.required:gate.schoolError;
-            actions.onError(message);
-            target.classList.remove("route-choice-attention");
-            // Restart the short feedback animation on repeated clicks; CSS respects reduced motion.
-            void target.offsetWidth;
-            target.classList.add("route-choice-attention");
-            target.scrollIntoView({ block: "nearest", behavior: "auto" });
-            (blocked === "languageSchool" ? schoolHost.querySelector("select") : advice.querySelector('[data-language-path="school"]'))?.focus({ preventScroll: true });
-            return false;
+            const target=blocked==="japanese"?advice:schoolStep;actions.onError(blocked==="japanese"?gate.required:gate.schoolError);
+            target.classList.remove("route-choice-attention");void target.offsetWidth;target.classList.add("route-choice-attention");
+            target.scrollIntoView({block:"nearest",behavior:"auto"});(blocked==="languageSchool"?schoolHost.querySelector("select"):advice.querySelector('[data-language-path="school"]'))?.focus({preventScroll:true});return false;
         }
         return {
-            render, copy: c, current: navigation.current, sequence, focus, validatePreparation, validateEducation,
-            last: () => navigation.snapshot().last,
-            go(delta) { navigation.go(delta);render();focus(); },
-            restore(name) { navigation.restore(name);render(); },
-            reset() { navigation.reset();render(); },
-            fields() { const key=navigation.current();return key === "goal" ? [...form.querySelectorAll("[name=goal]")] : [field(key)]; },
-            invalidFocus() { const key=navigation.current();(key === "goal" ? form.querySelector("[name=goal]") : key === "languageSchool" ? schoolHost.querySelector("select") : key === "educationInstitution" ? institutionHost.querySelector("select") : wrappers.get(key)?.querySelector("button") || field(key))?.focus(); },
-            refresh() { lastLanguage = ""; refreshSchoolOptions(); refreshInstitutions(); render(); },
-            hideNote() { frame.hideResume(); }
+            render,copy:c,current:navigation.current,sequence,focus:()=>content.focus(),validatePreparation,validateEducation,
+            last:()=>content.active()&&navigation.snapshot().last,
+            go(delta){if(content.active()){navigation.go(delta);render();content.focus();}},
+            restore(name){if(content.active()){navigation.restore(name);render();}},reset(){if(content.active()){navigation.reset();render();}},
+            fields(){if(!content.active())return [];return navigation.current()==="goal"?[...form.querySelectorAll("[name=goal]")]:[field(navigation.current())];},
+            invalidFocus:()=>content.invalidFocus(),
+            refresh(){if(!content.active())return;content.localize(presentation());schoolQuestions.refresh("language",languageData());schoolQuestions.refresh("institution",institutionData());render();},
+            hideNote(){frame.hideResume();}
         };
     }
     root.JSGRouteQuiz = Object.freeze({ mount, copy, selectedSchool, selectedInstitution });

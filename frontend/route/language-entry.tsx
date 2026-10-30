@@ -74,6 +74,8 @@ import { QuestionnaireFields, questionnaireFieldsSchema, questionnaireFieldNames
 import type { QuestionnaireFieldSlot } from './QuestionnaireFields';
 import { SchoolQuestions, schoolQuestionsSchema, schoolQuestionModes, schoolQuestionChoices } from './SchoolQuestions';
 import type { SchoolQuestionMode, SchoolQuestionActions, SchoolQuestionSlot, SchoolQuestionsData } from './SchoolQuestions';
+import { mountQuestionnaireContent as mountContent } from './questionnaire-content-binding';
+import type { QuestionnaireContentActions } from './questionnaire-content-binding';
 import { ResultCatalogue } from './ResultCatalogue';
 import { resultCatalogueSchema, presentResultCatalogue, catalogueViewSchema, catalogueComparisonSchema } from './result-catalogue';
 import type { CatalogueView, CatalogueComparison } from './result-catalogue';
@@ -102,6 +104,9 @@ export function studyChoicePlan(lang: Language) {
 }
 const roots = new WeakMap<Element, Root>();
 const rootCleanup = new WeakMap<Element, () => void>();
+export function mountQuestionnaireContent(form: HTMLFormElement, value: unknown, actions: QuestionnaireContentActions) {
+  return mountContent(form, value, actions, { render, cleanup: (host, retire) => { rootCleanup.set(host, retire); } });
+}
 function render(host: Element, content: React.ReactNode) {
   let root = roots.get(host);
   if (!root) { root = createRoot(host); roots.set(host, root); }
@@ -716,7 +721,7 @@ export function guideLinks(container: HTMLElement, language: Language, kind: 'st
   render(host, <GuideLinks language={language} kind={kind} />);
 }
 export function unmountSummaries(container: Element) {
-  container.querySelectorAll('[data-summary-root], [data-work-regions-root], [data-education-root], [data-work-choices-root], [data-school-picker-root], [data-quiz-choice-root], [data-quiz-trail-root], [data-quiz-optional-root], [data-goal-picker-root], [data-work-sectors-root], [data-language-advice-root], [data-quiz-frame-root], [data-planner-shell-root], [data-questionnaire-fields-root], [data-school-questions-root]').forEach(unmount);
+  container.querySelectorAll('[data-summary-root], [data-work-regions-root], [data-education-root], [data-work-choices-root], [data-school-picker-root], [data-quiz-choice-root], [data-quiz-trail-root], [data-quiz-optional-root], [data-goal-picker-root], [data-work-sectors-root], [data-language-advice-root], [data-quiz-frame-root], [data-planner-shell-root], [data-questionnaire-fields-root], [data-school-questions-root], [data-questionnaire-content-root]').forEach(unmount);
 }
 export function languageAdvice(host: HTMLElement, value: unknown, onChoose: (value: PreparationAction) => void) {
   const data = languageAdviceSchema.parse(value);
