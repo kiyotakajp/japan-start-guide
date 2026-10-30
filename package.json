@@ -17,7 +17,7 @@
     "db:migrate": "node server/migrate.js",
     "check:js": "node scripts/check-js.js",
     "check:bundle": "node scripts/frontend-budget.js",
-    "test": "node --test test/*.test.js",
+    "test": "node --test --test-concurrency=2 test/*.test.js",
     "test:react": "tsx --test test-react/*.test.ts test-react/*.test.tsx",
     "verify": "pnpm build && pnpm check:bundle && pnpm check:js && pnpm test && pnpm test:react"
   },

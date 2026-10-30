@@ -1,7 +1,7 @@
-import test from "node:test";
+import test, { afterEach } from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { runInContext } from "node:vm";
+import { browserFixtures, runBrowserScript as runInContext } from "./helpers/browser-fixtures.js";
 import { JSDOM } from "jsdom";
 
 const read = (path) => readFile(new URL(`../${path}`, import.meta.url), "utf8");
@@ -9,6 +9,8 @@ const [html, sharedSource, routeSource, accountSyncSource, css] = await Promise.
     read("personal-route.html"), read("assets/js/script.js"), read("assets/js/personal-route.js"), read("assets/js/account-sync.js"), read("assets/css/personal-route.css")
 ]);
 const tick = async () => { for (let index = 0; index < 4; index += 1) await new Promise(setImmediate); };
+const pages = browserFixtures();
+afterEach(() => pages.closeAll());
 
 const catalogSource = await read("assets/js/guide-catalog.js");
 const institutionSource = await read("assets/js/institution-data.js");
@@ -38,7 +40,7 @@ const careerSource = await read("assets/js/study-career.js");
 const tripSources = await Promise.all(["trip-rates", "trip-budget", "trip-plan", "work-budget", "work-readiness", "work-plan"].map(name=>read(`assets/js/${name}.js`)));
 
 async function fixture(language = "ru", { url = "https://guide.example/personal-route.html", account, storage = {}, beforeInit } = {}) {
-    const dom = new JSDOM(html, { url, runScripts: "outside-only", pretendToBeVisual: true });
+    const dom = pages.track(new JSDOM(html, { url, runScripts: "outside-only", pretendToBeVisual: true }));
     const { window } = dom;
     window.localStorage.setItem("siteLanguage", language);
     for (const [key, value] of Object.entries(storage)) window.localStorage.setItem(key, JSON.stringify(value));

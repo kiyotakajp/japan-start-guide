@@ -356,3 +356,17 @@ directly; do not regenerate over reviewed React changes.
 - Large shared styles and mirrored translation/catalogue data are technical
   debt, not safe bulk-deletion candidates. Remove each legacy slice only after
   its replacement passes behavior, access-control and asset-reference checks.
+
+## Test resource lifecycle (2026-10-30)
+
+The planner integration suite uses `test/helpers/browser-fixtures.js`: compiled
+VM scripts are reused, but each page still has its own jsdom window, storage and
+globals. Closing a fixture first unmounts planner React roots (including modal
+roots), then closes the window. An `afterEach` fallback also closes fixtures left
+open by a failed setup or assertion. Do not share a live page between tests.
+
+`pnpm test` runs at most two test files concurrently to bound memory and CPU
+contention on small CI runners. Tests within a file retain their normal order;
+coverage and the application runtime are unchanged. Investigate CI heap failures
+with the same Node major and a constrained heap rather than simply raising its
+limit. Keep testing the clean staged export when the worktree has unrelated edits.
