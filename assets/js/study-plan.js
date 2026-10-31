@@ -38,6 +38,7 @@
     };
     const moneyKeys = ["tuition", "rent", "living", "flight", "setup", "funds"];
     const limit = 100000000;
+    const referenceRent = city => city === "Tokyo" ? 57000 : 41000;
     function schools(catalog) {
         return ["language", "college", "university"].flatMap(type => (catalog?.study?.[type]?.institutions || []).map((school, index) => ({ ...school, id: `${type}-${index}`, type })));
     }
@@ -57,7 +58,7 @@
         const fixedDuration=root.JSGJourneyHousing?.duration(school);
         if(fixedDuration){if(value?.months&&Number(value.months)!==fixedDuration){state.tuition=null;state.feeMode="";}state.months=fixedDuration;}
         state.residenceCity = root.JSGHousingData?.cityKey(value?.residenceCity) || "";
-        if (!value) { state.rent = city === "Tokyo" ? 57000 : 41000; state.living = 64000; state.funds = answers.budget; }
+        if (!value) { state.rent = referenceRent(city); state.living = 64000; state.funds = answers.budget; }
         // Unknown or stale school identifiers must not reuse another school's quote.
         if (!school) state.tuition = null;
         state.feeOption = root.JSGSchoolFees?.list(school?.name || "", city).some(x => x.id === value?.feeOption) ? value.feeOption : "";
@@ -213,24 +214,13 @@
             const field = event.target;
             if (!field.name) return;
             const key = field.name;
-            if (["rent", "housing", "city", "school", "residenceCity"].includes(key)) state.housingReference = null;
-            if (budgetControls?.change(field)) { update(); onChange({ ...state }, c.changed, c.storage); return; }
-            state[key] = moneyKeys.includes(key) || ["months", "reserve"].includes(key) ? numeric(field.value) : field.value;
-            if(key==="residenceCity"){state.rent=null;state.setup=null;form.elements.rent.value="";form.elements.setup.value="";}
-            if (key === "school") state.confirmed = Boolean(state.school && cities(currentSchool()).includes(state.city));
-            if (key === "city") {
-                state.school = ""; state.confirmed = false;
-                if(!state.residenceCity)state.rent = state.city === "Tokyo" ? 57000 : 41000;
-            }
-            if (["school", "city"].includes(key)) schoolLink();
-            if (["school", "months", "city"].includes(key)) { state.tuition = null; form.elements.tuition.value = ""; form.elements.rent.value = state.rent ?? ""; }
-            if (["school", "months", "city", "start", "feeOption"].includes(key)) budgetControls?.resetFees();
-            tariff?.change(key);
-            update();
-            onChange({ ...state }, c.changed, c.storage);
+            return edits.change({ name: key, value: field.value });
         }
-        form.addEventListener("input", event => { if (event.target.tagName !== "SELECT") changed(event); });
-        form.addEventListener("change", changed);
+        const edits = root.JSGRouteLanguages.mountStudyEdits(form, state, {
+            numeric, referenceRent, schoolCities: () => cities(currentSchool()), budgetChange: field => budgetControls?.change(field),
+            resetFees: () => budgetControls?.resetFees(), tariffChange: key => tariff?.change(key), schoolLink, update,
+            notify: next => onChange(next, c.changed, c.storage)
+        }, changed);
         root.JSGRouteLanguages?.guideLinks?.(section, lang, "study");
         schoolLink();
         update();

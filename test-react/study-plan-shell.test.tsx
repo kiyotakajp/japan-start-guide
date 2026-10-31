@@ -5,6 +5,8 @@ import { JSDOM } from 'jsdom';
 import { act } from 'react';
 import { bindStudyPlanShell, studyPlanShellFor } from '../frontend/route/study-plan-shell-binding';
 import { studyPlanShellSchema } from '../frontend/route/StudyPlanShell';
+import { bindStudyEdits } from '../frontend/route/study-edits-binding';
+import type { StudyEditState } from '../frontend/route/study-edits';
 
 const packet = () => ({ language: 'en', housing: 'dorm', copy: {
   selected: 'Selected', school: 'Choose', title: 'Study plan', intro: 'Plan', basic: 'Settings', expenses: 'Expenses', housing: 'Housing', housingOptions: ['Dorm', 'Share', 'Apartment', 'Other'], courseNote: 'Confirm the course', schoolLink: 'School website', estimate: 'Estimate', setupNote: 'No duplicate fees', source: 'Living costs', feesSource: 'Academic fees', disclaimer: 'Not a guarantee', print: 'Print', saveNote: 'Save later',
@@ -49,4 +51,29 @@ test('print guards and native submit cleanup retire with every shell portal, inc
   act(() => { f.shell.update({ chosen: true, confirmed: true }); }); tools.setAttribute('inert', ''); act(() => button.click()); tools.removeAttribute('inert'); assert.equal(f.prints(), 0); act(() => button.click()); assert.equal(f.prints(), 1);
   f.retire(); assert.equal(header.childNodes.length, 0); assert.equal(tools.childNodes.length, 0); assert.equal(studyPlanShellFor(f.shell.form), null); act(() => button.click()); assert.equal(f.prints(), 1);
   assert.equal(f.shell.update(null), false); assert.equal(f.shell.schoolLink(null), false); assert.equal(f.shell.basicTitle('Late'), false); assert.equal(f.shell.form.dispatchEvent(new f.w.Event('submit', { cancelable: true })), true);
+});
+
+async function editFixture(t: TestContext) {
+  const f = await fixture(t), state: StudyEditState = { school: '', city: 'Tokyo', confirmed: false, residenceCity: '', rent: 57000, setup: 200000, tuition: 900000 };
+  const fields: Record<string, HTMLInputElement> = {};
+  for (const name of ['rent', 'setup', 'tuition', 'city']) { const field = f.w.document.createElement('input'); field.name = name; field.value = String(state[name]); f.shell.form.querySelector('fieldset')!.append(field); fields[name] = field; }
+  let notices = 0, nativeCalls = 0, edits!: ReturnType<typeof bindStudyEdits>;
+  const effects = { numeric: (value: string) => value !== '' && Number(value) >= 0 ? Number(value) : null, referenceRent: () => 41000, schoolCities: () => [], budgetChange: () => false, resetFees() {}, tariffChange() {}, schoolLink() {}, update() {}, notify() { notices++; } };
+  edits = bindStudyEdits(f.shell.form, state, effects, ({ target }) => { nativeCalls++; edits.change({ name: target.name, value: target.value }); });
+  return { ...f, fields, state, edits, effects, notices: () => notices, nativeCalls: () => nativeCalls };
+}
+test('typed native edits preserve select/input cadence and raw drafts, reject forged values and inherited locks', async t => {
+  const f = await editFixture(t), housing = f.shell.form.elements.namedItem('housing') as HTMLSelectElement, rent = f.fields.rent!;
+  housing.value = 'share'; act(() => housing.dispatchEvent(new f.w.Event('input', { bubbles: true }))); assert.equal(f.notices(), 0);
+  act(() => housing.dispatchEvent(new f.w.Event('change', { bubbles: true }))); assert.equal(f.notices(), 1); assert.equal(f.state.housing, 'share');
+  rent.value = '-1'; act(() => rent.dispatchEvent(new f.w.Event('input', { bubbles: true }))); assert.equal(f.state.rent, null); assert.equal(rent.value, '-1'); assert.equal(f.notices(), 2);
+  assert.equal(f.edits.change({ name: 'rent', value: '999' }), false); f.shell.form.querySelector('fieldset')!.disabled = true;
+  act(() => rent.dispatchEvent(new f.w.Event('change', { bubbles: true }))); assert.equal(f.notices(), 2); assert.equal(f.edits.change({ name: 'rent', value: '-1' }), false);
+});
+test('edit listeners are singular and retire with the shell; stale native controls and handles cannot notify', async t => {
+  const f = await editFixture(t), rent = f.fields.rent!;
+  assert.throws(() => bindStudyEdits(f.shell.form, f.state, f.effects, () => {}));
+  rent.value = '100'; act(() => rent.dispatchEvent(new f.w.Event('change', { bubbles: true }))); assert.equal(f.nativeCalls(), 1); assert.equal(f.notices(), 1);
+  f.retire(); act(() => rent.dispatchEvent(new f.w.Event('change', { bubbles: true }))); assert.equal(f.nativeCalls(), 1); assert.equal(f.edits.change({ name: 'city', value: 'Tokyo' }), false); assert.equal(f.notices(), 1);
+  assert.throws(() => bindStudyEdits(f.shell.form, f.state, f.effects, () => {})); f.edits.destroy();
 });

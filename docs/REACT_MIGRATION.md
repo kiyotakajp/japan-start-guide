@@ -379,6 +379,28 @@ directly; do not regenerate over reviewed React changes.
   debt, not safe bulk-deletion candidates. Remove each legacy slice only after
   its replacement passes behavior, access-control and asset-reference checks.
 
+## Study field edit controller (2026-10-31)
+
+`study-edits.ts` now owns native study-field transitions: the existing order of
+housing-reference invalidation, budget-control handoff, numeric parsing, campus
+confirmation, tuition clearing, fee reset/reconciliation and update/notification.
+It borrows the same mutable study model and its existing parser/reference-rent
+function; there is no second answer store or duplicated financial calculation.
+The initial rent and city-edit reference now share the original JS helper.
+
+`study-edits-binding.ts` owns the one input/change binding. Select input events
+are not applied twice, editable native values remain canonical, and native locks,
+known field membership and current values are checked before dispatch. Explicit
+aggregate edits still work for comparison, including read-only living controls.
+Post-retirement callbacks, detached controls and unknown/prototype field names
+cannot mutate the model. The study-shell retirement hook removes these listeners.
+
+`study-plan.js` retains only a thin edit bridge and model/effect ports; its old
+transition body and anonymous input/change listeners are removed. Old saved JSON,
+raw invalid drafts, source identities and fee/calculation models are unchanged.
+The remaining study view updates and confirmation/housing-guide callbacks still
+need migration; this does not mark the whole planner as one React-owned state.
+
 ## Study plan shell (2026-10-31)
 
 `StudyPlanShell.tsx` owns the study header, legends, housing/residence selects,
