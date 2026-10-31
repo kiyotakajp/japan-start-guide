@@ -120,10 +120,7 @@
                 durationLabel: c.duration, month: c.month, description: language ? timing.text : root.JSGJourneyHousing?.copy[lang]?.fixed || timing.general,
                 start: state.start, startLabel: c.start, dateHint: c.dateHint, dateLater: c.dateLater, copy: timing };
         }
-        const studyTiming = root.JSGRouteLanguages.mountStudyTiming(form, timingData(), { onLater() {
-            form.elements.start.value = "";
-            changed({ target: form.elements.start });
-        } });
+        const studyTiming = root.JSGRouteLanguages.mountStudyTiming(form, timingData(), { onLater: () => actions.deferArrival() });
         function updateDuration() {
             const fixed=root.JSGJourneyHousing?.duration(state.school);
             if(fixed&&state.months!==fixed){state.months=fixed;state.tuition=null;form.elements.tuition.value="";state.feeMode="";}
@@ -142,9 +139,7 @@
                 status: !state.school ? (state.city && !available.length ? choices.empty : choices.pending) : state.confirmed ? choices.confirmed : choices.review,
             };
         }
-        const studySchool = root.JSGRouteLanguages.mountStudySchool(form, schoolData(), { onConfirm() {
-            state.confirmed = Boolean(state.school); update(); onChange({ ...state }, c.changed, c.storage);
-        } });
+        const studySchool = root.JSGRouteLanguages.mountStudySchool(form, schoolData(), { onConfirm: () => actions.confirmSchool() });
         const inquiry = root.JSGSchoolInquiry?.mount(section, () => state, answers, lang);
         const continuation = root.JSGRouteLanguages?.considersEnglish(answers) ? null : root.JSGStudyContinuation?.mount(section, state, lang, onChange, answers);
         const date = value => { if (!value) return c.unknownDate; const [y, m] = value.split("-").map(Number); return new Intl.DateTimeFormat(lang === "jp" ? "ja-JP" : lang === "en" ? "en-US" : "ru-RU", { year: "numeric", month: "short" }).format(new Date(y, m - 1, 1)); };
@@ -152,12 +147,7 @@
         shell.placeHousing();
         const housingGuide = root.JSGHousingGuide?.mount(housingHost, {
             city: state.residenceCity||state.city, months: state.months, housing: state.housing, rent: state.rent, school: state.residenceCity&&state.residenceCity!==state.city?null:currentSchool(), language: lang,
-            onApply(value) {
-                state.housing = value.housing; state.rent = value.rent;
-                state.housingReference = root.JSGHousingData.reference(value.reference, {...state,city:state.residenceCity||state.city});
-                form.elements.housing.value = state.housing; form.elements.rent.value = state.rent;
-                update(); onChange({ ...state }, c.changed, c.storage);
-            }
+            onApply: value => actions.applyHousing(value)
         });
         const currentBudget = () => root.JSGRouteBudget ? root.JSGRouteBudget.calculate(state, currentSchool()) : calculate(state);
         const tariff = root.JSGSchoolFeesUI?.mount(form, state, () => state.school ? currentSchool().name : "", lang, () => {
@@ -177,11 +167,7 @@
             housingGuide?.update({ city: state.residenceCity||state.city, months: state.months, housing: state.housing, rent: state.rent, school: state.residenceCity&&state.residenceCity!==state.city?null:currentSchool() });
             inquiry?.update();
             continuation?.update();
-            root.JSGRoutePath?.renderCalendar(academicCalendar, answers, state, lang, months => {
-                form.elements.months.value = String(months);
-                changed({ target: form.elements.months });
-                form.elements.months.focus();
-            });
+            root.JSGRoutePath?.renderCalendar(academicCalendar, answers, state, lang, months => actions.setDuration(months));
             quickReceipt.hidden = !chosen || !root.JSGTuitionEstimate;
             if (chosen && root.JSGTuitionEstimate) root.JSGTuitionEstimate.receipt(quickReceipt, currentSchool(), state.city, state.months, lang, state);
             shell.update({ chosen, confirmed: Boolean(state.confirmed) });
@@ -221,10 +207,16 @@
             resetFees: () => budgetControls?.resetFees(), tariffChange: key => tariff?.change(key), schoolLink, update,
             notify: next => onChange(next, c.changed, c.storage)
         }, changed);
+        const actions = root.JSGRouteLanguages.mountStudyActions(form, state, {
+            numeric, schoolCities: id => { const school = list.find(school => school.id === id && school.id); return school ? cities(school) : null; },
+            reference: (value, context) => root.JSGHousingData.reference(value, context),
+            noticeCity: () => studySchool.notice(choices.city), update,
+            notify: next => onChange(next, c.changed, c.storage)
+        }, field => changed({ target: field }));
         root.JSGRouteLanguages?.guideLinks?.(section, lang, "study");
         schoolLink();
         update();
-        return { state: () => ({ ...state }), selected: () => Boolean(state.school && state.confirmed), title: () => `${displayName(currentSchool())} · ${state.months} ${c.month}`.slice(0, 180), tasks: () => c.stages.map(title => `${title} — ${displayName(currentSchool())}`.slice(0, 200)), selectSchool(id) { const school = list.find(x => x.id === id && x.id); if (!school) return; section.scrollIntoView({ block: "start", behavior: "auto" }); if (!cities(school).includes(state.city)) { form.elements.city.focus(); studySchool.notice(choices.city); return; } form.elements.school.value = id; changed({ target: form.elements.school }); form.elements.school.focus(); }, label: c.choose };
+        return { state: () => ({ ...state }), selected: () => Boolean(state.school && state.confirmed), title: () => `${displayName(currentSchool())} · ${state.months} ${c.month}`.slice(0, 180), tasks: () => c.stages.map(title => `${title} — ${displayName(currentSchool())}`.slice(0, 200)), selectSchool: id => actions.selectSchool(id), label: c.choose };
     }
     root.JSGStudyPlan = Object.freeze({ normalize, calculate, mount, schools, cities, durationOptions, validDuration });
 })(globalThis);

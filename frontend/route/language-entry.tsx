@@ -1,5 +1,6 @@
 import { createRoot } from 'react-dom/client';
 export { bindStudyEdits as mountStudyEdits } from './study-edits-binding';
+export { bindStudyActions as mountStudyActions } from './study-actions-binding';
 import { bindStudyPlanShell } from './study-plan-shell-binding';
 export { studyPlanShellFor } from './study-plan-shell-binding';
 export function mountStudyPlanShell(container: HTMLElement, value: unknown) { return bindStudyPlanShell(container, value, { onPrint: () => window.print() }, { render, cleanup: (host, retire) => { rootCleanup.set(host, retire); } }); }

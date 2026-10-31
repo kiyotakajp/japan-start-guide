@@ -379,6 +379,26 @@ directly; do not regenerate over reviewed React changes.
   debt, not safe bulk-deletion candidates. Remove each legacy slice only after
   its replacement passes behavior, access-control and asset-reference checks.
 
+## Study action controller (2026-10-31)
+
+`study-actions.ts` owns explicit school confirmation, catalogue-card selection,
+housing-rent transfer, arrival-date deferral and calendar duration selection.
+It borrows the canonical study model, numeric parser, school/campus list,
+housing-reference validator and existing edit channel. No copied tariffs,
+housing sources, saved-answer format or second state store is introduced.
+
+`study-actions-binding.ts` supplies native field writes, enabled duration options,
+scroll and focus; it does not edit React-owned children or create another root.
+The shell retires these action handles alongside its portals. Disabled/inert
+fields, detached forms, incompatible campus confirmation and retired handles
+cannot change values or notify the result coordinator. Housing transfers retain
+zero as zero, reject malformed amounts and leave all other costs unchanged.
+
+The legacy study host now delegates all five actions; its inline callback
+mutations are removed. View/budget projection, duration normalization, fee-change
+notification and model calculations still remain in the JS host for a later
+slice. This is not yet a fully React-owned planner state.
+
 ## Study field edit controller (2026-10-31)
 
 `study-edits.ts` now owns native study-field transitions: the existing order of
