@@ -1,6 +1,7 @@
 import { createRoot } from 'react-dom/client';
 export { bindStudyEdits as mountStudyEdits } from './study-edits-binding';
 export { bindStudyActions as mountStudyActions } from './study-actions-binding';
+export { createStudyFields, studyFieldList } from './study-fields-data';
 import { bindStudyView } from './study-view-binding';
 import type { StudyViewPorts } from './study-view-binding';
 import type { StudyBudgetPeriod, StudyViewConfig, StudyViewState } from './study-view';

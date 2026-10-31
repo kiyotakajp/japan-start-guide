@@ -95,7 +95,7 @@
         const catalog = root.JSGGuideCatalog;
         const choices = choiceCopy[lang] || choiceCopy.ru;
         const schoolType = languagePreparation ? "language" : answers.languagePath === "skip" || ["college", "university"].includes(answers.studyTarget) ? root.JSGRouteMatcher?.studyType(answers) : null;
-        const list = [{ id: "", name: choices.school, city: "", url: "" }, ...schools(catalog).filter(school => !schoolType || school.type === schoolType)];
+        const list = root.JSGRouteLanguages.studyFieldList(schools(catalog), schoolType, choices.school);
         let state = normalize(answers.studyPlan, answers, catalog);
         if (!list.some(school => school.id === state.school)) { state.school = ""; state.confirmed = false; state.tuition = null; state.feeOption = ""; }
         if (!state) return null;
@@ -114,23 +114,21 @@
             limit, placeholder: c.unknown,
             fields: Object.fromEntries([...moneyKeys, "reserve"].map(name => [name, { label: c[name], initial: state[name], help: name === "tuition" ? c.tuitionNote : "" }]))
         });
-        function timingData() {
-            const language = languageStage(state.school) || !state.school && schoolType === "language";
-            return { months: state.months, allowed: durationOptions(language ? "language-" : state.school), language,
-                durationLabel: c.duration, month: c.month, description: language ? timing.text : root.JSGJourneyHousing?.copy[lang]?.fixed || timing.general,
-                start: state.start, startLabel: c.start, dateHint: c.dateHint, dateLater: c.dateLater, copy: timing };
-        }
+        const fields = root.JSGRouteLanguages.createStudyFields(state, { schoolType, copy: c, choices, timing }, {
+            schools: list, cities, availableCities: () => availableCities,
+            campusName: (school, city) => catalog.campusName(school, city),
+            schoolLabel: name => root.JSGSchoolFeesUI?.schoolLabel(name, lang),
+            campusUrl: (school, city) => catalog.campusUrl(school, city),
+            languageStage, durationOptions, fixedDescription: () => root.JSGJourneyHousing?.copy[lang]?.fixed
+        });
+        const timingData = () => fields.timing();
+        const currentSchool = fields.currentSchool, displayName = fields.displayName;
         const studyTiming = root.JSGRouteLanguages.mountStudyTiming(form, timingData(), { onLater: () => actions.deferArrival() });
-        const currentSchool = () => list.find(x => x.id === state.school) || list[0];
-        const displayName = school => school.id ? catalog.campusName(school, state.city) : choices.school;
         // City is independent; retain a saved city without silently substituting a campus.
         const availableCities = [...new Set(list.flatMap(cities))].sort();
         function schoolData() {
-            const available = list.filter(school => school.id && cities(school).includes(state.city));
-            return { city: state.city, school: state.school, confirmed: Boolean(state.confirmed),
-                cities: availableCities.map(city => ({ value: city, label: city })),
-                schools: available.map(school => ({ value: school.id, label: root.JSGSchoolFeesUI?.schoolLabel(displayName(school), lang) || displayName(school) })),
-                cityLabel: c.city, schoolLabel: c.school, cityPlaceholder: choices.city, schoolPlaceholder: choices.school, confirmLabel: choices.confirm,
+            const available = fields.available();
+            return { ...fields.school(available),
                 status: !state.school ? (state.city && !available.length ? choices.empty : choices.pending) : state.confirmed ? choices.confirmed : choices.review,
             };
         }
@@ -148,12 +146,7 @@
             update();
             onChange({ ...state }, c.changed, c.storage);
         });
-        function schoolLink() {
-            const school = currentSchool();
-            // Only source-controlled HTTPS school links are used, never saved user URLs.
-            const url = catalog.campusUrl(school, state.city);
-            shell.schoolLink({ label: c.schoolLink, visible: Boolean(state.school), href: /^https:\/\//.test(url) ? url : `move.html?school=${encodeURIComponent(school.id)}#study` });
-        }
+        function schoolLink() { shell.schoolLink(fields.link()); }
         function update() { return view.update(); }
         function changed(event) {
             const field = event.target;

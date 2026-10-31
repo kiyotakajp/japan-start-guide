@@ -379,6 +379,22 @@ directly; do not regenerate over reviewed React changes.
   debt, not safe bulk-deletion candidates. Remove each legacy slice only after
   its replacement passes behavior, access-control and asset-reference checks.
 
+## Study field data projections (2026-10-31)
+
+`study-fields-data.ts` prepares the filtered school list, current school/campus
+name, city/school options, timing packet and official-school link packet for the
+existing React fields/shell. Catalogue IDs, order, campus naming, fee badges and
+duration rules come from the same borrowed catalogue/model ports. The projector
+reads canonical state without selecting a school, clamping a duration, writing
+answers or creating another root/store. The shell retains its existing URL
+validation boundary, and English programme routes remain separate.
+
+The legacy host retains its available-city/status/recovery policy and forwards
+it to the projector; existing owner changes around retired cities/schools are
+not replaced or included in the migration commit. Repeated label/timing/link
+builders are removed from the host. Its remaining bootstrap/model normalization,
+calculations, translations and status policy still need later migration.
+
 ## Study view coordinator (2026-10-31)
 
 `study-view.ts` owns the ordered study refresh: fixed-duration reconciliation,
