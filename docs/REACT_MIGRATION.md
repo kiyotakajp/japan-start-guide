@@ -379,6 +379,27 @@ directly; do not regenerate over reviewed React changes.
   debt, not safe bulk-deletion candidates. Remove each legacy slice only after
   its replacement passes behavior, access-control and asset-reference checks.
 
+## Study view coordinator (2026-10-31)
+
+`study-view.ts` owns the ordered study refresh: fixed-duration reconciliation,
+timing/school/housing/inquiry/continuation/calendar updates, receipt visibility,
+native validity and report selection. It borrows the existing canonical state
+and model results; total/reserve/savings, tuition and calendar formulas are not
+copied. Unified report packets retain their original model identity. The legacy
+fallback has a typed presentation projection, including null/zero and unknown
+date handling, but no financial calculations.
+
+`study-view-binding.ts` supplies native input validity, tuition-value clearing
+and visibility only. React-owned validation attributes/children are untouched.
+Housing-calculator drafts remain outside study-budget validation. Every output
+keeps its existing renderer/root, and the study shell retires refresh handles.
+Read-only refresh does not notify the result coordinator or save answers.
+
+The old JS update body, inline legacy report and duration-refresh mutation are
+removed. The host retains canonical normalization/calculation, catalogue/copy
+projections and thin model/effect ports. Those remaining model/bootstrap pieces
+still need migration; the whole study planner is not yet one React-owned state.
+
 ## Study action controller (2026-10-31)
 
 `study-actions.ts` owns explicit school confirmation, catalogue-card selection,

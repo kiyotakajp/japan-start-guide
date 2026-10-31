@@ -1,6 +1,16 @@
 import { createRoot } from 'react-dom/client';
 export { bindStudyEdits as mountStudyEdits } from './study-edits-binding';
 export { bindStudyActions as mountStudyActions } from './study-actions-binding';
+import { bindStudyView } from './study-view-binding';
+import type { StudyViewPorts } from './study-view-binding';
+import type { StudyBudgetPeriod, StudyViewConfig, StudyViewState } from './study-view';
+export function mountStudyView(form: HTMLFormElement, state: StudyViewState, config: StudyViewConfig, ports: Omit<StudyViewPorts, 'report'> & { unified: (host: HTMLElement, value: StudyBudgetPeriod, context: string) => void }) {
+  return bindStudyView(form, state, config, { ...ports, report(host, view) {
+    if (view.kind === 'message') budgetReportMessage(host, view.text);
+    else if (view.kind === 'legacy') renderLegacyBudgetReport(host, view.data);
+    else ports.unified(host, view.value, view.context);
+  } });
+}
 import { bindStudyPlanShell } from './study-plan-shell-binding';
 export { studyPlanShellFor } from './study-plan-shell-binding';
 export function mountStudyPlanShell(container: HTMLElement, value: unknown) { return bindStudyPlanShell(container, value, { onPrint: () => window.print() }, { render, cleanup: (host, retire) => { rootCleanup.set(host, retire); } }); }

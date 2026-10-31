@@ -73,8 +73,10 @@ test('the legacy calculator fallback also uses React and preserves monthly savin
   assert.equal(host.querySelector('.study-stats > div:last-child strong').textContent, '—'); assert.deepEqual(errors, []);
 });
 
-test('legacy scripts no longer build budget markup or move React breakdown children', () => {
+test('legacy scripts no longer build budget markup or move React breakdown children', async () => {
   assert.doesNotMatch(budgetModule, /innerHTML|createElement/); assert.match(budgetModule, /JSGRouteLanguages\.renderBudgetReport/);
-  assert.doesNotMatch(studyModule, /target\.innerHTML|target\.prepend|\.study-budget"\)\.textContent/); assert.match(studyModule, /renderLegacyBudgetReport/);
+  assert.doesNotMatch(studyModule, /target\.innerHTML|target\.prepend|\.study-budget"\)\.textContent|renderLegacyBudgetReport/); assert.match(studyModule, /mountStudyView/);
+  const entry = await read('frontend/route/language-entry.tsx');
+  assert.match(entry, /bindStudyView\(form, state, config/); assert.match(entry, /view\.kind === 'legacy'\) renderLegacyBudgetReport\(host, view\.data\)/);
   assert.doesNotMatch(flowModule, /budget\.querySelector\(":scope > \.study-breakdown/); assert.match(flowModule, /budgetReportFor\(budget\)/);
 });
