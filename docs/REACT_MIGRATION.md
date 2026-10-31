@@ -379,6 +379,34 @@ directly; do not regenerate over reviewed React changes.
   debt, not safe bulk-deletion candidates. Remove each legacy slice only after
   its replacement passes behavior, access-control and asset-reference checks.
 
+## Study plan shell (2026-10-31)
+
+`StudyPlanShell.tsx` owns the study header, legends, housing/residence selects,
+course/cost notes, official-school link text, sources, disclaimer and print tools
+through one portal root. The typed `study-plan-shell-binding.tsx` creates only the
+native adapter scaffold and independent field/output targets. It does not render
+legacy HTML inside React-owned children or duplicate financial/date models.
+
+The old `study-plan.js` HTML string, option builders and shell text mutators are
+removed. Its existing calculator/controller still owns values and native events;
+school, timing, money, fees, continuation, housing and output controllers keep
+their existing native targets. Housing/residence fields are uncontrolled native
+selects, so model/guide edits and raw invalid input survive shell refreshes.
+
+Flow and dates layouts project the legend and official link through the shell
+instead of overwriting React text. Whole targets may still move between steps;
+print tools, sources and the official link keep their identity. Credential-free
+HTTPS/local source links are checked, and retirement clears all portals, the
+form registry and submit listener. Old shell handles and print controls cannot
+act after reset/locale replacement. Matching, budget, date formulas, saved formats
+and production access rules are unchanged. The larger study controller/native
+event orchestration and separate field/output roots still remain to be migrated.
+
+The stricter 1 GiB test run exhausted the mixed options suite's worker after the
+new shell added DOM. Its three English-study cases now run in a separate file;
+all 13 original test bodies are preserved byte-for-byte. Heap limits and CI
+concurrency are unchanged; no tests or assertions were removed.
+
 ## Result catalogue composition (2026-10-31)
 
 `ResultShell.tsx` now renders the school/travel catalogue through the same result

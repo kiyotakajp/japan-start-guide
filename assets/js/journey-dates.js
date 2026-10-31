@@ -52,9 +52,10 @@
         root.JSGRouteLanguages.tuitionReceiptFor(receipt)?.dates({ school: school?.name || "", city, label: c.photo, media: media || null });
         const official = view.cost.querySelector(".study-school-link");
         if (official) {
-            official.textContent = c.programs;
-            official.href = media?.programs || root.JSGGuideCatalog.campusUrl(school, city);
-            official.hidden = !school;
+            const shell = root.JSGRouteLanguages.studyPlanShellFor(result.querySelector('.study-config'));
+            const href = media?.programs || root.JSGGuideCatalog.campusUrl(school, city) || "";
+            if (shell) shell.schoolLink({ label: c.programs, href, visible: Boolean(school) });
+            else { official.textContent = c.programs; official.href = href; official.hidden = !school; }
         }
     }
     root.JSGJourneyDates = Object.freeze({ update });

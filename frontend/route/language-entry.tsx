@@ -1,4 +1,7 @@
 import { createRoot } from 'react-dom/client';
+import { bindStudyPlanShell } from './study-plan-shell-binding';
+export { studyPlanShellFor } from './study-plan-shell-binding';
+export function mountStudyPlanShell(container: HTMLElement, value: unknown) { return bindStudyPlanShell(container, value, { onPrint: () => window.print() }, { render, cleanup: (host, retire) => { rootCleanup.set(host, retire); } }); }
 import { createResultCoordinator as resultCoordinator } from './result-coordinator';
 import type { ResultCoordinatorModels, ResultCoordinatorPorts } from './result-coordinator';
 export function createResultCoordinator(ports: ResultCoordinatorPorts) { return resultCoordinator(ports, globalThis as unknown as ResultCoordinatorModels); }
@@ -719,7 +722,7 @@ export function guideLinks(container: HTMLElement, language: Language, kind: 'st
   render(host, <GuideLinks language={language} kind={kind} />);
 }
 export function unmountSummaries(container: Element) {
-  container.querySelectorAll('[data-result-shell-root], [data-summary-root], [data-work-regions-root], [data-education-root], [data-work-choices-root], [data-school-picker-root], [data-quiz-choice-root], [data-quiz-trail-root], [data-quiz-optional-root], [data-goal-picker-root], [data-work-sectors-root], [data-language-advice-root], [data-quiz-frame-root], [data-planner-shell-root], [data-questionnaire-fields-root], [data-school-questions-root], [data-questionnaire-content-root]').forEach(unmount);
+  container.querySelectorAll('[data-study-plan-shell-root], [data-result-shell-root], [data-summary-root], [data-work-regions-root], [data-education-root], [data-work-choices-root], [data-school-picker-root], [data-quiz-choice-root], [data-quiz-trail-root], [data-quiz-optional-root], [data-goal-picker-root], [data-work-sectors-root], [data-language-advice-root], [data-quiz-frame-root], [data-planner-shell-root], [data-questionnaire-fields-root], [data-school-questions-root], [data-questionnaire-content-root]').forEach(unmount);
 }
 export function languageAdvice(host: HTMLElement, value: unknown, onChoose: (value: PreparationAction) => void) {
   const data = languageAdviceSchema.parse(value);

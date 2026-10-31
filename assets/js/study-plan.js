@@ -38,7 +38,6 @@
     };
     const moneyKeys = ["tuition", "rent", "living", "flight", "setup", "funds"];
     const limit = 100000000;
-    const escape = value => String(value).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
     function schools(catalog) {
         return ["language", "college", "university"].flatMap(type => (catalog?.study?.[type]?.institutions || []).map((school, index) => ({ ...school, id: `${type}-${index}`, type })));
     }
@@ -99,15 +98,14 @@
         let state = normalize(answers.studyPlan, answers, catalog);
         if (!list.some(school => school.id === state.school)) { state.school = ""; state.confirmed = false; state.tuition = null; state.feeOption = ""; }
         if (!state) return null;
-        const section = document.createElement("section");
-        section.className = "study-plan";
-        section.id = "study-plan";
-        const options = (items, selected) => items.map(([value, label]) => `<option value="${escape(value)}"${String(value) === String(selected) ? " selected" : ""}>${escape(label)}</option>`).join("");
-        const select = (name, items) => `<label for="study-${name}">${escape(c[name] || c.duration)}<select id="study-${name}" name="${name}">${options(items, state[name])}</select></label>`;
-        const number = name => `<span data-study-money-slot="${name}"></span>`;
-        section.innerHTML = `<header><span class="route-result-kicker">04 · ${escape(c.selected)}</span><h3>${escape(c.title)}</h3><p>${escape(c.intro)}</p></header><form class="study-config" novalidate><fieldset><legend>${escape(c.basic)}</legend><div class="study-fields"><span data-study-school-slot></span><span data-study-timing-slot></span>${select("housing", ["dorm", "share", "apartment", "other"].map((x, i) => [x, c.housingOptions[i]]))}</div><p>${escape(c.courseNote)}</p><a class="study-school-link" target="_blank" rel="noopener noreferrer">${escape(c.schoolLink)}</a></fieldset><fieldset><legend>${escape(c.expenses)}</legend><div class="study-fields"><div class="study-wide">${number("tuition")}</div>${number("rent")}${number("living")}</div><p class="study-hint">${escape(c.estimate)}</p><div class="study-fields">${number("flight")}${number("setup")}</div><p class="study-hint">${escape(c.setupNote)}</p><div class="study-fields">${number("funds")}${number("reserve")}</div></fieldset></form><div class="study-budget" aria-live="polite" aria-atomic="true"></div><section class="study-timeline"></section><div class="study-sources"><a href="https://www.studyinjapan.go.jp/en/life/cost-of-living/" target="_blank" rel="noopener noreferrer">${escape(c.source)}</a><a href="https://www.studyinjapan.go.jp/en/planning/academic-fees/" target="_blank" rel="noopener noreferrer">${escape(c.feesSource)}</a></div><p>${escape(c.disclaimer)}</p><div class="study-tools"><button type="button" class="btn btn-secondary" data-print-plan>${escape(c.print)}</button><p>${escape(c.saveNote)}</p></div>`;
-        container.querySelector(".route-result-grid").before(section);
-        const form = section.querySelector("form");
+        const shell = root.JSGRouteLanguages.mountStudyPlanShell(container, {
+            language: lang, copy: c, housing: state.housing,
+            residence: answers.goal === "study" && root.JSGJourneyPlan && !root.JSGJourneyHousing ? {
+                label: root.JSGJourneyPlan.copy[lang].home, follow: root.JSGJourneyPlan.copy[lang].follow, value: state.residenceCity,
+                options: root.JSGHousingData.cities.map(city => ({ value: city, label: catalog.cityLabel(city, lang) }))
+            } : null
+        });
+        const { section, form, receipt: quickReceipt, calendar: academicCalendar, housingHost } = shell;
         root.JSGRouteLanguages.renderStudyTimeline(section.querySelector(".study-timeline"), {
             title: c.timeline, note: c.timelineNote, stages: c.stages.map((title, index) => ({ title, note: c.stageNotes[index] }))
         });
@@ -130,10 +128,6 @@
             if(fixed&&state.months!==fixed){state.months=fixed;state.tuition=null;form.elements.tuition.value="";state.feeMode="";}
             studyTiming.update(timingData());
         }
-        const quickReceipt = document.createElement("div"); quickReceipt.className = "study-quick-receipt";
-        form.querySelector("fieldset").append(quickReceipt);
-        const academicCalendar = document.createElement("section"); academicCalendar.className = "route-academic-calendar"; academicCalendar.setAttribute("aria-live", "polite");
-        quickReceipt.after(academicCalendar);
         const currentSchool = () => list.find(x => x.id === state.school) || list[0];
         const displayName = school => school.id ? catalog.campusName(school, state.city) : choices.school;
         // City is independent; retain a saved city without silently substituting a campus.
@@ -154,14 +148,7 @@
         const continuation = root.JSGRouteLanguages?.considersEnglish(answers) ? null : root.JSGStudyContinuation?.mount(section, state, lang, onChange, answers);
         const date = value => { if (!value) return c.unknownDate; const [y, m] = value.split("-").map(Number); return new Intl.DateTimeFormat(lang === "jp" ? "ja-JP" : lang === "en" ? "en-US" : "ru-RU", { year: "numeric", month: "short" }).format(new Date(y, m - 1, 1)); };
         const budgetControls = root.JSGRouteBudget?.controls(form, state, lang);
-        const housingHost = document.createElement("div");
-        form.querySelectorAll("fieldset")[1].append(housingHost);
-        if(answers.goal==="study"&&root.JSGJourneyPlan&&!root.JSGJourneyHousing){
-            const text=root.JSGJourneyPlan.copy[lang],label=document.createElement('label'),residence=document.createElement('select');
-            label.textContent=text.home;residence.name="residenceCity";residence.id="study-residenceCity";
-            for(const [value,title]of [["",text.follow],...root.JSGHousingData.cities.map(city=>[city,catalog.cityLabel(city,lang)])])residence.add(new Option(title,value));
-            residence.value=state.residenceCity;label.append(residence);form.querySelectorAll('fieldset')[1].querySelector('.study-fields').prepend(label);
-        }
+        shell.placeHousing();
         const housingGuide = root.JSGHousingGuide?.mount(housingHost, {
             city: state.residenceCity||state.city, months: state.months, housing: state.housing, rent: state.rent, school: state.residenceCity&&state.residenceCity!==state.city?null:currentSchool(), language: lang,
             onApply(value) {
@@ -178,11 +165,9 @@
         });
         function schoolLink() {
             const school = currentSchool();
-            const link = section.querySelector(".study-school-link");
             // Only source-controlled HTTPS school links are used, never saved user URLs.
             const url = catalog.campusUrl(school, state.city);
-            link.hidden = !state.school;
-            link.href = /^https:\/\//.test(url) ? url : `move.html?school=${encodeURIComponent(school.id)}#study`;
+            shell.schoolLink({ label: c.schoolLink, visible: Boolean(state.school), href: /^https:\/\//.test(url) ? url : `move.html?school=${encodeURIComponent(school.id)}#study` });
         }
         function update() {
             updateDuration();
@@ -198,10 +183,9 @@
             });
             quickReceipt.hidden = !chosen || !root.JSGTuitionEstimate;
             if (chosen && root.JSGTuitionEstimate) root.JSGTuitionEstimate.receipt(quickReceipt, currentSchool(), state.city, state.months, lang, state);
-            section.querySelector(".route-result-kicker").textContent = `04 · ${chosen ? c.selected : c.school}`;
+            shell.update({ chosen, confirmed: Boolean(state.confirmed) });
             form.querySelectorAll("fieldset")[1].hidden = !chosen;
             section.querySelector(".study-timeline").hidden = !chosen;
-            section.querySelector("[data-print-plan]").disabled = !chosen || !state.confirmed;
             if (!chosen) { root.JSGRouteLanguages.budgetReportMessage(section.querySelector(".study-budget"), choices.pending); return; }
             studyMoney.refresh();
             const budget = currentBudget();
@@ -247,8 +231,6 @@
         }
         form.addEventListener("input", event => { if (event.target.tagName !== "SELECT") changed(event); });
         form.addEventListener("change", changed);
-        form.addEventListener("submit", event => event.preventDefault());
-        section.querySelector("[data-print-plan]").addEventListener("click", () => root.print());
         root.JSGRouteLanguages?.guideLinks?.(section, lang, "study");
         schoolLink();
         update();

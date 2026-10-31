@@ -149,7 +149,9 @@
                     : answers.goal === "study" && stage === 0 && root.JSGRouteMatcher?.languagePath(answers) ? beginner[language].language : c.hints[stage]
             });
             ui.center();
-            basic.querySelector("legend").textContent = c.steps[stage];
+            const studyShell = root.JSGRouteLanguages.studyPlanShellFor(form);
+            if (studyShell) studyShell.basicTitle(c.steps[stage]);
+            else basic.querySelector("legend").textContent = c.steps[stage];
             // Dynamic model output is re-created on edits; fold only the new nodes.
             root.JSGRouteLanguages.budgetReportFor(budget)?.fold(c.breakdown);
             root.JSGRouteLanguages.resultCatalogueFor(catalogue)?.fold(c.more);
