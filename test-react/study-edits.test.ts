@@ -1,12 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readStudyFixtureFile as readFile } from '../test/helpers/study-budget-source.js';
-import { runInNewContext } from 'node:vm';
+import { studyNumeric as numeric } from '../frontend/route/study-rules';
 import { createStudyEdits } from '../frontend/route/study-edits';
 import type { StudyEditEffects, StudyEditField, StudyEditState } from '../frontend/route/study-edits';
 
-const source = await readFile(new URL('../assets/js/study-plan.js', import.meta.url), 'utf8');
-const numeric = runInNewContext('const limit=100000000; (' + source.match(/const numeric = (.+);/)![1] + ')') as (value: string) => number | null;
 const base = (): StudyEditState => ({ school: 'language-0', city: 'Tokyo', confirmed: true, residenceCity: '', rent: 57000, setup: 200000, tuition: 900000, housingReference: { id: 'quote' }, living: 64000, months: 12, reserve: 15, start: '', budgetOptions: { extras: 1000 } });
 function fixture(state: StudyEditState, handled = false) {
   const calls: unknown[] = [];

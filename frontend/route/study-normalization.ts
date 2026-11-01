@@ -1,5 +1,6 @@
 import { studyBudgetMoneyKeys } from './study-budget-model';
 import type { StudyBudgetMoneyKey } from './study-budget-model';
+import { isStudyStartMonth } from './study-rules';
 
 export interface StudyPlanSource extends Partial<Record<StudyBudgetMoneyKey, unknown>> {
   school?: unknown; city?: unknown; confirmed?: unknown; months?: unknown; start?: string;
@@ -47,7 +48,7 @@ export function normalizeStudyPlan(value: StudyPlanSource | null | undefined, an
   const state = {
     version: 2, confirmed: Boolean(school && value?.confirmed === true), school: school?.id || '', city,
     months: rules.durations.includes(Number(value?.months)) ? Number(value!.months) : 12,
-    start: value?.start === '' || /^20\d{2}-(0[1-9]|1[0-2])$/.test(value?.start as string) ? value!.start : /^20\d{2}-(0[1-9]|1[0-2])$/.test(answers.targetDate as string) ? answers.targetDate : '',
+    start: value?.start === '' || isStudyStartMonth(value?.start) ? value!.start : isStudyStartMonth(answers.targetDate) ? answers.targetDate : '',
     housing: ['dorm', 'share', 'apartment', 'other'].includes(value?.housing as string) ? value!.housing : 'dorm',
     reserve: rules.numeric(value?.reserve) !== null && Number(value!.reserve) <= 100 ? Number(value!.reserve) : 15,
     ...Object.fromEntries(studyBudgetMoneyKeys.map(key => [key, rules.numeric(value?.[key])])),

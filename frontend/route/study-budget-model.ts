@@ -1,3 +1,5 @@
+import { isStudyStartMonth } from './study-rules';
+
 export const studyBudgetMoneyKeys = ['tuition', 'rent', 'living', 'flight', 'setup', 'funds'] as const;
 export type StudyBudgetMoneyKey = typeof studyBudgetMoneyKeys[number];
 export interface StudyBudgetInput extends Record<StudyBudgetMoneyKey, unknown> {
@@ -16,7 +18,7 @@ export interface StudyBudgetResult {
 
 /** Shared legacy study calculation. Borrow existing validation; never normalize, save or choose dates. */
 export function calculateStudyBudget(state: StudyBudgetInput, now: Date, rules: StudyBudgetRules): StudyBudgetResult | null {
-  if (!rules.validDuration(state) || (state.start !== '' && !/^20\d{2}-(0[1-9]|1[0-2])$/.test(state.start)) || rules.numeric(state.reserve) === null || Number(state.reserve) > 100) return null;
+  if (!rules.validDuration(state) || (state.start !== '' && !isStudyStartMonth(state.start)) || rules.numeric(state.reserve) === null || Number(state.reserve) > 100) return null;
   const missing = studyBudgetMoneyKeys.filter(key => rules.numeric(state[key]) === null);
   const amounts = Object.fromEntries(studyBudgetMoneyKeys.map(key => [key, rules.numeric(state[key])])) as Record<StudyBudgetMoneyKey, number | null>;
   const monthly = (amounts.rent || 0) + (amounts.living || 0);

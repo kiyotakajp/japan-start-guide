@@ -39,7 +39,7 @@ test('city and fee-mode policy stay on the host while base normalization and opt
 test('both consumers revision the shared model and facade together without changing load order', async () => {
   for (const file of ['account.html', 'personal-route.html']) {
     const html = await read(file);
-    assert.equal(html.split('study-budget-model.js?v=normalization-v1').length, 2);
+    assert.equal(html.split('study-budget-model.js?v=rules-v1').length, 2);
     const host = html.split('\n').find(line => line.includes('src="assets/js/study-plan.js?'));
     assert.ok(host.includes('&amp;study-normalization=typed-v1'));
     assert.ok(html.indexOf('study-budget-model.js') < html.indexOf('src="assets/js/study-plan.js'));

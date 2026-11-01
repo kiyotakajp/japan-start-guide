@@ -114,7 +114,7 @@ before the existing facade. The facade forwards the original state/time and live
 numeric/duration validators; no second formula remains there. Full-course tuition,
 monthly rent/living, rounded reserve, missing/zero amounts, date bounds and savings
 semantics match a frozen pre-migration reference across 17,640 combinations.
-Catalogue identity/city policy, numeric/duration rules, unified route-budget and
+Catalogue identity/city policy, unified route-budget and
 other calculation models remain legacy. The shared stable asset revalidates
 in public mode and stays behind the existing owner-only gate; no access changes.
 Manual VM fixtures explicitly use a dependency-loading reader, while HTML-order,
@@ -128,12 +128,24 @@ The same small classic bundle now exposes `normalizeStudyPlan` from
 `study-normalization.ts`. It restores the existing fields/defaults and invokes
 borrowed housing, tariff, route-budget and continuation models in the original
 order. The host still supplies catalogue identity, city/recovery and fee-mode
-policy; numeric/duration validators and the optional models themselves remain
+policy; the optional housing/tariff/continuation models themselves remain
 legacy. No answer store, account writes or automatic school/date choice was
 added. Both consumers revision this bundle and their compatibility facade
 together. Frozen-reference tests cover 9,216 combinations, and separate tests
 exercise live ports, missing optional models, untouched input and host recovery
 policy. This is another shared-model slice, not a completed planner migration.
+
+`study-rules.ts` now owns the existing money parser/limit, duration list and
+language-stage cap, live fixed-duration validation, reference-rent default and
+shared start-month check. The classic facade borrows these same compiled rules
+for normalization, budgets and the typed study runtime; it has no duplicate
+implementations. Blank versus zero, numeric coercion, invalid saved durations,
+date bounds and the original optional-model call order remain unchanged. Frozen
+tests cover 504 duration combinations and 4,410 budgets with the real rules,
+plus numeric/date boundaries and input immutability. The combined data-only
+bundle remains below 4 kB raw / 1.8 kB gzip and adds no React to the account.
+The unified route-budget and catalogue identity/city policies are not migrated
+by this slice; no normalization policy, access setting or stored answer changes.
 
 The existing CSS is deliberately reused: this is a behavior-preserving migration,
 not a redesign. `frontend/react.css` only handles the root layout and React hidden states.

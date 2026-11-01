@@ -11,7 +11,7 @@ function models() {
   runInContext(bundle, context); runInContext(facade, context); return context;
 }
 test('account and planner load the data-only calculation once before the facade, without a React dependency', async () => {
-  assert.ok(Buffer.byteLength(bundle) < 3000); assert.ok(gzipSync(bundle).length < 1500);
+  assert.ok(Buffer.byteLength(bundle) < 4000); assert.ok(gzipSync(bundle).length < 1800);
   assert.doesNotMatch(bundle, /react-dom|react\.production|createRoot|localStorage|document\.|fetch\(|sourceMappingURL/);
   for (const file of ['account.html', 'personal-route.html']) {
     const html = await read(file), scripts = [...html.matchAll(/<script[^>]+src="([^"?]+)/g)].map(match => match[1]);

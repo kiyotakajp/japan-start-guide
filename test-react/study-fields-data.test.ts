@@ -1,18 +1,17 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readStudyFixtureFile as readFile } from '../test/helpers/study-budget-source.js';
-import { createContext, runInContext, runInNewContext } from 'node:vm';
+import { createContext, runInContext } from 'node:vm';
+import { studyLanguageStage as languageStage } from '../frontend/route/study-rules';
 import { createStudyFields, studyFieldList } from '../frontend/route/study-fields-data';
 import type { StudyFieldSchool, StudyFieldState, StudyFieldsConfig, StudyFieldsModels } from '../frontend/route/study-fields-data';
 import { studySchoolSchema } from '../frontend/route/StudySchool';
 import { studyTimingSchema } from '../frontend/route/StudyTiming';
 
-const source = await readFile(new URL('../assets/js/study-plan.js', import.meta.url), 'utf8');
 const context = createContext({});
 for (const name of ['guide-catalog', 'institution-data', 'college-data', 'study-plan']) runInContext(await readFile(new URL(`../assets/js/${name}.js`, import.meta.url), 'utf8'), context);
 const legacy = context.JSGStudyPlan as { schools: (catalogue: unknown) => StudyFieldSchool[]; cities: (school: StudyFieldSchool) => string[]; durationOptions: (id: string) => number[] };
 const catalogue = context.JSGGuideCatalog as { campusName: (school: StudyFieldSchool, city: string) => string; campusUrl: (school: StudyFieldSchool, city: string) => string };
-const languageStage = runInNewContext('(' + source.match(/const languageStage = (.+);/)![1] + ')') as (id: string) => boolean;
 const schools = legacy.schools(catalogue), snapshot = JSON.stringify(schools);
 function fixture(state: StudyFieldState, schoolType: string | null, language: string, fixed?: string) {
   const text = (key: string) => language + ':' + key;

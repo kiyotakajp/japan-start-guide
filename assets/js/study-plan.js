@@ -1,12 +1,12 @@
 (function (root) {
     "use strict";
-    const durations = [6, 12, 15, 18, 21, 24, 36, 48, 60, 72];
-    const languageStage = school => typeof school === "string" ? school.startsWith("language-") : school?.type === "language";
-    const durationOptions = school => root.JSGJourneyHousing?.duration(school) ? [root.JSGJourneyHousing.duration(school)] : durations.filter(months => !languageStage(school) || months <= 24);
-    const validDuration = state => Boolean(state && durationOptions(state.school).includes(Number(state.months)));
+    const {
+        studyDurations: durations, studyMoneyLimit: limit, studyLanguageStage: languageStage,
+        studyNumeric: numeric, referenceStudyRent: referenceRent, studyDurationOptions, validStudyDuration
+    } = root.JSGStudyBudgetModel;
+    const durationOptions = school => studyDurationOptions(school, root);
+    const validDuration = state => validStudyDuration(state, durationOptions);
 
-    const limit = 100000000;
-    const referenceRent = city => city === "Tokyo" ? 57000 : 41000;
     function schools(catalog) {
         return ["language", "college", "university"].flatMap(type => (catalog?.study?.[type]?.institutions || []).map((school, index) => ({ ...school, id: `${type}-${index}`, type })));
     }
@@ -15,7 +15,6 @@
         const excluded = /^(Shinjuku|Waseda|Shibuya|Kamata|Hachioji|Online|другие города)$/i;
         return (school?.city || "").split("/").map(x => x.trim()).filter(x => x && !excluded.test(x));
     }
-    const numeric = value => ["number", "string"].includes(typeof value) && String(value).trim() !== "" && Number.isSafeInteger(Number(value)) && Number(value) >= 0 && Number(value) <= limit ? Number(value) : null;
     function normalize(value, answers, catalog) {
         return root.JSGStudyBudgetModel.normalizeStudyPlan(value, answers, catalog, {
             schools, cities, durations, numeric, referenceRent,
