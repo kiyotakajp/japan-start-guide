@@ -50,9 +50,9 @@ Status: **in progress, not a whole-site rewrite yet** (reviewed 2026-11-01).
 | Study duration and arrival settings | `StudyTiming.tsx` owns duration options/labels, arrival input/help/deferral and the language-course notice. Native form names/events remain compatible with the existing study controller; invalid restored durations stay visible and unknown arrival dates stay unknown |
 | Study school/campus settings | `StudySchool.tsx` owns the native city/school fields, catalogue-projected options, live selection status and explicit confirmation. Movable native hosts preserve the existing layout and native events; the fee UI supplies badge text without mutating React options, including after city changes. The existing study controller still owns catalogue filtering, budgets and resets |
 | Study programmes and tariffs | `StudyFees.tsx` owns the programme select, fee breakdown/ranges, conditions, source links and explicit official-fee action. `study-fees.ts` owns typed programme reconciliation and manual/official transitions against the unchanged JS price/schedule model. Unknown fees stay unknown, manual invoices survive locale/restore, and stale/locked actions cannot overwrite them. Three movable native hosts retain FormData, layout and the shared currency converter; `school-fees-ui.js` is now only a compatibility bridge |
-| Detailed living-cost settings | `BudgetControls.tsx` owns the arrival buffer, extra school charges, native living-mode/category fields, validation hints and source link. `budget-controls.ts` owns the existing category/aggregate handoff and fee-reset lifecycle using the JS normalizer/amount parser. Native drafts, explicit zero/unknown values, comparison handoffs and disclosure state survive updates; two movable hosts keep the legacy form compatible. Budget calculations remain in the existing JS model |
-| Main study amount fields | `StudyMoneyFields.tsx` owns all seven native money/percentage fields, labels, hints and validity presentation. A typed form binding coordinates the tariff hint and living-cost read-only mode without nested React roots. Existing IDs, limits, native values/events, comparison/housing handoffs and saved amounts remain compatible; invalid drafts are not replaced by model null. Existing JS calculators still own totals, missing costs and savings projections |
-| Detailed budget output | `BudgetReport.tsx` owns startup/whole-stay totals, cost ranges/statuses, missing amounts, monthly costs, funding shortfall, sources and pending/invalid messages. `budget-report.ts` validates and formats the unchanged model; the legacy-calculator fallback also renders with React. A single movable host retains disclosure inspection and print behavior; flow code requests a React breakdown rather than moving its children, and explicit events preserve currency conversion. No budget or savings formulas moved or duplicated |
+| Detailed living-cost settings | `BudgetControls.tsx` owns the arrival buffer, extra school charges, native living-mode/category fields, validation hints and source link. `budget-controls.ts` owns the existing category/aggregate handoff and fee-reset lifecycle using the shared typed normalizer/amount parser. Native drafts, explicit zero/unknown values, comparison handoffs and disclosure state survive updates; two movable hosts keep the legacy form compatible. Unified budget calculations now live in `route-budget-model.ts` behind the compatibility facade |
+| Main study amount fields | `StudyMoneyFields.tsx` owns all seven native money/percentage fields, labels, hints and validity presentation. A typed form binding coordinates the tariff hint and living-cost read-only mode without nested React roots. Existing IDs, limits, native values/events, comparison/housing handoffs and saved amounts remain compatible; invalid drafts are not replaced by model null. Shared typed calculators own study totals, missing costs and savings projections; other stage models remain separate |
+| Detailed budget output | `BudgetReport.tsx` owns startup/whole-stay totals, cost ranges/statuses, missing amounts, monthly costs, funding shortfall, sources and pending/invalid messages. `budget-report.ts` validates and formats the unchanged model; the legacy-calculator fallback also renders with React. A single movable host retains disclosure inspection and print behavior; flow code requests a React breakdown rather than moving its children, and explicit events preserve currency conversion. The report adds no budget or savings formulas |
 | Study calendar and preparation stages | `StudyCalendar.tsx` owns the period/intake/gap facts, caveats, explicit duration suggestion, source/disclosure and preparation-stage list. The unchanged `route-path.js` calendar remains the date/alternative model; no dates or durations are chosen on render. Typed bridges retain movable native hosts, live suggestion/save-lock checks, root retirement and print inspection. Existing preparation task titles and saved formats are unchanged |
 | Questionnaire frame | `QuizFrame.tsx` owns progress text/bar, work-question percentage, question headings/hints and native back/next buttons. A validated navigation snapshot drives the existing IDs, CSP-safe progress attributes and build label; the typed bridge renders the movable resume host and retires stale actions. Navigation and event coordination are typed; the legacy host still supplies native field/catalogue layout and result controllers. `work-quiz-design.js` only moves whole layout hosts, not React children |
 | Questionnaire coordination | `questionnaire-runtime.ts` coordinates answer edits, dependent-answer invalidation, forward/back/completion, validation priority, preparation and education-to-study handoffs. `questionnaire-policy.ts` contains pure transition/profile rules; `questionnaire-form.ts` owns the single native event binding, required/disabled projection, restore-cancellation ordering and cleanup. Existing quiz navigation, React views, native fields, draft store and calculation models remain the sources of truth; the old duplicate host handlers are removed. This is a typed coordinator, not a claim that the entire planner is one React root |
@@ -114,8 +114,8 @@ before the existing facade. The facade forwards the original state/time and live
 numeric/duration validators; no second formula remains there. Full-course tuition,
 monthly rent/living, rounded reserve, missing/zero amounts, date bounds and savings
 semantics match a frozen pre-migration reference across 17,640 combinations.
-Catalogue identity/city policy, unified route-budget and
-other calculation models remain legacy. The shared stable asset revalidates
+Catalogue identity/city policy and other housing/continuation calculation models
+remain legacy. The shared stable asset revalidates
 in public mode and stays behind the existing owner-only gate; no access changes.
 Manual VM fixtures explicitly use a dependency-loading reader, while HTML-order,
 asset-serving and access-control tests separately cover production integration.
@@ -143,9 +143,23 @@ implementations. Blank versus zero, numeric coercion, invalid saved durations,
 date bounds and the original optional-model call order remain unchanged. Frozen
 tests cover 504 duration combinations and 4,410 budgets with the real rules,
 plus numeric/date boundaries and input immutability. The combined data-only
-bundle remains below 4 kB raw / 1.8 kB gzip and adds no React to the account.
-The unified route-budget and catalogue identity/city policies are not migrated
-by this slice; no normalization policy, access setting or stored answer changes.
+bundle adds no React to the account. Catalogue identity/city policies are not
+migrated by these shared-rule slices; no normalization policy, access setting or
+stored answer changes.
+
+`route-budget-model.ts` now owns unified budget-option normalization, live
+manual/official/reference tuition selection, startup/full-stay ranges, categories,
+reserves, missing-cost and savings projections. `route-budget.js` only borrows
+the compiled data functions/defaults and delegates its existing React controls
+and report with unchanged copy. Source catalogues and the base study calculator
+are live ports, not duplicated prices or validation. Startup stays a subset,
+categories replace the aggregate, unknown funds do not make known costs partial,
+and first-year/insurance rules remain unchanged. Frozen-reference tests compare
+23,040 input combinations and 3,096 current catalogue projections. Manual VM
+fixtures load the same compiled dependency for either facade; production HTML
+order/cache/access tests remain separate. The combined data-only bundle is
+limited to 6.5 kB raw / 2.8 kB gzip. This does not migrate housing/continuation
+models, account UI or the whole planner; there are no storage or access changes.
 
 The existing CSS is deliberately reused: this is a behavior-preserving migration,
 not a redesign. `frontend/react.css` only handles the root layout and React hidden states.

@@ -5,6 +5,6 @@ const model = await readSource(new URL('../../dist/client/assets/study-budget-mo
 export async function readStudyFixtureFile(path, options) {
   const source = await readSource(path, options);
   const name = typeof path === 'string' ? path.replaceAll('\\', '/') : path instanceof URL ? path.pathname : '';
-  if (typeof source !== 'string' || !name.endsWith('/assets/js/study-plan.js')) return source;
+  if (typeof source !== 'string' || !['study-plan.js', 'route-budget.js'].some(file => name.endsWith('/assets/js/' + file))) return source;
   return `if (typeof JSGStudyBudgetModel === 'undefined') {\n${model}\n}\n${source}`;
 }

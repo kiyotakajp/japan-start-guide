@@ -46,7 +46,7 @@ test('numeric, duration and month implementations exist only in the typed rules 
 test('both consumers revision the shared rules and their compatibility facade together', async () => {
   for (const file of ['account.html', 'personal-route.html']) {
     const html = await read(file);
-    assert.equal(html.split('study-budget-model.js?v=rules-v1').length, 2);
+    assert.equal(html.split('study-budget-model.js?v=route-budget-v1').length, 2);
     const host = html.split('\n').find(line => line.includes('src="assets/js/study-plan.js?'));
     assert.ok(host.includes('&amp;study-rules=typed-v1'));
     assert.ok(html.indexOf('study-budget-model.js') < html.indexOf('src="assets/js/study-plan.js'));
