@@ -114,8 +114,8 @@ before the existing facade. The facade forwards the original state/time and live
 numeric/duration validators; no second formula remains there. Full-course tuition,
 monthly rent/living, rounded reserve, missing/zero amounts, date bounds and savings
 semantics match a frozen pre-migration reference across 17,640 combinations.
-Shared school normalization, numeric/duration rules, unified route-budget and
-other calculation models still remain legacy. The new stable asset revalidates
+Catalogue identity/city policy, numeric/duration rules, unified route-budget and
+other calculation models remain legacy. The shared stable asset revalidates
 in public mode and stays behind the existing owner-only gate; no access changes.
 Manual VM fixtures explicitly use a dependency-loading reader, while HTML-order,
 asset-serving and access-control tests separately cover production integration.
@@ -123,6 +123,17 @@ The Docker builder also copies the shared VM fixture declarations imported by
 typechecked React tests. These development-only helpers are not copied into the
 runtime image. A sparse build using exactly the Docker builder COPY inputs
 checks this boundary, alongside a regression test for the required input.
+
+The same small classic bundle now exposes `normalizeStudyPlan` from
+`study-normalization.ts`. It restores the existing fields/defaults and invokes
+borrowed housing, tariff, route-budget and continuation models in the original
+order. The host still supplies catalogue identity, city/recovery and fee-mode
+policy; numeric/duration validators and the optional models themselves remain
+legacy. No answer store, account writes or automatic school/date choice was
+added. Both consumers revision this bundle and their compatibility facade
+together. Frozen-reference tests cover 9,216 combinations, and separate tests
+exercise live ports, missing optional models, untouched input and host recovery
+policy. This is another shared-model slice, not a completed planner migration.
 
 The existing CSS is deliberately reused: this is a behavior-preserving migration,
 not a redesign. `frontend/react.css` only handles the root layout and React hidden states.
