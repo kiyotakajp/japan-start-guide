@@ -1,7 +1,7 @@
 /* Derived housing scenarios. Cities/dates are route data, never independent answers. */
 (function (root) {
     "use strict";
-    const { journeyHousingMonth: month, journeyHousingDuration: duration } = root.JSGJourneyHousingModel;
+    const { journeyHousingDuration: duration } = root.JSGJourneyHousingModel;
     const source = "https://hikkoshi.suumo.jp/soba/type_tanshin/";
     const groups = { Tokyo:1,Yokohama:1,Chiba:1,Saitama:1,Kyoto:2,Osaka:2,Kobe:2,Nara:2,Shiga:2,Hyogo:2,Nagoya:3,Aichi:3,Okazaki:3,Nagano:3,Fukuoka:4,Kumamoto:4 };
     // An editorial planning proxy, not a measured Osaka dormitory average or an
@@ -18,42 +18,7 @@
         return root.JSGJourneyHousingModel.calculateJourneyHousingStage(value, root, { osakaDorm, moving });
     }
     function project(answers) {
-        const original = answers.studyPlan, first = {...original, budgetOptions:{...original.budgetOptions}};
-        const settings = answers.journeyPlan || {}, stages = [];
-        const schools = root.JSGStudyPlan.schools(root.JSGGuideCatalog);
-        const institution = schools.find(item=>item.id===first.school);
-        const fixed=duration(institution);if(fixed&&first.months!==fixed){first.months=fixed;first.tuition=null;first.feeMode="";first.feeOption="";}
-        const firstHome = stage({key:"first",city:first.city,type:settings.first?.housing||first.housing,months:first.months,start:first.start,school:institution});
-        stages.push(firstHome);
-        const apply = (target, housing) => {
-            target.rent = housing.rent+housing.management;
-            // The old all-in living allowance includes utilities; replace its utility part,
-            // never add the entire housing allowance on top of that same money.
-            const parts = target.budgetOptions?.livingParts;
-            if (parts) target.budgetOptions = {...target.budgetOptions,livingParts:{...parts,utilities:housing.utilities}};
-            else target.living = Math.max(0,(root.JSGHousingData.money(target.living)??64000)-8000)+housing.utilities;
-        };
-        apply(first,firstHome); first.setup=firstHome.setup+firstHome.renewal; first.residenceCity="";
-        let previous=firstHome;
-        if(root.JSGStudyContinuation.eligible(first)&&original.continuation?.enabled){
-            first.continuation={...root.JSGStudyContinuation.normalize(original.continuation,first)};
-            const next=first.continuation;
-            // Old transition amounts may already contain a move. Retain the original answer,
-            // but do not count it with the automatic move until its new scope is confirmed.
-            if(next.transitionScope!=="exams")next.transition=null;
-            if(next.school){
-                const second=stage({key:"second",city:next.city,type:settings.second?.housing||"dorm",months:next.months,start:next.start,school:schools.find(item=>item.id===next.school),previousCity:previous.city});
-                stages.push(second);apply(next,second);previous=second;
-            }
-        }
-        if(answers.careerPlan?.enabled){
-            const city=root.JSGHousingData.cityKey(answers.careerPlan.city);
-            if(city){
-                const months=[1,3,6,12,24].includes(Number(settings.work?.months))?Number(settings.work.months):3;
-                stages.push(stage({key:"work",city,type:settings.work?.housing||"apartment",months,start:original.continuation?.enabled&&previous.key==="first"?"":previous.end,previousCity:previous.city}));
-            }
-        }
-        return {first,stages};
+        return root.JSGJourneyHousingModel.projectJourneyHousing(answers, root, { duration, stage });
     }
     const copy={
         ru:{title:"Жильё по твоему маршруту",intro:"Города, даты и сроки уже взяты из твоих ответов. Выбери только тип жилья для каждого этапа. Здесь — жильё и переезды, без стоимости обучения.",names:["Языковая школа / первая учёба","Колледж или университет","Жизнь после учёбы"],types:["Общежитие","Шерхаус","Квартира"],type:"Тип жилья",months:"мес.",rent:"Аренда в месяц",utilities:"Коммуналка и связь в месяц",management:"Обслуживание дома в месяц",monthly:"Всего за месяц",setup:"Разовые платежи и депозит",upfront:"К въезду, включая первый месяц",renewal:"Продление договора за весь период",total:"Жильё за весь этап",move:"Переезд",shipment:"Перевозка вещей",ticket:"Дорога для одного человека",noMove:"Другой город не выбран — межгородской переезд не добавляем.",formula:"Итог = разовые платежи + ежемесячная сумма × срок + продления. Первый месяц уже внутри срока, сумма «к въезду» не прибавляется повторно. Депозит включён как необходимые деньги; возможный возврат не вычитаем.",note:"Это плановый сценарий для одного человека, не предложение аренды и не гарантированный максимум. Каждый этап предполагает новое заселение; наличие и допустимый срок общежития надо уточнить. Еда, страховка и обучение здесь не включены.",basis:"Как получена оценка",method:"Аренда: пример оператора, если подходит, иначе региональный ориентир JASSO 2023 × 1 для общежития, × 1,2 для шерхауса, × 1,6 для квартиры, с округлением. Это наши плановые коэффициенты, не статистика типов жилья. Коммуналка, комиссии и депозит — сценарии из справочника жилья. Продление квартиры: один месяц аренды + 15 000 ¥ каждые 24 месяца, если проживание продолжается. Реальный договор может отличаться.",movingNote:"Переезд: округлённый резерв по обзору SUUMO для одного человека с вещами, плюс отдельный запас на дорогу. Февраль–апрель или неизвестная дата — сезонный сценарий. Для разных регионов: 100–115 тыс. ¥ на вещи + 30 тыс. ¥ на дорогу; внутри группы соседних городов: 50–60 тыс. + 5 тыс. ¥. Острова, объём вещей и услуги могут потребовать больше; запроси смету.",source:"Основание аренды ↗",moveSource:"Ориентиры перевозки · SUUMO ↗",feesSource:"Из чего складываются платежи за жильё ↗",work:"После учёбы считаем выбранный запас на жизнь, по умолчанию 3 месяца, а не всю будущую работу. Старт — окончание последней учёбы. Зарплата не вычитается.",adjust:"Изменить запас после учёбы — необязательно",period:"Запас на жизнь после учёбы",pending:"Дата ещё не выбрана",legacy:"Города жилья теперь следуют маршруту. Ранее введённые вручную цены жилья заменены автоматическим сценарием; перепроверь итог. Дополнительные расходы второго этапа должны содержать только экзамены и документы, без повторного переезда.",fixed:"Плановый срок: колледж — 24 месяца, университет — 48. Это стандартный сценарий; длительность и набор конкретной программы надо подтвердить.",grand:"Жильё и переезды · все выбранные этапы",missing:"Выбери учреждение и город в предыдущем шаге, чтобы добавить его жильё в расчёт.",gap:"Пауза до следующей учёбы · жильё в прежнем городе"},

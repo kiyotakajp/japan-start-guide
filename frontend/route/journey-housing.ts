@@ -17,7 +17,7 @@ const stage = z.object({
   rent: amount, utilities: amount, management: amount, monthly: amount, setup: amount, upfront: amount, renewal: amount, total: amount,
   source: text, checked: text, basis: text, note: text.nullable(), moving: moving.nullable(),
 });
-/** Presentation only. Typed per-stage arithmetic is composed by the existing route/calendar models. */
+/** Presentation only. Typed housing arithmetic/projection borrows the existing continuation/calendar rules. */
 export const journeyHousingSchema = z.object({
   language: z.enum(['ru', 'en', 'jp']), busy: z.boolean(),
   copy: z.object({ ...strings, names: z.tuple([text, text, text]), types: z.tuple([text, text, text]) }),

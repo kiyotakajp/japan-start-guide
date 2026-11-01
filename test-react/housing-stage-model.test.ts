@@ -8,7 +8,7 @@ import type { HousingStageInput, HousingStageModels, HousingStagePolicy, Journey
 const read = (file: string) => readFile(new URL('../' + file, import.meta.url), 'utf8');
 interface FrozenHousing {
   month: typeof journeyHousingMonth; duration: typeof journeyHousingDuration;
-  moving: (from: string | null, to: string | null, start: string) => ReturnType<typeof calculateJourneyMoving>;
+  moving: (from: string | null, to: string | null, start: string | null) => ReturnType<typeof calculateJourneyMoving>;
   stage: (input: HousingStageInput) => ReturnType<typeof calculateJourneyHousingStage>;
   groups: JourneyMovingPolicy['groups']; source: string; osakaDorm: HousingStagePolicy['osakaDorm'];
 }
@@ -61,7 +61,7 @@ test('month/duration identity coercion and input getter/model call order match t
   const trace = (calls: string[]) => ({ ...models, JSGHousingData: { ...models.JSGHousingData,
     get(city: string, school?: string) { calls.push('get'); return models.JSGHousingData.get(city, school); },
     planning(input: Parameters<HousingStageModels['JSGHousingData']['planning']>[0]) { calls.push('planning'); return models.JSGHousingData.planning(input); },
-  }, JSGJourneyPlan: { addMonths(start: string, months: number) { calls.push('calendar'); return models.JSGJourneyPlan.addMonths(start, months); } } });
+  }, JSGJourneyPlan: { addMonths(start: string | null, months: number) { calls.push('calendar'); return models.JSGJourneyPlan.addMonths(start, months); } } });
   const tracedInput = (calls: string[]) => Object.defineProperties({}, Object.fromEntries(Object.entries(base()).map(([key, value]) => [key, { get() { calls.push(key); return value; }, enumerable: true }]))) as HousingStageInput;
   const nextCalls: string[] = [], oldCalls: string[] = [];
   assert.deepEqual(plain(calculateJourneyHousingStage(tracedInput(nextCalls), trace(nextCalls), policy)), plain(frozen(trace(oldCalls)).stage(tracedInput(oldCalls))));

@@ -4,7 +4,7 @@ import type { HousingStage, HousingType } from './journey-housing';
 export interface JourneyMoving { total: number; shipment: number; ticket: number; peak: boolean; source: string }
 export interface JourneyMovingPolicy { groups: Readonly<Record<string, number>>; source: string }
 export interface HousingStageInput {
-  key: HousingStage; city: string; type?: unknown; months: number; start: string;
+  key: HousingStage; city: string; type?: unknown; months: number; start: string | null;
   school?: { name?: string } | null | undefined; previousCity?: string | null | undefined;
 }
 interface HousingExample { type: string; applicable: boolean; low: number; url: string; checked?: string }
@@ -15,11 +15,11 @@ export interface HousingStageModels {
     planning: (input: { type: HousingType; rent: number; city: string; school: string | undefined }) => { costs: { utilities: HousingPlanningCost; management: HousingPlanningCost; fees: HousingPlanningCost; deposit: HousingPlanningCost } };
     statisticsUrl: string; checked: string;
   };
-  JSGJourneyPlan: { addMonths: (start: string, months: number) => string | null };
+  JSGJourneyPlan: { addMonths: (start: string | null, months: number) => string | null };
 }
 export interface HousingStagePolicy {
   osakaDorm: { rent: number; checked: string };
-  moving: (from: string, to: string, start: string) => JourneyMoving | null;
+  moving: (from: string, to: string, start: string | null) => JourneyMoving | null;
 }
 export interface HousingStageResult {
   key: HousingStage; city: string; type: HousingType; months: number; start: string; end: string | null;
@@ -33,11 +33,11 @@ export function journeyHousingDuration(school: unknown): number | null {
   return String((school as { id?: unknown } | null | undefined)?.id || school).startsWith('college-') ? 24
     : String((school as { id?: unknown } | null | undefined)?.id || school).startsWith('university-') ? 48 : null;
 }
-export function calculateJourneyMoving(from: string | null | undefined, to: string | null | undefined, start: string, policy: JourneyMovingPolicy): JourneyMoving | null {
+export function calculateJourneyMoving(from: string | null | undefined, to: string | null | undefined, start: string | null, policy: JourneyMovingPolicy): JourneyMoving | null {
   if (!from || !to) return null;
   if (from === to) return { total: 0, shipment: 0, ticket: 0, peak: false, source: policy.source };
   const near = policy.groups[from] && policy.groups[from] === policy.groups[to];
-  const peak = !journeyHousingMonth(start) || [2, 3, 4].includes(Number(start.slice(5)));
+  const peak = !journeyHousingMonth(start) || [2, 3, 4].includes(Number(start!.slice(5)));
   const shipment = near ? (peak ? 60000 : 50000) : (peak ? 115000 : 100000), ticket = near ? 5000 : 30000;
   return { total: shipment + ticket, shipment, ticket, peak, source: policy.source };
 }
@@ -55,7 +55,7 @@ export function calculateJourneyHousingStage(input: HousingStageInput, models: H
   const monthly = rent + utilities + management;
   const renewals = type === 'apartment' ? Math.max(0, Math.ceil(months / 24) - 1) : 0, renewal = renewals * (rent + 15000);
   const move = previousCity ? policy.moving(previousCity, city, start) : null;
-  return { key, city, type, months, start: journeyHousingMonth(start) ? start : '', end: models.JSGJourneyPlan.addMonths(start, months),
+  return { key, city, type, months, start: journeyHousingMonth(start) ? start! : '', end: models.JSGJourneyPlan.addMonths(start, months),
     rent, utilities, management, fees, deposit, setup, monthly, renewal, upfront: setup + monthly, total: setup + monthly * months + renewal,
     moving: move, source: example && type !== 'apartment' ? example.url : models.JSGHousingData.statisticsUrl,
     example: Boolean(example && type !== 'apartment'), regional: Boolean(data.statistic), rentBasis: cityDormPlan ? 'osaka-dorm-plan' : '',

@@ -165,14 +165,25 @@ models, account UI or the whole planner; there are no storage or access changes.
 moving allowances and the existing date/duration helpers. A separate classic
 `journey-housing-model.js` bundle is declared before the housing facade only in
 the planner; the account loads no new housing code. It contains no React or
-catalogue and is limited to 2.5 kB raw / 1.3 kB gzip. Policy/source data and
+catalogue and is limited to 3.8 kB raw / 1.8 kB gzip after adding projection. Policy/source data and
 translations stay in the host; housing examples/planning and calendar methods
 remain live ports. Frozen-reference tests cover 27,720 stage projections and
 3,174 moving projections, including no invented dates, same-city zero moves,
 renewal boundaries, deposits and the Osaka dormitory proxy. HTML-order, cache
-and owner-only asset tests cover the extra stable file. Cross-stage projection,
-housing catalogue/planning functions and the broader route model are still
-legacy; no stored answers, estimates, content or audience policy were changed.
+and owner-only asset tests cover the extra stable file.
+
+`housing-projection-model.ts` now derives housing across the first study,
+continuation and work-buffer stages in that same planner-only bundle. The host
+delegates once with live catalogue, continuation and stage ports. The typed
+projection clones the first/normalized continuation plans, replaces only the
+utility component, clears stale tuition on changed fixed duration, and excludes
+unconfirmed transition costs without touching saved answers. Missing next-school
+choices keep work dates unknown; existing normalization remains authoritative.
+Frozen-reference tests compare 9,030 catalogue/campus scenarios plus nested
+immutability, transition scope, work-buffer coercion and live call ordering.
+No new store, policy, date default, renderer or account bundle is introduced.
+Housing catalogue/planning functions and the broader continuation/route model
+are still legacy; this is not yet a whole-planner or whole-site conversion.
 
 The existing CSS is deliberately reused: this is a behavior-preserving migration,
 not a redesign. `frontend/react.css` only handles the root layout and React hidden states.
