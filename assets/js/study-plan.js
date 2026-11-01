@@ -65,84 +65,23 @@
         let state = normalize(answers.studyPlan, answers, catalog);
         if (!list.some(school => school.id === state.school)) { state.school = ""; state.confirmed = false; state.tuition = null; state.feeOption = ""; }
         if (!state) return null;
-        const shell = root.JSGRouteLanguages.mountStudyPlanShell(container, {
-            language: lang, copy: c, housing: state.housing,
-            residence: answers.goal === "study" && root.JSGJourneyPlan && !root.JSGJourneyHousing ? {
-                label: root.JSGJourneyPlan.copy[lang].home, follow: root.JSGJourneyPlan.copy[lang].follow, value: state.residenceCity,
-                options: root.JSGHousingData.cities.map(city => ({ value: city, label: catalog.cityLabel(city, lang) }))
-            } : null
-        });
-        const { section, form, receipt: quickReceipt, calendar: academicCalendar, housingHost } = shell;
-        const presentation = root.JSGRouteLanguages.createStudyPresentation(state, c, limit, () => displayName(currentSchool()));
-        root.JSGRouteLanguages.renderStudyTimeline(section.querySelector(".study-timeline"), presentation.timeline);
-        const studyMoney = root.JSGRouteLanguages.mountStudyMoneyFields(form, presentation.money);
-        const fields = root.JSGRouteLanguages.createStudyFields(state, { schoolType, copy: c, choices, timing }, {
-            schools: list, cities, availableCities: () => availableCities,
-            campusName: (school, city) => catalog.campusName(school, city),
-            schoolLabel: name => root.JSGSchoolFeesUI?.schoolLabel(name, lang),
-            campusUrl: (school, city) => catalog.campusUrl(school, city),
-            languageStage, durationOptions, fixedDescription: () => root.JSGJourneyHousing?.copy[lang]?.fixed
-        });
-        const timingData = () => fields.timing();
-        const currentSchool = fields.currentSchool, displayName = fields.displayName;
-        const studyTiming = root.JSGRouteLanguages.mountStudyTiming(form, timingData(), { onLater: () => actions.deferArrival() });
-        // City is independent; retain a saved city without silently substituting a campus.
+        // City/status/recovery policy stays with the shared model host.
         const availableCities = [...new Set(list.flatMap(cities))].sort();
-        function schoolData() {
-            const available = fields.available();
-            return { ...fields.school(available),
+        function schoolData(available) {
+            return {
                 status: !state.school ? (state.city && !available.length ? choices.empty : choices.pending) : state.confirmed ? choices.confirmed : choices.review,
             };
         }
-        const studySchool = root.JSGRouteLanguages.mountStudySchool(form, schoolData(), { onConfirm: () => actions.confirmSchool() });
-        const inquiry = root.JSGSchoolInquiry?.mount(section, () => state, answers, lang);
-        const continuation = root.JSGRouteLanguages?.considersEnglish(answers) ? null : root.JSGStudyContinuation?.mount(section, state, lang, onChange, answers);
-        const budgetControls = root.JSGRouteBudget?.controls(form, state, lang);
-        shell.placeHousing();
-        const housingGuide = root.JSGHousingGuide?.mount(housingHost, {
-            city: state.residenceCity||state.city, months: state.months, housing: state.housing, rent: state.rent, school: state.residenceCity&&state.residenceCity!==state.city?null:currentSchool(), language: lang,
-            onApply: value => actions.applyHousing(value)
-        });
-        const currentBudget = () => root.JSGRouteBudget ? root.JSGRouteBudget.calculate(state, currentSchool()) : calculate(state);
-        const tariff = root.JSGSchoolFeesUI?.mount(form, state, () => state.school ? currentSchool().name : "", lang, () => {
-            update();
-            onChange({ ...state }, c.changed, c.storage);
-        });
-        function schoolLink() { shell.schoolLink(fields.link()); }
-        function update() { return view.update(); }
+        const runtime = root.JSGRouteLanguages.mountStudyRuntime(container, state, answers, lang,
+            { c, timing, choices, schoolType, list, availableCities, limit },
+            { cities, languageStage, durationOptions, numeric, referenceRent, calculate, schoolData, changed, onChange });
         function changed(event) {
             const field = event.target;
             if (!field.name) return;
             const key = field.name;
-            return edits.change({ name: key, value: field.value });
+            return runtime.change({ name: key, value: field.value });
         }
-        const edits = root.JSGRouteLanguages.mountStudyEdits(form, state, {
-            numeric, referenceRent, schoolCities: () => cities(currentSchool()), budgetChange: field => budgetControls?.change(field),
-            resetFees: () => budgetControls?.resetFees(), tariffChange: key => tariff?.change(key), schoolLink, update,
-            notify: next => onChange(next, c.changed, c.storage)
-        }, changed);
-        const actions = root.JSGRouteLanguages.mountStudyActions(form, state, {
-            numeric, schoolCities: id => { const school = list.find(school => school.id === id && school.id); return school ? cities(school) : null; },
-            reference: (value, context) => root.JSGHousingData.reference(value, context),
-            noticeCity: () => studySchool.notice(choices.city), update,
-            notify: next => onChange(next, c.changed, c.storage)
-        }, field => changed({ target: field }));
-        const view = root.JSGRouteLanguages.mountStudyView(form, state, { language: lang, copy: c, pending: choices.pending }, {
-            fixedDuration: () => root.JSGJourneyHousing?.duration(state.school),
-            timing: () => studyTiming.update(timingData()), school: () => studySchool.update(schoolData()),
-            housing: () => housingGuide?.update({ city: state.residenceCity||state.city, months: state.months, housing: state.housing, rent: state.rent, school: state.residenceCity&&state.residenceCity!==state.city?null:currentSchool() }),
-            inquiry: () => inquiry?.update(), continuation: () => continuation?.update(),
-            calendar: () => root.JSGRoutePath?.renderCalendar(academicCalendar, answers, state, lang, months => actions.setDuration(months)),
-            hasReceipt: () => Boolean(root.JSGTuitionEstimate),
-            receipt: () => root.JSGTuitionEstimate.receipt(quickReceipt, currentSchool(), state.city, state.months, lang, state),
-            moneyRefresh: () => studyMoney.refresh(), displayName: () => displayName(currentSchool()),
-            budget: () => { const value = currentBudget(); return value ? { kind: root.JSGRouteBudget ? "unified" : "legacy", value } : null; },
-            unified: (target, budget, context) => root.JSGRouteBudget.render(target, budget, lang, context)
-        });
-        root.JSGRouteLanguages?.guideLinks?.(section, lang, "study");
-        schoolLink();
-        update();
-        return { state: () => ({ ...state }), selected: presentation.selected, title: presentation.title, tasks: presentation.tasks, selectSchool: id => actions.selectSchool(id), label: c.choose };
+        return runtime.controller;
     }
     root.JSGStudyPlan = Object.freeze({ normalize, calculate, mount, schools, cities, durationOptions, validDuration });
 })(globalThis);

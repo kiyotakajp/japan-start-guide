@@ -98,7 +98,8 @@ test('all seven money fields inherit the account save lock, and retain their val
   assert.deepEqual(errors, []);
 });
 
-test('the old money-input HTML builder is removed; calculations and saved field names remain in the existing model', () => {
-  assert.doesNotMatch(studySource, /<input[^>]+type="number"/); assert.match(studySource, /JSGRouteLanguages\.mountStudyMoneyFields/); assert.match(studySource, /studyMoney\.refresh\(\)/);
-  assert.match(studySource, /function calculate\(/); assert.match(studySource, /const gap = Math\.max/);
+test('the old money-input HTML builder is removed; calculations and saved field names remain in the existing model', async () => {
+  const composition = studySource + '\n' + await read('frontend/route/study-runtime.ts');
+  assert.doesNotMatch(composition, /<input[^>]+type="number"/); assert.match(composition, /JSGRouteLanguages\.mountStudyMoneyFields/); assert.match(composition, /studyMoney\.refresh\(\)/);
+  assert.match(composition, /function calculate\(/); assert.match(composition, /const gap = Math\.max/);
 });

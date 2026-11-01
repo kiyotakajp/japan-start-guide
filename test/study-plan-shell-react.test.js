@@ -13,7 +13,8 @@ for (const language of ['ru', 'en', 'jp']) test(`study shell keeps raw native dr
   const live = w.JSGRouteLanguages.studyPlanShellFor(d.querySelector('.study-config')); result.querySelector('[data-restart-route]').click(); d.querySelector('[data-confirm-reset]').click(); await tick(); assert.equal(live.active(), false); assert.equal(result.childNodes.length, 0); assert.deepEqual(ctx.errors, []);
 });
 test('study model no longer assembles HTML or mutates shell contents; layout uses typed projections', async () => {
-  const read = name => readFile(new URL('../' + name, import.meta.url), 'utf8'), [model, flow, dates, html] = await Promise.all(['assets/js/study-plan.js', 'assets/js/route-flow.js', 'assets/js/journey-dates.js', 'personal-route.html'].map(read));
+  const read = name => readFile(new URL('../' + name, import.meta.url), 'utf8'), [legacySource, flow, dates, html] = await Promise.all(['assets/js/study-plan.js', 'assets/js/route-flow.js', 'assets/js/journey-dates.js', 'personal-route.html'].map(read));
+  const model = legacySource + '\n' + await read('frontend/route/study-runtime.ts');
   assert.match(model, /mountStudyPlanShell/); assert.doesNotMatch(model, /innerHTML|document\.createElement|new Option|data-print-plan.*addEventListener|route-result-kicker.*textContent/);
   assert.match(flow, /studyShell\.basicTitle/); assert.match(dates, /shell\.schoolLink/);
   for (const file of ['study-plan.js', 'route-languages.js', 'route-flow.js', 'journey-dates.js']) assert.ok(html.split('\n').find(line => line.includes(file)).includes('&amp;study-shell=react-v1'), file);

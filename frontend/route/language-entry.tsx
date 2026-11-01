@@ -1,4 +1,9 @@
 import { createRoot } from 'react-dom/client';
+import { bindStudyRuntime } from './study-runtime';
+import type { StudyRuntimeAnswers, StudyRuntimeBinding, StudyRuntimeConfig, StudyRuntimeHooks, StudyRuntimeModels, StudyRuntimeState } from './study-runtime';
+export function mountStudyRuntime(container: HTMLElement, state: StudyRuntimeState, answers: StudyRuntimeAnswers, language: Language, config: StudyRuntimeConfig, hooks: StudyRuntimeHooks): StudyRuntimeBinding {
+  return bindStudyRuntime(container, state, answers, language, config, hooks, globalThis as unknown as StudyRuntimeModels);
+}
 export { studyPlanText } from './study-plan-copy';
 export { createStudyPresentation } from './study-presentation';
 export { bindStudyEdits as mountStudyEdits } from './study-edits-binding';

@@ -72,8 +72,9 @@ test('account save locks calendar duration actions and printing restores calenda
   assert.equal(d.getElementById('study-months').value, '24'); assert.equal(w.localStorage.getItem('jsgPersonalRouteResultV1'), before); release(true); await tick(); assert.deepEqual(errors, []);
 });
 
-test('calendar/timeline DOM builders are removed while the original calendar model and task titles remain', () => {
+test('calendar/timeline DOM builders are removed while the original calendar model and task titles remain', async () => {
+  const composition = studyPlan + '\n' + await read('frontend/route/study-runtime.ts');
   assert.doesNotMatch(routePath, /createElement|replaceChildren|host\.append/); assert.match(routePath, /function calendar\(/); assert.match(routePath, /JSGRouteLanguages\.renderStudyCalendar/);
-  assert.doesNotMatch(studyPlan, /<section class="study-timeline"><h3>/); assert.match(studyPlan, /JSGRouteLanguages\.renderStudyTimeline/);
-  assert.match(studyPlan, /tasks: presentation\.tasks/); assert.match(studyPresentation, /tasks: \(\) => copy\.stages\.map/);
+  assert.doesNotMatch(composition, /<section class="study-timeline"><h3>/); assert.match(composition, /JSGRouteLanguages\.renderStudyTimeline/);
+  assert.match(composition, /tasks: presentation\.tasks/); assert.match(studyPresentation, /tasks: \(\) => copy\.stages\.map/);
 });

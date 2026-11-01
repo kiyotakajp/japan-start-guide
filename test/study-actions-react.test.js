@@ -48,7 +48,8 @@ test('pending account save blocks every action before changing native fields or 
 });
 test('legacy host delegates study actions without new roots, saved state or duplicated housing-reference rules', async () => {
   const read = name => readFile(new URL('../' + name, import.meta.url), 'utf8');
-  const [host, controller, binding, html] = await Promise.all(['assets/js/study-plan.js', 'frontend/route/study-actions.ts', 'frontend/route/study-actions-binding.ts', 'personal-route.html'].map(read));
+  const [legacySource, controller, binding, html] = await Promise.all(['assets/js/study-plan.js', 'frontend/route/study-actions.ts', 'frontend/route/study-actions-binding.ts', 'personal-route.html'].map(read));
+  const host = legacySource + '\n' + await read('frontend/route/study-runtime.ts');
   for (const name of ['confirmSchool', 'applyHousing', 'deferArrival', 'setDuration', 'selectSchool']) assert.ok(host.includes('actions.' + name));
   assert.match(host, /mountStudyActions/); assert.doesNotMatch(host, /state\.housing = value\.housing|state\.confirmed = Boolean\(state\.school\)|selectSchool\(id\) \{/);
   assert.doesNotMatch(controller, /window\.|document\.|localStorage|fetch\(|checked:|:\s*any\b|as any\b|@ts-nocheck/); assert.match(controller, /effects\.reference/);

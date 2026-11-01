@@ -41,7 +41,8 @@ for (const language of ['ru', 'en', 'jp']) test(`typed study text and metadata k
 });
 test('legacy study host borrows typed copy and presentation without duplicating strings, pricing or DOM builders', async () => {
   const read = name => readFile(new URL('../' + name, import.meta.url), 'utf8');
-  const [host, text, view, entry, html] = await Promise.all(['assets/js/study-plan.js', 'frontend/route/study-plan-copy.ts', 'frontend/route/study-presentation.ts', 'frontend/route/language-entry.tsx', 'personal-route.html'].map(read));
+  const [legacySource, text, view, entry, html] = await Promise.all(['assets/js/study-plan.js', 'frontend/route/study-plan-copy.ts', 'frontend/route/study-presentation.ts', 'frontend/route/language-entry.tsx', 'personal-route.html'].map(read));
+  const host = legacySource + '\n' + await read('frontend/route/study-runtime.ts');
   assert.match(host, /JSGRouteLanguages\.studyPlanText\(lang\)/); assert.match(host, /JSGRouteLanguages\.createStudyPresentation/);
   assert.match(host, /selected: presentation\.selected, title: presentation\.title, tasks: presentation\.tasks/);
   assert.doesNotMatch(host, /const (copy|dateCopy|durationCopy|choiceCopy) =|c\.stages\.map|fields: Object\.fromEntries/);

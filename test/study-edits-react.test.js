@@ -35,8 +35,9 @@ test('pending account save blocks native and direct edits without losing the exi
 });
 test('study host delegates edits, rent reference and native listener lifecycle without a second answer store', async () => {
   const read = name => readFile(new URL('../' + name, import.meta.url), 'utf8');
-  const [host, controller, binding, html] = await Promise.all(['assets/js/study-plan.js', 'frontend/route/study-edits.ts', 'frontend/route/study-edits-binding.ts', 'personal-route.html'].map(read));
-  const body = host.slice(host.indexOf('        function changed('), host.indexOf('        root.JSGRouteLanguages?.guideLinks'));
+  const [legacySource, controller, binding, html] = await Promise.all(['assets/js/study-plan.js', 'frontend/route/study-edits.ts', 'frontend/route/study-edits-binding.ts', 'personal-route.html'].map(read));
+  const host = legacySource + '\n' + await read('frontend/route/study-runtime.ts');
+  const body = host.slice(host.indexOf('        function changed('));
   assert.match(body, /mountStudyEdits/); assert.match(body, /edits\.change/); assert.doesNotMatch(body, /state\[key\]|form\.addEventListener|state\.housingReference\s*=/);
   assert.doesNotMatch(controller, /window\.|document\.|localStorage|fetch\(|57000|41000|:\s*any\b|as any\b|@ts-nocheck/); assert.match(binding, /shell\.onRetire/);
   for (const file of ['study-plan.js', 'route-languages.js']) assert.ok(html.split('\n').find(line => line.includes(file)).includes('&amp;study-edits=typed-v1'), file);

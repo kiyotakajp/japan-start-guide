@@ -48,7 +48,8 @@ test('direct university and work-language preparation retain their own catalogue
 });
 test('study host delegates catalogue/timing/link projections without a second catalogue or native DOM mutation', async () => {
   const read = name => readFile(new URL('../' + name, import.meta.url), 'utf8');
-  const [host, data, html] = await Promise.all(['assets/js/study-plan.js', 'frontend/route/study-fields-data.ts', 'personal-route.html'].map(read));
+  const [legacySource, data, html] = await Promise.all(['assets/js/study-plan.js', 'frontend/route/study-fields-data.ts', 'personal-route.html'].map(read));
+  const host = legacySource + '\n' + await read('frontend/route/study-runtime.ts');
   assert.match(host, /createStudyFields/); assert.match(host, /studyFieldList/); assert.match(host, /fields\.school\(available\)/); assert.match(host, /shell\.schoolLink\(fields\.link\(\)\)/);
   assert.doesNotMatch(host, /schools\(catalog\)\.filter|function timingData|cities: availableCities\.map|const url = catalog\.campusUrl/);
   assert.match(host, /status: !state\.school/); // The existing status/recovery policy remains with its owner.

@@ -50,7 +50,8 @@ test('read-only refreshes during an account request do not write answers or prod
 });
 test('study host delegates refresh/report projection without duplicated calculations, roots or saved state', async () => {
   const read = name => readFile(new URL('../' + name, import.meta.url), 'utf8');
-  const [host, controller, binding, html] = await Promise.all(['assets/js/study-plan.js','frontend/route/study-view.ts','frontend/route/study-view-binding.ts','personal-route.html'].map(read));
+  const [legacySource, controller, binding, html] = await Promise.all(['assets/js/study-plan.js','frontend/route/study-view.ts','frontend/route/study-view-binding.ts','personal-route.html'].map(read));
+  const host = legacySource + '\n' + await read('frontend/route/study-runtime.ts');
   assert.match(host, /mountStudyView/); assert.match(host, /function update\(\) \{ return view\.update\(\); \}/);
   assert.doesNotMatch(host, /function updateDuration|const budgetInputs|renderLegacyBudgetReport|budgetReportMessage|const date = value/);
   assert.doesNotMatch(controller, /localStorage|fetch\(|Math\.(ceil|max|min)|\.reduce\(|:\s*any\b|as any\b|@ts-nocheck/);

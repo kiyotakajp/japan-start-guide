@@ -96,6 +96,17 @@ shared JS normalizer, duration and budget models deliberately remain available
 to account and other non-React consumers; wider study assembly and catalogue
 recovery policy are still separate. This is not a complete React planner yet.
 
+Study view assembly now lives in `study-runtime.ts`. It composes the existing
+React shell, money/timing/school views, projections, edit/action/view controllers,
+tariffs, housing, inquiry, continuation, calendar and receipts in their existing
+order. Narrow model ports borrow the canonical state and live calculation results;
+the entry does not create another root, native listener, store or price/date rule.
+The shared JS host retains normalization, exact school filtering, independent city
+and catalogue-recovery policy, and forwards native edits to the typed binding.
+Existing retirement/save-lock guards remain in the established bindings. Shared
+account models and the wider planner flow are still separate; no claim of a
+complete single-root planner or whole-site migration is made.
+
 The existing CSS is deliberately reused: this is a behavior-preserving migration,
 not a redesign. `frontend/react.css` only handles the root layout and React hidden states.
 Legacy `index.html` and `services.html` remain migration references for parity tests
