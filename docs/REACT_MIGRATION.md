@@ -161,6 +161,19 @@ order/cache/access tests remain separate. The combined data-only bundle is
 limited to 6.5 kB raw / 2.8 kB gzip. This does not migrate housing/continuation
 models, account UI or the whole planner; there are no storage or access changes.
 
+`housing-stage-model.ts` now owns per-stage rent/monthly/upfront/renewal totals,
+moving allowances and the existing date/duration helpers. A separate classic
+`journey-housing-model.js` bundle is declared before the housing facade only in
+the planner; the account loads no new housing code. It contains no React or
+catalogue and is limited to 2.5 kB raw / 1.3 kB gzip. Policy/source data and
+translations stay in the host; housing examples/planning and calendar methods
+remain live ports. Frozen-reference tests cover 27,720 stage projections and
+3,174 moving projections, including no invented dates, same-city zero moves,
+renewal boundaries, deposits and the Osaka dormitory proxy. HTML-order, cache
+and owner-only asset tests cover the extra stable file. Cross-stage projection,
+housing catalogue/planning functions and the broader route model are still
+legacy; no stored answers, estimates, content or audience policy were changed.
+
 The existing CSS is deliberately reused: this is a behavior-preserving migration,
 not a redesign. `frontend/react.css` only handles the root layout and React hidden states.
 Legacy `index.html` and `services.html` remain migration references for parity tests

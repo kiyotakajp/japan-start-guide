@@ -21,7 +21,7 @@ const row = rows => ({ rows, rowCount: rows.length });
 test("React HTML and bundles stay behind the same owner gate, including HEAD and cache probes", async () => {
     const manifest = JSON.parse(await readFile(new URL('../dist/client/.vite/manifest.json', import.meta.url), 'utf8'));
     const bundlePaths = Object.values(manifest).flatMap(entry => [`/react-assets/${entry.file}`, ...(entry.css || []).map(file => `/react-assets/${file}`)]);
-    const paths = [...new Set(['/', '/index.html', '/services.html', '/guide.html', '/map.html', '/assets/css/home-design.css', '/assets/images/home/japan-dusk-v1.webp', '/react-assets/map-catalog.json', '/react-assets/assets/route-languages.js', '/react-assets/assets/study-budget-model.js', ...bundlePaths])];
+    const paths = [...new Set(['/', '/index.html', '/services.html', '/guide.html', '/map.html', '/assets/css/home-design.css', '/assets/images/home/japan-dusk-v1.webp', '/react-assets/map-catalog.json', '/react-assets/assets/route-languages.js', '/react-assets/assets/study-budget-model.js', '/react-assets/assets/journey-housing-model.js', ...bundlePaths])];
     const privateSite = fixture('owner-only', true);
     for (const path of paths) {
         const owner = await request(privateSite.app).get(path).set('Cookie', `jsg_session=${ownerToken}`).expect(200);
