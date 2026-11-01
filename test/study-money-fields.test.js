@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readStudyFixtureFile as readFile } from './helpers/study-budget-source.js';
 import { runInContext } from 'node:vm';
 import { JSDOM, VirtualConsole } from 'jsdom';
 
@@ -101,5 +101,6 @@ test('all seven money fields inherit the account save lock, and retain their val
 test('the old money-input HTML builder is removed; calculations and saved field names remain in the existing model', async () => {
   const composition = studySource + '\n' + await read('frontend/route/study-runtime.ts');
   assert.doesNotMatch(composition, /<input[^>]+type="number"/); assert.match(composition, /JSGRouteLanguages\.mountStudyMoneyFields/); assert.match(composition, /studyMoney\.refresh\(\)/);
-  assert.match(composition, /function calculate\(/); assert.match(composition, /const gap = Math\.max/);
+  assert.match(composition, /function calculate\(/); assert.match(studySource, /JSGStudyBudgetModel\.calculateStudyBudget/);
+  const core = await read('frontend/route/study-budget-model.ts'); assert.match(core, /const gap = Math\.max/);
 });

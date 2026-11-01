@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { readStudyFixtureFile as readFile } from './helpers/study-budget-source.js';
 import { createContext, runInContext } from "node:vm";
 const context = createContext();
 for (const file of ["school-profiles", "study-plan", "school-compare"]) runInContext(await readFile(new URL(`../assets/js/${file}.js`, import.meta.url), "utf8"), context);

@@ -1,6 +1,6 @@
 import test, { afterEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readStudyFixtureFile as readFile } from './helpers/study-budget-source.js';
 import { fixture, closeFixtures, completeRoute, setValue, tick } from './helpers/personal-route-fixture.js';
 afterEach(closeFixtures);
 

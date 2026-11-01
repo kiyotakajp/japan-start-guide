@@ -1,0 +1,10 @@
+import { readFile as readSource } from 'node:fs/promises';
+
+const model = await readSource(new URL('../../dist/client/assets/study-budget-model.js', import.meta.url), 'utf8');
+/** Manual VM fixtures load a dependency prelude; real HTML fixtures also verify the declared script order. */
+export async function readStudyFixtureFile(path, options) {
+  const source = await readSource(path, options);
+  const name = typeof path === 'string' ? path.replaceAll('\\', '/') : path instanceof URL ? path.pathname : '';
+  if (typeof source !== 'string' || !name.endsWith('/assets/js/study-plan.js')) return source;
+  return `if (typeof JSGStudyBudgetModel === 'undefined') {\n${model}\n}\n${source}`;
+}

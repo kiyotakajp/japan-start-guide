@@ -14,6 +14,10 @@ await buildMapCatalog();
 await build();
 await build({ configFile: false, publicDir: false, build: {
   outDir: 'dist/client', emptyOutDir: false, target: 'es2022',
+  lib: { entry: 'frontend/route/study-budget-entry.ts', name: 'JSGStudyBudgetModel', formats: ['iife'], fileName: () => 'assets/study-budget-model.js' },
+} });
+await build({ configFile: false, publicDir: false, build: {
+  outDir: 'dist/client', emptyOutDir: false, target: 'es2022',
   lib: { entry: 'frontend/route/study-context.ts', name: 'JSGStudyContext', formats: ['iife'], fileName: () => 'assets/study-context.js' },
 } });
 // A small React island for the legacy planner; no second owner of the form or saved answers.

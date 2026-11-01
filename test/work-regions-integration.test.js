@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFile} from 'node:fs/promises';
+import { readStudyFixtureFile as readFile } from './helpers/study-budget-source.js';
 import {runInContext} from 'node:vm';
 import {JSDOM} from 'jsdom';
 

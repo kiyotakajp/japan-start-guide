@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { readStudyFixtureFile as readFile } from './helpers/study-budget-source.js';
 import { JSDOM } from "jsdom";
 
 const html = await readFile(new URL("../account.html", import.meta.url), "utf8");
@@ -1088,7 +1088,10 @@ test("account markup has unique IDs, labelled controls and valid assets", async 
     assert.equal(ids.length, new Set(ids).size);
     for (const input of d.querySelectorAll("input,select")) assert.ok(input.closest("label") || input.getAttribute("aria-label") || input.name === "email" || input.name === "password", `Unlabelled ${input.id || input.name}`);
     for (const node of d.querySelectorAll("[data-i18n]")) for (const language of ["ru", "en", "jp"]) assert.ok(w.testAccount.translations[language][node.dataset.i18n], `${language}: ${node.dataset.i18n}`);
-    for (const script of d.querySelectorAll("script[src]")) await readFile(new URL(`../${script.getAttribute("src").split("?")[0]}`, import.meta.url));
+    for (const script of d.querySelectorAll("script[src]")) {
+        const path = script.getAttribute("src").split("?")[0].replace(/^\/react-assets\//, 'dist/client/');
+        await readFile(new URL(`../${path}`, import.meta.url));
+    }
 });
 test("authenticated account shows overview and switches accessible sections", async (t) => {
     const { document: d } = await fixture(t);

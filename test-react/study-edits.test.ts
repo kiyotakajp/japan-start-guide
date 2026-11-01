@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readStudyFixtureFile as readFile } from '../test/helpers/study-budget-source.js';
 import { runInNewContext } from 'node:vm';
 import { createStudyEdits } from '../frontend/route/study-edits';
 import type { StudyEditEffects, StudyEditField, StudyEditState } from '../frontend/route/study-edits';

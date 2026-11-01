@@ -107,6 +107,19 @@ Existing retirement/save-lock guards remain in the established bindings. Shared
 account models and the wider planner flow are still separate; no claim of a
 complete single-root planner or whole-site migration is made.
 
+The shared legacy study-budget formula now lives in `study-budget-model.ts`.
+Its small `study-budget-entry.ts` classic bundle serves both the account and
+planner without loading React in the account. Both HTML documents declare it
+before the existing facade. The facade forwards the original state/time and live
+numeric/duration validators; no second formula remains there. Full-course tuition,
+monthly rent/living, rounded reserve, missing/zero amounts, date bounds and savings
+semantics match a frozen pre-migration reference across 17,640 combinations.
+Shared school normalization, numeric/duration rules, unified route-budget and
+other calculation models still remain legacy. The new stable asset revalidates
+in public mode and stays behind the existing owner-only gate; no access changes.
+Manual VM fixtures explicitly use a dependency-loading reader, while HTML-order,
+asset-serving and access-control tests separately cover production integration.
+
 The existing CSS is deliberately reused: this is a behavior-preserving migration,
 not a redesign. `frontend/react.css` only handles the root layout and React hidden states.
 Legacy `index.html` and `services.html` remain migration references for parity tests

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readStudyFixtureFile as readFile } from '../test/helpers/study-budget-source.js';
 import { createContext, runInContext, runInNewContext } from 'node:vm';
 import { createStudyFields, studyFieldList } from '../frontend/route/study-fields-data';
 import type { StudyFieldSchool, StudyFieldState, StudyFieldsConfig, StudyFieldsModels } from '../frontend/route/study-fields-data';

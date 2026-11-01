@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { readStudyFixtureFile as readFile } from './study-budget-source.js';
 import { browserFixtures, runBrowserScript as runInContext } from "./browser-fixtures.js";
 import { JSDOM } from "jsdom";
 

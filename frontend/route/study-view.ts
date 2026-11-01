@@ -1,8 +1,9 @@
 import type { Language } from './languages';
 import type { LegacyBudgetReportData } from './budget-report';
 import type { StudyActionState } from './study-actions';
+import type { StudyBudgetMoneyKey, StudyBudgetResult } from './study-budget-model';
 
-type CostKey = 'tuition' | 'rent' | 'living' | 'flight' | 'setup' | 'funds';
+type CostKey = StudyBudgetMoneyKey;
 export interface StudyViewState extends StudyActionState {
   months: number | null; start: string; living: number | null;
   flight: number | null; funds: number | null; feeMode?: string;
@@ -14,10 +15,7 @@ export interface StudyViewCopy extends Record<CostKey, string> {
   dateHint: string; enough: string; savingsNote: string; past: string;
 }
 export interface StudyBudgetPeriod { dateKnown: boolean; end: string | null }
-export interface LegacyStudyViewBudget extends StudyBudgetPeriod {
-  complete: boolean; missing: CostKey[]; total: number; rentTotal: number; livingTotal: number;
-  contingency: number; monthly: number; gap: number; monthsLeft: number | null; monthlySavings: number | null;
-}
+export type LegacyStudyViewBudget = Omit<StudyBudgetResult, 'subtotal'>;
 export type StudyViewBudget = { kind: 'unified'; value: StudyBudgetPeriod } | { kind: 'legacy'; value: LegacyStudyViewBudget };
 export type StudyViewReport = { kind: 'message'; text: string } | { kind: 'unified'; value: StudyBudgetPeriod; context: string } | { kind: 'legacy'; data: LegacyBudgetReportData };
 export interface StudyViewConfig { language: Language; copy: StudyViewCopy; pending: string }
