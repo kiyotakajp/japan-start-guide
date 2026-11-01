@@ -1,4 +1,6 @@
 import { createRoot } from 'react-dom/client';
+export { studyPlanText } from './study-plan-copy';
+export { createStudyPresentation } from './study-presentation';
 export { bindStudyEdits as mountStudyEdits } from './study-edits-binding';
 export { bindStudyActions as mountStudyActions } from './study-actions-binding';
 export { createStudyFields, studyFieldList } from './study-fields-data';

@@ -5,7 +5,7 @@ import { runInContext } from 'node:vm';
 import { JSDOM, VirtualConsole } from 'jsdom';
 
 const read = path => readFile(new URL(`../${path}`, import.meta.url), 'utf8');
-const [bundle, html, routePath, studyPlan] = await Promise.all(['dist/client/assets/route-languages.js', 'personal-route.html', 'assets/js/route-path.js', 'assets/js/study-plan.js'].map(read));
+const [bundle, html, routePath, studyPlan, studyPresentation] = await Promise.all(['dist/client/assets/route-languages.js', 'personal-route.html', 'assets/js/route-path.js', 'assets/js/study-plan.js', 'frontend/route/study-presentation.ts'].map(read));
 const excluded = new Set(['theme-init.js', 'account-sync.js', 'site-ui.js', 'visitor-tools.js']);
 const sources = await Promise.all([...html.matchAll(/<script src="([^"?]+)[^"]*"><\/script>/g)].map(match => match[1]).filter(path => !excluded.has(path.split('/').pop())).map(path => read(path.startsWith('/react-assets/') ? path.replace('/react-assets/', 'dist/client/') : path)));
 const tick = async () => { for (let i = 0; i < 4; i++) await new Promise(setImmediate); };
@@ -74,5 +74,6 @@ test('account save locks calendar duration actions and printing restores calenda
 
 test('calendar/timeline DOM builders are removed while the original calendar model and task titles remain', () => {
   assert.doesNotMatch(routePath, /createElement|replaceChildren|host\.append/); assert.match(routePath, /function calendar\(/); assert.match(routePath, /JSGRouteLanguages\.renderStudyCalendar/);
-  assert.doesNotMatch(studyPlan, /<section class="study-timeline"><h3>/); assert.match(studyPlan, /JSGRouteLanguages\.renderStudyTimeline/); assert.match(studyPlan, /tasks: \(\) => c\.stages\.map/);
+  assert.doesNotMatch(studyPlan, /<section class="study-timeline"><h3>/); assert.match(studyPlan, /JSGRouteLanguages\.renderStudyTimeline/);
+  assert.match(studyPlan, /tasks: presentation\.tasks/); assert.match(studyPresentation, /tasks: \(\) => copy\.stages\.map/);
 });

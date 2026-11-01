@@ -1,6 +1,6 @@
 # React + TypeScript migration
 
-Status: **in progress, not a whole-site rewrite yet** (reviewed 2026-10-30).
+Status: **in progress, not a whole-site rewrite yet** (reviewed 2026-11-01).
 
 ## Invariants
 
@@ -83,6 +83,18 @@ retires pending changes on replacement/reset/teardown; real account locks still 
 Model calculations and JSON keys/formats are unchanged. The surrounding native
 controller mounting, layout/focus projection and recommendation copy remain in the
 legacy host; this is not yet a whole-planner single-root migration.
+
+Study-plan presentation now uses `study-plan-copy.ts` and
+`study-presentation.ts`. All RU/EN/JP shell, date, duration, choice, money and
+preparation-stage text has compile-time key/tuple coverage and a pre-migration
+fingerprint test. Initial money-field data, the six-stage timeline and live
+selection/title/task metadata come from one typed, read-only projection. It
+borrows the canonical study state and exact-campus display name; it neither
+copies an answer store nor saves, confirms a school or calculates prices/dates.
+The old host text blocks and inline presentation builders are removed. The
+shared JS normalizer, duration and budget models deliberately remain available
+to account and other non-React consumers; wider study assembly and catalogue
+recovery policy are still separate. This is not a complete React planner yet.
 
 The existing CSS is deliberately reused: this is a behavior-preserving migration,
 not a redesign. `frontend/react.css` only handles the root layout and React hidden states.
