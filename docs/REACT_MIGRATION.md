@@ -119,6 +119,10 @@ other calculation models still remain legacy. The new stable asset revalidates
 in public mode and stays behind the existing owner-only gate; no access changes.
 Manual VM fixtures explicitly use a dependency-loading reader, while HTML-order,
 asset-serving and access-control tests separately cover production integration.
+The Docker builder also copies the shared VM fixture declarations imported by
+typechecked React tests. These development-only helpers are not copied into the
+runtime image. A sparse build using exactly the Docker builder COPY inputs
+checks this boundary, alongside a regression test for the required input.
 
 The existing CSS is deliberately reused: this is a behavior-preserving migration,
 not a redesign. `frontend/react.css` only handles the root layout and React hidden states.

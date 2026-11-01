@@ -41,3 +41,11 @@ test('legacy facade has no duplicate budget formulas and the shared core has no 
   assert.doesNotMatch(facade, /const subtotal|const contingency|const monthsLeft|monthlySavings:|const gap = Math\.max/);
   assert.doesNotMatch(core, /createRoot|localStorage|document\.|fetch\(|state\.[a-zA-Z]+\s*=(?!=)|:\s*any\b|as any\b|@ts-nocheck/);
 });
+test('Docker typechecks have the shared VM fixture declarations but the runtime image ships no test harness', async () => {
+  const docker = (await read('Dockerfile')).replaceAll('\r', '');
+  const builder = docker.split(' AS builder\n')[1].split('FROM node:22-alpine AS runtime')[0];
+  assert.match(builder, /^COPY test\/helpers \.\/test\/helpers$/m);
+  assert.ok(builder.indexOf('COPY test/helpers') < builder.indexOf('RUN pnpm build'));
+  assert.doesNotMatch(docker.split(' AS runtime\n')[1], /^COPY[^\n]*\btest(?:-react)?\//m);
+  for (const file of ['test/helpers/study-budget-source.js', 'test/helpers/study-budget-source.d.ts']) assert.ok(await read(file));
+});

@@ -13,6 +13,7 @@ COPY tsconfig.json tsconfig.server.json vite.config.ts ./
 COPY frontend ./frontend
 COPY server/typed ./server/typed
 COPY test-react ./test-react
+COPY test/helpers ./test/helpers
 COPY scripts/build-frontend.ts ./scripts/build-frontend.ts
 COPY scripts/map-catalog.ts ./scripts/map-catalog.ts
 COPY assets/js ./assets/js
