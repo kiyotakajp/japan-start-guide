@@ -1,9 +1,12 @@
-import test from 'node:test';
+import test, { afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { readStudyFixtureFile as readFile } from './helpers/study-budget-source.js';
-import {createContext,runInContext} from 'node:vm';
+import {createContext} from 'node:vm';
+import {browserFixtures,runBrowserScript as runInContext} from './helpers/browser-fixtures.js';
 import {JSDOM} from 'jsdom';
 const read=path=>readFile(new URL(`../${path}`,import.meta.url),'utf8');
+const pages=browserFixtures();
+afterEach(()=>pages.closeAll());
 const modelRoot=createContext();
 for(const name of ['guide-catalog','institution-data','college-data','school-fees','school-profiles','tuition-estimate','study-plan','route-budget','study-continuation','housing-data','work-explorer','work-guide','study-career','journey-plan'])runInContext(await read(`assets/js/${name}.js`),modelRoot);
 const model=modelRoot.JSGJourneyPlan;
@@ -61,7 +64,7 @@ const schoolMediaScript=await read('assets/js/school-media.js');
 const summaryDesignScript=await read('assets/js/journey-summary.js');
 const schoolDesignScript=await read('assets/js/journey-school.js');
 async function fixture(answers=base,lang='ru',saveItem,automatic=false){
-  const dom=new JSDOM(html,{url:'https://guide.example/personal-route.html?saved=study#result',runScripts:'outside-only',pretendToBeVisual:true}),w=dom.window,d=w.document,errors=[],saved=[];
+  const dom=pages.track(new JSDOM(html,{url:'https://guide.example/personal-route.html?saved=study#result',runScripts:'outside-only',pretendToBeVisual:true})),w=dom.window,d=w.document,errors=[],saved=[];
   w.localStorage.setItem('siteLanguage',lang);w.matchMedia=()=>({matches:false,addEventListener(){},removeEventListener(){}});w.HTMLElement.prototype.scrollIntoView=function(){};
   w.HTMLDialogElement.prototype.showModal=function(){this.open=true;};w.HTMLDialogElement.prototype.close=function(){this.open=false;this.dispatchEvent(new w.Event('close'));};
   w.addEventListener('error',event=>errors.push(event.error));w.JapanStartAccount={ready:Promise.resolve(true),loadPersonalRoute:async()=>answers,saveItem:async item=>{saved.push(item);return saveItem?saveItem(item):true;},saveChecklistItems:async()=>true};

@@ -11,7 +11,7 @@ const tick = async () => { for (let i = 0; i < 3; i++) await new Promise(setImme
 async function fixture(t, { fail = false, query = "", setup = () => {} } = {}) {
     const dom = new JSDOM(html, { url: `https://example.test/travel.html${query}`, runScripts: "outside-only", pretendToBeVisual: true });
     const w = dom.window, d = w.document, requests = [], errors = [];
-    t.after(() => { w.JSGTravelView?.unmountReadyRoutes(d.getElementById("readyRoutes")); runInContext("japanMap?.remove()", dom.getInternalVMContext()); w.close(); });
+    t.after(() => { w.JSGTravelView?.unmountTravelCities(d.getElementById("buildTripSection")); w.JSGTravelView?.unmountReadyRoutes(d.getElementById("readyRoutes")); runInContext("japanMap?.remove()", dom.getInternalVMContext()); w.close(); });
     w.matchMedia = () => ({ matches: true, addEventListener() {} });
     w.HTMLElement.prototype.scrollIntoView = function () {};
     w.addEventListener("error", event => errors.push(event.error));
@@ -118,4 +118,51 @@ test("geography failure has a manual retry; routes still work, no external fallb
     await tick();
     assert.equal(d.getElementById('travelMapStatus').hidden, true);
     assert.deepEqual(requests, ['/map-assets/geography.json', '/map-assets/geography.json']);
+});
+
+test('React city controls preserve all ten cities, place lists, seasonal selection and saved map records in three languages', async t => {
+    const { w, d, saved, errors } = await fixture(t);
+    d.querySelector('[data-travel-target="buildTripSection"]').click();
+    const catalogue = JSON.parse(w.eval('JSON.stringify(cities.map(city => ({id:city.id, name:city.name, seasons:city.seasons, places:(cityPlaces[city.id] || []).length})))'));
+    assert.equal(catalogue.length, 10);
+    const picker = d.getElementById('citySelect');
+    for (const language of ['ru', 'en', 'jp']) {
+        w.appI18n.changeLanguage(language);
+        for (const season of ['all', 'spring', 'summer', 'autumn', 'winter']) {
+            d.querySelector(`[data-season="${season}"]`).click();
+            assert.equal(d.querySelectorAll('.city-card').length, catalogue.filter(city => season === 'all' || city.seasons.includes(season)).length);
+            assert.equal(picker.options.length, 11);
+            assert.equal(d.querySelector(`[data-season="${season}"]`).getAttribute('aria-pressed'), 'true');
+        }
+        d.querySelector('[data-season="all"]').click();
+        for (const city of catalogue) {
+            d.querySelector(`.city-card[data-city-id="${city.id}"] button`).click();
+            assert.equal(picker.value, city.id); assert.equal(w.eval('selectedCityId'), city.id);
+            assert.equal(d.getElementById('cityPlacesSection').classList.contains('hidden-content'), false);
+            assert.equal(d.querySelectorAll('#cityPlacesGrid .city-place-card').length, city.places || 1);
+            assert.ok(d.getElementById('cityPlacesTitle').textContent.startsWith(city.name));
+        }
+        assert.equal(d.getElementById('citySelect'), picker);
+        d.getElementById('backToCitiesBtn').click(); assert.equal(picker.value, ''); assert.equal(d.activeElement, picker);
+        assert.equal(d.querySelectorAll('#cityPlacesGrid > *').length, 0);
+    }
+    assert.deepEqual([w.localStorage.getItem('japanPlaceStatuses'), w.localStorage.getItem('customJapanPlaces')], saved);
+    assert.deepEqual(errors, []);
+});
+
+test('a delayed city-place focus cannot return the map to an old city after selection, clear or React retirement', async t => {
+    const { w, d, saved, errors } = await fixture(t);
+    const pause = () => new Promise(resolve => setTimeout(resolve, 560));
+    w.selectCity('tokyo'); d.querySelector('#cityPlacesGrid [data-place-index="0"]').click();
+    w.selectCity('kyoto'); await pause();
+    assert.equal(w.eval('selectedCityId'), 'kyoto'); assert.equal(w.eval('japanMap.getZoom()'), 11);
+    d.querySelector('#cityPlacesGrid [data-place-index="0"]').click(); d.getElementById('backToCitiesBtn').click(); await pause();
+    assert.equal(w.eval('selectedCityId'), ''); assert.equal(w.eval('japanMap.getZoom()'), 11);
+    w.selectCity('tokyo'); d.querySelector('#cityPlacesGrid [data-place-index="0"]').click(); await pause();
+    assert.equal(w.eval('japanMap.getZoom()'), 15);
+    w.selectCity('kyoto'); d.querySelector('#cityPlacesGrid [data-place-index="0"]').click();
+    w.JSGTravelView.unmountTravelCities(d.getElementById('buildTripSection')); await pause();
+    assert.equal(w.eval('japanMap.getZoom()'), 11);
+    assert.deepEqual([w.localStorage.getItem('japanPlaceStatuses'), w.localStorage.getItem('customJapanPlaces')], saved);
+    assert.deepEqual(errors, []);
 });

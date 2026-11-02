@@ -20,7 +20,7 @@ const tick = () => new Promise(resolve => setTimeout(resolve, 25));
 async function fixture(t, hash = "", exchange = null, setup = () => {}) {
     const dom = new JSDOM(html, { url: `https://example.test/travel.html${hash}`, runScripts: "outside-only", pretendToBeVisual: true });
     const w = dom.window, d = w.document, errors = [], requests = [];
-    t.after(() => { w.JSGTravelView?.unmountReadyRoutes(d.getElementById("readyRoutes")); w.JSGTravelView?.unmountBudgetCurrency(d.getElementById('tripBudgetCalculator')); runInContext("japanMap?.remove()", dom.getInternalVMContext()); w.close(); });
+    t.after(() => { w.JSGTravelView?.unmountTravelCities(d.getElementById("buildTripSection")); w.JSGTravelView?.unmountReadyRoutes(d.getElementById("readyRoutes")); w.JSGTravelView?.unmountBudgetCurrency(d.getElementById('tripBudgetCalculator')); runInContext("japanMap?.remove()", dom.getInternalVMContext()); w.close(); });
     w.matchMedia = () => ({ matches: true, addEventListener() {} });
     w.HTMLElement.prototype.scrollIntoView = function () {};
     // Interaction-only DOM QA: browser layout and native dialog trapping are not modelled.

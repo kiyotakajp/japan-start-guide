@@ -11,6 +11,8 @@ let routeMapLayer = null;
 let travelMapExplorer = null;
 
 let readyRoutesView = null;
+let travelCitiesView = null;
+let pendingCityPlaceFocus = null;
 
 const mapMarkers = {};
 const customMarkers = {};
@@ -2740,6 +2742,10 @@ function getCityById(cityId) {
 }
 
 function clearCityPlaceMarkers() {
+    if (pendingCityPlaceFocus !== null) {
+        clearTimeout(pendingCityPlaceFocus);
+        pendingCityPlaceFocus = null;
+    }
     if (cityPlaceLayer) {
         cityPlaceLayer.clearLayers();
     }
@@ -2793,236 +2799,51 @@ function showCityPlaceMarkers(cityId) {
     });
 }
 
-function renderCitySelect() {
-    const citySelect = document.getElementById("citySelect");
-
-    if (!citySelect) {
-        return;
-    }
-
-    let html = `<option value="">${t("citySelectDefault")}</option>`;
-
-    cities.forEach(function (city) {
-        html += `<option value="${city.id}">${city.name}</option>`;
+function renderTravelCities() {
+    const root = document.getElementById("buildTripSection"), lang = getLang();
+    if (!root) return;
+    travelCitiesView = window.JSGTravelView.mountTravelCities(root, {
+        language: lang, season: currentSeason, selectedCityId,
+        copy: { heading: t("seasonCityTitle"), intro: t("seasonCityText"), selectLabel: t("citySelectLabel"), selectDefault: t("citySelectDefault"),
+            recommended: t("recommendedCitiesTitle"), recommendedHint: t("recommendedCitiesText"), placesTitle: t("cityPlacesTitle"), placesHint: t("cityPlacesText"),
+            back: t("backToCitiesBtn"), open: t("openCityBtn"), focus: t("focusPlaceBtn"), crowdHigh: t("crowdHigh"), crowdMedium: t("crowdMedium"), crowdLow: t("crowdLow") },
+        seasons: ["all", "spring", "summer", "autumn", "winter"].map(id => ({ id, label: t("season" + id[0].toUpperCase() + id.slice(1)) })),
+        cities: cities.map(city => ({ id: city.id, name: city.name, description: city.description[lang], image: city.image || null,
+            rating: city.rating, crowd: city.crowd, seasons: city.seasons, tags: city.tags[lang],
+            places: (cityPlaces[city.id] || []).map((place, index) => ({ index, name: place.name, description: place.description[lang], rating: place.rating, tags: place.tags[lang] })) }))
+    }, {
+        chooseSeason(season) { currentSeason = season; renderTravelCities(); },
+        chooseCity: selectCity,
+        clearCity: clearSelectedTravelCity,
+        focusPlace: focusCityPlace
     });
-
-    citySelect.innerHTML = html;
-    citySelect.value = selectedCityId;
-}
-
-function renderCitiesGrid() {
-    const citiesGrid = document.getElementById("citiesGrid");
-
-    if (!citiesGrid) {
-        return;
-    }
-
-    const lang = getLang();
-
-    const filteredCities = cities.filter(function (city) {
-        return currentSeason === "all" || city.seasons.includes(currentSeason);
-    });
-
-    let html = "";
-
-    filteredCities.forEach(function (city) {
-        const selectedClass = city.id === selectedCityId ? "selected" : "";
-
-        const cityImageHtml = city.image
-            ? `<div class="city-card-media"><img src="${city.image}" alt="${city.name}" loading="lazy" decoding="async"></div>`
-            : "";
-
-        html += `
-            <div class="place-card city-card ${selectedClass}" data-travel-action="select-city" data-city-id="${city.id}" role="button" tabindex="0">
-                ${cityImageHtml}
-                <div class="city-card-body">
-                    <div class="place-top">
-                        <h3>${city.name}</h3>
-                        ${createCrowdIndicator(city.crowd)}
-                    </div>
-
-                    <p>${city.description[lang]}</p>
-
-                    <div class="rating">${createRating(city.rating)}</div>
-
-                    <div class="place-tags">
-                        ${city.tags[lang].map(function (tag) {
-                return `<span>${tag}</span>`;
-            }).join("")}
-                    </div>
-
-                    <button class="btn btn-primary" type="button">
-                        ${t("openCityBtn")}
-                    </button>
-                </div>
-            </div>
-        `;
-    });
-
-    citiesGrid.innerHTML = html;
-}
-
-function renderCityPlaces() {
-    const section = document.getElementById("cityPlacesSection");
-    const title = document.getElementById("cityPlacesTitle");
-    const text = document.getElementById("cityPlacesText");
-    const grid = document.getElementById("cityPlacesGrid");
-
-    if (!section || !title || !text || !grid) {
-        return;
-    }
-
-    if (!selectedCityId) {
-        section.classList.add("hidden-content");
-        grid.innerHTML = "";
-        return;
-    }
-
-    const city = getCityById(selectedCityId);
-    const places = cityPlaces[selectedCityId] || [];
-    const lang = getLang();
-
-    section.classList.remove("hidden-content");
-
-    title.textContent = city.name + " — " + t("cityPlacesTitle");
-    text.textContent = city.description[lang];
-
-    let html = "";
-
-    if (places.length === 0) {
-        html = `
-            <div class="city-place-card">
-                <h3>${city.name}</h3>
-                <p>${city.description[lang]}</p>
-                <div class="rating">${createRating(city.rating)}</div>
-            </div>
-        `;
-    } else {
-        places.forEach(function (place, index) {
-            html += `
-                <div class="city-place-card">
-                    <h3>${place.name}</h3>
-
-                    <p>${place.description[lang]}</p>
-
-                    <div class="rating">${createRating(place.rating)}</div>
-
-                    <div class="city-place-meta">
-                        ${place.tags[lang].map(function (tag) {
-                return `<span>${tag}</span>`;
-            }).join("")}
-                    </div>
-
-                    <button class="btn btn-secondary" type="button" data-travel-action="focus-city-place" data-city-id="${selectedCityId}" data-place-index="${index}">
-                        ${t("focusPlaceBtn")}
-                    </button>
-                </div>
-            `;
-        });
-    }
-
-    grid.innerHTML = html;
 }
 
 function selectCity(cityId) {
-    if (currentTravelMode !== "build") {
-        activateTravelMode("build", {
-            scroll: false
-        });
-    }
-
-    selectedCityId = cityId;
-
-    const citySelect = document.getElementById("citySelect");
-
-    if (citySelect) {
-        citySelect.value = cityId;
-    }
-
-    renderCitiesGrid();
-    renderCityPlaces();
-    showCityPlaceMarkers(cityId);
-
-    const section = document.getElementById("cityPlacesSection");
-
-    if (section) {
-        section.scrollIntoView({
-            behavior: "smooth",
-            block: "start"
-        });
-    }
-
     const city = getCityById(cityId);
-
-    if (city && japanMap) {
+    if (!city) return;
+    if (currentTravelMode !== "build") activateTravelMode("build", { scroll: false });
+    selectedCityId = cityId;
+    renderTravelCities();
+    showCityPlaceMarkers(cityId);
+    document.getElementById("cityPlacesSection")?.scrollIntoView({
+        behavior: window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start"
+    });
+    if (japanMap) {
         japanMap.setView([city.lat, city.lng], 11);
-
-        if (mapMarkers[cityId]) {
-            mapMarkers[cityId].openPopup();
-        }
+        mapMarkers[cityId]?.openPopup();
     }
 }
-
-const seasonButtons = document.querySelectorAll(".season-btn");
-
-seasonButtons.forEach(function (button) {
-    button.addEventListener("click", function () {
-        currentSeason = button.getAttribute("data-season");
-
-        seasonButtons.forEach(function (btn) {
-            btn.classList.remove("active");
-        });
-
-        button.classList.add("active");
-
-        renderCitiesGrid();
-    });
-});
-
-const citySelect = document.getElementById("citySelect");
-
-if (citySelect) {
-    citySelect.addEventListener("change", function () {
-        const cityId = citySelect.value;
-
-        if (!cityId) {
-            selectedCityId = "";
-            renderCitiesGrid();
-            renderCityPlaces();
-            clearCityPlaceMarkers();
-            return;
-        }
-
-        selectCity(cityId);
+function clearSelectedTravelCity(back) {
+    selectedCityId = "";
+    renderTravelCities();
+    clearCityPlaceMarkers();
+    if (back) document.getElementById("citiesGrid")?.scrollIntoView({
+        behavior: window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start"
     });
 }
 
-const backToCitiesBtn = document.getElementById("backToCitiesBtn");
-
-if (backToCitiesBtn) {
-    backToCitiesBtn.addEventListener("click", function () {
-        selectedCityId = "";
-
-        const citySelect = document.getElementById("citySelect");
-
-        if (citySelect) {
-            citySelect.value = "";
-        }
-
-        renderCitiesGrid();
-        renderCityPlaces();
-        clearCityPlaceMarkers();
-
-        const citiesGrid = document.getElementById("citiesGrid");
-
-        if (citiesGrid) {
-            citiesGrid.scrollIntoView({
-                behavior: "smooth",
-                block: "start"
-            });
-        }
-    });
-}
+// City controls and keyboard interactions are owned by TravelCities.tsx.
 
 function getStatusText(status) {
     if (status === "visited") {
@@ -3384,6 +3205,7 @@ function focusCustomPlace(placeId) {
 }
 
 function focusCityPlace(cityId, placeIndex) {
+    if (cityId !== selectedCityId || !Number.isInteger(placeIndex)) return;
     const places = cityPlaces[cityId] || [];
     const place = places[placeIndex];
 
@@ -3402,7 +3224,9 @@ function focusCityPlace(cityId, placeIndex) {
 
     showCityPlaceMarkers(cityId);
 
-    setTimeout(function () {
+    pendingCityPlaceFocus = setTimeout(function () {
+        pendingCityPlaceFocus = null;
+        if (!travelCitiesView?.active() || selectedCityId !== cityId || currentTravelMode !== "build") return;
         japanMap.invalidateSize();
         japanMap.setView([place.lat, place.lng], 15);
 
@@ -3545,7 +3369,7 @@ function handleTravelAction(trigger) {
 document.addEventListener("click", function (event) {
     const source = event.target instanceof Element ? event.target : event.target.parentElement;
     const trigger = source?.closest("[data-travel-action]");
-    if (!trigger) return;
+    if (!trigger || trigger.closest("[data-travel-cities-owned]")) return;
     handleTravelAction(trigger);
 });
 
@@ -3553,7 +3377,7 @@ document.addEventListener("keydown", function (event) {
     if (event.key !== "Enter" && event.key !== " ") return;
     const source = event.target instanceof Element ? event.target : event.target.parentElement;
     const trigger = source?.closest('[data-travel-action][role="button"]');
-    if (!trigger) return;
+    if (!trigger || trigger.closest("[data-travel-cities-owned]")) return;
     event.preventDefault();
     handleTravelAction(trigger);
 });
@@ -3562,9 +3386,7 @@ window.addEventListener("languageChanged", function () {
     renderReadyRoutes();
     renderTripBudgetOptions();
     updateTripBudgetSummary();
-    renderCitySelect();
-    renderCitiesGrid();
-    renderCityPlaces();
+    renderTravelCities();
 
     if (selectedCityId) {
         showCityPlaceMarkers(selectedCityId);
@@ -3594,9 +3416,7 @@ window.clearActiveRouteMap = clearActiveRouteMap;
 initTravelModeCards();
 renderReadyRoutes();
 initTripBudgetCalculator();
-renderCitySelect();
-renderCitiesGrid();
-renderCityPlaces();
+renderTravelCities();
 initJapanMap();
 
 // A recommendation opens the actual catalogue itinerary, not the generic list.

@@ -12,6 +12,33 @@ Status: **in progress, not a whole-site rewrite yet** (reviewed 2026-11-02).
 - TypeScript is strict, including unchecked-index and optional-property checks.
   No `@ts-nocheck`, blanket `any`, or HTML-string wrapper counts as a migrated page.
 
+## Travel cities, seasons and place lists (2026-11-02)
+
+`TravelCities.tsx` owns the build-your-trip surface: five season controls, the full
+city dropdown, ten city cards and their place lists, crowd/rating views and back
+action. A bounded typed projection reads the existing localized city/place data;
+there is no copied catalogue, geometry, saved-place store or account writer.
+React owns one existing container and keeps its picker, labels, keyed cards and
+place buttons stable across locale and selection updates. Native decorators do
+not modify this owned subtree. Season filtering never removes dropdown options
+or silently clears a selected city's places. Back retains the season and returns
+focus to the visible picker. Cards support native buttons, Enter and Space
+without the old document dispatcher issuing a second action.
+
+The legacy travel host projects content and adapts existing city/map effects.
+Its three HTML builders and separate season/select/back listeners are removed.
+Delayed place focus is cancelled when markers or city selection change and cannot
+pan a retired view. Hidden, inert, disabled and detached controls reject actions;
+invalid refreshes are atomic, and a full navigation disposes the tree while
+bfcache retains it. Saved map records and trip/account settings remain unchanged.
+The full regression exposed a separate 1 GiB heap failure in the 42-case journey
+plan browser suite. Its setup now uses the existing compiled-script cache and
+tracked fixture cleanup, unmounting React before closing each window and after
+failed cases. All original test bodies and the heap limit remain unchanged.
+The travel runtime retains its existing size limits. The Leaflet engine, custom
+place editor, native trip form/calculation orchestration and page shell still
+need further migration; this is not a sixth fully React-owned page.
+
 ## Ready-route cards and filters (2026-11-02)
 
 `ReadyRoutes.tsx` now owns the 14 travel cards, six filters, front/back views,
@@ -32,8 +59,8 @@ React state. Full navigation disposes portals; bfcache preserves the live view.
 
 The same travel-only runtime stays under its existing 260 kB raw/85 kB gzip
 guard. Travel browser fixtures reuse compiled VM code but retain isolated windows
-and storage, and unmount both React trees on close. Map rendering, city/place
-selection, the native calculator/form, account flow and page shell still need
+and storage, and unmount the React trees on close. Map rendering, the native
+calculator/form, account flow and page shell still need
 further migration. This is not a sixth fully React-owned page.
 
 ## Travel currency presentation (2026-11-02)

@@ -43,3 +43,18 @@ test('travel browser fixtures retire both React trees and reuse compiled code wi
     assert.ok(source.indexOf('"dist/client/assets/travel-view.js"') < source.indexOf('"assets/js/travel.js"'));
   }
 });
+
+test('city and place JSX replace the legacy builders without copying catalogue data or handling storage', async () => {
+  const [bridge, component, model, binding, fixture] = await Promise.all([
+    'assets/js/travel.js', 'frontend/travel/TravelCities.tsx', 'frontend/travel/cities.ts',
+    'frontend/travel/cities-binding.tsx', 'test/helpers/study-budget-source.js',
+  ].map(file => readFile(file, 'utf8')));
+  const presenter = bridge.slice(bridge.indexOf('function renderTravelCities()'), bridge.indexOf('function selectCity('));
+  assert.match(presenter, /JSGTravelView\.mountTravelCities/); assert.match(presenter, /cities: cities\.map/);
+  assert.match(presenter, /focusPlace: focusCityPlace/); assert.doesNotMatch(presenter, /innerHTML|addEventListener|localStorage/);
+  assert.doesNotMatch(bridge, /function renderCitySelect|function renderCitiesGrid|function renderCityPlaces|const seasonButtons/);
+  assert.equal((bridge.match(/trigger\.closest\("\[data-travel-cities-owned\]"\)/g) || []).length, 2);
+  assert.doesNotMatch(component + model + binding, /innerHTML|dangerouslySetInnerHTML|fetch\(|localStorage|japanPlaceStatuses|customJapanPlaces|35\.6812/);
+  assert.match(component, /aria-pressed/); assert.match(binding, /reactRoot\.unmount/);
+  assert.match(fixture, /unmountTravelCities/); assert.match(bridge, /clearTimeout\(pendingCityPlaceFocus\)/);
+});
