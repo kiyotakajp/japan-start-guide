@@ -12,6 +12,27 @@ Status: **in progress, not a whole-site rewrite yet** (reviewed 2026-11-02).
 - TypeScript is strict, including unchecked-index and optional-property checks.
   No `@ts-nocheck`, blanket `any`, or HTML-string wrapper counts as a migrated page.
 
+## Travel currency presentation (2026-11-02)
+
+`BudgetCurrency.tsx` owns the budget panel's labels, one display-currency selector,
+ten converted outputs, source/status/retry views and row icons. A strict typed
+projection handles rates, invalid/manual values and translated draft notices.
+The original RU/EN/JP copy is preserved; all yen amounts still come from the
+unchanged trip calculator. Conversion never changes saved trip totals or answers.
+
+One portal tree follows the existing movable native targets. The manual numeric
+input itself stays native to preserve incomplete browser input, validity, focus
+and disclosure state. Replaced tip rows retire their own portals without duplicate
+outputs. Preference storage uses only the existing currency key and never clears
+the trip draft. Rates remain on-demand through the existing same-origin adapter;
+retired/detached controls and late requests cannot write or repaint. Browser
+back/forward-cache restoration retains the live form instead of disposing it.
+
+`travel-budget-ui.js` is now a compatibility mount only. The travel-only IIFE has
+its own 260 kB raw/85 kB gzip guard and is not included by unrelated pages. The
+travel map, routes, native calculator/form, account save flow and outer page are
+still legacy; this slice is not a sixth fully React-owned page.
+
 ## Work guide result composition (2026-11-02)
 
 `WorkGuide.tsx` owns the working-route explanations, comparisons, native sector

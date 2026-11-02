@@ -38,6 +38,11 @@ await build({ configFile: false, publicDir: false, define: { 'process.env.NODE_E
   lib: { entry: 'frontend/route/language-entry.tsx', name: 'JSGRouteLanguages', formats: ['iife'], fileName: () => 'assets/route-languages.js' },
 } });
 const manifest = JSON.parse(await readFile('dist/client/.vite/manifest.json', 'utf8')) as Manifest;
+// Presentation-only travel island; the existing calculator remains the yen authority.
+await build({ configFile: false, publicDir: false, define: { 'process.env.NODE_ENV': JSON.stringify('production') }, build: {
+  outDir: 'dist/client', emptyOutDir: false, target: 'es2022',
+  lib: { entry: 'frontend/travel-view.ts', name: 'JSGTravelView', formats: ['iife'], fileName: () => 'assets/travel-view.js' },
+} });
 const pageEntries = { home: 'frontend/main.tsx', guide: 'frontend/guide-main.tsx', services: 'frontend/services-main.tsx', videos: 'frontend/videos-main.tsx' };
 function stylesFor(key: string, visited = new Set<string>()): string[] {
   if (visited.has(key)) return [];

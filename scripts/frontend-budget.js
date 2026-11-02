@@ -9,6 +9,14 @@ export const pageEntries = {
   videos: 'frontend/videos-main.tsx',
 };
 export const gzipBudgets = { home: 112_000, services: 108_000, guide: 300_000, map: 165_000, videos: 140_000 };
+export const islandBudgets = { travelCurrency: { file: 'assets/travel-view.js', bytes: 260_000, gzip: 85_000 } };
+
+export async function measureIslands(directory = 'dist/client') {
+  return Object.fromEntries(await Promise.all(Object.entries(islandBudgets).map(async ([name, budget]) => {
+    const buffer = await readFile(resolve(directory, budget.file));
+    return [name, { file: budget.file, bytes: buffer.length, gzip: gzipSync(buffer).length }];
+  })));
+}
 
 export function staticChunks(manifest, entry, seen = new Set()) {
   if (seen.has(entry)) return seen;
@@ -36,6 +44,11 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
   for (const [name, result] of Object.entries(pages)) {
     const pass = result.gzip <= gzipBudgets[name];
     console.log(`${pass ? 'PASS' : 'FAIL'} ${name}: ${(result.bytes / 1000).toFixed(1)} kB JS; ${(result.gzip / 1000).toFixed(1)} kB gzip / ${gzipBudgets[name] / 1000} kB budget (${result.files.length} files)`);
+    exceeded ||= !pass;
+  }
+  for (const [name, result] of Object.entries(await measureIslands())) {
+    const budget = islandBudgets[name], pass = result.bytes <= budget.bytes && result.gzip <= budget.gzip;
+    console.log(`${pass ? 'PASS' : 'FAIL'} ${name}: ${(result.bytes / 1000).toFixed(1)} kB JS / ${budget.bytes / 1000} kB; ${(result.gzip / 1000).toFixed(1)} kB gzip / ${budget.gzip / 1000} kB budget`);
     exceeded ||= !pass;
   }
   if (exceeded) process.exitCode = 1;
