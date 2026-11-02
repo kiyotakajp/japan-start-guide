@@ -12,6 +12,20 @@ Status: **in progress, not a whole-site rewrite yet** (reviewed 2026-11-02).
 - TypeScript is strict, including unchecked-index and optional-property checks.
   No `@ts-nocheck`, blanket `any`, or HTML-string wrapper counts as a migrated page.
 
+## Parallel full CI suites (2026-11-02)
+
+The hosted run of `a4c0f2c` completed application tests, then reached the original
+20-minute job limit during React tests. Render had deployed it successfully;
+this was a cancelled verification job, not an application assertion failure.
+
+The unchanged `pnpm test` and `pnpm test:react` commands now run in two matrix
+jobs, each with the existing 20-minute limit, pinned actions, locked install,
+dependency audit, typecheck/build, syntax and bundle checks. No tests, memory
+limits or assertion selection are changed. `fail-fast: false` lets both suites
+report their result. The stable `Build and tests (Node 22)` check runs with
+`always()` and succeeds only if the entire matrix succeeded, including neither
+failed, cancelled nor skipped jobs. Permissions remain `contents: read`.
+
 ## Journey navigation composition (2026-11-02)
 
 `JourneyNavigation.tsx` now owns the next-stage choices, route sidebar, current

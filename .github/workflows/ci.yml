@@ -13,11 +13,15 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  verify:
-    name: Build and tests (Node 22)
+  regression:
+    name: ${{ matrix.suite }} tests (Node 22)
     runs-on: ubuntu-latest
-    # Allow both full regression suites to finish on small hosted runners.
+    # Each complete suite gets its own runner and the existing time limit.
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [application, react]
     steps:
       - name: Check out code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -52,7 +56,21 @@ jobs:
         run: pnpm check:bundle
 
       - name: Run application tests
+        if: matrix.suite == 'application'
         run: pnpm test
 
       - name: Run React tests
+        if: matrix.suite == 'react'
         run: pnpm test:react
+
+  verify:
+    name: Build and tests (Node 22)
+    needs: regression
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Require both complete regression suites
+        env:
+          REGRESSION_RESULT: ${{ needs.regression.result }}
+        run: test "$REGRESSION_RESULT" = success
