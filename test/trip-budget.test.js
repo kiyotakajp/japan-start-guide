@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {readFile} from "node:fs/promises";
+import {readStudyFixtureFile as readFile} from './helpers/study-budget-source.js';
 import {JSDOM} from "jsdom";
 const sources = await Promise.all(["guide-catalog","route-matcher","trip-rates","trip-budget"].map(name=>readFile(new URL(`../assets/js/${name}.js`,import.meta.url),"utf8")));
 const dom = new JSDOM("<!doctype html><p></p>",{runScripts:"outside-only"});

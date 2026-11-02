@@ -3,10 +3,12 @@ import { readFile as readSource } from 'node:fs/promises';
 const model = await readSource(new URL('../../dist/client/assets/study-budget-model.js', import.meta.url), 'utf8');
 const housing = await readSource(new URL('../../dist/client/assets/journey-housing-model.js', import.meta.url), 'utf8');
 const journey = await readSource(new URL('../../dist/client/assets/journey-plan-model.js', import.meta.url), 'utf8');
+const planning = await readSource(new URL('../../dist/client/assets/planning-models.js', import.meta.url), 'utf8');
 /** Manual VM fixtures load a dependency prelude; real HTML fixtures also verify the declared script order. */
 export async function readStudyFixtureFile(path, options) {
   const source = await readSource(path, options);
   const name = typeof path === 'string' ? path.replaceAll('\\', '/') : path instanceof URL ? path.pathname : '';
+  if (typeof source === 'string' && ['study-continuation.js','work-budget.js','trip-budget.js'].some(file => name.endsWith('/assets/js/' + file))) return `if (typeof JSGPlanningModels === 'undefined') {\n${planning}\n}\n${source}`;
   if (typeof source === 'string' && name.endsWith('/assets/js/journey-plan.js')) return `if (typeof JSGJourneyPlanModel === 'undefined') {\n${journey}\n}\n${source}`;
   if (typeof source === 'string' && name.endsWith('/assets/js/journey-housing.js')) return `if (typeof JSGJourneyHousingModel === 'undefined') {\n${housing}\n}\n${source}`;
   if (typeof source !== 'string' || !['study-plan.js', 'route-budget.js'].some(file => name.endsWith('/assets/js/' + file))) return source;

@@ -75,7 +75,7 @@
         if(studyWrapper){studyWrapper.dataset.flowAt="2";for(const el of studyWrapper.querySelectorAll('[data-flow-at]'))el.dataset.flowAt="2";}
         workMain.append(career);career.dataset.flowAt="3";
         const costs=staticPanel(result.querySelector(".continuation-costs"),"h4");
-        for(const [panel,kind]of [[studyWrapper,"study"],[career,"work"],[costs,"route"]])panel?.querySelector(":scope > .next-panel-heading, :scope > summary")?.prepend(icon(kind));
+        for(const [panel,kind]of [[studyWrapper,"study"],[career,"work"],[costs,"route"]])!panel?.closest("[data-continuation-root]")&&panel?.querySelector(":scope > .next-panel-heading, :scope > summary")?.prepend(icon(kind));
         // Keep the work explanations in the guide instead of nested accordions.
         // Existing controllers retain their references; route answers stay intact.
         career.querySelectorAll(".career-choices,.career-context,.career-guide-details").forEach(element=>element.remove());

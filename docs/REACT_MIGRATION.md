@@ -200,6 +200,27 @@ asset order, no-cache and owner-only access are tested. Presentation, itinerary,
 calendar/city rules and deeper continuation/career calculations remain legacy.
 No saved format, content, policy, price, audience or storage changes are included.
 
+The shared `planning-models.js` entry now owns continuation eligibility,
+normalization, suggested intake and combined study totals, work cash-budget
+normalization/ranges, and trip normalization/calendar/seasonal estimates. Existing
+housing, school, tariff, route and editorial rates remain live ports; account,
+planner and travel declare the entry before compatibility facades. Frozen-source
+parity tests cover 2,880 continuation settings, 972 continuation budgets, 1,440
+work budgets and 3,024 trips. Saved-city recovery is an explicit host policy,
+never an implicit replacement with the first-stage city. The facades retain
+public keys and old formats without duplicate production formulas.
+
+`StudyContinuation.tsx` now renders native continuation fields/options, education
+review, costs, report, direct contact and shared institution evidence.
+`study-continuation-binding.tsx` owns native edits, fixed-duration/date handoffs,
+invalid draft/focus preservation, save-lock guards and retirement. React owns
+the children; flow adapters move whole hosts and configure housing presentation
+instead of rewriting labels or report HTML. Manual totals, unknowns, conditional
+admission review, private source links, automatic dates and optional disabled
+stages retain their prior behavior. Compact costs stay hidden/disabled. Retired
+school/city recovery borrows the host's existing policy. This closes this block,
+not the remaining account/work/travel/video UI or the whole planner.
+
 The existing CSS is deliberately reused: this is a behavior-preserving migration,
 not a redesign. `frontend/react.css` only handles the root layout and React hidden states.
 Legacy `index.html` and `services.html` remain migration references for parity tests

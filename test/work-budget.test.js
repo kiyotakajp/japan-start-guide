@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {readFile} from "node:fs/promises";
+import {readStudyFixtureFile as readFile} from './helpers/study-budget-source.js';
 import {JSDOM} from "jsdom";
 const dom = new JSDOM("<!doctype html>",{runScripts:"outside-only"});
 for(const name of ["housing-data","work-budget"])dom.window.eval(await readFile(new URL(`../assets/js/${name}.js`,import.meta.url),"utf8"));

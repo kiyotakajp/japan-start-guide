@@ -75,20 +75,14 @@
         const guide=result.querySelector("[data-flow-housing]");if(guide)guide.remove();
         for(const name of ["residenceCity","housing","rent","setup"]){const label=result.querySelector(`.study-config [name="${name}"]`)?.closest("label");if(label)label.hidden=true;}
         // The remaining second-stage fields are tuition/exam estimates, not housing questions.
-        const costs=result.querySelector(".continuation-costs");if(costs){costs.dataset.flowAt="2";for(const key of ["rent","living"]){const label=costs.querySelector(`[name="continuation-${key}"]`)?.closest("label");if(label)label.hidden=true;}}
-        if(costs){
-            const text=({ru:"Дополнительно: экзамены и документы, ¥ (без жилья и переезда)",en:"Extra exams and documents, ¥ (excluding housing and moving)",jp:"追加の試験・書類費（円、住居・引越しを除く）"})[language];
-            const input=costs.querySelector('[name="continuation-transition"]');input.closest("label").firstChild.textContent=text;
-            costs.querySelector(":scope > p").textContent=c.legacy;
-            const confirm=node("button",({ru:"Подтвердить дополнительные расходы без переезда",en:"Confirm extras exclude moving",jp:"引越しを除く追加費用を確認"})[language],"btn btn-secondary");confirm.type="button";confirm.dataset.housingConfirmExtras="";input.after(confirm);
-            confirm.addEventListener("click",()=>{if(busy()||!view.active())return;input.dispatchEvent(new Event("change",{bubbles:true}));});
-        }
+        const costs=result.querySelector(".continuation-costs");if(costs)costs.dataset.flowAt="2";
+        root.JSGRouteLanguages.configureStudyContinuation(result,busy);
         function update(){
             if(!view.active())return;
             const answers={...getAnswers(),studyPlan:controller.state()},value=root.JSGJourneyPlan.calculate(answers);
             if(!value)return;
             const budget=result.querySelector(".study-budget");if(budget)root.JSGRouteBudget.render(budget,value.budget,language);
-            const confirm=result.querySelector('[data-housing-confirm-extras]');if(confirm){confirm.hidden=answers.studyPlan.continuation?.transitionScope==="exams";confirm.disabled=busy();}
+            root.JSGRouteLanguages.configureStudyContinuation(result,busy);
             const incomplete=Boolean(answers.studyPlan.continuation?.enabled&&!value.housing.some(h=>h.key==="second")||answers.careerPlan?.enabled&&!value.housing.some(h=>h.key==="work"));
             const gap=value.path?.status==="ready"?value.path.gapMonths*value.housing[0].monthly:0;
             const totalAmount=value.housing.reduce((sum,h)=>sum+h.total+(h.moving?.total||0),0)+gap;

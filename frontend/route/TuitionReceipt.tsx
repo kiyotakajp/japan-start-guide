@@ -31,7 +31,7 @@ export function TuitionReceiptContents({ data, language, compact = false, foldLa
     <p className="tuition-important">{c.excludes}</p>{estimate.insurance && <p className="tuition-important tuition-insurance-note">{c.insurance}</p>}
     {foldLabel && !compact ? <details className="flow-details"><summary>{foldLabel}</summary>{extras}</details> : extras}</>;
 }
-function InstitutionFacts({ facts }: { facts: NonNullable<TuitionReceiptData['facts']> }) {
+export function InstitutionFacts({ facts }: { facts: NonNullable<TuitionReceiptData['facts']> }) {
   const c = facts.copy;
   return <details className="institution-facts"><summary>{c.details}</summary><p>{c.notice}</p>{facts.sections.map(section => <section key={section.key}><h5>{c[section.key]}</h5><p>{section.text}</p>
     {section.source && <p><ReceiptSource href={section.source}>{c.source}</ReceiptSource> <small>{c.checked}: {section.checked}</small></p>}</section>)}
