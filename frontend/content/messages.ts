@@ -3,6 +3,8 @@ export const messages = {
   "ru": {
     "navGuide": "Гид",
     "pageTitleGuide": "Гид по Японии | Japan Start Guide",
+    "pageTitleVideos": "Вопросы и видео — Japan Start Guide",
+    "metaDescriptionVideos": "Ответы на вопросы о переезде, учёбе, бюджете и путешествиях по Японии в видео Макса с канала Max in Japan.",
     "metaDescriptionGuide": "Учёба, работа и переезд в Японию: документы, экзамены, резюме, договор и первые шаги на месте. Памятки с официальными источниками.",
     "contactsText": "Видео, новости проекта и связь со мной — выбирай удобный способ.",
     "contactsTitle": "Контакты",
@@ -156,6 +158,8 @@ export const messages = {
   "en": {
     "navGuide": "Guide",
     "pageTitleGuide": "Japan guide | Japan Start Guide",
+    "pageTitleVideos": "Questions and videos — Japan Start Guide",
+    "metaDescriptionVideos": "Video answers about moving, studying, budgeting and travelling in Japan from Max in Japan.",
     "metaDescriptionGuide": "Study, work and moving to Japan: documents, exams, CVs, employment terms and settling in. Guides with official sources.",
     "contactsText": "Videos, project updates and ways to get in touch — choose what works for you.",
     "contactsTitle": "Contacts",
@@ -309,6 +313,8 @@ export const messages = {
   "jp": {
     "navGuide": "ガイド",
     "pageTitleGuide": "日本ガイド | Japan Start Guide",
+    "pageTitleVideos": "質問と動画 — Japan Start Guide",
+    "metaDescriptionVideos": "日本への移住、留学、予算、旅行について、Max in Japanの動画で疑問に答えます。",
     "metaDescriptionGuide": "留学・仕事・来日の準備。書類、試験、応募書類、雇用条件、来日後の手続きを公式情報と確認するガイド。",
     "contactsText": "動画、プロジェクトの最新情報、お問い合わせはこちら。",
     "contactsTitle": "連絡先",

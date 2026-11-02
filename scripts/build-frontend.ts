@@ -38,7 +38,7 @@ await build({ configFile: false, publicDir: false, define: { 'process.env.NODE_E
   lib: { entry: 'frontend/route/language-entry.tsx', name: 'JSGRouteLanguages', formats: ['iife'], fileName: () => 'assets/route-languages.js' },
 } });
 const manifest = JSON.parse(await readFile('dist/client/.vite/manifest.json', 'utf8')) as Manifest;
-const pageEntries = { home: 'frontend/main.tsx', guide: 'frontend/guide-main.tsx', services: 'frontend/services-main.tsx' };
+const pageEntries = { home: 'frontend/main.tsx', guide: 'frontend/guide-main.tsx', services: 'frontend/services-main.tsx', videos: 'frontend/videos-main.tsx' };
 function stylesFor(key: string, visited = new Set<string>()): string[] {
   if (visited.has(key)) return [];
   visited.add(key);
@@ -74,6 +74,7 @@ for (const name of Object.keys(pageConfig)) {
 <meta property="og:title" content="${title}"><meta property="og:description" content="${description}"><meta property="og:type" content="website">
 <meta property="og:image" content="https://japan-start-guide-ru.onrender.com/og-glass.png"><meta property="og:image:alt" content="Japan Start Guide — Учёба · Переезд · Путешествия">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${title}"><meta name="twitter:description" content="${description}"><meta name="twitter:image" content="https://japan-start-guide-ru.onrender.com/og-glass.png">
+${name === 'videos' ? '<link rel="canonical" href="https://japan-start-guide-ru.onrender.com/videos.html">' : ''}
 <link rel="icon" href="/assets/images/ui/favicon.svg" type="image/svg+xml">
 ${[...commonStyles, ...config.styles].map(style => `<link rel="stylesheet" href="/assets/css/${style}">`).join('\n')}
 ${stylesFor(entryKey).map(css => `<link rel="stylesheet" href="/react-assets/${escape(css)}">`).join('\n')}

@@ -6,8 +6,9 @@ import { gzipSync } from 'node:zlib';
 export const pageEntries = {
   home: 'frontend/main.tsx', guide: 'frontend/guide-main.tsx',
   services: 'frontend/services-main.tsx', map: 'frontend/map-main.tsx',
+  videos: 'frontend/videos-main.tsx',
 };
-export const gzipBudgets = { home: 112_000, services: 108_000, guide: 300_000, map: 165_000 };
+export const gzipBudgets = { home: 112_000, services: 108_000, guide: 300_000, map: 165_000, videos: 140_000 };
 
 export function staticChunks(manifest, entry, seen = new Set()) {
   if (seen.has(entry)) return seen;

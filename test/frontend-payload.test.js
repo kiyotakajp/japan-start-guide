@@ -28,7 +28,7 @@ test('each page preloads its static dependencies, never optional pages or tools'
       assert.equal(dom.window.document.querySelector('script[type="module"]')?.getAttribute('src'), `/react-assets/${manifest[entry].file}`);
     } finally { dom.window.close(); }
   }
-  for (const page of ['home', 'services']) {
+  for (const page of ['home', 'services', 'videos']) {
     const initial = staticChunks(manifest, pageEntries[page]);
     assert.ok(!initial.has(pageEntries.guide), `${page} must not download the guide`);
     assert.ok(!initial.has(pageEntries.map), `${page} must not download the map`);
@@ -44,7 +44,7 @@ test('article UI and all 17 planning tools remain on-demand, not part of the gui
     assert.ok(manifest[key]?.isDynamicEntry, `${name} must have an on-demand chunk`);
     assert.ok(!initial.has(key), `${name} must not be eager`);
   }
-  for (const name of ['home', 'services']) {
+  for (const name of ['home', 'services', 'videos']) {
     const initial = staticChunks(manifest, pageEntries[name]);
     const css = [...initial].flatMap(key => manifest[key].css ?? []);
     assert.ok(!css.some(file => /guide-/.test(file)), `${name} must not load guide/tool styles`);
@@ -59,5 +59,5 @@ test('everyday reference data is split from the guide UI and never loaded by unr
   const source = await readFile(`dist/client/${chunk.file}`, 'utf8');
   for (const id of ['commuter-passes', 'student-discounts', 'loyalty-points', 'bank-accounts-cards']) assert.ok(source.includes(id));
   assert.ok(staticChunks(manifest, pageEntries.guide).has(key), 'Full-text guide search still has the new data');
-  for (const page of ['home', 'services', 'map']) assert.ok(!staticChunks(manifest, pageEntries[page]).has(key), page);
+  for (const page of ['home', 'services', 'map', 'videos']) assert.ok(!staticChunks(manifest, pageEntries[page]).has(key), page);
 });

@@ -12,6 +12,30 @@ Status: **in progress, not a whole-site rewrite yet** (reviewed 2026-11-02).
 - TypeScript is strict, including unchecked-index and optional-property checks.
   No `@ts-nocheck`, blanket `any`, or HTML-string wrapper counts as a migrated page.
 
+## Full video page (2026-11-02)
+
+`videos.html` is served from the prerendered `VideosPage` and hydrated by its own
+Vite entry. Search, filters, deep links, localized descriptions, click-only
+YouTube playback, HD poster fallback, saved videos and the owner editor are real
+React views. The old `videos.js` DOM renderer is retired; its asset URL and the
+two browser parsing-helper entry points remain compatible. No account data is
+read during prerendering, and no YouTube iframe exists before a user action.
+
+Typed video input/catalogue models and a page-local controller replace the old
+mutable DOM state. The API adapter retains the same endpoints, HttpOnly session
+cookies and CSRF protection, and checks the session before writes. Saved-video
+reads now follow bounded pagination without discarding an already completed
+save. Malformed API records are rejected as data; names and descriptions remain
+text. Catalogue order stays newest-first, while owner-editor order stays as
+returned by the server. No content, role, database schema or access rule changes.
+
+The 13 original public/editor interaction cases now run against React instead
+of evaluating the old renderer. All original assertions remain, with only real
+bubbling input events and an attribute-level referrer-policy check needed for
+React/jsdom. Language changes preserve the native editor fields and disclosure
+state. In-flight writes lock the form; retired controllers cannot act or claim
+success. This adds a fifth full React page, not completion of the wider migration.
+
 ## Parallel full CI suites (2026-11-02)
 
 The hosted run of `a4c0f2c` completed application tests, then reached the original

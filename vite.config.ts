@@ -15,6 +15,7 @@ export default defineConfig({
         main: 'frontend/main.tsx',
         guide: 'frontend/guide-main.tsx',
         services: 'frontend/services-main.tsx',
+        videos: 'frontend/videos-main.tsx',
         map: 'frontend/map-main.tsx',
       },
       output: {
