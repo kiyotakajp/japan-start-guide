@@ -728,6 +728,11 @@ export function sidebarSaveControls(parent: HTMLElement, container: HTMLElement,
   };
   rootCleanup.set(host, binding.feedback.subscribe(update)); update();
 }
+import type { JourneyNavigationActions, JourneyNavigationSlots } from './journey-navigation';
+export function mountJourneyNavigation(container:HTMLElement,slots:JourneyNavigationSlots,value:unknown,actions:JourneyNavigationActions){
+  const binding=resultShellFor(container);if(!binding)throw Error('Result shell is not mounted');
+  return binding.attachJourneyNavigation(slots,value,actions);
+}
 // Explicit compatibility boundary: these checked-in calculators are still JS.
 // React owns the preview; the adapter does not replace their budget calculations.
 export const routeImpact = createRouteImpact(globalThis as unknown as LegacyRouteModels, {

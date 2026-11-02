@@ -17,6 +17,8 @@ import type { WorkPreferences, WorkRegion } from '../work/regions';
 import { resultCatalogueSchema, presentResultCatalogue } from './result-catalogue';
 import { bindResultCatalogue } from './result-catalogue-binding';
 import type { ResultCatalogueController, ResultCatalogueActions } from './result-catalogue-binding';
+import { journeyNavigationSchema } from './journey-navigation';
+import type { JourneyChoice, JourneyNavigationActions, JourneyNavigationData, JourneyNavigationSlots } from './journey-navigation';
 
 export interface ResultSaveActions { onSave: () => void; onRestart: () => void }
 export interface ResultStudyActions extends ResultStudyOptionsActions { editable: () => boolean }
@@ -27,6 +29,7 @@ interface SaveBinding { feedback: SaveFeedback; data: SaveControlsData; callback
 interface StudyBinding { host: HTMLElement; data: Exclude<ResultStudyOptionsData, { kind: 'none' }>; actions: ResultStudyActions }
 interface AdviceBinding { host: HTMLElement; data: ResultAdviceData; actions: ResultAdviceActions }
 interface WorkBinding { host: HTMLDetailsElement; data: ResultWorkPreparationData; actions: ResultWorkPreparationActions }
+interface JourneyBinding { slots:JourneyNavigationSlots; data:JourneyNavigationData; actions:JourneyNavigationActions }
 const bindings = new WeakMap<HTMLElement, ReturnType<typeof bindResultShell>>();
 
 /** View lifecycle only: no answers, prices, account writes or persistence live here. */
@@ -34,6 +37,7 @@ export function bindResultShell(container: HTMLElement, introduction: ResultIntr
   let retired = false, unsubscribe = () => {}, save: SaveBinding | null = null, options: StudyBinding | null = null;
   let advice: AdviceBinding | null = null, work: WorkBinding | null = null;
   let catalogue: { host: HTMLElement; controller: ResultCatalogueController } | null = null;
+  let journey:JourneyBinding|null=null;
   const doc = container.ownerDocument;
   const slot = <K extends keyof HTMLElementTagNameMap,>(tag: K, className: string) => {
     const node = doc.createElement(tag); node.className = className;
@@ -67,15 +71,29 @@ export function bindResultShell(container: HTMLElement, introduction: ResultIntr
     const region = regions.find(region => region.id === value.id);
     if (region && live(work) && work && !work.data.disabled) work.actions.onPick(region, normalizePreferences(preferences));
   };
+  const journeyLive=(view:JourneyBinding|null,target:HTMLElement|undefined)=>active()&&!!view&&journey===view&&!!target&&container.contains(target)&&target.isConnected&&!target.closest('[hidden],[inert],.flow-off,fieldset[disabled]')&&view.actions.editable()&&save?.feedback.snapshot().phase!=='saving';
   const paint = () => {
     if (!active()) return;
+    const currentJourney=journey;
     roots.render(host, <ResultShell introduction={introduction} slots={slots} save={save ? { host: save.host, state: save.feedback.snapshot(), data: save.data, onSave, onRestart } : null} options={options ? { host: options.host, data: options.data, disabled: !optionsEditable(), onChoose, onJapanese } : null}
       advice={advice ? { host: advice.host, data: advice.data, disabled: advice.data.advice.disabled || !editable(advice), onChoose: onPreparation } : null}
       work={work ? { host: work.host, data: work.data, disabled: work.data.disabled || !editable(work), onChange: onRegions, onPick: onRegion } : null}
-      catalogue={catalogue ? { host: catalogue.host, props: catalogue.controller.snapshot() } : null} />);
+      catalogue={catalogue ? { host: catalogue.host, props: catalogue.controller.snapshot() } : null}
+      journey={currentJourney&&save?{slots:currentJourney.slots,data:currentJourney.data,disabled:!currentJourney.actions.editable()||save.feedback.snapshot().phase==='saving',save:{host:save.host,state:save.feedback.snapshot(),data:save.data,onSave,onRestart},onChoose:(choice:JourneyChoice)=>{const target=choice==='study'?currentJourney.slots.choices:currentJourney.slots.workChoice;if(journeyLive(currentJourney,target)&&(choice!=='study'||currentJourney.data.eligible))currentJourney.actions.onChoose(choice);},onAdvance:()=>{if(journeyLive(currentJourney,currentJourney.slots.panel))currentJourney.actions.onAdvance();},onSave:()=>{if(journeyLive(currentJourney,currentJourney.slots.panel))commitSave();}}:null} />);
   };
   const binding = {
     active,
+    attachJourneyNavigation(targets:JourneyNavigationSlots,value:unknown,actions:JourneyNavigationActions){
+      if(!active())return null;
+      const data=journeyNavigationSchema.parse(value);
+      if(!save||save.data.language!==data.language||introduction&&introduction.language!==data.language)throw Error('Journey navigation needs matching save controls');
+      if(journey||Object.values(targets).some(target=>!container.contains(target)||target.childNodes.length))throw Error('Journey slots must be empty and belong to this result');
+      const view:JourneyBinding={slots:targets,data,actions};journey=view;
+      for(const target of Object.values(targets))target.dataset.summaryRoot='';
+      const retire=()=>{if(journey!==view)return;journey=null;paint();};
+      roots.cleanup(targets.panel,retire);paint();
+      return {update(value:unknown){if(!active()||journey!==view||!container.contains(targets.panel))return false;const next=journeyNavigationSchema.parse(value);if(next.language!==save?.data.language||next.language!==data.language)throw Error('Journey language changed without replacing the result');view.data=next;paint();return true;},retire};
+    },
     catalogue(value: unknown, actions?: ResultCatalogueActions): boolean {
       if (!active()) return false;
       // Validate/project before retiring the current catalogue: a malformed refresh
@@ -137,6 +155,7 @@ export function bindResultShell(container: HTMLElement, introduction: ResultIntr
     },
     attachSave(feedback: SaveFeedback, data: SaveControlsData, callbacks: ResultSaveActions): HTMLElement | null {
       if (!active()) return null;
+      if(journey&&journey.data.language!==data.language)throw Error('Save controls cannot change the journey cohort language');
       if (!save) {
         const actions = doc.createElement('div'); actions.className = 'route-result-actions';
         const target = doc.createElement('div'); target.dataset.summaryRoot = ''; target.dataset.saveControlsRoot = ''; target.style.display = 'contents';
@@ -147,7 +166,7 @@ export function bindResultShell(container: HTMLElement, introduction: ResultIntr
     // A visible sidebar may save while the main toolbar is on another flow page.
     saving() { return saveActive() && save ? { feedback: save.feedback, data: save.data, onSave: commitSave } : null; },
   };
-  roots.cleanup(host, () => { retired = true; unsubscribe(); unsubscribe = () => {}; catalogue?.controller.retire(); if (catalogue) roots.cleanup(catalogue.host, () => {}); catalogue = null; save = null; options = null; advice = null; work = null; introduction = null; if (bindings.get(container) === binding) bindings.delete(container); });
+  roots.cleanup(host, () => { retired = true; unsubscribe(); unsubscribe = () => {}; catalogue?.controller.retire(); if (catalogue) roots.cleanup(catalogue.host, () => {}); catalogue = null; journey=null; save = null; options = null; advice = null; work = null; introduction = null; if (bindings.get(container) === binding) bindings.delete(container); });
   bindings.set(container, binding); paint(); return binding;
 }
 export function resultShellFor(container: HTMLElement) { const binding = bindings.get(container); return binding?.active() ? binding : null; }

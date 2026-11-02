@@ -12,6 +12,25 @@ Status: **in progress, not a whole-site rewrite yet** (reviewed 2026-11-02).
 - TypeScript is strict, including unchecked-index and optional-property checks.
   No `@ts-nocheck`, blanket `any`, or HTML-string wrapper counts as a migrated page.
 
+## Journey navigation composition (2026-11-02)
+
+`JourneyNavigation.tsx` now owns the next-stage choices, route sidebar, current
+stage highlight, guide links and sidebar save controls through the existing
+`ResultShell` render tree. It adds no React root, save subscription, persistence
+store or calculator. Native layout code only moves complete portal targets.
+
+`journey-navigation.ts` validates the localized readonly itinerary packet and
+formats its existing dates without inferring an intake, job date or price.
+Refreshes retain keyed rows and focus. The shared save feedback locks both the
+main and sidebar controls; live visibility, busy, cohort and attachment checks
+reject stale actions. Malformed/foreign-locale updates do not replace a valid
+view. Unmounting the result retires all navigation portals together.
+
+The surrounding layout orchestration, work-guide UI, optional career controller
+and account/travel pages are still legacy. This is not a completed whole-site
+migration. A native-browser check also found and fixed the impact dialog's
+missing automatic margins after the global CSS reset.
+
 ## Completed in this slice
 
 | Area | Implementation |
