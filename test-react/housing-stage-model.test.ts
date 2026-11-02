@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readStudyFixtureFile as readFile } from '../test/helpers/study-budget-source.js';
 import { createContext, runInContext, runInNewContext } from 'node:vm';
 import { calculateJourneyHousingStage, calculateJourneyMoving, journeyHousingDuration, journeyHousingMonth } from '../frontend/route/housing-stage-model';
 import type { HousingStageInput, HousingStageModels, HousingStagePolicy, JourneyMovingPolicy } from '../frontend/route/housing-stage-model';

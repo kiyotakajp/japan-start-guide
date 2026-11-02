@@ -61,7 +61,7 @@ test('encoded request bodies are rejected before decoding or database access',as
 
 test('stable-name React islands revalidate while fingerprinted bundles stay immutable',async()=>{
   const {app,calls}=fixture();
-  for(const name of ['route-languages','study-context','study-budget-model','journey-housing-model']){
+  for(const name of ['route-languages','study-context','study-budget-model','journey-housing-model','journey-plan-model']){
     const response=await request(app).get(`/react-assets/assets/${name}.js?v=current`).expect(200);
     assert.equal(response.headers['cache-control'],'no-cache');
   }

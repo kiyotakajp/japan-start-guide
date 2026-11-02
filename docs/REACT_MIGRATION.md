@@ -1,6 +1,6 @@
 # React + TypeScript migration
 
-Status: **in progress, not a whole-site rewrite yet** (reviewed 2026-11-01).
+Status: **in progress, not a whole-site rewrite yet** (reviewed 2026-11-02).
 
 ## Invariants
 
@@ -184,6 +184,21 @@ immutability, transition scope, work-buffer coercion and live call ordering.
 No new store, policy, date default, renderer or account bundle is introduced.
 Housing catalogue/planning functions and the broader continuation/route model
 are still legacy; this is not yet a whole-planner or whole-site conversion.
+
+`journey-plan-model.ts` now owns v2 journey-settings normalization and combined
+study/continuation/work budget composition. The planner-only classic
+`journey-plan-model.js` loads before the old journey host; account loads neither.
+The host delegates with live housing, budget, continuation and career models plus
+the unchanged city/calendar/money rules. The typed model counts transition costs,
+selected work buffers, gaps and reserves once, retaining ranges, unknown costs,
+overlap/date blockers and funding projections. Saved totals are ignored; inputs
+and borrowed result objects are not mutated. Frozen-reference tests compare
+13,440 settings and 8,256 catalogue/campus journeys, plus early-return ordering,
+live-port identity and manual/automatic housing boundaries. The data-only bundle
+has no React/catalogue payload and is bounded at 4.2 kB raw / 1.9 kB gzip; stable
+asset order, no-cache and owner-only access are tested. Presentation, itinerary,
+calendar/city rules and deeper continuation/career calculations remain legacy.
+No saved format, content, policy, price, audience or storage changes are included.
 
 The existing CSS is deliberately reused: this is a behavior-preserving migration,
 not a redesign. `frontend/react.css` only handles the root layout and React hidden states.

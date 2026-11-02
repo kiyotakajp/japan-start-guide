@@ -13,58 +13,12 @@
         en:{steps:["Institution","Study dates","Study and work","Housing and moves","My plan"],hints:["Choose the first study stage.","Set study duration and start. Without dates, the combined timeline stays provisional.","These are your choices. Add further study or work if you want to continue in Japan.","Check housing, living costs and moves separately for each stage. A home city does not change your institution.","All selected stages, dates and costs together. Unknown costs are marked."],next:["Study dates →","Choose the next stage →","Housing and moves →","View the whole plan →"],path:"Your selected path",optional:"Choose what comes next",later:"No next stage added. You can finish your plan with the current study stage.",home:"Where to live",follow:"In this stage’s city",housing:"Housing type",types:["Dormitory","Share house","Apartment","Other"],first:"First study stage · housing and costs",second:"Further study · housing and move",work:"After study · living and work",workCity:"Job-search city",start:"Start of post-study living",auto:"Immediately after the last study stage",months:"Months of post-study living to budget for",unit:"months",rent:"Monthly rent, JPY",living:"Monthly living costs excluding rent, JPY",setup:"Move-in fees, deposit and setup, JPY",moving:"Travel and moving belongings, JPY",unknown:"Confirm amount",same:"Same city. If changing accommodation, enter moving and move-in costs; enter 0 only if none.",different:"Moving between cities: ",note:"Your budget scenario, not a property quote. Setup includes deposit, agent fees and furniture; rent is counted monthly only. Include utilities, insurance and commuting in living costs. Do not count a cost twice.",transitionNote:"Existing exams/application/transition costs are preserved below. If they already include moving or setup, enter 0 here; otherwise enter those costs separately.",workNote:"This covers a chosen period of post-study living, not guaranteed employment or a work status duration. No future salary is deducted. Gaps use the last study stage’s monthly living costs; residence rights need a separate check.",sources:"Guide: housing and rental contracts ↗",budgetNote:"The total includes selected study stages, housing, living, gaps and transitions. Post-study living covers only the selected period. Future salary is not deducted. Confirm prices, intakes and residence rights separately.",total:"For the entire selected path",additional:"Moves and post-study living",gap:"Gap after study",overlap:"The next stage starts before the previous stage ends. Correct the dates.",dates:"Confirm stage dates: gaps and total duration are not calculated yet.",field:"Choose a work field or disable the work stage.",location:"Choose a recommended work city. If there is no suitable recommendation, return to this stage later.",secondRequired:"Choose the next institution or disable that stage.",costs:"Check the highlighted amounts and dates.",review:"Review housing and moves",profession:"Study and future work",rule:"For Engineer/Specialist in Humanities/International Services (技術・人文知識・国際業務), actual duties and their relationship to education or another accepted basis matter. IT studies → software development is a related example, not a guarantee of status.",ruleMore:"University graduates are assessed more flexibly; Japanese vocational graduates generally need a closer link to their programme. Some accredited programmes have exceptions. It is not a rule of one occupation forever: criteria depend on status and basis. Language school is not professional education. Your chosen field is an intention, not an eligibility decision.",guide:"Guide: work statuses",afterSchool:"After language school",official:"ISA: study and work relevance ↗",checked:"Official sources checked: 22 Oct 2026",selectedWork:"Selected activity",budgetPeriod:"Budget period",notJob:"Post-study living plan, not a guaranteed job start",save:"Living and moving plan changed. Save the route to your account."},
         jp:{steps:["教育機関","留学期間","進学・就職","住居・引越し","マイプラン"],hints:["最初の留学先を選びましょう。","期間と開始月を選択。未定なら全体日程は仮の計画です。","選んだ内容を確認し、希望する場合は進学・就職を追加。","各段階の住居・生活費・引越し費用を確認。居住地を変えても学校は変わりません。","選択した段階・日程・費用の一覧。不明額は別に表示します。"],next:["留学期間へ →","次の段階を選ぶ →","住居・引越しへ →","全プランを見る →"],path:"選択したルート",optional:"次の段階を選択",later:"次の段階は未追加。この留学だけで保存することもできます。",home:"住む都市",follow:"この段階と同じ都市",housing:"住居形態",types:["寮","シェアハウス","アパート","その他"],first:"第1留学段階・住居と費用",second:"進学・住居と引越し",work:"卒業後・生活と就職",workCity:"就職希望都市",start:"卒業後の生活開始月",auto:"最後の留学段階の直後",months:"卒業後の生活費を計算する月数",unit:"か月",rent:"月額家賃（円）",living:"家賃以外の月額生活費（円）",setup:"入居費・敷金・生活準備（円）",moving:"移動・荷物の運送（円）",unknown:"要確認",same:"同じ都市でも住居変更には費用がかかる場合があります。不要な項目のみ0を入力。",different:"都市間の引越し：",note:"物件見積ではなく計画用です。初期費用には敷金・仲介料・家具を、生活費には光熱費・保険・通学通勤費を含め、二重計上しないでください。",transitionNote:"既存の試験・出願・移行費用は保持します。引越し・入居費が既に含まれていればここは0、含まれなければ別途入力。",workNote:"選んだ期間の卒業後生活費で、就職や在留期間の保証ではありません。将来の給与は控除しません。空白期間は最後の留学段階の月額生活費で計算。在留条件は別途確認。",sources:"ガイド：住居・賃貸契約 ↗",budgetNote:"留学・住居・生活・空白期間・移行費を合計。卒業後は指定期間のみ計上し、将来の給与は差し引きません。料金・募集・在留資格は別途確認してください。",total:"選択した全ルート",additional:"引越し・卒業後の生活費",gap:"留学後の空白期間",overlap:"次の開始が前段階の終了より早くなっています。日程を修正。",dates:"日程を確認してください。空白期間と全期間は未計算です。",field:"就職分野を選ぶか、就職段階を無効にしてください。",location:"推奨都市を選択。候補がなければ後でこの段階を追加できます。",secondRequired:"次の教育機関を選ぶか、進学段階を無効にしてください。",costs:"金額・日付を確認してください。",review:"住居・引越しを確認",profession:"学んだ分野と仕事",rule:"「技術・人文知識・国際業務」では業務内容と学歴などの基準を確認します。IT専攻からソフト開発は関連する例ですが、卒業だけで許可されるわけではありません。",ruleMore:"大学卒は関連性を柔軟に判断し、専門学校卒は原則として履修内容との関連性を重視します。一部の認定課程には特例があります。「一生一つの職種だけ」という規則ではなく、資格や根拠で条件が異なります。日本語学校は専門教育の代わりになりません。希望分野の選択は資格審査ではありません。",guide:"ガイド：就労資格",afterSchool:"日本語学校の後",official:"ISA：専攻と業務の関連性 ↗",checked:"公式出典確認：2026年10月22日",selectedWork:"希望する業務",budgetPeriod:"試算期間",notJob:"卒業後の生活計画・就職日の保証ではありません",save:"住居・引越しプランを変更。アカウントに保存してください。"}
     };
+    const modelRules={number,month,index,addMonths,city,types};
     function normalize(value){
-        const home=(v,work=false)=>({city:city(v?.city),housing:types.includes(v?.housing)?v.housing:work?"apartment":"dorm",moving:number(v?.moving),setup:number(v?.setup),...(work?{start:month(v?.start)?v.start:"",months:[1,3,6,12,24].includes(Number(v?.months))?Number(v.months):3,rent:number(v?.rent),living:number(v?.living)}:{})});
-        return {version:2,first:{housing:types.includes(value?.first?.housing)?value.first.housing:""},second:home(value?.second),work:home(value?.work,true)};
+        return root.JSGJourneyPlanModel.normalizeJourneyPlan(value,modelRules);
     }
     function calculate(answers){
-        if(answers?.goal!=="study"||!answers.studyPlan?.confirmed)return null;
-        const projected=root.JSGJourneyHousing?.project(answers);
-        const first=projected?.first||answers.studyPlan,school=root.JSGStudyPlan.schools(root.JSGGuideCatalog).find(s=>s.id===first.school);
-        const budget=school&&root.JSGRouteBudget.calculate(first,school),path=root.JSGStudyContinuation.calculate(first);
-        if(!budget)return null;
-        const state=normalize(answers.journeyPlan),career=root.JSGStudyCareer.normalize(answers.careerPlan),hasSecond=Boolean(path);
-        const last=hasSecond?first.continuation:first,lastEnd=hasSecond?path.end:budget.end;
-        const homes=projected?.stages||[],secondHousing=homes.find(h=>h.key==="second"),workHousing=homes.find(h=>h.key==="work");
-        if(projected){
-            state.second.city="";state.work.city="";state.work.start="";
-            state.second.moving=secondHousing?.moving?.total??null;state.second.setup=secondHousing?secondHousing.setup+secondHousing.renewal:null;
-            state.work.moving=workHousing?.moving?.total??null;state.work.setup=workHousing?workHousing.setup+workHousing.renewal:null;
-            state.work.rent=workHousing?workHousing.rent+workHousing.management:null;state.work.living=workHousing?56000+workHousing.utilities:null;
-        }
-        const firstHome=projected?first.city:first.residenceCity||first.city,secondHome=projected?first.continuation?.city:state.second.city||first.continuation?.city;
-        const workCity=city(career.city),workHome=projected?workCity:state.work.city||workCity;
-        const missing=[],lines=[],transitions=[];
-        let datesReady=Boolean(!hasSecond&&!career.enabled||budget.dateKnown&&(!path||path.status==="ready")),overlap=path?.status==="overlap";
-        const add=(key,value,group,stage)=>{lines.push({key,low:value,high:value,group,stage});if(value===null)missing.push({key,stage});};
-        if(hasSecond){
-            add("moving",state.second.moving,"arrival","second");add("setup",state.second.setup,"arrival","second");
-            transitions.push({from:firstHome,to:secondHome,start:first.continuation.start,moving:state.second.moving,setup:state.second.setup,stage:"second"});
-        }
-        let work=null;
-        if(career.enabled){
-            const start=state.work.start||lastEnd,end=addMonths(start,state.work.months);
-            const gapMonths=month(start)&&month(lastEnd)?index(start)-index(lastEnd):null;
-            overlap ||= gapMonths!==null&&gapMonths<0;
-            datesReady &&= gapMonths!==null&&gapMonths>=0&&Boolean(end)&&Boolean(workCity);
-            if(!workCity)missing.push({key:"location",stage:"work"});
-            if(career.regions.field==="undecided")missing.push({key:"field",stage:"work"});
-            add("rent",state.work.rent===null?null:state.work.rent*state.work.months,"rent","work");
-            add("living",state.work.living===null?null:state.work.living*state.work.months,"living","work");
-            add("moving",state.work.moving,"arrival","work");add("setup",state.work.setup,"arrival","work");
-            const monthly=hasSecond?path.monthly:budget.monthly;
-            const gap=gapMonths===0?0:gapMonths>0&&monthly!==null&&monthly!==undefined?monthly*gapMonths:null;
-            if(gapMonths!==0)add("gap",gap,"gap","work");
-            work={...state.work,start,end,gapMonths,gap,city:workCity,home:workHome};
-            transitions.push({from:hasSecond?secondHome:firstHome,to:workHome,start,moving:state.work.moving,setup:state.work.setup,stage:"work"});
-        }
-        if(!datesReady)missing.push({key:overlap?"overlap":"dates"});
-        const extraBase=lines.reduce((sum,line)=>sum+(line.high??0),0),reserve=Math.ceil(extraBase*Number(first.reserve)/100);
-        const studyTotal=path?.status==="ready"?path.total:budget.total,studyLow=path?.status==="ready"?path.totalLow:budget.totalLow;
-        const knownTotal=studyTotal+extraBase+reserve,knownLow=studyLow+extraBase+reserve;
-        const complete=Boolean((path?path.status==="ready"&&path.complete:budget.complete)&&!missing.length);
-        const fundingGap=complete&&number(first.funds)!==null?Math.max(0,knownTotal-number(first.funds)):null;
-        return {version:2,state,budget,path,work,housing:homes,lines,transitions,missing,datesReady,overlap,complete,extraBase,reserve,knownTotal,knownLow,fundingGap,monthlySavings:fundingGap!==null&&budget.monthsLeft?Math.ceil(fundingGap/budget.monthsLeft):null,total:datesReady?knownTotal:null,totalLow:datesReady?knownLow:null,start:first.start,end:work?.end||lastEnd,months:month(first.start)&&month(work?.end||lastEnd)?index(work?.end||lastEnd)-index(first.start):null};
+        return root.JSGJourneyPlanModel.calculateJourneyPlan(answers,root,modelRules);
     }
     const node=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
     const link=(title,url)=>{const a=node("a",title);a.href=url;a.target="_blank";a.rel="noopener noreferrer";return a;};
