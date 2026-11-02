@@ -138,7 +138,7 @@
             });
             const city=root.JSGGuideCatalog.cityLabel(state.city,lang)||c.unknown;
             destination.textContent=`${city} · ${state.start?new Intl.DateTimeFormat({ru:"ru-RU",en:"en-US",jp:"ja-JP"}[lang],{year:"numeric",month:"long"}).format(new Date(`${state.start}-01T12:00:00`)):c.choose}`;
-            const searchCity=resources.querySelector("#work-search > p");if(searchCity)searchCity.textContent=state.city?root.JSGWorkGuide.copy[lang].city.replace("{city}",city):root.JSGWorkGuide.copy[lang].anyCity;
+            root.JSGRouteLanguages.workGuideSearchCity(guide,state.city?root.JSGWorkGuide.copy[lang].city.replace("{city}",city):root.JSGWorkGuide.copy[lang].anyCity);
             manual.hidden=state.housingMode!=="manual";model.housingKeys.forEach(key=>controls[key].disabled=manual.hidden);controls.housingMode.disabled=state.housing==="employer";
             const src=root.JSGRouteOverview?.cityImage(state.city);image.hidden=!src;if(src)image.src=src;
             const data=model.calculate(state);summary(estimate,data,lang);summary(finalEstimate,data,lang);

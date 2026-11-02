@@ -584,8 +584,8 @@ test('work guides filter together and resume examples have original text and rom
 test('work route links lead to the matching guides at summary and individual stages', async () => {
   const view = render(<GuideLinks language="ru" kind="work" />);
   assert.deepEqual([...view.container.querySelectorAll('a')].map(a => a.getAttribute('href')), ['guide.html#job-search', 'guide.html#resume', 'guide.html#job-offer']);
-  const source = await readFile('assets/js/work-guide.js', 'utf8');
-  assert.ok(source.includes('[[search,"job-search"],[docs,"resume"],[offer,"job-offer"]]'));
+  const source = await readFile('frontend/route/WorkGuide.tsx', 'utf8');
+  assert.deepEqual([...source.matchAll(/href="guide.html#(job-search|resume|job-offer)"/g)].map(match => match[1]), ['job-search', 'resume', 'job-offer']);
 });
 
 test('job-search channels are direct HTTPS links with safe new-tab attributes', () => {

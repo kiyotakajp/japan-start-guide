@@ -695,6 +695,32 @@ export function createRouteReset(options: { language: () => Language; busy: () =
   };
 }
 const resultRootPorts = { render, cleanup: (host: HTMLElement, retire: () => void) => { rootCleanup.set(host, retire); } };
+import { workGuideSchema } from './work-guide';
+import type { WorkGuidePatch } from './work-guide';
+import { workGuideFor } from './work-guide-binding';
+export function workGuideSearchCity(host: HTMLElement | null, text: string) { return host ? workGuideFor(host)?.searchCity(text) ?? false : false; }
+export function mountWorkGuide(container: HTMLElement, value: unknown, onChange: (value: WorkGuidePatch) => void, busy: () => boolean, parent?: HTMLElement) {
+  const data = workGuideSchema.parse(value);
+  if (parent && !container.contains(parent)) throw Error('Work guide parent is outside its container');
+  let owner: HTMLElement | null = container;
+  while (owner && !resultShellFor(owner)) owner = owner.parentElement;
+  // Standalone compatibility callers share one result root as well. The real
+  // planner always borrows the already mounted result/save render tree.
+  const cohort = owner ? resultShellFor(owner)! : bindResultShell(container, null, resultRootPorts);
+  const target = container.ownerDocument.createElement('section'); target.id = 'work-guide'; target.className = 'work-guide';
+  if (container.classList.contains('route-guided')) {
+    target.dataset.flowAt = '2'; target.classList.toggle('flow-off', container.dataset.flowStage !== '2');
+  }
+  if (parent) parent.append(target);
+  else if (container.classList.contains('route-guided')) container.querySelector('.route-result-actions')?.before(target);
+  else (container.querySelector('.route-overview') ?? container.querySelector('.route-result-head'))?.after(target);
+  if (!container.contains(target)) { target.remove(); return null; }
+  try {
+    const binding = cohort.attachWorkGuide(target, data, { editable: () => !busy(), onChange });
+    if (!binding) { target.remove(); return null; }
+    return target;
+  } catch (error) { target.remove(); throw error; }
+}
 function saveRoot(parent: HTMLElement) {
   const host = parent.ownerDocument.createElement('div');
   host.dataset.summaryRoot = ''; host.dataset.saveControlsRoot = ''; host.style.display = 'contents';

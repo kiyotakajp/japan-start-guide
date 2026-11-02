@@ -18,6 +18,8 @@ import { ResultCatalogue } from './ResultCatalogue';
 import type { ResultCatalogueProps } from './ResultCatalogue';
 import { JourneyNavigation } from './JourneyNavigation';
 import type { JourneyNavigationProps } from './JourneyNavigation';
+import { WorkGuidePortals } from './WorkGuide';
+import type { WorkGuideView } from './work-guide';
 
 export const resultShellSchema = z.object({ introduction: resultIntroductionSchema, save: saveControlsSchema })
   .refine(data => data.introduction.language === data.save.language, 'Result and save controls must use one language');
@@ -28,7 +30,7 @@ export interface ResultAdviceView { host: HTMLElement; data: ResultAdviceData; d
 export interface ResultWorkPreparationView { host: HTMLElement; data: ResultWorkPreparationData; disabled: boolean; onChange: (value: WorkPreferences) => void; onPick: (region: WorkRegion, preferences: WorkPreferences) => void }
 
 /** One render tree; native layout/print code may move whole portal targets only. */
-export function ResultShell({ introduction, slots, save, options = null, advice = null, work = null, catalogue = null, journey = null }: { introduction: ResultIntroductionData | null; slots: ResultIntroductionSlots | null; save: ResultSaveView | null; options?: ResultStudyOptionsView | null; advice?: ResultAdviceView | null; work?: ResultWorkPreparationView | null; catalogue?: { host: HTMLElement; props: ResultCatalogueProps } | null; journey?: JourneyNavigationProps | null }) {
+export function ResultShell({ introduction, slots, save, options = null, advice = null, work = null, catalogue = null, journey = null, guides = [] }: { introduction: ResultIntroductionData | null; slots: ResultIntroductionSlots | null; save: ResultSaveView | null; options?: ResultStudyOptionsView | null; advice?: ResultAdviceView | null; work?: ResultWorkPreparationView | null; catalogue?: { host: HTMLElement; props: ResultCatalogueProps } | null; journey?: JourneyNavigationProps | null; guides?: readonly WorkGuideView[] }) {
   return <>
     {introduction && slots && <>
       {createPortal(<ResultHeading data={introduction} />, slots.heading, 'heading')}
@@ -40,6 +42,7 @@ export function ResultShell({ introduction, slots, save, options = null, advice 
     {options && createPortal(<ResultStudyOptions data={options.data} disabled={options.disabled} onChoose={options.onChoose} onJapanese={options.onJapanese} />, options.host, 'study-options')}
     {catalogue && createPortal(<ResultCatalogue {...catalogue.props} />, catalogue.host, 'catalogue')}
     {journey && <JourneyNavigation {...journey}/>}
+    {guides.map(guide => <WorkGuidePortals {...guide} key={guide.key}/>)}
     {advice && createPortal(<LanguageAdvice data={{ ...advice.data.advice, disabled: advice.disabled }} onChoose={advice.onChoose} />, advice.host, 'preparation-advice')}
     {work && createPortal(<><summary>{workPreparationTitle[work.data.language]}</summary><div>
       <WorkRegionPicker language={work.data.language} value={work.data.value} city={work.data.city} profile={work.data.profile} rents={work.data.rents} study disabled={work.disabled} onChange={work.onChange} onPick={work.onPick} />

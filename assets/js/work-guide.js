@@ -111,72 +111,17 @@
     }
     const node = (tag,value,cls) => {const n=document.createElement(tag); if(value)n.textContent=value; if(cls)n.className=cls; return n;};
     const link = (key,label) => {const a=node("a",label||sources[key][0]); a.href=sources[key][1]; a.target="_blank"; a.rel="noopener noreferrer"; return a;};
-    const list = values => {const ul=node("ul"); values.forEach(value=>ul.append(node("li",value))); return ul;};
+    // Data only: the unchanged catalogue and editorial copy cross a typed boundary.
+    function viewData(a,lang,settings={}) {
+        return {language:lang,checked,copy:text(lang),sources,value:normalize(a),
+            profile:Object.fromEntries(["education","japanese","companions","city"].map(key=>[key,typeof a[key]==="string"?a[key]:""])),
+            paths:root.JSGWorkExplorer.workChoiceData(lang),sectors:root.JSGWorkExplorer.sectorChoiceData(lang),
+            overview:root.JSGWorkExplorer.label("overview",lang),fieldHeading:root.JSGWorkExplorer.label("fieldHeading",lang),
+            sectorOptions:options(lang).workSector,excludeTargets:settings.excludeTargets||[],externalSectorPicker:Boolean(settings.externalSectorPicker)};
+    }
     function mount(result,a,lang,onChange,busy=()=>false,settings={}) {
         if(a.goal!=="work")return null;
-        const c=text(lang), state=normalize(a), chosen=c.paths[state.workTarget];
-        const host=node("section",undefined,"work-guide"); host.id="work-guide";
-        const heading=node("h3",c.heading); heading.tabIndex=-1; host.append(heading,node("p",`${c.checked}: ${checked}`,"work-reviewed"),node("p",c.note,"work-note"));
-        function fold(title,id) {const d=node("details",undefined,"work-fold"); d.id=id; d.append(node("summary",title));host.append(d);return d;}
-        const requirements=node("section",undefined,"work-requirements"); requirements.id="work-requirements"; requirements.tabIndex=-1;
-        requirements.append(node("h4",chosen ? c.requirements : c.compare)); host.append(requirements);
-        function picker(parent) {
-            const grid=node("div",undefined,"work-route-options"); parent.append(grid);
-            const recommended=["unknown","other","studying"].includes(a.education)?null:["bachelor","master"].includes(a.education)?"company":"ssw";
-            for(const id of targets.filter(id=>id!=="undecided"&&!settings.excludeTargets?.includes(id))) {
-                const p=c.paths[id], card=node("article"); card.append(node("h4",root.JSGWorkExplorer.pathLabel(id,lang)),node("p",p[1]));
-                if(!chosen && id===recommended) card.append(node("p",id==="company"?c.suggestedDegree:c.suggestedPractical,"work-note"));
-                const b=node("button",c.choose,"btn btn-secondary"); b.type="button"; b.dataset.workChoose=id; b.disabled=busy();
-                b.setAttribute("aria-pressed",String(id===state.workTarget));
-                b.addEventListener("click",()=>{if(!busy())onChange({workTarget:id,workSector:id===state.workTarget?state.workSector:"undecided"});}); card.append(b);grid.append(card);
-            }
-        }
-        if(!chosen) picker(requirements);
-        else {
-            root.JSGWorkExplorer.explainResult(requirements,state.workTarget,lang);
-            requirements.append(node("p",chosen[0],"work-selected"),list(chosen[2]),node("p",languageAdvice(a,lang)));
-            if(["none","n5"].includes(a.japanese)) requirements.append(node("p",c.lower,"work-note"));
-            if(state.workTarget==="company" && !["bachelor","master"].includes(a.education))requirements.append(node("p",c.noDegree,"work-caution"));
-            if(state.workTarget==="ssw") {
-                if(!settings.externalSectorPicker) {
-                    const label=node("label",c.sectorQuestion[0]), select=node("select"); select.dataset.workSector="";
-                    for(const [id,title] of options(lang).workSector) {const o=node("option",title);o.value=id;o.selected=id===state.workSector;select.append(o);}
-                    select.disabled=busy();select.addEventListener("change",()=>{if(!busy())onChange({workSector:select.value});});label.append(select);requirements.append(label);
-                }
-                const fieldInfo=node("section",undefined,"work-selected-field");fieldInfo.append(node("h4",root.JSGWorkExplorer.label("fieldHeading",lang)));
-                root.JSGWorkExplorer.fieldBody(fieldInfo,state.workSector,lang);
-                if(fieldInfo.children.length>1)requirements.append(fieldInfo);
-                if(["partner","family"].includes(a.companions))requirements.append(node("p",c.family,"work-caution"));
-                requirements.append(link("ssw",c.allSectors));
-            }
-            const sourceKeys={company:["company"],ssw:["ssw","tests"],transfer:["company","statuses"],hsp:["hsp","hspQa"],baito:["baito"]}[state.workTarget];
-            const refs=node("div",undefined,"work-links");sourceKeys.forEach(key=>refs.append(link(key)));requirements.append(refs);
-            picker(fold(c.other,"work-other"));
-        }
-        const search=fold(c.search,"work-search");
-        const cities={ru:{tokyo:"Токио",osaka:"Осака",kyoto:"Киото",fukuoka:"Фукуока",sapporo:"Саппоро",okinawa:"Окинава"},en:{tokyo:"Tokyo",osaka:"Osaka",kyoto:"Kyoto",fukuoka:"Fukuoka",sapporo:"Sapporo",okinawa:"Okinawa"},jp:{tokyo:"東京",osaka:"大阪",kyoto:"京都",fukuoka:"福岡",sapporo:"札幌",okinawa:"沖縄"}};
-        const city=(cities[lang]||cities.ru)[a.city];
-        search.append(node("p",city?c.city.replace("{city}",city):c.anyCity),node("p",c.abroad));
-        const boards=state.workTarget==="ssw"?[ ["contract",c.sswSearch],["hello",c.hello],["foreign",c.hello] ]:state.workTarget==="baito"?[["baito",c.paths.baito[3][1]],["hello",c.hello],["foreign",c.hello]]:[["jetro",c.jetro],["career",c.board],["daijob",c.board],["hello",c.hello]];
-        for(const [key,description]of boards){const item=node("div",undefined,"work-search-item");item.append(link(key),node("p",description));search.append(item);}
-        const docs=fold(c.documents,"work-documents");docs.append(node("p",c.docText),node("p",state.workTarget==="baito"?c.paths.baito[2][0]:c.process),link(state.workTarget==="baito"?"baito":"procedure"));
-        const offer=fold(c.offer,"work-offer");offer.append(node("p",c.offerText),node("p",c.safety,"work-caution"),link("conditions"),link("foreign"));
-        const guideTitles={ru:["Где искать работу: памятка","Как подготовить японское резюме","Что проверить в договоре"],en:["Job-search guide","Preparing a Japanese CV","Check employment terms"],jp:["仕事探しのガイド","日本の応募書類を準備","雇用条件を確認"]}[lang];
-        [[search,"job-search"],[docs,"resume"],[offer,"job-offer"]].forEach(([host,id],index)=>{const a=node("a",guideTitles[index]+" ↗","btn btn-secondary");a.href="guide.html#"+id;host.append(a);});
-        const more=fold(c.more,"work-more");more.append(node("p",c.moreText),link("statuses"));
-        if(chosen){const steps=node("section",undefined,"work-steps");steps.append(node("h4",c.steps));const ol=node("ol");chosen[3].forEach(step=>ol.append(node("li",step)));steps.append(ol);host.append(steps);}
-        // With optional language preparation, the career destination stays in the
-        // final plan; the existing school/cost steps continue to own those screens.
-        if(result.classList.contains("route-guided")) {host.dataset.flowAt="2";host.classList.toggle("flow-off",result.dataset.flowStage!=="2");}
-        if(settings.container) settings.container.append(host);
-        else if(result.classList.contains("route-guided")) result.querySelector(".route-result-actions").before(host);
-        else (result.querySelector(".route-overview") || result.querySelector(".route-result-head")).after(host);
-        for(const a of result.querySelectorAll('a[href^="#work-"]'))a.addEventListener("click",event=>{
-            const target=host.querySelector(a.getAttribute("href"));if(!target)return;
-            event.preventDefault();if(target.tagName==="DETAILS")target.open=true;
-            (target.querySelector("summary")||target).focus();target.scrollIntoView({block:"start",behavior:"auto"});
-        });
-        return host;
+        return root.JSGRouteLanguages.mountWorkGuide(result,viewData(a,lang,settings),onChange,busy,settings.container);
     }
     function entry(host,target,lang) {
         if(!host)return;
@@ -185,5 +130,5 @@
         host.replaceChildren(node("h3",c.heading),node("p",c.note),a);
         if(target==="ssw")host.append(node("p",c.sswLanguage),node("p",c.foodWarning,"work-caution"),link("food"));
     }
-    root.JSGWorkGuide=Object.freeze({copy,checked,sources,normalize,options,questions,languageAdvice,recommendation,mount,entry});
+    root.JSGWorkGuide=Object.freeze({copy,checked,sources,normalize,options,questions,languageAdvice,recommendation,viewData,mount,entry});
 })(globalThis);

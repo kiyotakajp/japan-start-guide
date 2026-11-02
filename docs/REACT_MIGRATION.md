@@ -12,6 +12,26 @@ Status: **in progress, not a whole-site rewrite yet** (reviewed 2026-11-02).
 - TypeScript is strict, including unchecked-index and optional-property checks.
   No `@ts-nocheck`, blanket `any`, or HTML-string wrapper counts as a migrated page.
 
+## Work guide result composition (2026-11-02)
+
+`WorkGuide.tsx` owns the working-route explanations, comparisons, native sector
+select, glossary, search/document/offer disclosures, sources and next actions.
+Its typed presenter consumes the existing editorial copy and Work Explorer data;
+there is no copied catalogue or changed language, education or visa rule.
+
+The planner and post-study guide share the existing `ResultShell` tree and one
+save-feedback subscription. Native layout code may move/remove a complete target,
+but never writes its React-owned children. Detached targets and listeners retire
+before replacement. Same-target updates retain disclosure state and focus; live
+busy/inert/hidden/session guards reject late choices. Unsafe source URLs and
+invalid/mixed-language packets are rejected before a valid view is replaced.
+
+All 93 frozen legacy signatures match the React output across RU/EN/JP, every
+work path and SSW sector, qualification/language/family cautions, and post-study
+exclusions. Existing integration assertions remain. `work-guide.js` retains the
+editorial data/model facade and the separate move-landing entry, not its result
+DOM renderer. The surrounding career/layout orchestration still needs migration.
+
 ## Full video page (2026-11-02)
 
 `videos.html` is served from the prerendered `VideosPage` and hydrated by its own
