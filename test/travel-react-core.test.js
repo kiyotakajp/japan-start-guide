@@ -17,3 +17,29 @@ test('travel currency presentation is a bounded React entry, not the old DOM ren
   const result = (await measureIslands()).travelCurrency, budget = islandBudgets.travelCurrency;
   assert.ok(result.bytes <= budget.bytes); assert.ok(result.gzip <= budget.gzip);
 });
+
+test('ready routes use typed React cards and filters with one catalogue and unchanged map/budget ports', async () => {
+  const [bridge, component, model, binding, html] = await Promise.all([
+    'assets/js/travel.js', 'frontend/travel/ReadyRoutes.tsx', 'frontend/travel/ready-routes.ts',
+    'frontend/travel/ready-routes-binding.tsx', 'travel.html',
+  ].map(file => readFile(file, 'utf8')));
+  const renderer = bridge.slice(bridge.indexOf('function renderReadyRoutes()'), bridge.indexOf('function getTravelModeFromTarget('));
+  assert.match(renderer, /JSGTravelView\.mountReadyRoutes/); assert.match(renderer, /items: readyRoutes\.map/);
+  assert.match(renderer, /openBudget: openRouteBudget/); assert.match(renderer, /activateRouteOnMap\(id\)/);
+  assert.doesNotMatch(renderer, /innerHTML|createElement|addEventListener|expandedRouteSections/);
+  assert.doesNotMatch(bridge, /expandedRouteIds|function initRouteFilters|function routeDuration/);
+  assert.match(component, /createPortal/); assert.match(component, /data-route-filter/); assert.match(component, /jsg:convert-yen/);
+  assert.doesNotMatch(component + binding + model, /dangerouslySetInnerHTML|innerHTML|fetch\(|localStorage|JSGGuideCatalog|calculateTrip/);
+  assert.match(binding, /event\.persisted/); assert.match(binding, /reactRoot\.unmount/);
+  assert.ok(html.indexOf('/react-assets/assets/travel-view.js') < html.indexOf('assets/js/travel.js'));
+  assert.equal(html.match(/src="\/react-assets\/assets\/travel-view\.js/g).length, 1);
+});
+
+test('travel browser fixtures retire both React trees and reuse compiled code without sharing windows', async () => {
+  for (const file of ['test/travel-map.test.js', 'test/travel-landing.test.js']) {
+    const source = await readFile(file, 'utf8');
+    assert.match(source, /runBrowserScript as runInContext/); assert.match(source, /new JSDOM/);
+    assert.match(source, /unmountReadyRoutes/);
+    assert.ok(source.indexOf('"dist/client/assets/travel-view.js"') < source.indexOf('"assets/js/travel.js"'));
+  }
+});

@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readStudyFixtureFile as readFile } from './helpers/study-budget-source.js';
 import { JSDOM } from "jsdom";
-import { runInContext } from "node:vm";
+import { runBrowserScript as runInContext } from "./helpers/browser-fixtures.js";
 import { seedVideos } from "../server/video-catalog.js";
 import { createHash } from "node:crypto";
 
@@ -12,7 +12,7 @@ const css = await read("assets/css/travel-landing.css");
 const sources = await Promise.all([
     "server/owner-map/assets/leaflet.js", "assets/js/script.js", "assets/js/guide-catalog.js",
     "assets/js/trip-rates.js", "assets/js/trip-budget.js", "assets/js/trip-plan.js", "assets/js/travel-map.js",
-    "assets/js/travel.js", "assets/js/site-ui.js", "assets/js/visitor-tools.js", "assets/js/travel-landing.js", "dist/client/assets/travel-view.js", "assets/js/travel-budget-ui.js", "assets/js/travel-account.js"
+    "dist/client/assets/travel-view.js", "assets/js/travel.js", "assets/js/site-ui.js", "assets/js/visitor-tools.js", "assets/js/travel-landing.js", "assets/js/travel-budget-ui.js", "assets/js/travel-account.js"
 ].map(read));
 const geography = JSON.parse(await read("server/owner-map/assets/geography.json"));
 const tick = () => new Promise(resolve => setTimeout(resolve, 25));
@@ -20,7 +20,7 @@ const tick = () => new Promise(resolve => setTimeout(resolve, 25));
 async function fixture(t, hash = "", exchange = null, setup = () => {}) {
     const dom = new JSDOM(html, { url: `https://example.test/travel.html${hash}`, runScripts: "outside-only", pretendToBeVisual: true });
     const w = dom.window, d = w.document, errors = [], requests = [];
-    t.after(() => { w.JSGTravelView?.unmountBudgetCurrency(d.getElementById('tripBudgetCalculator')); runInContext("japanMap?.remove()", dom.getInternalVMContext()); w.close(); });
+    t.after(() => { w.JSGTravelView?.unmountReadyRoutes(d.getElementById("readyRoutes")); w.JSGTravelView?.unmountBudgetCurrency(d.getElementById('tripBudgetCalculator')); runInContext("japanMap?.remove()", dom.getInternalVMContext()); w.close(); });
     w.matchMedia = () => ({ matches: true, addEventListener() {} });
     w.HTMLElement.prototype.scrollIntoView = function () {};
     // Interaction-only DOM QA: browser layout and native dialog trapping are not modelled.

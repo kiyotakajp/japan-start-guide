@@ -10,7 +10,7 @@ let cityPlaceLayer = null;
 let routeMapLayer = null;
 let travelMapExplorer = null;
 
-const expandedRouteIds = new Set();
+let readyRoutesView = null;
 
 const mapMarkers = {};
 const customMarkers = {};
@@ -2558,7 +2558,6 @@ const routeCovers = {
     "hokkaido-sapporo-snow": "ready-routes/portrait-v2/hokkaido-sapporo-snow.webp", "okinawa-island-break": "ready-routes/portrait-v2/okinawa-island-break.webp",
     "autumn-gardens": "ready-routes/portrait-v2/autumn-gardens.webp", "grand-japan-14": "ready-routes/portrait-v2/grand-japan-14.webp"
 };
-const expandedRouteSections = new Set(readyRoutes.map(route => route.id + ":plan"));
 const routeVisualCopy = {
     ru: { budget: "Рассчитать поездку", budgetHint: "Перелёт и твои даты — в калькуляторе", flipOpen: "Изучить маршрут ↗", tips: "План и советы", flipBack: "← К обложке" },
     en: { budget: "Calculate my trip", budgetHint: "Add flights and your dates in the calculator", flipOpen: "Explore route ↗", tips: "Plan & tips", flipBack: "← Back to cover" },
@@ -2571,12 +2570,7 @@ const routeCityNames = {
     hiroshima: ["Хиросима", "Hiroshima", "広島"], sapporo: ["Саппоро", "Sapporo", "札幌"],
     okinawa: ["Окинава", "Okinawa", "沖縄"], fukuoka: ["Фукуока", "Fukuoka", "福岡"]
 };
-function routeDuration(days) {
-    if (getLang() === "jp") return days + "日間";
-    if (getLang() === "en") return days + (days === 1 ? " day" : " days");
-    const unit = { one: "день", few: "дня", many: "дней", other: "дня" }[new Intl.PluralRules("ru").select(days)];
-    return days + " " + unit;
-}
+
 function openRouteBudget(routeId) {
     if (!getRouteById(routeId)) return;
     const select = document.getElementById("tripRouteSelect");
@@ -2590,168 +2584,30 @@ function openRouteBudget(routeId) {
     select.focus({ preventScroll: true });
 }
 function showRouteSide(card, showBack) {
-    const id = card.dataset.routeCard;
-    const front = card.querySelector(".route-side-front");
-    const back = card.querySelector(".route-side-back");
-    const trigger = card.querySelector("[data-route-details]");
-    if (showBack) expandedRouteIds.add(id); else expandedRouteIds.delete(id);
-    // Only the visible face participates in layout or keyboard navigation.
-    front.hidden = showBack;
-    back.hidden = !showBack;
-    card.dataset.routeSide = showBack ? "back" : "front";
-    card.setAttribute("aria-labelledby", "route-" + (showBack ? "back-title-" : "title-") + id);
-    trigger.setAttribute("aria-expanded", String(showBack));
-    const copy = routeVisualCopy[getLang()] || routeVisualCopy.ru;
-    trigger.textContent = showBack ? copy.flipBack : copy.flipOpen;
-    const visible = showBack ? back : front;
-    if (!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
-        // A turn-in animation, not a shared fixed-height two-face stack.
-        visible.getAnimations?.().forEach(animation => animation.cancel());
-        visible.animate?.([
-            { transform: "perspective(1000px) rotateY(" + (showBack ? "-75deg" : "75deg") + ")", opacity: .25 },
-            { transform: "perspective(1000px) rotateY(0deg)", opacity: 1 }
-        ], { duration: 280, easing: "cubic-bezier(.2,.65,.3,1)" });
-    }
-    (showBack ? card.querySelector("[data-route-return]") : trigger).focus({ preventScroll: true });
-    card.scrollIntoView({ block: "nearest", behavior: "auto" });
+    return readyRoutesView?.show(card?.dataset.routeCard, showBack);
 }
 function renderReadyRoutes() {
     travelMapExplorer?.render();
-    const grid = document.getElementById("readyRoutesGrid");
-    if (!grid) return;
-    // Capture native disclosure state before language/filter/map rerenders.
-    grid.querySelectorAll("[data-route-section]").forEach(function (details) {
-        const key = details.dataset.routeSection;
-        if (details.open) expandedRouteSections.add(key); else expandedRouteSections.delete(key);
-    });
-    const filteredRoutes = readyRoutes.filter(function (route) {
-        return currentRouteFilter === "all" || route.category === currentRouteFilter;
-    });
-    const visualText = routeVisualCopy[getLang()] || routeVisualCopy.ru;
+    const root = document.getElementById("readyRoutes");
+    if (!root) return;
     const languageIndex = { ru: 0, en: 1, jp: 2 }[getLang()] ?? 0;
-    if (!filteredRoutes.length) {
-        grid.innerHTML = '<div class="route-empty-state"><h3>' + t("routeEmptyTitle") + '</h3><p>' + t("routeEmptyText") + '</p></div>';
-        return;
-    }
-    grid.innerHTML = filteredRoutes.map(function (route) {
-        const expanded = expandedRouteIds.has(route.id);
-        const isMapActive = activeRouteId === route.id;
-        const title = getLocalizedValue(route.title);
-        const budget = getRouteBudgetPreview(getLocalizedValue(route.budget));
-        const planHtml = getLocalizedValue(route.plan).map(function (item) {
-            return '<li><span class="route-itinerary-day">' + item.day + '</span><p>' + item.text + '</p></li>';
-        }).join("");
-        const cityHtml = getRouteCities(route).map(function (city) {
-            return '<li>' + (routeCityNames[city.id]?.[languageIndex] || city.name) + '</li>';
-        }).join("");
-        const adviceHtml = getLocalizedValue(route.advice).map(item => '<li>' + item + '</li>').join("");
-        const placeHtml = getLocalizedValue(getRoutePlaceGuide(route.id) || route.highlights).map(item => '<li>' + item + '</li>').join("");
-        return `
-            <article class="ready-route-card route-visual-card${isMapActive ? " is-map-active" : ""}" data-route-card="${route.id}" data-route-side="${expanded ? "back" : "front"}" aria-labelledby="route-${expanded ? "back-title" : "title"}-${route.id}">
-                <div class="route-card-side route-side-front" id="route-front-${route.id}"${expanded ? " hidden" : ""}>
-                <div class="route-cover">
-                    <div class="route-cover-media">
-                    <img class="route-cover-image" src="assets/images/travel/${routeCovers[route.id]}" alt="" width="640" height="960" loading="lazy" decoding="async">
-                    <div class="route-cover-top">
-                        <span class="route-pill"><span aria-hidden="true">${route.icon}</span> ${getRouteCategoryLabel(route.category)}</span>
-                        <span class="route-pill">${routeDuration(route.days)}</span>
-                        ${isMapActive ? '<span class="route-pill route-selected-pill">' + t("routeMapActiveBadge") + '</span>' : ""}
-                    </div>
-                    </div>
-                    <div class="route-cover-copy"><h3 id="route-title-${route.id}">${title}</h3></div>
-                </div>
-                <div class="route-card-content">
-                    <p class="route-card-description">${getLocalizedValue(route.summary)}</p>
-                    <ol class="route-city-trail" aria-label="${t("routeCitiesLabel")}">${cityHtml}</ol>
-                    <div class="route-card-price">
-                        <span>${t("routeCostLabel")}</span>
-                        <strong>${budget.amount}</strong>
-                        <small>${budget.note}</small>
-                    </div>
-                </div>
-                </div>
-                <div class="route-card-side route-side-back" id="route-details-${route.id}"${expanded ? "" : " hidden"}>
-                    <div class="route-back-heading">
-                        <button class="route-action" type="button" data-route-return="${route.id}" aria-controls="route-front-${route.id}">${visualText.flipBack}</button>
-                        <h3 id="route-back-title-${route.id}">${title}</h3>
-                    </div>
-                    <div class="route-back-sections">
-                        <p class="route-back-summary">${getLocalizedValue(route.summary)}</p>
-                        <details class="route-itinerary" data-route-plan="${route.id}" data-route-section="${route.id}:plan"${expandedRouteSections.has(route.id + ":plan") ? " open" : ""}>
-                            <summary>${t("routePlanLabel")}<span class="route-disclosure-icon" aria-hidden="true">+</span></summary>
-                            <ol class="route-itinerary-list">${planHtml}</ol>
-                        </details>
-                        ${[
-                            ["transport", t("routeTransportLabel"), "<p>" + getLocalizedValue(route.transport) + "</p>"],
-                            ["places", t("routeHighlightsLabel"), "<ul>" + placeHtml + "</ul>"],
-                            ["advice", t("routeAdviceLabel"), "<ul>" + adviceHtml + "</ul>"]
-                        ].map(([key, label, content]) => '<details class="route-itinerary" data-route-section="' + route.id + ':' + key + '"' + (expandedRouteSections.has(route.id + ':' + key) ? ' open' : '') + '><summary>' + label + '<span class="route-disclosure-icon" aria-hidden="true">+</span></summary><div class="route-back-detail-copy">' + content + '</div></details>').join("")}
-                    </div>
-                </div>
-                <div class="route-card-content route-card-footer">
-                    <div class="route-card-actions">
-                        <button class="route-action route-action-primary" type="button" data-route-details="${route.id}" aria-controls="route-details-${route.id}" aria-expanded="${expanded}">${expanded ? visualText.flipBack : visualText.flipOpen}</button>
-                        <button class="route-action route-map-btn" type="button" data-route-map="${route.id}" aria-pressed="${isMapActive}">${t(isMapActive ? "routeClearMapBtn" : "routeMapBtn")}</button>
-                        <button class="route-action route-action-quiet" type="button" data-route-tips="${route.id}" aria-controls="route-details-${route.id}">${visualText.tips}</button>
-                        <button class="route-action route-action-quiet" type="button" data-route-budget="${route.id}" aria-describedby="route-budget-hint-${route.id}">${visualText.budget}</button>
-                        <span class="route-budget-hint" id="route-budget-hint-${route.id}">${visualText.budgetHint}</span>
-                    </div>
-                </div>
-            </article>`;
-    }).join("");
-    grid.querySelectorAll("[data-route-details]").forEach(function (button) {
-        button.addEventListener("click", function () {
-            const id = button.dataset.routeDetails;
-            showRouteSide(button.closest("[data-route-card]"), !expandedRouteIds.has(id));
-        });
-    });
-    grid.querySelectorAll("[data-route-return]").forEach(function (button) {
-        button.addEventListener("click", function () { showRouteSide(button.closest("[data-route-card]"), false); });
-    });
-    grid.querySelectorAll("[data-route-tips]").forEach(function (button) {
-        button.addEventListener("click", function () {
-            const card = button.closest("[data-route-card]");
-            const id = button.dataset.routeTips;
-            ["plan", "advice"].forEach(function (section) {
-                card.querySelector('[data-route-section="' + id + ':' + section + '"]').open = true;
-                expandedRouteSections.add(id + ":" + section);
-            });
-            showRouteSide(card, true);
-        });
-    });
-    grid.querySelectorAll("[data-route-card]").forEach(function (card) {
-        card.addEventListener("keydown", function (event) {
-            if (event.key === "Escape" && card.dataset.routeSide === "back") {
-                event.preventDefault(); event.stopPropagation(); showRouteSide(card, false);
-            }
-        });
-    });
-    grid.querySelectorAll("[data-route-map]").forEach(function (button) {
-        button.addEventListener("click", function () {
-            const id = button.dataset.routeMap;
-            if (activeRouteId === id) clearActiveRouteMap(); else activateRouteOnMap(id);
-        });
-    });
-    grid.querySelectorAll("[data-route-budget]").forEach(function (button) {
-        button.addEventListener("click", function () { openRouteBudget(button.dataset.routeBudget); });
-    });
-}
-
-function initRouteFilters() {
-    const filterButtons = document.querySelectorAll(".route-filter-btn");
-
-    filterButtons.forEach(function (button) {
-        button.setAttribute("aria-pressed", String(button.classList.contains("active")));
-        button.addEventListener("click", function () {
-            currentRouteFilter = button.getAttribute("data-route-filter") || "all";
-
-            filterButtons.forEach(function (item) {
-                item.classList.toggle("active", item === button);
-                item.setAttribute("aria-pressed", String(item === button));
-            });
-
-            renderReadyRoutes();
-        });
+    const visual = routeVisualCopy[getLang()] || routeVisualCopy.ru;
+    readyRoutesView = window.JSGTravelView.mountReadyRoutes(root, {
+        language: getLang(), filter: currentRouteFilter, activeRouteId: activeRouteId || null,
+        copy: { cost: t("routeCostLabel"), cities: t("routeCitiesLabel"), active: t("routeMapActiveBadge"),
+            map: t("routeMapBtn"), clear: t("routeClearMapBtn"), plan: t("routePlanLabel"), transport: t("routeTransportLabel"),
+            places: t("routeHighlightsLabel"), advice: t("routeAdviceLabel"), emptyTitle: t("routeEmptyTitle"), emptyText: t("routeEmptyText"), ...visual },
+        filters: ["all", "classic", "culture", "food", "shopping", "nature"].map(id => ({ id, label: t("routeFilter" + id[0].toUpperCase() + id.slice(1)) })),
+        items: readyRoutes.map(route => ({ id: route.id, icon: route.icon, category: route.category, categoryLabel: getRouteCategoryLabel(route.category),
+            title: getLocalizedValue(route.title), summary: getLocalizedValue(route.summary), days: route.days,
+            cover: "assets/images/travel/" + routeCovers[route.id],
+            cities: getRouteCities(route).map(city => routeCityNames[city.id]?.[languageIndex] || city.name),
+            budget: getRouteBudgetPreview(getLocalizedValue(route.budget)), plan: getLocalizedValue(route.plan),
+            transport: getLocalizedValue(route.transport), places: getLocalizedValue(getRoutePlaceGuide(route.id) || route.highlights), advice: getLocalizedValue(route.advice) }))
+    }, {
+        selectFilter(id) { currentRouteFilter = id; renderReadyRoutes(); },
+        selectMap(id) { if (activeRouteId === id) clearActiveRouteMap(); else activateRouteOnMap(id); },
+        openBudget: openRouteBudget
     });
 }
 
@@ -3609,10 +3465,6 @@ function initJapanMap() {
         clearRoute: clearActiveRouteMap,
         chooseFilter: filter => {
             currentRouteFilter = filter;
-            document.querySelectorAll(".route-filter-btn").forEach(button => {
-                button.classList.toggle("active", button.dataset.routeFilter === filter);
-                button.setAttribute("aria-pressed", String(button.dataset.routeFilter === filter));
-            });
             renderReadyRoutes();
         },
         showCity: selectCity,
@@ -3623,10 +3475,6 @@ function initJapanMap() {
             if (!route) return;
             // A filter may exclude the selected route; make its detail card available.
             currentRouteFilter = "all";
-            document.querySelectorAll(".route-filter-btn").forEach(button => {
-                button.classList.toggle("active", button.dataset.routeFilter === "all");
-                button.setAttribute("aria-pressed", String(button.dataset.routeFilter === "all"));
-            });
             renderReadyRoutes();
             const card = document.querySelector(`[data-route-card="${route.id}"]`);
             if (card) { showRouteSide(card, true); card.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" }); }
@@ -3744,7 +3592,6 @@ window.activateRouteOnMap = activateRouteOnMap;
 window.clearActiveRouteMap = clearActiveRouteMap;
 
 initTravelModeCards();
-initRouteFilters();
 renderReadyRoutes();
 initTripBudgetCalculator();
 renderCitySelect();
@@ -3756,10 +3603,10 @@ initJapanMap();
 const recommendedRoute = getRouteById(new URLSearchParams(location.search).get("route"));
 if (recommendedRoute) {
     currentRouteFilter = "all";
-    expandedRouteIds.add(recommendedRoute.id);
     activateTravelMode("routes", { scroll: false });
     activateRouteOnMap(recommendedRoute.id);
     renderReadyRoutes();
     const card = document.querySelector(`[data-route-card="${recommendedRoute.id}"]`);
+    if (card) showRouteSide(card, true);
     (travelMapExplorer ? document.getElementById("travelMapSection") : card)?.scrollIntoView({ block: "start", behavior: "auto" });
 }

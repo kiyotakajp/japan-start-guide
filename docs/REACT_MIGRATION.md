@@ -12,6 +12,30 @@ Status: **in progress, not a whole-site rewrite yet** (reviewed 2026-11-02).
 - TypeScript is strict, including unchecked-index and optional-property checks.
   No `@ts-nocheck`, blanket `any`, or HTML-string wrapper counts as a migrated page.
 
+## Ready-route cards and filters (2026-11-02)
+
+`ReadyRoutes.tsx` now owns the 14 travel cards, six filters, front/back views,
+native itineraries and the explicit currency-converter buttons. The typed binding
+retains open faces and native disclosure state across locale, map and filter
+updates, including toggles whose browser event has not fired yet. Stable cards
+and filter buttons keep their identity/focus; Escape returns to the front, and
+the existing turn animation honours reduced motion. Hidden, disabled, inert,
+detached or retired controls cannot issue map, calculator or converter commands.
+
+`travel.js` only projects the existing catalogue/translations/yen estimate and
+adapts map, filter and calculator effects. Its old card HTML builder, duplicated
+event listeners and two UI-state sets are removed. No second catalogue, budget,
+account store or map engine is introduced. The boundary validates and copies
+bounded records, unique IDs and exact local cover paths; content is rendered as
+text, not HTML. Recommendation links and map-to-details actions use the same
+React state. Full navigation disposes portals; bfcache preserves the live view.
+
+The same travel-only runtime stays under its existing 260 kB raw/85 kB gzip
+guard. Travel browser fixtures reuse compiled VM code but retain isolated windows
+and storage, and unmount both React trees on close. Map rendering, city/place
+selection, the native calculator/form, account flow and page shell still need
+further migration. This is not a sixth fully React-owned page.
+
 ## Travel currency presentation (2026-11-02)
 
 `BudgetCurrency.tsx` owns the budget panel's labels, one display-currency selector,
@@ -30,7 +54,7 @@ back/forward-cache restoration retains the live form instead of disposing it.
 
 `travel-budget-ui.js` is now a compatibility mount only. The travel-only IIFE has
 its own 260 kB raw/85 kB gzip guard and is not included by unrelated pages. The
-travel map, routes, native calculator/form, account save flow and outer page are
+travel map, native calculator/form, account save flow and outer page are
 still legacy; this slice is not a sixth fully React-owned page.
 
 ## Work guide result composition (2026-11-02)
