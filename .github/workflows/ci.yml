@@ -14,14 +14,23 @@ concurrency:
 
 jobs:
   regression:
-    name: ${{ matrix.suite }} tests (Node 22)
+    name: ${{ matrix.label }} tests (Node 22)
     runs-on: ubuntu-latest
-    # Each complete suite gets its own runner and the existing time limit.
+    # Native test shards partition every application file, without filtering tests
+    # or increasing the existing time limit. The aggregate requires all three jobs.
     timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
-        suite: [application, react]
+        include:
+          - suite: application
+            label: application 1/2
+            shard: 1/2
+          - suite: application
+            label: application 2/2
+            shard: 2/2
+          - suite: react
+            label: react
     steps:
       - name: Check out code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -57,7 +66,7 @@ jobs:
 
       - name: Run application tests
         if: matrix.suite == 'application'
-        run: pnpm test
+        run: node --test --test-concurrency=2 --test-shard=${{ matrix.shard }} test/*.test.js
 
       - name: Run React tests
         if: matrix.suite == 'react'
