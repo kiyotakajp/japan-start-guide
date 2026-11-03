@@ -54,6 +54,22 @@ test('invalid and retired tooltip requests create no UI and leave the sibling cu
   const f=fixture(t);assert.equal(f.binding.tooltip('missing'),null);assert.equal(f.binding.tooltip('<img>'),null);let label!:HTMLElement;act(()=>{label=f.binding.tooltip('tokyo')!;});assert.equal(label.textContent,'tokyo');
   act(()=>f.binding.retire());assert.equal(label.textContent,'');assert.equal(f.binding.tooltip('tokyo'),null);assert.equal(f.custom.active(),true);const editor=f.d.getElementById('editor')!;act(()=>assert.equal(f.custom.openEditor(editor,{lat:35,lng:139}),true));assert.ok(editor.querySelector('input'));
 });
+
+test('route badge portals use a direct span text node and the existing document root',t=>{
+  const f=fixture(t);let first!:HTMLElement,second!:HTMLElement;act(()=>{first=f.binding.badge('tokyo')!;second=f.binding.badge('kyoto')!;});assert.equal(first.tagName,'SPAN');assert.equal(first.childElementCount,0);assert.equal(first.textContent,'1');assert.equal(second.textContent,'2');assert.equal(f.binding.badge('tokyo'),first);assert.equal(f.d.querySelectorAll('[data-travel-react-root]').length,1);
+});
+
+test('route badge identity survives renumbering and translation in the canonical projection',t=>{
+  const f=fixture(t);let first!:HTMLElement;act(()=>{first=f.binding.badge('tokyo')!;});const v=packet();v.routes[0]!.cityIds.reverse();v.language='jp';f.refresh(v);assert.equal(f.binding.badge('tokyo'),first);assert.equal(first.textContent,'2');assert.equal(first.childElementCount,0);
+});
+
+test('only cities in the active route can acquire badges and clearing that route empties old contents',t=>{
+  const f=fixture(t);assert.equal(f.binding.badge('nara'),null);assert.equal(f.binding.badge('<img>'),null);let first!:HTMLElement;act(()=>{first=f.binding.badge('tokyo')!;});const v=packet();v.activeRouteId='';f.refresh(v);assert.equal(first.textContent,'');assert.equal(f.binding.badge('tokyo'),null);
+});
+
+test('retired badge hosts stay empty while the independent custom-place editor remains usable',t=>{
+  const f=fixture(t);let first!:HTMLElement;act(()=>{first=f.binding.badge('tokyo')!;});act(()=>f.binding.retire());assert.equal(first.textContent,'');assert.equal(f.binding.badge('tokyo'),null);assert.equal(f.custom.active(),true);act(()=>assert.equal(f.custom.openEditor(f.d.getElementById('editor')!,{lat:35,lng:139}),true));assert.ok(f.d.querySelector('#editor input'));
+});
 test('map panels read a detached text projection without retaining catalogue objects',()=>{
   const raw=packet(),next=readMapPanels(raw)!;assert.deepEqual(next,raw);next.cities[0]!.tags.push('Changed');next.routes[0]!.cityIds.pop();next.copy.all='Changed';
   assert.equal(raw.cities[0]!.tags.length,2);assert.equal(raw.routes[0]!.cityIds.length,2);assert.equal(raw.copy.all,'Map all');

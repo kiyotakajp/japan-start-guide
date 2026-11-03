@@ -111,7 +111,7 @@ test('the compatibility panel extension contains no React runtime and the produc
 test('map editing controls and legacy route banner have one React owner and no duplicated native mutations or listeners', async () => {
   const [host, component, binding] = await Promise.all(['assets/js/travel.js','frontend/travel/MapControls.tsx','frontend/travel/map-panels.ts'].map(file => readFile(file, 'utf8')));
   const adding = host.slice(host.indexOf('function setAddingMode('),host.indexOf('function setPlaceStatus('));
-  const banner = host.slice(host.indexOf('function updateActiveRoutePanel('),host.indexOf('function createRouteNumberIcon('));
+  const start=host.indexOf('function updateActiveRoutePanel('),end=host.indexOf('function clearActiveRouteMap(');assert.ok(start>=0 && end>start);const banner=host.slice(start,end);
   assert.match(adding,/isAddingCustomMarker = isActive/);assert.match(adding,/travelMapExplorer\?\.render/);assert.doesNotMatch(adding,/getElementById|\.disabled|classList/);
   assert.doesNotMatch(banner,/textContent|classList|getElementById/);assert.match(banner,/travelMapExplorer\?\.render/);
   assert.doesNotMatch(host,/addMarkerBtn\.addEventListener|cancelAddMarkerBtn\.addEventListener|clearRouteMapBtn\.addEventListener/);
@@ -206,4 +206,17 @@ test('the map engine compatibility extension has no second framework runtime and
   assert.doesNotMatch(extension,/rendererPackageName|react\.transitional\.element|react-dom-client|Map container is already initialized/);assert.match(extension,/geography\.json/);assert.match(entry,/\.\/travel\/map-engine-entry/);
   assert.equal((source.match(/src="\/react-assets\/assets\/travel-map-engine\.js/g)||[]).length,1);assert.ok(source.indexOf('/react-assets/assets/travel-panels.js')<source.indexOf('/react-assets/assets/travel-map-engine.js'));assert.ok(source.indexOf('/react-assets/assets/travel-map-engine.js')<source.indexOf('assets/js/travel.js'));assert.doesNotMatch(built,/src="\/react-assets\/assets\/travel-map-engine\.js/);
   const all=await measureIslands();assert.ok(all.travelEngine.bytes<=islandBudgets.travelEngine.bytes);assert.ok(all.travelEngine.gzip<=islandBudgets.travelEngine.gzip);assert.equal(islandBudgets.travelCurrency.bytes,260000);assert.equal(islandBudgets.travelCurrency.gzip,85000);const {pages}=await measureFrontend();assert.ok(pages.travel.bytes<=478000);assert.ok(pages.travel.gzip<=145000);
+});
+
+test('route geometry coordination is typed and its number/label contents belong to React rather than native HTML builders',async()=>{
+  const [host,engine,route,view,binding]=await Promise.all(['assets/js/travel.js','frontend/travel/map-engine.ts','frontend/travel/route-map.ts','frontend/travel/MapPanels.tsx','frontend/travel/map-panels.ts'].map(file=>readFile(file,'utf8')));
+  const start=host.indexOf('function renderActiveRouteOnMap('),end=host.indexOf('function clearActiveRouteMap(');assert.ok(start>=0&&end>start);const adapter=host.slice(start,end);assert.match(adapter,/travelMapExplorer\?\.renderRoute/);assert.doesNotMatch(adapter,/L\.|createElement|textContent|innerHTML|bindTooltip|bindPopup/);assert.doesNotMatch(host,/function createRouteNumberIcon|const tooltip = document\.createElement/);
+  assert.match(engine,/api\.routeLayer\?\.clearLayers\(\)/);assert.match(engine,/renderRouteMap/);assert.match(route,/html:host\.badge!/);assert.match(route,/panels\.badge\(city\.id\)/);assert.match(route,/panels\.tooltip\(city\.id\)/);assert.match(view,/portal\(index\+1,target/);assert.match(binding,/badges\.clear\(\)/);
+  assert.doesNotMatch(route,/innerHTML|textContent|createElement|dangerouslySetInnerHTML|localStorage|fetch\(|createRoot|setTimeout/);assert.match(route,/maxZoom:7/);assert.match(route,/dashArray:'10 8'/);
+});
+
+test('route drawing uses the existing map engine extension and root without a second framework or increased ceilings',async()=>{
+  const [extension,source,tree]=await Promise.all(['dist/client/assets/travel-map-engine.js','travel.html','frontend/travel/view-tree.tsx'].map(file=>readFile(file,'utf8')));
+  assert.doesNotMatch(extension,/rendererPackageName|react\.transitional\.element|react-dom-client|Map container is already initialized/);assert.match(extension,/route-map-number-marker/);assert.equal((source.match(/src="\/react-assets\/assets\/travel-map-engine\.js/g)||[]).length,1);assert.equal((tree.match(/createRoot\(host\)/g)||[]).length,1);
+  const all=await measureIslands();assert.equal(islandBudgets.travelEngine.bytes,25000);assert.equal(islandBudgets.travelEngine.gzip,10000);assert.ok(all.travelEngine.bytes<=25000);assert.ok(all.travelEngine.gzip<=10000);const {pages}=await measureFrontend();assert.ok(pages.travel.bytes<=478000);assert.ok(pages.travel.gzip<=145000);
 });

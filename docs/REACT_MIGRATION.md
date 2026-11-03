@@ -1199,6 +1199,33 @@ Travel is still a hybrid page: native map initialization, route/custom-marker
 coordination and the wider shell remain to migrate. This is not whole-site
 completion.
 
+## Typed route overlay and React numbered markers (2026-11-03)
+
+`route-map.ts` now coordinates the dedicated route layer with the existing
+Leaflet instance and validated engine snapshot. The old route HTML-number builder,
+tooltip text mutation and approximately 100-line renderer in `travel.js` have
+been replaced by a thin `renderRoute` adapter. The existing route layer remains
+an effect port for compatibility, not a second canonical route store.
+
+MapPanels creates retained empty span boundaries for route numbers. React portals
+render their text directly, preserving the original `.route-map-number-marker >
+span` shape, dimensions and CSS without an extra wrapper. Route tooltip text uses
+the existing React city-label boundary. Reordering and translation update retained
+number/label hosts; clearing or retiring the route empties their contents. The
+renderer obtains every required live React host before replacing good geometry.
+Invalid projections and retired owners cannot redraw a route.
+
+Polyline color, opacity, dash pattern, coordinate order, popup ports, labels,
+direction rules and single/multi-city fit behavior are unchanged. Retirement
+clears only the dedicated route layer, not unrelated or saved-place markers.
+Eleven new actual-Leaflet engine cases and four portal cases cover these contracts;
+production ESM also checks the direct span and identity through translation. Two
+new structural checks verify the native renderer is gone and existing runtime,
+root and bundle ceilings are retained. The old banner structural slice now ends
+at the surviving clear-route adapter with explicit bound checks; its assertions
+are unchanged. Map initialization, custom/attraction coordination, route-selection
+effects and the outer/shared shell still remain to migrate.
+
 ## Test resource lifecycle (2026-10-30)
 
 The planner integration suite uses `test/helpers/browser-fixtures.js`: compiled

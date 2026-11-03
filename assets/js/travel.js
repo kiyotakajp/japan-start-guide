@@ -1821,88 +1821,14 @@ function updateActiveRoutePanel() {
     travelMapExplorer?.render();
 }
 
-function createRouteNumberIcon(index) {
-    return L.divIcon({
-        className: "route-map-number-marker",
-        html: `<span>${index + 1}</span>`,
-        iconSize: [34, 34],
-        iconAnchor: [17, 17]
-    });
-}
-
 function renderActiveRouteOnMap(shouldFitBounds) {
-    travelMapExplorer?.render();
-    if (!japanMap || !routeMapLayer) {
-        updateActiveRoutePanel();
-        return;
-    }
-
-    routeMapLayer.clearLayers();
-
-    const route = getRouteById(activeRouteId);
-
-    if (!route) {
-        updateActiveRoutePanel();
-        return;
-    }
-
-    const routeCities = getRouteCities(route);
-    const coords = routeCities.map(function (city) {
-        return [city.lat, city.lng];
-    });
-
-    if (coords.length < 1) {
-        updateActiveRoutePanel();
-        return;
-    }
-
-    if (coords.length > 1) {
-        L.polyline(coords, {
-            color: "#8076e8",
-            weight: 4,
-            opacity: 0.88,
-            dashArray: "10 8",
-            lineCap: "round",
-            lineJoin: "round"
-        }).addTo(routeMapLayer);
-    }
-
-    routeCities.forEach(function (city, index) {
-        const cityLabel = routeCityNames[city.id]?.[["ru", "en", "jp"].indexOf(getLang())] || city.name;
-        const marker = L.marker([city.lat, city.lng], {
-            icon: createRouteNumberIcon(index),
-            title: `${index + 1}. ${cityLabel}`,
-            alt: `${index + 1}. ${cityLabel}`,
-            zIndexOffset: 900
-        });
-        const tooltip = document.createElement("span");
-        tooltip.textContent = cityLabel;
-        marker.bindTooltip(tooltip, { permanent: japanMap.getZoom() >= 6, direction: city.id === "osaka" ? "left" : city.id === "nara" ? "bottom" : "top", offset: [0, -8], className: "tm-city-label" });
-
-        marker.bindPopup(travelMapExplorer?.popup("route", city.id) || document.createElement("div"));
-
-        marker.addTo(routeMapLayer);
-    });
-
-    updateActiveRoutePanel();
-
-    if (shouldFitBounds && coords.length > 1) {
-        const bounds = L.latLngBounds(coords);
-        japanMap.fitBounds(bounds, {
-            padding: [36, 36],
-            maxZoom: 7
-        });
-    } else if (shouldFitBounds && coords.length === 1) {
-        japanMap.setView(coords[0], 10);
-    }
+    travelMapExplorer?.renderRoute(Boolean(shouldFitBounds));
 }
 
 function clearActiveRouteMap() {
     activeRouteId = "";
 
-    if (routeMapLayer) {
-        routeMapLayer.clearLayers();
-    }
+    travelMapExplorer?.renderRoute(false);
 
     updateActiveRoutePanel();
     renderReadyRoutes();
@@ -2483,6 +2409,7 @@ function attachTravelMapExplorer() {
             popupFavorite: t("mapFavorite"), popupNone: t("mapNoStatus"), popupButtonVisited: t("mapBtnVisited"), popupButtonWant: t("mapBtnWant"), popupButtonFavorite: t("mapBtnFavorite"),
             addMarker: t("addMarkerBtn"), cancelMarker: t("cancelAddMarkerBtn"), activeRouteText: t("activeRouteText"), clearRoute: t("routeClearMapBtn") }),
         markers: mapMarkers,
+        routeLayer: routeMapLayer,
         chooseRoute: activateRouteOnMap,
         clearRoute: clearActiveRouteMap,
         chooseFilter: filter => {

@@ -41,5 +41,7 @@ export function renderMapPanels(React: { createElement: typeof createElement }, 
     </li>)}</ol>
   ], targets.itinerary, 'map-itinerary'), ...[...state.labels].flatMap(([id,target])=>{
     const city=v.cities.find(city=>city.id===id);return city?[portal(city.name,target,`map-label:${id}`)]:[];
+  }), ...[...state.badges].flatMap(([id,target])=>{
+    const index=route?.cityIds.indexOf(id)??-1;return index>=0?[portal(index+1,target,`map-route-number:${id}`)]:[];
   }), ...renderMapPopups(React,portal,state), ...renderMapControls(React,portal,state)];
 }

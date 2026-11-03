@@ -26,9 +26,10 @@ export type MapPopupKind = 'city' | 'route' | 'place';
 export interface MapPopupTarget { kind: MapPopupKind; cityId: string; index: number; target: HTMLElement }
 export interface MapPanelsBinding { refresh: (raw: unknown) => boolean; active: () => boolean; retire: () => void;
   tooltip: (cityId:string) => HTMLElement | null;
+  badge: (cityId:string) => HTMLElement | null;
   popup: (kind: MapPopupKind, cityId: string, index?: number) => HTMLElement | null }
 export interface MapPanelsPresentation { view: MapPanelsView; targets: MapPanelsTargets; focusedCity: string; popups: ReadonlyMap<string, MapPopupTarget>;
-  labels:ReadonlyMap<string,HTMLElement>;
+  labels:ReadonlyMap<string,HTMLElement>;badges:ReadonlyMap<string,HTMLElement>;
   act: (action: MapPanelAction, id: string, source: HTMLElement) => void;
   popupAction: (action: 'select' | PlaceStatus, popup: MapPopupTarget, source: HTMLElement) => void }
 type Compose = (root: HTMLElement, draw: TravelPanelDrawing, prepare: () => void) => TravelPanelComposition | null;
@@ -72,6 +73,7 @@ export function bindMapPanels(root: HTMLElement, targets: MapPanelsTargets, raw:
   let composition: TravelPanelComposition | null = null;
   const popups = new Map<string,MapPopupTarget>();
   const labels = new Map<string,HTMLElement>();
+  const badges = new Map<string,HTMLElement>();
   const active = () => !disposed && root.isConnected && root.closest('.map-section') === section && scope.closest('.map-section')===section
     && nodes.every(node => node.isConnected && section.contains(node)) && (composition?.active() ?? true);
   const act: MapPanelsPresentation['act'] = (action, id, source) => {
@@ -101,7 +103,7 @@ export function bindMapPanels(root: HTMLElement, targets: MapPanelsTargets, raw:
     else if (popup.kind==='city' && isPlaceStatus(action)) ports.setStatus(popup.cityId,action);
   };
   // Do not clear good/native hosts until the existing cohort has accepted this view slot.
-  composition = compose(root, (h, portal) => active() ? renderMapPanels({ createElement: h }, portal, { view: view!, targets: hosts, focusedCity, popups, labels, act, popupAction }) : null,
+  composition = compose(root, (h, portal) => active() ? renderMapPanels({ createElement: h }, portal, { view: view!, targets: hosts, focusedCity, popups, labels, badges, act, popupAction }) : null,
     () => { for (const node of nodes) node.replaceChildren(); paintControls(); });
   if (!composition) return null;
   for (const node of nodes) node.dataset.summaryRoot = '';
@@ -113,6 +115,7 @@ export function bindMapPanels(root: HTMLElement, targets: MapPanelsTargets, raw:
       paintControls();
       for (const [key,popup] of popups) if (!knownPopup(popup)) popups.delete(key);
       for (const id of labels.keys()) if (!next.cities.some(city=>city.id===id)) labels.delete(id);
+      for (const id of badges.keys()) if (!route?.cityIds.includes(id)) badges.delete(id);
       if (!next.cities.some(city => city.id === focusedCity) || (route && !route.cityIds.includes(focusedCity))) focusedCity = '';
       return composition!.refresh();
     },
@@ -129,6 +132,11 @@ export function bindMapPanels(root: HTMLElement, targets: MapPanelsTargets, raw:
       const previous=labels.get(cityId);if(previous)return previous;
       const target=root.ownerDocument.createElement('span');target.dataset.travelMapOwned='';target.dataset.summaryRoot='';labels.set(cityId,target);composition!.refresh();return target;
     },
-    retire() { if (disposed) return; disposed = true; popups.clear();labels.clear();composition!.retire(); },
+    badge(cityId) {
+      if(!active() || !view!.routes.find(route=>route.id===view!.activeRouteId)?.cityIds.includes(cityId))return null;
+      const previous=badges.get(cityId);if(previous)return previous;
+      const target=root.ownerDocument.createElement('span');target.dataset.travelMapOwned='';target.dataset.summaryRoot='';badges.set(cityId,target);composition!.refresh();return target;
+    },
+    retire() { if (disposed) return; disposed = true; popups.clear();labels.clear();badges.clear();composition!.retire(); },
   };
 }

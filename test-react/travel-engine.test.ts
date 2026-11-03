@@ -6,7 +6,7 @@ import { runInContext } from 'node:vm';
 import { createHash } from 'node:crypto';
 import { act } from 'react';
 import { JSDOM } from 'jsdom';
-import type { Map,Marker,GeoJSON,Path } from 'leaflet';
+import type { Map,Marker,GeoJSON,Path,Polyline } from 'leaflet';
 import { attachTravelMap } from '../frontend/travel/map-engine';
 import type { MapEngineWindow,MapEngineApi,MapEngineBinding } from '../frontend/travel/map-engine';
 import { readEngineState,projectMapEngine } from '../frontend/travel/map-engine-model';
@@ -38,9 +38,10 @@ function fixture(t:TestContext,options:{initial?:EngineState;map?:boolean;attach
   runInContext(leafletSource,dom.getInternalVMContext());const L=(w as unknown as {L:typeof import('leaflet')}).L;Object.defineProperty(L.Browser,'svg',{value:true,configurable:true});
   const root=d.getElementById('customPlacesList')!;d.getElementById('travelMapSection')!.classList.remove('hidden-content');
   const map=options.map===false?null:L.map(d.getElementById('japanMap')!,{zoomControl:false,attributionControl:false}).setView([37.5,137.5],5);
+  const routeLayer=map?L.layerGroup().addTo(map):null;
   const markers:Record<string,Marker>={};if(map)for(const city of state().cities)markers[city.id]=L.marker([city.lat,city.lng]).addTo(map);
   let raw:unknown=options.initial||state(),binding:MapEngineBinding|null=null,removed=false;map?.on('unload',()=>{removed=true;});
-  const api:MapEngineApi={getState:()=>raw,getPopupCopy:popup,markers,
+  const api:MapEngineApi={getState:()=>raw,getPopupCopy:popup,markers,routeLayer,
     chooseRoute:id=>{actions.push('route:'+id);(raw as EngineState).activeRouteId=id;binding?.render();},clearRoute:()=>{actions.push('clear');(raw as EngineState).activeRouteId='';binding?.render();},
     chooseFilter:id=>{actions.push('filter:'+id);(raw as EngineState).filter=id as EngineState['filter'];binding?.render();},showCity:id=>actions.push('city:'+id),setStatus:(id,status)=>{actions.push('status:'+id+':'+status);(raw as EngineState).statuses[id]=status;binding?.render();},addMarker:()=>actions.push('add'),cancelMarker:()=>actions.push('cancel'),
     getPlaces:()=>[{name:'A place',description:{en:'A full description'},rating:5,tags:{en:['Tag']}}],showBudget:id=>actions.push('budget:'+id),showRouteDetails:id=>actions.push('details:'+id)};
@@ -50,7 +51,7 @@ function fixture(t:TestContext,options:{initial?:EngineState;map?:boolean;attach
   options.setup?.(w,d,map);
   const attach=(value:Map|null=map)=>{act(()=>{binding=attachTravelMap(value,api,host);});return binding!;};if(options.attach!==false)assert.ok(attach().active());
   t.after(async()=>{act(()=>{binding?.destroy();if(!removed)map?.remove();runtime.unmountCustomPlaces(root);});await new Promise(setImmediate);assert.deepEqual(errors,[]);assert.equal(w.localStorage.getItem('customJapanPlaces'),'keep-map-records');w.close();for(const{key,descriptor}of globals.reverse()){if(descriptor)Object.defineProperty(globalThis,key,descriptor);else Reflect.deleteProperty(globalThis,key);}});
-  return{w,d,L,root,map,markers,host,api,actions,requests,attach,get binding(){return binding!;},get raw(){return raw as EngineState;},setRaw:(value:unknown)=>{raw=value;},render:()=>act(()=>binding!.render())};
+  return{w,d,L,root,map,markers,routeLayer,host,api,actions,requests,attach,get binding(){return binding!;},get raw(){return raw as EngineState;},setRaw:(value:unknown)=>{raw=value;},render:()=>act(()=>binding!.render()),route:(fit=false)=>act(()=>binding!.renderRoute(fit))};
 }
 test('map engine copy and city names are verbatim from the retired controller',()=>{
   assert.equal(createHash('sha256').update(JSON.stringify({copy:mapEngineCopy,names:mapCityNames})).digest('hex'),'9b72c3a1c1a182f0b0aa765dba2c51eb627956563f8d448a9d742860cd186af6');
@@ -137,4 +138,60 @@ test('route and popup actions reach the canonical ports once and never write a s
   const f=fixture(t);await flush();act(()=>f.d.querySelector<HTMLButtonElement>('[data-tm-route="golden-10"]')!.click());assert.deepEqual(f.actions,['route:golden-10']);assert.equal(f.raw.activeRouteId,'golden-10');assert.equal(f.map!.hasLayer(f.markers.tokyo!),false);
   let popup!:HTMLElement;act(()=>{popup=f.binding.popup('city','tokyo')!;});assert.ok(popup);f.d.body.append(popup);const want=popup.querySelector<HTMLButtonElement>('[data-travel-action="set-city-status"][data-status="want"]');assert.ok(want);act(()=>want.click());assert.deepEqual(f.actions,['route:golden-10','status:tokyo:want']);assert.equal(f.raw.statuses.tokyo,'want');
   assert.equal(f.w.localStorage.getItem('customJapanPlaces'),'keep-map-records');
+});
+
+const routeMarkers=(f:ReturnType<typeof fixture>)=>Array.from(f.routeLayer!.getLayers()).filter((layer):layer is Marker=>layer instanceof f.L.Marker);
+
+test('the typed route renderer preserves the original ordered coordinates and dashed line styling',async t=>{
+  const f=fixture(t);await flush();f.raw.activeRouteId='golden-10';f.route();const line=f.routeLayer!.getLayers().find(layer=>layer instanceof f.L.Polyline) as Polyline;
+  assert.ok(line);assert.deepEqual(Array.from(line.getLatLngs() as import('leaflet').LatLng[]).map(point=>[point.lat,point.lng]),[[35.68,139.76],[35.01,135.76]]);
+  for(const[key,value]of Object.entries({color:'#8076e8',weight:4,opacity:0.88,dashArray:'10 8',lineCap:'round',lineJoin:'round'}))assert.equal(line.options[key as keyof typeof line.options],value);
+  assert.deepEqual(routeMarkers(f).map(marker=>marker.options.title),['1. Tokyo','2. Kyoto']);assert.equal(f.requests.length,1);
+});
+
+test('route number icons are direct React text spans, with original dimensions and no nested wrapper or HTML string',async t=>{
+  const f=fixture(t);await flush();f.raw.activeRouteId='golden-10';f.route();const markers=routeMarkers(f);assert.equal(markers.length,2);
+  for(const[ index,marker]of markers.entries()){const icon=marker.options.icon as import('leaflet').DivIcon,span=icon.options.html as HTMLElement;assert.equal(span.tagName,'SPAN');assert.equal(span.textContent,String(index+1));assert.equal(span.children.length,0);assert.equal(marker.getElement()!.firstElementChild,span);assert.equal(marker.getElement()!.classList.contains('route-map-number-marker'),true);assert.deepEqual([...icon.options.iconSize as [number,number]],[34,34]);assert.equal(marker.options.zIndexOffset,900);}
+  assert.equal(f.d.querySelectorAll('[data-travel-react-root]').length,1);
+});
+
+test('route translation keeps React number and label hosts while escaping hostile city labels',async t=>{
+  const f=fixture(t);await flush();f.raw.activeRouteId='golden-10';f.route();const first=routeMarkers(f)[0]!,badge=first.getElement()!.firstElementChild,label=first.getTooltip()!.getContent();
+  f.raw.language='jp';f.route();assert.equal(routeMarkers(f)[0]!.getElement()!.firstElementChild,badge);assert.equal(routeMarkers(f)[0]!.getTooltip()!.getContent(),label);assert.equal((label as HTMLElement).textContent,'東京');assert.equal(routeMarkers(f)[0]!.options.title,'1. 東京');
+  f.raw.language='en';f.raw.cities[0]!.name='<img src=x onerror=bad()>';f.route();assert.equal((label as HTMLElement).textContent,'<img src=x onerror=bad()>');assert.equal((label as HTMLElement).querySelector('img'),null);assert.equal((badge as HTMLElement).textContent,'1');
+});
+
+test('route reordering renumbers retained React boundary hosts instead of storing a second route order',async t=>{
+  const f=fixture(t);await flush();f.raw.activeRouteId='golden-10';f.route();const tokyo=routeMarkers(f)[0]!.getElement()!.firstElementChild;
+  f.raw.routes[0]!.cityIds.reverse();f.route();const markers=routeMarkers(f);assert.equal(markers[1]!.getElement()!.firstElementChild,tokyo);assert.equal(tokyo!.textContent,'2');assert.deepEqual(markers.map(marker=>marker.options.title),['1. Kyoto','2. Tokyo']);
+});
+
+test('a multi-city fit uses the original padding and maximum zoom without changing the canonical route',async t=>{
+  const f=fixture(t);await flush();let fits=0,options:import('leaflet').FitBoundsOptions|undefined;const original=f.map!.fitBounds.bind(f.map);f.map!.fitBounds=(bounds,next)=>{fits++;options=next;return original(bounds,next);};
+  f.raw.activeRouteId='golden-10';f.route(true);assert.equal(fits,1);assert.deepEqual(options,{padding:[36,36],maxZoom:7});assert.equal(f.raw.activeRouteId,'golden-10');assert.ok(f.map!.getZoom()<=7);assert.deepEqual(f.actions,[]);
+});
+
+test('a single-city route fits that city at zoom ten and never invents a connecting line',async t=>{
+  const f=fixture(t);await flush();f.raw.activeRouteId='golden-10';f.raw.routes[0]!.cityIds=['kyoto'];f.route(true);assert.equal(f.map!.getZoom(),10);assert.equal(f.map!.getCenter().lat,35.01);assert.equal(f.map!.getCenter().lng,135.76);assert.equal(f.routeLayer!.getLayers().length,1);assert.equal(routeMarkers(f)[0]!.options.title,'1. Kyoto');
+});
+
+test('clearing the canonical route removes geometry and number contents but restores ordinary city markers',async t=>{
+  const f=fixture(t);await flush();f.raw.activeRouteId='golden-10';f.route();const badge=routeMarkers(f)[0]!.getElement()!.firstElementChild!;f.raw.activeRouteId='';f.route();assert.equal(f.routeLayer!.getLayers().length,0);assert.equal(badge.textContent,'');assert.equal(f.map!.hasLayer(f.markers.tokyo!),true);assert.equal(f.map!.hasLayer(f.markers.kyoto!),true);assert.deepEqual(f.actions,[]);
+});
+
+test('invalid route refresh leaves the last good geometry and viewport intact and can recover',async t=>{
+  const f=fixture(t);await flush();f.raw.activeRouteId='golden-10';f.route();const marker=routeMarkers(f)[0]!,zoom=f.map!.getZoom();f.setRaw({...f.raw,adding:'bad'});f.route(true);assert.equal(routeMarkers(f)[0],marker);assert.equal(f.map!.getZoom(),zoom);
+  const repaired=state();repaired.activeRouteId='golden-10';repaired.language='jp';f.setRaw(repaired);f.route();assert.equal(routeMarkers(f)[0]!.options.title,'1. 東京');
+});
+
+test('engine retirement clears only its dedicated route layer and cannot recreate route or badge UI',async t=>{
+  const f=fixture(t);await flush();const unrelated=f.L.marker([34,136]).addTo(f.map!);f.raw.activeRouteId='golden-10';f.route();const badge=routeMarkers(f)[0]!.getElement()!.firstElementChild!;act(()=>f.binding.destroy());assert.equal(f.routeLayer!.getLayers().length,0);assert.equal(badge.textContent,'');assert.equal(f.map!.hasLayer(unrelated),true);f.route(true);assert.equal(f.routeLayer!.getLayers().length,0);assert.equal(f.binding.active(),false);
+});
+
+test('a route layer not owned by the supplied Leaflet map is rejected before any host or network mutation',t=>{
+  const f=fixture(t,{attach:false});f.api.routeLayer=f.L.layerGroup();const before=f.d.getElementById('travelMapChoices')!.innerHTML;assert.equal(f.attach().active(),false);assert.equal(f.requests.length,0);assert.equal(f.d.getElementById('travelMapChoices')!.innerHTML,before);
+});
+
+test('route drawing without Leaflet remains a real panel-only fallback and never requests geography',async t=>{
+  const f=fixture(t,{map:false});await flush();f.raw.activeRouteId='golden-10';f.route(true);assert.equal(f.binding.active(),true);assert.equal(f.requests.length,0);assert.equal(f.routeLayer,null);assert.equal(f.d.querySelector('[data-tm-route="golden-10"]')!.getAttribute('aria-pressed'),'true');assert.equal(f.d.querySelector('.route-map-number-marker'),null);
 });
