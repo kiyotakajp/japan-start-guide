@@ -1266,6 +1266,29 @@ saved formats and owner-only settings are unchanged. The native bootstrap,
 canonical catalogue projections and wider/static/shared shell still require
 migration; whole-site completion is not claimed.
 
+## Typed migration runner and bounded startup connection recovery (2026-11-03)
+
+Render deployment `dep-dbkpgabbc2fs73854n9g` built its Docker image but exited
+at the initial `pool.connect()` before any migration SQL, with pg-pool's
+`Connection terminated due to connection timeout`. Its automatic restart
+connected successfully, but the deployment had already been marked failed.
+
+`server/typed/migrate.ts` now owns the existing sorted migration/transaction/
+advisory-lock flow; `server/migrate.js` retains the same public export and CLI.
+Only acquiring the initial client retries recognized temporary connection
+errors: four attempts maximum, with 1/2/4-second waits and the unchanged
+5-second per-acquisition pool timeout. Exhaustion propagates the final error.
+Authentication, TLS, unknown and SQL errors are not retried; every nested cause
+must also be recognized. Retry warnings contain only attempt/delay metadata.
+Migration statements and transactions are never automatically replayed.
+
+Twenty-three added tests cover the exact Render error/cause, recognized and
+fatal codes, bounded retries, error identity, safe logging, sorted filenames,
+unchanged SQL, single transaction execution, rollback, unlock and client release.
+No SQL migration, database URL, pool size, TLS policy, authentication setting,
+account writer or frontend bundle budget changed. This fixes startup resilience;
+it does not claim that the remaining hybrid pages have been fully migrated.
+
 ## Test resource lifecycle (2026-10-30)
 
 The planner integration suite uses `test/helpers/browser-fixtures.js`: compiled
