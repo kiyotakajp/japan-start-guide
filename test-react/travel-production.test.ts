@@ -81,6 +81,10 @@ test('the real production ESM graph boots once with existing drafts, map, transl
   const save=d.getElementById('tripSaveAccountBtn') as HTMLButtonElement;assert.ok(save);assert.match(save.textContent!,/マイページ/);save.click();await new Promise(setImmediate);
   assert.equal(d.querySelector('.trip-save-dialog'),null);assert.equal(d.querySelector('.tb-account-save a')!.getAttribute('href'),'account.html?continue=trip');
   app.changeLanguage('en');assert.equal(d.getElementById('tripSaveAccountBtn'),save);assert.equal(d.activeElement,save);assert.match(d.querySelector('.tb-account-save [role="status"]')!.textContent!,/Sign in/);
+  const hero=d.querySelector<HTMLAnchorElement>('.tl-hero a[href="#tripBudgetCalculator"]')!,poster=d.querySelector<HTMLImageElement>('[data-travel-video-poster]')!;
+  hero.focus();app.changeLanguage('jp');assert.equal(d.activeElement,hero);assert.equal(d.querySelector('[data-travel-video-poster]'),poster);assert.match(d.getElementById('travelLandingTitle')!.textContent!,/日本旅/);assert.equal(people.value,'2');
+  d.querySelector<HTMLAnchorElement>('[data-travel-build-link]')!.click();assert.equal(d.getElementById('buildTripSection')!.classList.contains('hidden-content'),false);
+  d.querySelector<HTMLAnchorElement>('.tl-shortcuts a[href="#readyRoutes"]')!.click();assert.equal(d.getElementById('readyRoutes')!.classList.contains('hidden-content'),false);
   const before=calculator.snapshot(),api=scope.JSGTravelView;await import(url);assert.equal(scope.JSGTravelView,api);assert.deepEqual(calculator.snapshot(),before);
   assert.equal(d.querySelector('[data-travel-react-root]'),tree);assert.equal(d.querySelectorAll('[data-travel-react-root]').length,1);
   assert.equal(w.localStorage.getItem('customJapanPlaces'),saved);assert.equal(requests.filter(path=>path==='/map-assets/geography.json').length,1);assert.deepEqual(errors,[]);

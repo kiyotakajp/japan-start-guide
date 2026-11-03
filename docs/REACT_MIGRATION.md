@@ -1109,6 +1109,32 @@ picker listeners. Existing school and work-city settings remain independent;
 account/local saved JSON and production access rules are unchanged. The result
 catalogue and wider native result orchestration still need further migration.
 
+## Travel landing presentation (2026-11-03)
+
+`TravelLanding.tsx` now owns the hero content/actions, planning heading, both mode
+card bodies, author-video preview/caption and six shortcuts. `landing-copy.ts`
+retains the exact original three-language presentation copy; shared navigation
+and planning strings still come from the existing dictionary, not a second one.
+`travel-landing.js` is now only a mount adapter. Image load/error handling and
+build-hash/shortcut effects are typed, guarded and retired with the shared tree.
+
+The six retained section/button shells are deliberate integration ports: native
+mode buttons keep their identity, active/expanded attributes and original map
+handlers. Only their children belong to React. The shortcuts shell's aria-label
+is a typed boundary effect. Existing native mode/map orchestration still needs
+migration; this is not a claim of a sixth fully React page. No CSS, destination,
+photo, video, catalogue, calculation, saved format or account API changed.
+
+The no-runtime compatibility extension borrows the same renderer/factories; the
+production entry consumes it without loading a second React runtime. Sixteen
+new view cases cover copy parity, focus/identity, retained mode events, guarded
+shortcut/hash actions, sticky poster fallback, bfcache, independent retirement,
+invalid snapshots and text escaping. Actual ESM integration exercises the hero,
+locale changes and both shortcut handoffs with the existing calculator draft.
+Initial handoff also retains the exact focused shortcut when two links share
+one destination, and a captured valid dictionary is painted without a second
+potentially failing read after removing the static children.
+
 ## Test resource lifecycle (2026-10-30)
 
 The planner integration suite uses `test/helpers/browser-fixtures.js`: compiled

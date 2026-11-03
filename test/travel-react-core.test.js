@@ -164,3 +164,17 @@ test('the account extension has no second React runtime, preserves existing size
   assert.equal((source.match(/src="\/react-assets\/assets\/travel-account-view\.js/g)||[]).length,1);assert.doesNotMatch(built,/src="\/react-assets\/assets\/travel-account-view\.js/);
   const result=(await measureIslands()).travelAccount,budget=islandBudgets.travelAccount;assert.ok(result.bytes<=budget.bytes);assert.ok(result.gzip<=budget.gzip);
 });
+
+test('landing presentation uses typed React portals instead of native text/image mutation and listeners',async()=>{
+  const [bridge,view,binding]=await Promise.all(['assets/js/travel-landing.js','frontend/travel/TravelLanding.tsx','frontend/travel/landing-binding.ts'].map(file=>readFile(file,'utf8')));
+  assert.match(bridge,/JSGTravelLandingView\.mount/);assert.doesNotMatch(bridge,/textContent|setAttribute|addEventListener|createElement|innerHTML/);
+  assert.match(view,/React\.createPortal/);assert.match(view,/onError=/);assert.match(view,/data-travel-build-link/);assert.match(binding,/runtime\.joinTravelTree/);
+  assert.doesNotMatch(view+binding,/createRoot|hydrateRoot|dangerouslySetInnerHTML|innerHTML|fetch\(|localStorage/);
+});
+
+test('the landing extension borrows the shared runtime and fits its declared compatibility limit',async()=>{
+  const [extension,source,built]=await Promise.all(['dist/client/assets/travel-landing-view.js','travel.html','dist/pages/travel.html'].map(file=>readFile(file,'utf8')));
+  assert.doesNotMatch(extension,/rendererPackageName|react\.transitional\.element|react-dom-client/);assert.match(extension,/joinTravelTree/);
+  assert.equal((source.match(/src="\/react-assets\/assets\/travel-landing-view\.js/g)||[]).length,1);assert.doesNotMatch(built,/src="\/react-assets\/assets\/travel-landing-view\.js/);
+  const result=(await measureIslands()).travelLanding,budget=islandBudgets.travelLanding;assert.ok(result.bytes<=budget.bytes);assert.ok(result.gzip<=budget.gzip);
+});
