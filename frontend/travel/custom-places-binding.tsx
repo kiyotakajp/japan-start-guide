@@ -1,0 +1,88 @@
+import { createRoot } from 'react-dom/client';
+import { flushSync } from 'react-dom';
+import { CustomPlaces } from './CustomPlaces';
+import { isPlaceCoordinates, isPlaceStatus, readCustomPlaces } from './custom-places';
+import type { CustomPlaceDraft, PlaceCoordinates, PlaceStatus } from './custom-places';
+
+export interface CustomPlacesPorts {
+  create: (coordinates: PlaceCoordinates, draft: CustomPlaceDraft) => void;
+  focus: (id: string) => void;
+  status: (id: string, status: PlaceStatus) => void;
+  delete: (id: string) => void;
+}
+export interface CustomPlacesBinding {
+  refresh: (raw: unknown) => boolean;
+  popup: (id: string) => HTMLElement | null;
+  openEditor: (target: HTMLElement, coordinates: PlaceCoordinates) => boolean;
+  closeEditor: (target: HTMLElement) => void;
+  saveEditor: (lat: number, lng: number) => boolean;
+  active: () => boolean;
+  retire: () => void;
+}
+const bindings = new WeakMap<HTMLElement, CustomPlacesBinding>(), retired = new WeakSet<HTMLElement>();
+export function mountCustomPlaces(root: HTMLElement, raw: unknown, ports: CustomPlacesPorts): CustomPlacesBinding | null {
+  if (!root.isConnected || retired.has(root)) return null;
+  const initial = readCustomPlaces(raw), win = root.ownerDocument.defaultView;
+  if (!initial || !win || !ports || ['create', 'focus', 'status', 'delete'].some(key => typeof ports[key as keyof CustomPlacesPorts] !== 'function')) return null;
+  const previous = bindings.get(root); if (previous) { previous.refresh(initial); return previous; }
+  const mark = (target: HTMLElement) => { target.dataset.travelCustomOwned = ''; target.dataset.summaryRoot = ''; return target; };
+  mark(root);
+  const reactRoot = createRoot(root), popups = new Map<string, HTMLElement>();
+  let view = initial, disposed = false, saving = false;
+  let editor: { target: HTMLElement; coordinates: PlaceCoordinates } | null = null;
+  const active = () => !disposed && root.isConnected;
+  const known = (id: string) => view.items.some(item => item.id === id);
+  const enabled = (source: HTMLElement) => active() && source.isConnected && !source.matches(':disabled')
+    && !source.closest('[inert],[hidden],fieldset[disabled],.hidden-content')
+    && (root.contains(source) || editor?.target.contains(source) || [...popups.values()].some(target => target.contains(source)));
+  function save(source: HTMLElement): boolean {
+    if (saving || !editor || !enabled(source) || !editor.target.contains(source)) return false;
+    const target = editor.target, name = target.querySelector<HTMLInputElement>('#customPlaceNameInput'),
+      note = target.querySelector<HTMLTextAreaElement>('#customPlaceNoteInput'), status = target.querySelector<HTMLSelectElement>('#customPlaceStatusInput');
+    if (!name || !note || !status || ![name, note, status].every(enabled) || !isPlaceStatus(status.value)) return false;
+    const coordinates = { ...editor.coordinates }, draft = { name: name.value.trim(), note: note.value.trim(), status: status.value };
+    if (draft.name.length > 16000 || draft.note.length > 65536) return false;
+    saving = true;
+    try { ports.create(coordinates, draft); return true; } finally { saving = false; }
+  }
+  function render() {
+    flushSync(() => reactRoot.render(<CustomPlaces view={view} popups={popups} editor={editor} save={save} act={(action, id, source) => {
+      if (!enabled(source) || !known(id)) return;
+      if (action === 'focus') ports.focus(id); else if (action === 'delete') ports.delete(id); else ports.status(id, action);
+    }} />));
+  }
+  function refresh(raw: unknown): boolean {
+    if (!active()) return false;
+    const next = readCustomPlaces(raw); if (!next) return false;
+    view = next;
+    for (const id of popups.keys()) if (!known(id)) popups.delete(id);
+    render(); return true;
+  }
+  function retire() {
+    if (disposed) return; disposed = true; bindings.delete(root); retired.add(root); win!.removeEventListener('pagehide', hide);
+    editor = null; popups.clear(); flushSync(() => reactRoot.unmount());
+  }
+  const hide = (event: PageTransitionEvent) => { if (!event.persisted) retire(); };
+  const binding: CustomPlacesBinding = {
+    refresh, active, retire,
+    popup(id) {
+      if (!active() || !known(id)) return null;
+      let target = popups.get(id);
+      if (!target) { target = mark(root.ownerDocument.createElement('div')); popups.set(id, target); render(); }
+      return target;
+    },
+    openEditor(target, coordinates) {
+      if (!active() || !target || target.ownerDocument !== root.ownerDocument || root.contains(target) || target.contains(root) || [...popups.values()].includes(target) || !isPlaceCoordinates(coordinates)) return false;
+      // Retire a previous editor first: even a reused Leaflet host starts a fresh draft.
+      if (editor) { editor = null; render(); }
+      editor = { target: mark(target), coordinates: { ...coordinates } }; render(); return true;
+    },
+    closeEditor(target) { if (active() && editor?.target === target) { editor = null; render(); } },
+    saveEditor(lat, lng) {
+      if (!editor || editor.coordinates.lat !== lat || editor.coordinates.lng !== lng) return false;
+      const button = editor.target.querySelector<HTMLElement>('[data-travel-action="save-custom-place"]'); return button ? save(button) : false;
+    },
+  };
+  bindings.set(root, binding); win.addEventListener('pagehide', hide); render(); return binding;
+}
+export function unmountCustomPlaces(root: HTMLElement | null): void { if (root) bindings.get(root)?.retire(); }

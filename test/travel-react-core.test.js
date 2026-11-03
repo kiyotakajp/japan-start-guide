@@ -58,3 +58,20 @@ test('city and place JSX replace the legacy builders without copying catalogue d
   assert.match(component, /aria-pressed/); assert.match(binding, /reactRoot\.unmount/);
   assert.match(fixture, /unmountTravelCities/); assert.match(bridge, /clearTimeout\(pendingCityPlaceFocus\)/);
 });
+
+test('custom list, editor and marker popups have one typed React owner and no duplicate storage or document actions', async () => {
+  const [bridge, component, model, binding, fixtures] = await Promise.all([
+    'assets/js/travel.js', 'frontend/travel/CustomPlaces.tsx', 'frontend/travel/custom-places.ts',
+    'frontend/travel/custom-places-binding.tsx', 'test/helpers/study-budget-source.js',
+  ].map(file => readFile(file, 'utf8')));
+  const renderer = bridge.slice(bridge.indexOf('function openCustomPlaceForm('), bridge.indexOf('function cancelCustomPlaceFocus('));
+  assert.match(renderer, /JSGTravelView\.mountCustomPlaces/); assert.match(renderer, /items: customPlaces\.map/);
+  assert.match(renderer, /create: commitCustomPlace/); assert.match(renderer, /\.openEditor\(target, \{ lat, lng \}\)/);
+  assert.doesNotMatch(renderer, /innerHTML|travelEscapeHtml|custom-place-item|map-popup-buttons|customPlaceNameInput/);
+  assert.match(component, /createPortal/); assert.match(component, /aria-pressed/);
+  assert.doesNotMatch(component + model + binding, /innerHTML|dangerouslySetInnerHTML|localStorage|fetch\(|saveItem|removeItem|Date\.now/);
+  assert.equal((binding.match(/createRoot\(/g) || []).length, 1);
+  assert.match(binding, /event\.persisted/); assert.match(binding, /reactRoot\.unmount/); assert.match(fixtures, /unmountCustomPlaces/);
+  const dispatcher = bridge.slice(bridge.indexOf('function handleTravelAction('), bridge.indexOf('document.addEventListener("click"'));
+  assert.doesNotMatch(dispatcher, /custom-place|custom-status/); assert.match(bridge, /clearTimeout\(pendingCustomPlaceFocus\)/);
+});

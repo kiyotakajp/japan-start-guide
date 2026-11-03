@@ -11,7 +11,7 @@ const tick = async () => { for (let i = 0; i < 3; i++) await new Promise(setImme
 async function fixture(t, { fail = false, query = "", setup = () => {} } = {}) {
     const dom = new JSDOM(html, { url: `https://example.test/travel.html${query}`, runScripts: "outside-only", pretendToBeVisual: true });
     const w = dom.window, d = w.document, requests = [], errors = [];
-    t.after(() => { w.JSGTravelView?.unmountTravelCities(d.getElementById("buildTripSection")); w.JSGTravelView?.unmountReadyRoutes(d.getElementById("readyRoutes")); runInContext("japanMap?.remove()", dom.getInternalVMContext()); w.close(); });
+    t.after(() => { w.JSGTravelView?.unmountCustomPlaces(d.getElementById("customPlacesList")); w.JSGTravelView?.unmountTravelCities(d.getElementById("buildTripSection")); w.JSGTravelView?.unmountReadyRoutes(d.getElementById("readyRoutes")); runInContext("japanMap?.remove()", dom.getInternalVMContext()); w.close(); });
     w.matchMedia = () => ({ matches: true, addEventListener() {} });
     w.HTMLElement.prototype.scrollIntoView = function () {};
     w.addEventListener("error", event => errors.push(event.error));
@@ -165,4 +165,77 @@ test('a delayed city-place focus cannot return the map to an old city after sele
     assert.equal(w.eval('japanMap.getZoom()'), 11);
     assert.deepEqual([w.localStorage.getItem('japanPlaceStatuses'), w.localStorage.getItem('customJapanPlaces')], saved);
     assert.deepEqual(errors, []);
+});
+
+test('React custom-place editor retains its draft across languages and saves exactly once through the existing account adapter', async t => {
+    const writes = [], { w, d, saved, errors } = await fixture(t, { setup(window) { window.JapanStartAccount = { saveItem: item => writes.push(JSON.parse(JSON.stringify(item))) }; } });
+    d.querySelector('[data-travel-target="buildTripSection"]').click();
+    d.getElementById('addMarkerBtn').click(); w.eval('japanMap.fire("click", {latlng:{lat:35.5,lng:139.5}})');
+    const name = d.getElementById('customPlaceNameInput'), note = d.getElementById('customPlaceNoteInput'), status = d.getElementById('customPlaceStatusInput');
+    name.value = '  <img src=x>  '; note.value = '  A note\nSecond line  '; status.value = 'favorite'; name.focus();
+    for (const language of ['jp', 'ru', 'en']) {
+        w.appI18n.changeLanguage(language); assert.equal(d.getElementById('customPlaceNameInput'), name);
+        assert.equal(name.value, '  <img src=x>  '); assert.equal(status.value, 'favorite'); assert.equal(d.activeElement, name);
+        assert.equal(w.localStorage.getItem('customJapanPlaces'), saved[1]); assert.equal(writes.length, 0);
+    }
+    const button = d.querySelector('[data-travel-action="save-custom-place"]'); button.click(); button.click();
+    const places = JSON.parse(w.localStorage.getItem('customJapanPlaces'));
+    assert.equal(places.length, 2); assert.deepEqual(places[0], JSON.parse(saved[1])[0]);
+    assert.equal(places[1].name, '<img src=x>'); assert.equal(places[1].note, 'A note\nSecond line');
+    assert.equal(places[1].status, 'favorite'); assert.equal(places[1].lat, 35.5); assert.equal(places[1].lng, 139.5);
+    assert.equal(writes.length, 1); assert.equal(writes[0].itemKey, places[1].id);
+    assert.equal(writes[0].title, '<img src=x>'); assert.deepEqual(writes[0].metadata, { note: 'A note\nSecond line', status: 'favorite', lat: 35.5, lng: 139.5 });
+    assert.equal(d.querySelector('#customPlacesList img'), null); assert.equal(d.getElementById('customPlaceNameInput'), null);
+    assert.equal(d.getElementById('addMarkerBtn').disabled, false); assert.equal(w.eval('isAddingCustomMarker'), false);
+    assert.deepEqual(errors, []);
+});
+
+test('React custom popups update in place, localize defaults, and delete only the explicit chosen saved record', async t => {
+    const writes = [], removes = [], { w, d, saved, errors } = await fixture(t, { setup(window) {
+        window.JapanStartAccount = { saveItem: item => writes.push(JSON.parse(JSON.stringify(item))), removeItem: (...args) => removes.push(args) };
+    } });
+    d.querySelector('[data-travel-target="buildTripSection"]').click();
+    w.eval('customMarkers["kept-place"].openPopup()');
+    const popup = w.eval('customMarkers["kept-place"].getPopup().getContent()');
+    const button = popup.querySelector('[data-status="visited"]'); button.click();
+    assert.equal(writes.length, 1); assert.equal(JSON.parse(w.localStorage.getItem('customJapanPlaces'))[0].status, 'visited');
+    assert.equal(w.eval('customMarkers["kept-place"].getPopup().getContent()'), popup); assert.equal(popup.querySelector('[data-status="visited"]'), button);
+    w.appI18n.changeLanguage('jp'); assert.doesNotMatch(popup.textContent, /[А-Яа-яЁё]/);
+    assert.equal(w.eval('customMarkers["kept-place"].getPopup().getContent()'), popup); assert.equal(writes.length, 1);
+    d.getElementById('addMarkerBtn').click(); w.eval('japanMap.fire("click", {latlng:{lat:35,lng:139}})');
+    d.querySelector('[data-travel-action="save-custom-place"]').click();
+    const places = JSON.parse(w.localStorage.getItem('customJapanPlaces')); assert.equal(places[1].name, '__custom_default__');
+    w.appI18n.changeLanguage('ru'); assert.match(d.getElementById('customPlacesList').textContent, /Мо[её] место/);
+    const deleteButton = [...d.querySelectorAll('#customPlacesList [data-travel-action="delete-custom-place"]')].find(b => b.dataset.placeId === places[1].id);
+    deleteButton.click(); deleteButton.click(); assert.deepEqual(removes, [['place', places[1].id]]);
+    assert.deepEqual(JSON.parse(w.localStorage.getItem('customJapanPlaces')), [{ ...JSON.parse(saved[1])[0], status: 'visited' }]);
+    assert.equal(writes.length, 2); assert.equal(w.localStorage.getItem('japanPlaceStatuses'), saved[0]); assert.deepEqual(errors, []);
+});
+
+test('two custom places created in the same millisecond get distinct compatible IDs; cancel and invalid coordinates never save', async t => {
+    const { w, d, saved, errors } = await fixture(t); d.querySelector('[data-travel-target="buildTripSection"]').click();
+    w.Date.now = () => 123456;
+    for (let i = 0; i < 2; i++) { d.getElementById('addMarkerBtn').click(); w.eval(`japanMap.fire("click", {latlng:{lat:35,lng:${139+i}}})`);
+        d.getElementById('customPlaceNameInput').value = `Place ${i}`; d.querySelector('[data-travel-action="save-custom-place"]').click(); }
+    const places = JSON.parse(w.localStorage.getItem('customJapanPlaces')); assert.equal(places.length, 3);
+    assert.deepEqual(places.slice(1).map(p => p.id), ['custom_123456', 'custom_123456_']);
+    const before = w.localStorage.getItem('customJapanPlaces');
+    d.getElementById('addMarkerBtn').click(); w.eval('japanMap.fire("click", {latlng:{lat:NaN,lng:139}})');
+    assert.equal(d.getElementById('customPlaceNameInput'), null); assert.equal(w.saveCustomPlace(NaN, 139), false);
+    w.eval('japanMap.fire("click", {latlng:{lat:35,lng:139}})'); d.getElementById('customPlaceNameInput').value = 'Cancelled';
+    const oldButton = d.querySelector('[data-travel-action="save-custom-place"]'); d.getElementById('cancelAddMarkerBtn').click(); oldButton.click();
+    assert.equal(d.getElementById('customPlaceNameInput'), null); assert.equal(w.localStorage.getItem('customJapanPlaces'), before);
+    assert.deepEqual(places[0], JSON.parse(saved[1])[0]); assert.deepEqual(errors, []);
+});
+
+test('delayed custom-place focus and retired compatibility callbacks cannot act after delete, city change or unmount', async t => {
+    const { w, d, saved, errors } = await fixture(t), pause = () => new Promise(resolve => setTimeout(resolve, 560));
+    d.querySelector('[data-travel-target="buildTripSection"]').click();
+    d.querySelector('[data-travel-action="focus-custom-place"]').click(); w.selectCity('kyoto'); await pause();
+    assert.equal(w.eval('japanMap.getZoom()'), 11); assert.ok(Math.abs(w.eval('japanMap.getCenter().lat') - 35.0116) < 0.01);
+    d.querySelector('[data-travel-action="focus-custom-place"]').click();
+    w.JSGTravelView.unmountCustomPlaces(d.getElementById('customPlacesList')); await pause();
+    w.deleteCustomPlace('kept-place'); w.setCustomPlaceStatus('kept-place', 'visited'); w.focusCustomPlace('kept-place');
+    assert.equal(w.eval('japanMap.getZoom()'), 11); assert.equal(w.saveCustomPlace(35, 139), false);
+    assert.equal(w.localStorage.getItem('customJapanPlaces'), saved[1]); assert.deepEqual(errors, []);
 });

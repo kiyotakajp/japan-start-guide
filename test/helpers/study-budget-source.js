@@ -13,6 +13,7 @@ export async function readStudyFixtureFile(path, options) {
 ${travelView}
 const closeTravelFixture = window.close.bind(window);
 window.close = () => {
+  JSGTravelView.unmountCustomPlaces(document.getElementById('customPlacesList'));
   JSGTravelView.unmountTravelCities(document.getElementById('buildTripSection'));
   JSGTravelView.unmountReadyRoutes(document.getElementById('readyRoutes'));
   JSGTravelView.unmountBudgetCurrency(document.getElementById('tripBudgetCalculator'));

@@ -12,10 +12,12 @@ let travelMapExplorer = null;
 
 let readyRoutesView = null;
 let travelCitiesView = null;
+let customPlacesView = null;
 let pendingCityPlaceFocus = null;
+let pendingCustomPlaceFocus = null;
 
 const mapMarkers = {};
-const customMarkers = {};
+const customMarkers = Object.create(null);
 
 function readTravelLocal(key, fallback, valid) {
     try {
@@ -2626,6 +2628,7 @@ function getTravelModeFromTarget(targetId) {
 }
 
 function updateMapControlsForMode(mode) {
+    cancelCustomPlaceFocus();
     const mapToolbar = document.querySelector(".map-toolbar");
     const customPlacesList = document.getElementById("customPlacesList");
 
@@ -2822,6 +2825,7 @@ function renderTravelCities() {
 function selectCity(cityId) {
     const city = getCityById(cityId);
     if (!city) return;
+    cancelCustomPlaceFocus();
     if (currentTravelMode !== "build") activateTravelMode("build", { scroll: false });
     selectedCityId = cityId;
     renderTravelCities();
@@ -2835,6 +2839,7 @@ function selectCity(cityId) {
     }
 }
 function clearSelectedTravelCity(back) {
+    cancelCustomPlaceFocus();
     selectedCityId = "";
     renderTravelCities();
     clearCityPlaceMarkers();
@@ -2967,47 +2972,24 @@ function refreshMapPopups() {
 }
 
 function openCustomPlaceForm(lat, lng) {
-    const popupContent = `
-        <div class="map-popup">
-            <h3>${t("addMarkerBtn")}</h3>
-
-            <div class="map-form">
-                <input id="customPlaceNameInput" type="text" placeholder="${t("customPlaceName")}">
-
-                <textarea id="customPlaceNoteInput" placeholder="${t("customPlaceNote")}"></textarea>
-
-                <select id="customPlaceStatusInput">
-                    <option value="want">${t("mapWant")}</option>
-                    <option value="visited">${t("mapVisited")}</option>
-                    <option value="favorite">${t("mapFavorite")}</option>
-                </select>
-
-                <button type="button" data-travel-action="save-custom-place" data-lat="${lat}" data-lng="${lng}">
-                    ${t("savePlaceBtn")}
-                </button>
-            </div>
-        </div>
-    `;
-
-    L.popup()
-        .setLatLng([lat, lng])
-        .setContent(popupContent)
-        .openOn(japanMap);
+    if (!japanMap || !Number.isFinite(lat) || Math.abs(lat) > 90 || !Number.isFinite(lng) || Math.abs(lng) > 180) return;
+    renderCustomPlacesList();
+    const target = document.createElement("div");
+    if (!customPlacesView?.openEditor(target, { lat, lng })) return;
+    L.popup().setLatLng([lat, lng]).setContent(target)
+        .on("remove", () => customPlacesView?.closeEditor(target)).openOn(japanMap);
 }
 
-function saveCustomPlace(lat, lng) {
-    const nameInput = document.getElementById("customPlaceNameInput");
-    const noteInput = document.getElementById("customPlaceNoteInput");
-    const statusInput = document.getElementById("customPlaceStatusInput");
-
+function commitCustomPlace(coordinates, draft) {
     const place = {
         id: "custom_" + Date.now(),
-        name: nameInput.value.trim() || "__custom_default__",
-        note: noteInput.value.trim(),
-        status: statusInput.value,
-        lat: lat,
-        lng: lng
+        name: draft.name || "__custom_default__",
+        note: draft.note,
+        status: draft.status,
+        lat: coordinates.lat,
+        lng: coordinates.lng
     };
+    while (customPlaces.some(item => item.id === place.id)) place.id += "_";
 
     customPlaces.push(place);
     saveCustomPlaces();
@@ -3018,8 +3000,8 @@ function saveCustomPlace(lat, lng) {
         metadata: { note: place.note, status: place.status, lat: place.lat, lng: place.lng }
     });
 
-    addCustomMarker(place);
     renderCustomPlacesList();
+    addCustomMarker(place);
 
     setAddingMode(false);
 
@@ -3029,36 +3011,7 @@ function saveCustomPlace(lat, lng) {
 }
 
 function createCustomPopupContent(place) {
-    const safeName = travelEscapeHtml(getCustomPlaceDisplayName(place));
-    const safeNote = travelEscapeHtml(place.note || "");
-    const safeId = travelEscapeHtml(place.id);
-    return `
-        <div class="map-popup">
-            <h3>${safeName}</h3>
-
-            <p>${safeNote}</p>
-
-            <span class="map-status">${getStatusText(place.status)}</span>
-
-            <div class="map-popup-buttons">
-                <button type="button" data-travel-action="set-custom-status" data-place-id="${safeId}" data-status="visited">
-                    ${t("mapBtnVisited")}
-                </button>
-
-                <button type="button" data-travel-action="set-custom-status" data-place-id="${safeId}" data-status="want">
-                    ${t("mapBtnWant")}
-                </button>
-
-                <button type="button" data-travel-action="set-custom-status" data-place-id="${safeId}" data-status="favorite">
-                    ${t("mapBtnFavorite")}
-                </button>
-
-                <button class="delete-marker-btn" type="button" data-travel-action="delete-custom-place" data-place-id="${safeId}">
-                    ${t("deletePlaceBtn")}
-                </button>
-            </div>
-        </div>
-    `;
+    return customPlacesView?.popup(place.id) || document.createElement("div");
 }
 
 function addCustomMarker(place) {
@@ -3072,7 +3025,8 @@ function addCustomMarker(place) {
     customMarkers[place.id] = marker;
 }
 
-function setCustomPlaceStatus(placeId, status) {
+function updateCustomPlaceStatus(placeId, status) {
+    if (!["visited", "want", "favorite"].includes(status)) return;
     const place = customPlaces.find(function (item) {
         return item.id === placeId;
     });
@@ -3090,7 +3044,6 @@ function setCustomPlaceStatus(placeId, status) {
         metadata: { note: place.note, status: place.status, lat: place.lat, lng: place.lng }
     });
 
-    refreshCustomMarkers();
     renderCustomPlacesList();
 
     if (customMarkers[placeId]) {
@@ -3098,7 +3051,7 @@ function setCustomPlaceStatus(placeId, status) {
     }
 }
 
-function deleteCustomPlace(placeId) {
+function removeCustomPlace(placeId) {
     const placeIndex = customPlaces.findIndex(function (item) {
         return item.id === placeId;
     });
@@ -3106,6 +3059,7 @@ function deleteCustomPlace(placeId) {
     if (placeIndex === -1) {
         return;
     }
+    cancelCustomPlaceFocus();
 
     window.JapanStartAccount?.removeItem("place", placeId);
 
@@ -3123,60 +3077,25 @@ function deleteCustomPlace(placeId) {
     }
 }
 
-function refreshCustomMarkers() {
-    customPlaces.forEach(function (place) {
-        if (customMarkers[place.id]) {
-            customMarkers[place.id].bindPopup(createCustomPopupContent(place));
-        }
-    });
-}
-
 function renderCustomPlacesList() {
     const list = document.getElementById("customPlacesList");
-
-    if (!list) {
-        return;
-    }
-
-    if (customPlaces.length === 0) {
-        list.innerHTML = "";
-        return;
-    }
-
-    let html = `<h3>${t("customPlacesTitle")}</h3>`;
-
-    customPlaces.forEach(function (place) {
-        const safeName = travelEscapeHtml(getCustomPlaceDisplayName(place));
-        const safeNote = travelEscapeHtml(place.note || "");
-        const safeId = travelEscapeHtml(place.id);
-        html += `
-            <div class="custom-place-item">
-                <div class="custom-place-info">
-                    <h4>${safeName}</h4>
-                    <p>${getStatusText(place.status)}${safeNote ? " — " + safeNote : ""}</p>
-                </div>
-
-                <div class="custom-place-actions">
-                    <button type="button" data-travel-action="focus-custom-place" data-place-id="${safeId}">
-                        ${t("focusPlaceBtn")}
-                    </button>
-
-                    <button type="button" data-travel-action="set-custom-status" data-place-id="${safeId}" data-status="visited">✅</button>
-                    <button type="button" data-travel-action="set-custom-status" data-place-id="${safeId}" data-status="want">⭐</button>
-                    <button type="button" data-travel-action="set-custom-status" data-place-id="${safeId}" data-status="favorite">❤️</button>
-
-                    <button type="button" data-travel-action="delete-custom-place" data-place-id="${safeId}">
-                        ${t("deletePlaceBtn")}
-                    </button>
-                </div>
-            </div>
-        `;
-    });
-
-    list.innerHTML = html;
+    if (!list) return;
+    customPlacesView = window.JSGTravelView.mountCustomPlaces(list, {
+        language: getLang(),
+        copy: { heading: t("customPlacesTitle"), add: t("addMarkerBtn"), name: t("customPlaceName"), note: t("customPlaceNote"),
+            save: t("savePlaceBtn"), focus: t("focusPlaceBtn"), delete: t("deletePlaceBtn"), visited: t("mapVisited"), want: t("mapWant"),
+            favorite: t("mapFavorite"), none: t("mapNoStatus"), buttonVisited: t("mapBtnVisited"), buttonWant: t("mapBtnWant"), buttonFavorite: t("mapBtnFavorite") },
+        items: customPlaces.map(place => ({ id: place.id, name: getCustomPlaceDisplayName(place), note: String(place.note || ""),
+            status: ["visited", "want", "favorite"].includes(place.status) ? place.status : "none" }))
+    }, { create: commitCustomPlace, focus: showCustomPlace, status: updateCustomPlaceStatus, delete: removeCustomPlace });
 }
 
-function focusCustomPlace(placeId) {
+function cancelCustomPlaceFocus() {
+    if (pendingCustomPlaceFocus !== null) clearTimeout(pendingCustomPlaceFocus);
+    pendingCustomPlaceFocus = null;
+}
+
+function showCustomPlace(placeId) {
     const place = customPlaces.find(function (item) {
         return item.id === placeId;
     });
@@ -3185,6 +3104,8 @@ function focusCustomPlace(placeId) {
         return;
     }
 
+    cancelCustomPlaceFocus();
+    if (pendingCityPlaceFocus !== null) clearTimeout(pendingCityPlaceFocus);
     const mapSection = document.querySelector(".map-section");
 
     if (mapSection) {
@@ -3194,7 +3115,9 @@ function focusCustomPlace(placeId) {
         });
     }
 
-    setTimeout(function () {
+    pendingCustomPlaceFocus = setTimeout(function () {
+        pendingCustomPlaceFocus = null;
+        if (!customPlacesView?.active() || !customPlaces.includes(place) || currentTravelMode === "routes") return;
         japanMap.invalidateSize();
         japanMap.setView([place.lat, place.lng], 14);
 
@@ -3205,6 +3128,7 @@ function focusCustomPlace(placeId) {
 }
 
 function focusCityPlace(cityId, placeIndex) {
+    cancelCustomPlaceFocus();
     if (cityId !== selectedCityId || !Number.isInteger(placeIndex)) return;
     const places = cityPlaces[cityId] || [];
     const place = places[placeIndex];
@@ -3268,6 +3192,7 @@ function initJapanMap() {
         mapMarkers[city.id] = marker;
     });
 
+    renderCustomPlacesList();
     customPlaces.forEach(function (place) {
         addCustomMarker(place);
     });
@@ -3306,7 +3231,6 @@ function initJapanMap() {
     });
 
     refreshMapPopups();
-    refreshCustomMarkers();
     renderCustomPlacesList();
     renderActiveRouteOnMap(false);
 }
@@ -3355,21 +3279,13 @@ function handleTravelAction(trigger) {
         focusCityPlace(trigger.dataset.cityId, Number(trigger.dataset.placeIndex));
     } else if (action === "set-city-status") {
         setPlaceStatus(trigger.dataset.cityId, trigger.dataset.status);
-    } else if (action === "save-custom-place") {
-        saveCustomPlace(Number(trigger.dataset.lat), Number(trigger.dataset.lng));
-    } else if (action === "focus-custom-place") {
-        focusCustomPlace(trigger.dataset.placeId);
-    } else if (action === "set-custom-status") {
-        setCustomPlaceStatus(trigger.dataset.placeId, trigger.dataset.status);
-    } else if (action === "delete-custom-place") {
-        deleteCustomPlace(trigger.dataset.placeId);
     }
 }
 
 document.addEventListener("click", function (event) {
     const source = event.target instanceof Element ? event.target : event.target.parentElement;
     const trigger = source?.closest("[data-travel-action]");
-    if (!trigger || trigger.closest("[data-travel-cities-owned]")) return;
+    if (!trigger || trigger.closest("[data-travel-cities-owned]") || trigger.closest("[data-travel-custom-owned]")) return;
     handleTravelAction(trigger);
 });
 
@@ -3377,7 +3293,7 @@ document.addEventListener("keydown", function (event) {
     if (event.key !== "Enter" && event.key !== " ") return;
     const source = event.target instanceof Element ? event.target : event.target.parentElement;
     const trigger = source?.closest('[data-travel-action][role="button"]');
-    if (!trigger || trigger.closest("[data-travel-cities-owned]")) return;
+    if (!trigger || trigger.closest("[data-travel-cities-owned]") || trigger.closest("[data-travel-custom-owned]")) return;
     event.preventDefault();
     handleTravelAction(trigger);
 });
@@ -3397,17 +3313,16 @@ window.addEventListener("languageChanged", function () {
 
     if (isMapReady) {
         refreshMapPopups();
-        refreshCustomMarkers();
         renderCustomPlacesList();
         renderActiveRouteOnMap(false);
     }
 });
 
 window.setPlaceStatus = setPlaceStatus;
-window.saveCustomPlace = saveCustomPlace;
-window.setCustomPlaceStatus = setCustomPlaceStatus;
-window.deleteCustomPlace = deleteCustomPlace;
-window.focusCustomPlace = focusCustomPlace;
+window.saveCustomPlace = (lat, lng) => customPlacesView?.saveEditor(lat, lng);
+window.setCustomPlaceStatus = (id, status) => { if (customPlacesView?.active()) updateCustomPlaceStatus(id, status); };
+window.deleteCustomPlace = id => { if (customPlacesView?.active()) removeCustomPlace(id); };
+window.focusCustomPlace = id => { if (customPlacesView?.active()) showCustomPlace(id); };
 window.focusCityPlace = focusCityPlace;
 window.selectCity = selectCity;
 window.activateRouteOnMap = activateRouteOnMap;

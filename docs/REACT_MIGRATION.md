@@ -1,6 +1,6 @@
 # React + TypeScript migration
 
-Status: **in progress, not a whole-site rewrite yet** (reviewed 2026-11-02).
+Status: **in progress, not a whole-site rewrite yet** (reviewed 2026-11-03).
 
 ## Invariants
 
@@ -11,6 +11,32 @@ Status: **in progress, not a whole-site rewrite yet** (reviewed 2026-11-02).
 - React must own its DOM; do not mount old imperative UI scripts inside React.
 - TypeScript is strict, including unchecked-index and optional-property checks.
   No `@ts-nocheck`, blanket `any`, or HTML-string wrapper counts as a migrated page.
+
+## Custom travel places (2026-11-03)
+
+`CustomPlaces.tsx` owns saved-place rows, their Leaflet popup contents and the
+add-place editor through one React root and portals. The typed binding creates
+only empty popup targets for Leaflet to attach; it never renders HTML strings.
+The old three HTML builders and duplicate document actions are removed. Existing
+CSS, translations, local storage keys, coordinate records and account adapters
+remain unchanged. A read-only detached projection is not a second place store.
+
+Locale and status updates preserve popup targets, editor fields, raw drafts,
+selection and focus. Closing/replacing an editor retires its fields without a
+late Leaflet close event clearing the next draft. Saving requires the live editor,
+valid original coordinates and enabled/visible fields. Hidden, inert, disabled,
+detached and retired controls cannot issue actions. Full navigation unmounts all
+portals; bfcache keeps them. Names/notes are rendered as text, including hostile
+markup and prototype-looking IDs. Saved records are not rewritten on rendering
+or locale changes. Explicit deletion still removes only the chosen record.
+
+Same-millisecond creations now receive distinct compatible IDs. Deferred custom
+place focus is cancelled on selection/mode changes and deletion and cannot pan
+the map after retirement. Compatibility entry points keep their names but reject
+retired actions. The original tests are retained, with fixture cleanup extended
+to dispose the new root. Size budgets and production access rules are unchanged.
+The travel map engine, native trip form/calculation and account orchestration,
+map toolbar and page shell still remain; this is not a sixth fully React page.
 
 ## Travel cities, seasons and place lists (2026-11-02)
 
