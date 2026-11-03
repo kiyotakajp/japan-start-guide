@@ -13,7 +13,7 @@ Object.defineProperty(globalThis, 'document', { value: bootstrap.window.document
 const { mountCustomPlaces, unmountCustomPlaces, composeMapPanels } = await import('../frontend/travel/custom-places-binding');
 bootstrap.window.close();
 function packet(): MapPanelsView {
-  return { language:'en', filter:'all', activeRouteId:'golden-10', copy:Object.fromEntries(mapPanelCopyKeys.map(key=>[key,`Map ${key}`])) as MapPanelsView['copy'],
+  return { language:'en', filter:'all', activeRouteId:'golden-10', mode:'build', adding:false, copy:Object.fromEntries(mapPanelCopyKeys.map(key=>[key,`Map ${key}`])) as MapPanelsView['copy'],
     filters:routeFilters.map(id=>({id,label:id})),
     cities:['tokyo','kyoto','nara'].map(id=>({id,name:id,popupName:id,status:'none',image:`assets/images/travel/${id}-card.webp`,tags:['One','Two'],description:`About ${id}`,
       places:id==='nara'?[]:[{name:`Visit ${id}`,description:`Place in ${id}`,rating:4,tags:['Tag']}]})),
@@ -21,15 +21,15 @@ function packet(): MapPanelsView {
       {id:'nara-day',category:'nature',icon:'',title:'Nara day',summary:'A day in Nara',meta:'1 day · 1 stop',cityIds:['nara']}] };
 }
 function fixture(t: TestContext, mount=true) {
-  const dom=new JSDOM('<section class="map-section"><div id="custom"></div><div class="travel-map-workspace"><aside><div id="choices">Native choices</div></aside><aside><div id="itinerary">Native stops</div></aside></div><div id="editor"></div></section>',{url:'https://example.test',pretendToBeVisual:true});
+  const dom=new JSDOM('<section class="map-section"><div id="custom"></div><div class="map-toolbar" id="toolbar">Native controls</div><div id="banner">Native banner</div><div class="travel-map-workspace"><aside><div id="choices">Native choices</div></aside><aside><div id="itinerary">Native stops</div></aside></div><div id="editor"></div></section>',{url:'https://example.test',pretendToBeVisual:true});
   const w=dom.window,d=w.document,root=d.getElementById('custom')!,actions:string[]=[],errors:unknown[]=[];
   for(const key of ['window','document','HTMLElement','Node','Event','CustomEvent','MouseEvent','navigator'] as const)
     Object.defineProperty(globalThis,key,{value:key==='window'?w:w[key],configurable:true});
   Object.assign(globalThis,{IS_REACT_ACT_ENVIRONMENT:true});w.addEventListener('error',event=>errors.push(event.error));
   w.localStorage.setItem('customJapanPlaces','[keep saved record');
-  const targets={choices:d.getElementById('choices')!,itinerary:d.getElementById('itinerary')!};
+  const targets={choices:d.getElementById('choices')!,itinerary:d.getElementById('itinerary')!,toolbar:d.getElementById('toolbar')!,banner:d.getElementById('banner')!};
   const track=(key:string)=>(id:string)=>{actions.push(`${key}:${id}`);};
-  const ports={route:track('route'),filter:track('filter'),city:track('city'),all:track('all'),budget:track('budget'),details:track('details'),selectCity:track('select'),setStatus:track('status')};
+  const ports={route:track('route'),filter:track('filter'),city:track('city'),all:track('all'),budget:track('budget'),details:track('details'),selectCity:track('select'),setStatus:track('status'),add:track('add'),cancel:track('cancel'),clear:track('clear')};
   let custom!:NonNullable<ReturnType<typeof mountCustomPlaces>>, binding!:NonNullable<ReturnType<typeof bindMapPanels>>;
   act(()=>{custom=mountCustomPlaces(root,{language:'en',items:[],copy:Object.fromEntries(customCopyKeys.map(key=>[key,key]))},{create(){},focus(){},status(){},delete(){}})!;
     if(mount)binding=bindMapPanels(root,targets,packet(),ports,composeMapPanels)!;});
@@ -132,4 +132,48 @@ test('retired panel slots may be replaced without reusing prior callbacks or alt
   const f=fixture(t);act(()=>f.binding.retire());let replacement=0;const original=f.targets.choices;
   act(()=>{f.binding=bindMapPanels(f.root,f.targets,packet(),{...f.ports,city(){replacement++;}},composeMapPanels)!;});f.click('[data-tm-city="kyoto"]');
   assert.equal(replacement,1);assert.deepEqual(f.actions,[]);assert.equal(f.targets.choices,original);
+});
+
+test('typed map control state rejects unknown modes and non-boolean adding flags atomically',t=>{
+  const f=fixture(t),add=f.d.getElementById('addMarkerBtn');
+  for(const raw of [{...packet(),mode:'edit'},{...packet(),adding:1},{...packet(),adding:null}])act(()=>assert.equal(f.binding.refresh(raw),false));
+  assert.equal(f.d.getElementById('addMarkerBtn'),add);assert.equal(readMapPanels({...packet(),mode:''})!.mode,'');
+});
+test('React toolbar and route banner preserve native ids, button types, classes and original copy',t=>{
+  const f=fixture(t);assert.equal(f.d.querySelectorAll('#addMarkerBtn').length,1);assert.equal(f.d.querySelectorAll('#clearRouteMapBtn').length,1);
+  for(const id of ['addMarkerBtn','cancelAddMarkerBtn','clearRouteMapBtn'])assert.equal((f.d.getElementById(id) as HTMLButtonElement).type,'button');
+  assert.equal(f.d.getElementById('activeRouteMapTitle')!.textContent,'Golden 10');assert.equal(f.d.getElementById('activeRouteMapText')!.textContent,'Map activeRouteText');
+  assert.equal(f.d.getElementById('cancelAddMarkerBtn')!.className,'btn btn-secondary hidden-button');
+});
+test('canonical adding transitions enable cancel and disable add without replacing either native control',t=>{
+  const f=fixture(t),add=f.d.getElementById('addMarkerBtn') as HTMLButtonElement,cancel=f.d.getElementById('cancelAddMarkerBtn')!;
+  f.click('#addMarkerBtn');f.click('#cancelAddMarkerBtn');assert.deepEqual(f.actions,['add:']);
+  const v=packet();v.adding=true;f.refresh(v);assert.equal(add.disabled,true);assert.equal(cancel.classList.contains('show'),true);
+  f.click('#addMarkerBtn');f.click('#cancelAddMarkerBtn');assert.deepEqual(f.actions,['add:','cancel:']);
+  v.adding=false;f.refresh(v);assert.equal(add.disabled,false);assert.equal(f.d.getElementById('addMarkerBtn'),add);assert.equal(f.d.getElementById('cancelAddMarkerBtn'),cancel);
+});
+test('route mode hides add/cancel and cannot start or cancel editing even from synthetic clicks',t=>{
+  const f=fixture(t),v=packet();v.mode='routes';v.adding=true;f.refresh(v);assert.equal(f.targets.toolbar.classList.contains('hidden-content'),true);
+  f.click('#addMarkerBtn');f.click('#cancelAddMarkerBtn');assert.deepEqual(f.actions,[]);v.mode='build';f.refresh(v);assert.equal(f.targets.toolbar.classList.contains('hidden-content'),false);
+});
+test('clearing a selected route calls the canonical action once and empty-banner controls are inert',t=>{
+  const f=fixture(t);f.click('#clearRouteMapBtn');assert.deepEqual(f.actions,['clear:']);const v=packet();v.activeRouteId='';f.refresh(v);
+  assert.equal(f.targets.banner.classList.contains('hidden-content'),true);assert.equal(f.d.getElementById('activeRouteMapTitle')!.textContent,'');
+  assert.equal(f.d.getElementById('activeRouteMapText')!.textContent,'');f.click('#clearRouteMapBtn');assert.deepEqual(f.actions,['clear:']);
+});
+test('control translation retains focus, active adding mode and an unfinished custom-place draft',t=>{
+  const f=fixture(t),editor=f.d.getElementById('editor')!;act(()=>f.custom.openEditor(editor,{lat:35,lng:139}));const field=editor.querySelector<HTMLInputElement>('input')!;field.value='Unfinished';
+  const cancel=f.d.getElementById('cancelAddMarkerBtn')!,v=packet();v.adding=true;f.refresh(v);cancel.focus();
+  for(const language of ['jp','ru','en'] as const){v.language=language;v.copy.cancelMarker='Cancel '+language;f.refresh(v);assert.equal(f.d.activeElement,cancel);assert.equal(cancel.textContent,'Cancel '+language);assert.equal(field.value,'Unfinished');}
+});
+test('disabled, hidden, inert, detached and retired toolbar actions cannot change the canonical model',t=>{
+  const f=fixture(t),add=f.d.getElementById('addMarkerBtn') as HTMLButtonElement;
+  add.disabled=true;act(()=>add.dispatchEvent(new f.w.MouseEvent('click',{bubbles:true})));add.disabled=false;
+  for(const attr of ['hidden','inert']){f.targets.toolbar.setAttribute(attr,'');f.click('#addMarkerBtn');f.targets.toolbar.removeAttribute(attr);}
+  f.targets.toolbar.remove();act(()=>add.click());assert.equal(f.binding.refresh(packet()),false);act(()=>f.binding.retire());act(()=>add.click());assert.deepEqual(f.actions,[]);
+});
+test('toolbar and banner hosts are validated alongside panels before any fallback contents are cleared',t=>{
+  const f=fixture(t,false);for(const targets of [{...f.targets,toolbar:f.targets.banner},{...f.targets,banner:undefined}])
+    act(()=>assert.equal(bindMapPanels(f.root,targets as MapPanelsTargets,packet(),f.ports,composeMapPanels),null));
+  assert.equal(f.targets.toolbar.textContent,'Native controls');assert.equal(f.targets.banner.textContent,'Native banner');
 });

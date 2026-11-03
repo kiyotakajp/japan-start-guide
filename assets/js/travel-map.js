@@ -27,7 +27,7 @@
         const cityIds = route => route.cityIds.filter(id => api.getState().cities.some(city => city.id === id));
         const stopCount = count => language() === "ru" ? `${count} ${{ one: "остановка", few: "остановки", many: "остановок", other: "остановки" }[new Intl.PluralRules("ru").select(count)]}` : `${count} ${c().stops}`;
         const motion = () => !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-        const fitJapan = () => { map.invalidateSize(); map.fitBounds([[25.8, 127], [45.5, 146]], { padding: [24, 34], animate: motion() }); };
+        const fitJapan = () => { if (!map) return; map.invalidateSize(); map.fitBounds([[25.8, 127], [45.5, 146]], { padding: [24, 34], animate: motion() }); };
 
         function landStyle(feature) {
             const dark = document.documentElement.dataset.theme === "dark";
@@ -46,7 +46,7 @@
             }, view, { retry: loadGeography, fit: fitJapan });
         }
         async function loadGeography() {
-            if (loading || disposed) return;
+            if (loading || disposed || !map) return;
             loading = true; failed = false; renderStatus();
             controller = new AbortController();
             const timeout = setTimeout(() => controller.abort(), 15000);
@@ -68,6 +68,7 @@
             }
         }
         function updateLabels() {
+            if (!map) return;
             const state = api.getState();
             const route = state.routes.find(item => item.id === state.activeRouteId);
             const active = new Set(route ? cityIds(route) : []);
@@ -88,11 +89,11 @@
         function render() {
             if (disposed) return;
             const state = api.getState(), text = c();
-            const key = JSON.stringify([state.activeRouteId, state.filter, language(), state.statuses]);
+            const key = JSON.stringify([state.activeRouteId, state.filter, language(), state.statuses, state.mode, state.adding]);
             if (key === lastKey) return;
             lastKey = key;
             const view = {
-                language: language(), filter: state.filter, activeRouteId: state.activeRouteId,
+                language: language(), filter: state.filter, activeRouteId: state.activeRouteId, mode: state.mode, adding: state.adding,
                 copy: { ...Object.fromEntries(["title", "intro", "all", "routes", "journey", "cities", "cityHint", "places", "focus", "budget", "details"].map(key => [key, text[key]])), ...api.getPopupCopy() },
                 filters: Object.entries(text.categories).map(([id, label]) => ({ id, label })),
                 routes: state.routes.map(route => ({ id: route.id, category: route.category, icon: route.icon || "", title: localized(route.title),
@@ -103,10 +104,12 @@
                     places: (api.getPlaces?.(city.id) || []).map(place => ({ name: place.name, description: localized(place.description), rating: place.rating, tags: place.tags?.[language()] || place.tags?.ru || [] })) }))
             };
             if (panels) panels.refresh(view);
-            else panels = window.JSGTravelPanels.mountMapPanels(document.getElementById("customPlacesList"), { choices, itinerary }, view, {
+            else panels = window.JSGTravelPanels.mountMapPanels(document.getElementById("customPlacesList"), { choices, itinerary,
+                toolbar: document.querySelector(".map-toolbar"), banner: document.getElementById("activeRouteMapPanel") }, view, {
                 route: api.chooseRoute, filter: api.chooseFilter, city: focusCity,
                 all: () => { api.clearRoute(); api.chooseFilter("all"); fitJapan(); },
-                budget: id => api.showBudget?.(id), details: id => api.showRouteDetails?.(id), selectCity: id => api.showCity(id), setStatus: api.setStatus
+                budget: id => api.showBudget?.(id), details: id => api.showRouteDetails?.(id), selectCity: id => api.showCity(id), setStatus: api.setStatus,
+                add: api.addMarker, cancel: api.cancelMarker, clear: api.clearRoute
             });
             for (const city of state.cities) {
                 const marker = api.markers[city.id];
@@ -119,34 +122,34 @@
         }
         function focusCity(id) {
                 const city = api.getState().cities.find(item => item.id === id);
-                if (!city) return;
+                if (!city || !map) return;
                 map.setView([city.lat, city.lng], 8, { animate: motion() });
                 if (map.hasLayer(api.markers[city.id])) api.markers[city.id].openPopup();
                 // On a phone the map is above the stop list, so bring it back into view.
                 if (window.matchMedia?.("(max-width: 760px)").matches) map.getContainer().scrollIntoView({ behavior: motion() ? "smooth" : "auto", block: "center" });
         }
         function resize() {
-            if (disposed || !workspace.getBoundingClientRect().width) return;
+            if (disposed || !map || !workspace.getBoundingClientRect().width) return;
             map.invalidateSize();
             if (firstVisible) { firstVisible = false; if (!api.getState().activeRouteId) fitJapan(); }
         }
         const observer = new MutationObserver(() => { if (!disposed) geography?.setStyle(landStyle); });
         observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
-        const resizeObserver = window.ResizeObserver ? new ResizeObserver(resize) : null;
+        const resizeObserver = map && window.ResizeObserver ? new ResizeObserver(resize) : null;
         resizeObserver?.observe(map.getContainer());
         window.addEventListener("resize", resize);
-        map.on("zoomend moveend", updateLabels);
+        map?.on("zoomend moveend", updateLabels);
         const hide = event => { if (!event.persisted) destroy(); };
         window.addEventListener("pagehide", hide);
         function destroy() {
             if (disposed) return;
             disposed = true; controller?.abort(); observer.disconnect(); resizeObserver?.disconnect();
             if (requestTimeout !== null) clearTimeout(requestTimeout);
-            requestTimeout = null; window.removeEventListener("pagehide", hide); map.off("unload", destroy);
-            window.removeEventListener("resize", resize); map.off("zoomend moveend", updateLabels);
+            requestTimeout = null; window.removeEventListener("pagehide", hide); map?.off("unload", destroy);
+            window.removeEventListener("resize", resize); map?.off("zoomend moveend", updateLabels);
             panels?.retire(); feedback?.retire();
         }
-        map.on("unload", destroy);
+        map?.on("unload", destroy);
         render(); resize(); loadGeography();
         return { render, destroy, popup: (kind, cityId, index) => disposed ? null : panels?.popup(kind, cityId, index) || null };
     }

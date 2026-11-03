@@ -343,3 +343,36 @@ test('route-marker selection and attraction popups use React portals with origin
     }
     assert.deepEqual([w.localStorage.getItem('japanPlaceStatuses'), w.localStorage.getItem('customJapanPlaces')], saved); assert.deepEqual(errors, []);
 });
+
+test('React map toolbar keeps canonical adding mode and raw editor draft across translations, then cancels without saving', async t => {
+    const { w, d, saved, errors } = await fixture(t); d.querySelector('[data-travel-target="buildTripSection"]').click();
+    const add = d.getElementById('addMarkerBtn'), cancel = d.getElementById('cancelAddMarkerBtn');
+    add.click(); assert.equal(w.eval('isAddingCustomMarker'), true); assert.equal(add.disabled, true); assert.equal(cancel.classList.contains('show'), true);
+    w.eval('japanMap.fire("click", {latlng:{lat:35,lng:139}})');
+    const field = d.getElementById('customPlaceNameInput'); field.value = 'Keep unfinished draft';
+    for (const language of ['jp', 'en', 'ru']) {
+        w.appI18n.changeLanguage(language); assert.equal(d.getElementById('addMarkerBtn'), add); assert.equal(d.getElementById('cancelAddMarkerBtn'), cancel);
+        assert.equal(add.disabled, true); assert.equal(w.eval('isAddingCustomMarker'), true); assert.equal(d.getElementById('customPlaceNameInput'), field); assert.equal(field.value, 'Keep unfinished draft');
+    }
+    const oldSave = d.querySelector('[data-travel-action="save-custom-place"]'); cancel.click(); oldSave.click();
+    assert.equal(w.eval('isAddingCustomMarker'), false); assert.equal(add.disabled, false); assert.equal(cancel.classList.contains('show'), false); assert.equal(d.getElementById('customPlaceNameInput'), null);
+    w.eval('travelMapExplorer.destroy()'); add.click(); assert.equal(w.eval('isAddingCustomMarker'), false);
+    assert.deepEqual([w.localStorage.getItem('japanPlaceStatuses'), w.localStorage.getItem('customJapanPlaces')], saved); assert.deepEqual(errors, []);
+});
+
+test('React map controls, route summary and calculator remain usable if the Leaflet library fails to load', async t => {
+    const dom = new JSDOM(html, { url: 'https://example.test/travel.html?route=golden-10', runScripts: 'outside-only', pretendToBeVisual: true });
+    const w = dom.window, d = w.document, errors = [], requests = [];
+    t.after(() => { w.JSGTravelView?.unmountCustomPlaces(d.getElementById('customPlacesList')); w.JSGTravelView?.unmountTravelCities(d.getElementById('buildTripSection')); w.JSGTravelView?.unmountReadyRoutes(d.getElementById('readyRoutes')); w.close(); });
+    w.matchMedia = () => ({ matches: true, addEventListener() {} }); w.HTMLElement.prototype.scrollIntoView = function () {};
+    w.addEventListener('error', event => errors.push(event.error)); w.fetch = async url => { requests.push(url); throw Error('No geography request without a map engine'); };
+    w.localStorage.setItem('customJapanPlaces', '[{"id":"kept","name":"Keep","lat":35,"lng":139,"status":"want","note":"Saved"}]');
+    const saved = w.localStorage.getItem('customJapanPlaces');
+    for (const source of sources.slice(1)) runInContext(source, dom.getInternalVMContext()); await tick();
+    assert.equal(typeof w.L, 'undefined'); assert.equal(w.eval('activeRouteId'), 'golden-10'); assert.ok(d.getElementById('activeRouteMapTitle').textContent);
+    assert.equal(d.querySelectorAll('[data-tm-city]').length, 5); assert.equal(d.querySelector('[data-tm-route="golden-10"]').getAttribute('aria-pressed'), 'true');
+    assert.ok(w.JSGTravelCalculator.snapshot()); d.getElementById('clearRouteMapBtn').click(); assert.equal(w.eval('activeRouteId'), '');
+    d.querySelector('[data-travel-target="buildTripSection"]').click(); d.getElementById('addMarkerBtn').click(); assert.equal(d.getElementById('addMarkerBtn').disabled, true);
+    w.appI18n.changeLanguage('jp'); assert.equal(d.getElementById('addMarkerBtn').disabled, true); d.getElementById('cancelAddMarkerBtn').click(); assert.equal(d.getElementById('addMarkerBtn').disabled, false);
+    assert.equal(w.localStorage.getItem('customJapanPlaces'), saved); assert.deepEqual(requests, []); assert.deepEqual(errors, []);
+});

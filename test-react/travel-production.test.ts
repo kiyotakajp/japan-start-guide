@@ -67,6 +67,10 @@ test('the real production ESM graph boots once with existing drafts, map, transl
   d.querySelector<HTMLElement>('.route-map-number-marker')!.click();
   const popup=d.querySelector<HTMLElement>('.leaflet-popup-content .route-map-popup');assert.ok(popup);assert.match(popup.querySelector('h3')!.textContent!,/^1\. Tokyo$/);
   popup.querySelector<HTMLButtonElement>('button')!.click();assert.equal(picker.value,'tokyo');assert.ok(d.querySelector('#cityPlacesGrid .city-place-card'));
+  const add=d.getElementById('addMarkerBtn') as HTMLButtonElement,cancel=d.getElementById('cancelAddMarkerBtn')!;
+  add.click();assert.equal(add.disabled,true);assert.equal(cancel.classList.contains('show'),true);
+  app.changeLanguage('en');assert.equal(d.getElementById('addMarkerBtn'),add);assert.equal(add.disabled,true);
+  cancel.click();assert.equal(add.disabled,false);assert.equal(cancel.classList.contains('show'),false);
   const calculator=scope.JSGTravelCalculator as {snapshot:()=>unknown};assert.ok(calculator.snapshot());
   const before=calculator.snapshot(),api=scope.JSGTravelView;await import(url);assert.equal(scope.JSGTravelView,api);assert.deepEqual(calculator.snapshot(),before);
   assert.equal(w.localStorage.getItem('customJapanPlaces'),saved);assert.equal(requests.filter(path=>path==='/map-assets/geography.json').length,1);assert.deepEqual(errors,[]);

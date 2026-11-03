@@ -1818,26 +1818,6 @@ function getRouteCities(route) {
 
 function updateActiveRoutePanel() {
     travelMapExplorer?.render();
-    const panel = document.getElementById("activeRouteMapPanel");
-    const titleElement = document.getElementById("activeRouteMapTitle");
-    const textElement = document.getElementById("activeRouteMapText");
-
-    if (!panel || !titleElement || !textElement) {
-        return;
-    }
-
-    const route = getRouteById(activeRouteId);
-
-    if (!route) {
-        panel.classList.add("hidden-content");
-        titleElement.textContent = "";
-        textElement.textContent = "";
-        return;
-    }
-
-    panel.classList.remove("hidden-content");
-    titleElement.textContent = getLocalizedValue(route.title);
-    textElement.textContent = t("activeRouteText");
 }
 
 function createRouteNumberIcon(index) {
@@ -2623,12 +2603,8 @@ function getTravelModeFromTarget(targetId) {
 
 function updateMapControlsForMode(mode) {
     cancelCustomPlaceFocus();
-    const mapToolbar = document.querySelector(".map-toolbar");
     const customPlacesList = document.getElementById("customPlacesList");
 
-    if (mapToolbar) {
-        mapToolbar.classList.toggle("hidden-content", mode === "routes");
-    }
 
     if (customPlacesList) {
         customPlacesList.classList.toggle("hidden-content", mode === "routes");
@@ -2641,6 +2617,7 @@ function updateMapControlsForMode(mode) {
             japanMap.closePopup();
         }
     }
+    travelMapExplorer?.render();
 }
 
 function invalidateTravelMapSoon() {
@@ -2852,21 +2829,7 @@ function saveCustomPlaces() {
 
 function setAddingMode(isActive) {
     isAddingCustomMarker = isActive;
-
-    const addMarkerBtn = document.getElementById("addMarkerBtn");
-    const cancelAddMarkerBtn = document.getElementById("cancelAddMarkerBtn");
-
-    if (addMarkerBtn) {
-        addMarkerBtn.disabled = isActive;
-    }
-
-    if (cancelAddMarkerBtn) {
-        if (isActive) {
-            cancelAddMarkerBtn.classList.add("show");
-        } else {
-            cancelAddMarkerBtn.classList.remove("show");
-        }
-    }
+    travelMapExplorer?.render();
 }
 
 function setPlaceStatus(cityId, status) {
@@ -3099,6 +3062,8 @@ function initJapanMap() {
 
     if (typeof L === "undefined") {
         console.log("Leaflet не загрузился. Проверь интернет или ссылку leaflet.js");
+        renderCustomPlacesList();
+        attachTravelMapExplorer();
         return;
     }
 
@@ -3133,11 +3098,20 @@ function initJapanMap() {
     });
 
     isMapReady = true;
+    attachTravelMapExplorer();
+    refreshMapPopups();
+    renderCustomPlacesList();
+    renderActiveRouteOnMap(false);
+}
 
+function attachTravelMapExplorer() {
+    const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
     travelMapExplorer = window.JSGTravelMap.attach(japanMap, {
-        getState: () => ({ routes: readyRoutes, cities, activeRouteId, filter: currentRouteFilter, language: getLang(), statuses: savedPlaceStatuses }),
+        getState: () => ({ routes: readyRoutes, cities, activeRouteId, filter: currentRouteFilter, language: getLang(), statuses: savedPlaceStatuses,
+            mode: currentTravelMode, adding: isAddingCustomMarker }),
         getPopupCopy: () => ({ popupSelect: t("showPlacesBtn"), popupActive: t("activeRouteLabel"), popupVisited: t("mapVisited"), popupWant: t("mapWant"),
-            popupFavorite: t("mapFavorite"), popupNone: t("mapNoStatus"), popupButtonVisited: t("mapBtnVisited"), popupButtonWant: t("mapBtnWant"), popupButtonFavorite: t("mapBtnFavorite") }),
+            popupFavorite: t("mapFavorite"), popupNone: t("mapNoStatus"), popupButtonVisited: t("mapBtnVisited"), popupButtonWant: t("mapBtnWant"), popupButtonFavorite: t("mapBtnFavorite"),
+            addMarker: t("addMarkerBtn"), cancelMarker: t("cancelAddMarkerBtn"), activeRouteText: t("activeRouteText"), clearRoute: t("routeClearMapBtn") }),
         markers: mapMarkers,
         chooseRoute: activateRouteOnMap,
         clearRoute: clearActiveRouteMap,
@@ -3147,6 +3121,8 @@ function initJapanMap() {
         },
         showCity: selectCity,
         setStatus: setPlaceStatus,
+        addMarker: () => setAddingMode(true),
+        cancelMarker: () => { setAddingMode(false); japanMap?.closePopup(); },
         getPlaces: cityId => cityPlaces[cityId] || [],
         showBudget: openRouteBudget,
         showRouteDetails: routeId => {
@@ -3160,33 +3136,6 @@ function initJapanMap() {
         }
     });
 
-    refreshMapPopups();
-    renderCustomPlacesList();
-    renderActiveRouteOnMap(false);
-}
-
-const addMarkerBtn = document.getElementById("addMarkerBtn");
-const cancelAddMarkerBtn = document.getElementById("cancelAddMarkerBtn");
-const clearRouteMapBtn = document.getElementById("clearRouteMapBtn");
-
-if (addMarkerBtn) {
-    addMarkerBtn.addEventListener("click", function () {
-        setAddingMode(true);
-    });
-}
-
-if (cancelAddMarkerBtn) {
-    cancelAddMarkerBtn.addEventListener("click", function () {
-        setAddingMode(false);
-
-        if (japanMap) {
-            japanMap.closePopup();
-        }
-    });
-}
-
-if (clearRouteMapBtn) {
-    clearRouteMapBtn.addEventListener("click", clearActiveRouteMap);
 }
 
 window.addEventListener("languageChanged", function () {

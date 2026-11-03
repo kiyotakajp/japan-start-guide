@@ -11,19 +11,19 @@ const bootstrap=new JSDOM('<body></body>');
 for(const [key,value] of Object.entries({window:bootstrap.window,document:bootstrap.window.document}))Object.defineProperty(globalThis,key,{value,configurable:true});
 const {mountCustomPlaces,unmountCustomPlaces,composeMapPanels}=await import('../frontend/travel/custom-places-binding');bootstrap.window.close();
 function packet():MapPanelsView {
-  return {language:'en',filter:'all',activeRouteId:'trip',copy:Object.fromEntries(mapPanelCopyKeys.map(key=>[key,key])) as MapPanelsView['copy'],filters:routeFilters.map(id=>({id,label:id})),
+  return {language:'en',filter:'all',activeRouteId:'trip',mode:'build',adding:false,copy:Object.fromEntries(mapPanelCopyKeys.map(key=>[key,key])) as MapPanelsView['copy'],filters:routeFilters.map(id=>({id,label:id})),
     routes:[{id:'trip',category:'classic',title:'Trip',icon:'',summary:'Summary',meta:'2 stops',cityIds:['kyoto','tokyo']}],
     cities:['tokyo','kyoto'].map(id=>({id,name:id,popupName:id==='tokyo'?'Tokyo':'Kyoto',image:`assets/images/travel/${id}-card.webp`,status:'none',description:`About ${id}`,tags:['Culture'],
       places:[{name:`Place ${id}`,description:`Visit ${id}`,rating:4,tags:['Temple','Park']}]}))};
 }
 function fixture(t:TestContext){
-  const dom=new JSDOM('<section class="map-section"><div id="custom"></div><div class="travel-map-workspace"><div id="choices"></div><div id="itinerary"></div></div><div id="editor"></div></section>',{url:'https://example.test',pretendToBeVisual:true});
+  const dom=new JSDOM('<section class="map-section"><div id="custom"></div><div id="toolbar"></div><div id="banner"></div><div class="travel-map-workspace"><div id="choices"></div><div id="itinerary"></div></div><div id="editor"></div></section>',{url:'https://example.test',pretendToBeVisual:true});
   const w=dom.window,d=w.document,root=d.getElementById('custom')!,actions:string[]=[],errors:unknown[]=[];
   for(const key of ['window','document','HTMLElement','Node','Event','CustomEvent','MouseEvent','navigator'] as const)Object.defineProperty(globalThis,key,{value:key==='window'?w:w[key],configurable:true});
   Object.assign(globalThis,{IS_REACT_ACT_ENVIRONMENT:true});w.addEventListener('error',event=>errors.push(event.error));w.localStorage.setItem('japanPlaceStatuses','{"keep":"favorite"}');
   let custom!:NonNullable<ReturnType<typeof mountCustomPlaces>>,binding!:NonNullable<ReturnType<typeof bindMapPanels>>;
   act(()=>{custom=mountCustomPlaces(root,{language:'en',items:[],copy:Object.fromEntries(customCopyKeys.map(key=>[key,key]))},{create(){},focus(){},status(){},delete(){}})!;
-    binding=bindMapPanels(root,{choices:d.getElementById('choices')!,itinerary:d.getElementById('itinerary')!},packet(),{route(){},filter(){},city(){},all(){},budget(){},details(){},
+    binding=bindMapPanels(root,{choices:d.getElementById('choices')!,itinerary:d.getElementById('itinerary')!,toolbar:d.getElementById('toolbar')!,banner:d.getElementById('banner')!},packet(),{route(){},filter(){},city(){},all(){},budget(){},details(){},add(){},cancel(){},clear(){},
       selectCity:id=>{actions.push(`select:${id}`);},setStatus:(id,status)=>{actions.push(`${status}:${id}`);}},composeMapPanels)!;});
   t.after(()=>{act(()=>unmountCustomPlaces(root));assert.deepEqual(errors,[]);assert.equal(w.localStorage.getItem('japanPlaceStatuses'),'{"keep":"favorite"}');w.close();});
   return {w,d,root,custom,binding,actions,

@@ -9,17 +9,18 @@ import { isPlaceStatus } from './custom-places';
 import type { PlaceStatus } from './custom-places';
 
 export const mapPanelCopyKeys = ['title','intro','all','routes','journey','cities','cityHint','places','focus','budget','details',
-  'popupSelect','popupActive','popupVisited','popupWant','popupFavorite','popupNone','popupButtonVisited','popupButtonWant','popupButtonFavorite'] as const;
+  'popupSelect','popupActive','popupVisited','popupWant','popupFavorite','popupNone','popupButtonVisited','popupButtonWant','popupButtonFavorite',
+  'addMarker','cancelMarker','activeRouteText','clearRoute'] as const;
 interface MapRoute { id: string; category: Exclude<RouteFilter, 'all'>; icon: string; title: string; summary: string; meta: string; cityIds: string[] }
 interface MapCity { id: string; name: string; popupName: string; status: PlaceStatus | 'none'; image: string; tags: string[]; description: string;
   places: { name: string; description: string; rating: number; tags: string[] }[] }
 export interface MapPanelsView {
-  language: Language; filter: RouteFilter; activeRouteId: string;
+  language: Language; filter: RouteFilter; activeRouteId: string; mode: '' | 'build' | 'routes'; adding: boolean;
   copy: Record<typeof mapPanelCopyKeys[number], string>; filters: { id: RouteFilter; label: string }[];
   routes: MapRoute[]; cities: MapCity[];
 }
-export interface MapPanelsTargets { choices: HTMLElement; itinerary: HTMLElement }
-type MapPanelAction = 'route' | 'filter' | 'city' | 'all' | 'budget' | 'details';
+export interface MapPanelsTargets { choices: HTMLElement; itinerary: HTMLElement; toolbar: HTMLElement; banner: HTMLElement }
+type MapPanelAction = 'route' | 'filter' | 'city' | 'all' | 'budget' | 'details' | 'add' | 'cancel' | 'clear';
 export type MapPanelsPorts = Record<MapPanelAction, (id: string) => void> & { selectCity: (id: string) => void; setStatus: (id: string, status: PlaceStatus) => void };
 export type MapPopupKind = 'city' | 'route' | 'place';
 export interface MapPopupTarget { kind: MapPopupKind; cityId: string; index: number; target: HTMLElement }
@@ -34,7 +35,8 @@ function unique(values: readonly string[]): boolean { return new Set(values).siz
 export function readMapPanels(raw: unknown): MapPanelsView | null {
   try {
     const s = record(raw), copy = record(s.copy);
-    if ((s.language !== 'ru' && s.language !== 'en' && s.language !== 'jp') || !isRouteFilter(s.filter)) return null;
+    if ((s.language !== 'ru' && s.language !== 'en' && s.language !== 'jp') || !isRouteFilter(s.filter)
+      || (s.mode!=='' && s.mode!=='build' && s.mode!=='routes') || typeof s.adding!=='boolean') return null;
     const cities = list(s.cities, value => {
       const city = record(value), id = identity(city.id), image = text(city.image, 250);
       if (image !== `assets/images/travel/${id}-card.webp` || (!isPlaceStatus(city.status) && city.status !== 'none')) throw Error('Invalid map photo/status');
@@ -52,7 +54,7 @@ export function readMapPanels(raw: unknown): MapPanelsView | null {
     const activeRouteId = text(s.activeRouteId, 64);
     if (!unique(cities.map(item => item.id)) || !unique(routes.map(item => item.id)) || (activeRouteId && !routes.some(item => item.id === activeRouteId))
       || filters.length !== routeFilters.length || routeFilters.some((id, index) => filters[index]?.id !== id)) return null;
-    return { language: s.language, filter: s.filter, activeRouteId, cities, routes, filters,
+    return { language: s.language, filter: s.filter, activeRouteId, mode:s.mode, adding:s.adding, cities, routes, filters,
       copy: Object.fromEntries(mapPanelCopyKeys.map(key => [key, text(copy[key])])) as MapPanelsView['copy'] };
   } catch { return null; }
 }
@@ -60,26 +62,31 @@ export function readMapPanels(raw: unknown): MapPanelsView | null {
 export function bindMapPanels(root: HTMLElement, targets: MapPanelsTargets, raw: unknown, ports: MapPanelsPorts, compose: Compose): MapPanelsBinding | null {
   let view = readMapPanels(raw), disposed = false, focusedCity = '';
   const hosts = { ...targets }, nodes = Object.values(hosts), scope = hosts.choices?.closest<HTMLElement>('.travel-map-workspace');
-  if (!view || !root.isConnected || !scope || root.closest('.map-section') !== scope.closest('.map-section')
-    || !ports || (['route','filter','city','all','budget','details','selectCity','setStatus'] as const).some(key => typeof ports[key] !== 'function')
-    || nodes.length !== 2 || new Set(nodes).size !== 2 || nodes.some(node => !node?.isConnected || !scope.contains(node) || root.contains(node) || node.contains(root))
-    || hosts.choices.contains(hosts.itinerary) || hosts.itinerary.contains(hosts.choices)) return null;
+  const section=root.closest('.map-section');
+  if (!view || !root.isConnected || !scope || !section || section !== scope.closest('.map-section')
+    || !ports || (['route','filter','city','all','budget','details','selectCity','setStatus','add','cancel','clear'] as const).some(key => typeof ports[key] !== 'function')
+    || nodes.length !== 4 || new Set(nodes).size !== 4 || nodes.some(node => !node?.isConnected || !section.contains(node) || root.contains(node) || node.contains(root))
+    || nodes.some(node=>nodes.some(other=>node!==other && node.contains(other))) || !scope.contains(hosts.itinerary)) return null;
   let composition: TravelPanelComposition | null = null;
   const popups = new Map<string,MapPopupTarget>();
-  const active = () => !disposed && root.isConnected && root.closest('.map-section') === scope.closest('.map-section')
-    && nodes.every(node => node.isConnected && scope.contains(node)) && (composition?.active() ?? true);
+  const active = () => !disposed && root.isConnected && root.closest('.map-section') === section && scope.closest('.map-section')===section
+    && nodes.every(node => node.isConnected && section.contains(node)) && (composition?.active() ?? true);
   const act: MapPanelsPresentation['act'] = (action, id, source) => {
     if (!active() || !availableTravelControl(source) || !nodes.some(node => node.contains(source))) return;
     const route = view!.routes.find(item => item.id === view!.activeRouteId);
     if (action === 'route' && !view!.routes.some(item => item.id === id && (view!.filter === 'all' || item.category === view!.filter))) return;
     if (action === 'filter' && !view!.filters.some(filter => filter.id === id)) return;
     if ((action === 'budget' || action === 'details') && (!route || route.id !== id)) return;
+    if (action==='add' && (view!.mode==='routes' || view!.adding)) return;
+    if (action==='cancel' && (view!.mode==='routes' || !view!.adding)) return;
+    if (action==='clear' && !route) return;
     if (action === 'city') {
       if (!view!.cities.some(city => city.id === id) || (route && !route.cityIds.includes(id))) return;
       focusedCity = id; composition?.refresh();
     }
     ports[action](id);
   };
+  const paintControls=()=>{hosts.toolbar.classList.toggle('hidden-content',view!.mode==='routes');hosts.banner.classList.toggle('hidden-content',!view!.activeRouteId);};
   const knownPopup = (popup: MapPopupTarget) => {
     const city=view!.cities.find(city=>city.id===popup.cityId);
     return city && (popup.kind==='city' || (popup.kind==='place' ? Boolean(city.places[popup.index])
@@ -92,7 +99,7 @@ export function bindMapPanels(root: HTMLElement, targets: MapPanelsTargets, raw:
   };
   // Do not clear good/native hosts until the existing cohort has accepted this view slot.
   composition = compose(root, (h, portal) => active() ? renderMapPanels({ createElement: h }, portal, { view: view!, targets: hosts, focusedCity, popups, act, popupAction }) : null,
-    () => { for (const node of nodes) node.replaceChildren(); });
+    () => { for (const node of nodes) node.replaceChildren(); paintControls(); });
   if (!composition) return null;
   for (const node of nodes) node.dataset.summaryRoot = '';
   return {
@@ -100,6 +107,7 @@ export function bindMapPanels(root: HTMLElement, targets: MapPanelsTargets, raw:
     refresh(raw) {
       if (!active()) return false; const next = readMapPanels(raw); if (!next) return false;
       view = next; const route = next.routes.find(item => item.id === next.activeRouteId);
+      paintControls();
       for (const [key,popup] of popups) if (!knownPopup(popup)) popups.delete(key);
       if (!next.cities.some(city => city.id === focusedCity) || (route && !route.cityIds.includes(focusedCity))) focusedCity = '';
       return composition!.refresh();

@@ -107,3 +107,14 @@ test('the compatibility panel extension contains no React runtime and the produc
   assert.doesNotMatch(built, /src="\/react-assets\/assets\/travel-(?:view|panels)\.js/);
   const result = (await measureIslands()).travelPanels, budget = islandBudgets.travelPanels; assert.ok(result.bytes <= budget.bytes); assert.ok(result.gzip <= budget.gzip);
 });
+
+test('map editing controls and legacy route banner have one React owner and no duplicated native mutations or listeners', async () => {
+  const [host, component, binding] = await Promise.all(['assets/js/travel.js','frontend/travel/MapControls.tsx','frontend/travel/map-panels.ts'].map(file => readFile(file, 'utf8')));
+  const adding = host.slice(host.indexOf('function setAddingMode('),host.indexOf('function setPlaceStatus('));
+  const banner = host.slice(host.indexOf('function updateActiveRoutePanel('),host.indexOf('function createRouteNumberIcon('));
+  assert.match(adding,/isAddingCustomMarker = isActive/);assert.match(adding,/travelMapExplorer\?\.render/);assert.doesNotMatch(adding,/getElementById|\.disabled|classList/);
+  assert.doesNotMatch(banner,/textContent|classList|getElementById/);assert.match(banner,/travelMapExplorer\?\.render/);
+  assert.doesNotMatch(host,/addMarkerBtn\.addEventListener|cancelAddMarkerBtn\.addEventListener|clearRouteMapBtn\.addEventListener/);
+  for(const id of ['addMarkerBtn','cancelAddMarkerBtn','clearRouteMapBtn','activeRouteMapTitle','activeRouteMapText'])assert.ok(component.includes(id),id);
+  assert.match(component,/disabled=\{v\.adding\}/);assert.match(binding,/paintControls/);assert.doesNotMatch(component,/createRoot|innerHTML|localStorage|fetch\(/);
+});

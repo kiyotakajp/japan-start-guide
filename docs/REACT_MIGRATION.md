@@ -12,6 +12,39 @@ Status: **in progress, not a whole-site rewrite yet** (reviewed 2026-11-03).
 - TypeScript is strict, including unchecked-index and optional-property checks.
   No `@ts-nocheck`, blanket `any`, or HTML-string wrapper counts as a migrated page.
 
+## Map editing controls and legacy route banner (2026-11-03)
+
+`MapControls.tsx` composes Add place, Cancel and the retained selected-route
+banner through the same travel cohort. Button/label IDs, classes, copy and route
+text are preserved; button type is explicit. The typed boundary projects the
+canonical travel mode and adding flag. The adapter owns whole-host toolbar/banner
+visibility, while React owns their children, disabled state and cancel class.
+
+The old three native listeners and button/text mutations are removed. Native
+`setAddingMode` only changes its original flag and refreshes the view; explicit
+ports keep the original add/cancel/close-popup and clear-route operations. No
+second editor, route state or saved-place store is introduced. Locale changes
+retain button identity, focus, active adding mode and raw editor drafts. Invalid
+packets preserve good output; mode/route and live disabled/hidden/inert/connection
+guards reject stale actions. Retiring the map removes its control portals while
+the independent custom-place cohort remains usable. Existing bundle ceilings,
+production owner-only access, catalogue data and saved formats remain unchanged.
+
+The same React view is also attached without a map engine when the Leaflet
+prerequisite is missing. Route/city lists, summaries, add/cancel state and budget
+controls still work without requesting geography or dereferencing a missing
+engine; no fake map implementation or legacy DOM renderer is introduced.
+Manual VM fixtures now also preload the declared map controller when it is
+missing, just as they already preload the shared models and React view. Their
+original behavioural assertions are unchanged; the real HTML/module dependency
+order is still checked separately.
+Their close hook dispatches full-navigation pagehide before unmounting, so the
+new map-free view's observers/listeners are retired alongside the existing roots.
+
+The Leaflet engine orchestration, native trip form/options/tips/calculation and
+account orchestration, and outer travel shell remain. This does not mark the
+travel page or the whole-site migration as complete.
+
 ## Remaining city, route-marker and attraction popup views (2026-11-03)
 
 `MapPopups.tsx` renders the remaining three Leaflet popup types through the existing
