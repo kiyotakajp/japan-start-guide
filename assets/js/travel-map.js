@@ -20,7 +20,7 @@
         if (!workspace || !itinerary || !status || !fit) return { render() {} };
         workspace.closest(".map-section").classList.add("has-travel-explorer");
         let lastKey = "", geography = null, loading = false, failed = false, disposed = false, firstVisible = true;
-        let controller = null, focusedCity = "";
+        let controller = null, focusedCity = "", feedback = null, requestTimeout = null;
         const language = () => copy[api.getState().language] ? api.getState().language : "ru";
         const c = () => copy[language()];
         const localized = value => typeof value === "string" ? value : value?.[language()] || value?.ru || "";
@@ -41,24 +41,22 @@
             return { fillColor: dark ? "#384761" : "#fdfdff", color: dark ? "#6a7c9f" : "#aabbd5", weight: japan ? 1.1 : .55, opacity: japan ? .9 : .5, fillOpacity: japan ? 1 : .6, interactive: false };
         }
         function renderStatus() {
-            status.hidden = !loading && !failed;
-            status.replaceChildren();
-            if (status.hidden) return;
-            const message = document.createElement("span");
-            message.textContent = loading ? c().loading : c().error;
-            status.append(message);
-            if (failed && !loading) {
-                const retry = document.createElement("button");
-                retry.type = "button"; retry.textContent = c().retry;
-                retry.addEventListener("click", loadGeography);
-                status.append(retry);
-            }
+            if (disposed) return;
+            const text = c(), sourceLabels = { ru: ["Источники карты", "Лицензия Leaflet"], en: ["Map sources", "Leaflet licence"], jp: ["地図の出典", "Leaflet のライセンス"] }[language()];
+            const view = { language: language(), loading, failed, copy: { loading: text.loading, error: text.error, retry: text.retry,
+                fit: text.fit, note: text.note, sources: sourceLabels[0], licence: sourceLabels[1] } };
+            if (feedback) feedback.refresh(view);
+            else feedback = window.JSGTravelView.mountMapFeedback(document.getElementById("customPlacesList"), {
+                status, fit, note: document.getElementById("travelMapNote"), sources: document.getElementById("travelMapSourcesTitle"),
+                licence: document.getElementById("travelMapLicence")
+            }, view, { retry: loadGeography, fit: fitJapan });
         }
         async function loadGeography() {
             if (loading || disposed) return;
             loading = true; failed = false; renderStatus();
             controller = new AbortController();
             const timeout = setTimeout(() => controller.abort(), 15000);
+            requestTimeout = timeout;
             try {
                 const response = await fetch("/map-assets/geography.json", { credentials: "same-origin", signal: controller.signal });
                 if (!response.ok) throw new Error("Geography unavailable");
@@ -71,6 +69,7 @@
                 if (!disposed) failed = true;
             } finally {
                 clearTimeout(timeout); loading = false;
+                if (requestTimeout === timeout) requestTimeout = null;
                 if (!disposed) renderStatus();
             }
         }
@@ -93,6 +92,7 @@
             }
         }
         function render() {
+            if (disposed) return;
             const state = api.getState(), text = c();
             const key = JSON.stringify([state.activeRouteId, state.filter, language()]);
             if (key === lastKey) return;
@@ -114,11 +114,6 @@
                 <ol class="tm-stops">${stops.map((city, index) => `<li data-tm-stop="${esc(city.id)}"><button type="button" class="tm-stop" data-tm-city="${esc(city.id)}" aria-label="${text.focus}: ${esc(cityName(city))}"><span class="tm-photo"><img src="${esc(city.image)}" alt="" loading="lazy" decoding="async">${route ? `<b>${index + 1}</b>` : ""}</span><span><strong>${esc(cityName(city))}</strong><small>${esc((city.tags?.[language()] || city.tags?.ru || []).join(" · "))}</small></span><span aria-hidden="true">↗</span></button>${placesMarkup(city)}</li>`).join("")}</ol>`;
             choices.querySelector(".tm-route-list").scrollTop = scroll;
             if (focusKey) [...workspace.querySelectorAll(`[${focusKey}]`)].find(node => node.getAttribute(focusKey) === focusValue)?.focus({ preventScroll: true });
-            fit.textContent = text.fit;
-            document.getElementById("travelMapNote").textContent = text.note;
-            const sourceLabels = { ru: ["Источники карты", "Лицензия Leaflet"], en: ["Map sources", "Leaflet licence"], jp: ["地図の出典", "Leaflet のライセンス"] }[language()];
-            document.getElementById("travelMapSourcesTitle").textContent = sourceLabels[0];
-            document.getElementById("travelMapLicence").textContent = sourceLabels[1];
             for (const city of state.cities) {
                 const marker = api.markers[city.id];
                 if (!marker) continue;
@@ -149,22 +144,26 @@
             } else if (button.dataset.tmAction === "details") api.showRouteDetails?.(api.getState().activeRouteId);
         }
         function resize() {
-            if (!workspace.getBoundingClientRect().width) return;
+            if (disposed || !workspace.getBoundingClientRect().width) return;
             map.invalidateSize();
             if (firstVisible) { firstVisible = false; if (!api.getState().activeRouteId) fitJapan(); }
         }
-        const observer = new MutationObserver(() => geography?.setStyle(landStyle));
+        const observer = new MutationObserver(() => { if (!disposed) geography?.setStyle(landStyle); });
         observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
         const resizeObserver = window.ResizeObserver ? new ResizeObserver(resize) : null;
         resizeObserver?.observe(map.getContainer());
         window.addEventListener("resize", resize);
         map.on("zoomend moveend", updateLabels);
         workspace.addEventListener("click", handleClick);
-        fit.addEventListener("click", fitJapan);
+        const hide = event => { if (!event.persisted) destroy(); };
+        window.addEventListener("pagehide", hide);
         function destroy() {
+            if (disposed) return;
             disposed = true; controller?.abort(); observer.disconnect(); resizeObserver?.disconnect();
+            if (requestTimeout !== null) clearTimeout(requestTimeout);
+            requestTimeout = null; window.removeEventListener("pagehide", hide); map.off("unload", destroy);
             window.removeEventListener("resize", resize); map.off("zoomend moveend", updateLabels);
-            workspace.removeEventListener("click", handleClick); fit.removeEventListener("click", fitJapan);
+            workspace.removeEventListener("click", handleClick); feedback?.retire();
         }
         map.on("unload", destroy);
         render(); resize(); loadGeography();

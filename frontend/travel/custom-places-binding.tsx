@@ -3,6 +3,10 @@ import { flushSync } from 'react-dom';
 import { CustomPlaces } from './CustomPlaces';
 import { isPlaceCoordinates, isPlaceStatus, readCustomPlaces } from './custom-places';
 import type { CustomPlaceDraft, PlaceCoordinates, PlaceStatus } from './custom-places';
+import { MapFeedback } from './MapFeedback';
+import { availableTravelControl } from './controls';
+import { bindMapFeedback } from './map-feedback';
+import type { MapFeedbackBinding, MapFeedbackPorts, MapFeedbackTargets, MapFeedbackPresentation } from './map-feedback';
 
 export interface CustomPlacesPorts {
   create: (coordinates: PlaceCoordinates, draft: CustomPlaceDraft) => void;
@@ -16,6 +20,7 @@ export interface CustomPlacesBinding {
   openEditor: (target: HTMLElement, coordinates: PlaceCoordinates) => boolean;
   closeEditor: (target: HTMLElement) => void;
   saveEditor: (lat: number, lng: number) => boolean;
+  mapFeedback: (targets: MapFeedbackTargets, raw: unknown, ports: MapFeedbackPorts) => MapFeedbackBinding | null;
   active: () => boolean;
   retire: () => void;
 }
@@ -29,11 +34,11 @@ export function mountCustomPlaces(root: HTMLElement, raw: unknown, ports: Custom
   mark(root);
   const reactRoot = createRoot(root), popups = new Map<string, HTMLElement>();
   let view = initial, disposed = false, saving = false;
+  let feedback: MapFeedbackPresentation | null = null, feedbackBinding: MapFeedbackBinding | null = null;
   let editor: { target: HTMLElement; coordinates: PlaceCoordinates } | null = null;
   const active = () => !disposed && root.isConnected;
   const known = (id: string) => view.items.some(item => item.id === id);
-  const enabled = (source: HTMLElement) => active() && source.isConnected && !source.matches(':disabled')
-    && !source.closest('[inert],[hidden],fieldset[disabled],.hidden-content')
+  const enabled = (source: HTMLElement) => active() && availableTravelControl(source)
     && (root.contains(source) || editor?.target.contains(source) || [...popups.values()].some(target => target.contains(source)));
   function save(source: HTMLElement): boolean {
     if (saving || !editor || !enabled(source) || !editor.target.contains(source)) return false;
@@ -46,10 +51,10 @@ export function mountCustomPlaces(root: HTMLElement, raw: unknown, ports: Custom
     try { ports.create(coordinates, draft); return true; } finally { saving = false; }
   }
   function render() {
-    flushSync(() => reactRoot.render(<CustomPlaces view={view} popups={popups} editor={editor} save={save} act={(action, id, source) => {
+    flushSync(() => reactRoot.render(<><CustomPlaces view={view} popups={popups} editor={editor} save={save} act={(action, id, source) => {
       if (!enabled(source) || !known(id)) return;
       if (action === 'focus') ports.focus(id); else if (action === 'delete') ports.delete(id); else ports.status(id, action);
-    }} />));
+    }} />{feedback && <MapFeedback {...feedback} />}</>));
   }
   function refresh(raw: unknown): boolean {
     if (!active()) return false;
@@ -60,11 +65,18 @@ export function mountCustomPlaces(root: HTMLElement, raw: unknown, ports: Custom
   }
   function retire() {
     if (disposed) return; disposed = true; bindings.delete(root); retired.add(root); win!.removeEventListener('pagehide', hide);
+    feedbackBinding?.retire();
     editor = null; popups.clear(); flushSync(() => reactRoot.unmount());
   }
   const hide = (event: PageTransitionEvent) => { if (!event.persisted) retire(); };
   const binding: CustomPlacesBinding = {
     refresh, active, retire,
+    mapFeedback(targets, raw, ports) {
+      if (!active()) return null;
+      if (feedbackBinding) return feedbackBinding.refresh(raw) ? feedbackBinding : null;
+      feedbackBinding = bindMapFeedback(root, targets, raw, ports, active, state => { feedback = state; if (active()) render(); });
+      return feedbackBinding;
+    },
     popup(id) {
       if (!active() || !known(id)) return null;
       let target = popups.get(id);
@@ -86,3 +98,6 @@ export function mountCustomPlaces(root: HTMLElement, raw: unknown, ports: Custom
   bindings.set(root, binding); win.addEventListener('pagehide', hide); render(); return binding;
 }
 export function unmountCustomPlaces(root: HTMLElement | null): void { if (root) bindings.get(root)?.retire(); }
+export function mountMapFeedback(root: HTMLElement | null, targets: MapFeedbackTargets, raw: unknown, ports: MapFeedbackPorts): MapFeedbackBinding | null {
+  return root ? bindings.get(root)?.mapFeedback(targets, raw, ports) ?? null : null;
+}

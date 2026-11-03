@@ -239,3 +239,52 @@ test('delayed custom-place focus and retired compatibility callbacks cannot act 
     assert.equal(w.eval('japanMap.getZoom()'), 11); assert.equal(w.saveCustomPlace(35, 139), false);
     assert.equal(w.localStorage.getItem('customJapanPlaces'), saved[1]); assert.deepEqual(errors, []);
 });
+
+test('React map retry keeps its hosts and translations while one in-flight request rejects repeated clicks', async t => {
+    const { w, d, requests, saved, errors } = await fixture(t, { fail: true });
+    d.querySelector('[data-travel-target="buildTripSection"]').click();
+    const status = d.getElementById('travelMapStatus'), fit = d.getElementById('travelMapFit'), licence = d.getElementById('travelMapLicence');
+    const button = status.querySelector('button'); assert.ok(button); const retries = [];
+    let release; const pending = new Promise(resolve => { release = resolve; });
+    w.fetch = async url => { retries.push(url); return pending; };
+    button.click(); button.click(); assert.equal(retries.length, 1); assert.equal(requests.length, 1);
+    assert.equal(status.querySelector('button'), null); assert.equal(status.hidden, false);
+    w.appI18n.changeLanguage('jp'); assert.match(status.textContent, /地図を読み込み中/);
+    assert.equal(d.getElementById('travelMapStatus'), status); assert.equal(d.getElementById('travelMapFit'), fit);
+    assert.equal(licence.textContent, 'Leaflet のライセンス'); assert.equal(licence.getAttribute('href'), '/map-assets/LEAFLET-LICENSE.txt');
+    release({ ok: true, json: async () => geography }); await tick(); assert.equal(status.hidden, true); assert.equal(status.children.length, 0);
+    assert.ok(d.querySelector('#japanMap .leaflet-overlay-pane svg path'));
+    button.click(); assert.equal(retries.length, 1);
+    assert.deepEqual([w.localStorage.getItem('japanPlaceStatuses'), w.localStorage.getItem('customJapanPlaces')], saved); assert.deepEqual(errors, []);
+});
+
+test('map feedback keeps bfcache requests but aborts full navigation and ignores late geography responses', async t => {
+    let release, signal; const pending = new Promise(resolve => { release = resolve; });
+    const { w, d, saved, errors } = await fixture(t, { setup(window) {
+        window.fetch = async (_url, options) => { signal = options.signal; return pending; };
+    } });
+    assert.equal(signal.aborted, false); assert.match(d.getElementById('travelMapStatus').textContent, /Загружаем карту/);
+    w.dispatchEvent(new w.PageTransitionEvent('pagehide', { persisted: true })); assert.equal(signal.aborted, false);
+    w.dispatchEvent(new w.PageTransitionEvent('pagehide', { persisted: false })); assert.equal(signal.aborted, true);
+    release({ ok: true, json: async () => geography }); await tick(); w.eval('travelMapExplorer.render()');
+    assert.equal(d.querySelector('#japanMap .leaflet-overlay-pane svg path'), null);
+    assert.equal(d.getElementById('travelMapStatus').hidden, true); assert.equal(d.getElementById('travelMapStatus').children.length, 0);
+    assert.deepEqual([w.localStorage.getItem('japanPlaceStatuses'), w.localStorage.getItem('customJapanPlaces')], saved); assert.deepEqual(errors, []);
+});
+
+test('the original All Japan button has one guarded fit action and map retirement cannot move a live custom-place cohort', async t => {
+    const { w, d, saved, errors } = await fixture(t); d.querySelector('[data-travel-target="buildTripSection"]').click();
+    d.querySelector('[data-tm-city="kyoto"]').click(); assert.equal(w.eval('japanMap.getZoom()'), 8);
+    w.eval('window.feedbackFits = 0; const originalFit = japanMap.fitBounds.bind(japanMap); japanMap.fitBounds = function(...args) { window.feedbackFits++; window.feedbackBounds = JSON.parse(JSON.stringify(args[0])); window.feedbackOptions = JSON.parse(JSON.stringify(args[1])); return originalFit(...args); };');
+    const fit = d.getElementById('travelMapFit'), section = fit.closest('.map-section');
+    fit.disabled = true; fit.dispatchEvent(new w.MouseEvent('click', { bubbles: true })); fit.disabled = false;
+    section.setAttribute('inert', ''); fit.click(); section.removeAttribute('inert');
+    section.classList.add('hidden-content'); fit.click(); section.classList.remove('hidden-content');
+    assert.equal(w.feedbackFits, 0); fit.click(); assert.equal(w.feedbackFits, 1);
+    // jsdom has no viewport pixels; verify Leaflet receives the exact Japan bounds/options instead.
+    assert.deepEqual(JSON.parse(JSON.stringify(w.feedbackBounds)), [[25.8, 127], [45.5, 146]]);
+    assert.deepEqual(JSON.parse(JSON.stringify(w.feedbackOptions)), { padding: [24, 34], animate: false });
+    w.eval('travelMapExplorer.destroy()'); fit.click(); assert.equal(w.feedbackFits, 1);
+    assert.equal(w.eval('customPlacesView.active()'), true); assert.equal(d.querySelectorAll('#customPlacesList .custom-place-item').length, 1);
+    assert.deepEqual([w.localStorage.getItem('japanPlaceStatuses'), w.localStorage.getItem('customJapanPlaces')], saved); assert.deepEqual(errors, []);
+});

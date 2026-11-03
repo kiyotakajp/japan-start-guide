@@ -75,3 +75,18 @@ test('custom list, editor and marker popups have one typed React owner and no du
   const dispatcher = bridge.slice(bridge.indexOf('function handleTravelAction('), bridge.indexOf('document.addEventListener("click"'));
   assert.doesNotMatch(dispatcher, /custom-place|custom-status/); assert.match(bridge, /clearTimeout\(pendingCustomPlaceFocus\)/);
 });
+
+test('map status, retry and sources use portals in the existing custom-place cohort, not another root or renderer', async () => {
+  const [bridge, component, binding, cohort, availability] = await Promise.all([
+    'assets/js/travel-map.js', 'frontend/travel/MapFeedback.tsx', 'frontend/travel/map-feedback.ts',
+    'frontend/travel/custom-places-binding.tsx', 'frontend/travel/controls.ts',
+  ].map(file => readFile(file, 'utf8')));
+  const feedback = bridge.slice(bridge.indexOf('function renderStatus()'), bridge.indexOf('async function loadGeography()'));
+  assert.match(feedback, /JSGTravelView\.mountMapFeedback/); assert.match(feedback, /retry: loadGeography, fit: fitJapan/);
+  assert.doesNotMatch(feedback, /createElement|textContent|replaceChildren|append\(|addEventListener/);
+  assert.doesNotMatch(bridge, /fit\.textContent|fit\.addEventListener|travelMapNote"\)\.textContent|travelMapLicence"\)\.textContent/);
+  assert.match(component, /createPortal/); assert.match(cohort, /<MapFeedback/); assert.equal((cohort.match(/createRoot\(/g) || []).length, 1);
+  assert.doesNotMatch(component + binding, /createRoot|innerHTML|dangerouslySetInnerHTML|fetch\(|localStorage|L\.geoJSON/);
+  assert.match(availability, /hidden-content/); assert.match(binding, /availableTravelControl/);
+  assert.match(bridge, /event\.persisted/); assert.match(bridge, /controller\?\.abort/); assert.match(bridge, /clearTimeout\(requestTimeout\)/);
+});

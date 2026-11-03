@@ -12,6 +12,32 @@ Status: **in progress, not a whole-site rewrite yet** (reviewed 2026-11-03).
 - TypeScript is strict, including unchecked-index and optional-property checks.
   No `@ts-nocheck`, blanket `any`, or HTML-string wrapper counts as a migrated page.
 
+## Map feedback in the shared travel cohort (2026-11-03)
+
+`MapFeedback.tsx` composes loading/error/retry, the All Japan label and map
+note/source/licence text through the existing custom-place root, not a second
+React root or runtime. `map-feedback.ts` validates a bounded detached copy packet
+and owns the one native fit listener and status-host visibility. Native hosts,
+source URLs, disclosure inspection, retry focus and unfinished place fields keep
+their identities across language and custom-place updates. The old status DOM
+builder and label mutators are removed from `travel-map.js`; it only projects the
+unchanged copy and adapts the existing geography loader and Japan-bounds action.
+
+Invalid updates are atomic. Live visibility, inherited-disabled, attachment and
+cohort checks reject stale actions; retiring the map removes its callbacks but
+does not retire the independent custom-place editor. Full navigation aborts the
+geography request, clears its timeout and disconnects the map observers/listeners.
+A late response cannot add geography or repaint an old map. Bfcache preserves the
+live request/tree. The shared native-control availability helper removes repeated
+guards while retaining the ready-route cards' existing CSS visibility policy.
+
+No catalogue, map geometry, saved-place/account model, source attribution or size
+limit is changed. The route/itinerary side panels, Leaflet engine, native trip
+form/calculation/account orchestration and outer travel page still remain. This
+is not a sixth fully React-owned page. Before adding the larger panels, prepare
+a shared, code-split travel entry rather than duplicate React or raise the
+compatibility runtime's existing size limits.
+
 ## Custom travel places (2026-11-03)
 
 `CustomPlaces.tsx` owns saved-place rows, their Leaflet popup contents and the

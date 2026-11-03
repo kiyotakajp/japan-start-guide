@@ -1,6 +1,7 @@
 import { createRoot } from 'react-dom/client';
 import { flushSync } from 'react-dom';
 import { TravelCities } from './TravelCities';
+import { availableTravelControl } from './controls';
 import { readTravelCities } from './cities';
 import type { CitySeason } from './cities';
 
@@ -22,8 +23,7 @@ export function mountTravelCities(root: HTMLElement, raw: unknown, ports: Travel
   host.dataset.travelCitiesOwned = ''; host.dataset.summaryRoot = '';
   const reactRoot = createRoot(host); let current = view, disposed = false;
   const active = () => !disposed && root.isConnected && root.contains(host);
-  const enabled = (element: HTMLElement) => active() && element.isConnected && host.contains(element)
-    && !element.matches(':disabled') && !element.closest('[inert],[hidden],fieldset[disabled],.hidden-content');
+  const enabled = (element: HTMLElement) => active() && host.contains(element) && availableTravelControl(element);
   const known = (id: string) => current.cities.some(city => city.id === id);
   function render() {
     flushSync(() => reactRoot.render(<TravelCities view={current} enabled={enabled}

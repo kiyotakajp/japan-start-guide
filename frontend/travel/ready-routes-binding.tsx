@@ -1,4 +1,5 @@
 import { createRoot } from 'react-dom/client';
+import { availableTravelControl } from './controls';
 import { flushSync } from 'react-dom';
 import { ReadyRoutes } from './ReadyRoutes';
 import { readReadyRoutes } from './ready-routes';
@@ -33,8 +34,8 @@ export function mountReadyRoutes(root: HTMLElement, raw: unknown, ports: ReadyRo
   let current: ReadyRoutesView = view, disposed = false;
   for (const item of view.items) sections.add(`${item.id}:plan`);
   const active = () => !disposed && root.isConnected && root.contains(host) && root.contains(grid) && root.contains(filters);
-  const enabled = (element: HTMLElement) => active() && element.isConnected && root.contains(element)
-    && !element.matches(':disabled') && !element.closest('[inert],fieldset[disabled],[hidden]');
+  // Keep the existing route-card visibility policy; its JSX controls route faces/filter membership.
+  const enabled = (element: HTMLElement) => active() && root.contains(element) && availableTravelControl(element, false);
   const capture = () => {
     if (!active()) return;
     for (const details of grid.querySelectorAll<HTMLDetailsElement>('details[data-route-section]')) {
