@@ -57,6 +57,13 @@ test('the real production ESM graph boots once with existing drafts, map, transl
   const oldMode=d.querySelector('[data-travel-target="readyRoutes"]');
   await import(url);await new Promise(resolve=>setTimeout(resolve,30));
   const tree=d.querySelector('[data-travel-react-root]');assert.ok(tree);assert.equal(d.querySelectorAll('[data-travel-react-root]').length,1);
+  const chrome=d.querySelector<HTMLElement>('[data-travel-chrome-owned]');assert.ok(chrome);assert.equal(d.querySelectorAll('.header').length,1);assert.equal(d.querySelectorAll('.footer').length,1);
+  const menu=chrome.querySelector<HTMLButtonElement>('.site-menu-toggle')!;menu.click();assert.equal(menu.getAttribute('aria-expanded'),'true');
+  menu.dispatchEvent(new w.KeyboardEvent('keydown',{bubbles:true,key:'Escape'}));assert.equal(menu.getAttribute('aria-expanded'),'false');assert.equal(d.activeElement,menu);
+  const jp=chrome.querySelector<HTMLButtonElement>('[data-lang="jp"]')!,en=chrome.querySelector<HTMLButtonElement>('[data-lang="en"]')!;
+  jp.click();assert.equal(d.documentElement.lang,'ja');assert.equal(jp.getAttribute('aria-pressed'),'true');en.click();assert.equal(d.documentElement.lang,'en');
+  const theme=chrome.querySelector<HTMLButtonElement>('.theme-toggle')!;theme.click();await new Promise(setImmediate);assert.equal(d.documentElement.dataset.theme,'dark');assert.equal(theme.getAttribute('aria-pressed'),'true');theme.click();await new Promise(setImmediate);assert.equal(d.documentElement.dataset.theme,'light');
+  assert.equal(d.querySelectorAll('.footer nav a').length,2);assert.equal(w.localStorage.getItem('customJapanPlaces'),saved);
   const routeMode=d.querySelector<HTMLButtonElement>('[data-travel-target="readyRoutes"]')!;assert.notEqual(routeMode,oldMode);assert.equal(routeMode.getAttribute('aria-expanded'),'true');assert.ok(routeMode.classList.contains('is-active'));
   assert.equal(d.querySelectorAll('[data-route-card]').length,14);assert.equal(d.querySelector('[data-tm-route="golden-10"]')?.getAttribute('aria-pressed'),'true');
   assert.ok(d.querySelector('#japanMap .leaflet-overlay-pane svg path'));assert.match(d.getElementById('customPlacesList')!.textContent!,/Keep ESM place/);

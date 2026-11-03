@@ -1,0 +1,41 @@
+import test from 'node:test';
+import type { TestContext } from 'node:test';
+import assert from 'node:assert/strict';
+import { JSDOM } from 'jsdom';
+import { createSiteHeaderController } from '../frontend/components/site-header-controller';
+import type { HeaderWindow } from '../frontend/components/site-header-controller';
+
+function fixture(t:TestContext,start=true){
+  const dom=new JSDOM('<!doctype html><body><header><button>Menu</button><a href="#target">Nav</a></header><main tabindex="-1"></main></body>',{pretendToBeVisual:true}),w=dom.window,d=w.document;
+  const header=d.querySelector('header')!,toggle=d.querySelector('button')!,outside=d.querySelector('main')!,media=new w.EventTarget(),scrollListeners=new Set<unknown>();
+  w.matchMedia=()=>Object.assign(media,{matches:false,media:'',onchange:null,addListener(){},removeListener(){}}) as MediaQueryList;
+  const add=w.addEventListener.bind(w),remove=w.removeEventListener.bind(w);
+  w.addEventListener=((...args:Parameters<typeof w.addEventListener>)=>{if(args[0]==='scroll')scrollListeners.add(args[1]);add(...args);}) as typeof w.addEventListener;
+  w.removeEventListener=((...args:Parameters<typeof w.removeEventListener>)=>{if(args[0]==='scroll')scrollListeners.delete(args[1]);remove(...args);}) as typeof w.removeEventListener;
+  const controller=createSiteHeaderController();controller.headerRef(header);controller.toggleRef(toggle);
+  const begin=()=>controller.start(w as unknown as HeaderWindow);if(start)begin();
+  t.after(()=>{controller.stop();w.close();});
+  const scroll=(y:number)=>{Object.defineProperty(w,'scrollY',{configurable:true,value:y});w.dispatchEvent(new w.Event('scroll'));};
+  const blur=(target:EventTarget|null)=>controller.blur({currentTarget:header,relatedTarget:target});
+  return{w,d,header,toggle,outside,media,controller,begin,scroll,blur,scrollListeners};
+}
+test('header controller has a stable SSR snapshot and no effects before start',t=>{const f=fixture(t,false);assert.deepEqual(f.controller.snapshot(),{open:false,ready:false,scrolled:false});assert.equal(f.controller.serverSnapshot(),f.controller.snapshot());assert.equal(f.scrollListeners.size,0);});
+test('header controller starts ready and uses the original greater-than-16 scroll threshold',t=>{const f=fixture(t);assert.equal(f.controller.snapshot().ready,true);f.scroll(16);assert.equal(f.controller.snapshot().scrolled,false);f.scroll(17);assert.equal(f.controller.snapshot().scrolled,true);});
+test('unchanged header state does not notify subscribers or replace snapshots',t=>{const f=fixture(t),before=f.controller.snapshot();let calls=0;f.controller.subscribe(()=>calls++);f.scroll(0);f.controller.close();assert.equal(f.controller.snapshot(),before);assert.equal(calls,0);});
+test('opening the menu preserves the current header scroll effect',t=>{const f=fixture(t);f.scroll(300);f.controller.toggleMenu();assert.deepEqual(f.controller.snapshot(),{open:true,ready:true,scrolled:true});});
+test('Escape closes the open menu, prevents default and restores toggle focus',t=>{const f=fixture(t);let prevented=0;f.controller.toggleMenu();f.controller.keyDown({key:'Escape',preventDefault:()=>{prevented++;}});assert.equal(f.controller.snapshot().open,false);assert.equal(prevented,1);assert.equal(f.d.activeElement,f.toggle);});
+test('Escape on a closed menu does not steal focus or prevent a default action',t=>{const f=fixture(t);f.outside.focus();f.controller.keyDown({key:'Escape',preventDefault:()=>{throw Error('No interception');}});assert.equal(f.d.activeElement,f.outside);});
+test('ordinary keys cannot close an open menu',t=>{const f=fixture(t);f.controller.toggleMenu();f.controller.keyDown({key:'ArrowDown',preventDefault:()=>{throw Error('No interception');}});assert.equal(f.controller.snapshot().open,true);});
+test('outside clicks close the header menu',t=>{const f=fixture(t);f.controller.toggleMenu();f.outside.click();assert.equal(f.controller.snapshot().open,false);});
+test('inside clicks leave closing to the actual React control',t=>{const f=fixture(t);f.controller.toggleMenu();f.header.click();assert.equal(f.controller.snapshot().open,true);});
+test('keyboard focus leaving the header closes the menu',t=>{const f=fixture(t);f.controller.toggleMenu();f.blur(f.outside);assert.equal(f.controller.snapshot().open,false);});
+test('focus movement inside the header keeps the menu open',t=>{const f=fixture(t);f.controller.toggleMenu();f.blur(f.toggle);assert.equal(f.controller.snapshot().open,true);});
+test('a null focus destination does not prematurely close the menu',t=>{const f=fixture(t);f.controller.toggleMenu();f.blur(null);assert.equal(f.controller.snapshot().open,true);});
+test('pointer focusout does not swallow the first navigation tap',t=>{const f=fixture(t);f.controller.toggleMenu();f.d.dispatchEvent(new f.w.Event('pointerdown'));f.blur(f.outside);assert.equal(f.controller.snapshot().open,true);f.d.dispatchEvent(new f.w.Event('pointerup'));f.blur(f.outside);assert.equal(f.controller.snapshot().open,false);});
+test('pointer cancellation resets the focusout suppression flag',t=>{const f=fixture(t);f.controller.toggleMenu();f.d.dispatchEvent(new f.w.Event('pointerdown'));f.d.dispatchEvent(new f.w.Event('pointercancel'));f.blur(f.outside);assert.equal(f.controller.snapshot().open,false);});
+test('a responsive breakpoint change closes the menu',t=>{const f=fixture(t);f.controller.toggleMenu();f.media.dispatchEvent(new f.w.Event('change'));assert.equal(f.controller.snapshot().open,false);});
+test('stopping removes listeners and makes stale commands inert',t=>{const f=fixture(t);f.controller.toggleMenu();f.controller.stop();const before=f.controller.snapshot();f.scroll(300);f.outside.click();f.controller.toggleMenu();assert.equal(f.controller.snapshot(),before);assert.equal(f.scrollListeners.size,0);});
+test('repeated start installs only one header scroll listener',t=>{const f=fixture(t);f.begin();f.begin();assert.equal(f.scrollListeners.size,1);});
+test('start-stop-start supports React StrictMode without duplicate listeners',t=>{const f=fixture(t);f.controller.stop();assert.equal(f.scrollListeners.size,0);f.begin();assert.equal(f.scrollListeners.size,1);f.scroll(200);assert.equal(f.controller.snapshot().scrolled,true);});
+test('detached and foreign header nodes are rejected before installing effects',t=>{const f=fixture(t,false);f.header.remove();f.begin();assert.equal(f.scrollListeners.size,0);assert.equal(f.controller.snapshot().ready,false);const foreign=new JSDOM('<header></header>');try{f.controller.headerRef(foreign.window.document.querySelector('header'));f.begin();assert.equal(f.scrollListeners.size,0);}finally{foreign.window.close();}});
+test('unsubscribe stops notifications and prior snapshots remain immutable values',t=>{const f=fixture(t),before=f.controller.snapshot();let calls=0;const unsubscribe=f.controller.subscribe(()=>calls++);f.controller.toggleMenu();assert.equal(calls,1);unsubscribe();f.controller.close();assert.equal(calls,1);assert.equal(before.open,false);assert.notEqual(f.controller.snapshot(),before);});

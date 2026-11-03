@@ -8,6 +8,7 @@ const travelPanels = await readSource(new URL('../../dist/client/assets/travel-p
 const tripCalculator = await readSource(new URL('../../dist/client/assets/trip-calculator-view.js', import.meta.url), 'utf8');
 const travelAccount = await readSource(new URL('../../dist/client/assets/travel-account-view.js', import.meta.url), 'utf8');
 const travelLanding = await readSource(new URL('../../dist/client/assets/travel-landing-view.js', import.meta.url), 'utf8');
+const travelDocument = await readSource(new URL('../../dist/client/assets/travel-document-view.js', import.meta.url), 'utf8');
 const travelEngine = await readSource(new URL('../../dist/client/assets/travel-map-engine.js', import.meta.url), 'utf8');
 const travelMap = travelEngine + '\n' + await readSource(new URL('../../assets/js/travel-map.js', import.meta.url), 'utf8');
 const closeTravel = `\n(function () {
@@ -24,7 +25,7 @@ window.close = () => {
   closeTravelFixture();
 };
 })();`;
-const extensions = '\n' + travelPanels + '\n' + tripCalculator + '\n' + travelAccount + '\n' + travelLanding + closeTravel;
+const extensions = '\n' + travelPanels + '\n' + tripCalculator + '\n' + travelAccount + '\n' + travelLanding + '\n' + travelDocument + closeTravel;
 const travelView = (await readSource(new URL('../../dist/client/assets/travel-view.js', import.meta.url), 'utf8')) + extensions;
 /** Manual VM fixtures load real build dependencies; HTML fixtures separately verify script order. */
 export async function readStudyFixtureFile(path, options) {

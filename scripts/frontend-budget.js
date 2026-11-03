@@ -19,6 +19,7 @@ export const islandBudgets = {
   tripCalculator: { file: 'assets/trip-calculator-view.js', bytes: 25_000, gzip: 9_000 },
   travelAccount: { file: 'assets/travel-account-view.js', bytes: 25_000, gzip: 10_000 },
   travelLanding: { file: 'assets/travel-landing-view.js', bytes: 20_000, gzip: 8_000 },
+  travelDocument: { file: 'assets/travel-document-view.js', bytes: 9_500, gzip: 4_000 },
   travelEngine: { file: 'assets/travel-map-engine.js', bytes: 25_000, gzip: 10_000 },
 };
 

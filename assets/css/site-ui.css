@@ -80,7 +80,9 @@ html body.site-refresh::before, html body.site-refresh::after { display: none; }
 /* Keep the footer at the bottom of short pages without fixing it over content. */
 html body.site-refresh { display: flex; flex-direction: column; min-height: 100vh; min-height: 100svh; margin-bottom: 0; padding-bottom: 0; }
 html body.site-refresh > main { flex: 1 0 auto; width: 100%; min-width: 0; }
-html body.site-refresh > .header, html body.site-refresh > .footer { flex-shrink: 0; }
+html body.site-refresh > .header, html body.site-refresh > .footer,
+html body.site-refresh > [data-travel-chrome-host] > .header,
+html body.site-refresh > [data-travel-chrome-host] > .footer { flex-shrink: 0; }
 html body.site-refresh .container { width: min(var(--ui-width), calc(100% - 64px)); }
 .site-refresh [hidden] { display: none !important; }
 .site-refresh :focus-visible { outline: 3px solid var(--ui-accent); outline-offset: 4px; }

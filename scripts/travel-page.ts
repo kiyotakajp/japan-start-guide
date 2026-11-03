@@ -1,5 +1,6 @@
 // The checked-in HTML remains the compatibility fixture; production uses the shared ESM entry.
 export const travelEntryScripts = [
+  '/react-assets/assets/travel-document-view.js',
   '/react-assets/assets/travel-map-engine.js',
   'assets/js/travel-map.js', '/react-assets/assets/travel-view.js', '/react-assets/assets/travel-panels.js', '/react-assets/assets/trip-calculator-view.js', '/react-assets/assets/travel-account-view.js', 'assets/js/travel.js',
   '/react-assets/assets/travel-landing-view.js', 'assets/js/site-ui.js', 'assets/js/visitor-tools.js', 'assets/js/travel-landing.js',

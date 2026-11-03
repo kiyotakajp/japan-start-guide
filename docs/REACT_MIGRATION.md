@@ -1316,6 +1316,35 @@ cover these boundaries; all prior test bodies remain unchanged. The remaining
 catalogue projections, bootstrap/language coordinator and static/shared shell
 still require migration. This is not whole-site React completion.
 
+## Shared React document chrome and header controller (2026-11-03)
+
+`SiteHeaderView.tsx` / `SiteFooterView.tsx` are pure JSX factories shared by the
+five React pages and the travel document. Their interaction state is managed by
+one typed `site-header-controller.ts`, not duplicated React/native menu logic.
+The React wrapper subscribes to it with `useSyncExternalStore`; the travel
+document borrows the same renderer through its existing document-scoped tree.
+
+`travel/document-entry.ts` starts the document-level migration with the header,
+skip link, footer and anchor-reveal coordinator. It reads the existing language
+and theme via ports (no second dictionary, preference store or account writer).
+It replaces only the unowned native fallback chrome, retaining link destinations,
+theme/language controls, early focused controls, pointer-safe menu behavior and
+responsive/scroll effects. Native `site-ui.js` and preference DOM writers skip
+the React-owned chrome. The original native theme/language preference functions
+remain the persistence owner until that separate coordinator is migrated.
+
+The compatibility document artifact is bounded at 9,500 raw / 4,000 gzip bytes;
+production consumes it into the same ESM graph and one React renderer/root.
+Every existing page and island ceiling remains unchanged, including the complete
+travel graph's 478,000 raw / 145,000 gzip ceiling. The new entry is not another
+framework runtime or a declaration of whole-page completion.
+
+Forty controller/chrome cases, the existing five-page/header regression cases,
+two structural Node checks and actual production ESM menu/preference assertions
+cover the handoff and disposal. Static main-layout/summary parents, catalogue
+projections, native bootstrap/locale coordinator and the remaining legacy pages
+still need migration; travel remains a hybrid page at this checkpoint.
+
 ## Test resource lifecycle (2026-10-30)
 
 The planner integration suite uses `test/helpers/browser-fixtures.js`: compiled

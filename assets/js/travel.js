@@ -2098,6 +2098,11 @@ window.activateRouteOnMap = activateRouteOnMap;
 window.clearActiveRouteMap = clearActiveRouteMap;
 window.activateTravelMode = activateTravelMode;
 
+window.JSGTravelDocument.mountChrome(document, {
+    language: getLang, translate: t,
+    setLanguage: language => window.appI18n.changeLanguage(language),
+    toggleTheme: () => window.appI18n.toggleTheme()
+});
 initTravelLanding();
 renderReadyRoutes();
 initTripBudgetCalculator();

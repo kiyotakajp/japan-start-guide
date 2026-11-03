@@ -250,3 +250,23 @@ test('record persistence stays in the existing engine extension without a duplic
   const all=await measureIslands();assert.equal(islandBudgets.travelEngine.bytes,25000);assert.equal(islandBudgets.travelEngine.gzip,10000);assert.ok(all.travelEngine.bytes<=25000);assert.ok(all.travelEngine.gzip<=10000);
   const {pages}=await measureFrontend();assert.ok(pages.travel.bytes<=478000);assert.ok(pages.travel.gzip<=145000);
 });
+
+test('travel document chrome uses shared typed React header/footer views and retires legacy chrome writers',async()=>{
+  const [host,chrome,view,header,footer,legacy,preferences]=await Promise.all(['assets/js/travel.js','frontend/travel/chrome.ts','frontend/travel/TravelChrome.tsx','frontend/components/SiteHeader.tsx','frontend/components/SiteFooter.tsx','assets/js/site-ui.js','assets/js/script.js'].map(file=>readFile(file,'utf8')));
+  assert.match(host,/JSGTravelDocument\.mountChrome/);assert.match(chrome,/runtime\.joinTravelTree/);assert.match(chrome,/controller\.stop\(\)/);assert.match(chrome,/observer\.disconnect/);
+  assert.match(view,/renderSiteHeader/);assert.match(view,/renderSiteFooter/);assert.match(header,/renderSiteHeader/);assert.match(footer,/renderSiteFooter/);
+  assert.match(legacy,/header\?\.hasAttribute\("data-travel-chrome-owned"\)/);assert.equal((preferences.match(/if \(button\.closest\("\[data-travel-chrome-owned\]"\)\) return/g)||[]).length,2);
+  assert.doesNotMatch(view+chrome,/createRoot|hydrateRoot|innerHTML|dangerouslySetInnerHTML|fetch\(|localStorage|saveItem|removeItem/);
+});
+
+test('document compatibility artifact borrows one renderer and does not increase any existing page or island ceiling',async()=>{
+  const [extension,source,built,entry]=await Promise.all(['dist/client/assets/travel-document-view.js','travel.html','dist/pages/travel.html','frontend/travel-main.ts'].map(file=>readFile(file,'utf8')));
+  assert.doesNotMatch(extension,/rendererPackageName|react\.transitional\.element|react-dom-client|KCP International|jsg-travel-budget-draft-v1/);assert.match(entry,/\.\/travel\/document-entry/);
+  assert.equal((source.match(/src="\/react-assets\/assets\/travel-document-view\.js/g)||[]).length,1);assert.doesNotMatch(built,/src="\/react-assets\/assets\/travel-document-view\.js/);
+  const all=await measureIslands();assert.equal(islandBudgets.travelDocument.bytes,9500);assert.equal(islandBudgets.travelDocument.gzip,4000);assert.ok(all.travelDocument.bytes<=9500);assert.ok(all.travelDocument.gzip<=4000);
+  assert.equal(islandBudgets.travelLanding.bytes,20000);assert.equal(islandBudgets.travelCurrency.bytes,260000);assert.equal(islandBudgets.travelEngine.bytes,25000);
+  const {pages}=await measureFrontend();assert.ok(pages.travel.bytes<=478000);assert.ok(pages.travel.gzip<=145000);
+  const [{default:request},{createApp}]=await Promise.all([import('supertest'),import('../server/app.js')]);
+  const app=createApp({database:{query:async()=>{throw Error('Private static asset must not access accounts');}},config:{isProduction:true,trustProxy:0,appOrigin:'http://localhost:3000',sessionDays:30,bcryptRounds:10,verificationHours:24,passwordResetMinutes:30,siteAccess:{mode:'owner-only',ownerEmail:'owner@example.test'}}});
+  for(const method of ['get','head']){const response=await request(app)[method]('/react-assets/assets/travel-document-view.js').expect(503);assert.match(response.headers['cache-control'],/private, no-store/);}
+});

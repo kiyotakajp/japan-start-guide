@@ -2659,6 +2659,7 @@ function translatePage() {
     });
 
     document.querySelectorAll(".lang-btn").forEach(function (button) {
+        if (button.closest("[data-travel-chrome-owned]")) return;
         button.classList.remove("active");
 
         if (button.getAttribute("data-lang") === currentLanguage) {
@@ -2713,7 +2714,8 @@ window.appI18n = {
         return currentLanguage;
     },
     changeLanguage: changeLanguage,
-    translatePage: translatePage
+    translatePage: translatePage,
+    toggleTheme: toggleTheme
 };
 
 
@@ -2730,6 +2732,7 @@ function applyTheme(theme) {
     writePreference(themeStorageKey, currentTheme);
 
     document.querySelectorAll(".theme-toggle").forEach(function (button) {
+        if (button.closest("[data-travel-chrome-owned]")) return;
         button.dataset.theme = currentTheme;
         button.setAttribute("aria-label", t("themeToggleLabel"));
         button.setAttribute("title", t("themeToggleLabel"));

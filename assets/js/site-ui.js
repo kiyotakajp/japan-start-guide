@@ -2,6 +2,7 @@
 (function () {
     "use strict";
     const header = document.querySelector(".site-refresh .header");
+    if (header?.hasAttribute("data-travel-chrome-owned")) return;
     const toggle = header?.querySelector(".site-menu-toggle");
     if (!header || !toggle) return;
     // Legacy pages share the same guide entry as the React header.

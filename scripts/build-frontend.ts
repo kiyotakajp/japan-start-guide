@@ -65,6 +65,10 @@ await build({ configFile: false, publicDir: false, build: {
   outDir: 'dist/client', emptyOutDir: false, target: 'es2022',
   lib: { entry: 'frontend/travel/map-engine-entry.ts', name: 'JSGTravelEngineModule', formats: ['iife'], fileName: () => 'assets/travel-map-engine.js' },
 } });
+await build({ configFile: false, publicDir: false, build: {
+  outDir: 'dist/client', emptyOutDir: false, target: 'es2022',
+  lib: { entry: 'frontend/travel/document-entry.ts', name: 'JSGTravelDocumentModule', formats: ['iife'], fileName: () => 'assets/travel-document-view.js' },
+} });
 const pageEntries = { home: 'frontend/main.tsx', guide: 'frontend/guide-main.tsx', services: 'frontend/services-main.tsx', videos: 'frontend/videos-main.tsx' };
 function stylesFor(key: string, visited = new Set<string>()): string[] {
   if (visited.has(key)) return [];
