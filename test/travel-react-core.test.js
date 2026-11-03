@@ -23,7 +23,7 @@ test('ready routes use typed React cards and filters with one catalogue and unch
     'assets/js/travel.js', 'frontend/travel/ReadyRoutes.tsx', 'frontend/travel/ready-routes.ts',
     'frontend/travel/ready-routes-binding.tsx', 'travel.html',
   ].map(file => readFile(file, 'utf8')));
-  const renderer = bridge.slice(bridge.indexOf('function renderReadyRoutes()'), bridge.indexOf('function getTravelModeFromTarget('));
+  const start=bridge.indexOf('function renderReadyRoutes()'),end=bridge.indexOf('function activateTravelMode(');assert.ok(start>=0 && end>start);const renderer=bridge.slice(start,end);
   assert.match(renderer, /JSGTravelView\.mountReadyRoutes/); assert.match(renderer, /items: readyRoutes\.map/);
   assert.match(renderer, /openBudget: openRouteBudget/); assert.match(renderer, /activateRouteOnMap\(id\)/);
   assert.doesNotMatch(renderer, /innerHTML|createElement|addEventListener|expandedRouteSections/);
@@ -177,4 +177,19 @@ test('the landing extension borrows the shared runtime and fits its declared com
   assert.doesNotMatch(extension,/rendererPackageName|react\.transitional\.element|react-dom-client/);assert.match(extension,/joinTravelTree/);
   assert.equal((source.match(/src="\/react-assets\/assets\/travel-landing-view\.js/g)||[]).length,1);assert.doesNotMatch(built,/src="\/react-assets\/assets\/travel-landing-view\.js/);
   const result=(await measureIslands()).travelLanding,budget=islandBudgets.travelLanding;assert.ok(result.bytes<=budget.bytes);assert.ok(result.gzip<=budget.gzip);
+});
+
+test('travel mode transitions and map refresh scheduling are typed effects with no legacy card handlers or state decoration',async()=>{
+  const [host,binding,view,modes]=await Promise.all(['assets/js/travel.js','frontend/travel/landing-binding.ts','frontend/travel/TravelLanding.tsx','frontend/travel/modes.ts'].map(file=>readFile(file,'utf8')));
+  assert.doesNotMatch(host,/function (initTravelModeCards|getTravelModeFromTarget|updateMapControlsForMode|invalidateTravelMapSoon)|\.travel-mode-card/);
+  assert.match(host,/travelLandingView\?\.activate\(mode, options\)/);assert.match(host,/getMode: \(\) => currentTravelMode/);assert.match(host,/setMode: mode => \{ currentTravelMode = mode; \}/);
+  assert.match(view,/aria-expanded=\{s\.mode===mode\}/);assert.match(view,/s\.chooseMode/);assert.match(binding,/createTravelModes/);assert.match(modes,/timers\.clear/);assert.match(modes,/removeEventListener\('hashchange'/);
+  assert.doesNotMatch(modes,/localStorage|fetch\(|createRoot|innerHTML|createElement/);
+});
+
+test('travel mode controller is consumed by the existing landing extension without another script, React runtime or increased budget',async()=>{
+  const [extension,entry,source]=await Promise.all(['dist/client/assets/travel-landing-view.js','frontend/travel/landing-entry.ts','travel.html'].map(file=>readFile(file,'utf8')));
+  assert.doesNotMatch(extension,/rendererPackageName|react\.transitional\.element|react-dom-client/);assert.match(entry,/bindTravelLanding/);
+  assert.equal((source.match(/src="\/react-assets\/assets\/travel-landing-view\.js/g)||[]).length,1);
+  const result=(await measureIslands()).travelLanding,budget=islandBudgets.travelLanding;assert.equal(budget.bytes,20000);assert.equal(budget.gzip,8000);assert.ok(result.bytes<=budget.bytes);assert.ok(result.gzip<=budget.gzip);
 });

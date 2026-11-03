@@ -8,8 +8,8 @@ import { landingCopy } from './landing-copy';
 
 const Contents=({children}:{children?:React.ReactNode})=>children;
 
-/** Retained section/button shells are integration ports, never a second root.
- * In particular, mode buttons keep the original controller's live handlers. */
+/** Retained section shells are integration ports, never a second root.
+ * React owns the complete mode buttons, including handlers and selected state. */
 export function renderTravelLanding(React:TripCalculatorRuntime,s:LandingPresentation):React.ReactNode {
   const dictionary=s.dictionary, c=(key:keyof typeof landingCopy)=>landingCopy[key][{ru:0,en:1,jp:2}[s.language]];
   const icon=(name:string)=><svg className="tl-icon" aria-hidden="true"><use href={`#${name}`}/></svg>;
@@ -29,14 +29,17 @@ export function renderTravelLanding(React:TripCalculatorRuntime,s:LandingPresent
     </div>
   </>,s.hosts.hero,'landing-hero'),React.createPortal(<div>
     <p className="tl-eyebrow" data-travel-copy="planning">{c('planning')}</p><h2>{dictionary.travelPlannerTitle}</h2><p className="section-text">{dictionary.travelPlannerText}</p>
-  </div>,s.hosts.planning,'landing-planning'),...(['build','routes'] as const).map(mode=>React.createPortal(<>
+  </div>,s.hosts.planning,'landing-planning'),React.createPortal(<>{(['build','routes'] as const).map(mode=><button key={mode} className={`travel-mode-card${s.mode===mode?' is-active':''}`} type="button"
+    data-travel-target={mode==='build'?'buildTripSection':'readyRoutes'} aria-controls={`${mode==='build'?'buildTripSection':'readyRoutes'} travelMapSection`} aria-expanded={s.mode===mode}
+    aria-labelledby={mode==='build'?'travelBuildTitle':'travelRoutesTitle'} aria-describedby={mode==='build'?'travelBuildText':'travelRoutesText'}
+    disabled={s.modeFlags[mode].disabled} hidden={s.modeFlags[mode].hidden} inert={s.modeFlags[mode].inert} ref={node=>s.modeRef(mode,node)} onClick={e=>s.chooseMode(e.currentTarget,mode)}>
     <span className="travel-mode-image" aria-hidden="true"><img src={`assets/images/travel/${mode==='build'?'kyoto':'tokyo'}-card.webp`} width="1200" height="800" alt="" loading="lazy" decoding="async"/>
       <span className="tl-mode-badge">{icon(mode==='build'?'tl-compass':'tl-pin')}</span><span className="tl-mode-number">{mode==='build'?'01':'02'}</span></span>
     <span className="travel-mode-content"><strong id={mode==='build'?'travelBuildTitle':'travelRoutesTitle'}>{dictionary[mode==='build'?'buildTripCardTitle':'readyRoutesCardTitle']}</strong>
       <span id={mode==='build'?'travelBuildText':'travelRoutesText'}>{dictionary[mode==='build'?'buildTripCardText':'readyRoutesCardText']}</span>
       <span className="tl-card-arrow" aria-hidden="true">{icon('tl-arrow')}</span><span className="tl-tags" aria-hidden="true">{(mode==='build'?['cities','seasons','pins','flexible'] as const:['routes','estimate','tips'] as const).map(key=><span key={key} data-travel-copy={key}>{c(key)}</span>)}</span>
     </span>
-  </>,s.hosts[mode],`landing-${mode}`)),React.createPortal(<>
+  </button>)}</>,s.hosts.modes,'landing-modes'),React.createPortal(<>
     <div className="tl-video-copy"><p className="tl-eyebrow" data-travel-copy="videoEyebrow">{c('videoEyebrow')}</p><h2 id="travelVideoTitle" data-travel-copy="videoTitle">{c('videoTitle')}</h2>
       <p data-travel-copy="videoText">{c('videoText')}</p><a className="btn tl-primary" href="videos.html?topic=travel"><svg className="tl-icon tl-play-icon" aria-hidden="true"><use href="#tl-play"/></svg><span>{dictionary.videoTravelOpen}</span></a></div>
     <a className="tl-video-cover" href="videos.html?topic=travel#when-to-travel" aria-labelledby="travelVideoCaption"><span className="tl-video-media">

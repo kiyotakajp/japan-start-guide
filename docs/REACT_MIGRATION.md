@@ -1135,6 +1135,40 @@ Initial handoff also retains the exact focused shortcut when two links share
 one destination, and a captured valid dictionary is painted without a second
 potentially failing read after removing the static children.
 
+## Travel mode controller (2026-11-03)
+
+This supersedes the retained-native-mode-button boundary in the landing entry
+above. React now owns the complete two mode buttons, their click handlers,
+selected class and accessible expanded state. The typed `modes.ts` coordinator
+owns section visibility, both hash handoffs, map refresh/scroll effects and the
+120ms invalidation callbacks. It borrows the single existing `currentTravelMode`
+through typed read/commit ports, not another store or persisted answer. Existing
+map/layer functions remain effect ports; no itinerary or budget rule is copied.
+
+`travel.js` no longer has card click/hash handlers or mode/class/aria builders:
+its mode entry is a thin coordinator call. Bootstrap supplies the effect ports
+before ready-route/map/calculator setup; the later compatibility landing entry
+only refreshes the same cohort. The former native buttons retire before any
+handlers are attached. Early focus hands to the matching React button, and the
+buttons retain identity through locale/state changes. Shortcut hashchange is
+deduplicated without changing browser anchors or history. Retirement cancels
+pending mode callbacks; persisted pagehide retains the cohort. The two bootstrap
+phases deliberately preserve the old `?route=...#buildTripSection` precedence:
+initial route/map setup runs first and the later build anchor is applied once by
+the compatibility entry, never replayed by ordinary refreshes.
+
+Fifteen new interaction cases cover mode/section/effect order, disabled and
+stale controls, unreadable model state, exact focus handoff, optional-map fallback,
+timers and bfcache, dictionary failure and unchanged drafts. Existing landing
+ownership assertions now require React button ownership instead of native-shell
+identity; original Node map/landing behavior assertions remain unchanged. The
+ready-route structural test now ends its source slice at the surviving mode
+adapter rather than the removed native helper, and validates both slice bounds;
+all its original presentation/port assertions remain. Actual
+production ESM verifies recommendation-selected mode, both public mode handoffs
+and retained button identities. The Leaflet engine and wider page shell remain
+to migrate; this is not whole-site completion.
+
 ## Test resource lifecycle (2026-10-30)
 
 The planner integration suite uses `test/helpers/browser-fixtures.js`: compiled

@@ -11,6 +11,7 @@ let routeMapLayer = null;
 let travelMapExplorer = null;
 
 let readyRoutesView = null;
+let travelLandingView = null;
 let travelCitiesView = null;
 let customPlacesView = null;
 let pendingCityPlaceFocus = null;
@@ -2054,124 +2055,28 @@ function renderReadyRoutes() {
     });
 }
 
-function getTravelModeFromTarget(targetId) {
-    if (targetId === "readyRoutes") {
-        return "routes";
-    }
-
-    if (targetId === "buildTripSection") {
-        return "build";
-    }
-
-    return "";
-}
-
-function updateMapControlsForMode(mode) {
-    cancelCustomPlaceFocus();
-    const customPlacesList = document.getElementById("customPlacesList");
-
-
-    if (customPlacesList) {
-        customPlacesList.classList.toggle("hidden-content", mode === "routes");
-    }
-
-    if (mode === "routes") {
-        setAddingMode(false);
-
-        if (japanMap) {
-            japanMap.closePopup();
-        }
-    }
-    travelMapExplorer?.render();
-}
-
-function invalidateTravelMapSoon() {
-    if (!japanMap) {
-        return;
-    }
-
-    setTimeout(function () {
-        japanMap.invalidateSize();
-
-        if (activeRouteId) {
-            renderActiveRouteOnMap(false);
-        }
-    }, 120);
-}
-
 function activateTravelMode(mode, options) {
-    const settings = options || {};
-    const targetId = mode === "routes" ? "readyRoutes" : "buildTripSection";
-    const target = document.getElementById(targetId);
-    const mapWrapper = document.getElementById("travelMapSection");
-    const buildSection = document.getElementById("buildTripSection");
-    const routesSection = document.getElementById("readyRoutes");
-    const cards = document.querySelectorAll(".travel-mode-card");
-
-    if (!target) {
-        return;
-    }
-
-    currentTravelMode = mode;
-
-    if (buildSection) {
-        buildSection.classList.toggle("hidden-content", mode !== "build");
-    }
-
-    if (routesSection) {
-        routesSection.classList.toggle("hidden-content", mode !== "routes");
-    }
-
-    if (mapWrapper) {
-        mapWrapper.classList.remove("hidden-content");
-        mapWrapper.dataset.travelMapMode = mode;
-    }
-
-    cards.forEach(function (item) {
-        const itemMode = getTravelModeFromTarget(item.getAttribute("data-travel-target"));
-        const isActive = itemMode === mode;
-        item.classList.toggle("is-active", isActive);
-        item.setAttribute("aria-expanded", String(isActive));
-    });
-
-    if (mode === "build") {
-        clearActiveRouteMap();
-    }
-
-    if (mode === "routes") {
-        clearCityPlaceMarkers();
-    }
-
-    updateMapControlsForMode(mode);
-    invalidateTravelMapSoon();
-
-    if (settings.scroll !== false) {
-        (mode === "routes" && travelMapExplorer ? mapWrapper : target).scrollIntoView({
-            behavior: "smooth",
-            block: "start"
-        });
-    }
+    travelLandingView?.activate(mode, options);
 }
 
-function initTravelModeCards() {
-    const cards = document.querySelectorAll(".travel-mode-card");
-
-    cards.forEach(function (card) {
-        card.addEventListener("click", function () {
-            const mode = getTravelModeFromTarget(card.getAttribute("data-travel-target"));
-
-            if (!mode) {
-                return;
-            }
-
-            activateTravelMode(mode);
-        });
+function initTravelLanding() {
+    const root = document.querySelector(".travel-page .tl-landing");
+    if (!root) return;
+    travelLandingView = window.JSGTravelLandingView.mount(root, {
+        language: getLang, translate: t, deferInitialBuild: true,
+        modes: {
+            getMode: () => currentTravelMode,
+            setMode: mode => { currentTravelMode = mode; },
+            clearRoute: clearActiveRouteMap, clearCities: clearCityPlaceMarkers,
+            cancelFocus: cancelCustomPlaceFocus,
+            stopAdding: () => setAddingMode(false),
+            closePopup: () => japanMap?.closePopup(),
+            renderMap: () => travelMapExplorer?.render(),
+            hasMap: () => Boolean(japanMap), hasExplorer: () => Boolean(travelMapExplorer),
+            invalidate: () => japanMap?.invalidateSize(),
+            hasRoute: () => Boolean(activeRouteId), redrawRoute: () => renderActiveRouteOnMap(false)
+        }
     });
-    function revealTravelAnchor() {
-        if (location.hash === "#readyRoutes") activateTravelMode("routes", { scroll: false });
-    }
-    window.addEventListener("hashchange", revealTravelAnchor);
-    revealTravelAnchor();
 }
 
 function getCityById(cityId) {
@@ -2613,7 +2518,7 @@ window.addEventListener("languageChanged", function () {
     }
 
     updateActiveRoutePanel();
-    updateMapControlsForMode(currentTravelMode);
+    travelLandingView?.refreshMap();
 
     if (isMapReady) {
         refreshMapPopups();
@@ -2633,7 +2538,7 @@ window.activateRouteOnMap = activateRouteOnMap;
 window.clearActiveRouteMap = clearActiveRouteMap;
 window.activateTravelMode = activateTravelMode;
 
-initTravelModeCards();
+initTravelLanding();
 renderReadyRoutes();
 initTripBudgetCalculator();
 renderTravelCities();
