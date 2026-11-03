@@ -376,3 +376,46 @@ test('React map controls, route summary and calculator remain usable if the Leaf
     w.appI18n.changeLanguage('jp'); assert.equal(d.getElementById('addMarkerBtn').disabled, true); d.getElementById('cancelAddMarkerBtn').click(); assert.equal(d.getElementById('addMarkerBtn').disabled, false);
     assert.equal(w.localStorage.getItem('customJapanPlaces'), saved); assert.deepEqual(requests, []); assert.deepEqual(errors, []);
 });
+
+test('typed place records are the single canonical store and reject writes after full navigation, not bfcache', async t => {
+    const { w, d, errors } = await fixture(t), saves = [];
+    assert.equal(typeof w.JSGTravelMap.createRecords, 'function');
+    assert.equal(w.eval('travelPlaceRecords.places === customPlaces'), true);
+    assert.equal(w.eval('travelPlaceRecords.statuses === savedPlaceStatuses'), true);
+    w.JapanStartAccount = { saveItem: item => saves.push(JSON.parse(JSON.stringify(item))) };
+    w.dispatchEvent(new w.PageTransitionEvent('pagehide', { persisted: true }));
+    assert.equal(w.setPlaceStatus('tokyo', 'visited'), true); assert.equal(saves.length, 1);
+    const local = [w.localStorage.getItem('japanPlaceStatuses'), w.localStorage.getItem('customJapanPlaces')];
+    assert.equal(w.setPlaceStatus('__proto__', 'favorite'), false); assert.equal(w.setPlaceStatus('tokyo', 'none'), false);
+    assert.deepEqual([w.localStorage.getItem('japanPlaceStatuses'), w.localStorage.getItem('customJapanPlaces')], local);
+    for (const language of ['jp', 'ru', 'en']) w.appI18n.changeLanguage(language);
+    assert.equal(saves.length, 1);
+    w.dispatchEvent(new w.PageTransitionEvent('pagehide', { persisted: false }));
+    assert.equal(w.setPlaceStatus('tokyo', 'favorite'), false);
+    assert.equal(w.eval('travelPlaceRecords.setCustomStatus("kept-place", "visited")'), false);
+    assert.equal(w.eval('travelPlaceRecords.remove("kept-place")'), false);
+    assert.equal(w.eval('travelPlaceRecords.create({lat:35,lng:139},{name:"No write",note:"",status:"want"})'), null);
+    assert.equal(saves.length, 1); assert.deepEqual([w.localStorage.getItem('japanPlaceStatuses'), w.localStorage.getItem('customJapanPlaces')], local);
+    assert.equal(d.querySelectorAll('#customPlacesList .custom-place-item').length, 0); assert.deepEqual(errors, []);
+});
+
+test('blocked local place writes preserve stored bytes while React and the current account adapter receive the explicit edit', async t => {
+    const saves = [], { w, d, saved, errors } = await fixture(t, { setup(window) {
+        const write = window.Storage.prototype.setItem;
+        window.Storage.prototype.setItem = function (key, value) {
+            if (key === 'customJapanPlaces' || key === 'japanPlaceStatuses') throw new Error('Storage quota');
+            return write.call(this, key, value);
+        };
+        window.JapanStartAccount = { saveItem: item => saves.push(JSON.parse(JSON.stringify(item))) };
+    } });
+    d.querySelector('[data-travel-target="buildTripSection"]').click();
+    d.getElementById('addMarkerBtn').click(); w.eval('japanMap.fire("click", {latlng:{lat:35.5,lng:139.5}})');
+    d.getElementById('customPlaceNameInput').value = 'In memory';
+    d.querySelector('[data-travel-action="save-custom-place"]').click();
+    assert.equal(w.eval('travelPlaceRecords.places.length'), 2); assert.equal(d.querySelectorAll('#customPlacesList .custom-place-item').length, 2);
+    assert.equal(w.eval('Object.keys(customMarkers).length'), 2); assert.equal(saves.length, 1); assert.equal(saves[0].title, 'In memory');
+    assert.equal(w.localStorage.getItem('customJapanPlaces'), saved[1]);
+    assert.equal(w.setPlaceStatus('tokyo', 'visited'), true); assert.equal(saves.length, 2);
+    assert.equal(w.eval('travelPlaceRecords.statuses.tokyo'), 'visited'); assert.equal(w.localStorage.getItem('japanPlaceStatuses'), saved[0]);
+    assert.deepEqual(errors, []);
+});

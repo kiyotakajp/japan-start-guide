@@ -1289,6 +1289,33 @@ No SQL migration, database URL, pool size, TLS policy, authentication setting,
 account writer or frontend bundle budget changed. This fixes startup resilience;
 it does not claim that the remaining hybrid pages have been fully migrated.
 
+## Typed canonical travel place records (2026-11-03)
+
+`frontend/travel/place-records.ts` is now the sole owner of restoring and
+explicitly writing the existing `japanPlaceStatuses` / `customJapanPlaces`
+records. The native bootstrap borrows the same status object and place array;
+it no longer parses/stringifies records, allocates IDs, mutates stored rows or
+constructs account-save payloads. React lists/popups and Leaflet still receive
+the same canonical records through existing effect ports, not a second store.
+The module joins the existing map-engine extension; no script/runtime/root or
+larger bundle limit is introduced.
+
+Restoration remains read-only, retains extra/unknown record fields and applies
+the original coordinate/identity filter without rewriting damaged storage.
+Explicit actions retain local-first/account/effect ordering, metadata, default
+name aliases and sentinel, title truncation and timestamp/underscore IDs.
+Storage failures preserve usable memory and independent account actions.
+The current map owner's lifetime gates writes: bfcache keeps records usable,
+but full navigation or retirement cannot save through stale callbacks. Invalid
+city identities/statuses are rejected before persistence. Unknown custom-place
+IDs (including prototype-shaped strings) remain ordinary data, never object
+prototype writes.
+
+Thirty typed record tests and four added Node ownership/integration checks
+cover these boundaries; all prior test bodies remain unchanged. The remaining
+catalogue projections, bootstrap/language coordinator and static/shared shell
+still require migration. This is not whole-site React completion.
+
 ## Test resource lifecycle (2026-10-30)
 
 The planner integration suite uses `test/helpers/browser-fixtures.js`: compiled

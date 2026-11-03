@@ -233,3 +233,20 @@ test('the typed calculator route method replaces external select mutation withou
   assert.match(host,/tripCalculatorView\?\.selectRoute\(routeId, true\)/);assert.doesNotMatch(host,/select\.value = routeId|tripRouteSelect\.value = routeId/);assert.match(calculator,/selectRoute\(id,reveal=false\)/);assert.match(calculator,/values\.tripRouteSelect=id/);assert.match(calculator,/if\(!render\(\)\)return false;save\(\)/);
   assert.doesNotMatch(extension,/rendererPackageName|react\.transitional\.element|react-dom-client/);const all=await measureIslands();assert.equal(islandBudgets.travelEngine.bytes,25000);assert.equal(islandBudgets.travelEngine.gzip,10000);assert.ok(all.travelEngine.bytes<=25000);assert.ok(all.travelEngine.gzip<=10000);const {pages}=await measureFrontend();assert.ok(pages.travel.bytes<=478000);assert.ok(pages.travel.gzip<=145000);
 });
+
+test('place record loading and explicit CRUD have one strict typed owner rather than duplicate native persistence',async()=>{
+  const [host,records,entry]=await Promise.all(['assets/js/travel.js','frontend/travel/place-records.ts','frontend/travel/map-engine-entry.ts'].map(file=>readFile(file,'utf8')));
+  assert.match(host,/JSGTravelMap\.createRecords/);assert.match(host,/const savedPlaceStatuses = travelPlaceRecords\.statuses/);assert.match(host,/const customPlaces = travelPlaceRecords\.places/);
+  assert.match(host,/travelPlaceRecords\.setCityStatus/);assert.match(host,/travelPlaceRecords\.create\(coordinates, draft\)/);assert.match(host,/travelPlaceRecords\.setCustomStatus/);assert.match(host,/travelPlaceRecords\.remove\(placeId\)/);
+  assert.doesNotMatch(host,/function (readTravelLocal|saveCustomPlaces)|customPlaces\.(push|splice)|savedPlaceStatuses\[|JSON\.parse|JSON\.stringify|itemType: "(?:city|place)"/);
+  assert.match(records,/export interface TravelPlaceRecordPorts/);assert.match(records,/isPlaceCoordinates/);assert.match(records,/ports\.active\(\)/);assert.match(records,/Object\.create\(null\)/);assert.match(entry,/createRecords:createTravelPlaceRecords/);
+  assert.doesNotMatch(records,/\bany\b|as unknown as|document\.|window\.|fetch\(|localStorage|createRoot|innerHTML|\.addEventListener|new Map/);
+});
+
+test('record persistence stays in the existing engine extension without a duplicate runtime or larger ceilings',async()=>{
+  const [extension,source]=await Promise.all(['dist/client/assets/travel-map-engine.js','travel.html'].map(file=>readFile(file,'utf8')));
+  assert.match(extension,/customJapanPlaces/);assert.match(extension,/japanPlaceStatuses/);assert.doesNotMatch(extension,/rendererPackageName|react\.transitional\.element|react-dom-client/);
+  assert.equal((source.match(/src="\/react-assets\/assets\/travel-map-engine\.js/g)||[]).length,1);
+  const all=await measureIslands();assert.equal(islandBudgets.travelEngine.bytes,25000);assert.equal(islandBudgets.travelEngine.gzip,10000);assert.ok(all.travelEngine.bytes<=25000);assert.ok(all.travelEngine.gzip<=10000);
+  const {pages}=await measureFrontend();assert.ok(pages.travel.bytes<=478000);assert.ok(pages.travel.gzip<=145000);
+});

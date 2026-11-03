@@ -18,16 +18,20 @@ let customPlacesView = null;
 let mapMarkers = Object.create(null);
 let customMarkers = Object.create(null);
 
-function readTravelLocal(key, fallback, valid) {
-    try {
-        const value = JSON.parse(localStorage.getItem(key) || "null");
-        return valid(value) ? value : fallback;
-    } catch { return fallback; } // A failed read must not erase the original record.
-}
-const savedPlaceStatuses = readTravelLocal("japanPlaceStatuses", {}, value => value && typeof value === "object" && !Array.isArray(value));
-const customPlaces = readTravelLocal("customJapanPlaces", [], Array.isArray).filter(place =>
-    place && typeof place === "object" && typeof place.id === "string" && place.id.length > 0 &&
-    Number.isFinite(place.lat) && Math.abs(place.lat) <= 90 && Number.isFinite(place.lng) && Math.abs(place.lng) <= 180);
+const travelPlaceRecords = window.JSGTravelMap.createRecords({
+    read: key => localStorage.getItem(key), write: (key, value) => localStorage.setItem(key, value),
+    active: () => Boolean(travelMapController?.active()), cities: () => cities,
+    defaultName: () => t("customPlaceDefaultName"), now: () => Date.now(),
+    saveItem: item => window.JapanStartAccount?.saveItem(item),
+    removeItem: id => window.JapanStartAccount?.removeItem("place", id),
+    renderCustom: renderCustomPlacesList, addMarker: id => addCustomMarker({ id }),
+    removeMarker: id => travelMapController?.removeCustom(id),
+    openCustom: id => travelMapController?.openCustom(id), openCity: id => travelMapController?.openCity(id),
+    refreshPopups: refreshMapPopups, stopAdding: () => setAddingMode(false),
+    closePopup: () => travelMapController?.closePopup(), cancelFocus: cancelCustomPlaceFocus
+});
+const savedPlaceStatuses = travelPlaceRecords.statuses;
+const customPlaces = travelPlaceRecords.places;
 
 const cities = [
     {
@@ -1962,29 +1966,8 @@ function clearSelectedTravelCity(back) { return travelMapController?.clearCity(b
 
 // City controls and keyboard interactions are owned by TravelCities.tsx.
 
-function normalizeCustomPlaceName(name) {
-    const rawName = typeof name === "string" ? name.trim() : "";
-    const defaultNames = [
-        "自分の場所",
-        "My place",
-        "Моё место",
-        "Мое место",
-        "__custom_default__"
-    ];
-
-    if (!rawName || defaultNames.includes(rawName)) {
-        return t("customPlaceDefaultName");
-    }
-
-    return rawName;
-}
-
 function getCustomPlaceDisplayName(place) {
-    return normalizeCustomPlaceName(place && place.name);
-}
-
-function saveCustomPlaces() {
-    try { localStorage.setItem("customJapanPlaces", JSON.stringify(customPlaces)); } catch { /* Keep in-memory places usable. */ }
+    return travelPlaceRecords.displayName(place);
 }
 
 function setAddingMode(isActive) {
@@ -1993,98 +1976,23 @@ function setAddingMode(isActive) {
 }
 
 function setPlaceStatus(cityId, status) {
-    savedPlaceStatuses[cityId] = status;
-    try { localStorage.setItem("japanPlaceStatuses", JSON.stringify(savedPlaceStatuses)); } catch { /* Server saving below is independent of local preferences. */ }
-    const city = cities.find(function (item) {
-        return item.id === cityId;
-    });
-    window.JapanStartAccount?.saveItem({
-        itemType: "city",
-        itemKey: cityId,
-        title: String(city?.name || cityId).slice(0, 180),
-        metadata: { status }
-    });
-
-    refreshMapPopups();
-
-    travelMapController?.openCity(cityId);
+    return travelPlaceRecords.setCityStatus(cityId, status);
 }
 
 function refreshMapPopups() { travelMapController?.refreshPopups(); }
 
 function commitCustomPlace(coordinates, draft) {
-    const place = {
-        id: "custom_" + Date.now(),
-        name: draft.name || "__custom_default__",
-        note: draft.note,
-        status: draft.status,
-        lat: coordinates.lat,
-        lng: coordinates.lng
-    };
-    while (customPlaces.some(item => item.id === place.id)) place.id += "_";
-
-    customPlaces.push(place);
-    saveCustomPlaces();
-    window.JapanStartAccount?.saveItem({
-        itemType: "place",
-        itemKey: place.id,
-        title: String(getCustomPlaceDisplayName(place)).slice(0, 180),
-        metadata: { note: place.note, status: place.status, lat: place.lat, lng: place.lng }
-    });
-
-    renderCustomPlacesList();
-    addCustomMarker(place);
-
-    setAddingMode(false);
-
-    travelMapController?.closePopup();
+    return travelPlaceRecords.create(coordinates, draft);
 }
 
 function addCustomMarker(place) { return travelMapController?.addCustom(place?.id); }
 
 function updateCustomPlaceStatus(placeId, status) {
-    if (!["visited", "want", "favorite"].includes(status)) return;
-    const place = customPlaces.find(function (item) {
-        return item.id === placeId;
-    });
-
-    if (!place) {
-        return;
-    }
-
-    place.status = status;
-    saveCustomPlaces();
-    window.JapanStartAccount?.saveItem({
-        itemType: "place",
-        itemKey: place.id,
-        title: String(getCustomPlaceDisplayName(place)).slice(0, 180),
-        metadata: { note: place.note, status: place.status, lat: place.lat, lng: place.lng }
-    });
-
-    renderCustomPlacesList();
-
-    travelMapController?.openCustom(placeId);
+    return travelPlaceRecords.setCustomStatus(placeId, status);
 }
 
 function removeCustomPlace(placeId) {
-    const placeIndex = customPlaces.findIndex(function (item) {
-        return item.id === placeId;
-    });
-
-    if (placeIndex === -1) {
-        return;
-    }
-    cancelCustomPlaceFocus();
-
-    window.JapanStartAccount?.removeItem("place", placeId);
-
-    travelMapController?.removeCustom(placeId);
-
-    customPlaces.splice(placeIndex, 1);
-    saveCustomPlaces();
-    renderCustomPlacesList();
-
-    travelMapController?.closePopup();
+    return travelPlaceRecords.remove(placeId);
 }
 
 function renderCustomPlacesList() {
