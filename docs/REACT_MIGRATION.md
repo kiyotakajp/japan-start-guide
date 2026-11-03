@@ -12,6 +12,36 @@ Status: **in progress, not a whole-site rewrite yet** (reviewed 2026-11-03).
 - TypeScript is strict, including unchecked-index and optional-property checks.
   No `@ts-nocheck`, blanket `any`, or HTML-string wrapper counts as a migrated page.
 
+## One shared travel presentation tree (2026-11-03)
+
+`view-tree.tsx` is now the only React root creator in the travel presentation
+boundary. Ready routes, cities/places, custom-place editor/map panels/popups and
+currency conversion join that document-scoped tree using independent keyed
+portals. They no longer create four separate roots or duplicate retirement
+flags. Empty hidden per-feature roots have also been removed; the existing
+diagnostic markers now identify the retained portal hosts, not extra renderers.
+
+Each client caches its React element until its own model changes. Updating a
+sibling does not rerender/remount the cached subtree or reset its native draft,
+selection, focus or disclosure state. Independent retirement removes only that
+client's portals/listeners; the last client tears down the root. Full navigation
+rejects late mounts and callbacks, whereas bfcache retains the live tree. Detached
+scopes/renderer hosts cannot accept updates or create a competing root. Separate
+documents never share a renderer or retirement state. A weakly-held retired
+currency handle rejects late calls before inspecting already-unmounted controls.
+
+All existing behavioural tests are retained. Only obsolete structural assertions
+requiring `createRoot`/unmount in each feature now require delegation to the shared
+owner; a new structural test requires exactly one typed root creator. Thirteen
+new component/integration cases cover these lifecycle guarantees, and the actual
+production ESM test asserts root identity/count throughout maps, translation and
+calculator use. The same source is used by the compatibility build and production
+ESM graph. Existing bundle ceilings remain fixed; no second runtime, catalogue,
+state store, saved format, calculation, access setting or visual design is added.
+
+This is infrastructure for migrating the remaining trip calculator and page
+shell, not a claim that those native owners or the whole-site migration are done.
+
 ## Map editing controls and legacy route banner (2026-11-03)
 
 `MapControls.tsx` composes Add place, Cancel and the retained selected-route

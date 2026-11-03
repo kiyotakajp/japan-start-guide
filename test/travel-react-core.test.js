@@ -30,7 +30,7 @@ test('ready routes use typed React cards and filters with one catalogue and unch
   assert.doesNotMatch(bridge, /expandedRouteIds|function initRouteFilters|function routeDuration/);
   assert.match(component, /createPortal/); assert.match(component, /data-route-filter/); assert.match(component, /jsg:convert-yen/);
   assert.doesNotMatch(component + binding + model, /dangerouslySetInnerHTML|innerHTML|fetch\(|localStorage|JSGGuideCatalog|calculateTrip/);
-  assert.match(binding, /event\.persisted/); assert.match(binding, /reactRoot\.unmount/);
+  assert.match(binding, /owner\.retire/);
   assert.ok(html.indexOf('/react-assets/assets/travel-view.js') < html.indexOf('assets/js/travel.js'));
   assert.equal(html.match(/src="\/react-assets\/assets\/travel-view\.js/g).length, 1);
 });
@@ -55,7 +55,7 @@ test('city and place JSX replace the legacy builders without copying catalogue d
   assert.doesNotMatch(bridge, /function renderCitySelect|function renderCitiesGrid|function renderCityPlaces|const seasonButtons/);
   assert.doesNotMatch(bridge, /function handleTravelAction|handleTravelAction\(trigger\)/);
   assert.doesNotMatch(component + model + binding, /innerHTML|dangerouslySetInnerHTML|fetch\(|localStorage|japanPlaceStatuses|customJapanPlaces|35\.6812/);
-  assert.match(component, /aria-pressed/); assert.match(binding, /reactRoot\.unmount/);
+  assert.match(component, /aria-pressed/); assert.match(binding, /owner\.retire/);
   assert.match(fixture, /unmountTravelCities/); assert.match(bridge, /clearTimeout\(pendingCityPlaceFocus\)/);
 });
 
@@ -70,8 +70,8 @@ test('custom list, editor and marker popups have one typed React owner and no du
   assert.doesNotMatch(renderer, /innerHTML|travelEscapeHtml|custom-place-item|map-popup-buttons|customPlaceNameInput/);
   assert.match(component, /createPortal/); assert.match(component, /aria-pressed/);
   assert.doesNotMatch(component + model + binding, /innerHTML|dangerouslySetInnerHTML|localStorage|fetch\(|saveItem|removeItem|Date\.now/);
-  assert.equal((binding.match(/createRoot\(/g) || []).length, 1);
-  assert.match(binding, /event\.persisted/); assert.match(binding, /reactRoot\.unmount/); assert.match(fixtures, /unmountCustomPlaces/);
+  assert.doesNotMatch(binding, /createRoot\(/); assert.match(binding, /joinTravelTree/);
+  assert.match(binding, /owner\.retire/); assert.match(fixtures, /unmountCustomPlaces/);
   assert.doesNotMatch(bridge, /function handleTravelAction|handleTravelAction\(trigger\)/); assert.match(bridge, /clearTimeout\(pendingCustomPlaceFocus\)/);
 });
 
@@ -84,7 +84,7 @@ test('map status, retry and sources use portals in the existing custom-place coh
   assert.match(feedback, /JSGTravelView\.mountMapFeedback/); assert.match(feedback, /retry: loadGeography, fit: fitJapan/);
   assert.doesNotMatch(feedback, /createElement|textContent|replaceChildren|append\(|addEventListener/);
   assert.doesNotMatch(bridge, /fit\.textContent|fit\.addEventListener|travelMapNote"\)\.textContent|travelMapLicence"\)\.textContent/);
-  assert.match(component, /createPortal/); assert.match(cohort, /<MapFeedback/); assert.equal((cohort.match(/createRoot\(/g) || []).length, 1);
+  assert.match(component, /createPortal/); assert.match(cohort, /<MapFeedback/); assert.doesNotMatch(cohort, /createRoot\(/); assert.match(cohort, /joinTravelTree/);
   assert.doesNotMatch(component + binding, /createRoot|innerHTML|dangerouslySetInnerHTML|fetch\(|localStorage|L\.geoJSON/);
   assert.match(availability, /hidden-content/); assert.match(binding, /availableTravelControl/);
   assert.match(bridge, /event\.persisted/); assert.match(bridge, /controller\?\.abort/); assert.match(bridge, /clearTimeout\(requestTimeout\)/);
@@ -96,7 +96,7 @@ test('route and stop panels replace legacy HTML builders and workspace delegatio
   assert.doesNotMatch(bridge, /innerHTML|placesMarkup|workspace\.addEventListener\("click"|classList\.toggle\("is-focused"/);
   assert.match(component, /data-tm-route/); assert.match(component, /data-tm-city/); assert.match(component, /React\.createElement/);
   assert.doesNotMatch(component + binding, /dangerouslySetInnerHTML|innerHTML|createRoot|localStorage|fetch\(|L\.geoJSON/);
-  assert.equal((cohort.match(/createRoot\(/g) || []).length, 1); assert.match(cohort, /panels\?\.draw\(createElement, createPortal\)/);
+  assert.doesNotMatch(cohort, /createRoot\(/); assert.match(cohort, /joinTravelTree/); assert.match(cohort, /panels\?\.draw\(createElement, createPortal\)/);
 });
 
 test('the compatibility panel extension contains no React runtime and the production graph retains its original size ceilings', async () => {
@@ -117,4 +117,16 @@ test('map editing controls and legacy route banner have one React owner and no d
   assert.doesNotMatch(host,/addMarkerBtn\.addEventListener|cancelAddMarkerBtn\.addEventListener|clearRouteMapBtn\.addEventListener/);
   for(const id of ['addMarkerBtn','cancelAddMarkerBtn','clearRouteMapBtn','activeRouteMapTitle','activeRouteMapText'])assert.ok(component.includes(id),id);
   assert.match(component,/disabled=\{v\.adding\}/);assert.match(binding,/paintControls/);assert.doesNotMatch(component,/createRoot|innerHTML|localStorage|fetch\(/);
+});
+
+test('all travel clients use one typed presentation tree, without storage, HTML wrappers or duplicate React roots', async () => {
+  const tree = await readFile('frontend/travel/view-tree.tsx', 'utf8');
+  assert.equal((tree.match(/createRoot\(host\)/g) || []).length, 1);
+  assert.match(tree, /WeakMap<Document, TravelTree>/); assert.match(tree, /event\.persisted/); assert.match(tree, /root\.unmount/);
+  assert.match(tree, /slots\.values/); assert.match(tree, /retiredDocuments/); assert.match(tree, /retiredScopes/);
+  for (const file of ['ready-routes','cities','custom-places','budget-currency']) {
+    const binding = await readFile(`frontend/travel/${file}-binding.tsx`, 'utf8');
+    assert.match(binding, /joinTravelTree/); assert.match(binding, /owner\.retire/); assert.doesNotMatch(binding, /createRoot|hydrateRoot|\.unmount\(/);
+  }
+  assert.doesNotMatch(tree, /innerHTML|dangerouslySetInnerHTML|localStorage|fetch\(|JSGTripBudget|calculateTrip|location\.reload/);
 });

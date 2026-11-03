@@ -1,6 +1,5 @@
-import { createRoot } from 'react-dom/client';
+import { joinTravelTree } from './view-tree';
 import { availableTravelControl } from './controls';
-import { flushSync } from 'react-dom';
 import { ReadyRoutes } from './ReadyRoutes';
 import { readReadyRoutes } from './ready-routes';
 import type { ReadyRoutesView, RouteFilter } from './ready-routes';
@@ -17,10 +16,9 @@ export interface ReadyRoutesBinding {
   active: () => boolean;
 }
 const bindings = new WeakMap<HTMLElement, ReadyRoutesBinding>();
-const retired = new WeakSet<HTMLElement>();
 
 export function mountReadyRoutes(root: HTMLElement, raw: unknown, ports: ReadyRoutesPorts): ReadyRoutesBinding | null {
-  if (retired.has(root) || !root.isConnected) return null;
+  if (!root.isConnected) return null;
   const view = readReadyRoutes(raw);
   if (!view || !ports || ['selectFilter', 'selectMap', 'openBudget'].some(key => typeof ports[key as keyof ReadyRoutesPorts] !== 'function')) return null;
   const previous = bindings.get(root);
@@ -28,12 +26,13 @@ export function mountReadyRoutes(root: HTMLElement, raw: unknown, ports: ReadyRo
   const grid = root.querySelector<HTMLElement>('#readyRoutesGrid'), filters = root.querySelector<HTMLElement>('.route-filter-buttons');
   const win = root.ownerDocument.defaultView;
   if (!grid || !filters || !win) return null;
-  const host = root.ownerDocument.createElement('span'); host.hidden = true; host.dataset.readyRoutesRoot = ''; root.append(host);
-  grid.replaceChildren(); filters.replaceChildren();
-  const reactRoot = createRoot(host), expanded = new Set<string>(), sections = new Set<string>();
-  let current: ReadyRoutesView = view, disposed = false;
+  const expanded = new Set<string>(), sections = new Set<string>();
+  let current: ReadyRoutesView = view;
+  const owner = joinTravelTree(root, () => { bindings.delete(root); delete filters.dataset.readyRoutesRoot; });
+  if (!owner) return null;
+  filters.dataset.readyRoutesRoot = ''; grid.replaceChildren(); filters.replaceChildren();
   for (const item of view.items) sections.add(`${item.id}:plan`);
-  const active = () => !disposed && root.isConnected && root.contains(host) && root.contains(grid) && root.contains(filters);
+  const active = () => owner.active() && root.contains(grid) && root.contains(filters);
   // Keep the existing route-card visibility policy; its JSX controls route faces/filter membership.
   const enabled = (element: HTMLElement) => active() && root.contains(element) && availableTravelControl(element, false);
   const capture = () => {
@@ -45,12 +44,12 @@ export function mountReadyRoutes(root: HTMLElement, raw: unknown, ports: ReadyRo
   };
   const known = (id: string) => current.items.some(item => item.id === id && (current.filter === 'all' || item.category === current.filter));
   function render() {
-    flushSync(() => reactRoot.render(<ReadyRoutes view={current} grid={grid!} filters={filters!} expanded={expanded} sections={sections}
+    owner!.render(<ReadyRoutes view={current} grid={grid!} filters={filters!} expanded={expanded} sections={sections}
       enabled={enabled} flip={show}
       section={(key, open) => { if (active()) { if (open) sections.add(key); else sections.delete(key); } }}
       chooseFilter={(id, source) => { if (enabled(source)) { capture(); ports.selectFilter(id); } }}
       chooseMap={(id, source) => { if (known(id) && enabled(source)) { capture(); ports.selectMap(id); } }}
-      budget={(id, source) => { if (known(id) && enabled(source)) ports.openBudget(id); }} />));
+      budget={(id, source) => { if (known(id) && enabled(source)) ports.openBudget(id); }} />);
   }
   function show(id: string, back: boolean, tips = false): boolean {
     if (!active() || !known(id) || typeof back !== 'boolean') return false;
@@ -79,14 +78,8 @@ export function mountReadyRoutes(root: HTMLElement, raw: unknown, ports: ReadyRo
     for (const item of next.items) if (!current.items.some(previous => previous.id === item.id)) sections.add(`${item.id}:plan`);
     current = next; render(); return true;
   }
-  const hide = (event: PageTransitionEvent) => { if (!event.persisted) retire(); };
-  function retire() {
-    if (disposed) return;
-    disposed = true; retired.add(root); bindings.delete(root); win!.removeEventListener('pagehide', hide);
-    flushSync(() => reactRoot.unmount()); host.remove();
-  }
-  const binding = { refresh, show, retire, active };
-  bindings.set(root, binding); win.addEventListener('pagehide', hide); render(); return binding;
+  const binding = { refresh, show, retire: owner.retire, active };
+  bindings.set(root, binding); render(); return binding;
 }
 export function unmountReadyRoutes(root: HTMLElement | null): void {
   if (root) bindings.get(root)?.retire();

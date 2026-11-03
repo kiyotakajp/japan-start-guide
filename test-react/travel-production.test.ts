@@ -51,6 +51,7 @@ test('the real production ESM graph boots once with existing drafts, map, transl
   const manifest=JSON.parse(await readFile(new URL('../dist/client/.vite/manifest.json',import.meta.url),'utf8'));
   const url=new URL('../dist/client/'+manifest['frontend/travel-main.ts'].file,import.meta.url).href;
   await import(url);await new Promise(resolve=>setTimeout(resolve,30));
+  const tree=d.querySelector('[data-travel-react-root]');assert.ok(tree);assert.equal(d.querySelectorAll('[data-travel-react-root]').length,1);
   assert.equal(d.querySelectorAll('[data-route-card]').length,14);assert.equal(d.querySelector('[data-tm-route="golden-10"]')?.getAttribute('aria-pressed'),'true');
   assert.ok(d.querySelector('#japanMap .leaflet-overlay-pane svg path'));assert.match(d.getElementById('customPlacesList')!.textContent!,/Keep ESM place/);
   const picker=d.getElementById('citySelect') as HTMLSelectElement;assert.equal(picker.options.length,11);
@@ -73,5 +74,6 @@ test('the real production ESM graph boots once with existing drafts, map, transl
   cancel.click();assert.equal(add.disabled,false);assert.equal(cancel.classList.contains('show'),false);
   const calculator=scope.JSGTravelCalculator as {snapshot:()=>unknown};assert.ok(calculator.snapshot());
   const before=calculator.snapshot(),api=scope.JSGTravelView;await import(url);assert.equal(scope.JSGTravelView,api);assert.deepEqual(calculator.snapshot(),before);
+  assert.equal(d.querySelector('[data-travel-react-root]'),tree);assert.equal(d.querySelectorAll('[data-travel-react-root]').length,1);
   assert.equal(w.localStorage.getItem('customJapanPlaces'),saved);assert.equal(requests.filter(path=>path==='/map-assets/geography.json').length,1);assert.deepEqual(errors,[]);
 });

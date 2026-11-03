@@ -1,5 +1,4 @@
-import { createRoot } from 'react-dom/client';
-import { flushSync } from 'react-dom';
+import { joinTravelTree } from './view-tree';
 import { BudgetCurrency } from './BudgetCurrency';
 import type { CurrencyTargets, BudgetCurrencyProps } from './BudgetCurrency';
 import { budgetCopyKey, budgetLanguage, currencyAmountIds, currencyStorageName, currencyPresentation, isCurrency, lineSymbols, readRateState } from './budget-currency';
@@ -10,14 +9,13 @@ export interface TravelCurrencyApi {
   requestRates: (force?: boolean) => unknown;
 }
 const bindings = new WeakMap<HTMLElement, BudgetCurrencyBinding>();
-const retiredRoots = new WeakSet<HTMLElement>();
 type Control = HTMLSelectElement | HTMLInputElement | HTMLButtonElement;
 export interface BudgetCurrencyBinding { refresh: () => boolean; retire: () => void; active: () => boolean }
 
 export function mountBudgetCurrency(root: HTMLElement, api: TravelCurrencyApi, language: () => unknown): BudgetCurrencyBinding | null {
-  if (retiredRoots.has(root) || !root.isConnected) return null;
+  if (!root.isConnected) return null;
   const previous = bindings.get(root);
-  if (previous) { previous.refresh(); return previous; }
+  if (previous) return previous.active() && previous.refresh() ? previous : null;
   const doc = root.ownerDocument, nativeWindow = doc.defaultView;
   if (!nativeWindow) return null;
   const win = nativeWindow;
@@ -44,6 +42,8 @@ export function mountBudgetCurrency(root: HTMLElement, api: TravelCurrencyApi, l
     if (oldSelect.value === [...oldSelect.options].find(option => option.defaultSelected)?.value && isCurrency(saved)) currency = saved;
   } catch { /* Optional preference, never a trip-storage failure. */ }
   const defaults: BudgetCurrencyProps['defaults'] = { currency, disabled: oldSelect.disabled };
+  const owner = joinTravelTree(root, dispose);
+  if (!owner) return null;
   const holder = (old: HTMLElement) => {
     const host = doc.createElement('span'); host.style.display = 'contents'; host.dataset.travelCurrencyOwned = '';
     old.before(host); old.remove(); return host;
@@ -59,11 +59,11 @@ export function mountBudgetCurrency(root: HTMLElement, api: TravelCurrencyApi, l
       target.replaceChildren(); labels.push({ host: target, key: `copy:${labels.length}`, copy: target.dataset.budgetCopy });
     }
   }
-  const renderHost = doc.createElement('span'); renderHost.hidden = true; renderHost.dataset.travelCurrencyRoot = ''; root.append(renderHost);
-  const reactRoot = createRoot(renderHost), identities = new WeakMap<Element, string>();
-  let nextIdentity = 0, retired = false, requestFailed = false;
+  select.dataset.travelCurrencyRoot = '';
+  const identities = new WeakMap<Element, string>();
+  let nextIdentity = 0, requestFailed = false;
   const key = (target: Element) => { let value = identities.get(target); if (!value) { value = `target:${++nextIdentity}`; identities.set(target, value); } return value; };
-  const active = () => !retired && root.isConnected && root.contains(renderHost);
+  const active = () => owner.active() && root.contains(select);
   const controls = () => ({ currency: find<HTMLSelectElement>('tripCurrencySelect'), manual: find<HTMLInputElement>('tripManualRateInput') });
   const enabled = (control: Control) => active() && control.isConnected && root.contains(control) && !control.disabled && !control.closest('[inert],fieldset[disabled]');
   const parse = (raw: string) => { try { return api.parseYen(raw); } catch { return null; } };
@@ -109,7 +109,7 @@ export function mountBudgetCurrency(root: HTMLElement, api: TravelCurrencyApi, l
     manual.hidden = view.manualHidden;
     oldManual.setAttribute('aria-invalid', String(view.manualInvalid));
     for (const target of labels) target.host.setAttribute('data-summary-root', '');
-    flushSync(() => reactRoot.render(<BudgetCurrency targets={{ labels: labels.filter(item => root.contains(item.host)), amounts: amountTargets, icons, select, ...manualTargets, status, retry, date }} language={lang} view={view} defaults={defaults}/>));
+    owner!.render(<BudgetCurrency targets={{ labels: labels.filter(item => root.contains(item.host)), amounts: amountTargets, icons, select, ...manualTargets, status, retry, date }} language={lang} view={view} defaults={defaults}/>);
     return true;
   }
   function load(force = false) {
@@ -141,21 +141,19 @@ export function mountBudgetCurrency(root: HTMLElement, api: TravelCurrencyApi, l
     if (button instanceof win.HTMLButtonElement && event.target === button && enabled(button)) load(true);
   };
   const toggle = () => { if (active() && details.open) { refresh(); load(); } };
-  const pagehide = (event: PageTransitionEvent) => { if (!event.persisted) retire(); };
-  function retire() {
-    if (retired) return;
-    retired = true; retiredRoots.add(root); bindings.delete(root);
+  function dispose() {
+    // Keep the weakly-held retired handle: a late mount must return before
+    // inspecting controls already removed by React's portal cleanup.
     root.removeEventListener('change', edit, true); root.removeEventListener('input', edit, true); root.removeEventListener('click', retryLoad, true);
     details.removeEventListener('toggle', toggle);
     for (const name of ['languageChanged', 'jsg:trip-budget-updated', 'jsg:trip-draft-updated', 'jsg:exchange-rates-updated', 'pageshow']) win.removeEventListener(name, refresh);
-    win.removeEventListener('pagehide', pagehide); reactRoot.unmount(); renderHost.remove();
+    delete select.dataset.travelCurrencyRoot;
   }
-  const binding = { refresh, retire, active };
+  const binding = { refresh, retire: owner.retire, active };
   bindings.set(root, binding);
   root.addEventListener('change', edit, true); root.addEventListener('input', edit, true); root.addEventListener('click', retryLoad, true);
   details.addEventListener('toggle', toggle);
   for (const name of ['languageChanged', 'jsg:trip-budget-updated', 'jsg:trip-draft-updated', 'jsg:exchange-rates-updated', 'pageshow']) win.addEventListener(name, refresh);
-  win.addEventListener('pagehide', pagehide);
   refresh();
   if (focusCurrency) controls().currency.focus({ preventScroll: true });
   if (focusRetry) find<HTMLButtonElement>('tripCurrencyRetry').focus({ preventScroll: true });
