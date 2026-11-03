@@ -4,11 +4,13 @@ const model = await readSource(new URL('../../dist/client/assets/study-budget-mo
 const housing = await readSource(new URL('../../dist/client/assets/journey-housing-model.js', import.meta.url), 'utf8');
 const journey = await readSource(new URL('../../dist/client/assets/journey-plan-model.js', import.meta.url), 'utf8');
 const planning = await readSource(new URL('../../dist/client/assets/planning-models.js', import.meta.url), 'utf8');
-const travelView = await readSource(new URL('../../dist/client/assets/travel-view.js', import.meta.url), 'utf8');
+const travelPanels = await readSource(new URL('../../dist/client/assets/travel-panels.js', import.meta.url), 'utf8');
+const travelView = (await readSource(new URL('../../dist/client/assets/travel-view.js', import.meta.url), 'utf8')) + '\n' + travelPanels;
 /** Manual VM fixtures load a dependency prelude; real HTML fixtures also verify the declared script order. */
 export async function readStudyFixtureFile(path, options) {
   const source = await readSource(path, options);
   const name = typeof path === 'string' ? path.replaceAll('\\', '/') : path instanceof URL ? path.pathname : '';
+  if (typeof source === 'string' && name.endsWith('/dist/client/assets/travel-view.js')) return source + '\n' + travelPanels;
   if (typeof source === 'string' && name.endsWith('/assets/js/travel.js')) return `if (typeof JSGTravelView === 'undefined') {
 ${travelView}
 const closeTravelFixture = window.close.bind(window);

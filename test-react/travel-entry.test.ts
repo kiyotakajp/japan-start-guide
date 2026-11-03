@@ -8,7 +8,7 @@ import type { TravelRuntimeHost } from '../frontend/travel/register-view';
 import type * as TravelView from '../frontend/travel-view';
 const source = readFileSync(new URL('../travel.html', import.meta.url), 'utf8');
 const assets = { entry: 'assets/travel-test.js', styles: ['assets/test.css'], preloads: ['assets/react-test.js'] };
-const runtime = () => Object.fromEntries(['mountBudgetCurrency','unmountBudgetCurrency','mountReadyRoutes','unmountReadyRoutes','mountTravelCities','unmountTravelCities','mountCustomPlaces','unmountCustomPlaces','mountMapFeedback'].map(key => [key, () => { throw Error('Registration must not render or save'); }])) as unknown as typeof TravelView;
+const runtime = () => Object.fromEntries(['mountBudgetCurrency','unmountBudgetCurrency','mountReadyRoutes','unmountReadyRoutes','mountTravelCities','unmountTravelCities','mountCustomPlaces','unmountCustomPlaces','mountMapFeedback','composeMapPanels'].map(key => [key, () => { throw Error('Registration must not render or save'); }])) as unknown as typeof TravelView;
 
 test('production travel composition preserves the complete visible source document and all native form identities', () => {
   const old = new JSDOM(source), next = new JSDOM(composeTravelPage(source, assets));
@@ -76,6 +76,6 @@ test('a conflicting renderer is rejected without replacing its namespace or exis
 test('the module entry installs the runtime before native controllers and signals language readiness last', () => {
   const entry=readFileSync(new URL('../frontend/travel-main.ts',import.meta.url),'utf8');
   const imports=[...entry.matchAll(/^import '([^']+)';/gm)].map(match=>match[1]);
-  assert.deepEqual(imports,['./travel/install-view',...travelEntryScripts.filter(path=>!path.startsWith('/react-assets/')).map(path=>'../'+path)]);
+  assert.deepEqual(imports,['./travel/install-view','./travel/map-panels-entry',...travelEntryScripts.filter(path=>!path.startsWith('/react-assets/')).map(path=>'../'+path)]);
   assert.doesNotMatch(entry,/createRoot|hydrateRoot|localStorage|fetch\(|setTimeout|location\.reload|innerHTML/);
 });

@@ -1,5 +1,6 @@
 // Ordered compatibility controllers, outside React-owned DOM. No second React runtime or boot/reload loop.
 import './travel/install-view';
+import './travel/map-panels-entry';
 import '../assets/js/travel-map.js';
 import '../assets/js/travel.js';
 import '../assets/js/site-ui.js';

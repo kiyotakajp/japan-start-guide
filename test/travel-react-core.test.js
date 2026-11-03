@@ -90,3 +90,21 @@ test('map status, retry and sources use portals in the existing custom-place coh
   assert.match(availability, /hidden-content/); assert.match(binding, /availableTravelControl/);
   assert.match(bridge, /event\.persisted/); assert.match(bridge, /controller\?\.abort/); assert.match(bridge, /clearTimeout\(requestTimeout\)/);
 });
+
+test('route and stop panels replace legacy HTML builders and workspace delegation with a typed shared-root view', async () => {
+  const [bridge, component, binding, cohort] = await Promise.all(['assets/js/travel-map.js','frontend/travel/MapPanels.tsx','frontend/travel/map-panels.ts','frontend/travel/custom-places-binding.tsx'].map(file => readFile(file, 'utf8')));
+  assert.match(bridge, /JSGTravelPanels\.mountMapPanels/); assert.match(bridge, /routes: state\.routes\.map/); assert.match(bridge, /cities: state\.cities\.map/);
+  assert.doesNotMatch(bridge, /innerHTML|placesMarkup|workspace\.addEventListener\("click"|classList\.toggle\("is-focused"/);
+  assert.match(component, /data-tm-route/); assert.match(component, /data-tm-city/); assert.match(component, /React\.createElement/);
+  assert.doesNotMatch(component + binding, /dangerouslySetInnerHTML|innerHTML|createRoot|localStorage|fetch\(|L\.geoJSON/);
+  assert.equal((cohort.match(/createRoot\(/g) || []).length, 1); assert.match(cohort, /panels\?\.draw\(createElement, createPortal\)/);
+});
+
+test('the compatibility panel extension contains no React runtime and the production graph retains its original size ceilings', async () => {
+  const [extension, source, built] = await Promise.all(['dist/client/assets/travel-panels.js','travel.html','dist/pages/travel.html'].map(file => readFile(file, 'utf8')));
+  assert.doesNotMatch(extension, /rendererPackageName|react\.transitional\.element|react-dom-client/); assert.match(extension, /composeMapPanels/);
+  assert.ok(source.indexOf('/react-assets/assets/travel-view.js') < source.indexOf('/react-assets/assets/travel-panels.js'));
+  assert.ok(source.indexOf('/react-assets/assets/travel-panels.js') < source.indexOf('assets/js/travel.js'));
+  assert.doesNotMatch(built, /src="\/react-assets\/assets\/travel-(?:view|panels)\.js/);
+  const result = (await measureIslands()).travelPanels, budget = islandBudgets.travelPanels; assert.ok(result.bytes <= budget.bytes); assert.ok(result.gzip <= budget.gzip);
+});

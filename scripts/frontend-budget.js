@@ -12,7 +12,10 @@ export const pageEntries = {
 export const gzipBudgets = { home: 112_000, services: 108_000, guide: 300_000, map: 165_000, videos: 140_000, travel: 145_000 };
 // Below the replaced classic boot chain: 478,087 raw / 145,029 gzip bytes, measured before migration.
 export const rawBudgets = { travel: 478_000 };
-export const islandBudgets = { travelCurrency: { file: 'assets/travel-view.js', bytes: 260_000, gzip: 85_000 } };
+export const islandBudgets = {
+  travelCurrency: { file: 'assets/travel-view.js', bytes: 260_000, gzip: 85_000 },
+  travelPanels: { file: 'assets/travel-panels.js', bytes: 15_000, gzip: 5_000 },
+};
 
 export async function measureIslands(directory = 'dist/client') {
   return Object.fromEntries(await Promise.all(Object.entries(islandBudgets).map(async ([name, budget]) => {

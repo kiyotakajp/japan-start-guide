@@ -1,4 +1,5 @@
 import type { Language } from '../lib/i18n';
+import { record, text, list } from './projection';
 
 export const routeFilters = ['all', 'classic', 'culture', 'food', 'shopping', 'nature'] as const;
 export type RouteFilter = typeof routeFilters[number];
@@ -17,18 +18,6 @@ export interface ReadyRoutesView {
 }
 export function isRouteFilter(value: unknown): value is RouteFilter {
   return routeFilters.some(filter => filter === value);
-}
-function record(value: unknown): Record<string, unknown> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) throw Error('Expected route record');
-  return value as Record<string, unknown>;
-}
-function text(value: unknown, limit = 12000): string {
-  if (typeof value !== 'string' || value.length > limit) throw Error('Expected route text');
-  return value;
-}
-function list<T>(value: unknown, read: (value: unknown) => T, limit = 100): T[] {
-  if (!Array.isArray(value) || value.length > limit) throw Error('Expected route list');
-  return value.map(read);
 }
 // The catalogue, translations and yen estimate remain in the existing data/model.
 // Copy a bounded, text-only projection: never accept HTML, remote assets or commands.

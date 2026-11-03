@@ -1,5 +1,7 @@
 import { createRoot } from 'react-dom/client';
-import { flushSync } from 'react-dom';
+import { createElement } from 'react';
+import type { ReactNode } from 'react';
+import { flushSync, createPortal } from 'react-dom';
 import { CustomPlaces } from './CustomPlaces';
 import { isPlaceCoordinates, isPlaceStatus, readCustomPlaces } from './custom-places';
 import type { CustomPlaceDraft, PlaceCoordinates, PlaceStatus } from './custom-places';
@@ -21,9 +23,13 @@ export interface CustomPlacesBinding {
   closeEditor: (target: HTMLElement) => void;
   saveEditor: (lat: number, lng: number) => boolean;
   mapFeedback: (targets: MapFeedbackTargets, raw: unknown, ports: MapFeedbackPorts) => MapFeedbackBinding | null;
+  panels: (draw: TravelPanelDrawing, prepare: () => void) => TravelPanelComposition | null;
   active: () => boolean;
   retire: () => void;
 }
+// A code-split view borrows this cohort's React factories, never another renderer/root.
+export type TravelPanelDrawing = (h: typeof createElement, portal: typeof createPortal) => ReactNode;
+export interface TravelPanelComposition { refresh: () => boolean; active: () => boolean; retire: () => void }
 const bindings = new WeakMap<HTMLElement, CustomPlacesBinding>(), retired = new WeakSet<HTMLElement>();
 export function mountCustomPlaces(root: HTMLElement, raw: unknown, ports: CustomPlacesPorts): CustomPlacesBinding | null {
   if (!root.isConnected || retired.has(root)) return null;
@@ -35,6 +41,7 @@ export function mountCustomPlaces(root: HTMLElement, raw: unknown, ports: Custom
   const reactRoot = createRoot(root), popups = new Map<string, HTMLElement>();
   let view = initial, disposed = false, saving = false;
   let feedback: MapFeedbackPresentation | null = null, feedbackBinding: MapFeedbackBinding | null = null;
+  let panels: { draw: TravelPanelDrawing; binding: TravelPanelComposition } | null = null;
   let editor: { target: HTMLElement; coordinates: PlaceCoordinates } | null = null;
   const active = () => !disposed && root.isConnected;
   const known = (id: string) => view.items.some(item => item.id === id);
@@ -54,7 +61,7 @@ export function mountCustomPlaces(root: HTMLElement, raw: unknown, ports: Custom
     flushSync(() => reactRoot.render(<><CustomPlaces view={view} popups={popups} editor={editor} save={save} act={(action, id, source) => {
       if (!enabled(source) || !known(id)) return;
       if (action === 'focus') ports.focus(id); else if (action === 'delete') ports.delete(id); else ports.status(id, action);
-    }} />{feedback && <MapFeedback {...feedback} />}</>));
+    }} />{feedback && <MapFeedback {...feedback} />}{panels?.draw(createElement, createPortal)}</>));
   }
   function refresh(raw: unknown): boolean {
     if (!active()) return false;
@@ -66,11 +73,23 @@ export function mountCustomPlaces(root: HTMLElement, raw: unknown, ports: Custom
   function retire() {
     if (disposed) return; disposed = true; bindings.delete(root); retired.add(root); win!.removeEventListener('pagehide', hide);
     feedbackBinding?.retire();
+    panels?.binding.retire();
     editor = null; popups.clear(); flushSync(() => reactRoot.unmount());
   }
   const hide = (event: PageTransitionEvent) => { if (!event.persisted) retire(); };
   const binding: CustomPlacesBinding = {
     refresh, active, retire,
+    panels(draw, prepare) {
+      if (!active() || panels || typeof draw !== 'function' || typeof prepare !== 'function') return null;
+      prepare();
+      let disposed = false;
+      const binding: TravelPanelComposition = {
+        active: () => !disposed && active(),
+        refresh() { if (!binding.active()) return false; render(); return true; },
+        retire() { if (disposed) return; disposed = true; panels = null; if (active()) render(); },
+      };
+      panels = { draw, binding }; render(); return binding;
+    },
     mapFeedback(targets, raw, ports) {
       if (!active()) return null;
       if (feedbackBinding) return feedbackBinding.refresh(raw) ? feedbackBinding : null;
@@ -100,4 +119,7 @@ export function mountCustomPlaces(root: HTMLElement, raw: unknown, ports: Custom
 export function unmountCustomPlaces(root: HTMLElement | null): void { if (root) bindings.get(root)?.retire(); }
 export function mountMapFeedback(root: HTMLElement | null, targets: MapFeedbackTargets, raw: unknown, ports: MapFeedbackPorts): MapFeedbackBinding | null {
   return root ? bindings.get(root)?.mapFeedback(targets, raw, ports) ?? null : null;
+}
+export function composeMapPanels(root: HTMLElement, draw: TravelPanelDrawing, prepare: () => void): TravelPanelComposition | null {
+  return bindings.get(root)?.panels(draw, prepare) ?? null;
 }

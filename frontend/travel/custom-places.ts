@@ -1,4 +1,5 @@
 import type { Language } from '../lib/i18n';
+import { record, text } from './projection';
 
 export const placeStatuses = ['visited', 'want', 'favorite'] as const;
 export type PlaceStatus = typeof placeStatuses[number];
@@ -10,14 +11,6 @@ export interface CustomPlaceDraft { name: string; note: string; status: PlaceSta
 export function isPlaceStatus(value: unknown): value is PlaceStatus { return placeStatuses.some(status => status === value); }
 export function isPlaceCoordinates(value: PlaceCoordinates): boolean {
   return Number.isFinite(value.lat) && Math.abs(value.lat) <= 90 && Number.isFinite(value.lng) && Math.abs(value.lng) <= 180;
-}
-function record(value: unknown): Record<string, unknown> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) throw Error('Expected place record');
-  return value as Record<string, unknown>;
-}
-function text(value: unknown, limit: number): string {
-  if (typeof value !== 'string' || value.length > limit) throw Error('Expected place text');
-  return value;
 }
 // Detached presentation only. The existing host remains the sole saved-place store.
 export function readCustomPlaces(raw: unknown): CustomPlacesView | null {

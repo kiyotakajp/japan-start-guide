@@ -9,7 +9,6 @@
     const names = {
         tokyo: ["Токио", "東京"], kyoto: ["Киото", "京都"], osaka: ["Осака", "大阪"], nara: ["Нара", "奈良"], kanazawa: ["Канадзава", "金沢"], hakone: ["Хаконе", "箱根"], hiroshima: ["Хиросима", "広島"], fukuoka: ["Фукуока", "福岡"], sapporo: ["Саппоро", "札幌"], okinawa: ["Окинава", "沖縄"]
     };
-    const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
     function attach(map, api) {
         const choices = document.getElementById("travelMapChoices");
@@ -20,18 +19,13 @@
         if (!workspace || !itinerary || !status || !fit) return { render() {} };
         workspace.closest(".map-section").classList.add("has-travel-explorer");
         let lastKey = "", geography = null, loading = false, failed = false, disposed = false, firstVisible = true;
-        let controller = null, focusedCity = "", feedback = null, requestTimeout = null;
+        let controller = null, panels = null, feedback = null, requestTimeout = null;
         const language = () => copy[api.getState().language] ? api.getState().language : "ru";
         const c = () => copy[language()];
         const localized = value => typeof value === "string" ? value : value?.[language()] || value?.ru || "";
         const cityName = city => names[city.id]?.[language() === "jp" ? 1 : 0] && language() !== "en" ? names[city.id][language() === "jp" ? 1 : 0] : city.name;
         const cityIds = route => route.cityIds.filter(id => api.getState().cities.some(city => city.id === id));
         const stopCount = count => language() === "ru" ? `${count} ${{ one: "остановка", few: "остановки", many: "остановок", other: "остановки" }[new Intl.PluralRules("ru").select(count)]}` : `${count} ${c().stops}`;
-        function placesMarkup(city) {
-            const places = api.getPlaces?.(city.id) || [];
-            const content = places.length ? `<ul>${places.map(place => `<li><strong>${esc(place.name)}</strong><p>${esc(localized(place.description))}</p></li>`).join("")}</ul>` : `<p>${esc(localized(city.description))}</p>`;
-            return `<details class="tm-places"><summary data-tm-places="${esc(city.id)}">${c().places}</summary>${content}</details>`;
-        }
         const motion = () => !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
         const fitJapan = () => { map.invalidateSize(); map.fitBounds([[25.8, 127], [45.5, 146]], { padding: [24, 34], animate: motion() }); };
 
@@ -97,23 +91,22 @@
             const key = JSON.stringify([state.activeRouteId, state.filter, language()]);
             if (key === lastKey) return;
             lastKey = key;
-            const route = state.routes.find(item => item.id === state.activeRouteId);
-            const routes = state.routes.filter(item => state.filter === "all" || item.category === state.filter);
-            const focus = document.activeElement;
-            const focusKey = workspace.contains(focus) ? ["data-tm-route", "data-tm-filter", "data-tm-action", "data-tm-city", "data-tm-places"].find(attr => focus.hasAttribute(attr)) : null;
-            const focusValue = focusKey ? focus.getAttribute(focusKey) : "";
-            const scroll = choices.querySelector(".tm-route-list")?.scrollTop || 0;
-            choices.innerHTML = `<header class="tm-panel-head"><span class="tm-eyebrow">JAPAN · EXPLORE</span><h3 id="travelMapRoutesTitle">${text.title}</h3><p>${text.intro}</p></header>
-                <div class="tm-filters" role="group" aria-label="${text.routes}">${Object.entries(text.categories).map(([id, label]) => `<button type="button" data-tm-filter="${id}" aria-pressed="${state.filter === id}">${label}</button>`).join("")}</div>
-                <button type="button" class="tm-all" data-tm-action="all" aria-pressed="${!route}"><span aria-hidden="true">◎</span> ${text.all}<span class="tm-count">${state.cities.length}</span></button>
-                <div class="tm-list-label">${text.routes}<span>${routes.length}</span></div>
-                <div class="tm-route-list">${routes.map(item => `<button type="button" class="tm-route" data-tm-route="${esc(item.id)}" aria-pressed="${route?.id === item.id}"><span class="tm-route-icon" aria-hidden="true">${esc(item.icon || "↗")}</span><span><strong>${esc(localized(item.title))}</strong><small>${item.days} ${text.days} · ${stopCount(cityIds(item).length)}</small></span><span class="tm-route-arrow" aria-hidden="true">↗</span></button>`).join("")}</div>`;
-            const stops = route ? cityIds(route).map(id => state.cities.find(city => city.id === id)) : state.cities;
-            itinerary.innerHTML = `<header class="tm-panel-head"><span class="tm-eyebrow">${route ? text.journey : text.cities}</span><h3 id="travelMapStopsTitle">${route ? esc(localized(route.title)) : text.all}</h3><p>${route ? `${route.days} ${text.days} · ${stopCount(stops.length)}` : text.cityHint}</p></header>
-                ${route ? `<p class="tm-summary">${esc(localized(route.summary))}</p><div class="tm-actions"><button type="button" data-tm-action="budget">${text.budget} ↗</button><button type="button" data-tm-action="details">${text.details} ↓</button></div>` : ""}
-                <ol class="tm-stops">${stops.map((city, index) => `<li data-tm-stop="${esc(city.id)}"><button type="button" class="tm-stop" data-tm-city="${esc(city.id)}" aria-label="${text.focus}: ${esc(cityName(city))}"><span class="tm-photo"><img src="${esc(city.image)}" alt="" loading="lazy" decoding="async">${route ? `<b>${index + 1}</b>` : ""}</span><span><strong>${esc(cityName(city))}</strong><small>${esc((city.tags?.[language()] || city.tags?.ru || []).join(" · "))}</small></span><span aria-hidden="true">↗</span></button>${placesMarkup(city)}</li>`).join("")}</ol>`;
-            choices.querySelector(".tm-route-list").scrollTop = scroll;
-            if (focusKey) [...workspace.querySelectorAll(`[${focusKey}]`)].find(node => node.getAttribute(focusKey) === focusValue)?.focus({ preventScroll: true });
+            const view = {
+                language: language(), filter: state.filter, activeRouteId: state.activeRouteId,
+                copy: Object.fromEntries(["title", "intro", "all", "routes", "journey", "cities", "cityHint", "places", "focus", "budget", "details"].map(key => [key, text[key]])),
+                filters: Object.entries(text.categories).map(([id, label]) => ({ id, label })),
+                routes: state.routes.map(route => ({ id: route.id, category: route.category, icon: route.icon || "", title: localized(route.title),
+                    summary: localized(route.summary), meta: `${route.days} ${text.days} · ${stopCount(cityIds(route).length)}`, cityIds: cityIds(route) })),
+                cities: state.cities.map(city => ({ id: city.id, name: cityName(city), image: city.image, description: localized(city.description),
+                    tags: city.tags?.[language()] || city.tags?.ru || [],
+                    places: (api.getPlaces?.(city.id) || []).map(place => ({ name: place.name, description: localized(place.description) })) }))
+            };
+            if (panels) panels.refresh(view);
+            else panels = window.JSGTravelPanels.mountMapPanels(document.getElementById("customPlacesList"), { choices, itinerary }, view, {
+                route: api.chooseRoute, filter: api.chooseFilter, city: focusCity,
+                all: () => { api.clearRoute(); api.chooseFilter("all"); fitJapan(); },
+                budget: id => api.showBudget?.(id), details: id => api.showRouteDetails?.(id)
+            });
             for (const city of state.cities) {
                 const marker = api.markers[city.id];
                 if (!marker) continue;
@@ -123,25 +116,13 @@
             }
             updateLabels(); renderStatus();
         }
-        function handleClick(event) {
-            const button = event.target.closest("button");
-            if (!button || !workspace.contains(button)) return;
-            if (button.dataset.tmRoute) api.chooseRoute(button.dataset.tmRoute);
-            else if (button.dataset.tmFilter) api.chooseFilter(button.dataset.tmFilter);
-            else if (button.dataset.tmCity) {
-                const city = api.getState().cities.find(item => item.id === button.dataset.tmCity);
+        function focusCity(id) {
+                const city = api.getState().cities.find(item => item.id === id);
                 if (!city) return;
-                focusedCity = city.id;
-                workspace.querySelectorAll("[data-tm-stop]").forEach(row => row.classList.toggle("is-focused", row.dataset.tmStop === focusedCity));
                 map.setView([city.lat, city.lng], 8, { animate: motion() });
                 if (map.hasLayer(api.markers[city.id])) api.markers[city.id].openPopup();
                 // On a phone the map is above the stop list, so bring it back into view.
                 if (window.matchMedia?.("(max-width: 760px)").matches) map.getContainer().scrollIntoView({ behavior: motion() ? "smooth" : "auto", block: "center" });
-            } else if (button.dataset.tmAction === "all") {
-                api.clearRoute(); api.chooseFilter("all"); fitJapan();
-            } else if (button.dataset.tmAction === "budget") {
-                api.showBudget?.(api.getState().activeRouteId);
-            } else if (button.dataset.tmAction === "details") api.showRouteDetails?.(api.getState().activeRouteId);
         }
         function resize() {
             if (disposed || !workspace.getBoundingClientRect().width) return;
@@ -154,7 +135,6 @@
         resizeObserver?.observe(map.getContainer());
         window.addEventListener("resize", resize);
         map.on("zoomend moveend", updateLabels);
-        workspace.addEventListener("click", handleClick);
         const hide = event => { if (!event.persisted) destroy(); };
         window.addEventListener("pagehide", hide);
         function destroy() {
@@ -163,7 +143,7 @@
             if (requestTimeout !== null) clearTimeout(requestTimeout);
             requestTimeout = null; window.removeEventListener("pagehide", hide); map.off("unload", destroy);
             window.removeEventListener("resize", resize); map.off("zoomend moveend", updateLabels);
-            workspace.removeEventListener("click", handleClick); feedback?.retire();
+            panels?.retire(); feedback?.retire();
         }
         map.on("unload", destroy);
         render(); resize(); loadGeography();

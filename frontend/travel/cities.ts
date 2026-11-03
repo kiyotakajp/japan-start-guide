@@ -1,4 +1,5 @@
 import type { Language } from '../lib/i18n';
+import { record, text, list as readList } from './projection';
 
 export const citySeasons = ['all', 'spring', 'summer', 'autumn', 'winter'] as const;
 export type CitySeason = typeof citySeasons[number];
@@ -14,17 +15,8 @@ export interface TravelCitiesView {
   seasons: { id: CitySeason; label: string }[]; cities: TravelCity[];
 }
 export function isCitySeason(value: unknown): value is CitySeason { return citySeasons.some(season => season === value); }
-function record(value: unknown): Record<string, unknown> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) throw Error('Expected city record');
-  return value as Record<string, unknown>;
-}
-function text(value: unknown, limit = 12000): string {
-  if (typeof value !== 'string' || value.length > limit) throw Error('Expected city text');
-  return value;
-}
 function list<T>(value: unknown, read: (value: unknown, index: number) => T, limit = 80): T[] {
-  if (!Array.isArray(value) || value.length > limit) throw Error('Expected city list');
-  return value.map(read);
+  return readList(value, read, limit);
 }
 function rating(value: unknown): number {
   if (typeof value !== 'number' || !Number.isInteger(value) || value < 0 || value > 5) throw Error('Invalid rating');

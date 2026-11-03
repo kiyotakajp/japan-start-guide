@@ -57,6 +57,7 @@ test("travel map uses local geometry and Leaflet, never tile images, preserving 
 
 test("route selection synchronizes numbered stops, budget and city focus without resetting itinerary", async t => {
     const { w, d, errors, saved } = await fixture(t);
+    d.querySelector('[data-travel-target="readyRoutes"]').click(); // Open the visible map before its guarded portal controls.
     d.querySelector('[data-tm-route="golden-10"]').click();
     assert.equal(w.eval('activeRouteId'), 'golden-10');
     assert.equal(d.getElementById('tripRouteSelect').value, 'golden-10');
@@ -109,6 +110,7 @@ test("travel map supports route deep links, all languages and changing themes", 
 
 test("geography failure has a manual retry; routes still work, no external fallback", async t => {
     const { d, requests, recover } = await fixture(t, { fail: true });
+    d.querySelector('[data-travel-target="readyRoutes"]').click(); // Open the visible map before its guarded portal controls.
     assert.equal(d.getElementById('travelMapStatus').hidden, false);
     assert.equal(requests.length, 1);
     d.querySelector('[data-tm-route="hokkaido-sapporo-snow"]').click();
@@ -286,5 +288,27 @@ test('the original All Japan button has one guarded fit action and map retiremen
     assert.deepEqual(JSON.parse(JSON.stringify(w.feedbackOptions)), { padding: [24, 34], animate: false });
     w.eval('travelMapExplorer.destroy()'); fit.click(); assert.equal(w.feedbackFits, 1);
     assert.equal(w.eval('customPlacesView.active()'), true); assert.equal(d.querySelectorAll('#customPlacesList .custom-place-item').length, 1);
+    assert.deepEqual([w.localStorage.getItem('japanPlaceStatuses'), w.localStorage.getItem('customJapanPlaces')], saved); assert.deepEqual(errors, []);
+});
+
+test('React map panels retain every catalogue route, ordered stop and place across filters and languages without saving places', async t => {
+    const { w, d, saved, errors } = await fixture(t); d.querySelector('[data-travel-target="readyRoutes"]').click();
+    const routes = JSON.parse(w.eval('JSON.stringify(readyRoutes.map(route => ({id:route.id, cityIds:route.cityIds})))'));
+    for (const language of ['en', 'jp', 'ru']) {
+        w.appI18n.changeLanguage(language);
+        d.querySelector('[data-tm-filter="all"]').click();
+        for (const route of routes) {
+            d.querySelector(`[data-tm-route="${route.id}"]`).click();
+            assert.equal(w.eval('activeRouteId'), route.id);
+            assert.deepEqual([...d.querySelectorAll('[data-tm-city]')].map(node => node.dataset.tmCity), route.cityIds);
+            assert.equal(d.querySelectorAll('.tm-photo b').length, route.cityIds.length);
+        }
+        for (const filter of ['all', 'classic', 'culture', 'food', 'shopping', 'nature']) {
+            d.querySelector(`[data-tm-filter="${filter}"]`).click(); assert.equal(w.eval('currentRouteFilter'), filter);
+            assert.equal(d.querySelector(`[data-tm-filter="${filter}"]`).getAttribute('aria-pressed'), 'true');
+        }
+        d.querySelector('[data-tm-action="all"]').click(); assert.equal(w.eval('activeRouteId'), '');
+        assert.equal(d.querySelectorAll('[data-tm-city]').length, 10);
+    }
     assert.deepEqual([w.localStorage.getItem('japanPlaceStatuses'), w.localStorage.getItem('customJapanPlaces')], saved); assert.deepEqual(errors, []);
 });

@@ -12,6 +12,33 @@ Status: **in progress, not a whole-site rewrite yet** (reviewed 2026-11-03).
 - TypeScript is strict, including unchecked-index and optional-property checks.
   No `@ts-nocheck`, blanket `any`, or HTML-string wrapper counts as a migrated page.
 
+## Route and stop panels in the shared travel cohort (2026-11-03)
+
+`MapPanels.tsx` now owns map route filters/list, all-cities action, selected-route
+summary, ordered stops/photos and place disclosures through the existing custom
+place root and two portals. The old HTML builders and workspace click dispatcher
+are removed from `travel-map.js`. That host only projects the original catalogue
+and translations and adapts existing Leaflet/map, budget and route-card actions.
+No geography, route/city/place data, costs or saved format is copied or removed.
+
+The bounded typed binding validates identities, ordered filters, cross references
+and local photo paths before accepting a new packet. Keyed nodes keep keyboard
+focus, route-list scrolling and retained city disclosures across locale, filter,
+place-editor and route updates. Hidden/inert/disabled/detached/retired actions
+cannot dispatch; the two original map-interaction cases now explicitly open the
+visible map first, preserving every assertion. Bfcache keeps the shared tree;
+map/root retirement removes these portals without retiring the independent editor.
+
+The presentation-only extension borrows typed element/portal factories from the
+existing cohort; it has no React runtime import, nested root or second saved
+store. Its small classic compatibility build serves source/VM fixtures only.
+Production statically imports the same module into the existing shared ESM graph;
+neither compatibility script is loaded there. Common bounded projection readers
+remove repeated validators, keeping the original 260 kB compatibility-core and
+478 kB / 145 kB gzip production ceilings unchanged. The new extension has its own
+15 kB / 5 kB gzip cap. This is not another fully migrated page: Leaflet/native
+trip-form/calculation/account orchestration and the outer travel shell remain.
+
 ## Shared production travel entry (2026-11-03)
 
 `travel-main.ts` installs the existing typed view API, then imports the remaining
