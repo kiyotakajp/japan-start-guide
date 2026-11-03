@@ -3327,6 +3327,7 @@ window.focusCityPlace = focusCityPlace;
 window.selectCity = selectCity;
 window.activateRouteOnMap = activateRouteOnMap;
 window.clearActiveRouteMap = clearActiveRouteMap;
+window.activateTravelMode = activateTravelMode;
 
 initTravelModeCards();
 renderReadyRoutes();

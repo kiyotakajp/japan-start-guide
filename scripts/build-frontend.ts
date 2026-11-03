@@ -9,6 +9,7 @@ import { isPage, pageConfig } from '../frontend/pages';
 import { messages } from '../frontend/content/messages';
 import { MapApp } from '../frontend/map/MapApp';
 import { buildMapCatalog } from './map-catalog';
+import { composeTravelPage } from './travel-page';
 
 await buildMapCatalog();
 await build();
@@ -62,6 +63,11 @@ function preloadsFor(key: string, visited = new Set<string>()): string[] {
 const escape = (text: string) => text.replace(/[&<>"']/g, value => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[value] ?? value);
 const commonStyles = ['style.css?v=production-v5', 'site-ui.css?v=sakura-header-v1', 'visitor-tools.css?v=visitor-inline-v2'];
 await mkdir('dist/pages', { recursive: true });
+const travelEntry = manifest['frontend/travel-main.ts'];
+if (!travelEntry?.isEntry) throw Error('React travel entrypoint is missing');
+await writeFile('dist/pages/travel.html', composeTravelPage(await readFile('travel.html', 'utf8'), {
+  entry: travelEntry.file, styles: stylesFor('frontend/travel-main.ts'), preloads: preloadsFor('frontend/travel-main.ts'),
+}));
 for (const name of Object.keys(pageConfig)) {
   if (!isPage(name)) throw new Error('Invalid page');
   const config = pageConfig[name];
@@ -106,3 +112,4 @@ ${preloadsFor('frontend/map-main.tsx').map(file => `<link rel="modulepreload" hr
 </head><body class="site-refresh opportunity-page"><div id="react-root" data-page="map">${renderToString(createElement(MapApp))}</div>
 <script type="module" src="/react-assets/${escape(mapEntry.file)}"></script></body></html>`);
 console.log(`Prerendered ${Object.keys(pageConfig).length + 1} React pages; no legacy UI scripts included.`);
+console.log('Generated the hybrid travel page with one shared React module entry.');

@@ -1,0 +1,63 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { JSDOM } from 'jsdom';
+import { runInContext } from 'node:vm';
+
+test('the real production ESM graph boots once with existing drafts, map, translations and native calculator', async t => {
+  const html=await readFile(new URL('../dist/pages/travel.html',import.meta.url),'utf8');
+  const dom=new JSDOM(html,{url:'https://example.test/travel.html?route=golden-10#readyRoutes',runScripts:'outside-only',pretendToBeVisual:true});
+  const w=dom.window,d=w.document,errors:unknown[]=[],requests:string[]=[],changes:{key:string;descriptor:PropertyDescriptor|undefined}[]=[];
+  const originalTimeout=globalThis.setTimeout,originalClear=globalThis.clearTimeout,timers=new Set<ReturnType<typeof setTimeout>>();
+  let map:{remove:()=>void}|null=null,mapAPI:unknown;
+  Object.defineProperty(w,'JSGTravelMap',{configurable:true,get:()=>mapAPI,set:(value:{attach:(map:unknown,api:unknown)=>unknown})=>{
+    mapAPI={attach(instance:{remove:()=>void},api:unknown){map=instance;return value.attach(instance,api);}};
+  }});
+  w.matchMedia=()=>({matches:true,addEventListener(){},removeEventListener(){},dispatchEvent(){return true;},media:'',onchange:null,addListener(){},removeListener(){}});
+  w.HTMLElement.prototype.scrollIntoView=function(){};
+  w.addEventListener('error',event=>errors.push(event.error));
+  const geography=JSON.parse(await readFile(new URL('../server/owner-map/assets/geography.json',import.meta.url),'utf8'));
+  w.fetch=async(input)=>{const path=String(input);requests.push(path);
+    if(path==='/map-assets/geography.json')return {ok:true,json:async()=>geography} as Response;
+    if(path==='/api/auth/me')return {ok:false,status:401,json:async()=>({error:{code:'AUTH_REQUIRED'}})} as Response;
+    if(path==='/api/exchange-rates')return {ok:false,status:503,json:async()=>({error:{code:'TEST_OFFLINE'}})} as Response;
+    throw Error('Unexpected request: '+path);
+  };
+  w.localStorage.setItem('siteLanguage','en');w.localStorage.setItem('customJapanPlaces',JSON.stringify([{id:'esm-kept',name:'Keep ESM place',lat:35,lng:139,status:'want',note:'Unchanged'}]));
+  const saved=w.localStorage.getItem('customJapanPlaces');
+  t.after(async()=>{
+    const view=(w as unknown as {JSGTravelView?:{unmountCustomPlaces:(root:HTMLElement|null)=>void;unmountTravelCities:(root:HTMLElement|null)=>void;unmountReadyRoutes:(root:HTMLElement|null)=>void;unmountBudgetCurrency:(root:HTMLElement|null)=>void}}).JSGTravelView;
+    w.dispatchEvent(new w.PageTransitionEvent('pagehide',{persisted:false}));view?.unmountCustomPlaces(d.getElementById('customPlacesList'));view?.unmountTravelCities(d.getElementById('buildTripSection'));view?.unmountReadyRoutes(d.getElementById('readyRoutes'));view?.unmountBudgetCurrency(d.getElementById('tripBudgetCalculator'));map?.remove();w.close();
+    // ESM runs in the Node realm. Drain jsdom mutation microtasks and cancel only this fixture's timers before restoring globals.
+    await new Promise(setImmediate); for(const timer of timers)originalClear(timer);timers.clear();
+    for(const {key,descriptor} of changes.reverse()){if(descriptor)Object.defineProperty(globalThis,key,descriptor);else Reflect.deleteProperty(globalThis,key);}
+    assert.deepEqual(errors,[]);
+  });
+  // Execute only the unchanged classic prerequisites. The entry itself is a real ESM import, not VM-evaluated legacy code.
+  for(const script of d.querySelectorAll<HTMLScriptElement>('script[src]')){
+    if(script.type==='module')break;
+    const path=new URL(script.src).pathname;
+    const file=path.startsWith('/map-assets/')?'server/owner-map/assets/'+path.slice('/map-assets/'.length):path.startsWith('/react-assets/')?'dist/client/'+path.slice('/react-assets/'.length):path.slice(1);
+    runInContext(await readFile(new URL('../'+file,import.meta.url),'utf8'),dom.getInternalVMContext());
+  }
+  const scope=w as unknown as Record<string,unknown>;
+  (scope.L as {Browser:{svg:boolean}}).Browser.svg=true;
+  const keys=['window','document','location','navigator','localStorage','Element','HTMLElement','HTMLInputElement','HTMLSelectElement','HTMLTextAreaElement','HTMLButtonElement','HTMLFormElement','HTMLDialogElement','Event','CustomEvent','MouseEvent','MutationObserver','Node','NodeFilter','DOMParser','fetch','L',...Object.keys(scope).filter(key=>key.startsWith('JSG'))];
+  for(const key of new Set(keys)){changes.push({key,descriptor:Object.getOwnPropertyDescriptor(globalThis,key)});Object.defineProperty(globalThis,key,{configurable:true,writable:true,value:key==='window'?w:scope[key]});}
+  for(const [key,value] of Object.entries({
+    setTimeout(handler:(...args:unknown[])=>void,delay?:number,...args:unknown[]){const timer=originalTimeout(()=>{timers.delete(timer);handler(...args);},delay);timers.add(timer);return timer;},
+    clearTimeout(timer:ReturnType<typeof setTimeout>){timers.delete(timer);originalClear(timer);},
+  })){changes.push({key,descriptor:Object.getOwnPropertyDescriptor(globalThis,key)});Object.defineProperty(globalThis,key,{configurable:true,writable:true,value});}
+  const manifest=JSON.parse(await readFile(new URL('../dist/client/.vite/manifest.json',import.meta.url),'utf8'));
+  const url=new URL('../dist/client/'+manifest['frontend/travel-main.ts'].file,import.meta.url).href;
+  await import(url);await new Promise(resolve=>setTimeout(resolve,30));
+  assert.equal(d.querySelectorAll('[data-route-card]').length,14);assert.equal(d.querySelector('[data-tm-route="golden-10"]')?.getAttribute('aria-pressed'),'true');
+  assert.ok(d.querySelector('#japanMap .leaflet-overlay-pane svg path'));assert.match(d.getElementById('customPlacesList')!.textContent!,/Keep ESM place/);
+  const picker=d.getElementById('citySelect') as HTMLSelectElement;assert.equal(picker.options.length,11);
+  const mode=scope.activateTravelMode as (mode:string,options:unknown)=>void;mode('build',{scroll:false});
+  picker.value='nara';picker.dispatchEvent(new w.Event('change',{bubbles:true}));assert.match(d.getElementById('cityPlacesTitle')!.textContent!,/Nara/);
+  const app=scope.appI18n as {changeLanguage:(language:string)=>void};for(const language of ['jp','ru','en']){app.changeLanguage(language);assert.equal(d.getElementById('citySelect'),picker);assert.equal(picker.value,'nara');}
+  const calculator=scope.JSGTravelCalculator as {snapshot:()=>unknown};assert.ok(calculator.snapshot());
+  const before=calculator.snapshot(),api=scope.JSGTravelView;await import(url);assert.equal(scope.JSGTravelView,api);assert.deepEqual(calculator.snapshot(),before);
+  assert.equal(w.localStorage.getItem('customJapanPlaces'),saved);assert.equal(requests.filter(path=>path==='/map-assets/geography.json').length,1);assert.deepEqual(errors,[]);
+});

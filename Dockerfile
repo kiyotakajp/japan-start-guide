@@ -16,6 +16,8 @@ COPY test-react ./test-react
 COPY test/helpers ./test/helpers
 COPY scripts/build-frontend.ts ./scripts/build-frontend.ts
 COPY scripts/map-catalog.ts ./scripts/map-catalog.ts
+COPY scripts/travel-page.ts ./scripts/travel-page.ts
+COPY travel.html ./travel.html
 COPY assets/js ./assets/js
 COPY assets/css ./assets/css
 COPY server/owner-map/assets ./server/owner-map/assets

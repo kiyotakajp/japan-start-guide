@@ -5,6 +5,7 @@ import { JSDOM } from "jsdom";
 import { createExchangeService, validateExchangeRows } from "../server/exchange-rates.js";
 import { createApp } from "../server/app.js";
 import request from "supertest";
+import { measureFrontend } from "../scripts/frontend-budget.js";
 const source = await readFile(new URL("../assets/js/visitor-tools.js", import.meta.url), "utf8");
 const time = Date.parse("2026-09-24T12:00:00Z");
 const rows = [{ base: "JPY", quote: "RUB", rate: 0.5, date: "2026-09-23" }, { base: "JPY", quote: "USD", rate: 0.006, date: "2026-09-23" }];
@@ -111,6 +112,12 @@ test("public guide navigation serves HTML directly without auth/DB or loading re
             assert.match(response.text,/id="react-root"/);
             assert.match(response.text,/Подобрать личный маршрут/);
             assert.doesNotMatch(response.text,/visitor-tools.js/);
+        } else if(page === "travel") {
+            assert.match(response.text,/id="travelReactEntry"/);
+            const {pages}=await measureFrontend();
+            const code=(await Promise.all(pages.travel.files.map(file=>readFile(new URL('../dist/client/'+file,import.meta.url),'utf8')))).join('\n');
+            assert.match(code,/JSGVisitorTools/); assert.match(code,/jsg:convert-yen/);
+            assert.doesNotMatch(response.text,/src="[^\"]*visitor-tools\.js/);
         } else assert.match(response.text,/visitor-tools.js/);
         assert.doesNotMatch(response.text,/Please wait while we wake|Your service is starting/i);
     }

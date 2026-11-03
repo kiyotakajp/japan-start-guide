@@ -7,8 +7,11 @@ export const pageEntries = {
   home: 'frontend/main.tsx', guide: 'frontend/guide-main.tsx',
   services: 'frontend/services-main.tsx', map: 'frontend/map-main.tsx',
   videos: 'frontend/videos-main.tsx',
+  travel: 'frontend/travel-main.ts',
 };
-export const gzipBudgets = { home: 112_000, services: 108_000, guide: 300_000, map: 165_000, videos: 140_000 };
+export const gzipBudgets = { home: 112_000, services: 108_000, guide: 300_000, map: 165_000, videos: 140_000, travel: 145_000 };
+// Below the replaced classic boot chain: 478,087 raw / 145,029 gzip bytes, measured before migration.
+export const rawBudgets = { travel: 478_000 };
 export const islandBudgets = { travelCurrency: { file: 'assets/travel-view.js', bytes: 260_000, gzip: 85_000 } };
 
 export async function measureIslands(directory = 'dist/client') {
@@ -42,8 +45,9 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
   const { pages } = await measureFrontend();
   let exceeded = false;
   for (const [name, result] of Object.entries(pages)) {
-    const pass = result.gzip <= gzipBudgets[name];
-    console.log(`${pass ? 'PASS' : 'FAIL'} ${name}: ${(result.bytes / 1000).toFixed(1)} kB JS; ${(result.gzip / 1000).toFixed(1)} kB gzip / ${gzipBudgets[name] / 1000} kB budget (${result.files.length} files)`);
+    const pass = result.gzip <= gzipBudgets[name] && result.bytes <= (rawBudgets[name] ?? Infinity);
+    const rawLimit = rawBudgets[name] ? ` / ${rawBudgets[name] / 1000} kB` : '';
+    console.log(`${pass ? 'PASS' : 'FAIL'} ${name}: ${(result.bytes / 1000).toFixed(1)} kB JS${rawLimit}; ${(result.gzip / 1000).toFixed(1)} kB gzip / ${gzipBudgets[name] / 1000} kB budget (${result.files.length} files)`);
     exceeded ||= !pass;
   }
   for (const [name, result] of Object.entries(await measureIslands())) {

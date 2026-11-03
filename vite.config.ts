@@ -17,6 +17,7 @@ export default defineConfig({
         services: 'frontend/services-main.tsx',
         videos: 'frontend/videos-main.tsx',
         map: 'frontend/map-main.tsx',
+        travel: 'frontend/travel-main.ts',
       },
       output: {
         // Keep the searchable reference data in a separate cacheable chunk.

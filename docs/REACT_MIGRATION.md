@@ -12,6 +12,38 @@ Status: **in progress, not a whole-site rewrite yet** (reviewed 2026-11-03).
 - TypeScript is strict, including unchecked-index and optional-property checks.
   No `@ts-nocheck`, blanket `any`, or HTML-string wrapper counts as a migrated page.
 
+## Shared production travel entry (2026-11-03)
+
+`travel-main.ts` installs the existing typed view API, then imports the remaining
+compatibility controllers in their original order, with language readiness last.
+Vite bundles this as a hashed ESM entry sharing the normal React dependency graph.
+The production travel page no longer loads the standalone React IIFE or its eight
+separate controller scripts. Registration is immutable/idempotent and rejects a
+conflicting renderer instead of replacing live roots. There is no reload loop,
+new persistence store or second controller initialization. The implicit classic
+`activateTravelMode` global is now explicit for module-safe landing/hash links.
+The existing public-navigation test retains all cases and behaviour assertions;
+only travel's old separate-script expectation now checks the compiled visitor
+API and converter event in the real initial graph instead.
+
+`scripts/travel-page.ts` composes `dist/pages/travel.html` from the unchanged source
+HTML, preserving all visible markup, forms, links and classic prerequisites. It
+requires each replaced boot dependency exactly once and validates/deduplicates
+the generated module/style/preload paths. Express serves this built hybrid page
+behind the same owner gate, canonical URLs and CSP, and production fails fast if
+it is missing. Docker declares both new build inputs. The source HTML and IIFE
+remain compatible fixtures/fallback assets; neither old tests nor controllers
+are deleted. The raw/gzip compatibility budgets are unchanged.
+
+The replaced boot chain measured 478,087 raw / 145,029 gzip bytes. The new initial
+ESM graph has lower 478,000 raw / 145,000 gzip ceilings, including all shared
+dependencies. A production-module test actually imports that built graph and
+checks existing map records, route deep links, calculator, translations and
+idempotence; fixture-owned timers/globals are retired before closing the window.
+This is a shared hybrid entry, not a sixth fully React-owned page. The remaining
+native panels, form/calculation/account orchestration and page shell still need
+further migration.
+
 ## Map feedback in the shared travel cohort (2026-11-03)
 
 `MapFeedback.tsx` composes loading/error/retry, the All Japan label and map
