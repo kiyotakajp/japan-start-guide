@@ -79,7 +79,8 @@ html body.site-refresh {
 html body.site-refresh::before, html body.site-refresh::after { display: none; }
 /* Keep the footer at the bottom of short pages without fixing it over content. */
 html body.site-refresh { display: flex; flex-direction: column; min-height: 100vh; min-height: 100svh; margin-bottom: 0; padding-bottom: 0; }
-html body.site-refresh > main { flex: 1 0 auto; width: 100%; min-width: 0; }
+html body.site-refresh > main,
+html body.site-refresh > [data-travel-page] > main { flex: 1 0 auto; width: 100%; min-width: 0; }
 html body.site-refresh > .header, html body.site-refresh > .footer,
 html body.site-refresh > [data-travel-chrome-host] > .header,
 html body.site-refresh > [data-travel-chrome-host] > .footer { flex-shrink: 0; }
@@ -719,3 +720,6 @@ html[data-theme="dark"] body.site-refresh {
     html { scroll-behavior: auto; }
     .site-refresh *, .site-refresh *::before, .site-refresh *::after { scroll-behavior: auto !important; animation: none !important; transition: none !important; }
 }
+
+/* The page root and handoff ports add no layout boxes. */
+[data-travel-page], [data-travel-status-seed], [data-travel-currency-seed], [data-travel-retry-seed], [data-travel-account-host] { display: contents; }

@@ -11,6 +11,7 @@ const travelLanding = await readSource(new URL('../../dist/client/assets/travel-
 const travelDocument = await readSource(new URL('../../dist/client/assets/travel-document-view.js', import.meta.url), 'utf8');
 const travelCatalogue = await readSource(new URL('../../dist/client/assets/travel-catalogue.js', import.meta.url), 'utf8');
 const travelCatalogueJson = await readSource(new URL('../../dist/data/travel-catalogue.json', import.meta.url), 'utf8');
+const travelShell = await readSource(new URL('../../dist/client/assets/travel-shell.js',import.meta.url),'utf8');
 const travelEngine = await readSource(new URL('../../dist/client/assets/travel-map-engine.js', import.meta.url), 'utf8');
 const travelMap = travelEngine + '\n' + await readSource(new URL('../../assets/js/travel-map.js', import.meta.url), 'utf8');
 const closeTravel = `\n(function () {
@@ -27,7 +28,7 @@ window.close = () => {
   closeTravelFixture();
 };
 })();`;
-const extensions = '\n' + travelPanels + '\n' + tripCalculator + '\n' + travelAccount + '\n' + travelLanding + '\n' + travelDocument + '\n' + travelCatalogue + closeTravel;
+const extensions = '\n' + travelPanels + '\n' + tripCalculator + '\n' + travelAccount + '\n' + travelLanding + '\n' + travelDocument + '\n' + travelCatalogue + '\n' + travelShell + closeTravel;
 const travelView = (await readSource(new URL('../../dist/client/assets/travel-view.js', import.meta.url), 'utf8')) + extensions;
 /** Manual VM fixtures load real build dependencies; HTML fixtures separately verify script order. */
 export async function readStudyFixtureFile(path, options) {

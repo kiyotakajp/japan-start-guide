@@ -31,14 +31,15 @@ export function bindTripAccount(root:HTMLElement, ports:TripAccountPorts, runtim
   const win = root.ownerDocument.defaultView, exchange = root.querySelector<HTMLElement>('.tb-exchange');
   if (!win || !root.isConnected || !exchange || root.querySelector('.tb-account-save') || !ports || !ports.account || !ports.models
     || [ports.account.findPersonalRoute,ports.account.saveConfirmedTrip,ports.account.saveChecklistItems,ports.models.calculate,ports.models.normalize,ports.snapshot,ports.tasks,ports.language].some(value=>typeof value !== 'function')) return null;
-  const panelHost = root.ownerDocument.createElement('span'); panelHost.style.display='contents'; panelHost.dataset.travelAccountOwned='';panelHost.dataset.summaryRoot='';exchange.after(panelHost);
+  const pageHost=root.querySelector<HTMLElement>('[data-travel-account-host]');
+  const panelHost = pageHost??root.ownerDocument.createElement('span'); panelHost.style.display='contents'; panelHost.dataset.travelAccountOwned='';panelHost.dataset.summaryRoot='';if(!pageHost)exchange.after(panelHost);
   let busy=false, message:TripAccountMessage='', savedFingerprint='', link:TripAccountPresentation['link']='', review:TripAccountReview|null=null;
   let pendingTasks:{items:ChecklistItem[]|null;fingerprint:string}|null=null, dialog:HTMLDialogElement|null=null, cancelButton:HTMLButtonElement|null=null, saveButton:HTMLButtonElement|null=null, generation=0;
   const owner=runtime.joinTravelTree(panelHost,()=>{
     generation++; win.removeEventListener('jsg:trip-budget-updated',updated);win.removeEventListener('languageChanged',render);
-    settleReview(false);pendingTasks=null;panelHost.remove();
+    settleReview(false);pendingTasks=null;if(!pageHost)panelHost.remove();
   });
-  if(!owner){panelHost.remove();return null;}
+  if(!owner){if(!pageHost)panelHost.remove();return null;}
   const active=()=>owner.active() && root.isConnected && root.contains(panelHost) && root.contains(exchange);
   const enabled=(source:HTMLElement)=>active() && availableTravelControl(source) && (panelHost.contains(source) || Boolean(dialog?.contains(source)));
   const language=()=>{try{return tripAccountLanguage(ports.language());}catch{return 'ru';}};

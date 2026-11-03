@@ -91,7 +91,7 @@ export function bindMapPanels(root: HTMLElement, targets: MapPanelsTargets, raw:
     }
     ports[action](id);
   };
-  const paintControls=()=>{hosts.toolbar.classList.toggle('hidden-content',view!.mode==='routes');hosts.banner.classList.toggle('hidden-content',!view!.activeRouteId);};
+  const paintControls=()=>{if(root.closest('[data-travel-shell]'))return;hosts.toolbar.classList.toggle('hidden-content',view!.mode==='routes');hosts.banner.classList.toggle('hidden-content',!view!.activeRouteId);};
   const knownPopup = (popup: MapPopupTarget) => {
     const city=view!.cities.find(city=>city.id===popup.cityId);
     return city && (popup.kind==='city' || (popup.kind==='place' ? Boolean(city.places[popup.index])

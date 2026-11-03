@@ -20,6 +20,7 @@ let travelCitiesView = null;
 let customPlacesView = null;
 let mapMarkers = Object.create(null);
 let customMarkers = Object.create(null);
+let travelShell = null;
 
 const travelPlaceRecords = window.JSGTravelMap.createRecords({
     read: key => localStorage.getItem(key), write: (key, value) => localStorage.setItem(key, value),
@@ -107,6 +108,7 @@ function renderActiveRouteOnMap(shouldFitBounds) {
 function clearActiveRouteMap() {
     travelMapController?.cancelRouteFocus();
     activeRouteId = "";
+    travelShell?.refresh();
 
     travelMapExplorer?.renderRoute(false);
 
@@ -210,7 +212,7 @@ function initTravelLanding() {
         language: getLang, translate: t, deferInitialBuild: true,
         modes: {
             getMode: () => currentTravelMode,
-            setMode: mode => { currentTravelMode = mode; },
+            setMode: mode => { currentTravelMode = mode; travelShell?.refresh(); },
             clearRoute: clearActiveRouteMap, clearCities: clearCityPlaceMarkers,
             cancelFocus: cancelCustomPlaceFocus,
             stopAdding: () => setAddingMode(false),
@@ -311,7 +313,7 @@ function initJapanMap() {
         getExplorer: () => travelMapExplorer, getCustomView: () => customPlacesView, getCityView: () => travelCitiesView,
         renderCustom: renderCustomPlacesList, renderCities: renderTravelCities, attachExplorer: attachTravelMapExplorer,
         renderRoutes: renderReadyRoutes, activateMode: activateTravelMode,
-        setSelectedCity: id => { selectedCityId = id; }, setActiveRoute: id => { activeRouteId = id; },
+        setSelectedCity: id => { selectedCityId = id; }, setActiveRoute: id => { activeRouteId = id; travelShell?.refresh(); },
         selectBudgetRoute: id => tripCalculatorView?.selectRoute(id)
     });
     if (!travelMapController) return;
@@ -322,6 +324,7 @@ function initJapanMap() {
     customMarkers = travelMapController.customMarkers;
     isMapReady = Boolean(japanMap);
     travelMapController.start();
+    travelShell?.manageMap(travelMapController, () => { japanMap = null; isMapReady = false; });
 }
 
 function attachTravelMapExplorer() {
@@ -389,6 +392,9 @@ window.activateRouteOnMap = activateRouteOnMap;
 window.clearActiveRouteMap = clearActiveRouteMap;
 window.activateTravelMode = activateTravelMode;
 
+travelShell = window.JSGTravelShell?.mount(document, {
+    language: getLang, translate: t, state: () => ({ mode: currentTravelMode, activeRoute: Boolean(activeRouteId) })
+}) || null;
 window.JSGTravelDocument.mountChrome(document, {
     language: getLang, translate: t,
     setLanguage: language => window.appI18n.changeLanguage(language),

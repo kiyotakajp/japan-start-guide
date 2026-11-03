@@ -11,9 +11,9 @@ test('the real production ESM graph boots once with existing drafts, map, transl
   const dom=new JSDOM(html,{url:'https://example.test/travel.html?route=golden-10#readyRoutes',runScripts:'outside-only',pretendToBeVisual:true});
   const w=dom.window,d=w.document,errors:unknown[]=[],requests:string[]=[],changes:{key:string;descriptor:PropertyDescriptor|undefined}[]=[];
   const originalTimeout=globalThis.setTimeout,originalClear=globalThis.clearTimeout,timers=new Set<ReturnType<typeof setTimeout>>();
-  let map:{remove:()=>void}|null=null,mapAPI:unknown,engineApi:MapEngineApi|null=null,engineBinding:MapEngineBinding|null=null,mapController:TravelMapController|null=null;
+  let map:{remove:()=>void}|null=null,mapRemovals=0,mapAPI:unknown,engineApi:MapEngineApi|null=null,engineBinding:MapEngineBinding|null=null,mapController:TravelMapController|null=null;
   Object.defineProperty(w,'JSGTravelMap',{configurable:true,get:()=>mapAPI,set:(value:{attach:(map:unknown,api:MapEngineApi)=>MapEngineBinding;createController:typeof createTravelMapController})=>{
-    mapAPI={...value,createController(...args:Parameters<typeof createTravelMapController>){return mapController=value.createController(...args);},attach(instance:{remove:()=>void},api:MapEngineApi){map=instance;engineApi=api;return engineBinding=value.attach(instance,api);}};
+    mapAPI={...value,createController(...args:Parameters<typeof createTravelMapController>){return mapController=value.createController(...args);},attach(instance:{remove:()=>void},api:MapEngineApi){map=instance;const remove=instance.remove.bind(instance);instance.remove=()=>{mapRemovals++;return remove();};engineApi=api;return engineBinding=value.attach(instance,api);}};
   }});
   w.matchMedia=()=>({matches:true,addEventListener(){},removeEventListener(){},dispatchEvent(){return true;},media:'',onchange:null,addListener(){},removeListener(){}});
   w.HTMLElement.prototype.scrollIntoView=function(){};
@@ -29,7 +29,7 @@ test('the real production ESM graph boots once with existing drafts, map, transl
   const saved=w.localStorage.getItem('customJapanPlaces');
   t.after(async()=>{
     const view=(w as unknown as {JSGTravelView?:{unmountCustomPlaces:(root:HTMLElement|null)=>void;unmountTravelCities:(root:HTMLElement|null)=>void;unmountReadyRoutes:(root:HTMLElement|null)=>void;unmountBudgetCurrency:(root:HTMLElement|null)=>void}}).JSGTravelView;
-    w.dispatchEvent(new w.PageTransitionEvent('pagehide',{persisted:false}));view?.unmountCustomPlaces(d.getElementById('customPlacesList'));view?.unmountTravelCities(d.getElementById('buildTripSection'));view?.unmountReadyRoutes(d.getElementById('readyRoutes'));view?.unmountBudgetCurrency(d.getElementById('tripBudgetCalculator'));map?.remove();w.close();
+    w.dispatchEvent(new w.PageTransitionEvent('pagehide',{persisted:false}));view?.unmountCustomPlaces(d.getElementById('customPlacesList'));view?.unmountTravelCities(d.getElementById('buildTripSection'));view?.unmountReadyRoutes(d.getElementById('readyRoutes'));view?.unmountBudgetCurrency(d.getElementById('tripBudgetCalculator'));if(!mapRemovals)map?.remove();w.close();
     // ESM runs in the Node realm. Drain jsdom mutation microtasks and cancel only this fixture's timers before restoring globals.
     await new Promise(setImmediate); for(const timer of timers)originalClear(timer);timers.clear();
     for(const {key,descriptor} of changes.reverse()){if(descriptor)Object.defineProperty(globalThis,key,descriptor);else Reflect.deleteProperty(globalThis,key);}
@@ -57,6 +57,7 @@ test('the real production ESM graph boots once with existing drafts, map, transl
   const oldMode=d.querySelector('[data-travel-target="readyRoutes"]');
   await import(url);await new Promise(resolve=>setTimeout(resolve,30));
   const tree=d.querySelector('[data-travel-react-root]');assert.ok(tree);assert.equal(d.querySelectorAll('[data-travel-react-root]').length,1);
+  assert.equal((tree as HTMLElement).hidden,false);assert.ok(tree.contains(d.querySelector('main[data-travel-shell]')));
   const catalogueApi=scope.JSGTravelCatalogue as {read:(doc:Document,routeIds:string[])=>import('../frontend/travel/catalogue').TravelCatalogue};
   const guide=scope.JSGGuideCatalog as {routes:{id:string}[]},routeIds=Array.from(guide.routes,route=>route.id);
   const catalogue=catalogueApi.read(d,routeIds);assert.equal(catalogue.cities.length,10);assert.equal(catalogue.cityPlaces.tokyo!.length,11);
@@ -114,6 +115,7 @@ test('the real production ESM graph boots once with existing drafts, map, transl
   assert.equal(catalogueApi.read(d,routeIds),catalogue);assert.equal(catalogue.routeCityNames.tokyo![2],'東京');
   assert.equal(d.querySelector('[data-travel-react-root]'),tree);assert.equal(d.querySelectorAll('[data-travel-react-root]').length,1);
   assert.equal(w.localStorage.getItem('customJapanPlaces'),saved);assert.equal(requests.filter(path=>path==='/map-assets/geography.json').length,1);assert.deepEqual(errors,[]);
-  w.dispatchEvent(new w.PageTransitionEvent('pagehide',{persisted:true}));assert.equal(engine.active(),true);assert.equal(controller!.active(),true);assert.equal(label.textContent,'東京');
+  w.dispatchEvent(new w.PageTransitionEvent('pagehide',{persisted:true}));assert.equal(engine.active(),true);assert.equal(controller!.active(),true);assert.equal(label.textContent,'東京');assert.equal(mapRemovals,0);
   w.dispatchEvent(new w.PageTransitionEvent('pagehide',{persisted:false}));assert.equal(engine.active(),false);assert.equal(controller!.active(),false);assert.equal(Object.keys(controller!.customMarkers).length,0);assert.equal(label.textContent,'');assert.equal(routeBadge.textContent,'');assert.equal(attached.routeLayer!.getLayers().length,0);assert.equal(w.localStorage.getItem('customJapanPlaces'),saved);
+  assert.equal(mapRemovals,1);assert.equal(d.querySelectorAll('[data-travel-react-root]').length,0);
 });

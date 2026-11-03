@@ -1,6 +1,7 @@
 // Ordered compatibility controllers, outside React-owned DOM. No second React runtime or boot/reload loop.
 import './travel/install-view';
 import './travel/catalogue-entry';
+import './travel/shell-entry';
 import './travel/document-entry';
 import './travel/map-panels-entry';
 import './travel/calculator-entry';

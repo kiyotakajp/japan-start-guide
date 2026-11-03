@@ -123,7 +123,7 @@ test('all travel clients use one typed presentation tree, without storage, HTML 
   const tree = await readFile('frontend/travel/view-tree.tsx', 'utf8');
   assert.equal((tree.match(/createRoot\(host\)/g) || []).length, 1);
   assert.match(tree, /WeakMap<Document, TravelTree>/); assert.match(tree, /event\.persisted/); assert.match(tree, /root\.unmount/);
-  assert.match(tree, /slots\.values/); assert.match(tree, /retiredDocuments/); assert.match(tree, /retiredScopes/);
+  assert.match(tree, /slots\.values/); assert.match(tree, /retiredNodes\.has\(doc\)/); assert.match(tree, /retiredNodes\.has\(scope\)/);
   for (const file of ['ready-routes','cities','custom-places','budget-currency']) {
     const binding = await readFile(`frontend/travel/${file}-binding.tsx`, 'utf8');
     assert.match(binding, /joinTravelTree/); assert.match(binding, /owner\.retire/); assert.doesNotMatch(binding, /createRoot|hydrateRoot|\.unmount\(/);
@@ -182,7 +182,7 @@ test('the landing extension borrows the shared runtime and fits its declared com
 test('travel mode transitions and map refresh scheduling are typed effects with no legacy card handlers or state decoration',async()=>{
   const [host,binding,view,modes]=await Promise.all(['assets/js/travel.js','frontend/travel/landing-binding.ts','frontend/travel/TravelLanding.tsx','frontend/travel/modes.ts'].map(file=>readFile(file,'utf8')));
   assert.doesNotMatch(host,/function (initTravelModeCards|getTravelModeFromTarget|updateMapControlsForMode|invalidateTravelMapSoon)|\.travel-mode-card/);
-  assert.match(host,/travelLandingView\?\.activate\(mode, options\)/);assert.match(host,/getMode: \(\) => currentTravelMode/);assert.match(host,/setMode: mode => \{ currentTravelMode = mode; \}/);
+  assert.match(host,/travelLandingView\?\.activate\(mode, options\)/);assert.match(host,/getMode: \(\) => currentTravelMode/);assert.match(host,/setMode: mode => \{ currentTravelMode = mode; travelShell\?\.refresh\(\); \}/);
   assert.match(view,/aria-expanded=\{s\.mode===mode\}/);assert.match(view,/s\.chooseMode/);assert.match(binding,/createTravelModes/);assert.match(modes,/timers\.clear/);assert.match(modes,/removeEventListener\('hashchange'/);
   assert.doesNotMatch(modes,/localStorage|fetch\(|createRoot|innerHTML|createElement/);
 });
@@ -293,4 +293,24 @@ test('catalogue compatibility decoder and containing HTML remain owner-only for 
     if(method==='get')assert.doesNotMatch(response.text,/Tokyo|travelCatalogueData/);
   }
   assert.deepEqual(calls,[]);
+});
+
+test('the main shell owns real JSX parents in the existing root and retires native parent writers',async()=>{
+  const [shell,view,tree,modes,panels,host]=await Promise.all(['frontend/travel/shell.ts','frontend/travel/TravelShell.tsx','frontend/travel/view-tree.tsx','frontend/travel/modes.ts','frontend/travel/map-panels.ts','assets/js/travel.js'].map(file=>readFile(file,'utf8')));
+  assert.match(view,/<main id="siteMain"/);assert.match(view,/view\.mode==='build'/);assert.match(view,/view\.mode==='routes'/);assert.match(view,/view\.activeRoute/);
+  assert.match(shell,/runtime\.joinTravelTree/);assert.match(tree,/scope\.matches\('\[data-travel-page\]'\)/);assert.match(modes,/!root\.hasAttribute\('data-travel-shell'\)/);assert.match(panels,/root\.closest\('\[data-travel-shell\]'\)/);
+  assert.match(host,/JSGTravelShell\?\.mount/);assert.match(shell,/controller\.destroy\(\);map\?\.remove\(\)/);assert.match(shell,/map\?\.once\('unload'/);
+  assert.doesNotMatch(shell+view,/innerHTML|dangerouslySetInnerHTML|createRoot|hydrateRoot|localStorage|fetch\(|location\.reload/);
+  assert.equal((tree.match(/createRoot\(host\)/g)||[]).length,1);
+});
+
+test('the no-runtime shell compatibility artifact is consumed once and remains owner-only',async()=>{
+  const [extension,source,built]=await Promise.all(['dist/client/assets/travel-shell.js','travel.html','dist/pages/travel.html'].map(file=>readFile(file,'utf8')));
+  assert.doesNotMatch(extension,/rendererPackageName|react\.transitional\.element|react-dom-client|customJapanPlaces|jsg-travel-budget-draft-v1/);
+  assert.equal((source.match(/src="\/react-assets\/assets\/travel-shell\.js/g)||[]).length,1);assert.doesNotMatch(built,/src="\/react-assets\/assets\/travel-shell\.js/);
+  const measured=(await measureIslands()).travelShell;assert.ok(measured.bytes<=16000);assert.ok(measured.gzip<=6000);
+  assert.equal(islandBudgets.travelCurrency.bytes,260000);assert.equal(islandBudgets.travelEngine.gzip,10000);const{pages}=await measureFrontend();assert.ok(pages.travel.bytes<=478000);assert.ok(pages.travel.gzip<=145000);
+  const[{default:request},{createApp}]=await Promise.all([import('supertest'),import('../server/app.js')]);
+  const app=createApp({database:{query:async()=>{throw Error('Private shell must not access accounts');}},config:{isProduction:true,trustProxy:0,appOrigin:'http://localhost:3000',sessionDays:30,bcryptRounds:10,verificationHours:24,passwordResetMinutes:30,siteAccess:{mode:'owner-only',ownerEmail:'owner@example.test'}}});
+  for(const method of ['get','head']){const response=await request(app)[method]('/react-assets/assets/travel-shell.js').expect(503);assert.match(response.headers['cache-control'],/private, no-store/);}
 });

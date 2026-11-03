@@ -12,6 +12,40 @@ Status: **in progress, not a whole-site rewrite yet** (reviewed 2026-11-03).
 - TypeScript is strict, including unchecked-index and optional-property checks.
   No `@ts-nocheck`, blanket `any`, or HTML-string wrapper counts as a migrated page.
 
+## Travel main JSX and visible shared root (2026-11-03)
+
+`TravelShell.tsx` now creates the actual main layout, summary parents, map ports,
+source links, symbols and section visibility as JSX in the existing shared tree.
+The page root is visible (`data-travel-page`), not a hidden presentation span;
+all existing clients join that same root. Build/routes/map/custom-list/toolbar/
+active-route parent classes are real props derived from the existing canonical
+mode/route ports. Typed fallback coordinators skip those React-owned attributes.
+
+The old unowned HTML remains the no-JS/compatibility fallback. At the one-time
+handoff, original form/mode/currency control nodes seed explicit **empty** JSX
+ports. Existing React clients synchronously replace those unowned seeds with
+their real components. No React-owned children are cleared or moved. Edited
+values, native bad-input validity, disabled/read-only flags and focus survive;
+fresh preboot edits now win over an older v1 draft, without writing on mount.
+Budget and manual-rate details remain uncontrolled native disclosures. A native
+manual input with an unrepresentable `badInput` edit keeps the existing fallback
+instead of discarding the user's raw input; this safe path is still hybrid.
+
+The page lifetime owns Leaflet removal after destroying its typed effects, once
+on full navigation, never for bfcache or after external removal. Foreign maps
+are not adopted. The borrowed native map alias is invalidated on page disposal,
+so older compatibility callbacks cannot reuse a removed map. Existing account UI
+uses a JSX-declared empty integration host.
+The symbol paths, URLs, text providers, storage formats, financial models and
+owner-only gates are unchanged. The new compatibility shell borrows the core
+factories (no second renderer/root), with a 16 kB raw / 6 kB gzip ceiling; all
+existing ceilings remain unchanged.
+
+This is actual main-layout ownership, not a claim of completed whole-site
+migration: native packet projection/bootstrap/language/preference coordination
+and the rare safe fallback above still need retirement, followed by the remaining
+move/account/planner/server ownership audit.
+
 ## Typed travel catalogue and inert document data (2026-11-03)
 
 The six static literal tables formerly occupying most of `travel.js` now live in

@@ -265,12 +265,14 @@ test('map feedback keeps bfcache requests but aborts full navigation and ignores
     const { w, d, saved, errors } = await fixture(t, { setup(window) {
         window.fetch = async (_url, options) => { signal = options.signal; return pending; };
     } });
+    const status = d.getElementById('travelMapStatus');
     assert.equal(signal.aborted, false); assert.match(d.getElementById('travelMapStatus').textContent, /Загружаем карту/);
     w.dispatchEvent(new w.PageTransitionEvent('pagehide', { persisted: true })); assert.equal(signal.aborted, false);
     w.dispatchEvent(new w.PageTransitionEvent('pagehide', { persisted: false })); assert.equal(signal.aborted, true);
     release({ ok: true, json: async () => geography }); await tick(); w.eval('travelMapExplorer.render()');
     assert.equal(d.querySelector('#japanMap .leaflet-overlay-pane svg path'), null);
-    assert.equal(d.getElementById('travelMapStatus').hidden, true); assert.equal(d.getElementById('travelMapStatus').children.length, 0);
+    assert.equal(status.hidden, true); assert.equal(status.children.length, 0);
+    assert.equal(status.isConnected, false); assert.equal(d.getElementById('travelMapStatus'), null); assert.equal(w.eval('japanMap'), null);
     assert.deepEqual([w.localStorage.getItem('japanPlaceStatuses'), w.localStorage.getItem('customJapanPlaces')], saved); assert.deepEqual(errors, []);
 });
 

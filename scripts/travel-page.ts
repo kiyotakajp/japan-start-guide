@@ -3,6 +3,7 @@ import {travelCatalogueData} from '../frontend/travel/catalogue-data';
 import type {TravelCatalogue} from '../frontend/travel/catalogue';
 // The checked-in HTML remains the compatibility fixture; production uses the shared ESM entry.
 export const travelEntryScripts = [
+  '/react-assets/assets/travel-shell.js',
   '/react-assets/assets/travel-catalogue.js',
   '/react-assets/assets/travel-document-view.js',
   '/react-assets/assets/travel-map-engine.js',

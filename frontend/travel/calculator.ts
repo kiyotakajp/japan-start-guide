@@ -64,6 +64,12 @@ export function bindTripCalculator(root: HTMLElement, raw: unknown, ports: TripC
   for (const id of calculatorFields) { const control = doc.getElementById(id); if (!(control instanceof win.HTMLInputElement || control instanceof win.HTMLSelectElement) || !form.contains(control)) return null; controls.set(id,control); }
   const disabled = new Set(calculatorFields.filter(id => controls.get(id)!.disabled)), readOnly = new Set(calculatorFields.filter(id => controls.get(id) instanceof win.HTMLInputElement && (controls.get(id) as HTMLInputElement).readOnly));
   const focused = doc.activeElement, focusId = calculatorFields.find(id => controls.get(id) === focused);
+  // A user/autofill may already have edited the unowned fallback while modules
+  // were loading. Those visible choices take precedence over an older v1 draft.
+  const edited=new Set(calculatorFields.filter(id=>{const control=controls.get(id)!;
+    return control instanceof win.HTMLInputElement?control.validity.badInput||control.value!==control.defaultValue
+      :control.value!==((Array.from(control.options).find(option=>option.defaultSelected)??control.options[0])?.value??'');
+  }));
   let values = {...calculatorDefaults,...Object.fromEntries(calculatorFields.map(id => [id,controls.get(id)!.value]))};
   values.tripOriginCountry ||= 'russia'; values.tripArrivalCity ||= 'tokyo'; values.tripRouteSelect ||= 'custom';
   let current: ReturnType<typeof calculateTripBudget> | null = null, draftStatus = form.dataset.draftStatus, badStart = false, badEnd = false;
@@ -88,6 +94,7 @@ export function bindTripCalculator(root: HTMLElement, raw: unknown, ports: TripC
       if (draftStatus !== 'invalid') {
         let ignored = false;
         for (const id of calculatorFields) {
+          if(edited.has(id))continue;
           const value = draft[id], choices = options(id), isDate = id === 'tripStartDate' || id === 'tripEndDate';
           if (typeof value !== 'string' || value.length > 80 || !(choices.length ? choices.includes(value) : isDate ? value === '' || /^\d{4}-\d{2}-\d{2}$/.test(value) : value === '' || /^-?\d+(\.\d+)?$/.test(value))) { ignored = true; continue; }
           if (isDate || id === 'tripTravelers') { const probe = doc.createElement('input'); probe.type = isDate ? 'date' : 'number'; probe.value = value; values[id] = probe.value; if (probe.value !== value) ignored = true; }

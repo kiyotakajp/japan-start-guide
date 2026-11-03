@@ -25,7 +25,7 @@ export function createTravelModes(root:HTMLElement,ports:TravelModePorts,isActiv
   function refreshMap():boolean {
     if(!live())return false;
     const value=read();if(value===null)return false;
-    ports.cancelFocus();if(places && root.contains(places))places.classList.toggle('hidden-content',value==='routes');
+    ports.cancelFocus();if(places && root.contains(places) && !root.hasAttribute('data-travel-shell'))places.classList.toggle('hidden-content',value==='routes');
     if(value==='routes'){ports.stopAdding();if(ports.hasMap())ports.closePopup();}
     ports.renderMap();return true;
   }
@@ -37,8 +37,10 @@ export function createTravelModes(root:HTMLElement,ports:TravelModePorts,isActiv
   function activate(value:unknown,options?:unknown):boolean {
     if(!live() || !isMode(value) || read()===null)return false;
     ports.setMode(value);if(read()!==value)return false;
-    build!.classList.toggle('hidden-content',value!=='build');routes!.classList.toggle('hidden-content',value!=='routes');
-    if(map){map.classList.remove('hidden-content');map.dataset.travelMapMode=value;}
+    if(!root.hasAttribute('data-travel-shell')){
+      build!.classList.toggle('hidden-content',value!=='build');routes!.classList.toggle('hidden-content',value!=='routes');
+      if(map){map.classList.remove('hidden-content');map.dataset.travelMapMode=value;}
+    }
     changed();if(!live())return false;
     if(value==='build')ports.clearRoute();else ports.clearCities();
     if(!live())return false;refreshMap();invalidateSoon();
