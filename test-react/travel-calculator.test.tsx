@@ -197,3 +197,36 @@ test('missing scaffolds or model callbacks never erase native content or start a
   const before=root.outerHTML;assert.equal(bindTripCalculator(root,packet(),f.ports,runtime),null);assert.equal(root.outerHTML,before);
   assert.equal(bindTripCalculator(root,packet(),{...f.ports,model:null} as unknown as typeof f.ports,runtime),null);assert.equal(root.outerHTML,before);assert.equal(f.d.querySelectorAll('[data-travel-react-root]').length,1);assert.deepEqual(f.writes,[]);
 });
+
+test('the typed route setter owns the controlled choice, calculates the canonical model and writes one compatible draft',t=>{
+  const f=fixture(t),select=f.field('tripRouteSelect'),before=f.writes.length;act(()=>assert.equal(f.binding.selectRoute('golden-10'),true));assert.equal(f.field('tripRouteSelect'),select);assert.equal(select.value,'golden-10');assert.equal(f.binding.snapshot()!.state.routeId,'golden-10');assert.equal(f.binding.snapshot()!.days,10);assert.equal(f.writes.length,before+1);assert.equal(JSON.parse(f.writes.at(-1)!.value).fields.tripRouteSelect,'golden-10');assert.deepEqual(f.actions,[]);
+});
+
+test('programmatic route selection preserves all other raw fields and the independent currency draft',t=>{
+  const f=fixture(t);f.currency();f.set({tripOriginCountry:'korea',tripOriginCity:'busan',tripStartDate:'2028-02-28',tripEndDate:'2028-03-02',tripTravelers:'2'});const prior=f.values(),input=f.field('tripTravelers'),date=f.field('tripStartDate'),manual=f.d.getElementById('tripManualRateInput') as HTMLInputElement;manual.value='0.015';
+  act(()=>assert.equal(f.binding.selectRoute('golden-10'),true));assert.deepEqual(f.values(),{...prior,tripRouteSelect:'golden-10'});assert.equal(f.field('tripTravelers'),input);assert.equal(f.field('tripStartDate'),date);assert.equal(manual.value,'0.015');assert.equal(f.binding.snapshot()!.days,4);
+});
+
+test('opening a route budget reveals only its real details and focuses the retained route field',t=>{
+  const f=fixture(t),details=f.d.getElementById('tripBudgetDetails') as HTMLDetailsElement,select=f.field('tripRouteSelect');details.open=false;act(()=>assert.equal(f.binding.selectRoute('golden-10',true),true));assert.equal(details.open,true);assert.equal(f.d.activeElement,select);assert.equal(f.field('tripRouteSelect'),select);assert.equal(f.d.querySelectorAll('[data-travel-react-root]').length,1);
+});
+
+test('unknown, malformed and reserved route setters are atomic and do not overwrite the previous draft',t=>{
+  const f=fixture(t);act(()=>assert.equal(f.binding.selectRoute('golden-10'),true));const before=f.root.innerHTML,draft=f.w.localStorage.getItem(calculatorDraftKey),writes=f.writes.length;for(const id of [null,{},'custom','missing','<img>'])act(()=>assert.equal(f.binding.selectRoute(id,true),false));assert.equal(f.root.innerHTML,before);assert.equal(f.w.localStorage.getItem(calculatorDraftKey),draft);assert.equal(f.writes.length,writes);
+});
+
+test('selected route and draft remain stable through all locale refreshes without dispatching route actions',t=>{
+  const f=fixture(t);act(()=>assert.equal(f.binding.selectRoute('golden-10'),true));const select=f.field('tripRouteSelect'),draft=f.w.localStorage.getItem(calculatorDraftKey),writes=f.writes.length;for(const language of ['jp','ru','en'] as const){f.refresh(language);assert.equal(f.field('tripRouteSelect'),select);assert.equal(select.value,'golden-10');assert.equal(f.binding.snapshot()!.state.routeId,'golden-10');}assert.equal(f.writes.length,writes);assert.equal(f.w.localStorage.getItem(calculatorDraftKey),draft);assert.deepEqual(f.actions,[]);
+});
+
+test('a route can change while native input is incomplete without erasing that edit or inventing a valid total',t=>{
+  const f=fixture(t),people=f.field('tripTravelers');people.value='';act(()=>assert.equal(f.binding.selectRoute('golden-10'),true));assert.equal(people.value,'');assert.equal(f.binding.snapshot(),null);assert.equal(f.field('tripRouteSelect').value,'golden-10');assert.equal(JSON.parse(f.writes.at(-1)!.value).fields.tripTravelers,'');
+});
+
+test('storage failure does not undo an accepted controlled route choice or clear unrelated records',t=>{
+  const f=fixture(t,w=>{w.Storage.prototype.setItem=function(){throw Error('Blocked storage');};});act(()=>assert.equal(f.binding.selectRoute('golden-10'),true));assert.equal(f.field('tripRouteSelect').value,'golden-10');assert.equal(f.binding.snapshot()!.state.routeId,'golden-10');assert.equal(f.form.dataset.draftStatus,'unavailable');assert.equal(f.w.localStorage.getItem('customJapanPlaces'),'[keep places');
+});
+
+test('detached controls and retired route setters cannot write drafts or revive a calculator after full navigation',t=>{
+  const f=fixture(t),select=f.field('tripRouteSelect'),before=f.writes.length;select.remove();act(()=>assert.equal(f.binding.selectRoute('golden-10',true),false));assert.equal(f.writes.length,before);f.form.append(select);act(()=>f.w.dispatchEvent(new f.w.PageTransitionEvent('pagehide',{persisted:false})));assert.equal(f.binding.selectRoute('golden-10',true),false);assert.equal(f.writes.length,before);assert.equal(f.d.querySelector('[data-travel-react-root]'),null);
+});

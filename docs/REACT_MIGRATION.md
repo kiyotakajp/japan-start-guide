@@ -1203,7 +1203,7 @@ completion.
 
 `route-map.ts` now coordinates the dedicated route layer with the existing
 Leaflet instance and validated engine snapshot. The old route HTML-number builder,
-tooltip text mutation and approximately 100-line renderer in `travel.js` have
+tooltip text mutation and native route renderer in `travel.js` have
 been replaced by a thin `renderRoute` adapter. The existing route layer remains
 an effect port for compatibility, not a second canonical route store.
 
@@ -1225,6 +1225,46 @@ root and bundle ceilings are retained. The old banner structural slice now ends
 at the surviving clear-route adapter with explicit bound checks; its assertions
 are unchanged. Map initialization, custom/attraction coordination, route-selection
 effects and the outer/shared shell still remain to migrate.
+
+## Typed Leaflet controller and explicit calculator route selection (2026-11-03)
+
+`map-controller.ts` now owns map construction, local CSS marker icons, attraction
+and custom-marker geometry, popup/editor boundary hosts, selection viewport
+effects and the 400/500 ms route/place focus callbacks. The host retains its
+canonical catalogue, selections, records and account/storage writers. It lends
+validated detached coordinate/identity projections and existing React bindings;
+the controller introduces no second route/places store, data writer or renderer.
+The old native implementations in `travel.js` are thin adapters now, and unused
+crowd/rating HTML builders and the obsolete draft-save adapter are removed.
+
+Each point marker receives its own empty CSS span/icon; Leaflet's global marker
+prototype is no longer changed. All visible editor and popup content still comes
+from the same React cohort. The existing map/layer/marker references remain real
+effect handles for compatibility, not mock maps or DOM reimplementations.
+
+Typed timers reject cancelled or superseded callbacks even when a queued callback
+arrives late. City/route/mode/view lifetime checks prevent outdated viewport jumps.
+Full navigation, map unload and container removal cancel owned timers, observers,
+listeners, editor hosts and marker layers. Bfcache retains live work. The map is
+shared with the engine/library consumers: retirement removes owned effects, not
+unrelated layers or saved data; the host remains responsible for Leaflet removal.
+
+`TripCalculatorBinding.selectRoute` now changes the controlled React selection,
+recalculates with the existing canonical model and saves the same v1 draft.
+Optionally it opens the existing budget details and focuses the retained select.
+Map activation and ready-route budget actions no longer write select values or
+reconstruct budget UI externally. Unrelated date/number/currency edits survive;
+unknown routes, detached fields and retired clients cannot trigger a save.
+
+Thirty new controller/actual-Leaflet cases, eight calculator-route cases, two
+structural checks and the production ESM integration cover these boundaries.
+Existing Node interaction bodies remain unchanged. Two older structural tests
+now inspect cancellation/editor ownership in the moved typed source; their
+original rendering, shared-root, safe-text and storage-separation assertions
+remain. Existing page/core/extension size ceilings, URLs, translations, formulas,
+saved formats and owner-only settings are unchanged. The native bootstrap,
+canonical catalogue projections and wider/static/shared shell still require
+migration; whole-site completion is not claimed.
 
 ## Test resource lifecycle (2026-10-30)
 

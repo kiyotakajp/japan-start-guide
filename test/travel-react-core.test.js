@@ -45,9 +45,9 @@ test('travel browser fixtures retire both React trees and reuse compiled code wi
 });
 
 test('city and place JSX replace the legacy builders without copying catalogue data or handling storage', async () => {
-  const [bridge, component, model, binding, fixture] = await Promise.all([
+  const [bridge, component, model, binding, fixture, controller] = await Promise.all([
     'assets/js/travel.js', 'frontend/travel/TravelCities.tsx', 'frontend/travel/cities.ts',
-    'frontend/travel/cities-binding.tsx', 'test/helpers/study-budget-source.js',
+    'frontend/travel/cities-binding.tsx', 'test/helpers/study-budget-source.js', 'frontend/travel/map-controller.ts',
   ].map(file => readFile(file, 'utf8')));
   const presenter = bridge.slice(bridge.indexOf('function renderTravelCities()'), bridge.indexOf('function selectCity('));
   assert.match(presenter, /JSGTravelView\.mountTravelCities/); assert.match(presenter, /cities: cities\.map/);
@@ -56,23 +56,23 @@ test('city and place JSX replace the legacy builders without copying catalogue d
   assert.doesNotMatch(bridge, /function handleTravelAction|handleTravelAction\(trigger\)/);
   assert.doesNotMatch(component + model + binding, /innerHTML|dangerouslySetInnerHTML|fetch\(|localStorage|japanPlaceStatuses|customJapanPlaces|35\.6812/);
   assert.match(component, /aria-pressed/); assert.match(binding, /owner\.retire/);
-  assert.match(fixture, /unmountTravelCities/); assert.match(bridge, /clearTimeout\(pendingCityPlaceFocus\)/);
+  assert.match(fixture, /unmountTravelCities/); assert.match(controller, /win\.clearTimeout\(timer\)/); assert.match(controller, /cancel\('city'\)/);
 });
 
 test('custom list, editor and marker popups have one typed React owner and no duplicate storage or document actions', async () => {
-  const [bridge, component, model, binding, fixtures] = await Promise.all([
+  const [bridge, component, model, binding, fixtures, controller] = await Promise.all([
     'assets/js/travel.js', 'frontend/travel/CustomPlaces.tsx', 'frontend/travel/custom-places.ts',
-    'frontend/travel/custom-places-binding.tsx', 'test/helpers/study-budget-source.js',
+    'frontend/travel/custom-places-binding.tsx', 'test/helpers/study-budget-source.js', 'frontend/travel/map-controller.ts',
   ].map(file => readFile(file, 'utf8')));
-  const renderer = bridge.slice(bridge.indexOf('function openCustomPlaceForm('), bridge.indexOf('function cancelCustomPlaceFocus('));
+  const start=bridge.indexOf('function commitCustomPlace('),end=bridge.indexOf('function cancelCustomPlaceFocus(');assert.ok(start>=0 && end>start);const renderer=bridge.slice(start,end);
   assert.match(renderer, /JSGTravelView\.mountCustomPlaces/); assert.match(renderer, /items: customPlaces\.map/);
-  assert.match(renderer, /create: commitCustomPlace/); assert.match(renderer, /\.openEditor\(target, \{ lat, lng \}\)/);
+  assert.match(renderer, /create: commitCustomPlace/); assert.match(controller, /\.openEditor\(target, \{ lat, lng \}\)/);
   assert.doesNotMatch(renderer, /innerHTML|travelEscapeHtml|custom-place-item|map-popup-buttons|customPlaceNameInput/);
   assert.match(component, /createPortal/); assert.match(component, /aria-pressed/);
   assert.doesNotMatch(component + model + binding, /innerHTML|dangerouslySetInnerHTML|localStorage|fetch\(|saveItem|removeItem|Date\.now/);
   assert.doesNotMatch(binding, /createRoot\(/); assert.match(binding, /joinTravelTree/);
   assert.match(binding, /owner\.retire/); assert.match(fixtures, /unmountCustomPlaces/);
-  assert.doesNotMatch(bridge, /function handleTravelAction|handleTravelAction\(trigger\)/); assert.match(bridge, /clearTimeout\(pendingCustomPlaceFocus\)/);
+  assert.doesNotMatch(bridge, /function handleTravelAction|handleTravelAction\(trigger\)/); assert.match(controller, /win\.clearTimeout\(timer\)/); assert.match(controller, /cancel\('custom'\)/);
 });
 
 test('map status, retry and sources use portals in the existing custom-place cohort, not another root or renderer', async () => {
@@ -219,4 +219,17 @@ test('route drawing uses the existing map engine extension and root without a se
   const [extension,source,tree]=await Promise.all(['dist/client/assets/travel-map-engine.js','travel.html','frontend/travel/view-tree.tsx'].map(file=>readFile(file,'utf8')));
   assert.doesNotMatch(extension,/rendererPackageName|react\.transitional\.element|react-dom-client|Map container is already initialized/);assert.match(extension,/route-map-number-marker/);assert.equal((source.match(/src="\/react-assets\/assets\/travel-map-engine\.js/g)||[]).length,1);assert.equal((tree.match(/createRoot\(host\)/g)||[]).length,1);
   const all=await measureIslands();assert.equal(islandBudgets.travelEngine.bytes,25000);assert.equal(islandBudgets.travelEngine.gzip,10000);assert.ok(all.travelEngine.bytes<=25000);assert.ok(all.travelEngine.gzip<=10000);const {pages}=await measureFrontend();assert.ok(pages.travel.bytes<=478000);assert.ok(pages.travel.gzip<=145000);
+});
+
+test('map construction, markers, editor hosts and all delayed focus effects have one typed lifecycle owner instead of native handlers',async()=>{
+  const [host,controller,model,entry]=await Promise.all(['assets/js/travel.js','frontend/travel/map-controller.ts','frontend/travel/map-controller-model.ts','frontend/travel/map-engine-entry.ts'].map(file=>readFile(file,'utf8')));
+  assert.match(host,/JSGTravelMap\.createController/);assert.match(host,/japanMap = travelMapController\.map/);assert.match(host,/mapMarkers = travelMapController\.cityMarkers/);assert.doesNotMatch(host,/L\.|createElement|textContent|innerHTML|setTimeout|pendingCityPlaceFocus|pendingCustomPlaceFocus|function (createCrowdIndicator|createRating|getCrowdText|saveTripBudgetDraft)/);
+  assert.match(controller,/timers\.get\(key\)!==timer/);assert.match(controller,/schedule\('custom',500/);assert.match(controller,/schedule\('city',500/);assert.match(controller,/schedule\('route',400/);assert.match(controller,/observer\.disconnect/);assert.match(controller,/event\.persisted/);assert.match(controller,/map\?\.off\('click',click\)/);assert.match(controller,/view\.closeEditor\(target\)/);
+  assert.doesNotMatch(controller,/Marker\.prototype|innerHTML|textContent|localStorage|fetch\(|saveItem|removeItem|createRoot|hydrateRoot/);assert.doesNotMatch(model,/document\.|window\.|fetch\(|localStorage/);assert.match(entry,/createController:createTravelMapController/);
+});
+
+test('the typed calculator route method replaces external select mutation without adding a renderer, runtime or larger engine ceiling',async()=>{
+  const [host,calculator,extension]=await Promise.all(['assets/js/travel.js','frontend/travel/calculator.ts','dist/client/assets/travel-map-engine.js'].map(file=>readFile(file,'utf8')));
+  assert.match(host,/tripCalculatorView\?\.selectRoute\(routeId, true\)/);assert.doesNotMatch(host,/select\.value = routeId|tripRouteSelect\.value = routeId/);assert.match(calculator,/selectRoute\(id,reveal=false\)/);assert.match(calculator,/values\.tripRouteSelect=id/);assert.match(calculator,/if\(!render\(\)\)return false;save\(\)/);
+  assert.doesNotMatch(extension,/rendererPackageName|react\.transitional\.element|react-dom-client/);const all=await measureIslands();assert.equal(islandBudgets.travelEngine.bytes,25000);assert.equal(islandBudgets.travelEngine.gzip,10000);assert.ok(all.travelEngine.bytes<=25000);assert.ok(all.travelEngine.gzip<=10000);const {pages}=await measureFrontend();assert.ok(pages.travel.bytes<=478000);assert.ok(pages.travel.gzip<=145000);
 });

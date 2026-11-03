@@ -20,7 +20,7 @@ export interface TripCalculatorPorts {
   model: { calculate: (input: Record<string, unknown>) => ReturnType<typeof calculateTripBudget>; day: typeof tripDay; dateRange: typeof tripDateRange };
   build: () => void; route: (id: string) => void;
 }
-export interface TripCalculatorBinding { refresh: (packet: unknown) => boolean; save: () => boolean; snapshot: () => ReturnType<typeof calculateTripBudget> | null; active: () => boolean; retire: () => void }
+export interface TripCalculatorBinding { refresh: (packet: unknown) => boolean; selectRoute:(id:unknown,reveal?:boolean)=>boolean; save: () => boolean; snapshot: () => ReturnType<typeof calculateTripBudget> | null; active: () => boolean; retire: () => void }
 export type YenRange = readonly [number, number] | null;
 const amountIds = ['tripTotalRange','tripFlightRange','tripStayRange','tripFoodRange','tripTransportRange','tripActivitiesRange','tripExtrasRange','tripReserveRange'] as const;
 export interface CalculatorPresentation {
@@ -175,6 +175,8 @@ export function bindTripCalculator(root: HTMLElement, raw: unknown, ports: TripC
   }
   function submit(event: Event) { event.preventDefault(); action('submit',form!); }
   const binding: TripCalculatorBinding = {active,retire:owner.retire,save,snapshot:()=>active() && current ? JSON.parse(JSON.stringify(current)) as ReturnType<typeof calculateTripBudget> : null,
+    selectRoute(id,reveal=false){if(!active()||typeof id!=='string'||!view!.routes.some(route=>route.id===id)||!capture())return false;values.tripRouteSelect=id;normalizeChoices();if(!render())return false;save();
+      if(reveal){const details=root.querySelector<HTMLDetailsElement>('#tripBudgetDetails');if(details)details.open=true;root.scrollIntoView?.({behavior:win!.matchMedia?.('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});controls.get('tripRouteSelect')?.focus({preventScroll:true});}return true;},
     refresh(raw) { if (!active()) return false; const next = readTripCalculator(raw); if (!next || !capture()) return false; view = next; normalizeChoices(); return render(); }};
   bindings.set(root,binding); form.addEventListener('change',edit,true); form.addEventListener('input',edit,true); form.addEventListener('submit',submit);
   render(); if (focusId) doc.getElementById(focusId)?.focus({preventScroll:true});

@@ -4,15 +4,16 @@ import { readFile } from 'node:fs/promises';
 import { JSDOM } from 'jsdom';
 import { runInContext } from 'node:vm';
 import type { MapEngineApi,MapEngineBinding } from '../frontend/travel/map-engine';
+import type { TravelMapController,createTravelMapController } from '../frontend/travel/map-controller';
 
 test('the real production ESM graph boots once with existing drafts, map, translations and native calculator', async t => {
   const html=await readFile(new URL('../dist/pages/travel.html',import.meta.url),'utf8');
   const dom=new JSDOM(html,{url:'https://example.test/travel.html?route=golden-10#readyRoutes',runScripts:'outside-only',pretendToBeVisual:true});
   const w=dom.window,d=w.document,errors:unknown[]=[],requests:string[]=[],changes:{key:string;descriptor:PropertyDescriptor|undefined}[]=[];
   const originalTimeout=globalThis.setTimeout,originalClear=globalThis.clearTimeout,timers=new Set<ReturnType<typeof setTimeout>>();
-  let map:{remove:()=>void}|null=null,mapAPI:unknown,engineApi:MapEngineApi|null=null,engineBinding:MapEngineBinding|null=null;
-  Object.defineProperty(w,'JSGTravelMap',{configurable:true,get:()=>mapAPI,set:(value:{attach:(map:unknown,api:MapEngineApi)=>MapEngineBinding})=>{
-    mapAPI={attach(instance:{remove:()=>void},api:MapEngineApi){map=instance;engineApi=api;return engineBinding=value.attach(instance,api);}};
+  let map:{remove:()=>void}|null=null,mapAPI:unknown,engineApi:MapEngineApi|null=null,engineBinding:MapEngineBinding|null=null,mapController:TravelMapController|null=null;
+  Object.defineProperty(w,'JSGTravelMap',{configurable:true,get:()=>mapAPI,set:(value:{attach:(map:unknown,api:MapEngineApi)=>MapEngineBinding;createController:typeof createTravelMapController})=>{
+    mapAPI={...value,createController(...args:Parameters<typeof createTravelMapController>){return mapController=value.createController(...args);},attach(instance:{remove:()=>void},api:MapEngineApi){map=instance;engineApi=api;return engineBinding=value.attach(instance,api);}};
   }});
   w.matchMedia=()=>({matches:true,addEventListener(){},removeEventListener(){},dispatchEvent(){return true;},media:'',onchange:null,addListener(){},removeListener(){}});
   w.HTMLElement.prototype.scrollIntoView=function(){};
@@ -43,6 +44,7 @@ test('the real production ESM graph boots once with existing drafts, map, transl
     runInContext(await readFile(new URL('../'+file,import.meta.url),'utf8'),dom.getInternalVMContext());
   }
   const scope=w as unknown as Record<string,unknown>;
+  const originalMarkerIcon=(scope.L as {Marker:typeof import('leaflet').Marker}).Marker.prototype.options.icon;
   (scope.L as {Browser:{svg:boolean}}).Browser.svg=true;
   const keys=['window','document','location','navigator','localStorage','Element','HTMLElement','HTMLInputElement','HTMLSelectElement','HTMLTextAreaElement','HTMLButtonElement','HTMLFormElement','HTMLDialogElement','Event','CustomEvent','MouseEvent','MutationObserver','Node','NodeFilter','DOMParser','fetch','L',...Object.keys(scope).filter(key=>key.startsWith('JSG'))];
   for(const key of new Set(keys)){changes.push({key,descriptor:Object.getOwnPropertyDescriptor(globalThis,key)});Object.defineProperty(globalThis,key,{configurable:true,writable:true,value:key==='window'?w:scope[key]});}
@@ -59,6 +61,7 @@ test('the real production ESM graph boots once with existing drafts, map, transl
   assert.equal(d.querySelectorAll('[data-route-card]').length,14);assert.equal(d.querySelector('[data-tm-route="golden-10"]')?.getAttribute('aria-pressed'),'true');
   assert.ok(d.querySelector('#japanMap .leaflet-overlay-pane svg path'));assert.match(d.getElementById('customPlacesList')!.textContent!,/Keep ESM place/);
   const attached=engineApi as MapEngineApi|null,engine=engineBinding as MapEngineBinding|null;assert.ok(attached);assert.ok(engine);assert.ok(engine.active());const label=attached.markers.tokyo!.getTooltip()!.getContent() as HTMLElement;assert.equal(label.textContent,'Tokyo');
+  const controller=mapController as TravelMapController|null;assert.ok(controller?.active());assert.equal(controller!.map,map);assert.equal(controller!.cityMarkers,attached.markers);assert.equal((scope.L as {Marker:typeof import('leaflet').Marker}).Marker.prototype.options.icon,originalMarkerIcon);assert.equal((d.getElementById('tripRouteSelect') as HTMLSelectElement).value,'golden-10');
   const bootBadge=d.querySelector('.route-map-number-marker > span');assert.ok(bootBadge);assert.equal(bootBadge.textContent,'1');assert.equal(bootBadge.childElementCount,0);
   const picker=d.getElementById('citySelect') as HTMLSelectElement;assert.equal(picker.options.length,11);
   const mode=scope.activateTravelMode as (mode:string,options:unknown)=>void;mode('build',{scroll:false});
@@ -99,6 +102,6 @@ test('the real production ESM graph boots once with existing drafts, map, transl
   const before=calculator.snapshot(),api=scope.JSGTravelView;await import(url);assert.equal(scope.JSGTravelView,api);assert.deepEqual(calculator.snapshot(),before);
   assert.equal(d.querySelector('[data-travel-react-root]'),tree);assert.equal(d.querySelectorAll('[data-travel-react-root]').length,1);
   assert.equal(w.localStorage.getItem('customJapanPlaces'),saved);assert.equal(requests.filter(path=>path==='/map-assets/geography.json').length,1);assert.deepEqual(errors,[]);
-  w.dispatchEvent(new w.PageTransitionEvent('pagehide',{persisted:true}));assert.equal(engine.active(),true);assert.equal(label.textContent,'東京');
-  w.dispatchEvent(new w.PageTransitionEvent('pagehide',{persisted:false}));assert.equal(engine.active(),false);assert.equal(label.textContent,'');assert.equal(routeBadge.textContent,'');assert.equal(attached.routeLayer!.getLayers().length,0);assert.equal(w.localStorage.getItem('customJapanPlaces'),saved);
+  w.dispatchEvent(new w.PageTransitionEvent('pagehide',{persisted:true}));assert.equal(engine.active(),true);assert.equal(controller!.active(),true);assert.equal(label.textContent,'東京');
+  w.dispatchEvent(new w.PageTransitionEvent('pagehide',{persisted:false}));assert.equal(engine.active(),false);assert.equal(controller!.active(),false);assert.equal(Object.keys(controller!.customMarkers).length,0);assert.equal(label.textContent,'');assert.equal(routeBadge.textContent,'');assert.equal(attached.routeLayer!.getLayers().length,0);assert.equal(w.localStorage.getItem('customJapanPlaces'),saved);
 });
