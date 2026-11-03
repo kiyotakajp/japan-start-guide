@@ -25,8 +25,10 @@ export type MapPanelsPorts = Record<MapPanelAction, (id: string) => void> & { se
 export type MapPopupKind = 'city' | 'route' | 'place';
 export interface MapPopupTarget { kind: MapPopupKind; cityId: string; index: number; target: HTMLElement }
 export interface MapPanelsBinding { refresh: (raw: unknown) => boolean; active: () => boolean; retire: () => void;
+  tooltip: (cityId:string) => HTMLElement | null;
   popup: (kind: MapPopupKind, cityId: string, index?: number) => HTMLElement | null }
 export interface MapPanelsPresentation { view: MapPanelsView; targets: MapPanelsTargets; focusedCity: string; popups: ReadonlyMap<string, MapPopupTarget>;
+  labels:ReadonlyMap<string,HTMLElement>;
   act: (action: MapPanelAction, id: string, source: HTMLElement) => void;
   popupAction: (action: 'select' | PlaceStatus, popup: MapPopupTarget, source: HTMLElement) => void }
 type Compose = (root: HTMLElement, draw: TravelPanelDrawing, prepare: () => void) => TravelPanelComposition | null;
@@ -69,6 +71,7 @@ export function bindMapPanels(root: HTMLElement, targets: MapPanelsTargets, raw:
     || nodes.some(node=>nodes.some(other=>node!==other && node.contains(other))) || !scope.contains(hosts.itinerary)) return null;
   let composition: TravelPanelComposition | null = null;
   const popups = new Map<string,MapPopupTarget>();
+  const labels = new Map<string,HTMLElement>();
   const active = () => !disposed && root.isConnected && root.closest('.map-section') === section && scope.closest('.map-section')===section
     && nodes.every(node => node.isConnected && section.contains(node)) && (composition?.active() ?? true);
   const act: MapPanelsPresentation['act'] = (action, id, source) => {
@@ -98,7 +101,7 @@ export function bindMapPanels(root: HTMLElement, targets: MapPanelsTargets, raw:
     else if (popup.kind==='city' && isPlaceStatus(action)) ports.setStatus(popup.cityId,action);
   };
   // Do not clear good/native hosts until the existing cohort has accepted this view slot.
-  composition = compose(root, (h, portal) => active() ? renderMapPanels({ createElement: h }, portal, { view: view!, targets: hosts, focusedCity, popups, act, popupAction }) : null,
+  composition = compose(root, (h, portal) => active() ? renderMapPanels({ createElement: h }, portal, { view: view!, targets: hosts, focusedCity, popups, labels, act, popupAction }) : null,
     () => { for (const node of nodes) node.replaceChildren(); paintControls(); });
   if (!composition) return null;
   for (const node of nodes) node.dataset.summaryRoot = '';
@@ -109,6 +112,7 @@ export function bindMapPanels(root: HTMLElement, targets: MapPanelsTargets, raw:
       view = next; const route = next.routes.find(item => item.id === next.activeRouteId);
       paintControls();
       for (const [key,popup] of popups) if (!knownPopup(popup)) popups.delete(key);
+      for (const id of labels.keys()) if (!next.cities.some(city=>city.id===id)) labels.delete(id);
       if (!next.cities.some(city => city.id === focusedCity) || (route && !route.cityIds.includes(focusedCity))) focusedCity = '';
       return composition!.refresh();
     },
@@ -120,6 +124,11 @@ export function bindMapPanels(root: HTMLElement, targets: MapPanelsTargets, raw:
       if (!knownPopup(popup)) return null;
       popup.target.dataset.travelMapOwned='';popup.target.dataset.summaryRoot='';popups.set(key,popup);composition!.refresh();return popup.target;
     },
-    retire() { if (disposed) return; disposed = true; popups.clear();composition!.retire(); },
+    tooltip(cityId) {
+      if(!active() || !view!.cities.some(city=>city.id===cityId))return null;
+      const previous=labels.get(cityId);if(previous)return previous;
+      const target=root.ownerDocument.createElement('span');target.dataset.travelMapOwned='';target.dataset.summaryRoot='';labels.set(cityId,target);composition!.refresh();return target;
+    },
+    retire() { if (disposed) return; disposed = true; popups.clear();labels.clear();composition!.retire(); },
   };
 }

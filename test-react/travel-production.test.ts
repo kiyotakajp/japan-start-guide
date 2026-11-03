@@ -3,15 +3,16 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { JSDOM } from 'jsdom';
 import { runInContext } from 'node:vm';
+import type { MapEngineApi,MapEngineBinding } from '../frontend/travel/map-engine';
 
 test('the real production ESM graph boots once with existing drafts, map, translations and native calculator', async t => {
   const html=await readFile(new URL('../dist/pages/travel.html',import.meta.url),'utf8');
   const dom=new JSDOM(html,{url:'https://example.test/travel.html?route=golden-10#readyRoutes',runScripts:'outside-only',pretendToBeVisual:true});
   const w=dom.window,d=w.document,errors:unknown[]=[],requests:string[]=[],changes:{key:string;descriptor:PropertyDescriptor|undefined}[]=[];
   const originalTimeout=globalThis.setTimeout,originalClear=globalThis.clearTimeout,timers=new Set<ReturnType<typeof setTimeout>>();
-  let map:{remove:()=>void}|null=null,mapAPI:unknown;
-  Object.defineProperty(w,'JSGTravelMap',{configurable:true,get:()=>mapAPI,set:(value:{attach:(map:unknown,api:unknown)=>unknown})=>{
-    mapAPI={attach(instance:{remove:()=>void},api:unknown){map=instance;return value.attach(instance,api);}};
+  let map:{remove:()=>void}|null=null,mapAPI:unknown,engineApi:MapEngineApi|null=null,engineBinding:MapEngineBinding|null=null;
+  Object.defineProperty(w,'JSGTravelMap',{configurable:true,get:()=>mapAPI,set:(value:{attach:(map:unknown,api:MapEngineApi)=>MapEngineBinding})=>{
+    mapAPI={attach(instance:{remove:()=>void},api:MapEngineApi){map=instance;engineApi=api;return engineBinding=value.attach(instance,api);}};
   }});
   w.matchMedia=()=>({matches:true,addEventListener(){},removeEventListener(){},dispatchEvent(){return true;},media:'',onchange:null,addListener(){},removeListener(){}});
   w.HTMLElement.prototype.scrollIntoView=function(){};
@@ -57,6 +58,7 @@ test('the real production ESM graph boots once with existing drafts, map, transl
   const routeMode=d.querySelector<HTMLButtonElement>('[data-travel-target="readyRoutes"]')!;assert.notEqual(routeMode,oldMode);assert.equal(routeMode.getAttribute('aria-expanded'),'true');assert.ok(routeMode.classList.contains('is-active'));
   assert.equal(d.querySelectorAll('[data-route-card]').length,14);assert.equal(d.querySelector('[data-tm-route="golden-10"]')?.getAttribute('aria-pressed'),'true');
   assert.ok(d.querySelector('#japanMap .leaflet-overlay-pane svg path'));assert.match(d.getElementById('customPlacesList')!.textContent!,/Keep ESM place/);
+  const attached=engineApi as MapEngineApi|null,engine=engineBinding as MapEngineBinding|null;assert.ok(attached);assert.ok(engine);assert.ok(engine.active());const label=attached.markers.tokyo!.getTooltip()!.getContent() as HTMLElement;assert.equal(label.textContent,'Tokyo');
   const picker=d.getElementById('citySelect') as HTMLSelectElement;assert.equal(picker.options.length,11);
   const mode=scope.activateTravelMode as (mode:string,options:unknown)=>void;mode('build',{scroll:false});
   assert.equal(routeMode.getAttribute('aria-expanded'),'false');assert.equal(d.querySelector('[data-travel-target="buildTripSection"]')!.getAttribute('aria-expanded'),'true');
@@ -67,6 +69,7 @@ test('the real production ESM graph boots once with existing drafts, map, transl
   d.querySelector<HTMLButtonElement>('[data-tm-route="golden-10"]')!.click();
   const stop=d.querySelector<HTMLButtonElement>('[data-tm-city="kyoto"]')!,inspection=d.querySelector<HTMLDetailsElement>('[data-tm-stop="kyoto"] details')!;
   inspection.open=true;stop.focus();app.changeLanguage('jp');assert.equal(d.querySelector('[data-tm-city="kyoto"]'),stop);assert.equal(inspection.open,true);assert.equal(d.activeElement,stop);
+  assert.equal(attached.markers.tokyo!.getTooltip()!.getContent(),label);assert.equal(label.textContent,'東京');assert.equal(label.querySelector('span'),null);
   stop.click();assert.ok(d.querySelector('[data-tm-stop="kyoto"]')!.classList.contains('is-focused'));
   d.querySelector<HTMLButtonElement>('[data-tm-filter="nature"]')!.click();assert.equal(d.querySelector('[data-tm-filter="nature"]')!.getAttribute('aria-pressed'),'true');
   assert.ok(d.querySelector('[data-tm-city="kyoto"]'));d.querySelector<HTMLButtonElement>('[data-tm-action="budget"]')!.click();assert.equal((d.getElementById('tripBudgetDetails') as HTMLDetailsElement).open,true);
@@ -92,4 +95,6 @@ test('the real production ESM graph boots once with existing drafts, map, transl
   const before=calculator.snapshot(),api=scope.JSGTravelView;await import(url);assert.equal(scope.JSGTravelView,api);assert.deepEqual(calculator.snapshot(),before);
   assert.equal(d.querySelector('[data-travel-react-root]'),tree);assert.equal(d.querySelectorAll('[data-travel-react-root]').length,1);
   assert.equal(w.localStorage.getItem('customJapanPlaces'),saved);assert.equal(requests.filter(path=>path==='/map-assets/geography.json').length,1);assert.deepEqual(errors,[]);
+  w.dispatchEvent(new w.PageTransitionEvent('pagehide',{persisted:true}));assert.equal(engine.active(),true);assert.equal(label.textContent,'東京');
+  w.dispatchEvent(new w.PageTransitionEvent('pagehide',{persisted:false}));assert.equal(engine.active(),false);assert.equal(label.textContent,'');assert.equal(w.localStorage.getItem('customJapanPlaces'),saved);
 });

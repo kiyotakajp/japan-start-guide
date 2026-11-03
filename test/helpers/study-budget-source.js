@@ -8,7 +8,8 @@ const travelPanels = await readSource(new URL('../../dist/client/assets/travel-p
 const tripCalculator = await readSource(new URL('../../dist/client/assets/trip-calculator-view.js', import.meta.url), 'utf8');
 const travelAccount = await readSource(new URL('../../dist/client/assets/travel-account-view.js', import.meta.url), 'utf8');
 const travelLanding = await readSource(new URL('../../dist/client/assets/travel-landing-view.js', import.meta.url), 'utf8');
-const travelMap = await readSource(new URL('../../assets/js/travel-map.js', import.meta.url), 'utf8');
+const travelEngine = await readSource(new URL('../../dist/client/assets/travel-map-engine.js', import.meta.url), 'utf8');
+const travelMap = travelEngine + '\n' + await readSource(new URL('../../assets/js/travel-map.js', import.meta.url), 'utf8');
 const closeTravel = `\n(function () {
 const closeTravelFixture = window.close.bind(window);
 window.close = () => {
@@ -29,6 +30,7 @@ const travelView = (await readSource(new URL('../../dist/client/assets/travel-vi
 export async function readStudyFixtureFile(path, options) {
   const source = await readSource(path, options);
   const name = typeof path === 'string' ? path.replaceAll('\\', '/') : path instanceof URL ? path.pathname : '';
+  if (typeof source === 'string' && name.endsWith('/assets/js/travel-map.js')) return travelEngine + '\n' + source;
   if (typeof source === 'string' && name.endsWith('/dist/client/assets/travel-view.js')) return source + extensions;
   if (typeof source === 'string' && name.endsWith('/assets/js/travel.js')) return `if (typeof JSGTravelView === 'undefined') {\n${travelView}\n}\nif (typeof JSGTravelMap === 'undefined') {\n${travelMap}\n}\n${source}`;
   if (typeof source === 'string' && ['study-continuation.js','work-budget.js','trip-budget.js'].some(file => name.endsWith('/assets/js/' + file))) return `if (typeof JSGPlanningModels === 'undefined') {\n${planning}\n}\n${source}`;

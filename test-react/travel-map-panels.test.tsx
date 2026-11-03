@@ -38,6 +38,22 @@ function fixture(t: TestContext, mount=true) {
     click(selector:string){const button=d.querySelector<HTMLElement>(selector);assert.ok(button,selector);act(()=>button.click());return button;},
     refresh(view:MapPanelsView){act(()=>assert.equal(binding.refresh(view),true));} };
 }
+
+test('city tooltip portals keep one host and root through locale changes and render hostile names as text',t=>{
+  const f=fixture(t);let label!:HTMLElement;act(()=>{label=f.binding.tooltip('tokyo')!;});assert.ok(label);assert.equal(label.textContent,'tokyo');assert.equal(f.binding.tooltip('tokyo'),label);
+  const tree=f.d.querySelector('[data-travel-react-root]');assert.ok(tree);const v=packet();v.language='jp';v.cities[0]!.name='東京';f.refresh(v);assert.equal(f.binding.tooltip('tokyo'),label);assert.equal(label.textContent,'東京');
+  v.cities[0]!.name='<img src=x onerror=bad()>';f.refresh(v);assert.equal(label.textContent,'<img src=x onerror=bad()>');assert.equal(label.querySelector('img'),null);assert.equal(f.d.querySelector('[data-travel-react-root]'),tree);assert.equal(f.d.querySelectorAll('[data-travel-react-root]').length,1);
+});
+
+test('removed cities retire their tooltip contents without replacing retained city hosts',t=>{
+  const f=fixture(t);let nara!:HTMLElement,tokyo!:HTMLElement;act(()=>{nara=f.binding.tooltip('nara')!;tokyo=f.binding.tooltip('tokyo')!;});assert.equal(nara.textContent,'nara');
+  const v=packet();v.cities=v.cities.filter(city=>city.id!=='nara');v.routes=v.routes.filter(route=>route.id!=='nara-day');f.refresh(v);assert.equal(nara.textContent,'');assert.equal(f.binding.tooltip('nara'),null);assert.equal(f.binding.tooltip('tokyo'),tokyo);assert.equal(tokyo.textContent,'tokyo');
+});
+
+test('invalid and retired tooltip requests create no UI and leave the sibling custom-place cohort usable',t=>{
+  const f=fixture(t);assert.equal(f.binding.tooltip('missing'),null);assert.equal(f.binding.tooltip('<img>'),null);let label!:HTMLElement;act(()=>{label=f.binding.tooltip('tokyo')!;});assert.equal(label.textContent,'tokyo');
+  act(()=>f.binding.retire());assert.equal(label.textContent,'');assert.equal(f.binding.tooltip('tokyo'),null);assert.equal(f.custom.active(),true);const editor=f.d.getElementById('editor')!;act(()=>assert.equal(f.custom.openEditor(editor,{lat:35,lng:139}),true));assert.ok(editor.querySelector('input'));
+});
 test('map panels read a detached text projection without retaining catalogue objects',()=>{
   const raw=packet(),next=readMapPanels(raw)!;assert.deepEqual(next,raw);next.cities[0]!.tags.push('Changed');next.routes[0]!.cityIds.pop();next.copy.all='Changed';
   assert.equal(raw.cities[0]!.tags.length,2);assert.equal(raw.routes[0]!.cityIds.length,2);assert.equal(raw.copy.all,'Map all');

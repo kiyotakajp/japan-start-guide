@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { measureIslands, islandBudgets } from '../scripts/frontend-budget.js';
+import { measureIslands, islandBudgets, measureFrontend } from '../scripts/frontend-budget.js';
 
 test('travel currency presentation is a bounded React entry, not the old DOM renderer or another calculator', async () => {
   const [bridge, component, html, model, runtime] = await Promise.all([
@@ -77,22 +77,22 @@ test('custom list, editor and marker popups have one typed React owner and no du
 
 test('map status, retry and sources use portals in the existing custom-place cohort, not another root or renderer', async () => {
   const [bridge, component, binding, cohort, availability] = await Promise.all([
-    'assets/js/travel-map.js', 'frontend/travel/MapFeedback.tsx', 'frontend/travel/map-feedback.ts',
+    'frontend/travel/map-engine.ts', 'frontend/travel/MapFeedback.tsx', 'frontend/travel/map-feedback.ts',
     'frontend/travel/custom-places-binding.tsx', 'frontend/travel/controls.ts',
   ].map(file => readFile(file, 'utf8')));
-  const feedback = bridge.slice(bridge.indexOf('function renderStatus()'), bridge.indexOf('async function loadGeography()'));
-  assert.match(feedback, /JSGTravelView\.mountMapFeedback/); assert.match(feedback, /retry: loadGeography, fit: fitJapan/);
+  const start=bridge.indexOf('function renderStatus('),end=bridge.indexOf('async function loadGeography(');assert.ok(start>=0 && end>start);const feedback=bridge.slice(start,end);
+  assert.match(feedback, /JSGTravelView\.mountMapFeedback/); assert.match(feedback, /retry:\(\)=>\{void loadGeography\(\);\},fit:fitJapan/);
   assert.doesNotMatch(feedback, /createElement|textContent|replaceChildren|append\(|addEventListener/);
   assert.doesNotMatch(bridge, /fit\.textContent|fit\.addEventListener|travelMapNote"\)\.textContent|travelMapLicence"\)\.textContent/);
   assert.match(component, /createPortal/); assert.match(cohort, /<MapFeedback/); assert.doesNotMatch(cohort, /createRoot\(/); assert.match(cohort, /joinTravelTree/);
   assert.doesNotMatch(component + binding, /createRoot|innerHTML|dangerouslySetInnerHTML|fetch\(|localStorage|L\.geoJSON/);
   assert.match(availability, /hidden-content/); assert.match(binding, /availableTravelControl/);
-  assert.match(bridge, /event\.persisted/); assert.match(bridge, /controller\?\.abort/); assert.match(bridge, /clearTimeout\(requestTimeout\)/);
+  assert.match(bridge, /event\.persisted/); assert.match(bridge, /request\?\.controller\.abort/); assert.match(bridge, /clearTimeout\(request\.timeout\)/);
 });
 
 test('route and stop panels replace legacy HTML builders and workspace delegation with a typed shared-root view', async () => {
-  const [bridge, component, binding, cohort] = await Promise.all(['assets/js/travel-map.js','frontend/travel/MapPanels.tsx','frontend/travel/map-panels.ts','frontend/travel/custom-places-binding.tsx'].map(file => readFile(file, 'utf8')));
-  assert.match(bridge, /JSGTravelPanels\.mountMapPanels/); assert.match(bridge, /routes: state\.routes\.map/); assert.match(bridge, /cities: state\.cities\.map/);
+  const [bridge, component, binding, cohort, projection] = await Promise.all(['frontend/travel/map-engine.ts','frontend/travel/MapPanels.tsx','frontend/travel/map-panels.ts','frontend/travel/custom-places-binding.tsx','frontend/travel/map-engine-model.ts'].map(file => readFile(file, 'utf8')));
+  assert.match(bridge, /JSGTravelPanels\.mountMapPanels/); assert.match(projection, /routes: state\.routes\.map/); assert.match(projection, /cities: state\.cities\.map/);
   assert.doesNotMatch(bridge, /innerHTML|placesMarkup|workspace\.addEventListener\("click"|classList\.toggle\("is-focused"/);
   assert.match(component, /data-tm-route/); assert.match(component, /data-tm-city/); assert.match(component, /React\.createElement/);
   assert.doesNotMatch(component + binding, /dangerouslySetInnerHTML|innerHTML|createRoot|localStorage|fetch\(|L\.geoJSON/);
@@ -192,4 +192,18 @@ test('travel mode controller is consumed by the existing landing extension witho
   assert.doesNotMatch(extension,/rendererPackageName|react\.transitional\.element|react-dom-client/);assert.match(entry,/bindTravelLanding/);
   assert.equal((source.match(/src="\/react-assets\/assets\/travel-landing-view\.js/g)||[]).length,1);
   const result=(await measureIslands()).travelLanding,budget=islandBudgets.travelLanding;assert.equal(budget.bytes,20000);assert.equal(budget.gzip,8000);assert.ok(result.bytes<=budget.bytes);assert.ok(result.gzip<=budget.gzip);
+});
+
+test('the typed Leaflet engine replaces the native controller and React owns city tooltip contents in the existing cohort',async()=>{
+  const [legacy,engine,entry,view,binding,model]=await Promise.all(['assets/js/travel-map.js','frontend/travel/map-engine.ts','frontend/travel/map-engine-entry.ts','frontend/travel/MapPanels.tsx','frontend/travel/map-panels.ts','frontend/travel/map-engine-model.ts'].map(file=>readFile(file,'utf8')));
+  assert.doesNotMatch(legacy,/function|addEventListener|createElement|textContent|innerHTML|fetch\(/);assert.match(entry,/attachTravelMap/);assert.match(engine,/AbortController/);assert.match(engine,/request!==current/);assert.match(engine,/lifetime\.disconnect/);assert.match(engine,/map\?\.off\('unload',destroy\)/);
+  assert.match(engine,/panels!\.tooltip\(city\.id\)/);assert.doesNotMatch(engine,/innerHTML|\.textContent|createElement|localStorage|tileLayer|map\.remove\(/);assert.match(view,/portal\(city\.name,target/);assert.match(binding,/labels\.clear\(\)/);assert.doesNotMatch(view+binding,/createRoot|hydrateRoot|dangerouslySetInnerHTML/);
+  assert.match(model,/readMapPanels/);assert.match(model,/Number\.isFinite/);assert.doesNotMatch(model,/localStorage|fetch\(|document\.|createElement/);
+});
+
+test('the map engine compatibility extension has no second framework runtime and production consumes it once within existing page ceilings',async()=>{
+  const [extension,source,built,entry]=await Promise.all(['dist/client/assets/travel-map-engine.js','travel.html','dist/pages/travel.html','frontend/travel-main.ts'].map(file=>readFile(file,'utf8')));
+  assert.doesNotMatch(extension,/rendererPackageName|react\.transitional\.element|react-dom-client|Map container is already initialized/);assert.match(extension,/geography\.json/);assert.match(entry,/\.\/travel\/map-engine-entry/);
+  assert.equal((source.match(/src="\/react-assets\/assets\/travel-map-engine\.js/g)||[]).length,1);assert.ok(source.indexOf('/react-assets/assets/travel-panels.js')<source.indexOf('/react-assets/assets/travel-map-engine.js'));assert.ok(source.indexOf('/react-assets/assets/travel-map-engine.js')<source.indexOf('assets/js/travel.js'));assert.doesNotMatch(built,/src="\/react-assets\/assets\/travel-map-engine\.js/);
+  const all=await measureIslands();assert.ok(all.travelEngine.bytes<=islandBudgets.travelEngine.bytes);assert.ok(all.travelEngine.gzip<=islandBudgets.travelEngine.gzip);assert.equal(islandBudgets.travelCurrency.bytes,260000);assert.equal(islandBudgets.travelCurrency.gzip,85000);const {pages}=await measureFrontend();assert.ok(pages.travel.bytes<=478000);assert.ok(pages.travel.gzip<=145000);
 });

@@ -1169,6 +1169,36 @@ production ESM verifies recommendation-selected mode, both public mode handoffs
 and retained button identities. The Leaflet engine and wider page shell remain
 to migrate; this is not whole-site completion.
 
+## Typed travel map engine and React city labels (2026-11-03)
+
+`frontend/travel/map-engine.ts` now owns the local Leaflet geography request,
+15-second abort deadline, theme/resize/zoom listeners, label overlap, fit/focus
+and their lifecycle. `assets/js/travel-map.js` is only a compatibility marker;
+the production ESM entry consumes the typed engine once. The compatibility
+extension imports neither a React nor a Leaflet runtime and uses the existing
+window Leaflet instance. The original page and core bundle ceilings are unchanged.
+
+The engine validates detached catalogue projections through `map-engine-model.ts`
+before accepting a view. Original localized copy and city names are retained
+verbatim in `map-engine-copy.ts`. React now renders each city tooltip into a
+retained empty Leaflet boundary host using the existing custom-place cohort;
+there is still one document root and seven clients, not another renderer/store.
+Map geometry, positioning and bounds remain Leaflet responsibilities.
+
+Late geography responses cannot recreate retired UI. Workspace removal, full
+navigation and map unload abort owned work and disconnect owned observers;
+bfcache keeps the live instance. No saved-place records, account requests,
+catalogue values, calculations or access settings are changed. Tests use actual
+Leaflet and the production ESM graph for geometry, portal identity and locale
+changes, with explicit cases for offline retry, malformed data, deadline,
+foreign containers, no-Leaflet fallback and detached targets. Two older structural
+tests now inspect the moved typed sources instead of the retired JS marker;
+their original presentation, security and shared-cohort assertions remain.
+
+Travel is still a hybrid page: native map initialization, route/custom-marker
+coordination and the wider shell remain to migrate. This is not whole-site
+completion.
+
 ## Test resource lifecycle (2026-10-30)
 
 The planner integration suite uses `test/helpers/browser-fixtures.js`: compiled
