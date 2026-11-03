@@ -2,6 +2,7 @@
 import './travel/install-view';
 import './travel/map-panels-entry';
 import './travel/calculator-entry';
+import './travel/trip-account-entry';
 import '../assets/js/travel-map.js';
 import '../assets/js/travel.js';
 import '../assets/js/site-ui.js';

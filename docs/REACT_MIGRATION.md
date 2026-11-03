@@ -12,6 +12,54 @@ Status: **in progress, not a whole-site rewrite yet** (reviewed 2026-11-03).
 - TypeScript is strict, including unchecked-index and optional-property checks.
   No `@ts-nocheck`, blanket `any`, or HTML-string wrapper counts as a migrated page.
 
+## Trip account save, review and task-only retry (2026-11-03)
+
+`TripAccount.tsx` owns the save panel, plain-text old/new comparison, modal actions,
+feedback and fixed return links. `trip-account-binding.ts` owns its typed explicit
+save lifecycle. The old `travel-account.js` is only an API/locale/snapshot adapter;
+its element builders, text mutations, modal construction and native handlers are
+removed. The copy is unchanged in all three languages (legacy SHA-256 checked).
+
+The code-split view borrows the existing React factories and joins the same tree,
+independently of map/calculator clients. The compatibility extension has no React
+runtime and is not loaded in production. Existing graph/core/panel/calculator
+ceilings are unchanged; this compatibility view has a 25 kB raw/10 kB gzip guard.
+
+Mount/translation starts no saved-route lookup or write; existing session
+bootstrap remains unchanged. An explicit click captures the
+valid canonical calculation, waits for the existing account facade, reads the
+current saved route and opens a real native modal. Only an enabled live confirm
+action can approve it, and a changed calculation invalidates approval before any
+write. The exact detached prior id/title/metadata is passed to the existing
+compare-and-save API. Funding, prior answer fields and the five canonical task
+identities remain sourced from the existing models; no auth/session/server/DB
+contract or financial formula is changed.
+
+Every await checks its live client/generation. Full navigation/retirement cancels
+review and prevents late follow-up writes or success UI; an already dispatched
+request is not claimed to be undone. Bfcache retains the open modal. Locale changes
+keep modal/button identity and focus. Cancel, Escape and native close never save;
+missing/throwing modal APIs fail safely. Busy guards prevent double submissions.
+Read/guest/conflict/limit failures stay retryable without reporting success.
+Success restores keyboard focus to the visible account link, rather than trying
+to focus the now-disabled save button; retry/cancel returns to the enabled action.
+
+After a confirmed route write, pending preparation is retained before invoking
+the task provider. Thus task generation/import failure is a task-only retry, never
+another overwrite; a changed pending snapshot requires a fresh explicit review.
+An older in-flight saved estimate is labelled as older, not the current input.
+No browser storage, new account store, renderer or catalogue is introduced.
+
+Thirty-nine new typed unit/component cases cover payload/model parity, exact copy,
+review/CAS preservation, failure/partial/changed-state paths, five async retirement
+stages, bfcache, native modal behavior and unavailable/forged controls. Original
+Node interaction assertions remain unchanged. The actual production ESM test now
+also checks the guest path without permitting any account POST and retains the
+one root and live calculator inputs through locale changes.
+
+The remaining travel shell/summary outer labels, landing/mode orchestration and
+Leaflet engine still need migration; the travel page and whole site are not done.
+
 ## Trip calculator form, validation, draft and yen output (2026-11-03)
 
 `TripCalculator.tsx` owns the four grouped form sections, eleven original fields,

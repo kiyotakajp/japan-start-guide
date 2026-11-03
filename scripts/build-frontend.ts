@@ -53,6 +53,10 @@ await build({ configFile: false, publicDir: false, build: {
   outDir: 'dist/client', emptyOutDir: false, target: 'es2022',
   lib: { entry: 'frontend/travel/calculator-entry.ts', name: 'JSGTripCalculatorModule', formats: ['iife'], fileName: () => 'assets/trip-calculator-view.js' },
 } });
+await build({ configFile: false, publicDir: false, build: {
+  outDir: 'dist/client', emptyOutDir: false, target: 'es2022',
+  lib: { entry: 'frontend/travel/trip-account-entry.ts', name: 'JSGTravelAccountModule', formats: ['iife'], fileName: () => 'assets/travel-account-view.js' },
+} });
 const pageEntries = { home: 'frontend/main.tsx', guide: 'frontend/guide-main.tsx', services: 'frontend/services-main.tsx', videos: 'frontend/videos-main.tsx' };
 function stylesFor(key: string, visited = new Set<string>()): string[] {
   if (visited.has(key)) return [];

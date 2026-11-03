@@ -148,3 +148,19 @@ test('calculator compatibility view borrows the same renderer and production con
   assert.doesNotMatch(built,/src="\/react-assets\/assets\/trip-calculator-view\.js/);
   const measured=(await measureIslands()).tripCalculator,budget=islandBudgets.tripCalculator;assert.ok(measured.bytes<=budget.bytes);assert.ok(measured.gzip<=budget.gzip);
 });
+
+test('trip account panel, modal, confirmation and retries have a strict typed React owner and no native DOM renderer', async () => {
+  const [bridge,view,binding,model]=await Promise.all(['assets/js/travel-account.js','frontend/travel/TripAccount.tsx','frontend/travel/trip-account-binding.ts','frontend/travel/trip-account-model.ts'].map(file=>readFile(file,'utf8')));
+  assert.match(bridge,/JSGTravelAccountView\.mount/);assert.doesNotMatch(bridge,/createElement|textContent|innerHTML|addEventListener|localStorage|fetch\(/);
+  assert.match(view,/React\.createPortal/);assert.match(view,/<dialog/);assert.match(view,/onCancel=/);assert.match(view,/data-summary-root/);
+  assert.match(binding,/runtime\.joinTravelTree/);assert.match(binding,/await askReview/);assert.ok(binding.indexOf('await askReview')<binding.indexOf('await ports.account.saveConfirmedTrip'));
+  assert.match(binding,/operation===generation/);assert.match(binding,/pendingTasks=\{items:null/);assert.match(binding,/ports\.account\.saveChecklistItems/);
+  assert.match(model,/funds:models\.normalize\(prior\.tripPlan\)\.funds/);assert.match(model,/personal:travel/);assert.doesNotMatch(view+binding+model,/createRoot|hydrateRoot|innerHTML|dangerouslySetInnerHTML|fetch\(|localStorage/);
+});
+
+test('the account extension has no second React runtime, preserves existing size ceilings and is consumed by the production entry',async()=>{
+  const [extension,source,built]=await Promise.all(['dist/client/assets/travel-account-view.js','travel.html','dist/pages/travel.html'].map(file=>readFile(file,'utf8')));
+  assert.doesNotMatch(extension,/rendererPackageName|react\.transitional\.element|react-dom-client/);assert.match(extension,/joinTravelTree/);
+  assert.equal((source.match(/src="\/react-assets\/assets\/travel-account-view\.js/g)||[]).length,1);assert.doesNotMatch(built,/src="\/react-assets\/assets\/travel-account-view\.js/);
+  const result=(await measureIslands()).travelAccount,budget=islandBudgets.travelAccount;assert.ok(result.bytes<=budget.bytes);assert.ok(result.gzip<=budget.gzip);
+});

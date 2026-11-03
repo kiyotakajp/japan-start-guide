@@ -17,6 +17,7 @@ export const islandBudgets = {
   travelPanels: { file: 'assets/travel-panels.js', bytes: 15_000, gzip: 5_000 },
   // Compatibility view only; production folds it into the unchanged travel graph ceiling.
   tripCalculator: { file: 'assets/trip-calculator-view.js', bytes: 25_000, gzip: 9_000 },
+  travelAccount: { file: 'assets/travel-account-view.js', bytes: 25_000, gzip: 10_000 },
 };
 
 export async function measureIslands(directory = 'dist/client') {

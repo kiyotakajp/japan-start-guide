@@ -17,7 +17,7 @@ test('the real production ESM graph boots once with existing drafts, map, transl
   w.HTMLElement.prototype.scrollIntoView=function(){};
   w.addEventListener('error',event=>errors.push(event.error));
   const geography=JSON.parse(await readFile(new URL('../server/owner-map/assets/geography.json',import.meta.url),'utf8'));
-  w.fetch=async(input)=>{const path=String(input);requests.push(path);
+  w.fetch=async(input,options)=>{const path=String(input);requests.push(path);assert.ok(!options?.method || options.method==='GET','This production boot/guest test must never write account data');
     if(path==='/map-assets/geography.json')return {ok:true,json:async()=>geography} as Response;
     if(path==='/api/auth/me')return {ok:false,status:401,json:async()=>({error:{code:'AUTH_REQUIRED'}})} as Response;
     if(path==='/api/exchange-rates')return {ok:false,status:503,json:async()=>({error:{code:'TEST_OFFLINE'}})} as Response;
@@ -78,6 +78,9 @@ test('the real production ESM graph boots once with existing drafts, map, transl
   people.value='2';people.dispatchEvent(new w.Event('input',{bubbles:true}));manual.value='0.015';manual.dispatchEvent(new w.Event('input',{bubbles:true}));
   assert.equal(calculator.snapshot()!.travelers,2);const draft=w.localStorage.getItem('jsg-travel-budget-draft-v1');assert.ok(draft);
   app.changeLanguage('jp');assert.equal(d.getElementById('tripBudgetForm'),form);assert.equal(d.getElementById('tripTravelers'),people);assert.equal(people.value,'2');assert.equal(manual.value,'0.015');assert.equal(w.localStorage.getItem('jsg-travel-budget-draft-v1'),draft);
+  const save=d.getElementById('tripSaveAccountBtn') as HTMLButtonElement;assert.ok(save);assert.match(save.textContent!,/マイページ/);save.click();await new Promise(setImmediate);
+  assert.equal(d.querySelector('.trip-save-dialog'),null);assert.equal(d.querySelector('.tb-account-save a')!.getAttribute('href'),'account.html?continue=trip');
+  app.changeLanguage('en');assert.equal(d.getElementById('tripSaveAccountBtn'),save);assert.equal(d.activeElement,save);assert.match(d.querySelector('.tb-account-save [role="status"]')!.textContent!,/Sign in/);
   const before=calculator.snapshot(),api=scope.JSGTravelView;await import(url);assert.equal(scope.JSGTravelView,api);assert.deepEqual(calculator.snapshot(),before);
   assert.equal(d.querySelector('[data-travel-react-root]'),tree);assert.equal(d.querySelectorAll('[data-travel-react-root]').length,1);
   assert.equal(w.localStorage.getItem('customJapanPlaces'),saved);assert.equal(requests.filter(path=>path==='/map-assets/geography.json').length,1);assert.deepEqual(errors,[]);

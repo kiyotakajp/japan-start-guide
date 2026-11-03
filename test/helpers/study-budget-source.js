@@ -6,6 +6,7 @@ const journey = await readSource(new URL('../../dist/client/assets/journey-plan-
 const planning = await readSource(new URL('../../dist/client/assets/planning-models.js', import.meta.url), 'utf8');
 const travelPanels = await readSource(new URL('../../dist/client/assets/travel-panels.js', import.meta.url), 'utf8');
 const tripCalculator = await readSource(new URL('../../dist/client/assets/trip-calculator-view.js', import.meta.url), 'utf8');
+const travelAccount = await readSource(new URL('../../dist/client/assets/travel-account-view.js', import.meta.url), 'utf8');
 const travelMap = await readSource(new URL('../../assets/js/travel-map.js', import.meta.url), 'utf8');
 const closeTravel = `\n(function () {
 const closeTravelFixture = window.close.bind(window);
@@ -16,10 +17,11 @@ window.close = () => {
   JSGTravelView.unmountReadyRoutes(document.getElementById('readyRoutes'));
   JSGTravelView.unmountBudgetCurrency(document.getElementById('tripBudgetCalculator'));
   JSGTripCalculatorView.unmount(document.getElementById('tripBudgetCalculator'));
+  JSGTravelAccountView.unmount(document.getElementById('tripBudgetCalculator'));
   closeTravelFixture();
 };
 })();`;
-const extensions = '\n' + travelPanels + '\n' + tripCalculator + closeTravel;
+const extensions = '\n' + travelPanels + '\n' + tripCalculator + '\n' + travelAccount + closeTravel;
 const travelView = (await readSource(new URL('../../dist/client/assets/travel-view.js', import.meta.url), 'utf8')) + extensions;
 /** Manual VM fixtures load real build dependencies; HTML fixtures separately verify script order. */
 export async function readStudyFixtureFile(path, options) {
