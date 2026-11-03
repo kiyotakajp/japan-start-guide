@@ -1,0 +1,1720 @@
+// Literal catalogue migrated without copy, coordinate, photo or ordering changes. Build-only; never import values into the browser graph.
+import type {TravelCatalogue} from './catalogue';
+export const travelCatalogueData = {
+  cities: [
+    {
+        id: "tokyo",
+        name: "Tokyo",
+        lat: 35.6812,
+        lng: 139.7671,
+        seasons: ["spring", "autumn", "winter"],
+        image: "assets/images/travel/tokyo-card.webp",
+        crowd: "high",
+        rating: 5,
+        tags: {
+            ru: ["Город", "Еда", "Шопинг"],
+            en: ["City", "Food", "Shopping"],
+            jp: ["都会", "食べ物", "買い物"]
+        },
+        description: {
+            ru: "Огромный город, где можно увидеть современную Японию: Shibuya, Shinjuku, Akihabara, еда, магазины, ночная жизнь и яркую атмосферу мегаполиса.",
+            en: "A huge city where you can see modern Japan: Shibuya, Shinjuku, Akihabara, food, shopping, nightlife, and the energy of a true megacity.",
+            jp: "渋谷、新宿、秋葉原、食べ物、買い物、夜の街など、現代の日本と大都市のエネルギーを楽しめる町です。"
+        }
+    },
+    {
+        id: "kyoto",
+        name: "Kyoto",
+        lat: 35.0116,
+        lng: 135.7681,
+        seasons: ["spring", "autumn", "winter"],
+        image: "assets/images/travel/kyoto-card.webp",
+        crowd: "high",
+        rating: 5,
+        tags: {
+            ru: ["Храмы", "Классика", "Культура"],
+            en: ["Temples", "Classic", "Culture"],
+            jp: ["お寺", "定番", "文化"]
+        },
+        description: {
+            ru: "Классическая Япония: храмы, старые улицы, бамбуковый лес, чайные районы и сильная атмосфера традиционной культуры и спокойствия.",
+            en: "Classic Japan: temples, old streets, bamboo forest, tea districts, and a deep sense of traditional culture and calm atmosphere.",
+            jp: "お寺、古い町並み、竹林、お茶のエリアなど、日本らしい文化と落ち着いた雰囲気を感じられる都市です。"
+        }
+    },
+    {
+        id: "osaka",
+        name: "Osaka",
+        lat: 34.6937,
+        lng: 135.5023,
+        seasons: ["spring", "summer", "autumn", "winter"],
+        image: "assets/images/travel/osaka-card.webp",
+        crowd: "high",
+        rating: 5,
+        tags: {
+            ru: ["Еда", "Развлечения", "Город"],
+            en: ["Food", "Entertainment", "City"],
+            jp: ["食べ物", "遊び", "都会"]
+        },
+        description: {
+            ru: "Город еды, Dotonbori, ярких улиц и активной атмосферы. Хорошо подходит для первой поездки вместе с Kyoto и Nara.",
+            en: "A city of food, Dotonbori, bright streets, and lively atmosphere. Great for a first trip together with Kyoto and Nara.",
+            jp: "食べ物、道頓堀、にぎやかな街の雰囲気を楽しめます。初めての旅行でも、京都や奈良と一緒に回りやすいです。"
+        }
+    },
+    {
+        id: "nara",
+        name: "Nara",
+        lat: 34.6851,
+        lng: 135.8050,
+        seasons: ["spring", "autumn"],
+        image: "assets/images/travel/nara-card.webp",
+        crowd: "medium",
+        rating: 4,
+        tags: {
+            ru: ["Олени", "История", "Дэй-трип"],
+            en: ["Deer", "History", "Day trip"],
+            jp: ["鹿", "歴史", "日帰り"]
+        },
+        description: {
+            ru: "Спокойный город рядом с Kyoto и Osaka: олени, древние храмы, парк и атмосфера старой столицы.",
+            en: "A calm city near Kyoto and Osaka: deer, ancient temples, park, and old capital atmosphere.",
+            jp: "京都や大阪から近い落ち着いた町です。鹿、古いお寺、公園、古都の雰囲気があります。"
+        }
+    },
+    {
+        id: "kanazawa",
+        name: "Kanazawa",
+        lat: 36.5613,
+        lng: 136.6562,
+        seasons: ["spring", "autumn", "winter"],
+        image: "assets/images/travel/kanazawa-card.webp",
+        crowd: "medium",
+        rating: 5,
+        tags: {
+            ru: ["Сад", "Самураи", "Спокойнее Kyoto"],
+            en: ["Garden", "Samurai", "Calmer Kyoto"],
+            jp: ["庭園", "侍", "落ち着いた京都"]
+        },
+        description: {
+            ru: "Сады, старые районы, самурайская атмосфера и более спокойная альтернатива Kyoto.",
+            en: "Gardens, old districts, samurai atmosphere, and a calmer alternative to Kyoto.",
+            jp: "庭園、古い町並み、侍の雰囲気があり、京都より落ち着いて楽しめます。"
+        }
+    },
+    {
+        id: "hakone",
+        name: "Hakone",
+        lat: 35.2324,
+        lng: 139.1069,
+        seasons: ["spring", "autumn", "winter"],
+        image: "assets/images/travel/hakone-card.webp",
+        crowd: "medium",
+        rating: 4,
+        tags: {
+            ru: ["Фудзи", "Онсэн", "Природа"],
+            en: ["Mt. Fuji", "Onsen", "Nature"],
+            jp: ["富士山", "温泉", "自然"]
+        },
+        description: {
+            ru: "Популярная поездка из Tokyo: онсэны, озеро Ashi, горы и виды на Fuji в хорошую погоду.",
+            en: "A popular trip from Tokyo: onsens, Lake Ashi, mountains, and Mt. Fuji views in good weather.",
+            jp: "東京から行きやすい人気の場所です。温泉、芦ノ湖、山、天気が良ければ富士山を楽しめます。"
+        }
+    },
+    {
+        id: "hiroshima",
+        name: "Hiroshima / Miyajima",
+        lat: 34.3853,
+        lng: 132.4553,
+        seasons: ["spring", "autumn"],
+        image: "assets/images/travel/hiroshima-card.webp",
+        crowd: "medium",
+        rating: 5,
+        tags: {
+            ru: ["История", "Миядзима", "Природа"],
+            en: ["History", "Miyajima", "Nature"],
+            jp: ["歴史", "宮島", "自然"]
+        },
+        description: {
+            ru: "Сильное сочетание истории Hiroshima и красивой природы Miyajima с воротами Itsukushima.",
+            en: "A strong combination of Hiroshima history and Miyajima nature with the Itsukushima torii gate.",
+            jp: "広島の歴史と、宮島の自然や厳島神社の鳥居を一緒に楽しめます。"
+        }
+    },
+    {
+        id: "sapporo",
+        name: "Sapporo / Hokkaido",
+        lat: 43.0618,
+        lng: 141.3545,
+        seasons: ["summer", "winter"],
+        image: "assets/images/travel/sapporo-card.webp",
+        crowd: "medium",
+        rating: 5,
+        tags: {
+            ru: ["Снег", "Еда", "Лето"],
+            en: ["Snow", "Food", "Summer"],
+            jp: ["雪", "食べ物", "夏"]
+        },
+        description: {
+            ru: "Зимой — снег и фестивали, летом — прохладнее, чем в Kyoto или Tokyo. Хорошая база для Hokkaido.",
+            en: "Snow and festivals in winter, cooler weather in summer. A good base for Hokkaido.",
+            jp: "冬は雪と祭り、夏は京都や東京より涼しいです。北海道旅行の拠点としておすすめです。"
+        }
+    },
+    {
+        id: "okinawa",
+        name: "Okinawa",
+        lat: 26.2124,
+        lng: 127.6809,
+        seasons: ["spring", "summer", "winter"],
+        image: "assets/images/travel/okinawa-card.webp",
+        crowd: "medium",
+        rating: 4,
+        tags: {
+            ru: ["Море", "Пляжи", "Острова"],
+            en: ["Sea", "Beaches", "Islands"],
+            jp: ["海", "ビーチ", "島"]
+        },
+        description: {
+            ru: "Море, пляжи, островная атмосфера и другой темп Японии. Важно смотреть сезон дождей и тайфуны.",
+            en: "Sea, beaches, island atmosphere, and a different pace of Japan. Check rainy season and typhoons.",
+            jp: "海、ビーチ、島の雰囲気、日本の中でも違う雰囲気を楽しめます。梅雨や台風に注意です。"
+        }
+    },
+    {
+        id: "fukuoka",
+        name: "Fukuoka",
+        lat: 33.5902,
+        lng: 130.4017,
+        seasons: ["spring", "autumn", "winter"],
+        image: "assets/images/travel/fukuoka-card.webp",
+        crowd: "medium",
+        rating: 4,
+        tags: {
+            ru: ["Еда", "Кюсю", "Город"],
+            en: ["Food", "Kyushu", "City"],
+            jp: ["食べ物", "九州", "都会"]
+        },
+        description: {
+            ru: "Рамэн, yatai-лавки, удобный город и хорошая база для путешествия по Kyushu.",
+            en: "Ramen, yatai food stalls, a convenient city, and a good base for Kyushu travel.",
+            jp: "ラーメン、屋台、便利な街、九州旅行の拠点としておすすめです。"
+        }
+    }
+],
+  routePlaceGuides: {
+    "first-time-7": {
+        ru: [
+            "Shibuya и Shinjuku — неон, магазины, небоскрёбы и первое ощущение большого Tokyo.",
+            "Asakusa и Akihabara — традиционный храм Senso-ji, сувениры, аниме, игры и техника.",
+            "Fushimi Inari и Gion — красные ворота torii, старые улицы и атмосфера старого Kyoto.",
+            "Arashiyama — бамбуковая роща, река и спокойная прогулка без ощущения мегаполиса.",
+            "Dotonbori и Namba — вечерняя Osaka, яркие вывески, takoyaki, okonomiyaki и уличная еда."
+        ],
+        en: [
+            "Shibuya and Shinjuku — neon, shops, skyscrapers, and the first big Tokyo feeling.",
+            "Asakusa and Akihabara — Senso-ji Temple, souvenirs, anime, games, and electronics.",
+            "Fushimi Inari and Gion — red torii gates, old streets, and traditional Kyoto atmosphere.",
+            "Arashiyama — bamboo grove, river views, and a calmer walk away from the big city.",
+            "Dotonbori and Namba — evening Osaka, bright signs, takoyaki, okonomiyaki, and street food."
+        ],
+        jp: [
+            "ShibuyaとShinjuku — ネオン、店、高層ビルがあり、大都市Tokyoの雰囲気を感じられます。",
+            "AsakusaとAkihabara — Senso-ji、お土産、アニメ、ゲーム、電気街を楽しめます。",
+            "Fushimi InariとGion — 赤い鳥居、古い町並み、Kyotoらしい雰囲気を見られます。",
+            "Arashiyama — 竹林、川、落ち着いた散歩を楽しめます。",
+            "DotonboriとNamba — 夜のOsaka、派手な看板、たこ焼き、お好み焼き、食べ歩きのエリアです。"
+        ]
+    },
+    "golden-10": {
+        ru: [
+            "Tokyo — современные районы, шопинг, аниме-точки и вечерний город.",
+            "Hakone или Fuji area — озеро, онсэн, канатная дорога и шанс увидеть Fuji в ясную погоду.",
+            "Kyoto — Fushimi Inari, Kiyomizu-dera, Gion и старые улицы с традиционной атмосферой.",
+            "Nara — Todai-ji, огромный Будда, парк и олени, которых можно увидеть прямо в городе.",
+            "Osaka — Dotonbori, Namba и финал маршрута через еду, вывески и вечерние прогулки."
+        ],
+        en: [
+            "Tokyo — modern districts, shopping, anime spots, and evening city life.",
+            "Hakone or Fuji area — lake, onsen, ropeway, and a chance to see Mt. Fuji in clear weather.",
+            "Kyoto — Fushimi Inari, Kiyomizu-dera, Gion, and old streets with traditional atmosphere.",
+            "Nara — Todai-ji, the Great Buddha, park areas, and deer walking through the city.",
+            "Osaka — Dotonbori, Namba, and a final stop focused on food, bright signs, and evening walks."
+        ],
+        jp: [
+            "Tokyo — 現代的な街、買い物、アニメスポット、夜の雰囲気を楽しめます。",
+            "HakoneまたはFujiエリア — 湖、温泉、ロープウェイ、晴れた日の富士山を楽しめます。",
+            "Kyoto — Fushimi Inari、Kiyomizu-dera、Gion、古い町並みを見られます。",
+            "Nara — Todai-ji、大仏、公園、街の中で鹿を見ることができます。",
+            "Osaka — Dotonbori、Namba、食べ物、派手な看板、夜の散歩で締めるルートです。"
+        ]
+    },
+    "culture-kyoto-nara": {
+        ru: [
+            "Gion и Pontocho — старые улочки, фонари, чайные дома и вечерняя атмосфера Kyoto.",
+            "Kiyomizu-dera, Sannenzaka и Ninenzaka — храм на холме и красивые традиционные улицы.",
+            "Fushimi Inari — длинный путь через красные ворота torii и прогулка по горе.",
+            "Arashiyama — бамбуковая роща, Tenryu-ji, мост Togetsukyo и спокойная природа.",
+            "Nara — Todai-ji, Kasuga Taisha, Nara Park и олени как часть прогулки."
+        ],
+        en: [
+            "Gion and Pontocho — old lanes, lanterns, tea houses, and evening Kyoto atmosphere.",
+            "Kiyomizu-dera, Sannenzaka, and Ninenzaka — hilltop temple and beautiful traditional streets.",
+            "Fushimi Inari — long path through red torii gates and a mountain walk.",
+            "Arashiyama — bamboo grove, Tenryu-ji, Togetsukyo Bridge, and calmer nature.",
+            "Nara — Todai-ji, Kasuga Taisha, Nara Park, and deer as part of the walk."
+        ],
+        jp: [
+            "GionとPontocho — 古い路地、提灯、お茶屋、夜のKyotoらしい雰囲気があります。",
+            "Kiyomizu-dera、Sannenzaka、Ninenzaka — 丘の上のお寺と伝統的な道を歩けます。",
+            "Fushimi Inari — 赤い鳥居が続く道と山の散歩を楽しめます。",
+            "Arashiyama — 竹林、Tenryu-ji、Togetsukyo Bridge、落ち着いた自然があります。",
+            "Nara — Todai-ji、Kasuga Taisha、Nara Park、鹿を見ながら歩けます。"
+        ]
+    },
+    "food-night": {
+        ru: [
+            "Dotonbori — главный вечерний район Osaka: вывески, толпа, takoyaki и okonomiyaki.",
+            "Kuromon Market и Shinsekai — рынки, простая еда, kushikatsu и более локальная атмосфера.",
+            "Nishiki Market — короткая гастрономическая прогулка в Kyoto: сладости, snacks, matcha и сувениры.",
+            "Pontocho или Gion — узкие вечерние улицы Kyoto, рестораны и красивая атмосфера у реки.",
+            "Tsukiji, Shinjuku и Omoide Yokocho — рыночная еда, izakaya и ночная сторона Tokyo."
+        ],
+        en: [
+            "Dotonbori — Osaka's main evening area: bright signs, crowds, takoyaki, and okonomiyaki.",
+            "Kuromon Market and Shinsekai — market food, kushikatsu, and a more local Osaka feel.",
+            "Nishiki Market — a short Kyoto food walk with sweets, snacks, matcha, and souvenirs.",
+            "Pontocho or Gion — narrow Kyoto evening streets, restaurants, and riverside atmosphere.",
+            "Tsukiji, Shinjuku, and Omoide Yokocho — market food, izakaya, and Tokyo's night side."
+        ],
+        jp: [
+            "Dotonbori — Osakaの夜を感じるエリア。看板、人混み、たこ焼き、お好み焼きがあります。",
+            "Kuromon MarketとShinsekai — 市場の食べ物、串カツ、ローカルなOsakaの雰囲気があります。",
+            "Nishiki Market — Kyotoで甘いもの、軽食、抹茶、お土産を楽しめる短い食べ歩きルートです。",
+            "PontochoまたはGion — 狭い夜の道、レストラン、川沿いの雰囲気を楽しめます。",
+            "Tsukiji、Shinjuku、Omoide Yokocho — 市場の食べ物、居酒屋、Tokyoの夜の雰囲気があります。"
+        ]
+    },
+    "shopping-anime": {
+        ru: [
+            "Shibuya и Harajuku — мода, street fashion, торговые центры и молодёжная культура Tokyo.",
+            "Akihabara — аниме, игры, техника, ретро-магазины и фигурки в одном районе.",
+            "Ikebukuro и Nakano Broadway — магазины аниме, коллекционные товары и более спокойный поиск редкостей.",
+            "Ginza или Omotesando — бренды, универмаги, красивые улицы и более дорогой шопинг.",
+            "Nipponbashi / Den Den Town — версия Akihabara в Osaka: аниме, техника и магазины фигурок."
+        ],
+        en: [
+            "Shibuya and Harajuku — fashion, street style, malls, and Tokyo youth culture.",
+            "Akihabara — anime, games, electronics, retro shops, and figures in one district.",
+            "Ikebukuro and Nakano Broadway — anime shops, collectibles, and a calmer search for rare items.",
+            "Ginza or Omotesando — brands, department stores, stylish streets, and higher-end shopping.",
+            "Nipponbashi / Den Den Town — Osaka's Akihabara-style area for anime, electronics, and figures."
+        ],
+        jp: [
+            "ShibuyaとHarajuku — ファッション、ストリート系、商業施設、Tokyoの若者文化を感じられます。",
+            "Akihabara — アニメ、ゲーム、電気製品、レトロ店、フィギュア店が集まるエリアです。",
+            "IkebukuroとNakano Broadway — アニメショップ、コレクション商品、珍しい物探しに向いています。",
+            "GinzaまたはOmotesando — ブランド、百貨店、きれいな通り、少し高めの買い物エリアです。",
+            "Nipponbashi / Den Den Town — Osaka版Akihabaraのようなエリアで、アニメ、電気製品、フィギュアがあります。"
+        ]
+    },
+    "fuji-onsen-nature": {
+        ru: [
+            "Tokyo — первые дни в городе: парки, современные районы и вечерние улицы без спешки.",
+            "Hakone или Fuji area — онсэн, озеро Ashi, канатная дорога и виды на Fuji при хорошей погоде.",
+            "Kyoto — Fushimi Inari, Kiyomizu-dera и Gion: классическая культурная часть маршрута.",
+            "Arashiyama — бамбуковая роща, река, мост Togetsukyo и более спокойная природа Kyoto.",
+            "Nara — парк, олени, Todai-ji и мягкий финал без перегруза большим городом."
+        ],
+        en: [
+            "Tokyo — first city days with parks, modern districts, and evening streets without rushing.",
+            "Hakone or Fuji area — onsen, Lake Ashi, ropeway, and Fuji views in clear weather.",
+            "Kyoto — Fushimi Inari, Kiyomizu-dera, and Gion as the classic cultural part of the route.",
+            "Arashiyama — bamboo grove, river, Togetsukyo Bridge, and calmer Kyoto nature.",
+            "Nara — park, deer, Todai-ji, and a soft ending without big-city overload."
+        ],
+        jp: [
+            "Tokyo — 最初は公園、現代的な街、夜の通りをゆっくり楽しめます。",
+            "HakoneまたはFujiエリア — 温泉、芦ノ湖、ロープウェイ、晴れた日の富士山を楽しめます。",
+            "Kyoto — Fushimi Inari、Kiyomizu-dera、Gionで定番の文化を見られます。",
+            "Arashiyama — 竹林、川、Togetsukyo Bridge、落ち着いたKyotoの自然があります。",
+            "Nara — 公園、鹿、Todai-jiで、大都市ではない穏やかな締め方ができます。"
+        ]
+    }
+,
+    "tokyo-hakone-slow": {
+        ru: [
+            "Tokyo — Shibuya, Shinjuku и Asakusa дают первое ощущение большого города, неона и традиционных улиц.",
+            "Akihabara или Harajuku — можно выбрать между аниме/техникой и модой/street fashion.",
+            "Hakone — озеро Ashi, канатная дорога, онсэн и спокойный день с шансом увидеть Fuji.",
+            "Odawara — удобная точка пересадки между Tokyo и Hakone.",
+            "Возвращение в Tokyo — хороший момент для последнего шопинга или кафе без спешки."
+        ],
+        en: [
+            "Tokyo — Shibuya, Shinjuku, and Asakusa give the first big-city, neon, and traditional-street feeling.",
+            "Akihabara or Harajuku — choose between anime/tech or fashion/street style.",
+            "Hakone — Lake Ashi, ropeway, onsen, and a calm day with a chance to see Fuji.",
+            "Odawara — a convenient transfer point between Tokyo and Hakone.",
+            "Return to Tokyo — good for last shopping or cafés without rushing."
+        ],
+        jp: [
+            "Tokyo — Shibuya、Shinjuku、Asakusaで大都市、ネオン、伝統的な道を感じられます。",
+            "AkihabaraまたはHarajuku — アニメ・電気か、ファッション・ストリート系を選べます。",
+            "Hakone — 芦ノ湖、ロープウェイ、温泉、Fujiが見えるチャンスがあります。",
+            "Odawara — TokyoとHakoneの間の便利な乗り換えポイントです。",
+            "Tokyoへ戻る — 最後の買い物やカフェをゆっくり楽しめます。"
+        ]
+    },
+    "kansai-short-3": {
+        ru: [
+            "Kyoto — Fushimi Inari и Kiyomizu-dera дают классическую картинку старой Японии.",
+            "Gion или Pontocho — вечерние улочки, фонари и рестораны в традиционной атмосфере.",
+            "Nara — Todai-ji, большой Будда, парк и олени прямо рядом с прогулочным маршрутом.",
+            "Osaka — Dotonbori и Namba дают яркий финал через еду, вывески и вечерний город.",
+            "Osaka Castle — можно добавить, если хочется немного истории без длинной поездки."
+        ],
+        en: [
+            "Kyoto — Fushimi Inari and Kiyomizu-dera give the classic old-Japan image.",
+            "Gion or Pontocho — evening lanes, lanterns, and restaurants in a traditional mood.",
+            "Nara — Todai-ji, the Great Buddha, park, and deer near the walking route.",
+            "Osaka — Dotonbori and Namba give a bright finish with food, signs, and evening city life.",
+            "Osaka Castle — easy to add if you want some history without a long trip."
+        ],
+        jp: [
+            "Kyoto — Fushimi InariとKiyomizu-deraで古い日本らしい景色を見られます。",
+            "GionまたはPontocho — 提灯、夜の路地、伝統的な雰囲気の店があります。",
+            "Nara — Todai-ji、大仏、公園、散歩道の近くに鹿がいます。",
+            "Osaka — DotonboriとNambaで食べ物、看板、夜の街を楽しめます。",
+            "Osaka Castle — 長い移動なしで歴史を少し入れたい時に便利です。"
+        ]
+    },
+    "kanazawa-crafts": {
+        ru: [
+            "Kanazawa — город садов, ремёсел, золота и более спокойной культурной атмосферы.",
+            "Kenrokuen — один из самых красивых садов, хорошо подходит для медленной прогулки утром.",
+            "Higashi Chaya — старый чайный район с деревянными домами и атмосферой geisha district.",
+            "Nagamachi — самурайский квартал с узкими улицами и стенами старых резиденций.",
+            "Kyoto — завершает маршрут храмами, Gion, Fushimi Inari и Arashiyama."
+        ],
+        en: [
+            "Kanazawa — a city of gardens, crafts, gold leaf, and a calmer cultural atmosphere.",
+            "Kenrokuen — one of the most beautiful gardens, good for a slow morning walk.",
+            "Higashi Chaya — old tea district with wooden houses and geisha-district atmosphere.",
+            "Nagamachi — samurai district with narrow lanes and old residence walls.",
+            "Kyoto — finishes the route with temples, Gion, Fushimi Inari, and Arashiyama."
+        ],
+        jp: [
+            "Kanazawa — 庭園、工芸、金箔、落ち着いた文化の雰囲気がある街です。",
+            "Kenrokuen — 美しい庭園で、朝のゆっくりした散歩に向いています。",
+            "Higashi Chaya — 木造の建物と茶屋街の雰囲気を楽しめます。",
+            "Nagamachi — 狭い道と古い屋敷の壁が残る侍地区です。",
+            "Kyoto — お寺、Gion、Fushimi Inari、Arashiyamaで締める流れです。"
+        ]
+    },
+    "west-hiroshima-fukuoka": {
+        ru: [
+            "Osaka — начало через Dotonbori, Namba и уличную еду перед дорогой на запад.",
+            "Hiroshima — Peace Memorial Park, городская история и местный okonomiyaki.",
+            "Miyajima — остров, Itsukushima Shrine, красные ворота в воде и прогулка у моря.",
+            "Fukuoka — Hakata ramen, yatai, Tenjin и более расслабленная атмосфера Kyushu.",
+            "Ohori Park — спокойная прогулка после плотных городских дней."
+        ],
+        en: [
+            "Osaka — start with Dotonbori, Namba, and street food before going west.",
+            "Hiroshima — Peace Memorial Park, city history, and local okonomiyaki.",
+            "Miyajima — island, Itsukushima Shrine, red gate in the water, and seaside walking.",
+            "Fukuoka — Hakata ramen, yatai, Tenjin, and a more relaxed Kyushu atmosphere.",
+            "Ohori Park — a calm walk after busy city days."
+        ],
+        jp: [
+            "Osaka — 西へ行く前にDotonbori、Namba、食べ歩きを楽しめます。",
+            "Hiroshima — Peace Memorial Park、街の歴史、広島のお好み焼きがあります。",
+            "Miyajima — 島、Itsukushima Shrine、水に立つ赤い鳥居、海沿いの散歩を楽しめます。",
+            "Fukuoka — Hakata ramen、屋台、Tenjin、ゆっくりしたKyushuの雰囲気があります。",
+            "Ohori Park — 都会の日の後に落ち着いて散歩できます。"
+        ]
+    },
+    "hokkaido-sapporo-snow": {
+        ru: [
+            "Sapporo — широкие улицы, Odori Park, Susukino и другая северная атмосфера Японии.",
+            "Ramen и seafood — Hokkaido хорошо подходит для еды, особенно зимой и вечером.",
+            "Otaru — канал, старые склады, стеклянные магазины и романтичная вечерняя прогулка.",
+            "Сезонная природа — зимой снег, летом прохлада, осенью спокойные парки.",
+            "New Chitose Airport — удобный вход и выход для короткой поездки на Hokkaido."
+        ],
+        en: [
+            "Sapporo — wide streets, Odori Park, Susukino, and a different northern Japan mood.",
+            "Ramen and seafood — Hokkaido is strong for food, especially in winter and evenings.",
+            "Otaru — canal, old warehouses, glass shops, and a romantic evening walk.",
+            "Seasonal nature — snow in winter, cooler weather in summer, calm parks in autumn.",
+            "New Chitose Airport — convenient entry and exit for a short Hokkaido trip."
+        ],
+        jp: [
+            "Sapporo — 広い道、Odori Park、Susukino、北の日本らしい雰囲気があります。",
+            "Ramenと海鮮 — Hokkaidoは食べ物が強く、冬や夜に特に楽しめます。",
+            "Otaru — 運河、古い倉庫、ガラス店、夜の散歩がきれいです。",
+            "季節の自然 — 冬は雪、夏は涼しさ、秋は落ち着いた公園があります。",
+            "New Chitose Airport — 短いHokkaido旅行の入口と出口として便利です。"
+        ]
+    },
+    "okinawa-island-break": {
+        ru: [
+            "Naha — Kokusai-dori, местная еда, сувениры и первый вечер на острове.",
+            "Shuri — история Ryukyu, культурная часть Okinawa и прогулка без городской спешки.",
+            "Пляжи — море, закат, кафе и отдых от Tokyo/Kyoto/Osaka.",
+            "Север Okinawa — больше природы, океанские виды и спокойный ритм острова.",
+            "Okinawa food — goya champuru, soba, морепродукты и тропические вкусы."
+        ],
+        en: [
+            "Naha — Kokusai-dori, local food, souvenirs, and the first island evening.",
+            "Shuri — Ryukyu history, Okinawa culture, and a walk without city rush.",
+            "Beaches — sea, sunset, cafés, and a break from Tokyo/Kyoto/Osaka.",
+            "Northern Okinawa — more nature, ocean views, and slower island rhythm.",
+            "Okinawa food — goya champuru, soba, seafood, and tropical flavors."
+        ],
+        jp: [
+            "Naha — Kokusai-dori、地元の食べ物、お土産、島の最初の夜があります。",
+            "Shuri — Ryukyuの歴史、Okinawa文化、都会の忙しさがない散歩を楽しめます。",
+            "ビーチ — 海、夕日、カフェ、Tokyo/Kyoto/Osakaから離れた休み。",
+            "Okinawa北部 — 自然、海の景色、ゆっくりした島の時間があります。",
+            "Okinawa food — goya champuru、そば、海鮮、南国の味を楽しめます。"
+        ]
+    },
+    "autumn-gardens": {
+        ru: [
+            "Kanazawa — Kenrokuen, старые районы и спокойная атмосфера сада и ремёсел.",
+            "Kyoto — храмы, Arashiyama, Gion и улицы, которые особенно красивы весной и осенью.",
+            "Philosopher's Path — спокойная прогулка у канала, особенно приятная в сезон.",
+            "Nara — парк, олени, Todai-ji и мягкий переход от Kyoto к природе.",
+            "Osaka или Kyoto в финале — можно выбрать еду и шопинг или ещё один спокойный храмовый день."
+        ],
+        en: [
+            "Kanazawa — Kenrokuen, old districts, and a calm garden-and-crafts atmosphere.",
+            "Kyoto — temples, Arashiyama, Gion, and streets that shine in spring and autumn.",
+            "Philosopher's Path — calm canal walk, especially pleasant in season.",
+            "Nara — park, deer, Todai-ji, and a soft transition from Kyoto to nature.",
+            "Osaka or Kyoto finish — choose food/shopping or one more calm temple day."
+        ],
+        jp: [
+            "Kanazawa — Kenrokuen、古い地区、庭園と工芸の落ち着いた雰囲気があります。",
+            "Kyoto — お寺、Arashiyama、Gion、春と秋に特にきれいな道があります。",
+            "Philosopher's Path — 季節に合う静かな川沿いの散歩道です。",
+            "Nara — 公園、鹿、Todai-ji、Kyotoから自然へゆっくり移る感じがあります。",
+            "最後はOsakaまたはKyoto — 食事と買い物か、もう一つ静かなお寺の日を選べます。"
+        ]
+    },
+    "grand-japan-14": {
+        ru: [
+            "Tokyo — современная Япония: Shibuya, Shinjuku, Asakusa, Akihabara и вечерний город.",
+            "Hakone/Fuji — природа, онсэн, озеро и шанс увидеть Fuji между Tokyo и Kansai.",
+            "Kyoto и Nara — храмы, старые улицы, Arashiyama, Fushimi Inari, Todai-ji и олени.",
+            "Osaka — еда, Dotonbori, Namba и яркий городской контраст после храмов.",
+            "Hiroshima, Miyajima и Fukuoka — история, островное святилище, ramen, yatai и запад Японии."
+        ],
+        en: [
+            "Tokyo — modern Japan: Shibuya, Shinjuku, Asakusa, Akihabara, and evening city life.",
+            "Hakone/Fuji — nature, onsen, lake, and a chance to see Fuji between Tokyo and Kansai.",
+            "Kyoto and Nara — temples, old streets, Arashiyama, Fushimi Inari, Todai-ji, and deer.",
+            "Osaka — food, Dotonbori, Namba, and a bright city contrast after temples.",
+            "Hiroshima, Miyajima, and Fukuoka — history, island shrine, ramen, yatai, and western Japan."
+        ],
+        jp: [
+            "Tokyo — Shibuya、Shinjuku、Asakusa、Akihabara、夜の都会を楽しめます。",
+            "Hakone/Fuji — Tokyoと関西の間で自然、温泉、湖、Fujiが見えるチャンスがあります。",
+            "KyotoとNara — お寺、古い町並み、Arashiyama、Fushimi Inari、Todai-ji、鹿があります。",
+            "Osaka — 食べ物、Dotonbori、Namba、お寺の後の明るい都会の対比を楽しめます。",
+            "Hiroshima、Miyajima、Fukuoka — 歴史、島の神社、ramen、屋台、西日本を見られます。"
+        ]
+    }
+
+},
+  cityPlaces: {
+    tokyo: [
+        {
+            name: "Shibuya",
+            lat: 35.6595,
+            lng: 139.7005,
+            rating: 5,
+            tags: {
+                ru: ["Перекрёсток", "Город", "Ночь"],
+                en: ["Crossing", "City", "Night"],
+                jp: ["交差点", "都会", "夜"]
+            },
+            description: {
+                ru: "Знаменитый перекрёсток, магазины, кафе и энергия большого города. Хорошо для первого впечатления от Tokyo.",
+                en: "Famous crossing, shops, cafés, and big-city energy. Great for a first Tokyo impression.",
+                jp: "有名なスクランブル交差点、店、カフェ、大都市の雰囲気を楽しめます。"
+            }
+        },
+        {
+            name: "Shinjuku",
+            lat: 35.6896,
+            lng: 139.7006,
+            rating: 5,
+            tags: {
+                ru: ["Ночь", "Еда", "Небоскрёбы"],
+                en: ["Night", "Food", "Skyscrapers"],
+                jp: ["夜", "食べ物", "高層ビル"]
+            },
+            description: {
+                ru: "Ночные улицы, небоскрёбы, рестораны и сильная городская атмосфера. Особенно красиво вечером.",
+                en: "Night streets, skyscrapers, restaurants, and a strong urban atmosphere. Especially good in the evening.",
+                jp: "夜の街、高層ビル、レストラン、都会の雰囲気を楽しめます。夜が特におすすめです。"
+            }
+        },
+        {
+            name: "Asakusa / Senso-ji",
+            lat: 35.7148,
+            lng: 139.7967,
+            rating: 5,
+            tags: {
+                ru: ["Храм", "Традиции", "Сувениры"],
+                en: ["Temple", "Tradition", "Souvenirs"],
+                jp: ["お寺", "伝統", "お土産"]
+            },
+            description: {
+                ru: "Senso-ji, Nakamise-dori и традиционная атмосфера Tokyo. Хорошо для первого дня.",
+                en: "Senso-ji, Nakamise-dori, and traditional Tokyo atmosphere. Good for the first day.",
+                jp: "浅草寺、仲見世通り、東京の伝統的な雰囲気を楽しめます。"
+            }
+        },
+        {
+            name: "Akihabara",
+            lat: 35.6984,
+            lng: 139.7730,
+            rating: 4,
+            tags: {
+                ru: ["Аниме", "Игры", "Техника"],
+                en: ["Anime", "Games", "Tech"],
+                jp: ["アニメ", "ゲーム", "電気"]
+            },
+            description: {
+                ru: "Район аниме, игр, техники и магазинов. Особенно интересно фанатам японской поп-культуры.",
+                en: "Anime, games, electronics, and shops. Especially interesting for Japanese pop-culture fans.",
+                jp: "アニメ、ゲーム、電気製品、店が多いエリアです。"
+            }
+        },
+        {
+            name: "Harajuku / Meiji Jingu",
+            lat: 35.6764,
+            lng: 139.6993,
+            rating: 5,
+            tags: {
+                ru: ["Молодёжь", "Святилище", "Мода"],
+                en: ["Youth culture", "Shrine", "Fashion"],
+                jp: ["若者文化", "神社", "ファッション"]
+            },
+            description: {
+                ru: "Контраст Tokyo: рядом шумная Takeshita Street, модный Omotesando и спокойный лес Meiji Jingu.",
+                en: "A Tokyo contrast: busy Takeshita Street, stylish Omotesando, and the calm forest of Meiji Jingu.",
+                jp: "竹下通り、表参道、明治神宮の森が近くにあり、東京の違う面を楽しめます。"
+            }
+        },
+        {
+            name: "Ueno Park / Ameyoko",
+            lat: 35.7148,
+            lng: 139.7745,
+            rating: 4,
+            tags: {
+                ru: ["Парк", "Музеи", "Улица еды"],
+                en: ["Park", "Museums", "Food street"],
+                jp: ["公園", "博物館", "食べ歩き"]
+            },
+            description: {
+                ru: "Парк, музеи, сакура весной и Ameyoko рядом. Хорошее место для прогулки и недорогой еды.",
+                en: "Park, museums, cherry blossoms in spring, and Ameyoko nearby. Good for walking and cheap food.",
+                jp: "公園、博物館、春の桜、アメ横を楽しめます。散歩と安い食べ物におすすめです。"
+            }
+        },
+        {
+            name: "Ginza / Tsukiji Outer Market",
+            lat: 35.6696,
+            lng: 139.7707,
+            rating: 4,
+            tags: {
+                ru: ["Шопинг", "Еда", "Рынок"],
+                en: ["Shopping", "Food", "Market"],
+                jp: ["買い物", "食べ物", "市場"]
+            },
+            description: {
+                ru: "Ginza — дорогой шопинг и красивые улицы, Tsukiji — еда, морепродукты и рынок.",
+                en: "Ginza has luxury shopping and stylish streets; Tsukiji has food, seafood, and market atmosphere.",
+                jp: "銀座は高級な買い物、築地は食べ物と市場の雰囲気を楽しめます。"
+            }
+        },
+        {
+            name: "Yanaka / Nezu",
+            lat: 35.7241,
+            lng: 139.7669,
+            rating: 4,
+            tags: {
+                ru: ["Старый Tokyo", "Тихо", "Прогулка"],
+                en: ["Old Tokyo", "Quiet", "Walk"],
+                jp: ["古い東京", "静か", "散歩"]
+            },
+            description: {
+                ru: "Более спокойный старый Tokyo: маленькие улицы, храмы, кошки, кафе и менее туристическая атмосфера.",
+                en: "A calmer old Tokyo area: small streets, temples, cats, cafés, and a less touristy atmosphere.",
+                jp: "古い東京の雰囲気がある静かなエリアです。小さい道、お寺、カフェがあります。"
+            }
+        },
+        {
+            name: "Roppongi / Tokyo City View",
+            lat: 35.6605,
+            lng: 139.7292,
+            rating: 4,
+            tags: {
+                ru: ["Вид", "Ночь", "Музеи"],
+                en: ["View", "Night", "Museums"],
+                jp: ["景色", "夜", "美術館"]
+            },
+            description: {
+                ru: "Ночные виды, музеи, рестораны и более взрослая городская атмосфера.",
+                en: "Night views, museums, restaurants, and a more grown-up city atmosphere.",
+                jp: "夜景、美術館、レストラン、大人っぽい都会の雰囲気を楽しめます。"
+            }
+        },
+        {
+            name: "Tokyo Skytree / Solamachi",
+            lat: 35.7101,
+            lng: 139.8107,
+            rating: 4,
+            tags: {
+                ru: ["Башня", "Вид", "Магазины"],
+                en: ["Tower", "View", "Shopping"],
+                jp: ["タワー", "景色", "買い物"]
+            },
+            description: {
+                ru: "Высокая башня, вид на Tokyo и большой торговый комплекс Solamachi.",
+                en: "A tall tower, views over Tokyo, and the large Solamachi shopping complex.",
+                jp: "高いタワー、東京の景色、大きな商業施設ソラマチを楽しめます。"
+            }
+        },
+        {
+            name: "Odaiba",
+            lat: 35.6249,
+            lng: 139.7756,
+            rating: 4,
+            tags: {
+                ru: ["Залив", "Виды", "Развлечения"],
+                en: ["Bay", "Views", "Entertainment"],
+                jp: ["湾", "景色", "遊び"]
+            },
+            description: {
+                ru: "Район у залива с видами, торговыми центрами и спокойной прогулкой вечером.",
+                en: "A bay area with views, malls, and a calm evening walk.",
+                jp: "湾の景色、ショッピングモール、夜の散歩を楽しめるエリアです。"
+            }
+        }
+    ],
+
+    kyoto: [
+        {
+            name: "Arashiyama",
+            lat: 35.0094,
+            lng: 135.6668,
+            rating: 5,
+            tags: {
+                ru: ["Бамбук", "Река", "Классика"],
+                en: ["Bamboo", "River", "Classic"],
+                jp: ["竹林", "川", "定番"]
+            },
+            description: {
+                ru: "Бамбуковый лес, мост Togetsukyo, река и прогулки. Очень красиво, но лучше приходить рано утром.",
+                en: "Bamboo forest, Togetsukyo Bridge, river, and walks. Very beautiful, but better early in the morning.",
+                jp: "竹林、渡月橋、川、散歩を楽しめます。とてもきれいですが、朝早く行くのがおすすめです。"
+            }
+        },
+        {
+            name: "Fushimi Inari Taisha",
+            lat: 34.9671,
+            lng: 135.7727,
+            rating: 5,
+            tags: {
+                ru: ["Тории", "Хайкинг", "Фото"],
+                en: ["Torii gates", "Hiking", "Photo"],
+                jp: ["鳥居", "ハイキング", "写真"]
+            },
+            description: {
+                ru: "Тысячи красных ворот torii и подъём на гору. Чем выше поднимаешься, тем меньше людей.",
+                en: "Thousands of red torii gates and a mountain walk. The higher you go, the fewer people you meet.",
+                jp: "赤い鳥居が続く有名な神社です。上に行くほど人が少なくなります。"
+            }
+        },
+        {
+            name: "Kiyomizu-dera",
+            lat: 34.9949,
+            lng: 135.7850,
+            rating: 5,
+            tags: {
+                ru: ["Храм", "Виды", "Старые улицы"],
+                en: ["Temple", "Views", "Old streets"],
+                jp: ["お寺", "景色", "古い道"]
+            },
+            description: {
+                ru: "Один из символов Kyoto. Красивые виды, храмовая атмосфера и улицы Sannenzaka/Ninenzaka рядом.",
+                en: "One of Kyoto’s symbols. Beautiful views, temple atmosphere, and Sannenzaka/Ninenzaka nearby.",
+                jp: "京都を代表するお寺です。景色がきれいで、近くに三年坂・二年坂があります。"
+            }
+        },
+        {
+            name: "Gion / Hanamikoji",
+            lat: 35.0037,
+            lng: 135.7750,
+            rating: 4,
+            tags: {
+                ru: ["Старый район", "Вечер", "Атмосфера"],
+                en: ["Old district", "Evening", "Atmosphere"],
+                jp: ["古い町", "夜", "雰囲気"]
+            },
+            description: {
+                ru: "Старые улицы, чайные дома и вечерняя атмосфера Kyoto. Хорошо для прогулки, но нужно уважать местные правила.",
+                en: "Old streets, tea houses, and evening Kyoto atmosphere. Good for a walk, but respect local rules.",
+                jp: "古い町並みと京都らしい夜の雰囲気があります。マナーを守って歩く場所です。"
+            }
+        },
+        {
+            name: "Kinkaku-ji",
+            lat: 35.0394,
+            lng: 135.7292,
+            rating: 5,
+            tags: {
+                ru: ["Золотой храм", "Фото", "Классика"],
+                en: ["Golden temple", "Photo", "Classic"],
+                jp: ["金閣寺", "写真", "定番"]
+            },
+            description: {
+                ru: "Знаменитый золотой храм. Место очень популярное, поэтому лучше идти утром или в будний день.",
+                en: "The famous Golden Pavilion. Very popular, so morning or weekdays are better.",
+                jp: "有名な金閣寺です。人気が高いので、朝や平日に行くのがおすすめです。"
+            }
+        },
+        {
+            name: "Ginkaku-ji / Philosopher's Path",
+            lat: 35.0270,
+            lng: 135.7982,
+            rating: 5,
+            tags: {
+                ru: ["Прогулка", "Сакура", "Тихо"],
+                en: ["Walk", "Sakura", "Quiet"],
+                jp: ["散歩", "桜", "静か"]
+            },
+            description: {
+                ru: "Красивый маршрут для спокойной прогулки, особенно весной во время сакуры.",
+                en: "A beautiful walking route, especially in spring during cherry blossom season.",
+                jp: "哲学の道と銀閣寺のエリアです。春の桜の時期に特にきれいです。"
+            }
+        },
+        {
+            name: "Nanzen-ji",
+            lat: 35.0117,
+            lng: 135.7937,
+            rating: 4,
+            tags: {
+                ru: ["Храм", "Акведук", "Спокойно"],
+                en: ["Temple", "Aqueduct", "Calm"],
+                jp: ["お寺", "水路閣", "静か"]
+            },
+            description: {
+                ru: "Храмовый комплекс с красивой атмосферой и старым кирпичным акведуком.",
+                en: "A temple complex with a beautiful atmosphere and an old brick aqueduct.",
+                jp: "静かな雰囲気とレンガの水路閣があるお寺です。"
+            }
+        },
+        {
+            name: "Nishiki Market",
+            lat: 35.0050,
+            lng: 135.7647,
+            rating: 4,
+            tags: {
+                ru: ["Еда", "Рынок", "Центр"],
+                en: ["Food", "Market", "Center"],
+                jp: ["食べ物", "市場", "中心"]
+            },
+            description: {
+                ru: "Крытый рынок в центре Kyoto. Хорошо для перекуса, сувениров и знакомства с местной едой.",
+                en: "A covered market in central Kyoto. Good for snacks, souvenirs, and local food.",
+                jp: "京都の中心にある市場です。食べ歩きやお土産におすすめです。"
+            }
+        },
+        {
+            name: "Kurama / Kibune",
+            lat: 35.1176,
+            lng: 135.7709,
+            rating: 5,
+            tags: {
+                ru: ["Горы", "Хайкинг", "Тише"],
+                en: ["Mountains", "Hiking", "Quieter"],
+                jp: ["山", "ハイキング", "静か"]
+            },
+            description: {
+                ru: "Горы к северу от Kyoto, храмы, лес и более спокойная атмосфера. Хорошо для хайкинга.",
+                en: "Mountains north of Kyoto, temples, forest, and a calmer atmosphere. Good for hiking.",
+                jp: "京都の北にある山のエリアです。お寺、森、ハイキングを楽しめます。"
+            }
+        },
+        {
+            name: "Ohara / Sanzen-in",
+            lat: 35.1199,
+            lng: 135.8349,
+            rating: 5,
+            tags: {
+                ru: ["Тихо", "Сад", "Север Kyoto"],
+                en: ["Quiet", "Garden", "North Kyoto"],
+                jp: ["静か", "庭園", "京都北部"]
+            },
+            description: {
+                ru: "Спокойный район за городом, сад Sanzen-in и очень мягкая атмосфера Kyoto без толп.",
+                en: "A calm area outside the city center, Sanzen-in garden, and a soft Kyoto atmosphere without huge crowds.",
+                jp: "市内中心部から少し離れた静かな場所です。三千院と庭園がきれいです。"
+            }
+        }
+    ],
+
+    osaka: [
+        {
+            name: "Dotonbori",
+            lat: 34.6687,
+            lng: 135.5019,
+            rating: 5,
+            tags: {
+                ru: ["Еда", "Ночь", "Фото"],
+                en: ["Food", "Night", "Photo"],
+                jp: ["食べ物", "夜", "写真"]
+            },
+            description: {
+                ru: "Самый узнаваемый район Osaka: вывески, еда, толпы и ночная атмосфера.",
+                en: "Osaka’s most recognizable area: signs, food, crowds, and night atmosphere.",
+                jp: "大阪らしい看板、食べ物、人の多さ、夜の雰囲気を楽しめます。"
+            }
+        },
+        {
+            name: "Osaka Castle",
+            lat: 34.6873,
+            lng: 135.5262,
+            rating: 4,
+            tags: {
+                ru: ["Замок", "История", "Парк"],
+                en: ["Castle", "History", "Park"],
+                jp: ["城", "歴史", "公園"]
+            },
+            description: {
+                ru: "Замок и большой парк вокруг. Хорошее место для прогулки и фото.",
+                en: "A castle with a large park around it. Good for walking and photos.",
+                jp: "大阪城と大きな公園があります。散歩や写真におすすめです。"
+            }
+        },
+        {
+            name: "Shinsekai",
+            lat: 34.6525,
+            lng: 135.5063,
+            rating: 4,
+            tags: {
+                ru: ["Ретро", "Еда", "Tsutenkaku"],
+                en: ["Retro", "Food", "Tsutenkaku"],
+                jp: ["レトロ", "食べ物", "通天閣"]
+            },
+            description: {
+                ru: "Ретро-район с Tsutenkaku, kushikatsu и очень осакской атмосферой.",
+                en: "A retro area with Tsutenkaku, kushikatsu, and a very Osaka atmosphere.",
+                jp: "通天閣、串カツ、レトロな大阪の雰囲気を楽しめます。"
+            }
+        },
+        {
+            name: "Universal Studios Japan",
+            lat: 34.6654,
+            lng: 135.4323,
+            rating: 5,
+            tags: {
+                ru: ["Парк", "Развлечения", "Mario"],
+                en: ["Theme park", "Fun", "Mario"],
+                jp: ["テーマパーク", "遊び", "マリオ"]
+            },
+            description: {
+                ru: "Большой парк развлечений. Лучше покупать билеты заранее и приходить рано.",
+                en: "A major theme park. Better to buy tickets in advance and arrive early.",
+                jp: "大きなテーマパークです。事前にチケットを買って、早めに行くのがおすすめです。"
+            }
+        },
+        {
+            name: "Umeda Sky Building",
+            lat: 34.7054,
+            lng: 135.4896,
+            rating: 4,
+            tags: {
+                ru: ["Вид", "Небоскрёб", "Вечер"],
+                en: ["View", "Skyscraper", "Evening"],
+                jp: ["景色", "高層ビル", "夜"]
+            },
+            description: {
+                ru: "Хорошая точка для вида на Osaka, особенно вечером или на закате.",
+                en: "A good viewpoint over Osaka, especially in the evening or at sunset.",
+                jp: "大阪の景色を楽しめる場所です。夕方や夜が特におすすめです。"
+            }
+        },
+        {
+            name: "Kuromon Market",
+            lat: 34.6650,
+            lng: 135.5063,
+            rating: 4,
+            tags: {
+                ru: ["Еда", "Рынок", "Центр"],
+                en: ["Food", "Market", "Center"],
+                jp: ["食べ物", "市場", "中心"]
+            },
+            description: {
+                ru: "Популярный рынок с едой и морепродуктами. Удобно рядом с Namba.",
+                en: "A popular food market with seafood and snacks. Convenient near Namba.",
+                jp: "食べ物と海鮮が多い市場です。なんばから行きやすいです。"
+            }
+        },
+        {
+            name: "Osaka Aquarium Kaiyukan",
+            lat: 34.6545,
+            lng: 135.4289,
+            rating: 5,
+            tags: {
+                ru: ["Аквариум", "Семья", "Залив"],
+                en: ["Aquarium", "Family", "Bay"],
+                jp: ["水族館", "家族", "湾"]
+            },
+            description: {
+                ru: "Один из самых известных аквариумов Японии. Хорошо подходит на дождливый день.",
+                en: "One of Japan’s best-known aquariums. Good for a rainy day.",
+                jp: "日本で有名な水族館の一つです。雨の日にもおすすめです。"
+            }
+        },
+        {
+            name: "Minoo Park",
+            lat: 34.8483,
+            lng: 135.4717,
+            rating: 5,
+            tags: {
+                ru: ["Природа", "Водопад", "Осень"],
+                en: ["Nature", "Waterfall", "Autumn"],
+                jp: ["自然", "滝", "秋"]
+            },
+            description: {
+                ru: "Лесной парк на севере Osaka с водопадом. Особенно красиво осенью.",
+                en: "A forest park north of Osaka with a waterfall. Especially beautiful in autumn.",
+                jp: "大阪北部の自然公園です。滝があり、秋に特にきれいです。"
+            }
+        }
+    ],
+
+    nara: [
+        {
+            name: "Nara Park",
+            lat: 34.6850,
+            lng: 135.8430,
+            rating: 5,
+            tags: {
+                ru: ["Олени", "Парк", "Прогулка"],
+                en: ["Deer", "Park", "Walk"],
+                jp: ["鹿", "公園", "散歩"]
+            },
+            description: {
+                ru: "Главное место для прогулки среди оленей. Красиво, спокойно и удобно для первого визита.",
+                en: "The main place to walk among deer. Beautiful, calm, and easy for a first visit.",
+                jp: "鹿と一緒に歩ける有名な公園です。初めての奈良におすすめです。"
+            }
+        },
+        {
+            name: "Todai-ji",
+            lat: 34.6890,
+            lng: 135.8398,
+            rating: 5,
+            tags: {
+                ru: ["Храм", "Будда", "История"],
+                en: ["Temple", "Buddha", "History"],
+                jp: ["お寺", "大仏", "歴史"]
+            },
+            description: {
+                ru: "Огромный храм с большой статуей Будды. Одно из самых сильных мест в Nara.",
+                en: "A huge temple with a large Buddha statue. One of Nara’s strongest places.",
+                jp: "大きな大仏がある有名なお寺です。奈良で特に印象に残る場所です。"
+            }
+        },
+        {
+            name: "Kasuga Taisha",
+            lat: 34.6814,
+            lng: 135.8486,
+            rating: 4,
+            tags: {
+                ru: ["Фонари", "Святилище", "Лес"],
+                en: ["Lanterns", "Shrine", "Forest"],
+                jp: ["灯籠", "神社", "森"]
+            },
+            description: {
+                ru: "Святилище с множеством каменных фонарей и лесной атмосферой.",
+                en: "A shrine with many stone lanterns and a forest atmosphere.",
+                jp: "たくさんの灯籠と森の雰囲気がある神社です。"
+            }
+        },
+        {
+            name: "Kofuku-ji",
+            lat: 34.6820,
+            lng: 135.8328,
+            rating: 4,
+            tags: {
+                ru: ["Пагода", "Центр", "История"],
+                en: ["Pagoda", "Center", "History"],
+                jp: ["五重塔", "中心", "歴史"]
+            },
+            description: {
+                ru: "Храмовый комплекс рядом с центром Nara. Хорошо заходит по пути к парку.",
+                en: "A temple complex near central Nara. Easy to visit on the way to the park.",
+                jp: "奈良中心部に近いお寺です。奈良公園へ行く途中に寄りやすいです。"
+            }
+        },
+        {
+            name: "Isuien Garden",
+            lat: 34.6875,
+            lng: 135.8377,
+            rating: 4,
+            tags: {
+                ru: ["Сад", "Тихо", "Красиво"],
+                en: ["Garden", "Quiet", "Beautiful"],
+                jp: ["庭園", "静か", "きれい"]
+            },
+            description: {
+                ru: "Красивый сад рядом с главными достопримечательностями. Хорошо для спокойной паузы.",
+                en: "A beautiful garden near the main sights. Good for a calm break.",
+                jp: "有名な観光地の近くにあるきれいな庭園です。静かに休めます。"
+            }
+        },
+        {
+            name: "Mount Wakakusa",
+            lat: 34.6911,
+            lng: 135.8544,
+            rating: 5,
+            tags: {
+                ru: ["Вид", "Природа", "Закат"],
+                en: ["View", "Nature", "Sunset"],
+                jp: ["景色", "自然", "夕日"]
+            },
+            description: {
+                ru: "Невысокая гора с видом на Nara. Хорошо для прогулки и заката.",
+                en: "A low mountain with a view over Nara. Good for a walk and sunset.",
+                jp: "奈良を見渡せる低い山です。散歩や夕日におすすめです。"
+            }
+        }
+    ],
+
+    kanazawa: [
+        {
+            name: "Kenrokuen",
+            lat: 36.5621,
+            lng: 136.6625,
+            rating: 5,
+            tags: {
+                ru: ["Сад", "Сезоны", "Классика"],
+                en: ["Garden", "Seasons", "Classic"],
+                jp: ["庭園", "季節", "定番"]
+            },
+            description: {
+                ru: "Один из самых известных садов Японии. Красив почти в любое время года.",
+                en: "One of Japan’s most famous gardens. Beautiful in almost every season.",
+                jp: "日本で有名な庭園の一つです。どの季節でもきれいです。"
+            }
+        },
+        {
+            name: "Higashi Chaya District",
+            lat: 36.5721,
+            lng: 136.6669,
+            rating: 4,
+            tags: {
+                ru: ["Старый район", "Чайные дома", "Фото"],
+                en: ["Old district", "Tea houses", "Photo"],
+                jp: ["古い町", "茶屋", "写真"]
+            },
+            description: {
+                ru: "Старый чайный район с красивыми улицами и спокойной атмосферой.",
+                en: "An old tea district with beautiful streets and a calm atmosphere.",
+                jp: "古い茶屋街で、きれいな町並みと落ち着いた雰囲気があります。"
+            }
+        },
+        {
+            name: "Nagamachi Samurai District",
+            lat: 36.5651,
+            lng: 136.6525,
+            rating: 4,
+            tags: {
+                ru: ["Самураи", "История", "Прогулка"],
+                en: ["Samurai", "History", "Walk"],
+                jp: ["侍", "歴史", "散歩"]
+            },
+            description: {
+                ru: "Район самурайских домов и узких улиц. Хорошо дополняет Kenrokuen.",
+                en: "A district of samurai houses and narrow streets. A good addition to Kenrokuen.",
+                jp: "侍の家と細い道があるエリアです。兼六園と一緒に行きやすいです。"
+            }
+        },
+        {
+            name: "21st Century Museum",
+            lat: 36.5606,
+            lng: 136.6582,
+            rating: 4,
+            tags: {
+                ru: ["Музей", "Современное", "Дизайн"],
+                en: ["Museum", "Modern", "Design"],
+                jp: ["美術館", "現代", "デザイン"]
+            },
+            description: {
+                ru: "Современный музей в центре Kanazawa. Хорошо сочетать с Kenrokuen и замком.",
+                en: "A modern museum in central Kanazawa. Good to combine with Kenrokuen and the castle.",
+                jp: "金沢中心部にある現代美術館です。兼六園や城公園と一緒に行きやすいです。"
+            }
+        },
+        {
+            name: "Omicho Market",
+            lat: 36.5710,
+            lng: 136.6557,
+            rating: 4,
+            tags: {
+                ru: ["Рынок", "Морепродукты", "Еда"],
+                en: ["Market", "Seafood", "Food"],
+                jp: ["市場", "海鮮", "食べ物"]
+            },
+            description: {
+                ru: "Рынок с морепродуктами и местной едой. Хорошо для обеда.",
+                en: "A market with seafood and local food. Good for lunch.",
+                jp: "海鮮と地元の食べ物が楽しめる市場です。昼ご飯におすすめです。"
+            }
+        },
+        {
+            name: "Kanazawa Castle Park",
+            lat: 36.5663,
+            lng: 136.6598,
+            rating: 4,
+            tags: {
+                ru: ["Замок", "Парк", "Прогулка"],
+                en: ["Castle", "Park", "Walk"],
+                jp: ["城", "公園", "散歩"]
+            },
+            description: {
+                ru: "Большой парк рядом с Kenrokuen. Удобная и красивая прогулка.",
+                en: "A large park next to Kenrokuen. Convenient and beautiful for a walk.",
+                jp: "兼六園の近くにある大きな公園です。散歩におすすめです。"
+            }
+        }
+    ],
+
+    hakone: [
+        {
+            name: "Lake Ashi",
+            lat: 35.2056,
+            lng: 139.0256,
+            rating: 5,
+            tags: {
+                ru: ["Озеро", "Фудзи", "Виды"],
+                en: ["Lake", "Mt. Fuji", "Views"],
+                jp: ["湖", "富士山", "景色"]
+            },
+            description: {
+                ru: "Озеро с видами на Fuji в ясную погоду. Хорошо сочетается с канатной дорогой.",
+                en: "A lake with Mt. Fuji views in clear weather. Good with the ropeway route.",
+                jp: "天気が良いと富士山が見える湖です。ロープウェイと一緒に楽しめます。"
+            }
+        },
+        {
+            name: "Hakone Ropeway",
+            lat: 35.2467,
+            lng: 139.0019,
+            rating: 4,
+            tags: {
+                ru: ["Канатка", "Горы", "Виды"],
+                en: ["Ropeway", "Mountains", "Views"],
+                jp: ["ロープウェイ", "山", "景色"]
+            },
+            description: {
+                ru: "Канатная дорога с горными видами и ощущением небольшой поездки-приключения.",
+                en: "A ropeway with mountain views and a small adventure feeling.",
+                jp: "山の景色を楽しめるロープウェイです。少し冒険感があります。"
+            }
+        },
+        {
+            name: "Hakone Onsen",
+            lat: 35.2324,
+            lng: 139.1069,
+            rating: 5,
+            tags: {
+                ru: ["Онсэн", "Релакс", "Ночь"],
+                en: ["Onsen", "Relax", "Stay"],
+                jp: ["温泉", "リラックス", "宿泊"]
+            },
+            description: {
+                ru: "Hakone — один из классических вариантов для ночёвки в рёкане и отдыха в онсэне.",
+                en: "Hakone is a classic place for staying in a ryokan and relaxing in an onsen.",
+                jp: "箱根は旅館に泊まって温泉でゆっくりする定番の場所です。"
+            }
+        },
+        {
+            name: "Owakudani",
+            lat: 35.2443,
+            lng: 139.0209,
+            rating: 5,
+            tags: {
+                ru: ["Вулкан", "Виды", "Фудзи"],
+                en: ["Volcanic", "Views", "Mt. Fuji"],
+                jp: ["火山", "景色", "富士山"]
+            },
+            description: {
+                ru: "Вулканическая зона с паром, запахом серы и видами на Fuji в хорошую погоду.",
+                en: "A volcanic area with steam, sulfur smell, and Mt. Fuji views in good weather.",
+                jp: "火山のエリアです。煙、硫黄の匂い、天気が良ければ富士山を楽しめます。"
+            }
+        },
+        {
+            name: "Hakone Open-Air Museum",
+            lat: 35.2447,
+            lng: 139.0526,
+            rating: 4,
+            tags: {
+                ru: ["Музей", "Искусство", "Прогулка"],
+                en: ["Museum", "Art", "Walk"],
+                jp: ["美術館", "アート", "散歩"]
+            },
+            description: {
+                ru: "Музей под открытым небом с искусством и красивым пространством для прогулки.",
+                en: "An open-air museum with art and a beautiful space for walking.",
+                jp: "屋外でアートを楽しめる美術館です。散歩にもおすすめです。"
+            }
+        },
+        {
+            name: "Hakone Shrine",
+            lat: 35.2049,
+            lng: 139.0256,
+            rating: 4,
+            tags: {
+                ru: ["Святилище", "Озеро", "Тории"],
+                en: ["Shrine", "Lake", "Torii"],
+                jp: ["神社", "湖", "鳥居"]
+            },
+            description: {
+                ru: "Святилище у озера Ashi с известными воротами torii у воды.",
+                en: "A shrine by Lake Ashi with famous torii gates near the water.",
+                jp: "芦ノ湖の近くにある神社です。湖の鳥居が有名です。"
+            }
+        }
+    ],
+
+    hiroshima: [
+        {
+            name: "Peace Memorial Park",
+            lat: 34.3929,
+            lng: 132.4524,
+            rating: 5,
+            tags: {
+                ru: ["История", "Память", "Музей"],
+                en: ["History", "Memory", "Museum"],
+                jp: ["歴史", "平和", "資料館"]
+            },
+            description: {
+                ru: "Важное историческое место. Лучше идти спокойно и выделить достаточно времени.",
+                en: "An important historical place. Go calmly and give yourself enough time.",
+                jp: "大切な歴史の場所です。落ち着いて、時間に余裕を持って行くのがおすすめです。"
+            }
+        },
+        {
+            name: "Miyajima / Itsukushima Shrine",
+            lat: 34.2959,
+            lng: 132.3198,
+            rating: 5,
+            tags: {
+                ru: ["Остров", "Тории", "Олени"],
+                en: ["Island", "Torii", "Deer"],
+                jp: ["島", "鳥居", "鹿"]
+            },
+            description: {
+                ru: "Остров с известными воротами torii в воде, оленями и красивыми видами.",
+                en: "An island with the famous torii gate in the water, deer, and beautiful views.",
+                jp: "海の中の鳥居、鹿、きれいな景色を楽しめる島です。"
+            }
+        },
+        {
+            name: "Hiroshima Castle",
+            lat: 34.4027,
+            lng: 132.4594,
+            rating: 4,
+            tags: {
+                ru: ["Замок", "История", "Прогулка"],
+                en: ["Castle", "History", "Walk"],
+                jp: ["城", "歴史", "散歩"]
+            },
+            description: {
+                ru: "Хорошее место для спокойной прогулки и дополнения к историческому маршруту.",
+                en: "A good place for a calm walk and a nice addition to the historical route.",
+                jp: "落ち着いて散歩できる場所で、歴史ルートに追加しやすいです。"
+            }
+        },
+        {
+            name: "Shukkeien Garden",
+            lat: 34.4006,
+            lng: 132.4679,
+            rating: 4,
+            tags: {
+                ru: ["Сад", "Тихо", "Центр"],
+                en: ["Garden", "Quiet", "Center"],
+                jp: ["庭園", "静か", "中心"]
+            },
+            description: {
+                ru: "Красивый сад недалеко от центра. Хорошо для спокойной паузы после исторических мест.",
+                en: "A beautiful garden near the center. Good for a calm break after historical sites.",
+                jp: "中心部に近いきれいな庭園です。歴史の場所を見た後の休憩におすすめです。"
+            }
+        },
+        {
+            name: "Okonomimura",
+            lat: 34.3906,
+            lng: 132.4620,
+            rating: 4,
+            tags: {
+                ru: ["Еда", "Окономияки", "Вечер"],
+                en: ["Food", "Okonomiyaki", "Evening"],
+                jp: ["食べ物", "お好み焼き", "夜"]
+            },
+            description: {
+                ru: "Место с большим выбором Hiroshima-style okonomiyaki. Хорошо для ужина.",
+                en: "A place with many Hiroshima-style okonomiyaki shops. Good for dinner.",
+                jp: "広島風お好み焼きの店が多い場所です。夕食におすすめです。"
+            }
+        },
+        {
+            name: "Mount Misen",
+            lat: 34.2797,
+            lng: 132.3190,
+            rating: 5,
+            tags: {
+                ru: ["Гора", "Вид", "Миядзима"],
+                en: ["Mountain", "View", "Miyajima"],
+                jp: ["山", "景色", "宮島"]
+            },
+            description: {
+                ru: "Гора на Miyajima с видами на море и острова. Можно подняться пешком или на канатке.",
+                en: "A mountain on Miyajima with sea and island views. You can hike or use the ropeway.",
+                jp: "宮島にある山です。海と島の景色を楽しめます。徒歩でもロープウェイでも行けます。"
+            }
+        }
+    ],
+
+    sapporo: [
+        {
+            name: "Sapporo Snow Festival / Odori",
+            lat: 43.0607,
+            lng: 141.3520,
+            rating: 5,
+            tags: {
+                ru: ["Зима", "Снег", "Фестиваль"],
+                en: ["Winter", "Snow", "Festival"],
+                jp: ["冬", "雪", "祭り"]
+            },
+            description: {
+                ru: "Один из главных зимних фестивалей Hokkaido. Лучше бронировать жильё заранее.",
+                en: "One of Hokkaido’s main winter festivals. Better to book accommodation early.",
+                jp: "北海道の有名な冬の祭りです。宿は早めに予約したほうがいいです。"
+            }
+        },
+        {
+            name: "Odori Park",
+            lat: 43.0609,
+            lng: 141.3509,
+            rating: 4,
+            tags: {
+                ru: ["Парк", "Центр", "Фестиваль"],
+                en: ["Park", "Center", "Festival"],
+                jp: ["公園", "中心", "祭り"]
+            },
+            description: {
+                ru: "Центральный парк Sapporo, где проходят фестивали и удобно гулять.",
+                en: "A central park in Sapporo where festivals are held and walks are easy.",
+                jp: "札幌の中心にある公園です。祭りも多く、散歩しやすい場所です。"
+            }
+        },
+        {
+            name: "Otaru",
+            lat: 43.1907,
+            lng: 140.9947,
+            rating: 4,
+            tags: {
+                ru: ["Канал", "Дэй-трип", "Снег"],
+                en: ["Canal", "Day trip", "Snow"],
+                jp: ["運河", "日帰り", "雪"]
+            },
+            description: {
+                ru: "Город рядом с Sapporo с каналом, стеклом, сладостями и красивой зимней атмосферой.",
+                en: "A city near Sapporo with a canal, glass, sweets, and beautiful winter atmosphere.",
+                jp: "札幌から行きやすい町です。運河、ガラス、スイーツ、冬の雰囲気がきれいです。"
+            }
+        },
+        {
+            name: "Sapporo Beer Museum",
+            lat: 43.0714,
+            lng: 141.3685,
+            rating: 4,
+            tags: {
+                ru: ["Музей", "Еда", "Пиво"],
+                en: ["Museum", "Food", "Beer"],
+                jp: ["博物館", "食べ物", "ビール"]
+            },
+            description: {
+                ru: "Музей пива и хорошее место, чтобы добавить немного местной атмосферы Sapporo.",
+                en: "A beer museum and a good place to add some local Sapporo atmosphere.",
+                jp: "ビールの博物館です。札幌らしい雰囲気を少し楽しめます。"
+            }
+        },
+        {
+            name: "Mount Moiwa",
+            lat: 43.0225,
+            lng: 141.3221,
+            rating: 5,
+            tags: {
+                ru: ["Вид", "Ночь", "Гора"],
+                en: ["View", "Night", "Mountain"],
+                jp: ["景色", "夜", "山"]
+            },
+            description: {
+                ru: "Одна из лучших точек для ночного вида на Sapporo. Хорошо вечером.",
+                en: "One of the best viewpoints for Sapporo night views. Good in the evening.",
+                jp: "札幌の夜景を楽しめる有名な場所です。夜におすすめです。"
+            }
+        },
+        {
+            name: "Moerenuma Park",
+            lat: 43.1234,
+            lng: 141.4305,
+            rating: 4,
+            tags: {
+                ru: ["Парк", "Архитектура", "Простор"],
+                en: ["Park", "Architecture", "Open space"],
+                jp: ["公園", "建築", "広い"]
+            },
+            description: {
+                ru: "Большой парк с необычной архитектурой и открытым пространством. Хорошо летом.",
+                en: "A large park with unusual architecture and open space. Good in summer.",
+                jp: "広くて建築的にも面白い公園です。夏におすすめです。"
+            }
+        }
+    ],
+
+    okinawa: [
+        {
+            name: "Kokusai-dori",
+            lat: 26.2153,
+            lng: 127.6840,
+            rating: 4,
+            tags: {
+                ru: ["Еда", "Сувениры", "Наха"],
+                en: ["Food", "Souvenirs", "Naha"],
+                jp: ["食べ物", "お土産", "那覇"]
+            },
+            description: {
+                ru: "Главная улица Naha с едой, сувенирами и туристической атмосферой.",
+                en: "Naha’s main street with food, souvenirs, and tourist atmosphere.",
+                jp: "那覇のメインストリートです。食べ物、お土産、観光の雰囲気があります。"
+            }
+        },
+        {
+            name: "Shurijo Castle area",
+            lat: 26.2170,
+            lng: 127.7190,
+            rating: 4,
+            tags: {
+                ru: ["История", "Рюкю", "Культура"],
+                en: ["History", "Ryukyu", "Culture"],
+                jp: ["歴史", "琉球", "文化"]
+            },
+            description: {
+                ru: "Место, где можно почувствовать историю и культуру Ryukyu.",
+                en: "A place where you can feel Ryukyu history and culture.",
+                jp: "琉球の歴史と文化を感じられる場所です。"
+            }
+        },
+        {
+            name: "Kerama Islands",
+            lat: 26.2000,
+            lng: 127.3333,
+            rating: 5,
+            tags: {
+                ru: ["Море", "Снорклинг", "Острова"],
+                en: ["Sea", "Snorkeling", "Islands"],
+                jp: ["海", "シュノーケリング", "島"]
+            },
+            description: {
+                ru: "Очень красивое море, острова и хороший вариант для снорклинга.",
+                en: "Very beautiful sea, islands, and a good option for snorkeling.",
+                jp: "とてもきれいな海と島があります。シュノーケリングにおすすめです。"
+            }
+        },
+        {
+            name: "Churaumi Aquarium",
+            lat: 26.6942,
+            lng: 127.8780,
+            rating: 5,
+            tags: {
+                ru: ["Аквариум", "Семья", "Море"],
+                en: ["Aquarium", "Family", "Sea"],
+                jp: ["水族館", "家族", "海"]
+            },
+            description: {
+                ru: "Один из самых известных аквариумов Японии. Хорошо совместить с севером Okinawa.",
+                en: "One of Japan’s most famous aquariums. Good to combine with northern Okinawa.",
+                jp: "日本で有名な水族館の一つです。沖縄北部と一緒に行きやすいです。"
+            }
+        },
+        {
+            name: "American Village",
+            lat: 26.3168,
+            lng: 127.7558,
+            rating: 4,
+            tags: {
+                ru: ["Вечер", "Еда", "Фото"],
+                en: ["Evening", "Food", "Photo"],
+                jp: ["夜", "食べ物", "写真"]
+            },
+            description: {
+                ru: "Яркий район с кафе, магазинами и вечерней атмосферой у моря.",
+                en: "A colorful area with cafés, shops, and an evening seaside atmosphere.",
+                jp: "カフェ、店、海の近くの夜の雰囲気を楽しめるエリアです。"
+            }
+        },
+        {
+            name: "Cape Manzamo",
+            lat: 26.5041,
+            lng: 127.8502,
+            rating: 4,
+            tags: {
+                ru: ["Скалы", "Море", "Виды"],
+                en: ["Cliffs", "Sea", "Views"],
+                jp: ["崖", "海", "景色"]
+            },
+            description: {
+                ru: "Красивые морские виды и скалы. Хорошая короткая остановка на маршруте по острову.",
+                en: "Beautiful sea views and cliffs. A good short stop on an island route.",
+                jp: "海と崖の景色がきれいです。島を回る途中に寄りやすい場所です。"
+            }
+        }
+    ],
+
+    fukuoka: [
+        {
+            name: "Hakata / Tenjin",
+            lat: 33.5902,
+            lng: 130.4017,
+            rating: 4,
+            tags: {
+                ru: ["Еда", "Город", "Рамэн"],
+                en: ["Food", "City", "Ramen"],
+                jp: ["食べ物", "都会", "ラーメン"]
+            },
+            description: {
+                ru: "Центральные районы Fukuoka: еда, магазины, ramen и удобная городская атмосфера.",
+                en: "Central Fukuoka areas: food, shops, ramen, and convenient city atmosphere.",
+                jp: "福岡の中心エリアです。食べ物、買い物、ラーメン、便利な街の雰囲気があります。"
+            }
+        },
+        {
+            name: "Yatai food stalls",
+            lat: 33.5930,
+            lng: 130.4060,
+            rating: 5,
+            tags: {
+                ru: ["Еда", "Вечер", "Атмосфера"],
+                en: ["Food", "Evening", "Atmosphere"],
+                jp: ["食べ物", "夜", "雰囲気"]
+            },
+            description: {
+                ru: "Уличные лавки yatai — одна из самых известных фишек Fukuoka.",
+                en: "Yatai food stalls are one of Fukuoka’s most famous experiences.",
+                jp: "屋台は福岡らしい有名な体験の一つです。"
+            }
+        },
+        {
+            name: "Dazaifu Tenmangu",
+            lat: 33.5215,
+            lng: 130.5348,
+            rating: 4,
+            tags: {
+                ru: ["Святилище", "Дэй-трип", "История"],
+                en: ["Shrine", "Day trip", "History"],
+                jp: ["神社", "日帰り", "歴史"]
+            },
+            description: {
+                ru: "Красивое святилище рядом с Fukuoka. Хорошо для короткой поездки.",
+                en: "A beautiful shrine near Fukuoka. Good for a short trip.",
+                jp: "福岡から行きやすいきれいな神社です。短い旅行におすすめです。"
+            }
+        },
+        {
+            name: "Ohori Park",
+            lat: 33.5860,
+            lng: 130.3762,
+            rating: 4,
+            tags: {
+                ru: ["Парк", "Озеро", "Прогулка"],
+                en: ["Park", "Lake", "Walk"],
+                jp: ["公園", "湖", "散歩"]
+            },
+            description: {
+                ru: "Большой парк с озером. Хорошо для спокойной прогулки в городе.",
+                en: "A large park with a lake. Good for a calm walk in the city.",
+                jp: "湖がある大きな公園です。街の中で落ち着いて散歩できます。"
+            }
+        },
+        {
+            name: "Fukuoka Tower / Momochi",
+            lat: 33.5933,
+            lng: 130.3515,
+            rating: 4,
+            tags: {
+                ru: ["Башня", "Море", "Вид"],
+                en: ["Tower", "Sea", "View"],
+                jp: ["タワー", "海", "景色"]
+            },
+            description: {
+                ru: "Район у моря с башней, пляжем и видом на город.",
+                en: "A seaside area with a tower, beach, and city views.",
+                jp: "海の近くにあるエリアです。タワー、ビーチ、街の景色を楽しめます。"
+            }
+        },
+        {
+            name: "Nanzoin",
+            lat: 33.6156,
+            lng: 130.5715,
+            rating: 4,
+            tags: {
+                ru: ["Будда", "Тихо", "Дэй-трип"],
+                en: ["Buddha", "Quiet", "Day trip"],
+                jp: ["大仏", "静か", "日帰り"]
+            },
+            description: {
+                ru: "Храм с большой лежащей статуей Будды. Интересная и более спокойная поездка из Fukuoka.",
+                en: "A temple with a large reclining Buddha statue. An interesting and calmer trip from Fukuoka.",
+                jp: "大きな涅槃像があるお寺です。福岡から行ける静かな場所です。"
+            }
+        }
+    ]
+},
+  routeCovers: {
+    "first-time-7": "ready-routes/portrait-v2/first-time-7.webp", "golden-10": "ready-routes/portrait-v2/golden-10.webp",
+    "culture-kyoto-nara": "ready-routes/portrait-v2/culture-kyoto-nara.webp", "food-night": "ready-routes/portrait-v2/food-night.webp",
+    "shopping-anime": "ready-routes/portrait-v2/shopping-anime.webp", "fuji-onsen-nature": "ready-routes/portrait-v2/fuji-onsen-nature.webp",
+    "tokyo-hakone-slow": "ready-routes/portrait-v2/tokyo-hakone-slow.webp", "kansai-short-3": "ready-routes/portrait-v2/kansai-short-3.webp",
+    "kanazawa-crafts": "ready-routes/portrait-v2/kanazawa-crafts.webp", "west-hiroshima-fukuoka": "ready-routes/portrait-v2/west-hiroshima-fukuoka.webp",
+    "hokkaido-sapporo-snow": "ready-routes/portrait-v2/hokkaido-sapporo-snow.webp", "okinawa-island-break": "ready-routes/portrait-v2/okinawa-island-break.webp",
+    "autumn-gardens": "ready-routes/portrait-v2/autumn-gardens.webp", "grand-japan-14": "ready-routes/portrait-v2/grand-japan-14.webp"
+},
+  routeVisualCopy: {
+    ru: { budget: "Рассчитать поездку", budgetHint: "Перелёт и твои даты — в калькуляторе", flipOpen: "Изучить маршрут ↗", tips: "План и советы", flipBack: "← К обложке" },
+    en: { budget: "Calculate my trip", budgetHint: "Add flights and your dates in the calculator", flipOpen: "Explore route ↗", tips: "Plan & tips", flipBack: "← Back to cover" },
+    jp: { budget: "旅行費用を計算", budgetHint: "航空券と旅行日程は計算ツールで", flipOpen: "ルートを見る ↗", tips: "日程とヒント", flipBack: "← 表面に戻る" }
+},
+  routeCityNames: {
+    tokyo: ["Токио", "Tokyo", "東京"], kyoto: ["Киото", "Kyoto", "京都"],
+    osaka: ["Осака", "Osaka", "大阪"], nara: ["Нара", "Nara", "奈良"],
+    kanazawa: ["Канадзава", "Kanazawa", "金沢"], hakone: ["Хаконе", "Hakone", "箱根"],
+    hiroshima: ["Хиросима", "Hiroshima", "広島"], sapporo: ["Саппоро", "Sapporo", "札幌"],
+    okinawa: ["Окинава", "Okinawa", "沖縄"], fukuoka: ["Фукуока", "Fukuoka", "福岡"]
+}
+} satisfies TravelCatalogue;

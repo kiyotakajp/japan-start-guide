@@ -270,3 +270,27 @@ test('document compatibility artifact borrows one renderer and does not increase
   const app=createApp({database:{query:async()=>{throw Error('Private static asset must not access accounts');}},config:{isProduction:true,trustProxy:0,appOrigin:'http://localhost:3000',sessionDays:30,bcryptRounds:10,verificationHours:24,passwordResetMinutes:30,siteAccess:{mode:'owner-only',ownerEmail:'owner@example.test'}}});
   for(const method of ['get','head']){const response=await request(app)[method]('/react-assets/assets/travel-document-view.js').expect(503);assert.match(response.headers['cache-control'],/private, no-store/);}
 });
+
+test('static travel catalogue has one typed data owner and no executable city/place tables in the native host',async()=>{
+  const [host,model,entry,source,built]=await Promise.all(['assets/js/travel.js','frontend/travel/catalogue.ts','frontend/travel/catalogue-entry.ts','travel.html','dist/pages/travel.html'].map(file=>readFile(file,'utf8')));
+  for(const name of ['cities','routePlaceGuides','cityPlaces','routeCovers','routeVisualCopy','routeCityNames'])assert.match(host,new RegExp(`const ${name} = travelCatalogue\\.${name};`));
+  assert.ok(host.indexOf('JSGTravelCatalogue.read')<host.indexOf('JSGTravelMap.createRecords'));
+  assert.match(host,/const readyRoutes = JSGGuideCatalog\.routes/);assert.match(host,/const \{ origins: tripFlightOrigins, arrivals: tripArrivalCities \} = JSGTripRates/);
+  assert.doesNotMatch(model+entry,/fetch\(|localStorage|createRoot|hydrateRoot|innerHTML|saveItem|removeItem|location\.reload/);
+  assert.equal((source.match(/id="travelCatalogueData"/g)||[]).length,1);assert.equal((built.match(/id="travelCatalogueData"/g)||[]).length,1);
+  assert.doesNotMatch(built,/src="\/react-assets\/assets\/travel-catalogue\.js/);
+  const extension=await readFile('dist/client/assets/travel-catalogue.js','utf8');assert.doesNotMatch(extension,/rendererPackageName|react\.transitional\.element|customJapanPlaces|tokyo-card\.webp/);
+  const measured=(await measureIslands()).travelCatalogue;assert.ok(measured.bytes<=6000);assert.ok(measured.gzip<=2500);
+  assert.equal(islandBudgets.travelCurrency.bytes,260000);assert.equal(islandBudgets.travelDocument.bytes,9500);assert.equal(islandBudgets.travelEngine.gzip,10000);
+});
+
+test('catalogue compatibility decoder and containing HTML remain owner-only for GET and HEAD',async()=>{
+  const [{default:request},{createApp}]=await Promise.all([import('supertest'),import('../server/app.js')]);
+  const calls=[];
+  const app=createApp({database:{query:async(...args)=>{calls.push(args);throw Error('Static catalogue must not access accounts');}},config:{isProduction:true,trustProxy:0,appOrigin:'http://localhost:3000',sessionDays:30,bcryptRounds:10,verificationHours:24,passwordResetMinutes:30,siteAccess:{mode:'owner-only',ownerEmail:'owner@example.test'}}});
+  for(const path of ['/travel.html','/react-assets/assets/travel-catalogue.js','/data/travel-catalogue.json'])for(const method of ['get','head']){
+    const response=await request(app)[method](path).expect(503);assert.match(response.headers['cache-control'],/private, no-store/);
+    if(method==='get')assert.doesNotMatch(response.text,/Tokyo|travelCatalogueData/);
+  }
+  assert.deepEqual(calls,[]);
+});

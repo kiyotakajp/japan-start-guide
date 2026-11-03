@@ -9,7 +9,7 @@ import { isPage, pageConfig } from '../frontend/pages';
 import { messages } from '../frontend/content/messages';
 import { MapApp } from '../frontend/map/MapApp';
 import { buildMapCatalog } from './map-catalog';
-import { composeTravelPage } from './travel-page';
+import { composeTravelPage,serializeTravelCatalogue } from './travel-page';
 
 await buildMapCatalog();
 await build();
@@ -69,6 +69,13 @@ await build({ configFile: false, publicDir: false, build: {
   outDir: 'dist/client', emptyOutDir: false, target: 'es2022',
   lib: { entry: 'frontend/travel/document-entry.ts', name: 'JSGTravelDocumentModule', formats: ['iife'], fileName: () => 'assets/travel-document-view.js' },
 } });
+// Data decoder only: compatibility fixtures borrow the same JSON as production.
+await build({ configFile: false, publicDir: false, build: {
+  outDir:'dist/client', emptyOutDir:false, target:'es2022',
+  lib:{entry:'frontend/travel/catalogue-entry.ts',name:'JSGTravelCatalogueModule',formats:['iife'],fileName:()=> 'assets/travel-catalogue.js'},
+} });
+await mkdir('dist/data',{recursive:true});
+await writeFile('dist/data/travel-catalogue.json',serializeTravelCatalogue());
 const pageEntries = { home: 'frontend/main.tsx', guide: 'frontend/guide-main.tsx', services: 'frontend/services-main.tsx', videos: 'frontend/videos-main.tsx' };
 function stylesFor(key: string, visited = new Set<string>()): string[] {
   if (visited.has(key)) return [];

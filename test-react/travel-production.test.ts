@@ -57,6 +57,10 @@ test('the real production ESM graph boots once with existing drafts, map, transl
   const oldMode=d.querySelector('[data-travel-target="readyRoutes"]');
   await import(url);await new Promise(resolve=>setTimeout(resolve,30));
   const tree=d.querySelector('[data-travel-react-root]');assert.ok(tree);assert.equal(d.querySelectorAll('[data-travel-react-root]').length,1);
+  const catalogueApi=scope.JSGTravelCatalogue as {read:(doc:Document,routeIds:string[])=>import('../frontend/travel/catalogue').TravelCatalogue};
+  const guide=scope.JSGGuideCatalog as {routes:{id:string}[]},routeIds=Array.from(guide.routes,route=>route.id);
+  const catalogue=catalogueApi.read(d,routeIds);assert.equal(catalogue.cities.length,10);assert.equal(catalogue.cityPlaces.tokyo!.length,11);
+  assert.equal(catalogueApi.read(d,routeIds),catalogue);assert.equal(d.querySelectorAll('#travelCatalogueData').length,1);
   const chrome=d.querySelector<HTMLElement>('[data-travel-chrome-owned]');assert.ok(chrome);assert.equal(d.querySelectorAll('.header').length,1);assert.equal(d.querySelectorAll('.footer').length,1);
   const menu=chrome.querySelector<HTMLButtonElement>('.site-menu-toggle')!;menu.click();assert.equal(menu.getAttribute('aria-expanded'),'true');
   menu.dispatchEvent(new w.KeyboardEvent('keydown',{bubbles:true,key:'Escape'}));assert.equal(menu.getAttribute('aria-expanded'),'false');assert.equal(d.activeElement,menu);
@@ -107,6 +111,7 @@ test('the real production ESM graph boots once with existing drafts, map, transl
   d.querySelector<HTMLAnchorElement>('[data-travel-build-link]')!.click();assert.equal(d.getElementById('buildTripSection')!.classList.contains('hidden-content'),false);
   d.querySelector<HTMLAnchorElement>('.tl-shortcuts a[href="#readyRoutes"]')!.click();assert.equal(d.getElementById('readyRoutes')!.classList.contains('hidden-content'),false);
   const before=calculator.snapshot(),api=scope.JSGTravelView;await import(url);assert.equal(scope.JSGTravelView,api);assert.deepEqual(calculator.snapshot(),before);
+  assert.equal(catalogueApi.read(d,routeIds),catalogue);assert.equal(catalogue.routeCityNames.tokyo![2],'東京');
   assert.equal(d.querySelector('[data-travel-react-root]'),tree);assert.equal(d.querySelectorAll('[data-travel-react-root]').length,1);
   assert.equal(w.localStorage.getItem('customJapanPlaces'),saved);assert.equal(requests.filter(path=>path==='/map-assets/geography.json').length,1);assert.deepEqual(errors,[]);
   w.dispatchEvent(new w.PageTransitionEvent('pagehide',{persisted:true}));assert.equal(engine.active(),true);assert.equal(controller!.active(),true);assert.equal(label.textContent,'東京');

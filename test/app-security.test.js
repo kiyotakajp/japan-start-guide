@@ -32,7 +32,10 @@ test("frontend sources remain compatible with the script CSP", async () => {
         assert.doesNotMatch(source, /\bon(?:click|change|input|submit)\s*=/i, `${sourceFile} contains an inline event handler`);
 
         if (sourceFile.endsWith(".html")) {
-            assert.doesNotMatch(source, /<script(?![^>]*\bsrc=)[^>]*>/i, `${sourceFile} contains an inline script`);
+            // Only the exact empty build-time data marker is inert; duplicate,
+            // nonempty, differently typed or executable inline tags still fail.
+            const executableSource = sourceFile === "../travel.html" ? source.replace('<script type="application/json" id="travelCatalogueData"></script>', '') : source;
+            assert.doesNotMatch(executableSource, /<script(?![^>]*\bsrc=)[^>]*>/i, `${sourceFile} contains an inline script`);
             assert.doesNotMatch(source, /<style\b/i, `${sourceFile} contains an inline style block`);
         }
     }

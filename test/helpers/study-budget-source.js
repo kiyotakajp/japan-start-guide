@@ -9,6 +9,8 @@ const tripCalculator = await readSource(new URL('../../dist/client/assets/trip-c
 const travelAccount = await readSource(new URL('../../dist/client/assets/travel-account-view.js', import.meta.url), 'utf8');
 const travelLanding = await readSource(new URL('../../dist/client/assets/travel-landing-view.js', import.meta.url), 'utf8');
 const travelDocument = await readSource(new URL('../../dist/client/assets/travel-document-view.js', import.meta.url), 'utf8');
+const travelCatalogue = await readSource(new URL('../../dist/client/assets/travel-catalogue.js', import.meta.url), 'utf8');
+const travelCatalogueJson = await readSource(new URL('../../dist/data/travel-catalogue.json', import.meta.url), 'utf8');
 const travelEngine = await readSource(new URL('../../dist/client/assets/travel-map-engine.js', import.meta.url), 'utf8');
 const travelMap = travelEngine + '\n' + await readSource(new URL('../../assets/js/travel-map.js', import.meta.url), 'utf8');
 const closeTravel = `\n(function () {
@@ -25,12 +27,17 @@ window.close = () => {
   closeTravelFixture();
 };
 })();`;
-const extensions = '\n' + travelPanels + '\n' + tripCalculator + '\n' + travelAccount + '\n' + travelLanding + '\n' + travelDocument + closeTravel;
+const extensions = '\n' + travelPanels + '\n' + tripCalculator + '\n' + travelAccount + '\n' + travelLanding + '\n' + travelDocument + '\n' + travelCatalogue + closeTravel;
 const travelView = (await readSource(new URL('../../dist/client/assets/travel-view.js', import.meta.url), 'utf8')) + extensions;
 /** Manual VM fixtures load real build dependencies; HTML fixtures separately verify script order. */
 export async function readStudyFixtureFile(path, options) {
   const source = await readSource(path, options);
   const name = typeof path === 'string' ? path.replaceAll('\\', '/') : path instanceof URL ? path.pathname : '';
+  if(typeof source==='string' && name.endsWith('/travel.html')){
+    const marker='<script type="application/json" id="travelCatalogueData"></script>';
+    if(source.split(marker).length!==2)throw Error('Missing travel fixture catalogue marker');
+    return source.replace(marker,()=>marker.replace('></script>',()=>`>${travelCatalogueJson}</script>`));
+  }
   if (typeof source === 'string' && name.endsWith('/assets/js/travel-map.js')) return travelEngine + '\n' + source;
   if (typeof source === 'string' && name.endsWith('/dist/client/assets/travel-view.js')) return source + extensions;
   if (typeof source === 'string' && name.endsWith('/assets/js/travel.js')) return `if (typeof JSGTravelView === 'undefined') {\n${travelView}\n}\nif (typeof JSGTravelMap === 'undefined') {\n${travelMap}\n}\n${source}`;

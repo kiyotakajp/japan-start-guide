@@ -20,6 +20,8 @@ export const islandBudgets = {
   travelAccount: { file: 'assets/travel-account-view.js', bytes: 25_000, gzip: 10_000 },
   travelLanding: { file: 'assets/travel-landing-view.js', bytes: 20_000, gzip: 8_000 },
   travelDocument: { file: 'assets/travel-document-view.js', bytes: 9_500, gzip: 4_000 },
+  // Decoder only, no React or catalogue literals; production uses the same ESM graph.
+  travelCatalogue: { file: 'assets/travel-catalogue.js', bytes: 6_000, gzip: 2_500 },
   travelEngine: { file: 'assets/travel-map-engine.js', bytes: 25_000, gzip: 10_000 },
 };
 

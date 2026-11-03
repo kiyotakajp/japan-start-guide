@@ -12,6 +12,33 @@ Status: **in progress, not a whole-site rewrite yet** (reviewed 2026-11-03).
 - TypeScript is strict, including unchecked-index and optional-property checks.
   No `@ts-nocheck`, blanket `any`, or HTML-string wrapper counts as a migrated page.
 
+## Typed travel catalogue and inert document data (2026-11-03)
+
+The six static literal tables formerly occupying most of `travel.js` now live in
+`frontend/travel/catalogue-data.ts`, checked with `satisfies TravelCatalogue`.
+The build-only module is not imported into the executable browser graph. Its
+complete JSON value fingerprint is
+`c26668e83868a695368194f7e3602d04f371f3b97e6048a997dd51d9341be3ae`:
+10 cities, 71 places, all RU/EN/JP copy, photos, coordinates, order, route tips,
+covers and city labels are unchanged. Ready routes and flight/rate catalogues
+remain references to the original shared providers, not additional models.
+
+Production HTML carries one inert `application/json` script data block. Raw-text
+delimiters and Unicode line separators are escaped, preserving decoded strings.
+The shared strict decoder validates bounded complete shapes, coordinates, local
+image paths, route identities and city/place dictionaries. One WeakMap entry per
+document preserves catalogue identity on repeated reads and bfcache restoration.
+Invalid data fails before map boot, never resets storage or requests a fallback.
+The source HTML is still a compatibility fixture; its helper inserts the exact
+generated JSON and real compiled decoder, not a second model or fixture copy.
+The decoder-only compatibility artifact has a separate 6 kB raw / 2.5 kB gzip
+bound. All previous JS ceilings remain unchanged. Production folds its code into
+the existing ESM graph and does not fetch another catalogue or install React.
+
+This removes native executable data and creates space for the actual React main
+shell. It does **not** by itself migrate the remaining native projections,
+bootstrap, preferences or section-parent ownership; travel remains hybrid.
+
 ## Trip account save, review and task-only retry (2026-11-03)
 
 `TripAccount.tsx` owns the save panel, plain-text old/new comparison, modal actions,

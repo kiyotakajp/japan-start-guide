@@ -76,6 +76,6 @@ test('a conflicting renderer is rejected without replacing its namespace or exis
 test('the module entry installs the runtime before native controllers and signals language readiness last', () => {
   const entry=readFileSync(new URL('../frontend/travel-main.ts',import.meta.url),'utf8');
   const imports=[...entry.matchAll(/^import '([^']+)';/gm)].map(match=>match[1]);
-  assert.deepEqual(imports,['./travel/install-view','./travel/document-entry','./travel/map-panels-entry','./travel/calculator-entry','./travel/trip-account-entry','./travel/landing-entry','./travel/map-engine-entry',...travelEntryScripts.filter(path=>!path.startsWith('/react-assets/')).map(path=>'../'+path)]);
+  assert.deepEqual(imports,['./travel/install-view','./travel/catalogue-entry','./travel/document-entry','./travel/map-panels-entry','./travel/calculator-entry','./travel/trip-account-entry','./travel/landing-entry','./travel/map-engine-entry',...travelEntryScripts.filter(path=>!path.startsWith('/react-assets/')).map(path=>'../'+path)]);
   assert.doesNotMatch(entry,/createRoot|hydrateRoot|localStorage|fetch\(|setTimeout|location\.reload|innerHTML/);
 });
