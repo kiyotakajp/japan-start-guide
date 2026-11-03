@@ -9,6 +9,7 @@ export interface TravelCurrencyApi {
   requestRates: (force?: boolean) => unknown;
 }
 const bindings = new WeakMap<HTMLElement, BudgetCurrencyBinding>();
+const budgetEvents = ['languageChanged', 'jsg:trip-budget-updated', 'jsg:trip-draft-updated', 'jsg:exchange-rates-updated', 'pageshow'] as const;
 type Control = HTMLSelectElement | HTMLInputElement | HTMLButtonElement;
 export interface BudgetCurrencyBinding { refresh: () => boolean; retire: () => void; active: () => boolean }
 
@@ -50,9 +51,9 @@ export function mountBudgetCurrency(root: HTMLElement, api: TravelCurrencyApi, l
   };
   const select = holder(oldSelect), retry = holder(oldRetry);
   manual.dataset.travelCurrencyOwned = '';
-  manualSummary.replaceChildren(); manualLabel.replaceChildren(); manualHint.replaceChildren();
-  status.replaceChildren(); status.dataset.travelCurrencyOwned = '';
-  date.replaceChildren(); date.dataset.travelCurrencyOwned = '';
+  for (const target of [manualSummary, manualLabel, manualHint, status, date]) {
+    target.replaceChildren(); target.dataset.travelCurrencyOwned = '';
+  }
   const labels: CurrencyTargets['labels'] = [];
   for (const target of root.querySelectorAll<HTMLElement>('[data-budget-copy]')) {
     if (!manual.contains(target) && budgetCopyKey(target.dataset.budgetCopy)) {
@@ -146,14 +147,14 @@ export function mountBudgetCurrency(root: HTMLElement, api: TravelCurrencyApi, l
     // inspecting controls already removed by React's portal cleanup.
     root.removeEventListener('change', edit, true); root.removeEventListener('input', edit, true); root.removeEventListener('click', retryLoad, true);
     details.removeEventListener('toggle', toggle);
-    for (const name of ['languageChanged', 'jsg:trip-budget-updated', 'jsg:trip-draft-updated', 'jsg:exchange-rates-updated', 'pageshow']) win.removeEventListener(name, refresh);
+    for (const name of budgetEvents) win.removeEventListener(name, refresh);
     delete select.dataset.travelCurrencyRoot;
   }
   const binding = { refresh, retire: owner.retire, active };
   bindings.set(root, binding);
   root.addEventListener('change', edit, true); root.addEventListener('input', edit, true); root.addEventListener('click', retryLoad, true);
   details.addEventListener('toggle', toggle);
-  for (const name of ['languageChanged', 'jsg:trip-budget-updated', 'jsg:trip-draft-updated', 'jsg:exchange-rates-updated', 'pageshow']) win.addEventListener(name, refresh);
+  for (const name of budgetEvents) win.addEventListener(name, refresh);
   refresh();
   if (focusCurrency) controls().currency.focus({ preventScroll: true });
   if (focusRetry) find<HTMLButtonElement>('tripCurrencyRetry').focus({ preventScroll: true });

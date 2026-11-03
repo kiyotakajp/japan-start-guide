@@ -12,6 +12,50 @@ Status: **in progress, not a whole-site rewrite yet** (reviewed 2026-11-03).
 - TypeScript is strict, including unchecked-index and optional-property checks.
   No `@ts-nocheck`, blanket `any`, or HTML-string wrapper counts as a migrated page.
 
+## Trip calculator form, validation, draft and yen output (2026-11-03)
+
+`TripCalculator.tsx` owns the four grouped form sections, eleven original fields,
+reset/build/open-route actions, yen amount spans, status, route summary and tips.
+`calculator.ts` is the strict typed controller for validation, dependent choices,
+native date/number drafts, submit focus and the unchanged bounded v1 local draft.
+Its financial/date authority is still the existing captured `JSGTripBudget` model;
+no rates, seasonal formulas, route catalogue, saved format or account writer is
+copied. The legacy travel host now projects localized catalogue labels and adapts
+the existing map/mode ports. Its 564-line calculator block, HTML builders, separate
+native form listeners, validation table and unused duplicate calculations are gone.
+
+The view joins the shared document tree independently of Leaflet/custom places.
+Its compatibility extension borrows the installed React factories and shared
+budget copy; it includes no React runtime. Production statically imports the same
+module and consumes the source compatibility script. Existing graph/core/panel
+ceilings are unchanged; the new compatibility view has its own 25 kB raw/9 kB gzip
+guard. Repeated currency symbols/lifecycle event lists and ownership preparation
+were simplified to keep the core under its existing cap, not raise that cap.
+
+Keyed uncontrolled date/number fields keep their native nodes and partial editing
+through translation and recalculation; React refs identify the actual fields and
+reject forged/stale controls. Scoped native capture also preserves existing
+non-bubbling change/input integrations, deduplicating the same event when React
+receives it. Controlled select updates precede serialization of dependent cities.
+Reset clears only the trip draft and resets the existing date/number nodes, so
+currency references remain valid. Malformed refreshes are atomic, raw bad drafts
+are not deleted on load, blocked storage does not disable calculations, and
+full navigation retires callbacks while bfcache keeps the live form.
+
+The route-summary host relinquishes its old `data-i18n` attribute: the global
+translator cannot replace a React-owned text node. Explicit empty private-copy,
+tip icon and converted-amount hosts are owned by the separate currency client;
+the calculator does not render children into those ports. Native summary-shell
+labels and the account-save panel remain outside the React-owned subtree.
+
+Twenty-four new controller/component cases exercise all real choices, 108 complete
+canonical-model snapshot combinations across three languages, storage/validation,
+identity/focus/currency state, explicit actions and lifecycle/security guards.
+Existing Node interaction assertions remain intact; the actual production ESM
+test also edits people/rate and checks locale changes without rewriting its draft.
+This migrates the interactive calculator, not the entire outer travel shell,
+Leaflet engine or native account-save controller. Whole-site migration is ongoing.
+
 ## One shared travel presentation tree (2026-11-03)
 
 `view-tree.tsx` is now the only React root creator in the travel presentation

@@ -16,7 +16,7 @@ export interface BudgetCurrencyProps {
   targets: CurrencyTargets; language: Language; view: CurrencyPresentation;
   defaults: { currency: Currency; disabled: boolean };
 }
-const currencyLabels = { JPY: 'JPY · ¥', USD: 'USD · $', RUB: 'RUB · ₽', EUR: 'EUR · €', KZT: 'KZT · ₸', UAH: 'UAH · ₴', GBP: 'GBP · £', CNY: 'CNY · ¥', KRW: 'KRW · ₩' } as const;
+const currencyLabels = { JPY:'¥', USD:'$', RUB:'₽', EUR:'€', KZT:'₸', UAH:'₴', GBP:'£', CNY:'¥', KRW:'₩' } as const;
 
 /** One render tree; legacy code retains only the yen fields and entire native targets. */
 export function BudgetCurrency({ targets, language, view, defaults }: BudgetCurrencyProps) {
@@ -26,7 +26,7 @@ export function BudgetCurrency({ targets, language, view, defaults }: BudgetCurr
     {targets.amounts.map(target => createPortal(view.converted[target.amount] ?? '—', target.host, target.key))}
     {targets.icons.map(target => createPortal(<use href={`#${target.symbol}`}/>, target.host, target.key))}
     {createPortal(<select id="tripCurrencySelect" defaultValue={defaults.currency} disabled={defaults.disabled}>
-      {Object.entries(currencyLabels).map(([code, label]) => <option key={code} value={code}>{label}</option>)}
+      {Object.entries(currencyLabels).map(([code, symbol]) => <option key={code} value={code}>{code} · {symbol}</option>)}
     </select>, targets.select, 'currency')}
     {createPortal(text('ownRate'), targets.manualSummary, 'manual-summary')}
     {createPortal(view.manualLabel, targets.manualLabel, 'manual-label')}

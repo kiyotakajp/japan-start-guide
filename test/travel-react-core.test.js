@@ -130,3 +130,21 @@ test('all travel clients use one typed presentation tree, without storage, HTML 
   }
   assert.doesNotMatch(tree, /innerHTML|dangerouslySetInnerHTML|localStorage|fetch\(|JSGTripBudget|calculateTrip|location\.reload/);
 });
+
+test('trip calculator form, yen output, validation and v1 drafts are typed React owners instead of legacy HTML builders or duplicate formulas', async () => {
+  const [bridge,view,binding,copy,entry] = await Promise.all(['assets/js/travel.js','frontend/travel/TripCalculator.tsx','frontend/travel/calculator.ts','frontend/travel/calculator-copy.ts','frontend/travel/calculator-entry.ts'].map(file=>readFile(file,'utf8')));
+  assert.match(bridge,/JSGTripCalculatorView\.mount/);assert.match(bridge,/model: JSGTripBudget/);assert.match(bridge,/countries: Object\.entries\(tripFlightOrigins\)/);
+  assert.doesNotMatch(bridge,/function (fillTripSelect|renderTripBudgetOptions|renderTripBudgetTips|getSelectedRouteRange|getStayRange|getFoodRange|getTransportRange|getTripDateMultiplier)|tripValidationCopy|currentTripCalculation|tripDraftFields/);
+  assert.match(view,/onInput=/);assert.match(view,/onChange=/);assert.match(view,/React\.createPortal/);assert.match(binding,/ports\.model\.calculate/);assert.match(binding,/runtime\.joinTravelTree/);assert.match(binding,/register\(id,control\)/);
+  assert.match(copy,/jsg-travel-budget-draft-v1/);assert.match(binding,/version:1,fields:/);assert.match(binding,/controls\.get\(id\) !== target/);
+  assert.doesNotMatch(view+binding+entry,/createRoot|hydrateRoot|dangerouslySetInnerHTML|innerHTML|fetch\(|1\.34|1\.24|3500|65000/);
+});
+
+test('calculator compatibility view borrows the same renderer and production consumes the declared extension exactly once', async () => {
+  const [extension,source,built] = await Promise.all(['dist/client/assets/trip-calculator-view.js','travel.html','dist/pages/travel.html'].map(file=>readFile(file,'utf8')));
+  assert.doesNotMatch(extension,/rendererPackageName|react\.transitional\.element|react-dom-client/);assert.match(extension,/joinTravelTree/);
+  assert.equal((source.match(/src="\/react-assets\/assets\/trip-calculator-view\.js/g)||[]).length,1);
+  assert.ok(source.indexOf('/react-assets/assets/travel-view.js')<source.indexOf('/react-assets/assets/trip-calculator-view.js'));assert.ok(source.indexOf('/react-assets/assets/trip-calculator-view.js')<source.indexOf('assets/js/travel.js'));
+  assert.doesNotMatch(built,/src="\/react-assets\/assets\/trip-calculator-view\.js/);
+  const measured=(await measureIslands()).tripCalculator,budget=islandBudgets.tripCalculator;assert.ok(measured.bytes<=budget.bytes);assert.ok(measured.gzip<=budget.gzip);
+});

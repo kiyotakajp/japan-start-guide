@@ -4,3 +4,8 @@ export { mountTravelCities, unmountTravelCities } from './travel/cities-binding'
 export { mountCustomPlaces, unmountCustomPlaces } from './travel/custom-places-binding';
 export { mountMapFeedback } from './travel/custom-places-binding';
 export { composeMapPanels } from './travel/custom-places-binding';
+// Code-split views share this exact renderer; compatibility entries import types only.
+export { joinTravelTree } from './travel/view-tree';
+export { createElement } from 'react';
+export { createPortal } from 'react-dom';
+export { budgetText } from './travel/budget-currency';

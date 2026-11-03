@@ -31,6 +31,7 @@ test('the real production ESM graph boots once with existing drafts, map, transl
     // ESM runs in the Node realm. Drain jsdom mutation microtasks and cancel only this fixture's timers before restoring globals.
     await new Promise(setImmediate); for(const timer of timers)originalClear(timer);timers.clear();
     for(const {key,descriptor} of changes.reverse()){if(descriptor)Object.defineProperty(globalThis,key,descriptor);else Reflect.deleteProperty(globalThis,key);}
+    for(const error of errors) t.diagnostic(error instanceof Error ? error.stack ?? error.message : String(error));
     assert.deepEqual(errors,[]);
   });
   // Execute only the unchanged classic prerequisites. The entry itself is a real ESM import, not VM-evaluated legacy code.
@@ -72,7 +73,11 @@ test('the real production ESM graph boots once with existing drafts, map, transl
   add.click();assert.equal(add.disabled,true);assert.equal(cancel.classList.contains('show'),true);
   app.changeLanguage('en');assert.equal(d.getElementById('addMarkerBtn'),add);assert.equal(add.disabled,true);
   cancel.click();assert.equal(add.disabled,false);assert.equal(cancel.classList.contains('show'),false);
-  const calculator=scope.JSGTravelCalculator as {snapshot:()=>unknown};assert.ok(calculator.snapshot());
+  const calculator=scope.JSGTravelCalculator as {snapshot:()=>{travelers:number}|null};assert.ok(calculator.snapshot());
+  const form=d.getElementById('tripBudgetForm'),people=d.getElementById('tripTravelers') as HTMLInputElement,manual=d.getElementById('tripManualRateInput') as HTMLInputElement;
+  people.value='2';people.dispatchEvent(new w.Event('input',{bubbles:true}));manual.value='0.015';manual.dispatchEvent(new w.Event('input',{bubbles:true}));
+  assert.equal(calculator.snapshot()!.travelers,2);const draft=w.localStorage.getItem('jsg-travel-budget-draft-v1');assert.ok(draft);
+  app.changeLanguage('jp');assert.equal(d.getElementById('tripBudgetForm'),form);assert.equal(d.getElementById('tripTravelers'),people);assert.equal(people.value,'2');assert.equal(manual.value,'0.015');assert.equal(w.localStorage.getItem('jsg-travel-budget-draft-v1'),draft);
   const before=calculator.snapshot(),api=scope.JSGTravelView;await import(url);assert.equal(scope.JSGTravelView,api);assert.deepEqual(calculator.snapshot(),before);
   assert.equal(d.querySelector('[data-travel-react-root]'),tree);assert.equal(d.querySelectorAll('[data-travel-react-root]').length,1);
   assert.equal(w.localStorage.getItem('customJapanPlaces'),saved);assert.equal(requests.filter(path=>path==='/map-assets/geography.json').length,1);assert.deepEqual(errors,[]);
