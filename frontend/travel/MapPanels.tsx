@@ -4,6 +4,7 @@ import type * as React from 'react';
 import type { createElement } from 'react';
 import type { createPortal } from 'react-dom';
 import type { MapPanelsPresentation } from './map-panels';
+import { renderMapPopups } from './MapPopups';
 
 /** Factories come from the existing cohort, including in the classic compatibility build. */
 export function renderMapPanels(React: { createElement: typeof createElement }, portal: typeof createPortal, state: MapPanelsPresentation): React.ReactPortal[] {
@@ -37,5 +38,5 @@ export function renderMapPanels(React: { createElement: typeof createElement }, 
         ? <ul>{city.places.map((place, index) => <li key={index}><strong>{place.name}</strong><p>{place.description}</p></li>)}</ul>
         : <p>{city.description}</p>}</details>
     </li>)}</ol>
-  ], targets.itinerary, 'map-itinerary')];
+  ], targets.itinerary, 'map-itinerary'), ...renderMapPopups(React,portal,state)];
 }

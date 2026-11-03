@@ -12,6 +12,32 @@ Status: **in progress, not a whole-site rewrite yet** (reviewed 2026-11-03).
 - TypeScript is strict, including unchecked-index and optional-property checks.
   No `@ts-nocheck`, blanket `any`, or HTML-string wrapper counts as a migrated page.
 
+## Remaining city, route-marker and attraction popup views (2026-11-03)
+
+`MapPopups.tsx` renders the remaining three Leaflet popup types through the existing
+travel cohort and its typed element/portal factories. Targets are stable native
+elements; Leaflet only attaches them. The legacy popup HTML builders, status-copy
+helper, unused escaper and document-level click/keydown dispatcher are removed.
+Existing city/route/place data, numbering, stars, tags, status labels, storage keys
+and account write functions remain canonical. Opening, refreshing or translating
+a popup never saves preferences. An explicit status click still uses the original
+one local/account write, without rebinding identical Leaflet content.
+
+The map presenter projects popup copy/status/rating/tag fields from the existing
+host. The typed boundary rejects malformed status/rating/identity packets and
+renders all strings as text. Route/city/place membership and live native scope,
+visibility, inert/disabled, connection and cohort checks guard popup actions.
+Route removal, catalogue changes and map/root retirement retire stale portals;
+bfcache and ordinary locale/status updates retain targets, buttons and focus.
+Independent custom-place drafts remain intact. The real production-module test
+also opens a Leaflet route popup and follows its React city-selection action.
+
+The old delegation-only structural checks now require its complete removal;
+all behavioural assertions remain. No second renderer, runtime, root, copied
+catalogue or storage model is added, and all existing bundle limits stay fixed.
+Leaflet engine orchestration, the native toolbar/legacy route banner, trip form,
+calculation/account orchestration and outer shell still need migration.
+
 ## Route and stop panels in the shared travel cohort (2026-11-03)
 
 `MapPanels.tsx` now owns map route filters/list, all-cities action, selected-route

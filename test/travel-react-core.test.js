@@ -53,7 +53,7 @@ test('city and place JSX replace the legacy builders without copying catalogue d
   assert.match(presenter, /JSGTravelView\.mountTravelCities/); assert.match(presenter, /cities: cities\.map/);
   assert.match(presenter, /focusPlace: focusCityPlace/); assert.doesNotMatch(presenter, /innerHTML|addEventListener|localStorage/);
   assert.doesNotMatch(bridge, /function renderCitySelect|function renderCitiesGrid|function renderCityPlaces|const seasonButtons/);
-  assert.equal((bridge.match(/trigger\.closest\("\[data-travel-cities-owned\]"\)/g) || []).length, 2);
+  assert.doesNotMatch(bridge, /function handleTravelAction|handleTravelAction\(trigger\)/);
   assert.doesNotMatch(component + model + binding, /innerHTML|dangerouslySetInnerHTML|fetch\(|localStorage|japanPlaceStatuses|customJapanPlaces|35\.6812/);
   assert.match(component, /aria-pressed/); assert.match(binding, /reactRoot\.unmount/);
   assert.match(fixture, /unmountTravelCities/); assert.match(bridge, /clearTimeout\(pendingCityPlaceFocus\)/);
@@ -72,8 +72,7 @@ test('custom list, editor and marker popups have one typed React owner and no du
   assert.doesNotMatch(component + model + binding, /innerHTML|dangerouslySetInnerHTML|localStorage|fetch\(|saveItem|removeItem|Date\.now/);
   assert.equal((binding.match(/createRoot\(/g) || []).length, 1);
   assert.match(binding, /event\.persisted/); assert.match(binding, /reactRoot\.unmount/); assert.match(fixtures, /unmountCustomPlaces/);
-  const dispatcher = bridge.slice(bridge.indexOf('function handleTravelAction('), bridge.indexOf('document.addEventListener("click"'));
-  assert.doesNotMatch(dispatcher, /custom-place|custom-status/); assert.match(bridge, /clearTimeout\(pendingCustomPlaceFocus\)/);
+  assert.doesNotMatch(bridge, /function handleTravelAction|handleTravelAction\(trigger\)/); assert.match(bridge, /clearTimeout\(pendingCustomPlaceFocus\)/);
 });
 
 test('map status, retry and sources use portals in the existing custom-place cohort, not another root or renderer', async () => {

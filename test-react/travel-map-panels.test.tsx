@@ -15,8 +15,8 @@ bootstrap.window.close();
 function packet(): MapPanelsView {
   return { language:'en', filter:'all', activeRouteId:'golden-10', copy:Object.fromEntries(mapPanelCopyKeys.map(key=>[key,`Map ${key}`])) as MapPanelsView['copy'],
     filters:routeFilters.map(id=>({id,label:id})),
-    cities:['tokyo','kyoto','nara'].map(id=>({id,name:id,image:`assets/images/travel/${id}-card.webp`,tags:['One','Two'],description:`About ${id}`,
-      places:id==='nara'?[]:[{name:`Visit ${id}`,description:`Place in ${id}`}]})),
+    cities:['tokyo','kyoto','nara'].map(id=>({id,name:id,popupName:id,status:'none',image:`assets/images/travel/${id}-card.webp`,tags:['One','Two'],description:`About ${id}`,
+      places:id==='nara'?[]:[{name:`Visit ${id}`,description:`Place in ${id}`,rating:4,tags:['Tag']}]})),
     routes:[{id:'golden-10',category:'classic',icon:'↗',title:'Golden 10',summary:'A full route',meta:'10 days · 2 stops',cityIds:['tokyo','kyoto']},
       {id:'nara-day',category:'nature',icon:'',title:'Nara day',summary:'A day in Nara',meta:'1 day · 1 stop',cityIds:['nara']}] };
 }
@@ -29,7 +29,7 @@ function fixture(t: TestContext, mount=true) {
   w.localStorage.setItem('customJapanPlaces','[keep saved record');
   const targets={choices:d.getElementById('choices')!,itinerary:d.getElementById('itinerary')!};
   const track=(key:string)=>(id:string)=>{actions.push(`${key}:${id}`);};
-  const ports={route:track('route'),filter:track('filter'),city:track('city'),all:track('all'),budget:track('budget'),details:track('details')};
+  const ports={route:track('route'),filter:track('filter'),city:track('city'),all:track('all'),budget:track('budget'),details:track('details'),selectCity:track('select'),setStatus:track('status')};
   let custom!:NonNullable<ReturnType<typeof mountCustomPlaces>>, binding!:NonNullable<ReturnType<typeof bindMapPanels>>;
   act(()=>{custom=mountCustomPlaces(root,{language:'en',items:[],copy:Object.fromEntries(customCopyKeys.map(key=>[key,key]))},{create(){},focus(){},status(){},delete(){}})!;
     if(mount)binding=bindMapPanels(root,targets,packet(),ports,composeMapPanels)!;});

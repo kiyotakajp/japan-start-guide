@@ -1850,6 +1850,7 @@ function createRouteNumberIcon(index) {
 }
 
 function renderActiveRouteOnMap(shouldFitBounds) {
+    travelMapExplorer?.render();
     if (!japanMap || !routeMapLayer) {
         updateActiveRoutePanel();
         return;
@@ -1897,14 +1898,7 @@ function renderActiveRouteOnMap(shouldFitBounds) {
         tooltip.textContent = cityLabel;
         marker.bindTooltip(tooltip, { permanent: japanMap.getZoom() >= 6, direction: city.id === "osaka" ? "left" : city.id === "nara" ? "bottom" : "top", offset: [0, -8], className: "tm-city-label" });
 
-        marker.bindPopup(`
-            <div class="map-popup route-map-popup">
-                <span class="map-status">${t("activeRouteLabel")}</span>
-                <h3>${index + 1}. ${city.name}</h3>
-                <p>${city.description[getLang()]}</p>
-                <button type="button" data-travel-action="select-city" data-city-id="${city.id}">${t("showPlacesBtn")}</button>
-            </div>
-        `);
+        marker.bindPopup(travelMapExplorer?.popup("route", city.id) || document.createElement("div"));
 
         marker.addTo(routeMapLayer);
     });
@@ -2754,32 +2748,13 @@ function clearCityPlaceMarkers() {
     }
 }
 
-function createCityPlacePopup(place) {
-    const lang = getLang();
-
-    return `
-        <div class="map-popup">
-            <h3>${place.name}</h3>
-
-            <p>${place.description[lang]}</p>
-
-            <div class="rating">${createRating(place.rating)}</div>
-
-            <div class="place-tags">
-                ${place.tags[lang].map(function (tag) {
-        return `<span>${tag}</span>`;
-    }).join("")}
-            </div>
-        </div>
-    `;
-}
-
 function showCityPlaceMarkers(cityId) {
     if (!japanMap || !cityPlaceLayer) {
         return;
     }
 
     clearCityPlaceMarkers();
+    travelMapExplorer?.render();
 
     const places = cityPlaces[cityId] || [];
 
@@ -2797,7 +2772,7 @@ function showCityPlaceMarkers(cityId) {
             cityPlaceIndex: index
         });
 
-        marker.bindPopup(createCityPlacePopup(place));
+        marker.bindPopup(travelMapExplorer?.popup("place", cityId, index) || document.createElement("div"));
         marker.addTo(cityPlaceLayer);
     });
 }
@@ -2850,22 +2825,6 @@ function clearSelectedTravelCity(back) {
 
 // City controls and keyboard interactions are owned by TravelCities.tsx.
 
-function getStatusText(status) {
-    if (status === "visited") {
-        return t("mapVisited");
-    }
-
-    if (status === "want") {
-        return t("mapWant");
-    }
-
-    if (status === "favorite") {
-        return t("mapFavorite");
-    }
-
-    return t("mapNoStatus");
-}
-
 function normalizeCustomPlaceName(name) {
     const rawName = typeof name === "string" ? name.trim() : "";
     const defaultNames = [
@@ -2910,39 +2869,6 @@ function setAddingMode(isActive) {
     }
 }
 
-function createPopupContent(city) {
-    const lang = getLang();
-    const status = savedPlaceStatuses[city.id] || "none";
-
-    return `
-        <div class="map-popup">
-            <h3>${city.name}</h3>
-
-            <p>${city.description[lang]}</p>
-
-            <span class="map-status">${getStatusText(status)}</span>
-
-            <div class="map-popup-buttons">
-                <button type="button" data-travel-action="select-city" data-city-id="${city.id}">
-                    ${t("showPlacesBtn")}
-                </button>
-
-                <button type="button" data-travel-action="set-city-status" data-city-id="${city.id}" data-status="visited">
-                    ${t("mapBtnVisited")}
-                </button>
-
-                <button type="button" data-travel-action="set-city-status" data-city-id="${city.id}" data-status="want">
-                    ${t("mapBtnWant")}
-                </button>
-
-                <button type="button" data-travel-action="set-city-status" data-city-id="${city.id}" data-status="favorite">
-                    ${t("mapBtnFavorite")}
-                </button>
-            </div>
-        </div>
-    `;
-}
-
 function setPlaceStatus(cityId, status) {
     savedPlaceStatuses[cityId] = status;
     try { localStorage.setItem("japanPlaceStatuses", JSON.stringify(savedPlaceStatuses)); } catch { /* Server saving below is independent of local preferences. */ }
@@ -2964,9 +2890,11 @@ function setPlaceStatus(cityId, status) {
 }
 
 function refreshMapPopups() {
+    travelMapExplorer?.render();
     cities.forEach(function (city) {
         if (mapMarkers[city.id]) {
-            mapMarkers[city.id].bindPopup(createPopupContent(city));
+            const content = travelMapExplorer?.popup("city", city.id) || document.createElement("div");
+            if (mapMarkers[city.id].getPopup()?.getContent() !== content) mapMarkers[city.id].bindPopup(content);
         }
     });
 }
@@ -3188,7 +3116,6 @@ function initJapanMap() {
     cities.forEach(function (city) {
         const marker = L.marker([city.lat, city.lng], { title: city.name, alt: city.name }).addTo(japanMap);
 
-        marker.bindPopup(createPopupContent(city));
         mapMarkers[city.id] = marker;
     });
 
@@ -3208,7 +3135,9 @@ function initJapanMap() {
     isMapReady = true;
 
     travelMapExplorer = window.JSGTravelMap.attach(japanMap, {
-        getState: () => ({ routes: readyRoutes, cities, activeRouteId, filter: currentRouteFilter, language: getLang() }),
+        getState: () => ({ routes: readyRoutes, cities, activeRouteId, filter: currentRouteFilter, language: getLang(), statuses: savedPlaceStatuses }),
+        getPopupCopy: () => ({ popupSelect: t("showPlacesBtn"), popupActive: t("activeRouteLabel"), popupVisited: t("mapVisited"), popupWant: t("mapWant"),
+            popupFavorite: t("mapFavorite"), popupNone: t("mapNoStatus"), popupButtonVisited: t("mapBtnVisited"), popupButtonWant: t("mapBtnWant"), popupButtonFavorite: t("mapBtnFavorite") }),
         markers: mapMarkers,
         chooseRoute: activateRouteOnMap,
         clearRoute: clearActiveRouteMap,
@@ -3217,6 +3146,7 @@ function initJapanMap() {
             renderReadyRoutes();
         },
         showCity: selectCity,
+        setStatus: setPlaceStatus,
         getPlaces: cityId => cityPlaces[cityId] || [],
         showBudget: openRouteBudget,
         showRouteDetails: routeId => {
@@ -3258,45 +3188,6 @@ if (cancelAddMarkerBtn) {
 if (clearRouteMapBtn) {
     clearRouteMapBtn.addEventListener("click", clearActiveRouteMap);
 }
-
-function travelEscapeHtml(value) {
-    return String(value ?? "").replace(/[&<>"']/g, function (character) {
-        return {
-            "&": "&amp;",
-            "<": "&lt;",
-            ">": "&gt;",
-            '"': "&quot;",
-            "'": "&#39;"
-        }[character];
-    });
-}
-
-function handleTravelAction(trigger) {
-    const action = trigger.dataset.travelAction;
-    if (action === "select-city") {
-        selectCity(trigger.dataset.cityId);
-    } else if (action === "focus-city-place") {
-        focusCityPlace(trigger.dataset.cityId, Number(trigger.dataset.placeIndex));
-    } else if (action === "set-city-status") {
-        setPlaceStatus(trigger.dataset.cityId, trigger.dataset.status);
-    }
-}
-
-document.addEventListener("click", function (event) {
-    const source = event.target instanceof Element ? event.target : event.target.parentElement;
-    const trigger = source?.closest("[data-travel-action]");
-    if (!trigger || trigger.closest("[data-travel-cities-owned]") || trigger.closest("[data-travel-custom-owned]")) return;
-    handleTravelAction(trigger);
-});
-
-document.addEventListener("keydown", function (event) {
-    if (event.key !== "Enter" && event.key !== " ") return;
-    const source = event.target instanceof Element ? event.target : event.target.parentElement;
-    const trigger = source?.closest('[data-travel-action][role="button"]');
-    if (!trigger || trigger.closest("[data-travel-cities-owned]") || trigger.closest("[data-travel-custom-owned]")) return;
-    event.preventDefault();
-    handleTravelAction(trigger);
-});
 
 window.addEventListener("languageChanged", function () {
     renderReadyRoutes();

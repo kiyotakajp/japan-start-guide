@@ -312,3 +312,34 @@ test('React map panels retain every catalogue route, ordered stop and place acro
     }
     assert.deepEqual([w.localStorage.getItem('japanPlaceStatuses'), w.localStorage.getItem('customJapanPlaces')], saved); assert.deepEqual(errors, []);
 });
+
+test('city marker React popups keep native targets, save a status exactly once and retain translations without rebuilding Leaflet content', async t => {
+    const { w, d, saved, errors } = await fixture(t); d.querySelector('[data-travel-target="buildTripSection"]').click();
+    const saves = [], writes = [], original = w.localStorage.setItem.bind(w.localStorage);
+    w.Storage.prototype.setItem = function (key, value) { writes.push(key); original(key, value); };
+    w.JapanStartAccount = { saveItem(value) { saves.push(value); } };
+    w.eval('mapMarkers.tokyo.openPopup()'); const popup = w.eval('mapMarkers.tokyo.getPopup().getContent()');
+    assert.equal(popup.nodeType, 1); const button = popup.querySelector('[data-status="visited"]'); button.focus(); button.click();
+    assert.equal(w.eval('mapMarkers.tokyo.getPopup().getContent()'), popup); assert.equal(popup.querySelector('[data-status="visited"]'), button);
+    assert.deepEqual(writes, ['japanPlaceStatuses']); assert.equal(saves.length, 1); assert.equal(saves[0].itemType, 'city'); assert.equal(saves[0].itemKey, 'tokyo');
+    assert.equal(JSON.parse(w.localStorage.getItem('japanPlaceStatuses')).tokyo, 'visited');
+    w.appI18n.changeLanguage('jp'); assert.equal(w.eval('mapMarkers.tokyo.getPopup().getContent()'), popup); assert.match(popup.textContent, /行った/);
+    assert.equal(writes.filter(key => key === 'japanPlaceStatuses').length, 1); assert.equal(saves.length, 1);
+    assert.equal(writes.includes('customJapanPlaces'), false); assert.equal(w.localStorage.getItem('customJapanPlaces'), saved[1]); assert.deepEqual(errors, []);
+});
+
+test('route-marker selection and attraction popups use React portals with original numbering, descriptions, ratings and tags', async t => {
+    const { w, d, saved, errors } = await fixture(t, { query: '?route=golden-10' });
+    const popup = w.eval('routeMapLayer.getLayers().find(layer => layer.getPopup?.()).getPopup().getContent()');
+    assert.match(popup.querySelector('h3').textContent, /^1\. Tokyo$/); w.eval('routeMapLayer.getLayers().find(layer => layer.getPopup?.()).openPopup()');
+    popup.querySelector('button').click(); assert.equal(w.eval('selectedCityId'), 'tokyo'); assert.equal(w.eval('currentTravelMode'), 'build');
+    const places = JSON.parse(w.eval('JSON.stringify(cityPlaces.tokyo)'));
+    const contents = w.eval('cityPlaceLayer.getLayers().map(layer => layer.getPopup().getContent())'); assert.equal(contents.length, places.length);
+    for (const [index, content] of contents.entries()) {
+        assert.equal(content.nodeType, 1); assert.equal(content.querySelector('h3').textContent, places[index].name);
+        assert.equal(content.querySelector('p').textContent, places[index].description.ru);
+        assert.equal(content.querySelector('.rating').textContent, '★'.repeat(places[index].rating) + '☆'.repeat(5 - places[index].rating));
+        assert.deepEqual([...content.querySelectorAll('.place-tags span')].map(node => node.textContent), places[index].tags.ru);
+    }
+    assert.deepEqual([w.localStorage.getItem('japanPlaceStatuses'), w.localStorage.getItem('customJapanPlaces')], saved); assert.deepEqual(errors, []);
+});

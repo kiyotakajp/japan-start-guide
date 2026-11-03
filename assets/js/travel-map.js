@@ -88,24 +88,25 @@
         function render() {
             if (disposed) return;
             const state = api.getState(), text = c();
-            const key = JSON.stringify([state.activeRouteId, state.filter, language()]);
+            const key = JSON.stringify([state.activeRouteId, state.filter, language(), state.statuses]);
             if (key === lastKey) return;
             lastKey = key;
             const view = {
                 language: language(), filter: state.filter, activeRouteId: state.activeRouteId,
-                copy: Object.fromEntries(["title", "intro", "all", "routes", "journey", "cities", "cityHint", "places", "focus", "budget", "details"].map(key => [key, text[key]])),
+                copy: { ...Object.fromEntries(["title", "intro", "all", "routes", "journey", "cities", "cityHint", "places", "focus", "budget", "details"].map(key => [key, text[key]])), ...api.getPopupCopy() },
                 filters: Object.entries(text.categories).map(([id, label]) => ({ id, label })),
                 routes: state.routes.map(route => ({ id: route.id, category: route.category, icon: route.icon || "", title: localized(route.title),
                     summary: localized(route.summary), meta: `${route.days} ${text.days} · ${stopCount(cityIds(route).length)}`, cityIds: cityIds(route) })),
-                cities: state.cities.map(city => ({ id: city.id, name: cityName(city), image: city.image, description: localized(city.description),
+                cities: state.cities.map(city => ({ id: city.id, name: cityName(city), popupName: city.name,
+                    status: ["visited", "want", "favorite"].includes(state.statuses?.[city.id]) ? state.statuses[city.id] : "none", image: city.image, description: localized(city.description),
                     tags: city.tags?.[language()] || city.tags?.ru || [],
-                    places: (api.getPlaces?.(city.id) || []).map(place => ({ name: place.name, description: localized(place.description) })) }))
+                    places: (api.getPlaces?.(city.id) || []).map(place => ({ name: place.name, description: localized(place.description), rating: place.rating, tags: place.tags?.[language()] || place.tags?.ru || [] })) }))
             };
             if (panels) panels.refresh(view);
             else panels = window.JSGTravelPanels.mountMapPanels(document.getElementById("customPlacesList"), { choices, itinerary }, view, {
                 route: api.chooseRoute, filter: api.chooseFilter, city: focusCity,
                 all: () => { api.clearRoute(); api.chooseFilter("all"); fitJapan(); },
-                budget: id => api.showBudget?.(id), details: id => api.showRouteDetails?.(id)
+                budget: id => api.showBudget?.(id), details: id => api.showRouteDetails?.(id), selectCity: id => api.showCity(id), setStatus: api.setStatus
             });
             for (const city of state.cities) {
                 const marker = api.markers[city.id];
@@ -147,7 +148,7 @@
         }
         map.on("unload", destroy);
         render(); resize(); loadGeography();
-        return { render, destroy };
+        return { render, destroy, popup: (kind, cityId, index) => disposed ? null : panels?.popup(kind, cityId, index) || null };
     }
     window.JSGTravelMap = Object.freeze({ attach });
 }());

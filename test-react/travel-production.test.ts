@@ -64,6 +64,9 @@ test('the real production ESM graph boots once with existing drafts, map, transl
   stop.click();assert.ok(d.querySelector('[data-tm-stop="kyoto"]')!.classList.contains('is-focused'));
   d.querySelector<HTMLButtonElement>('[data-tm-filter="nature"]')!.click();assert.equal(d.querySelector('[data-tm-filter="nature"]')!.getAttribute('aria-pressed'),'true');
   assert.ok(d.querySelector('[data-tm-city="kyoto"]'));d.querySelector<HTMLButtonElement>('[data-tm-action="budget"]')!.click();assert.equal((d.getElementById('tripBudgetDetails') as HTMLDetailsElement).open,true);
+  d.querySelector<HTMLElement>('.route-map-number-marker')!.click();
+  const popup=d.querySelector<HTMLElement>('.leaflet-popup-content .route-map-popup');assert.ok(popup);assert.match(popup.querySelector('h3')!.textContent!,/^1\. Tokyo$/);
+  popup.querySelector<HTMLButtonElement>('button')!.click();assert.equal(picker.value,'tokyo');assert.ok(d.querySelector('#cityPlacesGrid .city-place-card'));
   const calculator=scope.JSGTravelCalculator as {snapshot:()=>unknown};assert.ok(calculator.snapshot());
   const before=calculator.snapshot(),api=scope.JSGTravelView;await import(url);assert.equal(scope.JSGTravelView,api);assert.deepEqual(calculator.snapshot(),before);
   assert.equal(w.localStorage.getItem('customJapanPlaces'),saved);assert.equal(requests.filter(path=>path==='/map-assets/geography.json').length,1);assert.deepEqual(errors,[]);
