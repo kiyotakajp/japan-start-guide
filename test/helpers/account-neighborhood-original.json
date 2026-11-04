@@ -1,0 +1,125 @@
+{
+  "base": "fd8e3d8a1d787edaa2192c926c760d59ed83302d",
+  "cases": [
+    {
+      "lang": "ru",
+      "kind": "empty",
+      "hash": "994aa48265838558d120b42b4cdce114cf9be0237baa9afe5f28ff16f6c189d9"
+    },
+    {
+      "lang": "ru",
+      "kind": "single",
+      "hash": "545167b721c611de881c17d1bb95b08eba5b1cef5d46fdc290956c0e993817c7"
+    },
+    {
+      "lang": "ru",
+      "kind": "multiple",
+      "hash": "a195128db3fbef305cdd721952473f337891b34cedede024dd4f103e1640168c"
+    },
+    {
+      "lang": "ru",
+      "kind": "manual",
+      "hash": "e3af86f8c1357bc9c5c6844cccd58b47bb1dabe5db02cdae99060b36f1465c03"
+    },
+    {
+      "lang": "ru",
+      "kind": "continuation",
+      "hash": "c4d117867b3eb367294333ecd745c7b1b6c263831f29a7b96a7c2d9da3c7c7d2"
+    },
+    {
+      "lang": "ru",
+      "kind": "next",
+      "hash": "af47d1af62e4e0dbdfc4492cf9b14c1afec879d70b4f6c83727a6851de64d6c0"
+    },
+    {
+      "lang": "ru",
+      "kind": "multiroute",
+      "hash": "39f1b10042fd2001d927813908365a3aa30c69f99ef7ebca5e434a37cd481a39"
+    },
+    {
+      "lang": "ru",
+      "kind": "imports",
+      "hash": "d7af495fec29f566b4a258ee6f3fed3abaa55b59f409256b973efc3e6cfe93d2"
+    },
+    {
+      "lang": "en",
+      "kind": "empty",
+      "hash": "c71f43cded800ef163e906582e51f2c28e229f8cb5989a7d457d10b1c64c6967"
+    },
+    {
+      "lang": "en",
+      "kind": "single",
+      "hash": "5a3782dbd550274ed8f7452f209a09d92895ef5c430968967b08825121c2f296"
+    },
+    {
+      "lang": "en",
+      "kind": "multiple",
+      "hash": "48b41483735ae9afb9232d06a6f69f10dc0979f9da3a9838546095af36eed8a0"
+    },
+    {
+      "lang": "en",
+      "kind": "manual",
+      "hash": "5bb324f29eae983480a4b5e75fb3f0a2b23a0ce3c11428221d2bae601c5a8308"
+    },
+    {
+      "lang": "en",
+      "kind": "continuation",
+      "hash": "3355fab1a8fed434c36d3d9994b13d97fbd307759ded4b6425ae320da74ea09d"
+    },
+    {
+      "lang": "en",
+      "kind": "next",
+      "hash": "d8b6ce310f8adde5c211fb34422a9189ff17bd02cec432a4e75894e95edbd2f3"
+    },
+    {
+      "lang": "en",
+      "kind": "multiroute",
+      "hash": "bc557983a32c4b669d064aeacf1cd37c62f22f109977610e82fd63148ca7e4d4"
+    },
+    {
+      "lang": "en",
+      "kind": "imports",
+      "hash": "bdb771ac53db060e9a334089d914fea5348d07ce1321a5c9211014b10f2b0187"
+    },
+    {
+      "lang": "jp",
+      "kind": "empty",
+      "hash": "2b5add68d66b7cecc487db3966bce03beb8713c9f5a69ae52d59c5db1d18c50a"
+    },
+    {
+      "lang": "jp",
+      "kind": "single",
+      "hash": "c62b2433a845b44e53e8c5e61bda9e49ebb7fe8f75d815256dbdb478ef00b13b"
+    },
+    {
+      "lang": "jp",
+      "kind": "multiple",
+      "hash": "9f255d8c23f814ca46326eba935434f51daec08ffbfbd49625017db8eedae65e"
+    },
+    {
+      "lang": "jp",
+      "kind": "manual",
+      "hash": "1aa3cdb809b4c54b641a0a035164a4f0445896f0460dfe2c598cfcf01af89ddf"
+    },
+    {
+      "lang": "jp",
+      "kind": "continuation",
+      "hash": "5c810d5e3ef6bc396afd0eb13e4432e8c02c97e4f12b4b5db731a4ca6e1ca17b"
+    },
+    {
+      "lang": "jp",
+      "kind": "next",
+      "hash": "9089d7ab934ea1243886596d0d15e654d6cf36333879d34a29842d0eba2d8069"
+    },
+    {
+      "lang": "jp",
+      "kind": "multiroute",
+      "hash": "68844f472da3b6a48db32da61823a70d39395f29fd04d499c39f12d6af468e6d"
+    },
+    {
+      "lang": "jp",
+      "kind": "imports",
+      "hash": "25e0aafbde1872df63a86bfb4ec4e6e3f0d0f7c924eb27577d820aa6798dd973"
+    }
+  ]
+}

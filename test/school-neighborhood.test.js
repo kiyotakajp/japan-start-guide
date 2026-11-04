@@ -7,6 +7,9 @@ import {JSDOM} from "jsdom";
 const files=["guide-catalog","institution-data","college-data","school-profiles","study-plan","campus-access","school-neighborhood-model"];
 const sources=await Promise.all(files.map(name=>readFile(new URL(`../assets/js/${name}.js`,import.meta.url),"utf8")));
 const ui=await readFile(new URL("../assets/js/account-neighborhood.js",import.meta.url),"utf8");
+// The production entry borrows the page's one shared React runtime. The isolated
+// UI fixture loads those same prerequisites; every original test body stays intact.
+const accountRuntime=(await Promise.all(['arrival-model','account-arrival'].map(name=>readFile(new URL(`../assets/js/${name}.js`,import.meta.url),'utf8')))).join('\n;\n');
 function modelFixture() {
     const w={URL,URLSearchParams};w.window=w;vm.createContext(w);sources.forEach(source=>vm.runInContext(source,w));
     const schools=w.JSGStudyPlan.schools(w.JSGGuideCatalog);
@@ -84,7 +87,7 @@ function uiFixture(t,r=route()) {
     t.after(()=>dom.window.close());const w=dom.window;
     w.eval(`const translations={ru:{},en:{},jp:{}};let currentLanguage="ru";const accountState={user:{id:"user-one"},savedItems:[]};let selectedKey="personal:study";\n${sources.join("\n;\n")}\n;
         window.JSGAccountRoute={currentBudget:()=>({route:accountState.savedItems.find(r=>r.itemKey===selectedKey)||accountState.savedItems[0]}),displayTitle:r=>r.title,selectRoute:key=>{selectedKey=key;JSGAccountNeighborhood.render();}};
-        function setPlannerView(){JSGAccountNeighborhood.render();}\n${ui}\nwindow.fixture={state:accountState,lang:value=>{currentLanguage=value;JSGAccountNeighborhood.render();}};`);
+        function setPlannerView(){JSGAccountNeighborhood.render();}\n${accountRuntime}\n;${ui}\nwindow.fixture={state:accountState,lang:value=>{currentLanguage=value;JSGAccountNeighborhood.render();}};`);
     w.fixture.state.savedItems=[structuredClone(r)];
     const navigation=[],confirmations=[],writes=[];let consent=false;
     w.confirm=message=>{confirmations.push(message);return consent;};

@@ -10,12 +10,14 @@ export const arrivalViewHeader='/* GENERATED from frontend/account/arrival-entry
 export async function buildAccountArrivalCompatibility(){
   const outputs:{source:string;artifact:string;mirror:string;header:string}[]=[
     {source:'frontend/account/arrival-model-entry.ts',artifact:'arrival-model-compat.js',mirror:'assets/js/arrival-model.js',header:arrivalModelHeader},
-    {source:'frontend/account/arrival-entry.ts',artifact:'account-arrival-react.js',mirror:'assets/js/account-arrival.js',header:arrivalViewHeader}
+    {source:'frontend/account/arrival-entry.ts',artifact:'account-arrival-react.js',mirror:'assets/js/account-arrival.js',header:arrivalViewHeader},
+    {source:'frontend/account/neighborhood-model-entry.ts',artifact:'school-neighborhood-model.js',mirror:'assets/js/school-neighborhood-model.js',header:'/* GENERATED from frontend/account/neighborhood-model-entry.ts. Edit TypeScript sources; see docs/REACT_MIGRATION.md. */\n'},
+    {source:'frontend/account/neighborhood-entry.ts',artifact:'account-neighborhood-entry.js',mirror:'assets/js/account-neighborhood.js',header:'/* GENERATED from frontend/account/neighborhood-entry.ts. Edit TypeScript sources; see docs/REACT_MIGRATION.md. */\n'}
   ];
   const result=[];
   for(const output of outputs){
     await build({configFile:false,publicDir:false,define:{'process.env.NODE_ENV':JSON.stringify('production')},build:{outDir:'dist/client',emptyOutDir:false,target:'es2022',
-      lib:{entry:output.source,name:output.artifact.startsWith('arrival-model')?'JSGArrivalModelModule':'JSGAccountArrivalModule',formats:['iife'],fileName:()=>`assets/${output.artifact}`}}});
+      lib:{entry:output.source,name:output.artifact==='arrival-model-compat.js'?'JSGArrivalModelModule':output.artifact==='account-arrival-react.js'?'JSGAccountArrivalModule':output.artifact==='school-neighborhood-model.js'?'JSGNeighborhoodModelModule':'JSGNeighborhoodEntryModule',formats:['iife'],fileName:()=>`assets/${output.artifact}`}}});
     result.push({...output,text:output.header+(await readFile(`dist/client/assets/${output.artifact}`,'utf8')).replaceAll('\r\n','\n').trimEnd()+'\n'});
   }
   return result;

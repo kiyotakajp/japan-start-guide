@@ -32,6 +32,9 @@ export const islandBudgets = {
   accountArrival: { file: 'assets/account-arrival-react.js', bytes: 260_000, gzip: 83_000 },
   // Single authored model/copy, not bundled again into the account view.
   arrivalModel: { file: 'assets/arrival-model-compat.js', bytes: 23_500, gzip: 9_800 },
+  // Both private panels borrow one existing account renderer; this entry has none.
+  accountNeighborhood: { file: 'assets/account-neighborhood-entry.js', bytes: 1_400, gzip: 700 },
+  neighborhoodModel: { file: 'assets/school-neighborhood-model.js', bytes: 18_000, gzip: 7_000 },
   travelEngine: { file: 'assets/travel-map-engine.js', bytes: 25_000, gzip: 10_000 },
 };
 

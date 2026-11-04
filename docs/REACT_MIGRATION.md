@@ -12,6 +12,55 @@ Status: **in progress, not a whole-site rewrite yet** (reviewed 2026-11-04).
 - TypeScript is strict, including unchecked-index and optional-property checks.
   No `@ts-nocheck`, blanket `any`, or HTML-string wrapper counts as a migrated page.
 
+## Private school neighbourhood panel (2026-11-04)
+
+`account/NeighborhoodPanel.tsx` owns the complete campus, station, nearby-place
+and commute interface. Its typed controller keeps address drafts only in memory,
+scoped to account, saved route and exact school/city stage. No request client,
+storage, geolocation or second saved-route store is introduced. Catalogue IDs,
+original school names and cities still must agree before verified campus data
+can be used; unknown/multiple campuses retain the existing explicit/manual choice.
+
+Both private panels borrow one renderer from the existing account bootstrap
+URL. `account/runtime.ts` exposes a frozen typed factory, not another React bundle;
+the neighbourhood script is a small generated entry. Original strings and pure
+validation/map/stage rules live once in `neighborhood-copy.ts` and
+`neighborhood-model.ts`, behind a separately generated model URL. Build parity
+checks cover both mirrors. All prior bundle ceilings, account HTML, CSS, database
+records and production access settings remain unchanged.
+
+Map URLs contain only explicit locations, use fixed Google Maps endpoints, and
+are absent from the DOM until a per-action confirmation. The temporary navigation
+anchor exists outside React ownership and is removed immediately. Detached,
+hidden/inert/disabled controls, expired owner/route/stage scopes and changes made
+during confirmation cannot send an earlier address. Imports are explicit and use
+current confirmed saved data; clearing drafts never edits those saved values.
+
+Native input identity, caret and selections survive locale/validity updates.
+The root excludes native visitor decoration and renders existing Japanese
+readings declaratively. Reset, full pagehide and host removal retire private
+scope; bfcache preserves the same controls. Twenty-four original DOM variants
+were fingerprinted before replacement at `fd8e3d8`. Existing behavioural test
+bodies remain unchanged; their isolated fixture now loads the same shared React
+bootstrap prerequisites as the actual account page. `NativeSelect` uses a
+component-owned effect subscription for retained non-bubbling change events;
+React still owns the element, selected value and subscription cleanup. The old
+full-account campus/stage integration test caught this requirement and passes
+without changing its assertions.
+
+The clean export passed 1,003 application and 1,278 React tests with a 1 GiB
+worker heap, strict builds, syntax/bundle checks, dependency audit and secret
+scanning. The build with only the 21 actual Docker builder inputs passed too.
+Browser QA used the real production scripts, actual restrictive CSP and a
+synthetic GET-only account: campus gating, typed origin, Japanese locale,
+confirmation details, one root per panel and no pre-consent map links were
+observed. The in-app browser automation could not dismiss its native confirmation;
+browser end-to-end map navigation was therefore not performed. Compiled-runtime
+tests separately verify cancellation, exact confirmed links and session/stage
+changes during confirmation. No real account or database write was involved.
+Other account sections and the remaining relocation/planner UI still require
+migration.
+
 ## Private account arrival dashboard (2026-11-04)
 
 `account/ArrivalPanel.tsx` now owns the complete “I'm in Japan” panel: manual
