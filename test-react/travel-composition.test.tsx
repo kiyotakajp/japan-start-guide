@@ -80,9 +80,9 @@ test('composition is one frozen document-scoped owner, creates no root or copy o
   assert.equal(f.calculator().snapshot()!.version,1);assert.equal(Reflect.set(api.read(),'account','foreign'),false);
 });
 
-test('real form, landing and save panel render inline, while legitimate summary/review portals remain',t=>{
+test('real form, summary, currency, landing and save panel render inline; review portals remain',t=>{
   const f=fixture(t);assert.ok(!f.keys.includes('calculator-form'));assert.ok(!f.keys.includes('trip-account-panel'));assert.ok(!f.keys.some(key=>key?.startsWith('landing-')));
-  assert.ok(f.keys.includes('calculator-status'));assert.ok(f.keys.includes('calculator:tripTotalRange'));assert.equal(f.d.querySelectorAll('#tripTravelers').length,1);
+  assert.ok(!f.keys.includes('calculator-status'));assert.ok(!f.keys.includes('calculator:tripTotalRange'));assert.equal(f.d.querySelectorAll('#tripTravelers').length,1);
   assert.equal(f.d.querySelectorAll('.tl-hero h1').length,1);assert.equal(f.d.querySelectorAll('.tb-account-save').length,1);
 });
 

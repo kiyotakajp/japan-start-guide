@@ -14,11 +14,29 @@ Status: **in progress, not a whole-site rewrite yet** (reviewed 2026-11-04).
 
 ## Direct page composition (2026-11-04)
 
+The complete calculated summary is now inline too: yen ranges, validation,
+route text, per-person/day tips, converted amounts/icons and the localized draft
+notice render under `TravelShell`. The calculator publishes an authored content
+factory over its already-computed presentation, not another model or state store.
+Currency publishes only formatted values/copy and SVG children from its existing
+model. Parent paints combine these values without recalculating a trip or
+recreating native form controls. The normal composed currency path no longer
+clears targets, creates converted/icon holders, or toggles native visibility.
+Legacy standalone adapters remain available for the safe startup fallback.
+
+Tests compare the entire budget DOM against those retained adapters for seven
+actual-model scenarios in every language. Both source ESM and compiled classic
+paths exercise direct ownership, exact calculations, invalid/valid row cycles,
+draft-write counts, native identity/focus, lifecycle and no manual post-mount
+clearing/visibility toggling. Existing direct/portal SSR fingerprints still pass.
+The original SVG shapes/attributes are unchanged; shared symbol/path construction
+removes repetition so this fuller composition stays below every original cap.
+
 Currency controls now join that same composition: selector, retry button, rate
 status/source, date badge and manual-rate labels are direct React children.
 Manual visibility and `aria-invalid` are props on the actual shell elements,
-not parallel DOM writers. Converted amounts, row icons and copy in still-empty
-integration targets retain their existing same-tree portals for now.
+not parallel DOM writers. Converted amounts, row icons and copy now use the same
+direct composition; only standalone fallback presentation needs their portals.
 
 `currency-controller.ts` remains the single owner of native edits, preference
 precedence, exchange requests/rejections and lifecycle. Its typed presentation
@@ -35,9 +53,9 @@ and late requests. The original presentation fingerprints still pass unchanged.
 The production page controller now creates one document-scoped presentation
 composition. Calculator form, all five landing sections and the account save
 panel feed their authored React children directly to `TravelShell`. Their model,
-commands, validation and persistence owners stay unchanged. Calculated summaries,
-currency presentation and modal/Leaflet views can still use legitimate portals
-into the same root. The composition creates no root or React runtime of its own.
+commands, validation and persistence owners stay unchanged. Modal/Leaflet views
+still use legitimate portals into the same root. The composition creates no root
+or React runtime of its own.
 
 `composition.ts` is compiled in the existing page-controller extension, not the
 almost-full core renderer. Separately compiled clients borrow its frozen, checked

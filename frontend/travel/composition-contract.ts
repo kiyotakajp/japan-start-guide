@@ -2,11 +2,16 @@ import type {ReactNode} from 'react';
 import type {LandingContent} from './TravelLanding';
 import type {TravelViewOwner} from './view-tree';
 import type {CurrencyContent} from './CurrencyView';
+import type {CalculatorSummaryContent} from './TripCalculator';
+import type {BudgetCopyKey} from './budget-copy';
 
 export interface LandingComposition {content:LandingContent;modeLabel:string;shortcutsLabel:string}
-export interface CurrencyComposition {content:CurrencyContent;hidden:boolean;invalid:boolean}
+export interface CurrencyDecoration {hidden:boolean;copy:(key:BudgetCopyKey)=>string;amount:(id:string)=>string;icon:(id:string)=>ReactNode}
+export interface CurrencyComposition extends CurrencyDecoration {content:CurrencyContent;invalid:boolean}
+export interface CalculatorContent {form:ReactNode;summary:CalculatorSummaryContent}
+export type CalculatorComposition=ReactNode|((currency?:CurrencyDecoration)=>CalculatorContent);
 /** Presentation values only. The existing controllers remain the state owners. */
-export interface TravelCompositionContent {calculator:ReactNode;landing:LandingComposition;account:ReactNode;currency:CurrencyComposition}
+export interface TravelCompositionContent {calculator:CalculatorComposition;landing:LandingComposition;account:ReactNode;currency:CurrencyComposition}
 export interface TravelContentChannel<T> {owner:TravelViewOwner;render:(content:T)=>boolean}
 export interface TravelComposition {
   readonly document:Document;readonly root:HTMLElement;

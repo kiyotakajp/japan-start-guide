@@ -58,7 +58,7 @@ for(const classic of [false,true]){
     assert.equal(f.d.querySelectorAll('#tripCurrencySelect').length,1);assert.equal(f.d.querySelectorAll('#tripCurrencyRetry').length,1);assert.equal(f.root.querySelectorAll('[data-travel-currency-root]').length,1);
     assert.equal(f.d.querySelector('[data-travel-currency-seed] select'),f.field('tripCurrencySelect'));
     assert.deepEqual(f.writes,[]);assert.deepEqual(f.loads,[]);
-    if(!classic){for(const key of ['currency','retry','status','date','manual-summary','manual-label','manual-hint'])assert.ok(!f.keys.includes(key),`${key} must be a direct child, not a control portal`);assert.ok(f.keys.some(key=>key?.startsWith('target:')),'converted amounts remain real shared-tree portals');}
+    if(!classic){for(const key of ['currency','retry','status','date','manual-summary','manual-label','manual-hint'])assert.ok(!f.keys.includes(key),`${key} must be a direct child, not a control portal`);assert.ok(!f.keys.some(key=>key?.startsWith('target:')),'converted amounts must also be direct children');}
     const select=f.field('tripCurrencySelect'),manual=f.field('tripManualRateInput');manual.focus();f.edit(manual.id,'.015','input');
     const own=f.d.getElementById('tripManualRate') as HTMLDetailsElement;own.open=true;
     for(const language of ['en','jp','ru'] as const){

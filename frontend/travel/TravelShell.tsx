@@ -5,21 +5,25 @@ import type {TripCalculatorRuntime} from './calculator';
 import type {TravelShellView,TravelShellInitial} from './shell';
 import {renderTravelSymbols} from './TravelSymbols';
 import type {LandingComposition,CurrencyComposition} from './composition-contract';
+import type {CalculatorSummaryContent} from './TripCalculator';
+import type {BudgetCopyKey} from './budget-copy';
 
 export interface TravelShellChildren {
   form?:ReactNode;
   landing?:LandingComposition|undefined;account?:ReactNode;
   currency?:CurrencyComposition|undefined;
+  summary?:CalculatorSummaryContent;
   manual?:{summary:string;label:string;hint:string;invalid:boolean;onInput:FormEventHandler<HTMLInputElement>};
 }
 
 /** Real page parents with declarative children for direct/SSR composition.
  * Existing portal clients use the same empty ports; never HTML strings. */
 export function renderTravelShell(React:Pick<TripCalculatorRuntime,'createElement'>,view:TravelShellView,initial:TravelShellInitial,children:TravelShellChildren={}){
-  const c=view.copy,hidden=(visible:boolean)=>visible?'':' hidden-content',landing=children.landing,currency=children.currency,parts=currency?.content;
+  const c=view.copy,hidden=(visible:boolean)=>visible?'':' hidden-content',landing=children.landing,currency=children.currency,parts=currency?.content,summary=children.summary,owned=currency?'':undefined,calculated=summary?'':undefined;
   const external={target:'_blank',rel:'noopener noreferrer'};
   const icon=(name:string,className='tl-icon')=><svg className={className} aria-hidden="true"><use href={`#${name}`}/></svg>;
-  const budget=(name:string)=><span data-budget-copy={name}/>;
+  const budget=(name:BudgetCopyKey)=><span data-budget-copy={name} data-summary-root={owned}>{currency?.copy(name)}</span>;
+  const converted=(id:string,tag='small',className?:string)=>React.createElement(tag,{className,'data-trip-converted':id,'data-summary-root':owned,hidden:currency?.hidden},currency?.amount(id));
   const lines=[['tripFlightRange','tripSummaryFlight'],['tripStayRange','tripSummaryStay'],['tripFoodRange','tripSummaryFood'],['tripTransportRange','tripSummaryTransport'],
     ['tripActivitiesRange','tripSummaryActivities'],['tripExtrasRange','tripSummaryExtras'],['tripReserveRange','tripSummaryReserve']] as const;
   return <main id="siteMain" className="tl-landing" tabIndex={-1} data-travel-shell="">
@@ -34,27 +38,27 @@ export function renderTravelShell(React:Pick<TripCalculatorRuntime,'createElemen
         <div className="trip-budget-layout tb-layout" data-inline-currency="">
           <form className="trip-budget-card tb-panel" id="tripBudgetForm" noValidate>{children.form}</form>
           <aside className="trip-budget-summary tb-panel" aria-labelledby="tripResultTitle">
-            <div className="tb-panel-head">{icon('tb-chart','tl-icon tb-orb')}<div><h2 id="tripResultTitle">{c.tripSummaryLabel}</h2><p data-budget-copy="estimateHint"/></div>
-              <span className="tb-date-badge">{icon('tb-calendar')}<span id="tripDateBadge">{parts?.date}</span></span></div>
-            <span data-travel-status-seed=""/>
+            <div className="tb-panel-head">{icon('tb-chart','tl-icon tb-orb')}<div><h2 id="tripResultTitle">{c.tripSummaryLabel}</h2><p data-budget-copy="estimateHint" data-summary-root={owned}>{currency?.copy('estimateHint')}</p></div>
+              <span className="tb-date-badge">{icon('tb-calendar')}<span id="tripDateBadge" data-travel-currency-owned={owned}>{parts?.date}</span></span></div>
+            <span data-travel-status-seed="">{summary&&<span style={{display:'contents'}}>{summary.status}</span>}</span>
             <div className="tb-total" tabIndex={-1} id="tripResult" aria-live="polite" aria-atomic="true">
-              {icon('tb-wallet','tl-icon tb-total-icon')}<div className="tb-total-content">{budget('total')}<strong id="tripTotalRange"/>
-                <div className="tb-currency-row"><span className="tb-total-converted" data-trip-converted="tripTotalRange"/>
-                  <label><span className="site-sr-only" data-budget-copy="currency"/><span data-travel-currency-seed="">{parts?.currency}</span></label></div>
+              {icon('tb-wallet','tl-icon tb-total-icon')}<div className="tb-total-content">{budget('total')}<strong id="tripTotalRange" data-summary-root={calculated}>{summary?.amount('tripTotalRange')}</strong>
+                <div className="tb-currency-row">{converted('tripTotalRange','span','tb-total-converted')}
+                  <label><span className="site-sr-only" data-budget-copy="currency" data-summary-root={owned}>{currency?.copy('currency')}</span><span data-travel-currency-seed="">{parts?.currency}</span></label></div>
               </div>
             </div>
-            <div className="tb-exchange"><p id="tripCurrencyStatus" role="status">{parts?.status}</p><span data-travel-retry-seed="">{parts?.retry}</span>
-              <details id="tripManualRate" ref={initial.manualDetails} hidden={currency?.hidden}><summary>{parts?.['manual-summary']??children.manual?.summary}</summary><label><span id="tripManualLabel">{parts?.['manual-label']??children.manual?.label}</span>
+            <div className="tb-exchange"><p id="tripCurrencyStatus" role="status" data-travel-currency-owned={owned}>{parts?.status}</p><span data-travel-retry-seed="">{parts?.retry}</span>
+              <details id="tripManualRate" ref={initial.manualDetails} hidden={currency?.hidden} data-travel-currency-owned={owned}><summary data-travel-currency-owned={owned}>{parts?.['manual-summary']??children.manual?.summary}</summary><label><span id="tripManualLabel" data-travel-currency-owned={owned}>{parts?.['manual-label']??children.manual?.label}</span>
                 <input id="tripManualRateInput" type="number" min="0.000000001" max="1000000" step="any" inputMode="decimal"
                   defaultValue={initial.manual.value} disabled={initial.manual.disabled} readOnly={initial.manual.readOnly}
-                  aria-invalid={currency?.invalid??children.manual?.invalid} onInput={children.manual?.onInput}/></label><p data-budget-copy="rateHint">{parts?.['manual-hint']??children.manual?.hint}</p>
+                  aria-invalid={currency?.invalid??children.manual?.invalid} onInput={children.manual?.onInput}/></label><p data-budget-copy="rateHint" data-travel-currency-owned={owned}>{parts?.['manual-hint']??children.manual?.hint}</p>
               </details>
             </div>
             <span data-travel-account-host="">{children.account}</span>
-            <div className="tb-breakdown"><div className="tb-breakdown-head"><h3>{icon('tb-chart')}{budget('breakdown')}</h3><p id="tripSummaryRoute"/></div>
-              <div className="trip-summary-lines trip-summary-lines-pro">{lines.map(([id,key])=><div key={id}><svg className="tl-icon tb-line-icon" aria-hidden="true"/><span>{c[key]}</span><b id={id}/><small data-trip-converted={id}/></div>)}</div>
+            <div className="tb-breakdown"><div className="tb-breakdown-head"><h3>{icon('tb-chart')}{budget('breakdown')}</h3><p id="tripSummaryRoute" data-summary-root={calculated}>{summary?.route}</p></div>
+              <div className="trip-summary-lines trip-summary-lines-pro">{lines.map(([id,key])=><div key={id}><svg className="tl-icon tb-line-icon" aria-hidden="true">{currency?.icon(id)}</svg><span>{c[key]}</span><b id={id} data-summary-root={calculated}>{summary?.amount(id)}</b>{converted(id)}</div>)}</div>
             </div>
-            <div className="trip-budget-tips" id="tripBudgetTips"/>
+            <div className="trip-budget-tips" id="tripBudgetTips" data-summary-root={calculated}>{summary?.tips}</div>
             <p className="trip-summary-note">{c.tripSummaryNote}</p>
           </aside>
         </div>

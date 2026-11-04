@@ -8,6 +8,8 @@ import {currencies} from './budget-currency';
 import type {budgetText,Currency,CurrencyPresentation} from './budget-currency';
 import type {BudgetCopyKey} from './budget-copy';
 import type {Language} from '../lib/i18n';
+import type {CurrencyDecoration} from './composition-contract';
+import type {lineSymbols} from './budget-currency';
 
 export interface CurrencyRuntime {
   createElement:typeof React.createElement;createPortal:typeof createPortal;
@@ -39,6 +41,12 @@ export function renderCurrencyContent(React:CurrencyRuntime,{language,view,defau
   };
 }
 export type CurrencyContent=ReturnType<typeof renderCurrencyContent>;
+
+/** Already-calculated presentation only: no request, parsing or cache here. */
+export function renderCurrencyDecoration(React:CurrencyRuntime,state:BudgetCurrencyState,symbols:typeof lineSymbols):CurrencyDecoration{
+  return {hidden:state.view.manualHidden,copy:key=>key==='private'?state.view.draft:React.budgetText(key,state.language),
+    amount:id=>state.view.converted[id]??'—',icon:id=><use href={`#${id==='info'?'tb-info':Reflect.get(symbols,id)??''}`}/>};
+}
 
 /** Only target routing lives here; portal keys remain stable across updates. */
 export function renderBudgetCurrency(React:CurrencyRuntime,{targets,language,view,defaults}:BudgetCurrencyProps,includeControls=true){

@@ -5,10 +5,11 @@ import type { CalculatorField } from './calculator-copy';
 import { fixedCalculatorOptions } from './calculator-copy';
 import type { CalculatorFormState, CalculatorSummaryState, CalculatorPresentation, TripCalculatorRuntime, YenRange } from './calculator';
 import type { BudgetCopyKey } from './budget-copy';
+import type {CurrencyDecoration} from './composition-contract';
 
 /** The same authored form is used by the portal adapter and direct/SSR trees.
  * It needs no document, mounting targets, root or second calculator model. */
-export function renderTripCalculatorForm(React: Pick<TripCalculatorRuntime,'createElement'|'budgetText'>, state: CalculatorFormState): React.ReactNode {
+export function renderTripCalculatorForm(React: Pick<TripCalculatorRuntime,'createElement'|'budgetText'>, state: CalculatorFormState,decoration?:CurrencyDecoration): React.ReactNode {
   const {view:v,values,initial,edit,action} = state, c = v.copy;
   const budget = (key: BudgetCopyKey) => React.budgetText(key,v.language);
   const icon = (symbol: string, className = 'tl-icon') => <svg className={className} aria-hidden="true"><use href={`#${symbol}`}/></svg>;
@@ -38,13 +39,12 @@ export function renderTripCalculatorForm(React: Pick<TripCalculatorRuntime,'crea
     <div key="actions" className="trip-budget-actions"><button className="btn btn-primary tb-calculate" type="submit">{icon('tl-budget')}<span>{budget('calculate')}</span><span aria-hidden="true">→</span></button>
       <button className="btn btn-secondary" id="tripBuildOwnBtn" type="button" onClick={e=>action('build',e.currentTarget)}>{icon('tl-map')}<span>{c.tripBuildOwnBtn}</span></button></div>,
     <button key="open-route" className="tb-route-link" id="tripOpenSelectedRouteBtn" type="button" onClick={e=>action('route',e.currentTarget)}>{c.tripOpenRouteBtn}</button>,
-    // Explicit empty slot: the independent currency client owns its text/locale.
-    <p key="privacy" className="tb-private">{icon('tb-shield')}<span data-budget-copy="private"/></p>,
+    <p key="privacy" className="tb-private">{icon('tb-shield')}<span data-budget-copy="private" data-summary-root={decoration?'':undefined}>{decoration?.copy('private')}</span></p>,
   ];
 }
 
 /** All summary JSX is also usable in the initial direct/SSR tree. */
-export function renderTripCalculatorSummary(React:Pick<TripCalculatorRuntime,'createElement'>,state:CalculatorSummaryState) {
+export function renderTripCalculatorSummary(React:Pick<TripCalculatorRuntime,'createElement'>,state:CalculatorSummaryState,decoration?:CurrencyDecoration) {
   const c=state.view.copy;
   const yen = (range: YenRange): React.ReactNode => {
     if (!range) return '—';
@@ -59,10 +59,9 @@ export function renderTripCalculatorSummary(React:Pick<TripCalculatorRuntime,'cr
   status:<p id="tripBudgetStatus" role="status" hidden={!state.status} className={state.error?'trip-budget-error':undefined}>{state.status}</p>,
   route:state.routeText,
   tips:state.tips ? [
-    // Empty SVG/small hosts are stable ports for the currency client's children.
-    <div key="person"><svg className="tl-icon tb-line-icon" aria-hidden="true"/><span>{c.tripPerPersonLabel}</span><b id="tripPerPersonRange">{tipYen(state.perPerson)}</b><small data-trip-converted="tripPerPersonRange" data-summary-root=""/></div>,
-    <div key="day"><svg className="tl-icon tb-line-icon" aria-hidden="true"/><span>{c.tripPerDayLabel}</span><b id="tripPerDayRange">{tipYen(state.perDay)}</b><small data-trip-converted="tripPerDayRange" data-summary-root=""/></div>,
-    <p key="hint"><svg className="tl-icon tb-line-icon" aria-hidden="true"/>{c.tripBudgetTipText}</p>,
+    <div key="person"><svg className="tl-icon tb-line-icon" aria-hidden="true">{decoration?.icon('tripPerPersonRange')}</svg><span>{c.tripPerPersonLabel}</span><b id="tripPerPersonRange">{tipYen(state.perPerson)}</b><small data-trip-converted="tripPerPersonRange" data-summary-root="" hidden={decoration?.hidden}>{decoration?.amount('tripPerPersonRange')}</small></div>,
+    <div key="day"><svg className="tl-icon tb-line-icon" aria-hidden="true">{decoration?.icon('tripPerDayRange')}</svg><span>{c.tripPerDayLabel}</span><b id="tripPerDayRange">{tipYen(state.perDay)}</b><small data-trip-converted="tripPerDayRange" data-summary-root="" hidden={decoration?.hidden}>{decoration?.amount('tripPerDayRange')}</small></div>,
+    <p key="hint"><svg className="tl-icon tb-line-icon" aria-hidden="true">{decoration?.icon('info')}</svg>{c.tripBudgetTipText}</p>,
   ] : null};
 }
 export type CalculatorSummaryContent = ReturnType<typeof renderTripCalculatorSummary>;
