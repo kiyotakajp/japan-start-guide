@@ -19,12 +19,13 @@ export interface TripAccountPorts {
 }
 export interface TripAccountReview { trip:TripCalculation; previous:PreviousTrip|null; resolve:(approved:boolean)=>void }
 export interface TripAccountBinding { active:()=>boolean; refresh:()=>boolean; retire:()=>void }
-export interface TripAccountPresentation {
+export interface TripAccountState {
   language:Language; busy:boolean; message:TripAccountMessage; retry:boolean; disabled:boolean; link:''|'login'|'account';
-  review:TripAccountReview|null; panelHost:HTMLElement; root:HTMLElement; models:TripAccountModels;
+  review:TripAccountReview|null; models:TripAccountModels;
   save:(source:HTMLButtonElement)=>void; confirm:(source:HTMLButtonElement)=>void; cancel:(source?:HTMLButtonElement)=>void;
   dialogRef:(node:HTMLDialogElement|null)=>void; cancelRef:(node:HTMLButtonElement|null)=>void; saveRef:(node:HTMLButtonElement|null)=>void;
 }
+export interface TripAccountPresentation extends TripAccountState { panelHost:HTMLElement; root:HTMLElement }
 const bindings = new WeakMap<HTMLElement,TripAccountBinding>();
 export function bindTripAccount(root:HTMLElement, ports:TripAccountPorts, runtime:TripCalculatorRuntime):TripAccountBinding|null {
   const previous = bindings.get(root); if (previous) return previous.active() && previous.refresh() ? previous : null;

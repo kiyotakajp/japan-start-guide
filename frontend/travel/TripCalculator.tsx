@@ -3,7 +3,7 @@
 import type * as React from 'react';
 import type { CalculatorField } from './calculator-copy';
 import { fixedCalculatorOptions } from './calculator-copy';
-import type { CalculatorFormState, CalculatorPresentation, TripCalculatorRuntime, YenRange } from './calculator';
+import type { CalculatorFormState, CalculatorSummaryState, CalculatorPresentation, TripCalculatorRuntime, YenRange } from './calculator';
 import type { BudgetCopyKey } from './budget-copy';
 
 /** The same authored form is used by the portal adapter and direct/SSR trees.
@@ -43,10 +43,9 @@ export function renderTripCalculatorForm(React: Pick<TripCalculatorRuntime,'crea
   ];
 }
 
-/** The compatibility extension borrows the installed React factories. Only the
- * mounting targets live here; there is one form implementation above. */
-export function renderTripCalculator(React: TripCalculatorRuntime, state: CalculatorPresentation): React.ReactNode {
-  const c=state.view.copy,portal=React.createPortal;
+/** All summary JSX is also usable in the initial direct/SSR tree. */
+export function renderTripCalculatorSummary(React:Pick<TripCalculatorRuntime,'createElement'>,state:CalculatorSummaryState) {
+  const c=state.view.copy;
   const yen = (range: YenRange): React.ReactNode => {
     if (!range) return '—';
     const format = (value: number) => `¥${Math.round(value).toLocaleString('en-US')}`, single = range[0] === range[1];
@@ -56,14 +55,22 @@ export function renderTripCalculator(React: TripCalculatorRuntime, state: Calcul
   const routeRange: YenRange = ['tripStayRange','tripFoodRange','tripTransportRange','tripActivitiesRange','tripExtrasRange'].every(id => state.ranges[id as keyof typeof state.ranges])
     ? [state.ranges.tripStayRange![0]+state.ranges.tripFoodRange![0]+state.ranges.tripTransportRange![0]+state.ranges.tripActivitiesRange![0]+state.ranges.tripExtrasRange![0],
        state.ranges.tripStayRange![1]+state.ranges.tripFoodRange![1]+state.ranges.tripTransportRange![1]+state.ranges.tripActivitiesRange![1]+state.ranges.tripExtrasRange![1]] : null;
-  return [portal(renderTripCalculatorForm(React,state),state.form,'calculator-form'),
-  ...[...state.amounts].map(([id,target])=>portal(yen(id==='tripRouteRange'?routeRange:state.ranges[id as keyof typeof state.ranges]),target,`calculator:${id}`)),
-  portal(<p id="tripBudgetStatus" role="status" hidden={!state.status} className={state.error?'trip-budget-error':undefined}>{state.status}</p>,state.statusHost,'calculator-status'),
-  portal(state.routeText,state.routeHost,'calculator-route'),
-  portal(state.tips ? [
+  return {amount:(id:string)=>yen(id==='tripRouteRange'?routeRange:state.ranges[id as keyof typeof state.ranges]),
+  status:<p id="tripBudgetStatus" role="status" hidden={!state.status} className={state.error?'trip-budget-error':undefined}>{state.status}</p>,
+  route:state.routeText,
+  tips:state.tips ? [
     // Empty SVG/small hosts are stable ports for the currency client's children.
     <div key="person"><svg className="tl-icon tb-line-icon" aria-hidden="true"/><span>{c.tripPerPersonLabel}</span><b id="tripPerPersonRange">{tipYen(state.perPerson)}</b><small data-trip-converted="tripPerPersonRange" data-summary-root=""/></div>,
     <div key="day"><svg className="tl-icon tb-line-icon" aria-hidden="true"/><span>{c.tripPerDayLabel}</span><b id="tripPerDayRange">{tipYen(state.perDay)}</b><small data-trip-converted="tripPerDayRange" data-summary-root=""/></div>,
     <p key="hint"><svg className="tl-icon tb-line-icon" aria-hidden="true"/>{c.tripBudgetTipText}</p>,
-  ] : null,state.tipsHost,'calculator-tips')];
+  ] : null};
+}
+export type CalculatorSummaryContent = ReturnType<typeof renderTripCalculatorSummary>;
+
+/** Only mounting targets live here; authored content is shared with direct trees. */
+export function renderTripCalculator(React: TripCalculatorRuntime, state: CalculatorPresentation): React.ReactNode {
+  const parts=renderTripCalculatorSummary(React,state),portal=React.createPortal;
+  return [portal(renderTripCalculatorForm(React,state),state.form,'calculator-form'),
+    ...[...state.amounts].map(([id,target])=>portal(parts.amount(id),target,`calculator:${id}`)),
+    portal(parts.status,state.statusHost,'calculator-status'),portal(parts.route,state.routeHost,'calculator-route'),portal(parts.tips,state.tipsHost,'calculator-tips')];
 }

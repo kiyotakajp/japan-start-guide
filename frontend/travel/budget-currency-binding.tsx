@@ -34,7 +34,7 @@ export function mountBudgetCurrency(root: HTMLElement, api: TravelCurrencyApi, l
   const manualSummary = manual.querySelector<HTMLElement>('summary'), manualLabel = find('tripManualLabel');
   const manualHint = manual.querySelector<HTMLElement>('[data-budget-copy="rateHint"]');
   if (!manualSummary || !manualHint) throw Error('Missing manual rate text targets');
-  const manualTargets = { manualSummary, manualLabel, manualHint };
+  const manualTargets = { 'manual-summary':manualSummary, 'manual-label':manualLabel, 'manual-hint':manualHint };
   const focusCurrency = doc.activeElement === oldSelect, focusRetry = doc.activeElement === oldRetry;
   let currency = isCurrency(oldSelect.value) ? oldSelect.value : 'USD';
   try {
@@ -110,7 +110,7 @@ export function mountBudgetCurrency(root: HTMLElement, api: TravelCurrencyApi, l
     manual.hidden = view.manualHidden;
     oldManual.setAttribute('aria-invalid', String(view.manualInvalid));
     for (const target of labels) target.host.setAttribute('data-summary-root', '');
-    owner!.render(<BudgetCurrency targets={{ labels: labels.filter(item => root.contains(item.host)), amounts: amountTargets, icons, select, ...manualTargets, status, retry, date }} language={lang} view={view} defaults={defaults}/>);
+    owner!.render(<BudgetCurrency targets={{ labels: labels.filter(item => root.contains(item.host)), amounts: amountTargets, icons, controls:{currency:select,...manualTargets,status,retry,date} }} language={lang} view={view} defaults={defaults}/>);
     return true;
   }
   function load(force = false) {

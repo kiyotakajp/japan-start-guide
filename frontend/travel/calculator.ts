@@ -30,9 +30,12 @@ export interface CalculatorFormState {
   edit: (event: Event) => void; action: (kind: 'reset'|'build'|'route'|'submit', source: HTMLElement) => void;
   register: (id: CalculatorField, control: HTMLInputElement | HTMLSelectElement | null) => void;
 }
-export interface CalculatorPresentation extends CalculatorFormState {
+export interface CalculatorSummaryState {
+  view: TripCalculatorView;
   status: string; error: boolean; ranges: Record<typeof amountIds[number], YenRange>;
   perPerson: YenRange; perDay: YenRange; routeText: string; tips: boolean;
+}
+export interface CalculatorPresentation extends CalculatorFormState,CalculatorSummaryState {
   form: HTMLFormElement; amounts: ReadonlyMap<string, HTMLElement>; statusHost: HTMLElement; routeHost: HTMLElement; tipsHost: HTMLElement;
 }
 const bindings = new WeakMap<HTMLElement, TripCalculatorBinding>();

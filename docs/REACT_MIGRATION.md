@@ -14,6 +14,28 @@ Status: **in progress, not a whole-site rewrite yet** (reviewed 2026-11-04).
 
 ## Direct calculator form / hydration foundation (2026-11-04)
 
+The remaining calculator summary, currency controls, five landing sections and
+account save/review now also expose target-free authored content. Their live
+portal adapters call these same renderers: `renderTripCalculatorSummary`,
+`currencyContent`, `renderTravelLandingContent`, and `renderTripAccountContent`.
+State/commands are typed separately from mounting targets. No request, account
+confirmation, storage, exchange cache, mode or calculation owner is duplicated.
+Currency slots keep their original portal keys; its selector reuses the canonical
+currency order rather than a second list of codes.
+
+Tests fingerprint all 23 variants per language against the actual pre-extraction
+live UI at `b829085`: range/single/invalid/incomplete summaries; current/stale/
+loading/offline/manual/invalid/JPY/disabled currency states; mode/poster/control
+flags; and initial/busy/retry/login/saved/review/replace account presentation.
+Both direct SSR and live adapters match those original fingerprints. A combined
+tree hydrates all four authored content sets without recovery errors, preserving
+early currency choice, control identity and focus through locale updates. Direct
+commands/refs remain wired, and prior account titles remain escaped text.
+
+These are the authored view parts required for initial page composition, not an
+enabled production SSR path. The existing native-startup fallback and controller
+handoff still need replacement before the whole travel page can be counted done.
+
 `renderTripCalculatorForm` is now the single authored form implementation. The
 existing portal adapter calls it; a direct React tree or server renderer can use
 the same JSX without a document, mounting targets, another root or a second

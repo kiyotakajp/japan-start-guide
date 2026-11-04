@@ -1,5 +1,5 @@
 import { createPortal } from 'react-dom';
-import { budgetText } from './budget-currency';
+import { budgetText, currencies } from './budget-currency';
 import type { Currency, CurrencyPresentation } from './budget-currency';
 import type { BudgetCopyKey } from './budget-copy';
 import type { Language } from '../lib/i18n';
@@ -9,30 +9,38 @@ export interface CurrencyTargets {
   labels: (Target & { copy: BudgetCopyKey })[];
   amounts: (Target & { amount: string })[];
   icons: (Target & { symbol: string })[];
-  select: HTMLElement; manualSummary: HTMLElement; manualLabel: HTMLElement; manualHint: HTMLElement; status: HTMLElement;
-  retry: HTMLElement; date: HTMLElement;
+  controls: Record<keyof CurrencyContent, HTMLElement>;
 }
-export interface BudgetCurrencyProps {
-  targets: CurrencyTargets; language: Language; view: CurrencyPresentation;
+export interface BudgetCurrencyState {
+  language: Language; view: CurrencyPresentation;
   defaults: { currency: Currency; disabled: boolean };
 }
-const currencyLabels = { JPY:'¥', USD:'$', RUB:'₽', EUR:'€', KZT:'₸', UAH:'₴', GBP:'£', CNY:'¥', KRW:'₩' } as const;
+export interface BudgetCurrencyProps extends BudgetCurrencyState { targets: CurrencyTargets }
+const currencySymbols = ['¥', '$', '₽', '€', '₸', '₴', '£', '¥', '₩'] as const;
 
-/** One render tree; legacy code retains only the yen fields and entire native targets. */
-export function BudgetCurrency({ targets, language, view, defaults }: BudgetCurrencyProps) {
+/** Authored controls/text without mounting targets. The portal adapter and a
+ * direct/SSR page consume these same nodes, not independently copied markup. */
+export function currencyContent({ language, view, defaults }: BudgetCurrencyState) {
   const text = (key: BudgetCopyKey) => budgetText(key, language);
-  return <>
-    {targets.labels.map(target => createPortal(target.copy === 'private' ? view.draft : text(target.copy), target.host, target.key))}
-    {targets.amounts.map(target => createPortal(view.converted[target.amount] ?? '—', target.host, target.key))}
-    {targets.icons.map(target => createPortal(<use href={`#${target.symbol}`}/>, target.host, target.key))}
-    {createPortal(<select id="tripCurrencySelect" defaultValue={defaults.currency} disabled={defaults.disabled}>
-      {Object.entries(currencyLabels).map(([code, symbol]) => <option key={code} value={code}>{code} · {symbol}</option>)}
-    </select>, targets.select, 'currency')}
-    {createPortal(text('ownRate'), targets.manualSummary, 'manual-summary')}
-    {createPortal(view.manualLabel, targets.manualLabel, 'manual-label')}
-    {createPortal(text('rateHint'), targets.manualHint, 'manual-hint')}
-    {createPortal(<>{view.message}{view.source && <> · <a href="https://frankfurter.dev/" target="_blank" rel="noopener noreferrer">{text('source')}</a></>}</>, targets.status, 'status')}
-    {createPortal(<button type="button" id="tripCurrencyRetry" data-budget-copy="retry" hidden={view.retryHidden} disabled={view.retryDisabled}>{text('retry')}</button>, targets.retry, 'retry')}
-    {createPortal(view.dateBadge, targets.date, 'date')}
-  </>;
+  return {
+    currency: <select id="tripCurrencySelect" defaultValue={defaults.currency} disabled={defaults.disabled}>
+      {currencies.map((code,index) => <option key={code} value={code}>{code} · {currencySymbols[index]}</option>)}
+    </select>,
+    'manual-summary': text('ownRate'), 'manual-label': view.manualLabel, 'manual-hint': text('rateHint'),
+    status: <>{view.message}{view.source && <> · <a href="https://frankfurter.dev/" target="_blank" rel="noopener noreferrer">{text('source')}</a></>}</>,
+    retry: <button type="button" id="tripCurrencyRetry" data-budget-copy="retry" hidden={view.retryHidden} disabled={view.retryDisabled}>{text('retry')}</button>,
+    date: view.dateBadge,
+  };
+}
+export type CurrencyContent = ReturnType<typeof currencyContent>;
+
+/** Only target routing lives here. Portal keys stay stable across every update. */
+export function BudgetCurrency({ targets, language, view, defaults }: BudgetCurrencyProps) {
+  const parts=currencyContent({language,view,defaults});
+  return [
+    ...targets.labels.map(target => createPortal(target.copy === 'private' ? view.draft : budgetText(target.copy,language), target.host, target.key)),
+    ...targets.amounts.map(target => createPortal(view.converted[target.amount] ?? '—', target.host, target.key)),
+    ...targets.icons.map(target => createPortal(<use href={`#${target.symbol}`}/>, target.host, target.key)),
+    ...(Object.keys(parts) as (keyof CurrencyContent)[]).map(key => createPortal(parts[key],targets.controls[key],key)),
+  ];
 }

@@ -11,13 +11,14 @@ import type { TravelModePorts,TravelMode } from './modes';
 export interface LandingPorts { language:()=>unknown; translate:(key:LandingDictionaryKey)=>unknown; modes:TravelModePorts; deferInitialBuild?:boolean }
 export interface LandingBinding { active:()=>boolean; refresh:()=>boolean; retire:()=>void; activate:(value:unknown,options?:unknown)=>boolean; refreshMap:()=>boolean; completeBootstrap:()=>void }
 type LandingHosts=Record<'hero'|'planning'|'modes'|'video'|'shortcuts',HTMLElement>;
-export interface LandingPresentation {
-  language:Language; dictionary:Record<LandingDictionaryKey,string>; hosts:LandingHosts; posterFallback:boolean;
+export interface LandingState {
+  language:Language; dictionary:Record<LandingDictionaryKey,string>; posterFallback:boolean;
   posterRef:(node:HTMLImageElement|null)=>void; posterCheck:(node:HTMLImageElement,error:boolean)=>void;
   mode:TravelMode|''; modeFlags:Record<TravelMode,{disabled:boolean;hidden:boolean;inert:boolean}>;
   modeRef:(mode:TravelMode,node:HTMLButtonElement|null)=>void; chooseMode:(node:HTMLButtonElement,mode:TravelMode)=>void;
   activate:(event:MouseEvent<HTMLAnchorElement>,mode:'build'|'routes')=>void;
 }
+export interface LandingPresentation extends LandingState { hosts:LandingHosts }
 const bindings=new WeakMap<HTMLElement,LandingBinding>();
 export function bindTravelLanding(root:HTMLElement,ports:LandingPorts|undefined,runtime:TripCalculatorRuntime):LandingBinding|null {
   const previous=bindings.get(root);if(previous)return previous.active() && previous.refresh()?previous:null;
