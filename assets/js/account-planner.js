@@ -82,7 +82,7 @@ Object.entries({
     jp: { savedLimitError:"保存項目が500件に達しています。不要な項目を削除してから追加してください。既存のメモやルートは削除されていません。", savedLoadMore:"保存項目をもっと見る", savedMoreLoaded:"追加の保存項目を読み込みました。検索にも含まれます。", savedScope:"保存は500件まで。以前の項目がそれ以上ある場合は「もっと見る」から開けます。" }
 }).forEach(([lang, values]) => Object.assign(translations[lang], values));
 
-const plannerUi = { view: "overview", editingTask: null, milestone: null, milestonePlan: null };
+const plannerUi = { view: "overview", milestone: null, milestonePlan: null };
 const plannerEl = (id) => document.getElementById(id);
 const plannerText = (id, text) => { plannerEl(id).textContent = text; };
 
@@ -163,65 +163,12 @@ function renderPlannerOverview() {
     plannerText("monthlySavingHint", goal.monthly === null ? accountT(goal.days !== null && goal.days < 0 ? "pastGoal" : "setTargetHint") : accountT("monthlyHint", { months: goal.months }));
     plannerText("goalCountdown", goal.days === null ? "—" : goal.days < 0 ? accountT("pastGoal") : goal.days === 0 ? accountT("todayGoal") : accountT("daysLeft", { days: goal.days }));
     plannerText("goalDateHint", plan?.targetDate ? formatDate(plan.targetDate) : accountT("noGoalDate"));
-    const {tasks, total} = JSGAccountDashboard.taskContext();
-    const done = tasks.filter((task) => task.completed).length;
-    const taskPercent = total ? Math.floor(done / total * 100) : 0;
-    plannerEl("overviewTaskRing").hidden = !total;
-    plannerEl("overviewTaskRing").style.setProperty("--task-progress", `${taskPercent}%`);
-    plannerText("overviewTaskPercent", `${taskPercent}%`);
-    plannerText("overviewTaskProgress", accountT("checklistProgress", { done, total }));
-    plannerEl("overviewTaskProgress").title = accountT("nextScope");
-    plannerEl("checklistProgress").value = accountState.checklistItems.length ? accountState.checklistItems.filter(task => task.completed).length / accountState.checklistItems.length * 100 : 0;
     window.JSGAccountDashboard?.render();
     window.JSGAccountArrival?.render();
     window.JSGAccountNeighborhood?.render();
 }
 
 function renderRecentSaved() { window.JSGAccountSaved.recent(); }
-
-function createPlannerTask(task, compact = false) {
-    const item = document.createElement("article");
-    item.className = `account-list-item${task.completed ? " is-complete" : ""}`;
-    item.dataset.taskId = task.id;
-    if (!compact) item.tabIndex = -1;
-    const toggle = document.createElement("input");
-    toggle.type = "checkbox";
-    toggle.className = "account-check-toggle";
-    toggle.checked = task.completed;
-    toggle.setAttribute("aria-label", task.title);
-    toggle.addEventListener("change", async () => {
-        toggle.disabled = true;
-        await updateChecklistItem(task.id, { completed: toggle.checked });
-    });
-    const copy = document.createElement("div");
-    copy.className = "account-list-copy";
-    const title = document.createElement("strong");
-    title.textContent = task.title;
-    copy.append(title);
-    if (task.dueDate) {
-        const due = document.createElement("small");
-        const overdue = !task.completed && JSGPlanner.day(task.dueDate) < todayLocal();
-        due.textContent = `${accountT(overdue ? "overdue" : "duePrefix")} · ${formatDate(task.dueDate)}`;
-        if (overdue) due.className = "planner-overdue";
-        copy.append(due);
-    }
-    item.append(toggle, copy);
-    if (!compact) {
-        const actions = document.createElement("div");
-        actions.className = "planner-task-actions";
-        const edit = createIconButton(accountT("editNamed", { title: task.title }), () => {
-            plannerUi.editingTask = task.id;
-            const form = plannerEl("taskEditForm");
-            form.elements.title.value = task.title;
-            form.elements.dueDate.value = JSGPlanner.day(task.dueDate);
-            plannerEl("taskDialog").showModal();
-        });
-        edit.textContent = "✎";
-        actions.append(edit, createIconButton(accountT("deleteNamed", { title: task.title }), () => deleteChecklistItem(task.id)));
-        item.append(actions);
-    }
-    return item;
-}
 
 function filteredPlannerEntries() {
     return JSGPlanner.entries(accountState.entries, plannerEl("entryFilter").value, plannerEl("entrySearch").value);
@@ -278,41 +225,6 @@ function renderPlanner() {
     renderPlannerBudget();
 }
 
-const starterSteps = {
-    ru: {
-        study: ["Сравнить школы и сохранить подходящие варианты", "Уточнить у школы условия поступления и сроки подачи", "Проверить актуальные требования к визе в официальных источниках", "Составить бюджет обучения, жилья и резервных расходов", "Выбрать жильё и спланировать первые дни после приезда"],
-        move: ["Определить цель переезда и проверить подходящий статус пребывания", "Проверить необходимые документы в официальных источниках", "Составить бюджет переезда и финансовый резерв", "Сравнить районы и варианты жилья", "Составить список дел на первые дни в Японии"],
-        travel: ["Выбрать даты, города и продолжительность поездки", "Проверить правила въезда для своего гражданства", "Рассчитать бюджет поездки с резервом", "Сравнить перелёт, жильё и условия отмены", "Спланировать маршрут, связь и страховку"]
-    },
-    en: {
-        study: ["Compare schools and save suitable options", "Ask the school about entry requirements and deadlines", "Check current visa requirements with official sources", "Budget for tuition, housing and a reserve", "Choose housing and plan your first days after arrival"],
-        move: ["Define your purpose for moving and check a suitable residence status", "Check required documents with official sources", "Plan moving costs and an emergency reserve", "Compare neighbourhoods and housing options", "Make a checklist for your first days in Japan"],
-        travel: ["Choose travel dates, cities and trip length", "Check entry rules for your citizenship", "Estimate trip costs including a reserve", "Compare flights, accommodation and cancellation terms", "Plan your route, connectivity and insurance"]
-    },
-    jp: {
-        study: ["学校を比較し、候補を保存する", "学校に入学条件と出願期限を確認する", "公式情報で最新のビザ要件を確認する", "学費・住居費・予備費を計算する", "住居を選び、来日直後の予定を立てる"],
-        move: ["移住の目的を決め、適切な在留資格を確認する", "公式情報で必要書類を確認する", "引っ越し費用と予備費を計算する", "地域と住居の候補を比較する", "来日直後にやることをまとめる"],
-        travel: ["旅行の日程・都市・日数を決める", "自分の国籍に適用される入国条件を確認する", "予備費を含めて旅行予算を計算する", "航空券・宿泊・キャンセル条件を比較する", "ルート・通信・保険を計画する"]
-    }
-};
-
-async function addStarterTasks() {
-    const button = plannerEl("addStarterBtn");
-    const type = plannerEl("starterType").value;
-    const items = (starterSteps[currentLanguage] || starterSteps.ru)[type].map((title, index) => ({ category: "starter", itemKey: `${type}-v1-${index}`, title, completed: false, dueDate: null }))
-        .filter((item) => !accountState.checklistItems.some((task) => task.category === item.category && task.itemKey === item.itemKey));
-    if (!items.length) return showAccountNotice(accountT("starterExists"));
-    button.disabled = true;
-    try {
-        await accountApi("/api/checklist-items/import", { method: "POST", body: { items } });
-        accountState.checklistItems = (await accountApi("/api/checklist-items")).checklistItems;
-        plannerEl("taskFilter").value = "open";
-        renderChecklist();
-        showAccountNotice(accountT("starterAdded"));
-    } catch (error) { showAccountNotice(localizedError(error), true); }
-    finally { button.disabled = false; }
-}
-
 function exportPlannerEntries() {
     const items = filteredPlannerEntries();
     if (!items.length || !selectedPlan()) return;
@@ -345,7 +257,7 @@ function initializePlanner() {
             }
         });
     });
-    document.querySelectorAll("[data-view], [data-go-view]").forEach((button) => button.addEventListener("click", () => {
+    document.querySelectorAll("[data-view], [data-go-view]").forEach((button) => { if (button.closest("[data-account-dashboard-owned]")) return; button.addEventListener("click", () => {
         setPlannerView(button.dataset.view || button.dataset.goView, true);
         if (button.dataset.goView === "saved") {
             plannerEl("savedFilter").value = button.dataset.savedFilter || "all";
@@ -362,11 +274,11 @@ function initializePlanner() {
             if (disclosure) disclosure.open = true;
             input?.focus();
         }
-    }));
+    }); });
     plannerEl("plannerSectionSelect").addEventListener("change", (event) => setPlannerView(event.target.value, true));
     window.addEventListener("hashchange", () => { if (accountState.user) setPlannerView(location.hash.slice(1), true); });
     document.querySelectorAll("[data-edit-plan]").forEach((button) => button.addEventListener("click", () => openPlanDialog()));
-    document.querySelectorAll("[data-close-dialog]").forEach((button) => button.addEventListener("click", () => plannerEl(button.dataset.closeDialog).close()));
+    document.querySelectorAll("[data-close-dialog]").forEach((button) => { if (!button.closest("[data-account-dashboard-owned]")) button.addEventListener("click", () => plannerEl(button.dataset.closeDialog).close()); });
     document.querySelectorAll("[data-add-entry]").forEach((button) => button.addEventListener("click", () => {
         if (!selectedPlan()) return openPlanDialog(true);
         setPlannerView("budget");
@@ -376,18 +288,8 @@ function initializePlanner() {
     }));
     plannerEl("entryFilter").addEventListener("change", renderEntries);
     plannerEl("entrySearch").addEventListener("input", renderEntries);
-    plannerEl("taskFilter").addEventListener("change", renderChecklist);
-    plannerEl("addStarterBtn").addEventListener("click", addStarterTasks);
     window.JSGAccountDashboard?.initialize();
     plannerEl("exportEntriesBtn").addEventListener("click", exportPlannerEntries);
-    plannerEl("taskEditForm").addEventListener("submit", async (event) => {
-        event.preventDefault();
-        const form = event.currentTarget;
-        setFormBusy(form, true);
-        const success = await updateChecklistItem(plannerUi.editingTask, { title: form.elements.title.value, dueDate: form.elements.dueDate.value || null });
-        setFormBusy(form, false);
-        if (success) { plannerEl("taskDialog").close(); showAccountNotice(accountT("taskSaved")); }
-    });
     plannerEl("retryAccountBtn").addEventListener("click", async () => {
         if (!accountState.user) return window.location.reload();
         try { await showLoggedIn({ user: accountState.user, csrfToken: accountState.csrfToken }); }

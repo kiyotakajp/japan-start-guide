@@ -18,6 +18,7 @@ export interface SavedPorts {
  workCity:(value:unknown,answers:Record<string,unknown>)=>unknown;tripCity:(value:unknown,answers:Record<string,unknown>)=>unknown;
  photo:typeof accountCityPhoto;text:(value:string,language:Language)=>ReactNode;
  price:(text:string)=>{label:string;amount:number;low:number;range:boolean}|null;convert:(source:HTMLButtonElement,text:string)=>void;
+ taskImport:(items:import('./dashboard-contract').TaskImport[])=>Promise<boolean>;
  metrics:()=>void;checklist:()=>void;route:()=>void;guide:()=>void;
 }
 export interface SavedActions {

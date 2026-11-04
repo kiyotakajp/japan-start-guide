@@ -529,6 +529,7 @@ function setFormBusy(form, busy) {
 }
 
 function showLoggedOut() {
+    window.JSGAccountDashboard?.reset();
     window.JSGAccountRoute?.reset?.();
     window.JSGAccountAdmissions?.reset();
     window.JSGAccountNeighborhood?.reset();
@@ -806,16 +807,7 @@ function renderSavedItems() {
 }
 
 function renderChecklist() {
-    const total = accountState.checklistItems.length;
-    const done = accountState.checklistItems.filter((item) => item.completed).length;
-    accountElements.checklistCount.textContent = `${done}/${total}`;
-    accountElements.checklistProgressText.textContent = total ? accountT("checklistProgress", { done, total }) : accountT("checklistText");
-    const filter = plannerEl("taskFilter").value;
-    const tasks = JSGPlanner.tasks(accountState.checklistItems, filter, todayLocal());
-    accountElements.checklistEmpty.hidden = tasks.length > 0;
-    accountElements.checklistEmpty.textContent = accountT(!total ? "checklistEmpty" : filter === "open" ? "noOpenTasks" : "noMatches");
-    accountElements.checklistList.replaceChildren();
-    tasks.forEach((task) => accountElements.checklistList.append(createPlannerTask(task)));
+    window.JSGAccountDashboard.renderTasks();
     renderPlannerOverview();
 }
 
@@ -994,57 +986,8 @@ async function deleteEntry(entryId) {
     }
 }
 
-async function addChecklistItem(event) {
-    event.preventDefault();
-    const form = event.currentTarget;
-    const values = Object.fromEntries(new FormData(form));
-    setFormBusy(form, true);
-    try {
-        await accountApi("/api/checklist-items", {
-            method: "POST",
-            body: { title: values.title, dueDate: values.dueDate || null, category: "personal", completed: false }
-        });
-        form.reset();
-        const payload = await accountApi("/api/checklist-items");
-        accountState.checklistItems = payload.checklistItems;
-        plannerEl("taskFilter").value = "open";
-        renderChecklist();
-    } catch (error) {
-        showAccountNotice(localizedError(error), true);
-    } finally {
-        setFormBusy(form, false);
-    }
-}
-
-async function updateChecklistItem(itemId, changes) {
-    const updateOwner = accountState.user?.id;
-    if (!updateOwner) return false;
-    try {
-        await accountApi(`/api/checklist-items/${itemId}`, { method: "PATCH", body: changes });
-        if (accountState.user?.id !== updateOwner) return false;
-        const task = accountState.checklistItems.find((item) => item.id === itemId);
-        if (task) Object.assign(task, changes);
-        accountState.checklistItems.sort((left, right) => Number(left.completed) - Number(right.completed));
-        renderChecklist();
-        return true;
-    } catch (error) {
-        if (accountState.user?.id !== updateOwner) return false;
-        showAccountNotice(localizedError(error), true);
-        // Restore controls from the last confirmed server state.
-        renderChecklist();
-        return false;
-    }
-}
-
-async function deleteChecklistItem(itemId) {
-    if (!window.confirm(accountT("confirmDeleteTask"))) return;
-    try {
-        await accountApi(`/api/checklist-items/${itemId}`, { method: "DELETE" });
-        accountState.checklistItems = accountState.checklistItems.filter((item) => item.id !== itemId);
-        renderChecklist();
-    } catch (error) {
-        showAccountNotice(localizedError(error), true);
-    }
+function updateChecklistItem(itemId, changes) {
+    return window.JSGAccountDashboard.updateTask(itemId, changes);
 }
 
 function readLocalJson(key, fallback) {
@@ -1188,6 +1131,7 @@ async function saveProfile(event) {
 }
 
 async function initializeAccount() {
+    window.JSGAccountDashboard.prepare();
     window.JSGAccountSaved.prepare();
     Object.assign(accountElements, {
         notice: document.getElementById("accountNotice"),
@@ -1265,7 +1209,6 @@ async function initializeAccount() {
     accountElements.deletePlan.addEventListener("click", deletePlan);
     accountElements.planForm.addEventListener("submit", savePlan);
     accountElements.entryForm.addEventListener("submit", saveEntry);
-    accountElements.checklistForm.addEventListener("submit", addChecklistItem);
     accountElements.profileForm.addEventListener("submit", saveProfile);
     accountElements.importButton.addEventListener("click", importBrowserData);
     accountElements.planSelect.addEventListener("change", async () => {

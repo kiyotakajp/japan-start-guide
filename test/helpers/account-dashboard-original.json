@@ -1,0 +1,365 @@
+{
+  "source": "61813348baf8ac3e5e3b90538cadac9a07afd9d5",
+  "cases": [
+    {
+      "kind": "empty",
+      "language": "ru",
+      "hash": "260abbb0e38875a515abb118873eb65a600cf37eae72f54a9fa82899d65cb4bd"
+    },
+    {
+      "kind": "personal",
+      "language": "ru",
+      "hash": "48d7447d927d01f2a47dba66f36ca0cb35f0c634b92555e8fbee17a78363f4eb"
+    },
+    {
+      "kind": "all-tasks",
+      "language": "ru",
+      "hash": "eb0ffb6f32a3f571940d5b45dad26f6e6d5d5a074704a8a32f82a05a08ea7334"
+    },
+    {
+      "kind": "study-complete",
+      "language": "ru",
+      "hash": "cacb5d47ebbc6dd8062daec5b16cfb3aecb7a06a7b4545f366fda8fb9e5e6134"
+    },
+    {
+      "kind": "study-missing",
+      "language": "ru",
+      "hash": "2f70b3713fc91ba31d3e2868b422addb06b0bd39cd4c3a99d5d39bf820ea2895"
+    },
+    {
+      "kind": "study-housing",
+      "language": "ru",
+      "hash": "3ea32c53be080d4548182ac38994824afb5531d9f98aca5d3e206250979ce3ce"
+    },
+    {
+      "kind": "study-docs",
+      "language": "ru",
+      "hash": "b7c5e28d1ee2d07e1b570f9bc3d3022c3e349f100ff2d1e1af45b3cfc3c8d718"
+    },
+    {
+      "kind": "work-docs",
+      "language": "ru",
+      "hash": "2425c9263629f49a38ff30ce40a5b8178de1137be9109e8f9ec2fcd5cfdf2760"
+    },
+    {
+      "kind": "travel-docs",
+      "language": "ru",
+      "hash": "12544b07a7170d4b430c1b913594beb2f8bb13d9c2998cdb1e4cd17b588c68d3"
+    },
+    {
+      "kind": "move-docs",
+      "language": "ru",
+      "hash": "7f9fc1682b15b775bed999645fc8a25ec703ddd84da6119c35c6cb81cb2fe0ba"
+    },
+    {
+      "kind": "shared-guide-docs",
+      "language": "ru",
+      "hash": "e002c29821a065c7a9a09d0c3bc243e6b268ebc6fd22c76b6d47dbee1e85f2e0"
+    },
+    {
+      "kind": "docs-all",
+      "language": "ru",
+      "hash": "3bf0b0e15e07ba5d6827c64b6825e4918d9ea2a968a3c21bcc9d87efb3396650"
+    },
+    {
+      "kind": "docs-general",
+      "language": "ru",
+      "hash": "563044b531d3ce3d94a62d57eaf2b9ba0ed4c7529b0956f845df4db8a1e3e982"
+    },
+    {
+      "kind": "docs-query-general",
+      "language": "ru",
+      "hash": "563044b531d3ce3d94a62d57eaf2b9ba0ed4c7529b0956f845df4db8a1e3e982"
+    },
+    {
+      "kind": "docs-switch-route",
+      "language": "ru",
+      "hash": "79be317cd761039cef575fa6b5bb71fa44d526cbdf64ad890ebbfc656deff327"
+    },
+    {
+      "kind": "next-rent",
+      "language": "ru",
+      "hash": "01219a2b1cc0b62ab00acbef32338f7b93a373905f2fb231be9bc3f64391cb57"
+    },
+    {
+      "kind": "next-tuition",
+      "language": "ru",
+      "hash": "ef52057d2d164d4ba55d943eeb15c9973436d3fc66ab36a4dbd6b40b652c2537"
+    },
+    {
+      "kind": "next-budget",
+      "language": "ru",
+      "hash": "fe4c942a0f21ed7871c8b213d38a2716f8a3243260bb6a1c290de000f62f9b12"
+    },
+    {
+      "kind": "next-overdue",
+      "language": "ru",
+      "hash": "a66f5ec77c7aa61cb9dd65e8ffa89ffb54523e8e07aeacb082f0e715dc0c7126"
+    },
+    {
+      "kind": "next-due",
+      "language": "ru",
+      "hash": "18c987e9654f82fec6e59f3af41d9c6a19fcca8c90f746b07671f7f6afc879ec"
+    },
+    {
+      "kind": "next-done",
+      "language": "ru",
+      "hash": "9ba4a6e55e1f8f8342714ffc9bb1479b6deaaa2d096b0144a1af623041f4af8e"
+    },
+    {
+      "kind": "linked-budget",
+      "language": "ru",
+      "hash": "7c9daf2598ed33a88b8368bffd2271cbc23af1b7ee83b536e5158f935b25d1cc"
+    },
+    {
+      "kind": "linking-choices",
+      "language": "ru",
+      "hash": "60106aa9fa64d0bc34e8565650f193bffafd8290f389aab5796f76c74bf16330"
+    },
+    {
+      "kind": "custom-task-editor",
+      "language": "ru",
+      "hash": "a510787b498aca02c10ba1735387e1ce44405b9277bf796b9151cf93d7dcc203"
+    },
+    {
+      "kind": "empty",
+      "language": "en",
+      "hash": "4ab4a5041d793664a90595a0b5dcd088fe477641df7efe9e4463c9df1db72cf1"
+    },
+    {
+      "kind": "personal",
+      "language": "en",
+      "hash": "f5509fe24ff54edf5b22fe40f1571105f09c6a26fac0b020c4084d6e54e1ca5e"
+    },
+    {
+      "kind": "all-tasks",
+      "language": "en",
+      "hash": "d898b6d8f15b5d09e7ebd2a7ac9b47f5cb7fa446cb5382129fba327fc169f59d"
+    },
+    {
+      "kind": "study-complete",
+      "language": "en",
+      "hash": "16c85e1fba885b6c844338801486bda2d917cc3a25a749959f52a066c9739b52"
+    },
+    {
+      "kind": "study-missing",
+      "language": "en",
+      "hash": "4f36adda63b8245474341e4dd5722eebaba5f384dae1c0aae7f4f5dd8c2e3ace"
+    },
+    {
+      "kind": "study-housing",
+      "language": "en",
+      "hash": "0222b6a1ff8502660413e7ffcad6b8bd5c77fbd17c58efe51421902eef744569"
+    },
+    {
+      "kind": "study-docs",
+      "language": "en",
+      "hash": "cf1ced667e2090348fe57b39484ebf5fe3a9287078ccc15aca4079c59e08c558"
+    },
+    {
+      "kind": "work-docs",
+      "language": "en",
+      "hash": "fa0bcfcafc1100ea6abc3d9dfab55f2813174ba8aff6b59642360f9f8dfd8845"
+    },
+    {
+      "kind": "travel-docs",
+      "language": "en",
+      "hash": "0abaefbed9736efbd7d3fd0cc3f0a99c10a4ded8a2435d5dad6ca4b3e0d5f4d5"
+    },
+    {
+      "kind": "move-docs",
+      "language": "en",
+      "hash": "6cd01e8a81f122d9d582d4c2cb2b686538e39436e3c7cb320e8009c0b7965127"
+    },
+    {
+      "kind": "shared-guide-docs",
+      "language": "en",
+      "hash": "be3bc3124dbf5076d0cd83ed4ba517250e125086267ed22f30ce148e70b3da05"
+    },
+    {
+      "kind": "docs-all",
+      "language": "en",
+      "hash": "7a079a37322f08ab517d4841a2214476bf29e0bffeca08d872c5c28692788be5"
+    },
+    {
+      "kind": "docs-general",
+      "language": "en",
+      "hash": "999321b1f8d0269966b8e2e90f396b43d9829e189c66cc8fc9f800707c7ef2ce"
+    },
+    {
+      "kind": "docs-query-general",
+      "language": "en",
+      "hash": "999321b1f8d0269966b8e2e90f396b43d9829e189c66cc8fc9f800707c7ef2ce"
+    },
+    {
+      "kind": "docs-switch-route",
+      "language": "en",
+      "hash": "73d4196dc9cc5ae3571c249152b6ecd2537d04e42a0d700665141eee8cc7a80c"
+    },
+    {
+      "kind": "next-rent",
+      "language": "en",
+      "hash": "1fde4c836da7a5b8651b5bcc2438068bf4b5048009bfae5edd1b884bfce57430"
+    },
+    {
+      "kind": "next-tuition",
+      "language": "en",
+      "hash": "709c4735644454a726eb1f166c2281eeda0ffc2a287874c1eba892be7d3f0640"
+    },
+    {
+      "kind": "next-budget",
+      "language": "en",
+      "hash": "14f555b3f2ecf270fb1621f47c2cfe79d16764bc8d380b348370ab4774fa36aa"
+    },
+    {
+      "kind": "next-overdue",
+      "language": "en",
+      "hash": "55e1c8a18d204c8389afa9f224f213c0320b4432e6aa7ee2e630aad91cdac421"
+    },
+    {
+      "kind": "next-due",
+      "language": "en",
+      "hash": "12e4360e240c51004e93822fb7912ecc962fc77fb76883ec5808c3bbd9e93c87"
+    },
+    {
+      "kind": "next-done",
+      "language": "en",
+      "hash": "bd066342383e272f7f929f44c93bcb2fd92ccde6c85da1deb41e59d095645977"
+    },
+    {
+      "kind": "linked-budget",
+      "language": "en",
+      "hash": "0262bba31da93ef9e36ec74aa0d88c13f881de762dd083d3ace65f671050a454"
+    },
+    {
+      "kind": "linking-choices",
+      "language": "en",
+      "hash": "91c012703d97d97d86f548b3ab83510756866fc17c2e10cbcbf85a45cb53278d"
+    },
+    {
+      "kind": "custom-task-editor",
+      "language": "en",
+      "hash": "ddc45b69a6415008620f14f7bbde6608b6da7351dcc8386f75b2bcf76f7f536f"
+    },
+    {
+      "kind": "empty",
+      "language": "jp",
+      "hash": "6d67c0d3964fe5479dbb948b39a4c7bd2c036d9e8a12df63c004229ea4843988"
+    },
+    {
+      "kind": "personal",
+      "language": "jp",
+      "hash": "a7b800bfcb7f67c6a316a780ee00b8394fba199010286929ae7d3fd177683558"
+    },
+    {
+      "kind": "all-tasks",
+      "language": "jp",
+      "hash": "35ac9cff3a70d63badeafe6651edc4b110c4072688b4c3732ffdd9218d5fea93"
+    },
+    {
+      "kind": "study-complete",
+      "language": "jp",
+      "hash": "7e47fe10b6c46cbef23f4e0752de23582c322a872cf6fbdf4a6d9d4a07a0177f"
+    },
+    {
+      "kind": "study-missing",
+      "language": "jp",
+      "hash": "3115f9202c1b032a0f0aa95e8429d6d7fb58205d44b7977d46227463c803c862"
+    },
+    {
+      "kind": "study-housing",
+      "language": "jp",
+      "hash": "ced872516db5847400528d98bd810142ae1b3350ef6db01a10ae0656b7dd8a7f"
+    },
+    {
+      "kind": "study-docs",
+      "language": "jp",
+      "hash": "800b13c98d79f13ef9b20b65b55d87994c2947232229b56c84c82244f2c2f89b"
+    },
+    {
+      "kind": "work-docs",
+      "language": "jp",
+      "hash": "8cd08426cbaab7b80658c2a248526f49a9f68c9382262efc0ccfa0bd14720a68"
+    },
+    {
+      "kind": "travel-docs",
+      "language": "jp",
+      "hash": "1aa6d8fc1eaab88e6452277fd920971bf2db0f88d5434d5ec0ccbcba80ba1540"
+    },
+    {
+      "kind": "move-docs",
+      "language": "jp",
+      "hash": "233d5dd6021676f8df221da44c8601f10139cfecab162677fc07de89a62e48a0"
+    },
+    {
+      "kind": "shared-guide-docs",
+      "language": "jp",
+      "hash": "953379717688c5f45169d249b6c3a6e106532e2980deafa8c25ad7f565950bb4"
+    },
+    {
+      "kind": "docs-all",
+      "language": "jp",
+      "hash": "c6a7b5d81ca9f20bd8f046498e508235ae516a1f6c877841a4f8371bccb019cb"
+    },
+    {
+      "kind": "docs-general",
+      "language": "jp",
+      "hash": "c9fa7807206362d74ca33026e95b7219b971cdbc465c952e74081304a989c6eb"
+    },
+    {
+      "kind": "docs-query-general",
+      "language": "jp",
+      "hash": "c9fa7807206362d74ca33026e95b7219b971cdbc465c952e74081304a989c6eb"
+    },
+    {
+      "kind": "docs-switch-route",
+      "language": "jp",
+      "hash": "39ec474acb30a01dd99dfd4cc5f341ff4cc6696610df2083c67553af93c55f96"
+    },
+    {
+      "kind": "next-rent",
+      "language": "jp",
+      "hash": "b90b7d50fa419d521c05a77463554bebde9f41319afa98b4f529fb57870f4e8a"
+    },
+    {
+      "kind": "next-tuition",
+      "language": "jp",
+      "hash": "32443ed5b9985ea70a7e0b01fee26452c5c7dec971249c51e0f648e6852bba12"
+    },
+    {
+      "kind": "next-budget",
+      "language": "jp",
+      "hash": "46addeb4ea83f12ad875e0691f64bf0b492bdc7fcbb4b35f150f73965e1ad12a"
+    },
+    {
+      "kind": "next-overdue",
+      "language": "jp",
+      "hash": "6a2ab7e250c0baebc955e8974abc4fa5739e7acac57abf3e2149931acbb8efb0"
+    },
+    {
+      "kind": "next-due",
+      "language": "jp",
+      "hash": "9bf459300e0ad784dd04662489439d51b159440badd03edaf9fa926ab3c5ffdd"
+    },
+    {
+      "kind": "next-done",
+      "language": "jp",
+      "hash": "bf3e28c1e333c2dee547713effd3645ab23cac44e7441a26620a5b6dabfa8538"
+    },
+    {
+      "kind": "linked-budget",
+      "language": "jp",
+      "hash": "fe4fe5ed41e522322cb2dde1fdf697ec83a54e9eaced4c0b49a21e5e213b7f7d"
+    },
+    {
+      "kind": "linking-choices",
+      "language": "jp",
+      "hash": "b9c486c3f4bb0d3adcf48106f4647fe13267a7f6367a6512a680093896b4500b"
+    },
+    {
+      "kind": "custom-task-editor",
+      "language": "jp",
+      "hash": "95c56cffb82462b4c848be14e5f7a94f5d0d28ed4c1caa1eaaf52718bf2c0bd2"
+    }
+  ]
+}

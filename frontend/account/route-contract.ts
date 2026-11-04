@@ -14,7 +14,7 @@ export interface RouteSavedItem {id:string;itemType:string;itemKey:string;title:
 export interface PersonalRoute extends RouteSavedItem {metadata:{goal:RouteGoal;planKey?:unknown;answers?:RouteAnswers;[key:string]:unknown}}
 export interface RouteTask {id:string;category?:string;itemKey:string;title:string;completed?:boolean;dueDate?:string|null}
 export interface AccountRouteState {user:{id:string}|null;savedItems:RouteSavedItem[];checklistItems:RouteTask[]}
-export interface RouteBudget {total:number|null;complete:boolean;totalLow?:number|null;gap?:number|null;version?:number;monthly?:number|null;startupLow?:number;startup?:number}
+export interface RouteBudget {total:number|null;complete:boolean;totalLow?:number|null;gap?:number|null;version?:number;monthly?:number|null;startupLow?:number;startup?:number;missing?:readonly string[]}
 export interface RoutePath {status:string;complete:boolean;total:number|null;totalLow?:number|null;gap?:number|null;name?:string;end?:string}
 export type RouteWorkBudget=ReturnType<typeof calculateWorkBudget>;
 export type RouteTripBudget=ReturnType<typeof calculateTripBudget>;

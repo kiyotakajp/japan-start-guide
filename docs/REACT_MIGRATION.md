@@ -2021,3 +2021,35 @@ Local verification: 849 application tests passed with a 1 GiB V8 heap per
 worker, and all 516 React tests passed. The final bootstrap/import checks and
 the separate dirty-worktree recovery test also passed. Production access rules
 and application files are not changed by this test-only restructuring.
+
+### Account dashboard, documents and tasks (2026-11-04)
+
+`frontend/account/dashboard-entry.ts` preserves the early classic
+`assets/js/account-dashboard.js` URL. Its deferred imports borrow the account's
+existing production React renderer. `DashboardPanels.tsx` and `TaskPanels.tsx`
+own the real progress/next-step/budget/document hosts, task page and editor;
+there are no nested native builders. The static account shell and its URLs,
+styles, authenticated API, CSRF handling and authoritative account arrays stay
+unchanged. Shared checklist writes now run through `task-controller.ts`;
+saved-to-task delegates to the same service rather than replacing the task
+array independently.
+
+Controllers bind to one document/account generation. Delayed responses cannot
+update a logged-out or retired owner; pending operations are deduplicated. A
+short-lived acknowledgement overlay reconciles overlapping checklist GETs with
+newer successful edits/deletions. It clears when reads settle, and is not a
+second persisted cache. A late editor save cannot close a newer editor.
+
+Before replacement, 72 independent DOM fingerprints were captured from commit
+`61813348baf8ac3e5e3b90538cadac9a07afd9d5`: 24 task/document/progress/budget
+states in Russian, English and Japanese. Their frozen manifest is checked
+alongside the unchanged 78 account integration tests, previous saved/route
+fingerprints and 30 new behavioral tests. Existing native integrations may
+dispatch non-bubbling form/control events; small effect subscriptions preserve
+those integrations while JSX remains the sole owner of the actual fields.
+
+This is a bounded migration checkpoint, not completion of the whole site.
+The remaining native account shell/auth, ledger, housing/guide-tool owners and
+remaining route/journey integrations still require separate migration and
+regression verification. Never replace the pre-migration proof to make a new
+view pass, or include unrelated dirty files in this checkpoint.
