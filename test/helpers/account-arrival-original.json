@@ -1,0 +1,128 @@
+{
+  "base": "84814a39f1f1287bc0a207414899861d8ab4249f",
+  "day": "2026-11-04",
+  "cases": [
+    {
+      "lang": "ru",
+      "kind": "empty",
+      "hash": "c87becfc73c639df59fc9aa7d7654388e2df40c27ef909b833fbc26a30ad2a0e"
+    },
+    {
+      "lang": "ru",
+      "kind": "preparation",
+      "hash": "0d34593de3efdd764c3c6d17daffe8634419e91776748f94df191d48434e21f2"
+    },
+    {
+      "lang": "ru",
+      "kind": "study",
+      "hash": "80be05c7b080c5cb4a27eb98db2cedc0bcdacd95328b3d29912adb7a701e16cd"
+    },
+    {
+      "lang": "ru",
+      "kind": "work",
+      "hash": "c4d112de2c3b1980d50f9ebc2687ada0049c156f1fbf5ed3c08f12a35b0f4352"
+    },
+    {
+      "lang": "ru",
+      "kind": "travel",
+      "hash": "877278073aef74860c44a2b91c07c4f4e1cc3ae225c2cf3ec6777424fd270326"
+    },
+    {
+      "lang": "ru",
+      "kind": "partial",
+      "hash": "9212a71c91249d6c38b42972edff574ba70c4cfdb789fcc07e25d2c866dcae3e"
+    },
+    {
+      "lang": "en",
+      "kind": "empty",
+      "hash": "aa7ef3daa0760f502c5c966b65104870ef466aba0b64bcbf1e35288dde3f3e9e"
+    },
+    {
+      "lang": "en",
+      "kind": "preparation",
+      "hash": "fc371b45ab3c3d9746ec2a20fde65ade120439180b0979489c90ef762b8f307f"
+    },
+    {
+      "lang": "en",
+      "kind": "study",
+      "hash": "b5f6d4966fbd5eacab60f5b53e41eb353fe1e9e9f25a32939e70483b37e0d678"
+    },
+    {
+      "lang": "en",
+      "kind": "work",
+      "hash": "73e5ef0fae930783f375be44b11ad847eb989cb9e249a8250f510f44e64534d7"
+    },
+    {
+      "lang": "en",
+      "kind": "travel",
+      "hash": "9450e7b600953ef079ebad5609c380ed2e9a4995954ee8a6791a5d0ad8d0f7e1"
+    },
+    {
+      "lang": "en",
+      "kind": "partial",
+      "hash": "ae049a708fbd6fa7a5c228648b037c36f90698c1fa46505ec72e5575189f12e7"
+    },
+    {
+      "lang": "jp",
+      "kind": "empty",
+      "hash": "af5455381095f75b1980d3bb825d2f5111ee60b7c6592a85cccacb2fc67d01eb"
+    },
+    {
+      "lang": "jp",
+      "kind": "preparation",
+      "hash": "c40aed0f98ab69147b92472233fae0c00b645ad7eb299213462b4efb78cdbf9b"
+    },
+    {
+      "lang": "jp",
+      "kind": "study",
+      "hash": "829d661a07a4fed8c7544dac296fe8f597c89d6c9134528e591074b7cd1381df"
+    },
+    {
+      "lang": "jp",
+      "kind": "work",
+      "hash": "782bcbeb173d89680b6ef6829fe401909f59beb8cfb97e42685e194d134f95ed"
+    },
+    {
+      "lang": "jp",
+      "kind": "travel",
+      "hash": "9dfe4fab7cca550f3769a44be51b2d39af52e78058ebd48b4dedd9de1df5e6e5"
+    },
+    {
+      "lang": "jp",
+      "kind": "partial",
+      "hash": "398b9858a87d4673c8fb22e6915926014d401c9f07a589b582705df1dd601be8"
+    }
+  ],
+  "offline": [
+    {
+      "lang": "ru",
+      "privateDetails": false,
+      "hash": "7b47283f5ee4edacea37d677db62c2378227efc6798001304ee60219f34dcc59"
+    },
+    {
+      "lang": "ru",
+      "privateDetails": true,
+      "hash": "ece373a09c635ba01aedb3156cc18c9ff73d23ea2a593f90661ffe86085b5820"
+    },
+    {
+      "lang": "en",
+      "privateDetails": false,
+      "hash": "a5e191ab4e107262c36d1c79e6483d906f2fe3d3749a9ba8f4a0d230f26f1e5c"
+    },
+    {
+      "lang": "en",
+      "privateDetails": true,
+      "hash": "68756f4d03fc7f2c3db1154db3b8d62a6688788416302d13ca9e575408009da2"
+    },
+    {
+      "lang": "jp",
+      "privateDetails": false,
+      "hash": "62aec468d28c0eb7210feb6bae538ea1bf4e564d4cb23a5f6e3da1706d78701b"
+    },
+    {
+      "lang": "jp",
+      "privateDetails": true,
+      "hash": "050e4a10cd650e5dc15819ae5ab27042842cc6d0803ff3dc4b8d1ec8a8d1b7a1"
+    }
+  ]
+}

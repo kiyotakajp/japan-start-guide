@@ -1,4 +1,4 @@
-import {visitorTerms as terms} from './data';
+import {visitorReadingParts} from './readings';
 import {parseVisitorYen as parseYen} from './model';
 import type {Language} from '../lib/i18n';
 export interface VisitorEnhancementPorts {language:()=>Language;price:()=>string;open:(source:HTMLButtonElement,amount:number,low:number)=>void;active:()=>boolean}
@@ -27,7 +27,6 @@ if (node.closest("button,a,label,select,textarea,[contenteditable],[data-summary
             action.title = values.length === 2 ? `${raw.trim()} · ${values.at(-1)} JPY` : raw.trim(); node.append(action); prices.set(node, action);
         }
     }
-    const termPattern = new RegExp(`(?<![\\p{Script=Han}\\p{Script=Hiragana}\\p{Script=Katakana}ー])(?:${Object.keys(terms).sort((a, b) => b.length - a.length).join("|")})(?![\\p{Script=Han}\\p{Script=Hiragana}\\p{Script=Katakana}ー])`, "gu");
     const annotated = new Map<HTMLElement|Text,{original:string;result:string;rich?:boolean}>();
     function readings() {
         for (const [node, record] of annotated) {
@@ -49,25 +48,21 @@ if (node.closest("button,a,label,select,textarea,[contenteditable],[data-summary
         }
         for (const node of nodes) {
             const original = node.textContent ?? "";
-            const result = original.replace(termPattern, (term:string, offset:number, text:string) => text.slice(offset + term.length).startsWith(` (${terms[term]})`) ? term : `${term} (${terms[term]})`);
+            const parts=visitorReadingParts(original,lang()),result=parts.map(part=>part.reading?`${part.text} (${part.reading})`:part.text).join('');
             if (result === original) continue;
             // Native options must stay plain text; elsewhere keep each short Japanese
             // term and its reading intact rather than splitting a word across lines.
             if (node.parentElement?.closest("option")) { node.textContent = result; annotated.set(node, { original, result }); continue; }
             const fragment = document.createDocumentFragment();
-            let offset = 0;
-            for (const match of original.matchAll(termPattern)) {
-                const term = match[0];
-                if (original.slice(match.index + term.length).startsWith(` (${terms[term]})`)) continue;
-                fragment.append(document.createTextNode(original.slice(offset, match.index)));
-                const wrapper = el("span", "", "visitor-term"), japanese = el("span", term, "visitor-term-original"), roman = el("span", `(${terms[term]})`, "visitor-term-reading");
+            for (const part of parts) {
+                if(!part.reading){fragment.append(document.createTextNode(part.text));continue;}
+                const term=part.text;
+                const wrapper = el("span", "", "visitor-term"), japanese = el("span", term, "visitor-term-original"), roman = el("span", `(${part.reading})`, "visitor-term-reading");
                 japanese.lang = "ja";
                 wrapper.append(japanese, document.createTextNode(" "), roman);
                 fragment.append(wrapper);
-                annotated.set(wrapper, { original: term, result: `${term} (${terms[term]})`, rich: true });
-                offset = match.index + term.length;
+                annotated.set(wrapper, { original: term, result: `${term} (${part.reading})`, rich: true });
             }
-            fragment.append(document.createTextNode(original.slice(offset)));
             node.replaceWith(fragment);
         }
     }

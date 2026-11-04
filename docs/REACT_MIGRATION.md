@@ -12,6 +12,59 @@ Status: **in progress, not a whole-site rewrite yet** (reviewed 2026-11-04).
 - TypeScript is strict, including unchecked-index and optional-property checks.
   No `@ts-nocheck`, blanket `any`, or HTML-string wrapper counts as a migrated page.
 
+## Private account arrival dashboard (2026-11-04)
+
+`account/ArrivalPanel.tsx` now owns the complete “I'm in Japan” panel: manual
+arrival-mode choice, route/school bar, task groups/progress, private address form,
+help/guide links, conflict feedback and the explicit offline-download controls.
+`arrival-controller.ts` owns its ordered effects and session/route-scoped drafts.
+There is no native UI builder or HTML-string wrapper inside its React root.
+The root is excluded from native visitor decoration. Japanese school/route/task
+text retains the same readings through declarative spans and plain native-option
+labels; `visitor/readings.ts` shares the original longest-term/word-boundary and
+already-annotated rules with the retained native enhancement. User-authored text
+and saved values are never rewritten to store those display-only readings.
+The legacy account/planner remains the one account state, authenticated request
+and checklist owner. Shared planner heading and overview visibility are explicit
+outside-root compatibility ports, not parallel writers in React-owned children.
+
+The unchanged copy, task keys/rules, normalization and inert offline-document
+serializer are authored once in `arrival-copy.ts` / `arrival-model.ts`. Two
+generated mirrors retain the existing script URLs/order without modifying the
+owner's dirty account HTML. Build-time parity checks reject stale mirrors; Docker
+copies the helper explicitly. The view borrows the separately installed model API
+and does not bundle another copy of its data. This is the account page's first
+production React renderer; its new raw/gzip ceilings are 260/83 kB. The separate
+model is capped below its old 23837 raw / 9876 gzip bytes at 23500/9800 bytes.
+All earlier page/island ceilings are unchanged.
+
+The original 18 RU/EN/JP DOM variants and six fixed-date offline files are
+fingerprinted at `84814a3`; tests compare the actual compiled React/mirror path
+against them. Native input identity, focus/selection and even non-bubbling input
+are preserved through locale/task updates. Explicit confirmation alone discards
+a conflicting draft. Existing optimistic-version, additive-task, CSRF and
+saved-record formats are unchanged. Incomplete/malformed success replies fail
+without clearing text or reporting a false save; older replies cannot overwrite
+a newer confirmed version. The valid empty initial-state GET remains supported.
+
+Full pagehide/host removal retires the root, requests' effects and local object
+URLs; bfcache keeps the same controls. Reset/account replacement clears private
+drafts and pending scope before late responses can act. Offline export still
+uses confirmed data only, is private-by-default and resets per-export opt-in.
+No account, route, money or task is changed on mount or locale refresh.
+
+Checkpoint verification: the clean staged-source export passed 1,000 application
+and 1,266 React tests, strict frontend/server builds, 97 JavaScript syntax checks,
+all bundle ceilings, dependency audit and secret scanning. A sparse build using
+only the 21 actual Docker builder inputs passed too. Browser QA loaded the actual
+production scripts under the application's restrictive CSP against a synthetic
+GET-only localhost account: RU/EN/JP updates and rejected form/task writes kept
+the typed draft, confirmed task state and one React root, with no console errors
+or horizontal overflow. No real account data or authentication settings were used.
+
+Other account sections, the native shared account shell, relocation catalogue
+and remaining planner assembly are not counted as migrated by this checkpoint.
+
 ## Production travel SSR/adoption (2026-11-04)
 
 The production module's final landing/currency/account/readiness effects now call

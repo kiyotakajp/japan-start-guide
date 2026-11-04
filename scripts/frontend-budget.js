@@ -28,6 +28,10 @@ export const islandBudgets = {
   visitorCompat: { file: 'assets/visitor-tools-compat.js', bytes: 26_000, gzip: 11_000 },
   // Below the original classic preference script: 234944 raw / 61189 gzip.
   preferencesCompat: { file: 'assets/preferences-compat.js', bytes: 210_000, gzip: 60_000 },
+  // First React owner on the private account page; one production renderer.
+  accountArrival: { file: 'assets/account-arrival-react.js', bytes: 260_000, gzip: 83_000 },
+  // Single authored model/copy, not bundled again into the account view.
+  arrivalModel: { file: 'assets/arrival-model-compat.js', bytes: 23_500, gzip: 9_800 },
   travelEngine: { file: 'assets/travel-map-engine.js', bytes: 25_000, gzip: 10_000 },
 };
 
