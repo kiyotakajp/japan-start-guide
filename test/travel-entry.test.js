@@ -62,3 +62,13 @@ test('the checked-in compatibility page and every original controller remain; pr
   assert.match(server,/const reactPages = new Set\(\[[^\]]*"travel.html"/);assert.match(legacy,/window\.JSGTravelPage\.mount\(document\)/);
   assert.doesNotMatch(legacy,/function |addEventListener|localStorage|setTimeout|initJapanMap/);
 });
+
+test('the production entry finishes through typed controllers without importing native compatibility UI or readiness scripts',async()=>{
+  const entry=await read('frontend/travel-main.ts'),finalizer=await read('frontend/travel/finalize-entry.ts');
+  assert.doesNotMatch(entry,/assets\/js\//);
+  assert.ok(entry.indexOf("'./visitor/travel-entry'")<entry.indexOf("'./travel/finalize-entry'"));
+  for(const path of ['./page-entry','./landing-entry','./budget-currency-binding','./trip-account-entry'])assert.ok(finalizer.includes(`from '${path}'`));
+  const controller=await read('frontend/travel/finalize.ts');
+  assert.doesNotMatch(controller,/createRoot|hydrateRoot|createPortal|innerHTML|replaceChildren|createElement|fetch\(|setItem\(/);
+  for(const file of ['assets/js/travel-map.js','assets/js/site-ui.js','assets/js/travel-landing.js','assets/js/travel-budget-ui.js','assets/js/travel-account.js','assets/js/language-ready.js'])assert.ok((await read(file)).length>0,file);
+});

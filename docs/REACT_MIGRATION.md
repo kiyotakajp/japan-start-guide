@@ -14,6 +14,21 @@ Status: **in progress, not a whole-site rewrite yet** (reviewed 2026-11-04).
 
 ## Production travel SSR/adoption (2026-11-04)
 
+The production module's final landing/currency/account/readiness effects now call
+the existing TypeScript factories directly, in their original order after visitor
+setup. It no longer imports the six old JavaScript compatibility boot entries.
+No React root, model, request/cache or financial/save implementation was added.
+Source compatibility scripts remain available to the unchanged diagnostic pages.
+Finalization is document-local and idempotent; full pagehide retires readiness
+listeners and bfcache restores the saved language through the existing preference
+API. Detached/retired/foreign pages cannot replay the startup effects.
+The unchanged actual production ESM suite still checks the complete map, menu,
+currency, calculator, account and navigation lifecycle. Six additional boundary
+cases cover ordered/idempotent effects, optional APIs, denied storage, bfcache,
+foreign/detached pages and interrupted startup. Browser checks confirmed route
+query selection, city-mode switching, real native `1e-` buffers across JP/EN,
+valid calculations and draft restoration with no console warnings/errors.
+
 The production build now renders the actual main/form/landing/budget JSX before
 shipping HTML. A bounded, escaped, inert versioned JSON snapshot is produced from
 the authoritative catalogue, rates and copy. `calculator-state.ts` is the single

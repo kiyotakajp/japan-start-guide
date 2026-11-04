@@ -73,9 +73,9 @@ test('a conflicting renderer is rejected without replacing its namespace or exis
   }
 });
 
-test('the module entry installs the runtime before native controllers and signals language readiness last', () => {
+test('the module entry installs the runtime before typed controllers and signals language readiness last', () => {
   const entry=readFileSync(new URL('../frontend/travel-main.ts',import.meta.url),'utf8');
   const imports=[...entry.matchAll(/^import '([^']+)';/gm)].map(match=>match[1]);
-  assert.deepEqual(imports,['./travel/install-view','./travel/catalogue-entry','./travel/shell-entry','./travel/document-entry','./travel/map-panels-entry','./travel/calculator-entry','./travel/trip-account-entry','./travel/landing-entry','./travel/map-engine-entry','./travel/page-start',...travelEntryScripts.filter(path=>!path.startsWith('/react-assets/')&&path!=='assets/js/travel.js').map(path=>path==='assets/js/visitor-tools.js'?'./visitor/travel-entry':'../'+path)]);
+  assert.deepEqual(imports,['./travel/install-view','./travel/catalogue-entry','./travel/shell-entry','./travel/document-entry','./travel/map-panels-entry','./travel/calculator-entry','./travel/trip-account-entry','./travel/landing-entry','./travel/map-engine-entry','./travel/page-start','./visitor/travel-entry','./travel/finalize-entry']);
   assert.doesNotMatch(entry,/createRoot|hydrateRoot|localStorage|fetch\(|setTimeout|location\.reload|innerHTML/);
 });
