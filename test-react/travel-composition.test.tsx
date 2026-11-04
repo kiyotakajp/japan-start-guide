@@ -75,7 +75,7 @@ function semantic(node:Node):unknown{
 
 test('composition is one frozen document-scoped owner, creates no root or copy of business state',t=>{
   const f=fixture(t),api=f.content!;assert.ok(api);assert.equal(readTravelComposition(f.d),api);assert.ok(Object.isFrozen(api));assert.ok(Object.isFrozen(api.read()));
-  assert.deepEqual(Object.keys(api.read()),['landing','calculator','account']);assert.equal(f.d.querySelectorAll('[data-travel-react-root]').length,1);
+  assert.deepEqual(Object.keys(api.read()),['landing','calculator','currency','account']);assert.equal(f.d.querySelectorAll('[data-travel-react-root]').length,1);
   assert.equal(api.root,f.d.querySelector('[data-travel-page]'));assert.equal(createTravelComposition(api.root,()=>assert.fail('Second constructor'),runtime),api);
   assert.equal(f.calculator().snapshot()!.version,1);assert.equal(Reflect.set(api.read(),'account','foreign'),false);
 });

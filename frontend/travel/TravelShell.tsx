@@ -4,18 +4,19 @@ import type {FormEventHandler,ReactNode} from 'react';
 import type {TripCalculatorRuntime} from './calculator';
 import type {TravelShellView,TravelShellInitial} from './shell';
 import {renderTravelSymbols} from './TravelSymbols';
-import type {LandingComposition} from './composition-contract';
+import type {LandingComposition,CurrencyComposition} from './composition-contract';
 
 export interface TravelShellChildren {
   form?:ReactNode;
   landing?:LandingComposition|undefined;account?:ReactNode;
+  currency?:CurrencyComposition|undefined;
   manual?:{summary:string;label:string;hint:string;invalid:boolean;onInput:FormEventHandler<HTMLInputElement>};
 }
 
 /** Real page parents with declarative children for direct/SSR composition.
  * Existing portal clients use the same empty ports; never HTML strings. */
 export function renderTravelShell(React:Pick<TripCalculatorRuntime,'createElement'>,view:TravelShellView,initial:TravelShellInitial,children:TravelShellChildren={}){
-  const c=view.copy,hidden=(visible:boolean)=>visible?'':' hidden-content',landing=children.landing;
+  const c=view.copy,hidden=(visible:boolean)=>visible?'':' hidden-content',landing=children.landing,currency=children.currency,parts=currency?.content;
   const external={target:'_blank',rel:'noopener noreferrer'};
   const icon=(name:string,className='tl-icon')=><svg className={className} aria-hidden="true"><use href={`#${name}`}/></svg>;
   const budget=(name:string)=><span data-budget-copy={name}/>;
@@ -34,19 +35,19 @@ export function renderTravelShell(React:Pick<TripCalculatorRuntime,'createElemen
           <form className="trip-budget-card tb-panel" id="tripBudgetForm" noValidate>{children.form}</form>
           <aside className="trip-budget-summary tb-panel" aria-labelledby="tripResultTitle">
             <div className="tb-panel-head">{icon('tb-chart','tl-icon tb-orb')}<div><h2 id="tripResultTitle">{c.tripSummaryLabel}</h2><p data-budget-copy="estimateHint"/></div>
-              <span className="tb-date-badge">{icon('tb-calendar')}<span id="tripDateBadge"/></span></div>
+              <span className="tb-date-badge">{icon('tb-calendar')}<span id="tripDateBadge">{parts?.date}</span></span></div>
             <span data-travel-status-seed=""/>
             <div className="tb-total" tabIndex={-1} id="tripResult" aria-live="polite" aria-atomic="true">
               {icon('tb-wallet','tl-icon tb-total-icon')}<div className="tb-total-content">{budget('total')}<strong id="tripTotalRange"/>
                 <div className="tb-currency-row"><span className="tb-total-converted" data-trip-converted="tripTotalRange"/>
-                  <label><span className="site-sr-only" data-budget-copy="currency"/><span data-travel-currency-seed=""/></label></div>
+                  <label><span className="site-sr-only" data-budget-copy="currency"/><span data-travel-currency-seed="">{parts?.currency}</span></label></div>
               </div>
             </div>
-            <div className="tb-exchange"><p id="tripCurrencyStatus" role="status"/><span data-travel-retry-seed=""/>
-              <details id="tripManualRate" ref={initial.manualDetails}><summary>{children.manual?.summary}</summary><label><span id="tripManualLabel">{children.manual?.label}</span>
+            <div className="tb-exchange"><p id="tripCurrencyStatus" role="status">{parts?.status}</p><span data-travel-retry-seed="">{parts?.retry}</span>
+              <details id="tripManualRate" ref={initial.manualDetails} hidden={currency?.hidden}><summary>{parts?.['manual-summary']??children.manual?.summary}</summary><label><span id="tripManualLabel">{parts?.['manual-label']??children.manual?.label}</span>
                 <input id="tripManualRateInput" type="number" min="0.000000001" max="1000000" step="any" inputMode="decimal"
                   defaultValue={initial.manual.value} disabled={initial.manual.disabled} readOnly={initial.manual.readOnly}
-                  aria-invalid={children.manual?.invalid} onInput={children.manual?.onInput}/></label><p data-budget-copy="rateHint">{children.manual?.hint}</p>
+                  aria-invalid={currency?.invalid??children.manual?.invalid} onInput={children.manual?.onInput}/></label><p data-budget-copy="rateHint">{parts?.['manual-hint']??children.manual?.hint}</p>
               </details>
             </div>
             <span data-travel-account-host="">{children.account}</span>

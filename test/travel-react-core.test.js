@@ -125,7 +125,7 @@ test('all travel clients use one typed presentation tree, without storage, HTML 
   assert.match(tree, /WeakMap<Document, TravelTree>/); assert.match(tree, /event\.persisted/); assert.match(tree, /root\.unmount/);
   assert.match(tree, /slots\.values/); assert.match(tree, /retiredNodes\.has\(doc\)/); assert.match(tree, /retiredNodes\.has\(scope\)/);
   for (const file of ['ready-routes','cities','custom-places','budget-currency']) {
-    const binding = await readFile(`frontend/travel/${file}-binding.tsx`, 'utf8');
+    const binding = (await Promise.all((file === 'budget-currency' ? ['frontend/travel/budget-currency-binding.tsx','frontend/travel/currency-controller.ts','frontend/travel/currency-presentation.ts'] : [`frontend/travel/${file}-binding.tsx`]).map(path => readFile(path, 'utf8')))).join('\n');
     assert.match(binding, /joinTravelTree/); assert.match(binding, /owner\.retire/); assert.doesNotMatch(binding, /createRoot|hydrateRoot|\.unmount\(/);
   }
   assert.doesNotMatch(tree, /innerHTML|dangerouslySetInnerHTML|localStorage|fetch\(|JSGTripBudget|calculateTrip|location\.reload/);

@@ -14,6 +14,24 @@ Status: **in progress, not a whole-site rewrite yet** (reviewed 2026-11-04).
 
 ## Direct page composition (2026-11-04)
 
+Currency controls now join that same composition: selector, retry button, rate
+status/source, date badge and manual-rate labels are direct React children.
+Manual visibility and `aria-invalid` are props on the actual shell elements,
+not parallel DOM writers. Converted amounts, row icons and copy in still-empty
+integration targets retain their existing same-tree portals for now.
+
+`currency-controller.ts` remains the single owner of native edits, preference
+precedence, exchange requests/rejections and lifecycle. Its typed presentation
+port is shared by inline and compatibility placement. `CurrencyView.tsx` is the
+single authored JSX implementation; the source facade and the classic adapter
+borrow it, never a second exchange cache or React runtime. The classic core
+borrows the adapter from the already-loaded calculator extension, retaining its
+exact export surface and original size ceilings. Missing/mutable factories are
+rejected before any scaffold mutation. Tests exercise both actual compiled
+classic bundles and source ESM: inline ownership, control identity/focus, locale,
+manual/JPY/offline/retry states, early edits, disabled controls, bfcache, retirement
+and late requests. The original presentation fingerprints still pass unchanged.
+
 The production page controller now creates one document-scoped presentation
 composition. Calculator form, all five landing sections and the account save
 panel feed their authored React children directly to `TravelShell`. Their model,
@@ -37,8 +55,8 @@ owners and controls. Later namespace replacements are preserved on cleanup.
 
 This is an actual runtime composition change, **not an enabled SSR handoff yet**.
 Source fallback controls are still handed over once; the manual `badInput` guard
-remains necessary. Initial SSR/hydration and the currency flags/controls must be
-adopted before claiming that the whole travel page has migrated completely.
+remains necessary. Initial SSR/hydration and remaining empty integration targets
+must be adopted before claiming that the whole travel page has migrated completely.
 
 ## Direct calculator form / hydration foundation (2026-11-04)
 

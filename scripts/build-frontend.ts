@@ -44,7 +44,7 @@ const manifest = JSON.parse(await readFile('dist/client/.vite/manifest.json', 'u
 // Presentation-only travel island; the existing calculator remains the yen authority.
 await build({ configFile: false, publicDir: false, define: { 'process.env.NODE_ENV': JSON.stringify('production') }, build: {
   outDir: 'dist/client', emptyOutDir: false, target: 'es2022',
-  lib: { entry: 'frontend/travel-view.ts', name: 'JSGTravelView', formats: ['iife'], fileName: () => 'assets/travel-view.js' },
+  lib: { entry: 'frontend/travel/compat-view.ts', name: 'JSGTravelView', formats: ['iife'], fileName: () => 'assets/travel-view.js' },
 } });
 // Compatibility view extension: borrows React factories from the core, no bundled React/runtime.
 await build({ configFile: false, publicDir: false, build: {

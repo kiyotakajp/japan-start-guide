@@ -67,7 +67,7 @@ export function bindTravelShell(doc:Document,ports:TravelShellPorts,runtime:Trip
   });
   if(!owner){host.remove();return null;}
   const active=()=>owner.active()&&host.querySelector('main#siteMain')?.hasAttribute('data-travel-shell')===true;
-  function paint(){const content=composition?.read();return owner!.render(renderTravelShell(runtime,view!,initial,{form:content?.calculator,landing:content?.landing,account:content?.account}));}
+  function paint(){const content=composition?.read();return owner!.render(renderTravelShell(runtime,view!,initial,{form:content?.calculator,landing:content?.landing,account:content?.account,currency:content?.currency}));}
   try{
     composition=ports.compose?.(host,paint)??null;
     if(!paint())throw Error('Travel shell was retired before mounting');

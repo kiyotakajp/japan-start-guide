@@ -17,7 +17,7 @@ export function createTravelComposition(root:HTMLElement,invalidate:()=>boolean,
   function paint(){if(!active()||painting)return false;painting=true;try{return invalidate();}finally{painting=false;}}
   const api:TravelComposition={document:doc,root,active,read:()=>snapshot,
     join(group,scope,dispose){
-      if(!active()||painting||!['calculator','landing','account'].includes(group)||channels.has(group)||scope===root||scope.ownerDocument!==doc||!scope.isConnected||!root.contains(scope)||typeof dispose!=='function')return null;
+      if(!active()||painting||!['calculator','landing','account','currency'].includes(group)||channels.has(group)||scope===root||scope.ownerDocument!==doc||!scope.isConnected||!root.contains(scope)||typeof dispose!=='function')return null;
       const owner=runtime.joinTravelTree(scope,()=>{
         channels.delete(group);
         const next={...snapshot};delete next[group];snapshot=Object.freeze(next);
