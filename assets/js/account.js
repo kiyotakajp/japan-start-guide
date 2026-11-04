@@ -529,6 +529,7 @@ function setFormBusy(form, busy) {
 }
 
 function showLoggedOut() {
+    window.JSGAccountGuideTools?.reset?.();
     window.JSGAccountDashboard?.reset();
     window.JSGAccountRoute?.reset?.();
     window.JSGAccountAdmissions?.reset();

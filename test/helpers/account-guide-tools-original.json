@@ -1,0 +1,185 @@
+{
+  "source": "959a80dbcfcb8d3e38e79aefcb2df162061f02c8",
+  "cases": [
+    {
+      "kind": "signed-out",
+      "language": "ru",
+      "hash": "887bc518d9fce327c99dc760f4a09d7a9b421d33f9aa8dd216fccdb351536076"
+    },
+    {
+      "kind": "empty",
+      "language": "ru",
+      "hash": "4a11204e493a6c4443bdee19f9dddd3d345216f4728caccb9399da29b2467b28"
+    },
+    {
+      "kind": "valid",
+      "language": "ru",
+      "hash": "0efa54dbcd2bd5ddbb8d9c6e8dd0d7d6eb5e57b1c9059179ba1784e0054b57b4"
+    },
+    {
+      "kind": "zero",
+      "language": "ru",
+      "hash": "3ab3f3e43c75535c0f6b75faff1869c291d562ed2493aa9e56b1f71e71df1954"
+    },
+    {
+      "kind": "negative-remaining",
+      "language": "ru",
+      "hash": "c675df79f11ea5369c675cb5d8b0032f194f87bf098df8feb1ee0404696823a7"
+    },
+    {
+      "kind": "forged-total",
+      "language": "ru",
+      "hash": "0efa54dbcd2bd5ddbb8d9c6e8dd0d7d6eb5e57b1c9059179ba1784e0054b57b4"
+    },
+    {
+      "kind": "bad-version",
+      "language": "ru",
+      "hash": "b265e73a03056af392e9075a7d2fa3b1a1b86da61b63eabdc2a5b3f6dd3c4788"
+    },
+    {
+      "kind": "bad-kind",
+      "language": "ru",
+      "hash": "b265e73a03056af392e9075a7d2fa3b1a1b86da61b63eabdc2a5b3f6dd3c4788"
+    },
+    {
+      "kind": "bad-values",
+      "language": "ru",
+      "hash": "b265e73a03056af392e9075a7d2fa3b1a1b86da61b63eabdc2a5b3f6dd3c4788"
+    },
+    {
+      "kind": "deductions-over-gross",
+      "language": "ru",
+      "hash": "b265e73a03056af392e9075a7d2fa3b1a1b86da61b63eabdc2a5b3f6dd3c4788"
+    },
+    {
+      "kind": "valid-date",
+      "language": "ru",
+      "hash": "5162facb66c8205cd2eb79de4af6070d90c70d7263d88d9a4513acee3c0b75ac"
+    },
+    {
+      "kind": "invalid-date",
+      "language": "ru",
+      "hash": "0efa54dbcd2bd5ddbb8d9c6e8dd0d7d6eb5e57b1c9059179ba1784e0054b57b4"
+    },
+    {
+      "kind": "signed-out",
+      "language": "en",
+      "hash": "887bc518d9fce327c99dc760f4a09d7a9b421d33f9aa8dd216fccdb351536076"
+    },
+    {
+      "kind": "empty",
+      "language": "en",
+      "hash": "ced227ace686b7cb71fd933b810df765be5a5316d4e1d13f5d1f80dbaf3c21d0"
+    },
+    {
+      "kind": "valid",
+      "language": "en",
+      "hash": "255ed4c46ae8473945e13506d50bbe0f00a3ba6762f61a95b73b4ede8c206737"
+    },
+    {
+      "kind": "zero",
+      "language": "en",
+      "hash": "b1ed3e4611c34e86ab96ef452f5d18c8262232281310d7f4298af4abb9f0336d"
+    },
+    {
+      "kind": "negative-remaining",
+      "language": "en",
+      "hash": "7c754eb08d02013b059e48ecf1b80dcfaf691971cac3a7abbd083c8cda73494f"
+    },
+    {
+      "kind": "forged-total",
+      "language": "en",
+      "hash": "255ed4c46ae8473945e13506d50bbe0f00a3ba6762f61a95b73b4ede8c206737"
+    },
+    {
+      "kind": "bad-version",
+      "language": "en",
+      "hash": "76d71ffd8bdc03da21d7b7004d5a50ee626aa0ffe0554065a89c91d0b7ae2f2b"
+    },
+    {
+      "kind": "bad-kind",
+      "language": "en",
+      "hash": "76d71ffd8bdc03da21d7b7004d5a50ee626aa0ffe0554065a89c91d0b7ae2f2b"
+    },
+    {
+      "kind": "bad-values",
+      "language": "en",
+      "hash": "76d71ffd8bdc03da21d7b7004d5a50ee626aa0ffe0554065a89c91d0b7ae2f2b"
+    },
+    {
+      "kind": "deductions-over-gross",
+      "language": "en",
+      "hash": "76d71ffd8bdc03da21d7b7004d5a50ee626aa0ffe0554065a89c91d0b7ae2f2b"
+    },
+    {
+      "kind": "valid-date",
+      "language": "en",
+      "hash": "4b7073402ec8e0ff6ec3598232e3d8068ffd165815dce0fc034bb144de7663d4"
+    },
+    {
+      "kind": "invalid-date",
+      "language": "en",
+      "hash": "255ed4c46ae8473945e13506d50bbe0f00a3ba6762f61a95b73b4ede8c206737"
+    },
+    {
+      "kind": "signed-out",
+      "language": "jp",
+      "hash": "887bc518d9fce327c99dc760f4a09d7a9b421d33f9aa8dd216fccdb351536076"
+    },
+    {
+      "kind": "empty",
+      "language": "jp",
+      "hash": "7ebe9d94e5d0d174ffccd87234da5aee32568ce34f079bfbf5fe00b3a77de9ad"
+    },
+    {
+      "kind": "valid",
+      "language": "jp",
+      "hash": "8303c9df62573136ee3c1dc92f7c130f9831704e33e09ee0f8cf10040b4a187e"
+    },
+    {
+      "kind": "zero",
+      "language": "jp",
+      "hash": "ebb1d1d252254d64684218f2237c00f41dbd22c75fac6ba2263464767224fc08"
+    },
+    {
+      "kind": "negative-remaining",
+      "language": "jp",
+      "hash": "9932999ccac8dd825653cc8d5024e92da6aa8f10bc8833c10d93ebbe9b6c1975"
+    },
+    {
+      "kind": "forged-total",
+      "language": "jp",
+      "hash": "8303c9df62573136ee3c1dc92f7c130f9831704e33e09ee0f8cf10040b4a187e"
+    },
+    {
+      "kind": "bad-version",
+      "language": "jp",
+      "hash": "0048b60798ce686b33265c4d95f6ad29b21cf8944cb306f317361172b2c8f191"
+    },
+    {
+      "kind": "bad-kind",
+      "language": "jp",
+      "hash": "0048b60798ce686b33265c4d95f6ad29b21cf8944cb306f317361172b2c8f191"
+    },
+    {
+      "kind": "bad-values",
+      "language": "jp",
+      "hash": "0048b60798ce686b33265c4d95f6ad29b21cf8944cb306f317361172b2c8f191"
+    },
+    {
+      "kind": "deductions-over-gross",
+      "language": "jp",
+      "hash": "0048b60798ce686b33265c4d95f6ad29b21cf8944cb306f317361172b2c8f191"
+    },
+    {
+      "kind": "valid-date",
+      "language": "jp",
+      "hash": "107e85061b3fdcd9f046e57314b01855ea3f6fd943b8782569d45782e82b9ba6"
+    },
+    {
+      "kind": "invalid-date",
+      "language": "jp",
+      "hash": "8303c9df62573136ee3c1dc92f7c130f9831704e33e09ee0f8cf10040b4a187e"
+    }
+  ]
+}

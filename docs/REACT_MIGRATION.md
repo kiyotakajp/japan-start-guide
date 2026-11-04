@@ -2053,3 +2053,26 @@ The remaining native account shell/auth, ledger, housing/guide-tool owners and
 remaining route/journey integrations still require separate migration and
 regression verification. Never replace the pre-migration proof to make a new
 view pass, or include unrelated dirty files in this checkpoint.
+
+### Saved salary scenario (2026-11-04)
+
+`guide-tools-entry.ts` retains the early `account-guide-tools.js` URL and its
+pure `parseSalary` API. The real account widget is now `GuideSalaryPanel.tsx`,
+not a wrapper around the former native builder. Its controller adopts the
+existing host, borrows the account renderer and clears private content on
+logout, document replacement and full page teardown. No account HTML, styling,
+saved-record format or authenticated endpoint changed.
+
+`parseAccountSalary` validates the saved envelope and string inputs, then uses
+the guide's existing `salaryResult` formula. Stored totals remain untrusted;
+negative money after entered expenses remains a valid scenario. This display
+has no network/storage/ledger writer. Its optional currency buttons use the
+existing visitor converter and are rejected for hidden or retired owners.
+
+Thirty-six independent pre-migration DOM fingerprints from `959a80d` cover
+twelve saved/invalid/empty/date states in RU/EN/JP. The old pure-model VM test
+still works without a document or React runtime. Ten additional behavior/model
+tests cover validation, read-only rendering, locale changes, logout, owner
+isolation, removal and teardown. This is not the final migration checkpoint:
+housing and the remaining native shell, ledger and route owners are still
+tracked separately.
