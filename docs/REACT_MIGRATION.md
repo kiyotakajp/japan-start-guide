@@ -69,6 +69,18 @@ involved; the temporary tab/server were closed. This is a panel checkpoint, not
 a claim of a completed whole-site migration: other account sections, the native
 shared shell and remaining relocation/planner assembly still need work.
 
+The first Linux React run found five fingerprint mismatches in Russian catalogue
+editors: unspecified `localeCompare` used ru-RU on the capture workstation but
+en-US on CI, changing the position of untranslated Latin city names. Replaying
+the immutable pre-migration native sources with en-US reproduced all five exact
+CI hashes. The fingerprint fixture now explicitly supplies the captured default
+collation inside its isolated VM, without sorting/normalizing the actual DOM or
+changing production code. All 36 original fingerprints remain byte-identical;
+five additional native en-US captures verify the other ordering independently.
+Explicit application locales still use the real Intl implementation.
+The follow-up clean and owner-worktree React runs both passed all 1,334 cases,
+including the original captures and the five additional collation cases.
+
 ## Private school neighbourhood panel (2026-11-04)
 
 `account/NeighborhoodPanel.tsx` owns the complete campus, station, nearby-place

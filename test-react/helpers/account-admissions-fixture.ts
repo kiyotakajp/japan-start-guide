@@ -34,8 +34,12 @@ export function semantic(node:Node):unknown {
   const attrs=Array.from(element.attributes).filter(a=>!['selected','checked','value'].includes(a.name)).map(a=>[a.name,a.value]).sort((a,b)=>a[0]!.localeCompare(b[0]!));
   return[element.localName,attrs,...(field?[{value:control.value,disabled:control.disabled,required:control.required}]:[]),...(element.tagName==='TEXTAREA'?[]:Array.from(element.childNodes,semantic))];
 }
-export async function fixture(t:TestContext,kind:Kind='empty',lang:Language='ru',open=true){
+export async function fixture(t:TestContext,kind:Kind='empty',lang:Language='ru',open=true,defaultCollation?:'ru-RU'|'en-US'){
   const dom=new JSDOM('<div id="accountAdmissions"></div>',{url:'https://example.test/account.html#admissions',runScripts:'outside-only',pretendToBeVisual:true}),w=dom.window as unknown as Browser,d=w.document,errors:unknown[]=[],calls:{path:string;method?:string;body?:unknown}[]=[],confirmations:string[]=[];
+  // Fingerprints include option order. Pin only the VM's unspecified collation
+  // to the OS used for that original capture; explicit application locales keep
+  // the real Intl implementation. Never reorder/normalize the captured DOM.
+  if(defaultCollation)w.eval(`{const compare=String.prototype.localeCompare;String.prototype.localeCompare=function(other,locales,options){return compare.call(this,other,locales??${JSON.stringify(defaultCollation)},options);};}`);
   w.Date=class extends Date{constructor(value?:string|number){super(value??'2026-11-04T12:00:00.000Z');}} as DateConstructor;
   Object.defineProperty(w.crypto,'randomUUID',{value:()=> '33333333-3333-4333-8333-333333333333'});w.addEventListener('error',event=>errors.push(event.error));
   w.eval(`var translations={ru:{},en:{},jp:{}},currentLanguage=${JSON.stringify(lang)},accountState={user:{id:'synthetic-owner'},savedItems:[]},plannerUi={view:'overview'};window.fixture={state:accountState,view:plannerUi,lang:value=>{currentLanguage=value;JSGAccountAdmissions.render();}};`);
