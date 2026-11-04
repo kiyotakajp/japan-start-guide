@@ -8,7 +8,7 @@ import type {VisitorRates} from './rates';
 import {enhanceVisitorContent} from './enhancements';
 import type {VisitorActions,VisitorControls,VisitorRefs,VisitorView,VisitorViewFactory} from './view';
 
-export interface VisitorApi {parseYen:typeof parseVisitorYen;getRateState:VisitorRates['snapshot'];requestRates:VisitorRates['request']}
+export interface VisitorApi {parseYen:typeof parseVisitorYen;getRateState:VisitorRates['snapshot'];requestRates:VisitorRates['request'];priceLabel?:()=>string}
 export type VisitorWindow=Window & typeof globalThis & {appI18n?:{getLanguage:()=>unknown};JSGVisitorTools?:VisitorApi};
 export interface VisitorBinding {active:()=>boolean;retire:()=>void;readonly api:VisitorApi}
 const documents=new WeakMap<Document,VisitorBinding>();
@@ -75,7 +75,7 @@ export function bindVisitorTools(doc:Document,win:VisitorWindow,factory:VisitorV
   }
   function retire(){if(disposed)return;dispose();view?.retire();}
   view=factory(main,refs,actions,dispose);if(!view)return null;
-  const api:VisitorApi=Object.freeze({parseYen:parseVisitorYen,getRateState:rates.snapshot,requestRates:rates.request});
+  const api:VisitorApi=Object.freeze({parseYen:parseVisitorYen,getRateState:rates.snapshot,requestRates:rates.request,priceLabel:()=>visitorCopy[language()].price});
   const binding:VisitorBinding=Object.freeze({active,retire,api});documents.set(doc,binding);win.JSGVisitorTools=api;
   try{
     paint();enhancer=enhanceVisitorContent(main,{language,price:()=>visitorCopy[language()].price,active,open});

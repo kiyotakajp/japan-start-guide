@@ -1,0 +1,365 @@
+{
+  "base": "d87812b2175e3e9f2aeec2321398670cd77b1ac7",
+  "cases": [
+    {
+      "kind": "empty",
+      "lang": "ru",
+      "hash": "0d1b6d56248fbb278c8df8eabce0768add8ed77e4ede42c3c1cf2859eabaa764"
+    },
+    {
+      "kind": "study",
+      "lang": "ru",
+      "hash": "8cf313af74f1b54bc0c326e82a7848d11dd670a26bc9e96ef647d19f25dba1f9"
+    },
+    {
+      "kind": "study-partial",
+      "lang": "ru",
+      "hash": "dd79a4405f2a9c5eed9f734170fd71a8f429470dc128e2b5ce1997746661d041"
+    },
+    {
+      "kind": "continuation",
+      "lang": "ru",
+      "hash": "1209df54d47a33743ccc0592bcb95e4c8d0324cd51fe849f22299bf52fd5a81f"
+    },
+    {
+      "kind": "continuation-choose",
+      "lang": "ru",
+      "hash": "5781851625fe5017ae95be307963afd068dc9ccf3ca538055201a557d8c61c09"
+    },
+    {
+      "kind": "continuation-overlap",
+      "lang": "ru",
+      "hash": "3dc91a5a360f962d70c256c2feb59735c14506ee9f74b5f12501a93aa99a667f"
+    },
+    {
+      "kind": "career",
+      "lang": "ru",
+      "hash": "1d1298691ce61b241b8d4f68ae0f0aaf27d6d6f3cac49f02a507afac0d6a0198"
+    },
+    {
+      "kind": "stage-second",
+      "lang": "ru",
+      "hash": "14ce685ae1da80f75daecb4e3ae234291ab1e55376ed6832f5eacfc416e35120"
+    },
+    {
+      "kind": "stage-work",
+      "lang": "ru",
+      "hash": "a1ece44c4aaed8e274f14c4239adf8569ad780bcfe8b29873e6df1b51d5f3104"
+    },
+    {
+      "kind": "expanded",
+      "lang": "ru",
+      "hash": "d91af09095b9772a307a25ab95146ab9437a92826a2480c06a93d72efd1345a3"
+    },
+    {
+      "kind": "tasks-missing",
+      "lang": "ru",
+      "hash": "254735068edde1a7b162f3a7054f1d8f4ea3f27eb74ce1421c6e8ad3b072b2e0"
+    },
+    {
+      "kind": "tasks-done",
+      "lang": "ru",
+      "hash": "00b299f2fd8c094bbb7b5573fab0044eee6d3954937859b3eaeea86346bb2643"
+    },
+    {
+      "kind": "work",
+      "lang": "ru",
+      "hash": "67d1f2e2b66a460972b0c33c6dd275b17d84b53c2053089ce937201199958832"
+    },
+    {
+      "kind": "work-partial",
+      "lang": "ru",
+      "hash": "c3366dcdecc8d9d2b10b913c6984587762a6173f7d4246db7cc239658a835bf9"
+    },
+    {
+      "kind": "work-undecided",
+      "lang": "ru",
+      "hash": "0c3b3b2395d567b42006850d62e8745244a9858dcd54674b3a9c8c1b06f1a993"
+    },
+    {
+      "kind": "trip",
+      "lang": "ru",
+      "hash": "b7f0d0bd3ccd1df8d3f48169b348d2bdbc6f72aed791fb11519ea684b6e902ab"
+    },
+    {
+      "kind": "trip-invalid",
+      "lang": "ru",
+      "hash": "10f78de1e694fa86fb0feee9f9297ff13e54e95f55905b1424d2f521c2d6bde6"
+    },
+    {
+      "kind": "trip-days-pending",
+      "lang": "ru",
+      "hash": "ee8a34f4b9fe96e67afb34a0eddc9f4df8f7e70f17231d1de9dbd2dbbe33940c"
+    },
+    {
+      "kind": "move",
+      "lang": "ru",
+      "hash": "2d47a969095fb42b095fe432bab8e81a00a9097d4434ac060bd3835958f8558f"
+    },
+    {
+      "kind": "move-school",
+      "lang": "ru",
+      "hash": "8568ad3668fdc814eaaec56e0227470a565d336b0b44ba71a1402a32e935fd14"
+    },
+    {
+      "kind": "work-school",
+      "lang": "ru",
+      "hash": "0b6f28e3a0bcd2f092343845c31f81acc01015d4c0259edbc1d3b5e955201c01"
+    },
+    {
+      "kind": "multi-routes",
+      "lang": "ru",
+      "hash": "e9c5d5db10cbbdd240836bce63522d518549d1973731ebfe989a4fb7319e10ab"
+    },
+    {
+      "kind": "requested-travel",
+      "lang": "ru",
+      "hash": "e9c5d5db10cbbdd240836bce63522d518549d1973731ebfe989a4fb7319e10ab"
+    },
+    {
+      "kind": "untrusted-title",
+      "lang": "ru",
+      "hash": "bf6ca6461ea9583d44cfa20d827f19714a4f51e17b0c140caace17c3916808c2"
+    },
+    {
+      "kind": "empty",
+      "lang": "en",
+      "hash": "9b9649f3e56cdacd5d553c617bab636ceb1268ef4c6d8dbb6d6343b8edb94ed2"
+    },
+    {
+      "kind": "study",
+      "lang": "en",
+      "hash": "e48f1adb912dc6d1f617fde8c526ef9bf91df76a9597fc108fcfd808e442504f"
+    },
+    {
+      "kind": "study-partial",
+      "lang": "en",
+      "hash": "92fdb2ade6674c1f57533910b225327f5a77d8e8530b92c5ed6b4a9f4ac3592c"
+    },
+    {
+      "kind": "continuation",
+      "lang": "en",
+      "hash": "83ebdc1ae760e8b820a428a772095a55fd61422fd9db96eb814e96c623b4eb92"
+    },
+    {
+      "kind": "continuation-choose",
+      "lang": "en",
+      "hash": "7445fe2543ae3d9b44c8999672ba6d18767199d9bb60beda9ecc90507921c538"
+    },
+    {
+      "kind": "continuation-overlap",
+      "lang": "en",
+      "hash": "74e895273fa8ac9a2b2c0adf332a9dd0dacb512826df562492d1f2931ab7a19d"
+    },
+    {
+      "kind": "career",
+      "lang": "en",
+      "hash": "90f59c0565bcf142470ffca6462645a74036e4ad1a51dbf20c0548eed49375b3"
+    },
+    {
+      "kind": "stage-second",
+      "lang": "en",
+      "hash": "56d00e02f0c9cd2f06ec960025320b3a233911757e77c581356285621aee6975"
+    },
+    {
+      "kind": "stage-work",
+      "lang": "en",
+      "hash": "457915f064f0df8a4f6e22416e7f913cf679a8f3ad69c778a54b332c2e802e44"
+    },
+    {
+      "kind": "expanded",
+      "lang": "en",
+      "hash": "80a923bfb1ffde33f9c5c555d9ab7809a6319786a70f51b1b033d8b3e5231495"
+    },
+    {
+      "kind": "tasks-missing",
+      "lang": "en",
+      "hash": "82770327b32200845661f58c351a413dd0d5d7da768666057a60ccd9af09ca35"
+    },
+    {
+      "kind": "tasks-done",
+      "lang": "en",
+      "hash": "cf59eb36927df63c7c0f17bc99eebc5ebc1417a3303c1d7800e2341e26eda2f3"
+    },
+    {
+      "kind": "work",
+      "lang": "en",
+      "hash": "d6c3808c72f95d6777f4ac363e1577f6f1ba0cde4114491cac898fb5f8040b20"
+    },
+    {
+      "kind": "work-partial",
+      "lang": "en",
+      "hash": "3f5394675ff18c2dbf9772b8863fd677b1d505473a6aa72accd1a7efd5b9e78f"
+    },
+    {
+      "kind": "work-undecided",
+      "lang": "en",
+      "hash": "ed691e161059bf60ab8679fd266e64add0a72121c17d921dc3fd4fb766da1c29"
+    },
+    {
+      "kind": "trip",
+      "lang": "en",
+      "hash": "cd2052f2171cb8314ee0a1bd0fe7c679a00af5cff3e3b83067ff3ebc0d17d77b"
+    },
+    {
+      "kind": "trip-invalid",
+      "lang": "en",
+      "hash": "fde6b33089092dc9910f322b68dd35f1a93bf1e660599b4ef2568373326da979"
+    },
+    {
+      "kind": "trip-days-pending",
+      "lang": "en",
+      "hash": "1dee23b8ecd961ec2ef94097cd791f840fa82057cc5f79fe20b7d7ecd5ae0039"
+    },
+    {
+      "kind": "move",
+      "lang": "en",
+      "hash": "5ada52da9114a78794cda89c8a9664a9f868280c855637c5c9238a7930f10019"
+    },
+    {
+      "kind": "move-school",
+      "lang": "en",
+      "hash": "c6d6f69f5204a2407902a6fa0e39f98e2ab26d2238f0d79d27cc027065678a13"
+    },
+    {
+      "kind": "work-school",
+      "lang": "en",
+      "hash": "feec426e7376f33a0e834b3d494763443b344d78292d010887c98297efcbedf5"
+    },
+    {
+      "kind": "multi-routes",
+      "lang": "en",
+      "hash": "90416439e34a85b0aa0247d6f1c62e2c64f9f05883ed845b35d1b95391ddea3c"
+    },
+    {
+      "kind": "requested-travel",
+      "lang": "en",
+      "hash": "90416439e34a85b0aa0247d6f1c62e2c64f9f05883ed845b35d1b95391ddea3c"
+    },
+    {
+      "kind": "untrusted-title",
+      "lang": "en",
+      "hash": "920ca6e3a64d4a720b4477754ba911337d16ce6039824454c27a941d7bc79d1f"
+    },
+    {
+      "kind": "empty",
+      "lang": "jp",
+      "hash": "221709f6ba17a68b71adbb94128b754ca63eed4903c4ec7a6b9030637e786338"
+    },
+    {
+      "kind": "study",
+      "lang": "jp",
+      "hash": "af41d3c25951e4e244ace6e8dc35c91c2c7ecfc6513709dd74b89e214575e8c5"
+    },
+    {
+      "kind": "study-partial",
+      "lang": "jp",
+      "hash": "e75fae5ea5c2bb0eb53098af33dfc383f90ebbc82934ff9f411e1e0b4be32c75"
+    },
+    {
+      "kind": "continuation",
+      "lang": "jp",
+      "hash": "73fdfbf7cfa3465885e4b3282cc77be87acb1991dca565f268888df4c1f190ac"
+    },
+    {
+      "kind": "continuation-choose",
+      "lang": "jp",
+      "hash": "65cb7cc17488cf7e9eb34d649bf1014ccb5d1bcb07066104d850f291e86cea45"
+    },
+    {
+      "kind": "continuation-overlap",
+      "lang": "jp",
+      "hash": "5ae5934db4b47d8c7d94618d90d82a46e33ef4d0948062f2d2873c52143712ef"
+    },
+    {
+      "kind": "career",
+      "lang": "jp",
+      "hash": "7083c86dd5c5b2c39a233dc99705c209120de3d0b02e4eda2f9e5695a53f95d9"
+    },
+    {
+      "kind": "stage-second",
+      "lang": "jp",
+      "hash": "1790061b3e038d6fabd060ed3ef46ceb8b8a8983fcc5d785a8a9bca32d12bdd3"
+    },
+    {
+      "kind": "stage-work",
+      "lang": "jp",
+      "hash": "fbe1136c69a942c3fbe1194197c123fc38aab72d73aa403b252f850e2714334d"
+    },
+    {
+      "kind": "expanded",
+      "lang": "jp",
+      "hash": "eb28b45b4eead85c9d2bfafda89faba4cf27cd38f04b4d64813be4ef0a2f9a1e"
+    },
+    {
+      "kind": "tasks-missing",
+      "lang": "jp",
+      "hash": "c09dd18efe14ef85c4a7ba5d9c9ffffdcb38cd9f3098e176492bf8107449b159"
+    },
+    {
+      "kind": "tasks-done",
+      "lang": "jp",
+      "hash": "771ad24bfd74a487ed94c87d13d48031ed25e7956c68b40d2eba72dffea20dd4"
+    },
+    {
+      "kind": "work",
+      "lang": "jp",
+      "hash": "bdf1fa00628f844e44a7a84a0b2e2cbd75f5f45cf5328afe6df3afdf5b995fc3"
+    },
+    {
+      "kind": "work-partial",
+      "lang": "jp",
+      "hash": "fb8b732f295e259548dd30509c18de9bda43c0db29e847756701d5b896803896"
+    },
+    {
+      "kind": "work-undecided",
+      "lang": "jp",
+      "hash": "8b79c778a018d0a08c28761ad6d2c4bdb80ddb097bbe715d06a573b1b0f75b1c"
+    },
+    {
+      "kind": "trip",
+      "lang": "jp",
+      "hash": "05aee511885371b3603718ef3f0c8ffcd0a4372c42fae31d677d2d3ee530fa63"
+    },
+    {
+      "kind": "trip-invalid",
+      "lang": "jp",
+      "hash": "7bf213e76ec89273ec01f1d086c0739dbd936d1c2a31a4915d84c0db194f4580"
+    },
+    {
+      "kind": "trip-days-pending",
+      "lang": "jp",
+      "hash": "3655a56961221db3b57249b5ba72fa53f499fedeef165ffb5cc6d39b27008507"
+    },
+    {
+      "kind": "move",
+      "lang": "jp",
+      "hash": "1450580ce2db5c0cea384477f72b5d17942ebb99f3f3b696821bcbae0ff489a0"
+    },
+    {
+      "kind": "move-school",
+      "lang": "jp",
+      "hash": "ce2031cc7e0b98b2b59f1f15fba6d6c7bd88ddadb1d2d8d0019e794d65713097"
+    },
+    {
+      "kind": "work-school",
+      "lang": "jp",
+      "hash": "0c24d943c5dda95564fb2244e9db7caab9bf94a872a52a288401345ef385ffd9"
+    },
+    {
+      "kind": "multi-routes",
+      "lang": "jp",
+      "hash": "17d72d7ee3f78f798ea2a31f9f369f86a0cfefe910ea51d526dafe86e6de74b1"
+    },
+    {
+      "kind": "requested-travel",
+      "lang": "jp",
+      "hash": "17d72d7ee3f78f798ea2a31f9f369f86a0cfefe910ea51d526dafe86e6de74b1"
+    },
+    {
+      "kind": "untrusted-title",
+      "lang": "jp",
+      "hash": "54fcff55d4c47cd88ad44fe35c7e11ef22bf574673271a39e9353a3c0e1e09c3"
+    }
+  ]
+}

@@ -12,6 +12,79 @@ Status: **in progress, not a whole-site rewrite yet** (reviewed 2026-11-04).
 - TypeScript is strict, including unchecked-index and optional-property checks.
   No `@ts-nocheck`, blanket `any`, or HTML-string wrapper counts as a migrated page.
 
+## Private saved-route panel (2026-11-04)
+
+`account/RoutePanel.tsx` now authors the complete saved-route block in JSX,
+including destination/stage previews, estimates, study facts, trip/work summaries,
+itinerary, source links and scoped preparation checkboxes. Its strict typed model
+borrows the live study/continuation/trip/work calculators and reads saved inputs,
+never serialized totals. Selection, preview and locale updates make no requests.
+The savings action only prefills the existing outside-root plan dialog; saving
+still belongs to the original authenticated ledger owner. Tasks keep the same
+account state and CSRF-protected writer, with transient pending intent only.
+
+The retained HTML loads `account-route.js` before the account renderer and global
+formatting/account functions. The generated entry therefore forwards standard
+React imports lazily to the actual existing module instances. It does not bundle
+a second renderer or dictionary, move script tags, rewrite HTML, or start a second
+store. The authored view/controller are real React; no native summary builder or
+DOM node is mounted inside their root. `visuals-model.ts` supplies the existing
+local photo allowlist and step states once; legacy siblings retain typed generated
+DOM adapters until their separate migration. React reads their pure DTO methods.
+
+The original 78 account integration test bodies remain unchanged; their fixture
+and route seed now live in one shared helper. Seventy-two pre-replacement DOM
+variants were captured at `d87812b` across all three languages. These captures
+precede optional visitor enhancement, so only fingerprint tests use an identity
+display-text port; real React modules, models, control values and DOM structure
+remain under comparison. Separate tests use the real shared dictionary for saved
+titles and Japanese source names. No fingerprint is regenerated to match React.
+
+Native `loading`/`decoding` image properties use a component-owned layout effect,
+matching old DOM-property behavior in browsers and in hosts that lack attribute
+reflection. A task's focus intent is captured before awaiting its write: completing
+the current step focuses the new next step instead of the now-completed control.
+Reset, account replacement, full pagehide and host removal clear/retire private
+scope, while bfcache keeps controls. The original account task writer rejects late
+effects for a different owner; it remains the only checklist writer.
+
+Live browser QA exposed a real-click ordering case that manual `change` tests
+missed: React extracts checkbox changes from `click` and restores a controlled
+value before a later native `change` callback. The checkbox now handles real
+pointer/keyboard input through React `onChange`; its direct effect subscription
+only retains compatibility with non-bubbling integrations. Both paths use the
+same pending-intent deduplication. A real `.click()` regression reproduced the
+failure before the fix and passes after it; the confirmed intent advances the
+same account task, not a second cache.
+
+Price shortcuts are genuine JSX too: the optional visitor owner exposes its
+existing localized price label as a read-only port. Readiness/rate events refresh
+the panel; validated explicit-yen text goes through the original converter event,
+dialog, parser and sole rate cache. No dictionary, financial formula or rate
+request owner is duplicated. Pre-enhancement fingerprints still compare the
+unmodified core DOM, while separate tests mount the actual visitor owner and
+verify currency buttons, canonical amount handoff, locale changes and refused
+stale controls. Browser QA also checks both boundaries of real work/trip ranges.
+
+Verification: both strict production builds passed. The clean export passed all
+1,009 application and 1,427 React tests with a 1 GiB heap and concurrency two;
+the owner's worktree passed 1,015 application and the same 1,427 React tests.
+All 72 original fingerprints and all 78 unchanged account integration cases
+passed. A sparse build using only the 21 actual Docker builder inputs passed,
+as did 97 JavaScript syntax checks, unchanged prior bundle ceilings, dependency
+advisories and a redacted secret scan. The new route/visual ceilings are 34,000 /
+13,000 and 1,400 / 800 raw/gzip bytes. All 16 unrelated edits remain byte-exact.
+
+Browser checks used synthetic routes/tasks, the real compiled scripts and the
+application's restrictive CSP, with database access disabled. Study/work/trip,
+RU/EN/JP, stage previews, goal prefill without save, a deliberately failed task
+write followed by keyboard retry/reload, and one shared currency dialog/rate
+cache passed. No console warnings/errors, duplicate route IDs or horizontal
+overflow were observed at the tested desktop viewport. Native browser focus is
+not claimed by that driver; compiled-runtime integration cases cover it instead.
+Other private account UI, the shared shell and remaining relocation/planner
+assembly are not counted as migrated by this panel.
+
 ## Private admissions panel (2026-11-04)
 
 `account/AdmissionsPanel.tsx` and its strict typed controller now own the complete

@@ -38,6 +38,9 @@ export const islandBudgets = {
   // Admissions uses the page's existing renderer and one separately authored model.
   accountAdmissions: { file: 'assets/account-admissions-react.js', bytes: 22_000, gzip: 7_600 },
   admissionsModel: { file: 'assets/admissions-model-compat.js', bytes: 24_000, gzip: 9_200 },
+  // Early route entry forwards to the existing account renderer after bootstrap.
+  accountRoute: { file: 'assets/account-route-react.js', bytes: 34_000, gzip: 13_000 },
+  accountVisuals: { file: 'assets/account-visuals-compat.js', bytes: 1_400, gzip: 800 },
   travelEngine: { file: 'assets/travel-map-engine.js', bytes: 25_000, gzip: 10_000 },
 };
 

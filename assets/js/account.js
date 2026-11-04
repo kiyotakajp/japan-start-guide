@@ -529,6 +529,7 @@ function setFormBusy(form, busy) {
 }
 
 function showLoggedOut() {
+    window.JSGAccountRoute?.reset?.();
     window.JSGAccountAdmissions?.reset();
     window.JSGAccountNeighborhood?.reset();
     window.JSGAccountArrival?.reset();
@@ -1142,14 +1143,18 @@ async function addChecklistItem(event) {
 }
 
 async function updateChecklistItem(itemId, changes) {
+    const updateOwner = accountState.user?.id;
+    if (!updateOwner) return false;
     try {
         await accountApi(`/api/checklist-items/${itemId}`, { method: "PATCH", body: changes });
+        if (accountState.user?.id !== updateOwner) return false;
         const task = accountState.checklistItems.find((item) => item.id === itemId);
         if (task) Object.assign(task, changes);
         accountState.checklistItems.sort((left, right) => Number(left.completed) - Number(right.completed));
         renderChecklist();
         return true;
     } catch (error) {
+        if (accountState.user?.id !== updateOwner) return false;
         showAccountNotice(localizedError(error), true);
         // Restore controls from the last confirmed server state.
         renderChecklist();
