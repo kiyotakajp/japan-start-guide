@@ -6,6 +6,7 @@ import { JSDOM, VirtualConsole } from 'jsdom';
 import { App } from '../frontend/App';
 import { initialHsp, calculateHsp } from '../frontend/guide/hsp-model';
 import { hspSnapshotValues, readHspSnapshot, saveHspSnapshot, loadHspSnapshot, hspEvidenceTasks, saveHspEvidence } from '../frontend/guide/hsp-account';
+import {savedDestination} from '../frontend/account/saved-model';
 
 const dom = new JSDOM('<!doctype html><html><body></body></html>', { url:'https://guide.example/guide.html', pretendToBeVisual:true, virtualConsole:new VirtualConsole() });
 const w = dom.window;
@@ -112,8 +113,7 @@ test('account restore link reloads answers, recomputes score and does not save o
 });
 
 test('account destinations are fixed local restore links, and HSP is a guide, not a school', () => {
-  const source=readFileSync('assets/js/account.js','utf8');
-  const context=runInNewContext(`${source.slice(source.indexOf('function savedItemDestination('),source.indexOf('function renderSavedItems('))}; savedItemDestination;`,{});
+  const context=(saved:Parameters<typeof savedDestination>[0])=>savedDestination(saved,()=>null);
   assert.equal(context({...item(),metadata:{url:'https://evil.example/'}}).href,'guide.html?restore=hsp#hsp-calculator');
   const sandbox={} as {JSGPlanner?:{saved:(items:unknown[],type:string)=>unknown[]}};
   runInNewContext(readFileSync('assets/js/planner-model.js','utf8'),sandbox);

@@ -41,6 +41,7 @@ export const islandBudgets = {
   // Early route entry forwards to the existing account renderer after bootstrap.
   accountRoute: { file: 'assets/account-route-react.js', bytes: 34_000, gzip: 13_000 },
   accountVisuals: { file: 'assets/account-visuals-compat.js', bytes: 1_400, gzip: 800 },
+  accountSaved: { file: 'assets/account-saved-react.js', bytes: 26_000, gzip: 10_000 },
   travelEngine: { file: 'assets/travel-map-engine.js', bytes: 25_000, gzip: 10_000 },
 };
 

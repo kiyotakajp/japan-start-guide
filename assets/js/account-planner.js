@@ -177,30 +177,7 @@ function renderPlannerOverview() {
     window.JSGAccountNeighborhood?.render();
 }
 
-function renderRecentSaved() {
-    window.JSGAccountDashboard?.renderMetrics();
-    const host = plannerEl("overviewSaved");
-    host.replaceChildren();
-    // Personal routes already have their own card. API order is newest saves first.
-    const items = accountState.savedItems.filter(item => !(item.itemType === "route" && /^personal:(study|work|move|travel)$/.test(item.itemKey))).slice(0, 3);
-    plannerEl("overviewSavedEmpty").hidden = items.length > 0;
-    host.hidden = !items.length;
-    for (const item of items) {
-        const destination = savedItemDestination(item);
-        const link = document.createElement("a");
-        link.className = "planner-recent-item";
-        link.href = destination.href;
-        link.setAttribute("aria-label", accountT("openSavedItem", { title:item.title }));
-        if (destination.external) { link.target = "_blank"; link.rel = "noopener noreferrer"; }
-        const image = window.JSGAccountVisuals?.cityImage(item.metadata?.city, "planner-recent-image");
-        const icon = document.createElement("span"); icon.className = "planner-recent-icon"; icon.setAttribute("aria-hidden", "true");
-        icon.textContent = item.itemType === "video" ? "▶" : ["study", "school"].includes(item.itemType) ? "学" : "☆";
-        const body = document.createElement("div");
-        const name = document.createElement("strong"); name.textContent = item.title;
-        const meta = document.createElement("span"); meta.textContent = accountT(`savedType${item.itemType[0].toUpperCase()}${item.itemType.slice(1)}`);
-        body.append(meta, name); link.append(image || icon, body); host.append(link);
-    }
-}
+function renderRecentSaved() { window.JSGAccountSaved.recent(); }
 
 function createPlannerTask(task, compact = false) {
     const item = document.createElement("article");
@@ -336,19 +313,6 @@ async function addStarterTasks() {
     finally { button.disabled = false; }
 }
 
-async function savedItemToTask(saved, button) {
-    const key = `saved-${saved.id}`;
-    if (accountState.checklistItems.some((task) => task.category === "saved" && task.itemKey === key)) return showAccountNotice(accountT("savedTaskExists"));
-    button.disabled = true;
-    try {
-        await accountApi("/api/checklist-items/import", { method: "POST", body: { items: [{ category: "saved", itemKey: key, title: accountT("savedTaskPrefix", { title: saved.title }).slice(0, 200), completed: false }] } });
-        accountState.checklistItems = (await accountApi("/api/checklist-items")).checklistItems;
-        renderChecklist();
-        showAccountNotice(accountT("savedTaskAdded"));
-    } catch (error) { showAccountNotice(localizedError(error), true); }
-    finally { button.disabled = false; }
-}
-
 function exportPlannerEntries() {
     const items = filteredPlannerEntries();
     if (!items.length || !selectedPlan()) return;
@@ -370,11 +334,6 @@ function initializePlanner() {
     document.querySelectorAll("[data-savings-milestone]").forEach(button => button.addEventListener("click", () => {
         plannerUi.milestone = Number(button.dataset.savingsMilestone);
         renderSavingsMilestones();
-    }));
-    document.querySelectorAll("[data-saved-display]").forEach(button => button.addEventListener("click", () => {
-        const display = button.dataset.savedDisplay;
-        plannerEl("savedList").dataset.display = display;
-        document.querySelectorAll("[data-saved-display]").forEach(option => option.setAttribute("aria-pressed", String(option.dataset.savedDisplay === display)));
     }));
     document.querySelectorAll("[data-auth-tab]").forEach((button) => {
         button.addEventListener("click", () => switchAuthTab(button.dataset.authTab));
@@ -417,8 +376,6 @@ function initializePlanner() {
     }));
     plannerEl("entryFilter").addEventListener("change", renderEntries);
     plannerEl("entrySearch").addEventListener("input", renderEntries);
-    plannerEl("savedFilter").addEventListener("change", renderSavedItems);
-    plannerEl("savedSearch").addEventListener("input", renderSavedItems);
     plannerEl("taskFilter").addEventListener("change", renderChecklist);
     plannerEl("addStarterBtn").addEventListener("click", addStarterTasks);
     window.JSGAccountDashboard?.initialize();

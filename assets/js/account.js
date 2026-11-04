@@ -534,8 +534,6 @@ function showLoggedOut() {
     window.JSGAccountNeighborhood?.reset();
     window.JSGAccountArrival?.reset();
     window.JSGSavedNotes?.reset();
-    accountElements.savedList.replaceChildren();
-    plannerEl("overviewSaved").replaceChildren();
     accountState.user = null;
     accountState.csrfToken = "";
     accountState.plans = [];
@@ -800,123 +798,11 @@ function renderEntries() {
 }
 
 // One destination policy for the full collection and its dashboard shortcuts.
-function savedItemDestination(saved) {
-    if (saved.itemType === "study" && saved.itemKey === "tool:hsp") return { href: "guide.html?restore=hsp#hsp-calculator", key: "openGuide" };
-    if (saved.itemType === "study" && /^tool:(salary|attendance)$/.test(saved.itemKey)) return { href: `guide.html#${saved.itemKey.slice(5)}`, key: "openGuide" };
-    if (saved.itemType === "study" && /^guide:(admission|coe|jlpt|eju|arrival|daily-life|job-search|resume|job-offer|money-from-russia|visa-basics|visa-study-travel|visa-work|visa-family|visa-talent-business|visa-permanent|visa-documents|visa-renewal|visa-resident-rules|salary|tax-calendar|insurance-pension|attendance|changing-jobs|leaving-japan|commuter-passes|student-discounts|loyalty-points|bank-accounts-cards)$/.test(saved.itemKey)) return { href: `guide.html#${saved.itemKey.slice(6)}`, key: "openGuide" };
-    if (saved.itemType === "route" && /^personal:(study|work|move|travel)$/.test(saved.itemKey)) return { href: `personal-route.html?saved=${encodeURIComponent(saved.itemKey.slice(9))}#result`, key: "openSavedRoute" };
-    if (saved.itemType === "video") return { href: `videos.html#${encodeURIComponent(saved.itemKey)}`, key: "openVideo" };
-    const external = JSGPlanner.safeLink(saved.metadata?.url);
-    return { href: external || (["study", "school"].includes(saved.itemType) ? "move.html#study" : saved.itemType === "service" ? "services.html#servicesList" : "travel.html#travelPlanner"), key: external ? "openSaved" : "openGuide", external: Boolean(external) };
-}
+function savedItemDestination(saved) { return window.JSGAccountSaved.destination(saved); }
 
 function renderSavedItems() {
     window.JSGAccountGuideTools?.render();
-    const savedFilter = plannerEl("savedFilter");
-    if (!savedFilter.querySelector('option[value="guides"]')) { const option = document.createElement("option"); option.value = "guides"; savedFilter.append(option); }
-    savedFilter.querySelector('option[value="guides"]').textContent = {ru:"Памятки",en:"Guides",jp:"ガイド"}[currentLanguage];
-    window.JSGSavedNotes?.sync(accountState.user?.id || null, accountState.savedItems);
-    const displayItems = accountState.savedItems.map(saved => ({...saved, title: window.JSGAccountRoute?.displayTitle(saved, currentLanguage) ?? saved.title}));
-    const items = JSGPlanner.saved(displayItems, plannerEl("savedFilter").value, plannerEl("savedSearch").value);
-    accountElements.savedList.replaceChildren();
-    accountElements.savedCount.textContent = `${items.length} / ${accountState.savedItems.length}`;
-    accountElements.savedEmpty.hidden = items.length > 0;
-    accountElements.savedEmpty.textContent = accountT(accountState.savedItems.length ? "noMatches" : "savedEmpty");
-    plannerEl("savedToolbar").hidden = !accountState.savedItems.length;
-    document.querySelector(".planner-display-switch").hidden = !accountState.savedItems.length;
-    plannerEl("savedDisplayOptions").hidden = !accountState.savedItems.length;
-    plannerEl("savedLoadMore").hidden = !accountState.savedCursor;
-    plannerEl("savedLoadMore").disabled = accountState.savedLoading;
-    renderRecentSaved();
-    items.forEach((saved) => {
-        const item = document.createElement("article");
-        item.className = "account-list-item";
-        const icon = document.createElement("span");
-        icon.className = "account-list-icon";
-        icon.textContent = saved.itemType === "video" ? "▶" : saved.itemType === "school" || saved.itemType === "study" ? "学" : "★";
-        icon.setAttribute("aria-hidden", "true");
-        const savedGoal = saved.metadata?.goal;
-        const routeAnswers = saved.metadata?.answers;
-        const usesStudy = savedGoal === "study" || ["work", "move"].includes(savedGoal) && routeAnswers?.languagePath === "school";
-        const savedCity = saved.itemType === "route" ? savedGoal === "work" && !usesStudy && routeAnswers?.workPlan ? JSGWorkBudget.normalize(routeAnswers.workPlan, routeAnswers).city : savedGoal === "travel" && routeAnswers?.tripPlan ? JSGTripBudget.normalize(routeAnswers.tripPlan, routeAnswers).city : usesStudy ? routeAnswers?.studyPlan?.city : routeAnswers?.city : saved.metadata?.city;
-        const cover = window.JSGAccountVisuals?.cityImage(savedCity, "planner-saved-cover");
-        const copy = document.createElement("div");
-        copy.className = "account-list-copy";
-        const title = document.createElement("strong");
-        title.textContent = saved.title;
-        const meta = document.createElement("small");
-        const typeLabel = saved.itemType === "study" && /^guide:(admission|coe|jlpt|eju|arrival|daily-life|job-search|resume|job-offer|money-from-russia|visa-basics|visa-study-travel|visa-work|visa-family|visa-talent-business|visa-permanent|visa-documents|visa-renewal|visa-resident-rules|salary|tax-calendar|insurance-pension|attendance|changing-jobs|leaving-japan|commuter-passes|student-discounts|loyalty-points|bank-accounts-cards)$/.test(saved.itemKey)
-            ? ({ ru: "Памятка", en: "Guide", jp: "ガイド" }[currentLanguage] || "Guide")
-            : accountT(`savedType${saved.itemType[0].toUpperCase()}${saved.itemType.slice(1)}`);
-        meta.textContent = [typeLabel, typeof savedCity === "string" ? window.JSGGuideCatalog?.cityLabel(savedCity, currentLanguage) || savedCity : ""].filter((value) => typeof value === "string" && value).join(" · ");
-        if (saved.itemType === "study" && saved.itemKey === "tool:hsp") meta.textContent = {ru:"Сохранённый расчёт HSP",en:"Saved HSP calculation",jp:"保存したHSP計算"}[currentLanguage] || "HSP";
-        copy.append(title, meta);
-        if (saved.itemType === "study" && saved.itemKey === "tool:hsp" && typeof saved.metadata?.savedAt === "string") {
-            const stamp = new Date(saved.metadata.savedAt);
-            if (Number.isFinite(stamp.getTime())) {
-                const date = document.createElement("small");
-                date.textContent = ({ru:"Обновлено",en:"Updated",jp:"更新日時"}[currentLanguage] || "Updated") + ": " + stamp.toLocaleString(currentLanguage === "jp" ? "ja-JP" : currentLanguage === "en" ? "en-US" : "ru-RU");
-                copy.append(date);
-            }
-        }
-        if (typeof saved.metadata?.note === "string" && saved.metadata.note) {
-            const note = document.createElement("p");
-            note.className = "planner-saved-note";
-            note.textContent = saved.metadata.note.slice(0, 1000);
-            const details = document.createElement("details");
-            details.className = "planner-saved-details";
-            const summary = document.createElement("summary");
-            summary.textContent = accountT("savedNoteDetails");
-            details.append(summary, note);
-            copy.append(details);
-        }
-        const actions = document.createElement("div");
-        actions.className = "planner-saved-actions";
-        const link = document.createElement("a");
-        const destination = savedItemDestination(saved);
-        link.href = destination.href;
-        link.textContent = accountT(destination.key);
-        link.className = "planner-saved-action";
-        if (destination.external) { link.target = "_blank"; link.rel = "noopener noreferrer"; }
-        const task = document.createElement("button");
-        task.type = "button";
-        task.className = "planner-saved-action";
-        task.textContent = accountT("savedToTask");
-        task.addEventListener("click", () => savedItemToTask(saved, task));
-        actions.append(link, task);
-        copy.append(actions);
-        window.JSGSavedNotes?.append(copy, saved);
-        const mediaLink = document.createElement("a");
-        mediaLink.className = "planner-saved-media";
-        mediaLink.href = link.getAttribute("href");
-        if (link.target) mediaLink.target = link.target;
-        mediaLink.rel = "noopener noreferrer";
-        mediaLink.setAttribute("aria-label", accountT("openSavedItem", {title: saved.title}));
-        mediaLink.append(cover || icon);
-        item.append(mediaLink, copy, createIconButton(accountT("deleteNamed", { title: saved.title }), () => deleteSavedItem(saved.id)));
-        accountElements.savedList.append(item);
-    });
-}
-
-async function loadMoreSavedItems() {
-    if (!accountState.savedCursor || accountState.savedLoading) return;
-    const userId = accountState.user?.id;
-    const cursor = accountState.savedCursor;
-    accountState.savedLoading = true;
-    plannerEl("savedLoadMore").disabled = true;
-    try {
-        const payload = await accountApi(`/api/saved-items?cursor=${encodeURIComponent(cursor)}`);
-        if (accountState.user?.id !== userId || accountState.savedCursor !== cursor) return;
-        const known = new Set(accountState.savedItems.map((item) => item.id));
-        accountState.savedItems.push(...payload.savedItems.filter((item) => !known.has(item.id)));
-        accountState.savedCursor = payload.nextCursor || null;
-        renderSavedItems();
-        showAccountNotice(accountT("savedMoreLoaded"));
-    } catch (error) {
-        if (accountState.user?.id === userId) showAccountNotice(localizedError(error), true);
-    } finally {
-        if (accountState.user?.id === userId) { accountState.savedLoading = false; plannerEl("savedLoadMore").disabled = false; }
-    }
+    window.JSGAccountSaved.render();
 }
 
 function renderChecklist() {
@@ -1103,18 +989,6 @@ async function deleteEntry(entryId) {
     try {
         await accountApi(`/api/budget-entries/${entryId}`, { method: "DELETE" });
         await loadAccountData();
-    } catch (error) {
-        showAccountNotice(localizedError(error), true);
-    }
-}
-
-async function deleteSavedItem(itemId) {
-    if (!window.confirm(accountT("confirmDeleteSaved"))) return;
-    try {
-        await accountApi(`/api/saved-items/${itemId}`, { method: "DELETE" });
-        accountState.savedItems = accountState.savedItems.filter((item) => item.id !== itemId);
-        renderSavedItems();
-        window.JSGAccountRoute?.render();
     } catch (error) {
         showAccountNotice(localizedError(error), true);
     }
@@ -1314,7 +1188,7 @@ async function saveProfile(event) {
 }
 
 async function initializeAccount() {
-    plannerEl("savedLoadMore").addEventListener("click", loadMoreSavedItems);
+    window.JSGAccountSaved.prepare();
     Object.assign(accountElements, {
         notice: document.getElementById("accountNotice"),
         auth: document.getElementById("accountAuth"),

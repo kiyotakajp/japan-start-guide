@@ -1,0 +1,215 @@
+{
+  "source": "672682c4fcf3632cee79e631c465b2c95b48b3ad",
+  "cases": [
+    {
+      "kind": "empty",
+      "language": "ru",
+      "hash": "d96e71b14a11b3553c2e762e8f90f33cb07f8303bd7ef899b021ece415244b35"
+    },
+    {
+      "kind": "mixed",
+      "language": "ru",
+      "hash": "43c72a9f7697bd994542f796a2cea1de6859d0aa768b16ed3da9eed9343a8031"
+    },
+    {
+      "kind": "schools",
+      "language": "ru",
+      "hash": "3b94974c24fc543104c4315b3f81daf784f6acb1de13be60bdbbe5f040a64a42"
+    },
+    {
+      "kind": "guides",
+      "language": "ru",
+      "hash": "af94f5e13590d6da56ca3f9069f8e4137af4b9d1e374094ad4a59b30f6032822"
+    },
+    {
+      "kind": "places",
+      "language": "ru",
+      "hash": "5cfd990b0fccb626cd7cee4f3f3a96941dd619c02d2f0e78d69ca07031b47604"
+    },
+    {
+      "kind": "videos",
+      "language": "ru",
+      "hash": "4bdfe2837c4b0aa7890f423f372d529a7400873f05c5b8b802ac99230c550e2e"
+    },
+    {
+      "kind": "services",
+      "language": "ru",
+      "hash": "31068d357a7adbb8ddc90854c5fa14124a33565896c1cac945209cc8dc119477"
+    },
+    {
+      "kind": "search-miss",
+      "language": "ru",
+      "hash": "ad978b0dd4175efd8e7ac2b7881d718061e96276051d089454ccbde6a77df108"
+    },
+    {
+      "kind": "cards",
+      "language": "ru",
+      "hash": "06a3a2a1d9e615d34c4eb49b1ffa26be4f9c05a8886a40805bf1a607a1bc2887"
+    },
+    {
+      "kind": "notes-draft",
+      "language": "ru",
+      "hash": "b75d67630c82c5e0d9e0860e6d0b8cf48639fc6ee4f5031b8039bf4cccb6672d"
+    },
+    {
+      "kind": "notes-busy",
+      "language": "ru",
+      "hash": "c917ad2f57ba1453b8e6feafc33b7fd07dca2c327e3f280b7e54414be90fff18"
+    },
+    {
+      "kind": "notes-conflict",
+      "language": "ru",
+      "hash": "f4cefb456a93aef6e0f64c424595d23d1bd4a3076924a35b3f3ab65f0327d503"
+    },
+    {
+      "kind": "hsp",
+      "language": "ru",
+      "hash": "2b975f6b20ddb30eff2391f74800d4d79aa1c86298c6deb819716406af8e3599"
+    },
+    {
+      "kind": "work-route",
+      "language": "ru",
+      "hash": "6d6bccd91cfd5ab22e9bccf628b8a2a3c0c2a59930100ee5bc307b95134e4d2a"
+    },
+    {
+      "kind": "empty",
+      "language": "en",
+      "hash": "2fd5b7755c6f71ee01fe0167c1a263fdb95798ffaa9f94c86f506cd2967c4a44"
+    },
+    {
+      "kind": "mixed",
+      "language": "en",
+      "hash": "682126ad8752a11cb00f2343bf86cc473612936a461b32715bee70464b6e17a4"
+    },
+    {
+      "kind": "schools",
+      "language": "en",
+      "hash": "422a242c701a570155de1cd0ea0f090e392514a881f2827736658f339b028d16"
+    },
+    {
+      "kind": "guides",
+      "language": "en",
+      "hash": "8870bff777df7d0f085a4030aca02ecb0f106aa85be5f2a814d713aa7ba00eed"
+    },
+    {
+      "kind": "places",
+      "language": "en",
+      "hash": "ee2292408a53cb559a24b5f8ddbf5c49c66420c1b9c6098d45858d7d9fb7c339"
+    },
+    {
+      "kind": "videos",
+      "language": "en",
+      "hash": "a61d42f02b3bba3f6629d10c14e421e8f5c98d9bae61143da741322a9a24005c"
+    },
+    {
+      "kind": "services",
+      "language": "en",
+      "hash": "0e9a1e00e184a6afa0404bce62d52edafe0b8a946885817701c4eff976f0ef51"
+    },
+    {
+      "kind": "search-miss",
+      "language": "en",
+      "hash": "11b17a023f89f67ec9ac7ab57c9de2c1f283815e430351e096f243b51b96ac88"
+    },
+    {
+      "kind": "cards",
+      "language": "en",
+      "hash": "c6d4ad37613566eb32ff27e97af3cf3d4be4b363f9f22211fbc8dc0065cef263"
+    },
+    {
+      "kind": "notes-draft",
+      "language": "en",
+      "hash": "3c86b9cd90fd10cb084c2fdbb3bbb83061dfebafba0447b98b016dd9f784088c"
+    },
+    {
+      "kind": "notes-busy",
+      "language": "en",
+      "hash": "6db83d0d2362f70a59b89a1dccde79c3eb1d00daef57da348aa9e0b61e663237"
+    },
+    {
+      "kind": "notes-conflict",
+      "language": "en",
+      "hash": "8b37270de4fd4ea68a4395ccae3f72507f049345d036180ea4994eebe33c54ef"
+    },
+    {
+      "kind": "hsp",
+      "language": "en",
+      "hash": "659d1fb0f1ffa49684501bb8ffe5e109ef39633f50d2efb2058a90cfbcb66119"
+    },
+    {
+      "kind": "work-route",
+      "language": "en",
+      "hash": "315b13d8e993814585b80cb5feee1a3045c5ecb4a2498c96124244f45828d0bd"
+    },
+    {
+      "kind": "empty",
+      "language": "jp",
+      "hash": "247a4fa5996fec46c0df776057024e71c66844ca9bdc83aa1058c39cf4b73d83"
+    },
+    {
+      "kind": "mixed",
+      "language": "jp",
+      "hash": "eed257e961862645c16b87299bdbe28683b6bfaec2a4524d69ad9e9950a43412"
+    },
+    {
+      "kind": "schools",
+      "language": "jp",
+      "hash": "abfde7f678fb4d25fea88b2bd11814526bb0ae1066a17c71f3b6b838baa7028c"
+    },
+    {
+      "kind": "guides",
+      "language": "jp",
+      "hash": "63594e7289fbb3e979f6f1fa944782a9880cf91d419bec15b461f6ea46fd2fc6"
+    },
+    {
+      "kind": "places",
+      "language": "jp",
+      "hash": "991dda9fb927a462b4f1661c304fe99550e43ddcd260e0f9c4215b458b914331"
+    },
+    {
+      "kind": "videos",
+      "language": "jp",
+      "hash": "2c83629c6830beb69ec3b13a84274198dc2f9b2ddbc40eba1126fcf97701ddb1"
+    },
+    {
+      "kind": "services",
+      "language": "jp",
+      "hash": "0153e2259f2b69043f206b7a319d8915cbc04def6371006069baa8bdaeeef4d2"
+    },
+    {
+      "kind": "search-miss",
+      "language": "jp",
+      "hash": "59a3f3e63561bcb82426ca46a8cb9cc14fef565f8a39c37a653f677484acbaeb"
+    },
+    {
+      "kind": "cards",
+      "language": "jp",
+      "hash": "f11ea0bf627353f3d5399b5edc7b69a5674291449494552ed9da653c9d5da5c2"
+    },
+    {
+      "kind": "notes-draft",
+      "language": "jp",
+      "hash": "db75d998d407060c98f393275614d86b1ec67ca2ae7d5f81e83b14847b634253"
+    },
+    {
+      "kind": "notes-busy",
+      "language": "jp",
+      "hash": "cb88aeb5c2c6b658e37ed16723eeaab35f7e813a9dc227a4edda5c5a50bbc0da"
+    },
+    {
+      "kind": "notes-conflict",
+      "language": "jp",
+      "hash": "ca954477f0c2c3f31c58723c342219d002e6fafcf5e30d2baef6063437e77063"
+    },
+    {
+      "kind": "hsp",
+      "language": "jp",
+      "hash": "eb8cd2bc32060a9c27d9cc6c27871b33055c3795c75820dd53238572cdfa14bd"
+    },
+    {
+      "kind": "work-route",
+      "language": "jp",
+      "hash": "4bad0652df62fa14aa75d8d9ab469e396535288ceeb1bfd4a53d7732d61c8468"
+    }
+  ]
+}

@@ -8,6 +8,7 @@ import { App } from '../frontend/App';
 import { categories, filterGuides, guideIds, guides, isGuideId } from '../frontend/guide/content';
 import { guideCopy } from '../frontend/guide/copy';
 import { saveGuide } from '../frontend/guide/save';
+import {savedDestination} from '../frontend/account/saved-model';
 import { GuideLinks } from '../frontend/guide/GuideLinks';
 import { feedbackCopy, feedbackEmail, feedbackLimit, prepareFeedback } from '../frontend/guide/feedback';
 import { guideReading, readingCopy, readingFields } from '../frontend/guide/expanded-content';
@@ -544,10 +545,8 @@ test('save button is explicit, disables double submission and reports account su
 });
 
 test('account guide links use an allowlist and ignore untrusted metadata URLs', async () => {
-  const source = await readFile('assets/js/account.js', 'utf8');
-  const fn = source.match(/function savedItemDestination\(saved\) \{[\s\S]*?\n\}/)?.[0];
-  assert.ok(fn);
-  const destination = new Function('saved', 'JSGPlanner', `${fn}; return savedItemDestination(saved);`);
+  assert.equal(typeof savedDestination,'function');
+  const destination = (saved:Parameters<typeof savedDestination>[0],planner:{safeLink:()=>string})=>savedDestination(saved,planner.safeLink);
   const planner = { safeLink: () => '' };
   for (const id of guideIds) assert.equal(destination({ itemType: 'study', itemKey: `guide:${id}`, metadata: { url: 'javascript:alert(1)' } }, planner).href, `guide.html#${id}`);
   assert.equal(destination({ itemType: 'study', itemKey: 'guide:../../secret', metadata: {} }, planner).href, 'move.html#study');

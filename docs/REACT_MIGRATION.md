@@ -12,6 +12,73 @@ Status: **in progress, not a whole-site rewrite yet** (reviewed 2026-11-04).
 - TypeScript is strict, including unchecked-index and optional-property checks.
   No `@ts-nocheck`, blanket `any`, or HTML-string wrapper counts as a migrated page.
 
+## Private saved materials and annotations (2026-11-04)
+
+`SavedPanel.tsx`, `RecentSaved` and `SavedNotes.tsx` now author the complete
+saved-materials panel: its search/filter controls, count, display switches, cards,
+native disclosures, discovery links, pagination and private annotation editor.
+The recent three-item projection uses the same model. The old list/recent/note
+DOM builders and their click/input/pagination controllers have been removed.
+The existing `saved-notes.js` URL installs the strict typed owner; account startup
+adopts the original panel before caching controls. It preserves the HTML file,
+URLs, outer host classes and IDs rather than injecting legacy HTML inside React.
+
+The account fixture now matches actual script order: the shared account runtime
+precedes planner/saved/core initialization. All 78 existing account integration
+test bodies remain unchanged. Forty-two original native panel/recent snapshots
+were captured from clean `672682c` before replacement, across all three languages.
+Their semantic normalizer ignores only template indentation, localization/owner
+markers and browser default value reflection; it compares the actual native form
+values separately and never strips content, controls or cost values. The captures
+precede optional visitor enhancement; real text/currency ports are tested apart.
+Only the snapshot test process pins Tokyo time, matching the original capture's
+local HSP clock on Linux too. Production still uses the browser's local timezone.
+Two older guide/HSP destination tests now import the real typed destination
+function rather than extracting/evaluating the removed JavaScript implementation;
+all their allowlist/restore/classification assertions are retained.
+
+The typed controller owns account-scoped transient drafts, pending intentions,
+explicit versioned saves, 409 choices, deleted-record/offline recovery, pagination
+and task/delete actions through the original authenticated/CSRF request boundary.
+It writes the same authoritative account state, not a second storage/cache owner.
+Opening/filtering/translating does not fetch or write. A failed request keeps the
+raw draft; a conflict never retries or overwrites without an explicit decision.
+No local/session storage or copied saved-record catalogue/filter model is added.
+The retained `JSGSavedNotes` guard API forwards to that single typed owner.
+
+Known retained integrations dispatch non-bubbling native input/change/submit
+events and can operate on the folded Saved page. Component-owned effect listeners
+preserve that compatibility alongside real React events. Pending intent prevents
+double submits. Disabled/readonly/inert or explicitly hidden controls, detached
+nodes and expired account generations are refused. Reset also invalidates a late
+response when the same account signs back in. Bfcache preserves controls; full
+pagehide/host removal clears both roots and the leave guard. Async notes restore
+focus only if the user has not moved to another control or page.
+
+Public titles reuse the shared reading/optional currency presentation. Private
+note fields, imported descriptions and conflict text remain safe plain text.
+The saved root reuses actual existing React modules through the lazy forwarder,
+never another renderer/dictionary or a nested native annotation builder. A generic
+price shortcut is shared with the already migrated saved-route panel.
+
+Verification: both strict production builds passed. The clean export passed all
+1,012 application and 1,490 React tests; the preserved owner worktree passed 1,018
+application and the same 1,490 React cases, with a 1 GiB heap/concurrency two.
+All 42 native fingerprints, 78 unchanged account integrations and 21 new behavior
+cases passed. Snapshot cases also passed with a UTC parent process. The sparse
+21-input Docker-context build, 97 JS syntax checks, existing bundle ceilings,
+dependency audit and redacted secret scan passed. Only the new saved island has
+an additional 26,000 raw / 10,000 gzip ceiling; earlier budgets are unchanged.
+
+Browser QA used real compiled scripts and the application's restrictive CSP with
+synthetic data and no database access: filters, list/cards, RU/EN/JP, an intentional
+503, a 409 conflict, explicit keep-mine and keyboard save, reload, note search,
+recent links and sign-out cleanup passed. No console warnings/errors, duplicate
+IDs or horizontal overflow were observed at the tested desktop viewport. The
+temporary QA tab/server were closed. All 16 unrelated original edits remain
+byte-exact. This does not count the remaining account shell, ledger, tasks,
+documents, housing or route/planner assembly as done.
+
 ## Private saved-route panel (2026-11-04)
 
 `account/RoutePanel.tsx` now authors the complete saved-route block in JSX,

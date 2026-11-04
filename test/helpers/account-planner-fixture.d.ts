@@ -2,11 +2,12 @@ import type {TestContext} from 'node:test';
 import type {Language} from '../../frontend/lib/preferences';
 import type {AccountRoute,AccountRouteState,PersonalRoute,RouteModels} from '../../frontend/account/route-contract';
 import type {AccountReactRuntime} from '../../frontend/account/runtime';
+import type {AccountSaved} from '../../frontend/account/saved-contract';
 
 export interface PlannerFixtureOptions {signedIn?:boolean;empty?:boolean;failLoad?:boolean;savedItems?:unknown[];url?:string;fixedNow?:string;plainReadings?:boolean}
 export interface PlannerFixture {
   w:Window & typeof globalThis & {
-    JSGAccountRoute:AccountRoute;JSGAccountReact:AccountReactRuntime;
+    JSGAccountRoute:AccountRoute;JSGAccountReact:AccountReactRuntime;JSGAccountSaved:AccountSaved;
     JSGWorkBudget:NonNullable<RouteModels['workBudget']>;JSGTripBudget:NonNullable<RouteModels['tripBudget']>;
     testAccount:{state:AccountRouteState;changeLanguage:(language:Language)=>void;renderAccount:()=>void;setPlannerView:(view:string)=>void;loadAccountData:()=>Promise<void>};
   };

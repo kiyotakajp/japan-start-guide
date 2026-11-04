@@ -84,7 +84,9 @@ export async function fixture(t, { signedIn = true, empty = false, failLoad = fa
         else if (!path.startsWith("/api/auth/")) throw new Error(`Unexpected API request: ${method} ${path}`);
         return { ok: status < 400, status, json: async () => structuredClone(result) };
     };
-    w.eval(sources.join("\n;\n") + "\n;\n" + arrivalSources.join("\n;\n") + "\n;\n" + neighborhoodSources.join("\n;\n") + "\n;\n" + admissionSources.join("\n;\n") + "\nwindow.testAccount = { get state() { return accountState; }, get translations() { return translations; }, changeLanguage, renderAccount, loadAccountData, setPlannerView, exportPlannerEntries, requestedAccountContinuation };\n");
+    // Production installs the shared account runtime before planner/saved/core.
+    const ordered=[...sources.slice(0,-3),...arrivalSources,...neighborhoodSources,...admissionSources,...sources.slice(-3)];
+    w.eval(ordered.join("\n;\n") + "\nwindow.testAccount = { get state() { return accountState; }, get translations() { return translations; }, changeLanguage, renderAccount, loadAccountData, setPlannerView, exportPlannerEntries, requestedAccountContinuation };\n");
     // Original DOM captures precede the optional visitor enhancement. Only those
     // tests supply an identity display-text port. The actual React modules,
     // controller, models and all DOM structure remain the production path;
