@@ -44,6 +44,10 @@ export const islandBudgets = {
   accountSaved: { file: 'assets/account-saved-react.js', bytes: 26_000, gzip: 10_000 },
   // Full dashboard/tasks/document cohort; no bundled React or second account store.
   accountDashboard: { file: 'assets/account-dashboard-react.js', bytes: 78_000, gzip: 26_000 },
+  // Shared housing cohort: canonical data, one JSX guide, and private parent.
+  housingData: { file: 'assets/housing-data-model.js', bytes: 7_500, gzip: 3_500 },
+  housingGuide: { file: 'assets/housing-guide-react.js', bytes: 45_000, gzip: 17_000 },
+  accountHousing: { file: 'assets/account-housing-react.js', bytes: 28_000, gzip: 11_500 },
   accountGuideTools: { file: 'assets/account-guide-tools-react.js', bytes: 8_000, gzip: 3_900 },
   travelEngine: { file: 'assets/travel-map-engine.js', bytes: 25_000, gzip: 10_000 },
 };

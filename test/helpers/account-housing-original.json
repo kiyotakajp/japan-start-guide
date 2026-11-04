@@ -1,0 +1,276 @@
+{
+  "source": "e2983c1e41c330246a0eb8aab81b63d52034ac6d",
+  "housingSourceHash": "cc06b532b413129df71811023c37670f676a1a0c9501fcde9ea5cf477a22640f",
+  "cases": [
+    {
+      "kind": "general",
+      "language": "ru",
+      "hash": "b726aac722cb23c1d0c2c153480a56b258506499eeb7ac581ea9d816432d2868"
+    },
+    {
+      "kind": "study-apartment",
+      "language": "ru",
+      "hash": "07b1737ef73408f2e3b8130813a587f45ad36626bccf634db6c63cf5835992ae"
+    },
+    {
+      "kind": "study-share",
+      "language": "ru",
+      "hash": "316b0d276f0d9058a6e296f469579bf70bf7b55a9664f4c55471ebdfcbe93b51"
+    },
+    {
+      "kind": "study-dorm-other",
+      "language": "ru",
+      "hash": "9828d4425cec8e17afac2e0790ccb663158c92b487439c1ca4d683e553f3f8ae"
+    },
+    {
+      "kind": "study-dorm-isi",
+      "language": "ru",
+      "hash": "6d6c08e9cadb9b8e5eb4d2a5de9dde4972d7698a9651fa0ec1d8ea194348b100"
+    },
+    {
+      "kind": "study-unknown-costs",
+      "language": "ru",
+      "hash": "f095a392e725857818598abfefe7a6a49a1ec5314613e3eb378fbda0625b795c"
+    },
+    {
+      "kind": "study-zero-costs",
+      "language": "ru",
+      "hash": "cd555ed0d23aa771a95f842b0a5dfd36da3ab4a0f6689e35fe68a770886a7f95"
+    },
+    {
+      "kind": "study-completed",
+      "language": "ru",
+      "hash": "bdac5b0a04f2bd478ad8abbd742062e9b5b7c58962dc770a5c5879a3e6579c75"
+    },
+    {
+      "kind": "study-partial",
+      "language": "ru",
+      "hash": "c6a46f4020f89fea1ef6849689b9bfb9970e997c1fc3d10edf6df596b72ff56b"
+    },
+    {
+      "kind": "all-open",
+      "language": "ru",
+      "hash": "2a396516c8ab5569303595c4e8f5efee8b2134312b78b73ac09ae518cef79979"
+    },
+    {
+      "kind": "general-completed",
+      "language": "ru",
+      "hash": "1a94fe5cd07093ab653f846f6161e23713ff508dde36c5f723d1fc4372708c18"
+    },
+    {
+      "kind": "work",
+      "language": "ru",
+      "hash": "350b98b3a218915d995358ecbd9afcde647b597533774973b2ae013d6cd4e527"
+    },
+    {
+      "kind": "travel",
+      "language": "ru",
+      "hash": "950726cf5b1d75f99d95b47215593381d43b61fee70165a9ca116ba457f4d315"
+    },
+    {
+      "kind": "move",
+      "language": "ru",
+      "hash": "8041b93e4a41a3f86e6da89a4cac0e222e873c3aa1da01e17aa2abb7e90c4bef"
+    },
+    {
+      "kind": "unsupported-city",
+      "language": "ru",
+      "hash": "3ea394a985d609327c85dccc1a6d1cc3a1850a308539cb712ec899cb881daef3"
+    },
+    {
+      "kind": "route-to-general",
+      "language": "ru",
+      "hash": "0281c003f75d89fe967113187c4b06065ab67314f9fd06ec918956b5848080d7"
+    },
+    {
+      "kind": "guide-estimated",
+      "language": "ru",
+      "hash": "384410582fc762e2e10cd6e4941df21c933e2caaa5ce22262e240c1affdb9b3f"
+    },
+    {
+      "kind": "guide-confirmation",
+      "language": "ru",
+      "hash": "c33f8f7a6ddd371011e76adc2263ac5eecc4f3aca6c16e9b137389e57b8c3db9"
+    },
+    {
+      "kind": "general",
+      "language": "en",
+      "hash": "eacca091c693f223a895f0d5fe22b40aca71eb7d71865078afb82451861e8d35"
+    },
+    {
+      "kind": "study-apartment",
+      "language": "en",
+      "hash": "25a7dde2a814d495fff04cbdf17a9c4c9d9b8698f458de9e220aa5432cbb2481"
+    },
+    {
+      "kind": "study-share",
+      "language": "en",
+      "hash": "9555d2fe97255226ab3f984cc5037213873aaeada6800686763b2d4fbc2a72a6"
+    },
+    {
+      "kind": "study-dorm-other",
+      "language": "en",
+      "hash": "a6cd88ca0403b357fdff5270640dcf8e39768b3fc8e7c07dfd45eca8c7ffb1c3"
+    },
+    {
+      "kind": "study-dorm-isi",
+      "language": "en",
+      "hash": "b4ade84ab6b99ec31143c3d1ef556cf224f409ea1cd424c58b86889384c39ad8"
+    },
+    {
+      "kind": "study-unknown-costs",
+      "language": "en",
+      "hash": "7b8eaa5bce3842937d6dd5226c33c6d5679da4edc323b621a432679527a3497a"
+    },
+    {
+      "kind": "study-zero-costs",
+      "language": "en",
+      "hash": "6098a30b4912be33f0cc296a1e63c7b41ba2f021a740bc4396cbef5b8fcd99b0"
+    },
+    {
+      "kind": "study-completed",
+      "language": "en",
+      "hash": "f30779f13024cc0d3aa8a9da88d3c24986189d90b57a4b4a47ebe37348293a5e"
+    },
+    {
+      "kind": "study-partial",
+      "language": "en",
+      "hash": "071344fde53f05687b4ed06fb03b5d7c4f71fb8f4f67ce6ef148fc9b1994730f"
+    },
+    {
+      "kind": "all-open",
+      "language": "en",
+      "hash": "5c20b152fe0aa0aab0aa2fb3744e94be71d5b8317a16a1c9c4186a351e19b1a7"
+    },
+    {
+      "kind": "general-completed",
+      "language": "en",
+      "hash": "71e33f7a39348206800fca3b8b85c7c29c5d295445ba27af2d016d38dda905e2"
+    },
+    {
+      "kind": "work",
+      "language": "en",
+      "hash": "aa7b0b78434fe933bb829d17cd4eb46f12b80ba4e7817cf60946143d60469353"
+    },
+    {
+      "kind": "travel",
+      "language": "en",
+      "hash": "107d07120c2d101a00711df6a3a2f863f64bdc15f91ba3d93f06cb2e2d2515b2"
+    },
+    {
+      "kind": "move",
+      "language": "en",
+      "hash": "dcd15a1215e28b3928004934d1a5e5c1a035d8a5424a3a416312b10eb9f19df3"
+    },
+    {
+      "kind": "unsupported-city",
+      "language": "en",
+      "hash": "aeddf02451d558c2a249cd431fa3cda55b7b465037c8c946e5faa10efc42f466"
+    },
+    {
+      "kind": "route-to-general",
+      "language": "en",
+      "hash": "59a06a24218113d330bcff82cea90680016d28e7bab37c30f7625cb517dd2d55"
+    },
+    {
+      "kind": "guide-estimated",
+      "language": "en",
+      "hash": "915b7b0f42b06ad77c3c91c8dfd176e2a9dd9233efdb46f2e1959ced1907ad5f"
+    },
+    {
+      "kind": "guide-confirmation",
+      "language": "en",
+      "hash": "45a77fa0e58ee959cb2ef32ec672163ae9c3a1556c2d7cd72ecb50983a35732c"
+    },
+    {
+      "kind": "general",
+      "language": "jp",
+      "hash": "896ddcd6869bf4eabd7fb995fcf78ae87b6b247f0bb9c8dd0985b660d3c4d34e"
+    },
+    {
+      "kind": "study-apartment",
+      "language": "jp",
+      "hash": "97b3c5ea47b36a354f54d54c3487d985a830641e3f2f7e6cee60fd1ea9dc286c"
+    },
+    {
+      "kind": "study-share",
+      "language": "jp",
+      "hash": "100c2b27b23bf2eb1ce3180571b0cdbd7dd55b00a872e953a026d841b2851cf9"
+    },
+    {
+      "kind": "study-dorm-other",
+      "language": "jp",
+      "hash": "edf8162d925cc5825dabac280e140cb077a474b08ddc25d75da2c565d1959920"
+    },
+    {
+      "kind": "study-dorm-isi",
+      "language": "jp",
+      "hash": "ac218a15e3beea5cc99fbd7302bf83d2782a15dd11794b8ca8fd852b3776cad4"
+    },
+    {
+      "kind": "study-unknown-costs",
+      "language": "jp",
+      "hash": "5e8abdc1a7a662420626c28c70116554179b9799583ea94a714bce74db1fd761"
+    },
+    {
+      "kind": "study-zero-costs",
+      "language": "jp",
+      "hash": "66c6ff7a0e8996abc4ea2b10e733ed3292a256b911a3ff7aedae869e780e17b3"
+    },
+    {
+      "kind": "study-completed",
+      "language": "jp",
+      "hash": "b7f858dfbd4617ee1bce22db54155fb6d8a259f871a2b9c271637356236f27f6"
+    },
+    {
+      "kind": "study-partial",
+      "language": "jp",
+      "hash": "a3e2097de32551bc11876afe34d301607621546dbafc04f2076f6b7a5ddc5b8f"
+    },
+    {
+      "kind": "all-open",
+      "language": "jp",
+      "hash": "4a0dfc8b8f0524c7d534a16ecfa0267df75414645b0d0f63741aeb5c9890d159"
+    },
+    {
+      "kind": "general-completed",
+      "language": "jp",
+      "hash": "cf8674f6e11653f7d8984bc42babe96754b475f9fe116666ec04602d759e7877"
+    },
+    {
+      "kind": "work",
+      "language": "jp",
+      "hash": "015bf3eebc88823d85125cc108cbd79edd42e64dcaa752a5b3e2340e4f47c39a"
+    },
+    {
+      "kind": "travel",
+      "language": "jp",
+      "hash": "0ba4dc3ac7d6fa48be5f3be498b4a2a1a88be73e375454c59f57f7e5162227ea"
+    },
+    {
+      "kind": "move",
+      "language": "jp",
+      "hash": "099805d40b24cb422c9cd07387c5a718eac24bbfd90d7d5328160e3eb07e8f5e"
+    },
+    {
+      "kind": "unsupported-city",
+      "language": "jp",
+      "hash": "a26f1c1a68fe9735a527c0336f25a10ae002198de6616efa9e3c534a55ba358c"
+    },
+    {
+      "kind": "route-to-general",
+      "language": "jp",
+      "hash": "6cff0d6d9c5deca0f02c8e91b9be185a43520379431e1e06a50b48da534a691a"
+    },
+    {
+      "kind": "guide-estimated",
+      "language": "jp",
+      "hash": "39aa3d58ef77d13790c62f9a2c5f20fd9501080230fa3b62de05db46667b0b58"
+    },
+    {
+      "kind": "guide-confirmation",
+      "language": "jp",
+      "hash": "51e3e72453f517f747be3ae18a6eb1ee213dd7103e0d3189b65f46ff8449f67f"
+    }
+  ]
+}

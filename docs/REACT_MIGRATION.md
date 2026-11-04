@@ -1,6 +1,6 @@
 # React + TypeScript migration
 
-Status: **in progress, not a whole-site rewrite yet** (reviewed 2026-11-04).
+Status: **in progress, not a whole-site rewrite yet** (reviewed 2026-11-05).
 
 ## Invariants
 
@@ -2076,3 +2076,52 @@ tests cover validation, read-only rendering, locale changes, logout, owner
 isolation, removal and teardown. This is not the final migration checkpoint:
 housing and the remaining native shell, ledger and route owners are still
 tracked separately.
+
+### Shared housing data, comparison and account preparation (2026-11-05)
+
+`housing-data.js`, `housing-guide.js` and `account-housing.js` are generated
+compatibility URLs for strict TypeScript and real JSX. The canonical catalogue
+and pure model live under `frontend/housing`; their existing source dates,
+numeric coercions, missing-value semantics and formulae are unchanged. The
+public guide borrows the route renderer, while the account parent directly
+embeds the same component in its existing React tree. Neither adds a renderer,
+saved-answer store or network writer. The housing parent uses pure photo/step
+DTOs rather than native visual factories. The old visual factory API remains
+available for compatibility and its unchanged integration tests.
+
+The comparison owns only a transient draft. Blank costs are unknown, not zero;
+estimate-fill preserves explicit values. Applying rent requires confirmation
+and transfers no ancillary costs. Material city, school, type or period changes
+invalidate the old confirmation. Unrelated task/rate refreshes now retain the
+draft, focus and disclosure instead of unexpectedly erasing entered figures.
+The account's six housing tasks still use the authoritative dashboard task
+service, existing keys, authenticated API and CSRF handling. Logout clears the
+private tree and rejects delayed actions. A private amount copied into the
+shared currency converter is also cleared on logout, including a manual-rate
+draft; public travel comparisons and public exchange-rate preferences remain.
+
+Independent pre-replacement proofs pin 1,301 model cases in eight groups,
+60 shared-guide DOM states and 54 account DOM states in RU/EN/JP. Their manifests
+must not be regenerated to fit migrated output. The original 11 housing-guide
+and 78 account integration test bodies are retained. Thirty additional housing
+behavior tests and three converter privacy tests cover the ownership/lifecycle,
+partial-input, explicit-write and delayed-response boundaries.
+
+This finishes the connected housing cohort, not the whole migration. Native
+account shell/auth/ledger and remaining journey/route owners are still pending.
+
+Verification: the clean export passed 1,021 application and 1,793 React tests;
+the owner worktree passed 1,027 application and the same 1,793 React cases, with
+a 1 GiB worker heap and concurrency two. Both strict builds, the sparse build
+using 21 actual Docker inputs, 97 JS syntax checks, all prior bundle ceilings,
+dependency audit and redacted secret scan passed. All 16 unrelated edits remain
+byte-exact. New data/guide/parent ceilings are 7,500/3,500, 45,000/17,000 and
+28,000/11,500 raw/gzip bytes; no existing ceiling was increased.
+
+Browser QA used the production scripts/CSP with synthetic local in-memory data
+and database access disabled. Entered rent survived estimate-fill, six-task import
+and completion. Public comparison cancellation and explicit confirmation passed;
+only rent/type/reference crossed the callback. Logout cleared private housing,
+converter amount and manual-rate draft. Neither test page logged warnings/errors;
+the public fixture had no duplicate IDs or horizontal overflow. Temporary tabs
+and servers were closed; no production account records were used or changed.

@@ -93,3 +93,15 @@ test('visitor rejects foreign document and existing API or dialog without touchi
   assert.equal(bindVisitorTools(w.document,w,legacyVisitorView),null);assert.equal(w.JSGVisitorTools,sentinel);delete w.JSGVisitorTools;
   const dialog=w.document.createElement('dialog');dialog.id='currencyConverter';w.document.body.append(dialog);assert.equal(bindVisitorTools(w.document,w,legacyVisitorView),null);assert.equal(w.document.getElementById('currencyConverter'),dialog);
 });
+
+for(const legacy of [false,true])test(`account logout clears a private converter quote and draft (${legacy?'compatibility':'React'})`,async t=>{
+ const f=fixture(t,legacy),{d,w}=f;d.body.classList.add('account-page');
+ f.open('987654 ¥');const yen=d.querySelector<HTMLInputElement>('[name=yen]')!,rate=d.querySelector<HTMLInputElement>('[name=rate]')!,manual=d.querySelector<HTMLInputElement>('[type=checkbox]')!,dialog=d.querySelector('dialog')!;
+ manual.click();rate.value='0.1234';rate.dispatchEvent(new w.Event('input',{bubbles:true}));
+ w.dispatchEvent(new w.Event('jsg:account-cleared'));
+ assert.equal(dialog.open,false);assert.equal(yen.value,'100000');assert.equal(rate.value,'');assert.equal(manual.checked,false);assert.doesNotMatch(dialog.textContent??'',/987.?654/);
+ f.reply();await new Promise(setImmediate);assert.equal(dialog.open,false);assert.equal(yen.value,'100000');assert.notEqual(d.activeElement,f.opener);
+});
+test('account-clear event does not reset a public travel comparison',t=>{
+ const f=fixture(t);f.open('987654 ¥');f.w.dispatchEvent(new f.w.Event('jsg:account-cleared'));assert.equal(f.d.querySelector('dialog')!.open,true);assert.equal(f.d.querySelector<HTMLInputElement>('[name=yen]')!.value,'987654');
+});

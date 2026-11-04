@@ -529,6 +529,7 @@ function setFormBusy(form, busy) {
 }
 
 function showLoggedOut() {
+    window.JSGAccountHousing?.reset?.();
     window.JSGAccountGuideTools?.reset?.();
     window.JSGAccountDashboard?.reset();
     window.JSGAccountRoute?.reset?.();
@@ -553,6 +554,7 @@ function showLoggedOut() {
     accountElements.dashboard.hidden = true;
     accountElements.authGrid.hidden = false;
     hideAuthFollowups();
+    window.dispatchEvent(new Event('jsg:account-cleared'));
 }
 
 function hideAuthFollowups() {

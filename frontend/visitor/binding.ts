@@ -67,10 +67,21 @@ export function bindVisitorTools(doc:Document,win:VisitorWindow,factory:VisitorV
     const values=parseVisitorYen(detail.text);if(values)open(source,values.at(-1)!,values[0]!);
   }
   function localized(){if(active()){paint();enhancer?.refresh();}}
+  // The shared converter may contain an amount copied from private account UI.
+  // Keep public exchange rates/preferences, never retain that quote after logout.
+  function accountCleared(){
+    if(!active()||!doc.body.classList.contains('account-page'))return;
+    opener=null;low=null;high=null;manual=false;
+    if(controls.dialog?.open)controls.dialog.close();
+    if(controls.yen)controls.yen.value='100000';
+    if(controls.rate)controls.rate.value='';
+    paint();
+  }
   function hide(event:PageTransitionEvent){if(!event.persisted)retire();}
   function dispose(){
     if(disposed)return;disposed=true;rates.dispose();observer?.disconnect();enhancer?.dispose();opener=null;
     win.removeEventListener('languageChanged',localized);win.removeEventListener('jsg:convert-yen',convert);win.removeEventListener('pagehide',hide);
+    win.removeEventListener('jsg:account-cleared',accountCleared);
     try{if(controls.dialog?.open)controls.dialog.close();}finally{for(const key of Object.keys(controls) as (keyof VisitorControls)[])controls[key]=null;}
   }
   function retire(){if(disposed)return;dispose();view?.retire();}
@@ -80,6 +91,7 @@ export function bindVisitorTools(doc:Document,win:VisitorWindow,factory:VisitorV
   try{
     paint();enhancer=enhanceVisitorContent(main,{language,price:()=>visitorCopy[language()].price,active,open});
     win.addEventListener('languageChanged',localized);win.addEventListener('jsg:convert-yen',convert);win.addEventListener('pagehide',hide);
+    win.addEventListener('jsg:account-cleared',accountCleared);
     observer=new win.MutationObserver(()=>{if(!active())retire();});observer.observe(doc.body,{childList:true,subtree:true});
     return binding;
   }catch(error){retire();throw error;}

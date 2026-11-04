@@ -1,0 +1,319 @@
+{
+  "source": "959a80dbcfcb8d3e38e79aefcb2df162061f02c8",
+  "sources": [
+    {
+      "file": "assets/js/guide-catalog.js",
+      "hash": "6a6d4d7586e03fc6511150493259b33a72ebce7ed65feb75876ee54373632283"
+    },
+    {
+      "file": "assets/js/housing-data.js",
+      "hash": "71699e5e5bd8b2acb45fface90cfc673ecfc45dcb85585c4b69990c810bcc23f"
+    },
+    {
+      "file": "assets/js/housing-guide.js",
+      "hash": "a0bb11cc9b06222d35f8f55f31b2d7009b1cca823871c360d35c014eac8d89b3"
+    }
+  ],
+  "cases": [
+    {
+      "kind": "apartment",
+      "language": "ru",
+      "hash": "0a5c2ac034ac43e1e06c4ba0dc47fb3a3eabe58930107101d72d1750f978b5aa"
+    },
+    {
+      "kind": "dorm-other-school",
+      "language": "ru",
+      "hash": "dca152e24f4758873046c4d6c21abf0b1304f72652c43a90ae6fc3fd1e4e97f7"
+    },
+    {
+      "kind": "dorm-isi",
+      "language": "ru",
+      "hash": "41e2d5bd2b3fd300c4a034b95d74961bef50c965273154a22df51a16bdda82a5"
+    },
+    {
+      "kind": "share",
+      "language": "ru",
+      "hash": "99f2f86f04a55435a9003aabc4034e74cd891b1ff178c733fd234bf8010f2926"
+    },
+    {
+      "kind": "travel",
+      "language": "ru",
+      "hash": "bc4f08e4d4cfc396950ba70e115dda9c453d9a706a7400d829e869a81679e228"
+    },
+    {
+      "kind": "no-city",
+      "language": "ru",
+      "hash": "8a32c834f2eda9df69c67753eddb171b603d4c1affcc318d2c5b3d04e272b926"
+    },
+    {
+      "kind": "unsupported-city",
+      "language": "ru",
+      "hash": "8a32c834f2eda9df69c67753eddb171b603d4c1affcc318d2c5b3d04e272b926"
+    },
+    {
+      "kind": "browsed-city",
+      "language": "ru",
+      "hash": "37f22cf093eeaad8476d79ccc235e0f95dca35f1c7b4c1038b087b59535be5d4"
+    },
+    {
+      "kind": "duration-24",
+      "language": "ru",
+      "hash": "1d912b063999cc4260f140e8519c4047ff08dfe9102a08cb2170d9249cd28fde"
+    },
+    {
+      "kind": "stale",
+      "language": "ru",
+      "hash": "53cb8289a61726c50a357cccdff79b215b1797298256ff489e8d4e9568030b2f"
+    },
+    {
+      "kind": "manual-rent",
+      "language": "ru",
+      "hash": "6831fccf8c76a0ab461c1997cea401fe438934bd7d64f1ca081da33ce2fd8b37"
+    },
+    {
+      "kind": "filled-costs",
+      "language": "ru",
+      "hash": "6e3c9583940d33d5f5f609c93fc8e7a127cb9eab4b6f728aec335999c5164910"
+    },
+    {
+      "kind": "invalid-rent",
+      "language": "ru",
+      "hash": "247426e370f1c04f1ae6786a2e323cf9bb26b643da737bb9170b5d2698f4a99e"
+    },
+    {
+      "kind": "estimated-fill",
+      "language": "ru",
+      "hash": "a7b7fac238e16c94ae3a642bfb291c0fff272ff3a96de5f206e3f9804ae3e699"
+    },
+    {
+      "kind": "share-tab",
+      "language": "ru",
+      "hash": "99f2f86f04a55435a9003aabc4034e74cd891b1ff178c733fd234bf8010f2926"
+    },
+    {
+      "kind": "confirmation",
+      "language": "ru",
+      "hash": "50ae3b25fb89116736d33a01b9221ca90f5773743c5994a7f5ce36a8d26a81ca"
+    },
+    {
+      "kind": "applied",
+      "language": "ru",
+      "hash": "e3982743eddf45fea8cd1880250e47e88cb467bd5e87f5ff98b01108b06e982b"
+    },
+    {
+      "kind": "basis-open",
+      "language": "ru",
+      "hash": "7a0bf4c6c71e530b2c6c5dffab45b5febd30effaefd00204ac38aae7863a21de"
+    },
+    {
+      "kind": "update-city",
+      "language": "ru",
+      "hash": "5ef21c4b01d5313d58449bb687c17be0f7268652ff5b7fbedb571257fd5d0021"
+    },
+    {
+      "kind": "update-period",
+      "language": "ru",
+      "hash": "1d912b063999cc4260f140e8519c4047ff08dfe9102a08cb2170d9249cd28fde"
+    },
+    {
+      "kind": "apartment",
+      "language": "en",
+      "hash": "235aac6dda35b4c285ab059f958b8de9df1beecd0c43a643396029c97751a6d5"
+    },
+    {
+      "kind": "dorm-other-school",
+      "language": "en",
+      "hash": "2b5c9fd8edaf66b233297ede98b46007ec77760cbb62ff0dda3ff788fdd140f3"
+    },
+    {
+      "kind": "dorm-isi",
+      "language": "en",
+      "hash": "5f2e739b54eda1d42a9e408a3682839ae54457ca8c238bf62109ce2591cbc700"
+    },
+    {
+      "kind": "share",
+      "language": "en",
+      "hash": "844eae644720f821cede18163757ca5f89b0a81e5a728a2eb46797afe817813b"
+    },
+    {
+      "kind": "travel",
+      "language": "en",
+      "hash": "078056259ee49e160d093b26f067629db6524cf3d830cbd080b2c717d248dbc8"
+    },
+    {
+      "kind": "no-city",
+      "language": "en",
+      "hash": "c3c89aea04db7180f92c11ade763a278c1682164ac7824e97f904bb7a501b0f9"
+    },
+    {
+      "kind": "unsupported-city",
+      "language": "en",
+      "hash": "c3c89aea04db7180f92c11ade763a278c1682164ac7824e97f904bb7a501b0f9"
+    },
+    {
+      "kind": "browsed-city",
+      "language": "en",
+      "hash": "b78623bf8ff1e9af2ca2cae29b2426afb7bffb20b4a6293313b4eac225689743"
+    },
+    {
+      "kind": "duration-24",
+      "language": "en",
+      "hash": "c9adebd624777eea3631328efed687c4bcb7817c523813285740f8ed6884ec0d"
+    },
+    {
+      "kind": "stale",
+      "language": "en",
+      "hash": "662d7fb9dc33d802787b378120c54e4998d0f80f0665f0ac56fdb7766340c95c"
+    },
+    {
+      "kind": "manual-rent",
+      "language": "en",
+      "hash": "20b807880cbc6a3a8baab785cc5f3356037696f4d73d4278e695e2d10447422f"
+    },
+    {
+      "kind": "filled-costs",
+      "language": "en",
+      "hash": "299778e4023ab6996f547ff79cac6c3dc11583254614ae13b4d3312092d0859d"
+    },
+    {
+      "kind": "invalid-rent",
+      "language": "en",
+      "hash": "507291f9aa842915f7a4b5834fa58eb7114542d7a7f6fd075f82e2114f349e43"
+    },
+    {
+      "kind": "estimated-fill",
+      "language": "en",
+      "hash": "b48901b723435c99dc094970db5fda2b9fb19f146786aa94bdf5b6675aee1620"
+    },
+    {
+      "kind": "share-tab",
+      "language": "en",
+      "hash": "844eae644720f821cede18163757ca5f89b0a81e5a728a2eb46797afe817813b"
+    },
+    {
+      "kind": "confirmation",
+      "language": "en",
+      "hash": "e409e49d4587af7e1542a4a29b4539718cb0590c261609f1880ae91dffa09731"
+    },
+    {
+      "kind": "applied",
+      "language": "en",
+      "hash": "72d1df3fb429eee79b7e00b26f8d9799cb2f13487eca096b729c69ac4fc5940c"
+    },
+    {
+      "kind": "basis-open",
+      "language": "en",
+      "hash": "47f78a450e28b5fe57dd4e0972a1e66d5cbfd09c99e39800a3bef75a1fd870fd"
+    },
+    {
+      "kind": "update-city",
+      "language": "en",
+      "hash": "96ab450f4adf4376e94b870fb4dc49597b0f504bfa2fdca21635c3afac0e2cad"
+    },
+    {
+      "kind": "update-period",
+      "language": "en",
+      "hash": "c9adebd624777eea3631328efed687c4bcb7817c523813285740f8ed6884ec0d"
+    },
+    {
+      "kind": "apartment",
+      "language": "jp",
+      "hash": "99c3c2c6ee03568e3c086107ecde827b12aa3cc10e5f85cc15661aa038b22acf"
+    },
+    {
+      "kind": "dorm-other-school",
+      "language": "jp",
+      "hash": "79b1fa25b9d17688907bfec146d681f7f1dc9cc90fbb976e1d8f710eea461534"
+    },
+    {
+      "kind": "dorm-isi",
+      "language": "jp",
+      "hash": "43e8e66aa4b76d249168a67bac63438ff0453036ad53239256dcfc3e75eedf6f"
+    },
+    {
+      "kind": "share",
+      "language": "jp",
+      "hash": "8f3b53e21dd6a54711dd8d06af3bbba100607be4e796a2ede06b17319c4d0d65"
+    },
+    {
+      "kind": "travel",
+      "language": "jp",
+      "hash": "3067db9e122745e434375c1e412c3f065158e5a5dee174a3bd983156ab9db937"
+    },
+    {
+      "kind": "no-city",
+      "language": "jp",
+      "hash": "d744627cba1ee0a31bda1fdd93abaca222054b89827118ab3d9e7b19825aeafa"
+    },
+    {
+      "kind": "unsupported-city",
+      "language": "jp",
+      "hash": "d744627cba1ee0a31bda1fdd93abaca222054b89827118ab3d9e7b19825aeafa"
+    },
+    {
+      "kind": "browsed-city",
+      "language": "jp",
+      "hash": "084b0e6ccb3a781a7e80b567301c34a4c1ba7d859196f7d1e70c158bd17ae6b1"
+    },
+    {
+      "kind": "duration-24",
+      "language": "jp",
+      "hash": "68568ee4bf2fb9e840365114fb8ed83dcbbe2fae32f85b8eb6a2660082db473d"
+    },
+    {
+      "kind": "stale",
+      "language": "jp",
+      "hash": "ddb3977eb5bb6f6833f13db9f57b72e5e117ce060003224589c250c89589e931"
+    },
+    {
+      "kind": "manual-rent",
+      "language": "jp",
+      "hash": "1ffca0ab3b4514be15152ae544f81a1fe8c1f80d8aff3530540e253d44f1b3e7"
+    },
+    {
+      "kind": "filled-costs",
+      "language": "jp",
+      "hash": "9a811175616838d4bd68fae15753f39b68e2c3cfcda8f292450c478bf1a6973e"
+    },
+    {
+      "kind": "invalid-rent",
+      "language": "jp",
+      "hash": "5a85796d9bc5f351c80c4e664f2224f59c9359a284b4a48e328f29ad7967044a"
+    },
+    {
+      "kind": "estimated-fill",
+      "language": "jp",
+      "hash": "485d2ab76b12c036d4d1a61dda1c416b475cb02e8ccc23a780f32fb06061910e"
+    },
+    {
+      "kind": "share-tab",
+      "language": "jp",
+      "hash": "8f3b53e21dd6a54711dd8d06af3bbba100607be4e796a2ede06b17319c4d0d65"
+    },
+    {
+      "kind": "confirmation",
+      "language": "jp",
+      "hash": "e21eac3fcfbedb2e49e5f82f0d4b8d3778e48b36c99b67927b3438058af4ca46"
+    },
+    {
+      "kind": "applied",
+      "language": "jp",
+      "hash": "9d9f3e1bce72a8fd5fa75ea02f377118b2350762c318359ef9429feb0f8e0d87"
+    },
+    {
+      "kind": "basis-open",
+      "language": "jp",
+      "hash": "d3a7ce9554a98d28789a51c3c6c3ea8e9713302a16cc8c32323ea61039802847"
+    },
+    {
+      "kind": "update-city",
+      "language": "jp",
+      "hash": "6e3e6cebf980bee39b5850df90799e5279897232b64fa5600c378d66191cca59"
+    },
+    {
+      "kind": "update-period",
+      "language": "jp",
+      "hash": "68568ee4bf2fb9e840365114fb8ed83dcbbe2fae32f85b8eb6a2660082db473d"
+    }
+  ]
+}

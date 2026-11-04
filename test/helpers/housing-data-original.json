@@ -1,0 +1,47 @@
+{
+  "source": "959a80dbcfcb8d3e38e79aefcb2df162061f02c8",
+  "sourceHash": "71699e5e5bd8b2acb45fface90cfc673ecfc45dcb85585c4b69990c810bcc23f",
+  "count": 1301,
+  "families": [
+    {
+      "family": "money",
+      "count": 21,
+      "hash": "99aff1d7948f93618e8769a373836b7e8df23d2d0a9dc2328b9010a341f28893"
+    },
+    {
+      "family": "cityKey",
+      "count": 32,
+      "hash": "82aed80f7e2fe139f1e70b05222e0ce1b4a318838fb0e326ed8f9728cd1b398b"
+    },
+    {
+      "family": "get",
+      "count": 96,
+      "hash": "772091486b4550f7f15c0a7c6c14aefccfd8759f6260a14898229ecec5f15c83"
+    },
+    {
+      "family": "planning",
+      "count": 264,
+      "hash": "a047c47fd82d636b95d3878fcd6455250bb856e2ae7371ea10d2c31600406b30"
+    },
+    {
+      "family": "calculate",
+      "count": 11,
+      "hash": "ad2ab37fba067b9172c1e32c9e3c0d5eb46852bddd6d05dea1e98cbd5a6308a8"
+    },
+    {
+      "family": "calculate-missing",
+      "count": 385,
+      "hash": "86551ec13bb55d1ef625f9a2e96ced804c9a5ce7c16b6ce044c7a43498300884"
+    },
+    {
+      "family": "planningTotal",
+      "count": 132,
+      "hash": "3f5b5dfa8c1b14a7990f9de30649ed46ce4d2386dec4c63517b3d1090910cd64"
+    },
+    {
+      "family": "reference",
+      "count": 360,
+      "hash": "94f87a1d80a78508dbbe835fc29d60c1cd6973d635a5fe69dd3452398d956ef5"
+    }
+  ]
+}

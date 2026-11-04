@@ -4,13 +4,16 @@ import { readFile } from "node:fs/promises";
 import { JSDOM } from "jsdom";
 
 const sources = await Promise.all(["guide-catalog", "housing-data", "housing-guide"].map(name => readFile(new URL(`../assets/js/${name}.js`, import.meta.url), "utf8")));
+const renderer = await readFile(new URL('../dist/client/assets/route-languages.js',import.meta.url),'utf8');
 function fixture(t, context = {}, now = "2026-09-13T12:00:00Z") {
     const dom = new JSDOM("<main id='housing'></main>", { url: "https://guide.example", runScripts: "outside-only" });
-    t.after(() => dom.window.close());
+    let controller;
+    t.after(() => { try { controller?.retire(); } finally { dom.window.close(); } });
     const w = dom.window, host = w.document.getElementById("housing"), calls = [];
     w.Date.now = () => Date.parse(now);
+    w.eval(renderer);
     sources.forEach(source => w.eval(source));
-    const controller = w.JSGHousingGuide.mount(host, { language: "ru", city: "Kyoto", months: 12, housing: "apartment", rent: 40000, onApply: value => calls.push(value), ...context });
+    controller = w.JSGHousingGuide.mount(host, { language: "ru", city: "Kyoto", months: 12, housing: "apartment", rent: 40000, onApply: value => calls.push(value), ...context });
     return { w, host, controller, calls, data: w.JSGHousingData };
 }
 test("housing statistics keep regions separate and prices never leak into another city or school", t => {

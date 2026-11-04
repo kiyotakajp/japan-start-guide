@@ -1,4 +1,5 @@
 import { createRoot } from 'react-dom/client';
+export {browserReactRuntime as housingReactRuntime} from '../lib/browser-react-runtime';
 import { bindStudyContinuation, continuationFor } from './study-continuation-binding';
 import type { ContinuationControllerConfig, ContinuationViewModels } from './study-continuation-binding';
 import type { ContinuationFirst } from './continuation-model';
