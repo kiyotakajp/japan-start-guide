@@ -33,4 +33,3 @@ export const savedNoteCopy = {
     } as const;
 export const savedSmallCopy={ru:{guides:'Памятки',guide:'Памятка',hsp:'Сохранённый расчёт HSP',updated:'Обновлено'},en:{guides:'Guides',guide:'Guide',hsp:'Saved HSP calculation',updated:'Updated'},jp:{guides:'ガイド',guide:'ガイド',hsp:'保存したHSP計算',updated:'更新日時'}} as const;
 export type NoteCopy=typeof savedNoteCopy[Language];
-
