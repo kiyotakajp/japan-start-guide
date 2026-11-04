@@ -3,13 +3,13 @@
 import type * as React from 'react';
 import type { CalculatorField } from './calculator-copy';
 import { fixedCalculatorOptions } from './calculator-copy';
-import type { CalculatorPresentation, TripCalculatorRuntime, YenRange } from './calculator';
+import type { CalculatorFormState, CalculatorPresentation, TripCalculatorRuntime, YenRange } from './calculator';
 import type { BudgetCopyKey } from './budget-copy';
 
-/** Presentation only. The compatibility extension borrows the installed React
- * factories, not another runtime, root, catalogue, exchange cache or calculator. */
-export function renderTripCalculator(React: TripCalculatorRuntime, state: CalculatorPresentation): React.ReactNode {
-  const {view:v,values,initial,form,amounts,edit,action} = state, c = v.copy, portal = React.createPortal;
+/** The same authored form is used by the portal adapter and direct/SSR trees.
+ * It needs no document, mounting targets, root or second calculator model. */
+export function renderTripCalculatorForm(React: Pick<TripCalculatorRuntime,'createElement'|'budgetText'>, state: CalculatorFormState): React.ReactNode {
+  const {view:v,values,initial,edit,action} = state, c = v.copy;
   const budget = (key: BudgetCopyKey) => React.budgetText(key,v.language);
   const icon = (symbol: string, className = 'tl-icon') => <svg className={className} aria-hidden="true"><use href={`#${symbol}`}/></svg>;
   const field = (id: CalculatorField, label: typeof import('./calculator-copy').calculatorCopyKeys[number], size = '') => {
@@ -28,16 +28,7 @@ export function renderTripCalculator(React: TripCalculatorRuntime, state: Calcul
     </div>;
   };
   const group = (key: 'basics'|'comfort'|'route'|'extras', symbol: string, fields: React.ReactNode) => <fieldset key={key} className="tb-group"><legend>{icon(symbol)}<span>{budget(key)}</span></legend><div className="trip-budget-form">{fields}</div></fieldset>;
-  const yen = (range: YenRange): React.ReactNode => {
-    if (!range) return '—';
-    const format = (value: number) => `¥${Math.round(value).toLocaleString('en-US')}`, single = range[0] === range[1];
-    return <span className={`yen-range${single?' yen-range-single':''}`}><span className="yen-amount">{format(range[0])}</span>{!single && [<span key="separator" className="yen-separator">–</span>,<span key="high" className="yen-amount">{format(range[1])}</span>]}</span>;
-  };
-  const tipYen = (range: YenRange) => range ? `¥${range[0].toLocaleString('en-US')}${range[0]===range[1]?'':` – ¥${range[1].toLocaleString('en-US')}`}` : '—';
-  const routeRange: YenRange = ['tripStayRange','tripFoodRange','tripTransportRange','tripActivitiesRange','tripExtrasRange'].every(id => state.ranges[id as keyof typeof state.ranges])
-    ? [state.ranges.tripStayRange![0]+state.ranges.tripFoodRange![0]+state.ranges.tripTransportRange![0]+state.ranges.tripActivitiesRange![0]+state.ranges.tripExtrasRange![0],
-       state.ranges.tripStayRange![1]+state.ranges.tripFoodRange![1]+state.ranges.tripTransportRange![1]+state.ranges.tripActivitiesRange![1]+state.ranges.tripExtrasRange![1]] : null;
-  return [portal([
+  return [
     <div className="tb-panel-head" key="heading">{icon('tl-budget','tl-icon tb-orb')}<div><h2>{budget('parameters')}</h2><p>{budget('parametersHint')}</p></div>
       <button className="tb-reset" id="tripResetBtn" type="button" onClick={e=>action('reset',e.currentTarget)}>{icon('tb-reset')}<span>{budget('reset')}</span></button></div>,
     group('basics','tl-plane',[field('tripOriginCountry','tripOriginCountryLabel'),field('tripOriginCity','tripOriginCityLabel'),field('tripArrivalCity','tripArrivalCityLabel'),field('tripStartDate','tripStartDateLabel','small'),field('tripEndDate','tripEndDateLabel','small'),field('tripTravelers','tripTravelersLabel','small')]),
@@ -49,8 +40,24 @@ export function renderTripCalculator(React: TripCalculatorRuntime, state: Calcul
     <button key="open-route" className="tb-route-link" id="tripOpenSelectedRouteBtn" type="button" onClick={e=>action('route',e.currentTarget)}>{c.tripOpenRouteBtn}</button>,
     // Explicit empty slot: the independent currency client owns its text/locale.
     <p key="privacy" className="tb-private">{icon('tb-shield')}<span data-budget-copy="private"/></p>,
-  ],form,'calculator-form'),
-  ...[...amounts].map(([id,target])=>portal(yen(id==='tripRouteRange'?routeRange:state.ranges[id as keyof typeof state.ranges]),target,`calculator:${id}`)),
+  ];
+}
+
+/** The compatibility extension borrows the installed React factories. Only the
+ * mounting targets live here; there is one form implementation above. */
+export function renderTripCalculator(React: TripCalculatorRuntime, state: CalculatorPresentation): React.ReactNode {
+  const c=state.view.copy,portal=React.createPortal;
+  const yen = (range: YenRange): React.ReactNode => {
+    if (!range) return '—';
+    const format = (value: number) => `¥${Math.round(value).toLocaleString('en-US')}`, single = range[0] === range[1];
+    return <span className={`yen-range${single?' yen-range-single':''}`}><span className="yen-amount">{format(range[0])}</span>{!single && [<span key="separator" className="yen-separator">–</span>,<span key="high" className="yen-amount">{format(range[1])}</span>]}</span>;
+  };
+  const tipYen = (range: YenRange) => range ? `¥${range[0].toLocaleString('en-US')}${range[0]===range[1]?'':` – ¥${range[1].toLocaleString('en-US')}`}` : '—';
+  const routeRange: YenRange = ['tripStayRange','tripFoodRange','tripTransportRange','tripActivitiesRange','tripExtrasRange'].every(id => state.ranges[id as keyof typeof state.ranges])
+    ? [state.ranges.tripStayRange![0]+state.ranges.tripFoodRange![0]+state.ranges.tripTransportRange![0]+state.ranges.tripActivitiesRange![0]+state.ranges.tripExtrasRange![0],
+       state.ranges.tripStayRange![1]+state.ranges.tripFoodRange![1]+state.ranges.tripTransportRange![1]+state.ranges.tripActivitiesRange![1]+state.ranges.tripExtrasRange![1]] : null;
+  return [portal(renderTripCalculatorForm(React,state),state.form,'calculator-form'),
+  ...[...state.amounts].map(([id,target])=>portal(yen(id==='tripRouteRange'?routeRange:state.ranges[id as keyof typeof state.ranges]),target,`calculator:${id}`)),
   portal(<p id="tripBudgetStatus" role="status" hidden={!state.status} className={state.error?'trip-budget-error':undefined}>{state.status}</p>,state.statusHost,'calculator-status'),
   portal(state.routeText,state.routeHost,'calculator-route'),
   portal(state.tips ? [

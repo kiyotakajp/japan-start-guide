@@ -23,13 +23,17 @@ export interface TripCalculatorPorts {
 export interface TripCalculatorBinding { refresh: (packet: unknown) => boolean; selectRoute:(id:unknown,reveal?:boolean)=>boolean; save: () => boolean; snapshot: () => ReturnType<typeof calculateTripBudget> | null; active: () => boolean; retire: () => void }
 export type YenRange = readonly [number, number] | null;
 const amountIds = ['tripTotalRange','tripFlightRange','tripStayRange','tripFoodRange','tripTransportRange','tripActivitiesRange','tripExtrasRange','tripReserveRange'] as const;
-export interface CalculatorPresentation {
+/** Data and commands for the actual form, independent of DOM mounting targets. */
+export interface CalculatorFormState {
   view: TripCalculatorView; values: CalculatorValues; initial: CalculatorValues; disabled: ReadonlySet<CalculatorField>; readOnly: ReadonlySet<CalculatorField>;
-  invalidDates: boolean; invalidPeople: boolean; status: string; error: boolean; ranges: Record<typeof amountIds[number], YenRange>;
-  perPerson: YenRange; perDay: YenRange; routeText: string; tips: boolean;
-  form: HTMLFormElement; amounts: ReadonlyMap<string, HTMLElement>; statusHost: HTMLElement; routeHost: HTMLElement; tipsHost: HTMLElement;
+  invalidDates: boolean; invalidPeople: boolean;
   edit: (event: Event) => void; action: (kind: 'reset'|'build'|'route'|'submit', source: HTMLElement) => void;
   register: (id: CalculatorField, control: HTMLInputElement | HTMLSelectElement | null) => void;
+}
+export interface CalculatorPresentation extends CalculatorFormState {
+  status: string; error: boolean; ranges: Record<typeof amountIds[number], YenRange>;
+  perPerson: YenRange; perDay: YenRange; routeText: string; tips: boolean;
+  form: HTMLFormElement; amounts: ReadonlyMap<string, HTMLElement>; statusHost: HTMLElement; routeHost: HTMLElement; tipsHost: HTMLElement;
 }
 const bindings = new WeakMap<HTMLElement, TripCalculatorBinding>();
 function identity(value: unknown): string { const id = text(value, 80); if (!/^[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*$/.test(id)) throw Error('Invalid calculator identity'); return id; }

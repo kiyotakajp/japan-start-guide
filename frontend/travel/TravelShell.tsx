@@ -1,12 +1,18 @@
 /** @jsxRuntime classic */
 /** @jsx React.createElement */
+import type {FormEventHandler,ReactNode} from 'react';
 import type {TripCalculatorRuntime} from './calculator';
 import type {TravelShellView,TravelShellInitial} from './shell';
 import {renderTravelSymbols} from './TravelSymbols';
 
-/** Real page parents and empty integration ports. Child clients join this same
- * tree and render into these ports; this component never receives HTML strings. */
-export function renderTravelShell(React:TripCalculatorRuntime,view:TravelShellView,initial:TravelShellInitial){
+export interface TravelShellChildren {
+  form?:ReactNode;
+  manual?:{summary:string;label:string;hint:string;invalid:boolean;onInput:FormEventHandler<HTMLInputElement>};
+}
+
+/** Real page parents with declarative children for direct/SSR composition.
+ * Existing portal clients use the same empty ports; never HTML strings. */
+export function renderTravelShell(React:Pick<TripCalculatorRuntime,'createElement'>,view:TravelShellView,initial:TravelShellInitial,children:TravelShellChildren={}){
   const c=view.copy,hidden=(visible:boolean)=>visible?'':' hidden-content';
   const icon=(name:string,className='tl-icon')=><svg className={className} aria-hidden="true"><use href={`#${name}`}/></svg>;
   const budget=(name:string)=><span data-budget-copy={name}/>;
@@ -22,7 +28,7 @@ export function renderTravelShell(React:TripCalculatorRuntime,view:TravelShellVi
       <details className="ui-budget-details" id="tripBudgetDetails" data-reveal-anchor="" ref={initial.budgetDetails}>
         <summary>{icon('tl-budget','tl-icon tl-budget-icon')}<span><strong>{c.uiTripBudget}</strong><small>{c.uiTripBudgetHint}</small></span></summary>
         <div className="trip-budget-layout tb-layout" data-inline-currency="">
-          <form className="trip-budget-card tb-panel" id="tripBudgetForm" noValidate/>
+          <form className="trip-budget-card tb-panel" id="tripBudgetForm" noValidate>{children.form}</form>
           <aside className="trip-budget-summary tb-panel" aria-labelledby="tripResultTitle">
             <div className="tb-panel-head">{icon('tb-chart','tl-icon tb-orb')}<div><h2 id="tripResultTitle">{c.tripSummaryLabel}</h2><p data-budget-copy="estimateHint"/></div>
               <span className="tb-date-badge">{icon('tb-calendar')}<span id="tripDateBadge"/></span></div>
@@ -34,9 +40,10 @@ export function renderTravelShell(React:TripCalculatorRuntime,view:TravelShellVi
               </div>
             </div>
             <div className="tb-exchange"><p id="tripCurrencyStatus" role="status"/><span data-travel-retry-seed=""/>
-              <details id="tripManualRate" ref={initial.manualDetails}><summary/><label><span id="tripManualLabel"/>
+              <details id="tripManualRate" ref={initial.manualDetails}><summary>{children.manual?.summary}</summary><label><span id="tripManualLabel">{children.manual?.label}</span>
                 <input id="tripManualRateInput" type="number" min="0.000000001" max="1000000" step="any" inputMode="decimal"
-                  defaultValue={initial.manual.value} disabled={initial.manual.disabled} readOnly={initial.manual.readOnly}/></label><p data-budget-copy="rateHint"/>
+                  defaultValue={initial.manual.value} disabled={initial.manual.disabled} readOnly={initial.manual.readOnly}
+                  aria-invalid={children.manual?.invalid} onInput={children.manual?.onInput}/></label><p data-budget-copy="rateHint">{children.manual?.hint}</p>
               </details>
             </div>
             <span data-travel-account-host=""/>

@@ -12,6 +12,31 @@ Status: **in progress, not a whole-site rewrite yet** (reviewed 2026-11-04).
 - TypeScript is strict, including unchecked-index and optional-property checks.
   No `@ts-nocheck`, blanket `any`, or HTML-string wrapper counts as a migrated page.
 
+## Direct calculator form / hydration foundation (2026-11-04)
+
+`renderTripCalculatorForm` is now the single authored form implementation. The
+existing portal adapter calls it; a direct React tree or server renderer can use
+the same JSX without a document, mounting targets, another root or a second
+calculation model. `CalculatorFormState` separates data/commands from the DOM
+targets used by compatibility presentation. `TravelShell` accepts typed React
+children for the actual form and manual-rate labels/events; omitted children
+preserve the existing empty integration ports exactly.
+
+The pre-extraction live form DOM is fingerprinted in all three languages for
+default, disabled/read-only and invalid-input states. Tests compare the same
+server-rendered form against those original fingerprints, exercise the real
+portal adapter, and hydrate the actual main/form in one root. Early numeric/date
+edits, node identity and focus survive hydration and subsequent locale updates.
+Server rendering does not invoke browser refs or commands, and catalogue/copy
+strings remain escaped text. No previous behavior test was removed or weakened.
+
+This is a composition foundation, **not production SSR or whole-page completion**.
+Production still uses the existing portal binder; the native `badInput` fallback
+must remain until initial markup, all child views and the actual controller can
+be adopted together. Copying a number input's empty `.value` cannot preserve its
+unrepresentable native editing buffer (for example `1e-`). Browser verification,
+not a fabricated jsdom validity flag, is required for that case.
+
 ## Shared language/theme ownership (2026-11-04)
 
 `frontend/lib/preferences.ts` now owns one document-scoped language/theme service.
