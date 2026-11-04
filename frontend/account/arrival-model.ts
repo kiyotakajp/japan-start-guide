@@ -1,5 +1,7 @@
 import type {Language} from '../lib/preferences';
 import {arrivalWords,arrivalTaskRows} from './arrival-copy';
+import {validDate} from '../lib/iso-date';
+export {validDate};
 
 export interface ArrivalState {enabled:boolean;arrivalDate:string|null;accommodationAddress:string;schoolAddress:string;contactNote:string}
 export interface ArrivalTask {id:string;category:string;itemKey?:string;title:string;completed?:boolean;dueDate?:string|null}
@@ -12,9 +14,6 @@ export interface ArrivalModel {route:ArrivalRoute;lang:unknown;city:string;schoo
 export type ArrivalCopy=Record<keyof typeof arrivalWords,string>;
 const language=(value:unknown):Language=>value==='en'||value==='jp'?value:'ru';
 export const copy=(value:unknown):ArrivalCopy=>Object.fromEntries(Object.entries(arrivalWords).map(([key,words])=>[key,words[language(value)]])) as ArrivalCopy;
-export function validDate(value:unknown):value is string {
-  return typeof value==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(value)&&Number.isFinite(Date.parse(`${value}T00:00:00Z`))&&new Date(`${value}T00:00:00Z`).toISOString().slice(0,10)===value;
-}
 export function normalize(value:unknown):ArrivalState {
   const raw=value&&typeof value==='object'&&!Array.isArray(value)?value as Record<string,unknown>:{};
   const text=(key:string,max:number)=>typeof raw[key]==='string'?raw[key].slice(0,max):'';

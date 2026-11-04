@@ -1,5 +1,6 @@
 import {createAccountArrival} from './arrival-controller';
 import {createAccountNeighborhood} from './neighborhood-controller';
+import {accountReactApi} from './react-runtime';
 import type {AccountReactRuntime} from './runtime';
 import type {ArrivalAccountState,ArrivalBudgetContext,ArrivalPorts,ArrivalSchool,AccountArrival} from './arrival-contract';
 import type {arrivalModel} from './arrival-model';
@@ -22,7 +23,7 @@ type ArrivalWindow=Window & typeof globalThis & {JSGAccountReact?:AccountReactRu
 const host=window as ArrivalWindow;
 if(host.JSGAccountArrival)throw Error('An account arrival controller is already installed');
 if(host.JSGAccountReact)throw Error('An account React runtime is already installed');
-host.JSGAccountReact=Object.freeze({createNeighborhood:createAccountNeighborhood});
+host.JSGAccountReact=Object.freeze({...accountReactApi,createNeighborhood:createAccountNeighborhood});
 host.JSGAccountArrival=createAccountArrival(document,host,{
   state:()=>accountState,language:()=>currentLanguage,view:()=>plannerUi.view,model:JSGArrival,now:()=>new Date(),
   context:()=>host.JSGAccountRoute?.currentBudget(),schools:()=>JSGStudyPlan.schools(JSGGuideCatalog),

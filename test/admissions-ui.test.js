@@ -3,7 +3,9 @@ import assert from "node:assert/strict";
 import { readStudyFixtureFile as readFile } from './helpers/study-budget-source.js';
 import {JSDOM} from "jsdom";
 
-const sources = await Promise.all(["admissions-model","account-admissions"].map(name=>readFile(new URL(`../assets/js/${name}.js`,import.meta.url),"utf8")));
+// Isolated fixtures load the production shared renderer before the admissions
+// entry. All pre-existing behavioural test bodies remain unchanged.
+const sources = await Promise.all(["arrival-model","account-arrival","admissions-model","account-admissions"].map(name=>readFile(new URL(`../assets/js/${name}.js`,import.meta.url),"utf8")));
 const catalogueSources = await Promise.all(["guide-catalog","study-plan"].map(name=>readFile(new URL(`../assets/js/${name}.js`,import.meta.url),"utf8")));
 const tick = async()=> {for(let i=0;i<5;i++) await new Promise(setImmediate);};
 async function fixture(t,{cards=[],catalogue=false}={}) {

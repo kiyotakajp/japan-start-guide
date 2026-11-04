@@ -1,9 +1,10 @@
-import {useLayoutEffect,useRef} from 'react';
+import {useRef} from 'react';
 import type {ReactNode} from 'react';
 import type {NeighborhoodPresentation} from './neighborhood-contract';
 import type {NeighborhoodCategory} from './neighborhood-model';
 import {readVisitorText} from '../visitor/ReadVisitorText';
 import {visitorReadingText} from '../visitor/readings';
+import {NativeSelect} from './NativeSelect';
 
 const marks={stations:'駅',supermarket:'食',pharmacy:'薬',convenience:'店',atm:'¥',post:'〒'} as const;
 // Preserve the original native property contract, including DOM implementations
@@ -15,15 +16,6 @@ function SchoolLink({href,children}:{href:string;children:ReactNode}){
 }
 function Field({label,children}:{label:string;children:ReactNode}){
   return <label className="account-field"><span>{label}</span>{children}</label>;
-}
-const controlledChange=()=>{};
-function NativeSelect({focus,value,onValue,children}:{focus:string;value:string;onValue:(source:HTMLSelectElement)=>void;children:ReactNode}){
-  const ref=useRef<HTMLSelectElement>(null);
-  // React's change plugin depends on a bubbling native event, while retained
-  // integrations also dispatch non-bubbling changes. This component owns one
-  // direct subscription; React still owns the control and its selected value.
-  useLayoutEffect(()=>{const node=ref.current;if(!node)return;const changed=()=>onValue(node);node.addEventListener('change',changed);return()=>node.removeEventListener('change',changed);},[onValue]);
-  return <select ref={ref} data-neighborhood-focus={focus} value={value} onChange={controlledChange}>{children}</select>;
 }
 export function NeighborhoodPanel(p:NeighborhoodPresentation){
   const {copy:c,actions:a,stage,draft,selected,language}=p;

@@ -12,6 +12,63 @@ Status: **in progress, not a whole-site rewrite yet** (reviewed 2026-11-04).
 - TypeScript is strict, including unchecked-index and optional-property checks.
   No `@ts-nocheck`, blanket `any`, or HTML-string wrapper counts as a migrated page.
 
+## Private admissions panel (2026-11-04)
+
+`account/AdmissionsPanel.tsx` and its strict typed controller now own the complete
+“My admissions” interface: source suggestions, catalogue/campus filters, ten-field
+editor, stage/search filters, cards, deadlines and explicit save/retry/conflict
+actions. No imperative UI builder or HTML-string wrapper remains in this panel.
+The retained account shell still owns authentication, navigation and the CSRF
+request boundary. Opening/filtering/translating the panel never writes records.
+School selection copies only school name, city and safe official URL; private
+saved-route notes, dates, programme and admission stage are not inferred/imported.
+
+Existing strings and pure rules live once in `admissions-copy.ts` and
+`admissions-model.ts`; generated mirrors keep the original two script URLs.
+The small admissions entry borrows actual React/JSX/client/flushSync functions
+from the existing account bootstrap, not a second renderer or reading dictionary.
+The shared `NativeSelect` component retains non-bubbling native change support.
+The date-only validator is shared with arrival without bundling arrival's copy.
+All earlier ceilings remain unchanged; admissions UI/model have independent
+22,000/7,600 and 24,000/9,200 raw/gzip byte ceilings respectively.
+
+Runtime response decoders validate whole bounded lists atomically and require a
+matching, confirmed save acknowledgement before clearing a draft. PATCH versions
+must advance; stale/malformed/failed replies preserve text and cannot report a
+false save. The existing server's whitespace/control normalization is used only
+to compare acknowledgements, never to rewrite live input. Account/epoch guards
+prevent late replies after logout, reset or retirement from changing private UI.
+Hidden/inert/disabled/readonly, detached and foreign controls cannot submit;
+native submitter identity is checked as well as the form. Full pagehide and host
+removal retire the root; bfcache retains the same editing controls. Native values,
+caret and selection survive language/filter/required-field refreshes. Conflicting
+drafts are discarded only after explicit confirmation. No account HTML, CSS,
+backend, schema, database data or production access setting was changed.
+
+Thirty-six original RU/EN/JP DOM variants were fingerprinted at `66710ff` before
+replacement; the immutable manifest is compared against the compiled runtime.
+The twelve original admissions test bodies remain unchanged. New compiled-runtime
+tests cover transport validation, duplicate submissions, failed-save retry,
+draft/selection preservation, catalogue imports and lifetime/security boundaries.
+The related account, admissions, arrival and neighbourhood suites passed all
+188 checks. The clean source export passed 1,006 application and 1,329 React tests
+with a 1 GiB worker heap, no failures or skips, strict builds, 97 JavaScript syntax
+checks, all bundle ceilings, dependency audit and secret scanning. The owner's
+working tree also passed its 1,012 application and 1,329 React tests; all sixteen
+unrelated original edits remained byte-identical. A sparse build using only the
+21 actual Docker builder inputs passed without adding undeclared build inputs.
+
+Browser QA used actual compiled scripts and the application's restrictive CSP
+with a synthetic localhost account and an ephemeral, in-memory admissions API.
+Catalogue selection, required deadline provenance, RU/EN/JP updates, an intentional
+503 failure followed by explicit successful retry, one resulting card, stage
+filters, refresh, preserved notes and the existing dark/light themes were checked.
+There were no console warnings/errors or horizontal overflow at the default
+viewport. No real account, database write or production authentication change was
+involved; the temporary tab/server were closed. This is a panel checkpoint, not
+a claim of a completed whole-site migration: other account sections, the native
+shared shell and remaining relocation/planner assembly still need work.
+
 ## Private school neighbourhood panel (2026-11-04)
 
 `account/NeighborhoodPanel.tsx` owns the complete campus, station, nearby-place
@@ -21,7 +78,7 @@ storage, geolocation or second saved-route store is introduced. Catalogue IDs,
 original school names and cities still must agree before verified campus data
 can be used; unknown/multiple campuses retain the existing explicit/manual choice.
 
-Both private panels borrow one renderer from the existing account bootstrap
+The private panels borrow one renderer from the existing account bootstrap
 URL. `account/runtime.ts` exposes a frozen typed factory, not another React bundle;
 the neighbourhood script is a small generated entry. Original strings and pure
 validation/map/stage rules live once in `neighborhood-copy.ts` and

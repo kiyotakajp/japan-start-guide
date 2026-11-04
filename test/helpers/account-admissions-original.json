@@ -1,0 +1,185 @@
+{
+  "base": "66710ff6a73900aab528f937e1ab9134709e5e8e",
+  "cases": [
+    {
+      "lang": "ru",
+      "kind": "loading",
+      "hash": "787f31cbace00e658e9f39a8ed7c71dc62d074990a58934e338362e2c414a002"
+    },
+    {
+      "lang": "ru",
+      "kind": "error",
+      "hash": "6c323f07c86a83126baf4b26fb9e3da2dccb173c11fc3eb9b647e26d2e0401ca"
+    },
+    {
+      "lang": "ru",
+      "kind": "empty",
+      "hash": "9b81af0c30e7c92a457c9f5647fb1e15f539efe983174a2f124c3625e6c47a40"
+    },
+    {
+      "lang": "ru",
+      "kind": "cards",
+      "hash": "568583899beb39443611511bac74959350b986012bed99b65e576ab6268e9546"
+    },
+    {
+      "lang": "ru",
+      "kind": "new",
+      "hash": "c754f258b251e24da42b4877e01f7077256027e7692c31a3c4788a72f669ffb5"
+    },
+    {
+      "lang": "ru",
+      "kind": "edit",
+      "hash": "46fd92d670f3f0fcf2e8cff260954b53d693a4b059574f8b65aed2b130cfc6a8"
+    },
+    {
+      "lang": "ru",
+      "kind": "catalogue",
+      "hash": "af469d43a78fdf96d8a8b06437d0d4ddab6b0bb7309ee993d5519116dd80c18f"
+    },
+    {
+      "lang": "ru",
+      "kind": "filtered",
+      "hash": "fbcb36333e84039941cfe43b1a94a0f814f44331e963c4b229c5ce88cc59507d"
+    },
+    {
+      "lang": "ru",
+      "kind": "conflict",
+      "hash": "0b857ba9ba9eece78cd0a0dc6dfcc4c4886a3b8b13b0351d474c36b3b0006676"
+    },
+    {
+      "lang": "ru",
+      "kind": "busy",
+      "hash": "a6fd6d5d4e894d2f04a342acdaa770837dd93b13db7eba3faa8b4fca8322e06c"
+    },
+    {
+      "lang": "ru",
+      "kind": "source",
+      "hash": "207c72f8bf53149823c23fe8764c8688317aef16923aff90685e970c886aee5c"
+    },
+    {
+      "lang": "ru",
+      "kind": "noMatches",
+      "hash": "58b5d1db1226d8ba9a11bb0bdb1e4820b32512145624685bb397b3f6e014cef9"
+    },
+    {
+      "lang": "en",
+      "kind": "loading",
+      "hash": "ef046dfe5c3f157c2818bd7b86461d09e8b9ef35647f2bfb6bb64629f738aa84"
+    },
+    {
+      "lang": "en",
+      "kind": "error",
+      "hash": "4bf279821974da684661ea4bd4535bd70563f74bf0558f5ba17d54c5b0390e32"
+    },
+    {
+      "lang": "en",
+      "kind": "empty",
+      "hash": "5c2ce49ee9a82cc8b7a23c4ee85da4531d75e0b0bcc38d745f750c2fa50dc0ad"
+    },
+    {
+      "lang": "en",
+      "kind": "cards",
+      "hash": "09abd3b773251255430ea11d8fbc322f5db98e2ffff2f8d8e7d98c5395ddeb32"
+    },
+    {
+      "lang": "en",
+      "kind": "new",
+      "hash": "3bd19d411ba4b5b9204b56cf0c4ca14eabd2cbaded29d2df4a91f07d1b357b75"
+    },
+    {
+      "lang": "en",
+      "kind": "edit",
+      "hash": "0d1b5f8d62cdb5cc14a67bd662e2ab7e9acb84711510929776629dfde0859350"
+    },
+    {
+      "lang": "en",
+      "kind": "catalogue",
+      "hash": "a960b3d2de46390674ee205cad0e2ab0ef666c06620db12e7d59643310ab2d9b"
+    },
+    {
+      "lang": "en",
+      "kind": "filtered",
+      "hash": "ccd9e9fac068c0d03d18afc8fd35a9bf09c6a9f9de2abb33cb40503bcb9d16b9"
+    },
+    {
+      "lang": "en",
+      "kind": "conflict",
+      "hash": "d9590204ce28742c821bc5de0373f65929a13acfbe09cecdc920989b95173aa8"
+    },
+    {
+      "lang": "en",
+      "kind": "busy",
+      "hash": "e9765f41ada6b82557b3ebb1143dcbb74d4bf860535e82a77ecb1737f598b38d"
+    },
+    {
+      "lang": "en",
+      "kind": "source",
+      "hash": "712ba9269c0bf5d30fd7e8ed56b66c9491a5aea12272dedc2ebd8925a8c71276"
+    },
+    {
+      "lang": "en",
+      "kind": "noMatches",
+      "hash": "49f4dca85fe217df680286eed15fbb66da48ded899e1d17560d78e45d680677f"
+    },
+    {
+      "lang": "jp",
+      "kind": "loading",
+      "hash": "fa1aa68983daa8eb23bf3ec0982acd27f4258a20d6d6826a1a9f353d2bbb56aa"
+    },
+    {
+      "lang": "jp",
+      "kind": "error",
+      "hash": "86361115e7614d01c3641ebbc16c0b7c44584d1bffeba0521447f0462c480235"
+    },
+    {
+      "lang": "jp",
+      "kind": "empty",
+      "hash": "8ca11642669a14538650cf3fe21b760323b1c6d23fec06794e126f174d42db49"
+    },
+    {
+      "lang": "jp",
+      "kind": "cards",
+      "hash": "a3bfabec18fffccec8aeb0e67a0b7f1e76acfe92d77b03aaa1283d0036a746e9"
+    },
+    {
+      "lang": "jp",
+      "kind": "new",
+      "hash": "1c739cf8390c4320e7c1b72f174d995d0438a179853db74fbc31b8441d969a31"
+    },
+    {
+      "lang": "jp",
+      "kind": "edit",
+      "hash": "6a5b67a64761d01352e1384bf14be512fc59dc85df6c02c7f4aee7a63338d14d"
+    },
+    {
+      "lang": "jp",
+      "kind": "catalogue",
+      "hash": "7d93809d04b86f909797bb334cf333ca476d6e0a6c677c059e6d7936779bd20f"
+    },
+    {
+      "lang": "jp",
+      "kind": "filtered",
+      "hash": "2f849cf611b9f384f83a56b5bb81489e5a933feeb0fc3f63ef08bd86a587393b"
+    },
+    {
+      "lang": "jp",
+      "kind": "conflict",
+      "hash": "fd8f6fa9aca5688ffa07d7825d4b894bce8c4bff976faa6101b1528778c9ef92"
+    },
+    {
+      "lang": "jp",
+      "kind": "busy",
+      "hash": "0ab81a158cfb7826de5f53a75b39d4e039e4f79b342a0ad20b09e31cce176f29"
+    },
+    {
+      "lang": "jp",
+      "kind": "source",
+      "hash": "3c22ab3e9c72671e7b0532fc044fb3be9098a1697919ae682eab082a18ae0512"
+    },
+    {
+      "lang": "jp",
+      "kind": "noMatches",
+      "hash": "8c54c4c0953390eea89dd42669e450c62de7455a56a7d422a6c302f76a6d8756"
+    }
+  ]
+}

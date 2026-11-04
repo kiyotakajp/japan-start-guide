@@ -35,6 +35,9 @@ export const islandBudgets = {
   // Both private panels borrow one existing account renderer; this entry has none.
   accountNeighborhood: { file: 'assets/account-neighborhood-entry.js', bytes: 1_400, gzip: 700 },
   neighborhoodModel: { file: 'assets/school-neighborhood-model.js', bytes: 18_000, gzip: 7_000 },
+  // Admissions uses the page's existing renderer and one separately authored model.
+  accountAdmissions: { file: 'assets/account-admissions-react.js', bytes: 22_000, gzip: 7_600 },
+  admissionsModel: { file: 'assets/admissions-model-compat.js', bytes: 24_000, gzip: 9_200 },
   travelEngine: { file: 'assets/travel-map-engine.js', bytes: 25_000, gzip: 10_000 },
 };
 
