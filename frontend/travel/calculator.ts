@@ -8,7 +8,8 @@ import { record, list, text } from './projection';
 import { availableTravelControl } from './controls';
 import { calculatorCopyKeys, calculatorFields, calculatorDefaults, calculatorDraftKey, calculatorValidation, fixedCalculatorOptions } from './calculator-copy';
 import type { CalculatorField, CalculatorValues } from './calculator-copy';
-import { renderTripCalculator } from './TripCalculator';
+import { renderTripCalculator,renderTripCalculatorForm } from './TripCalculator';
+import {readTravelComposition} from './composition-contract';
 
 interface Choice { id: string; label: string }
 export interface TripCalculatorView {
@@ -112,9 +113,10 @@ export function bindTripCalculator(root: HTMLElement, raw: unknown, ports: TripC
     }
   } catch { draftStatus = 'unavailable'; }
   const initial = {...values}, statusHost = doc.createElement('span'); statusHost.style.display = 'contents';
-  const owner = runtime.joinTravelTree(form, () => {
+  const dispose = () => {
     form.removeEventListener('change', edit, true); form.removeEventListener('input', edit, true); form.removeEventListener('submit', submit);
-  });
+  };
+  const content=readTravelComposition(doc)?.join('calculator',form,dispose),owner=content?.owner??runtime.joinTravelTree(form,dispose);
   if (!owner) return null;
   const active = () => owner.active() && root.isConnected && root.contains(form) && root.contains(statusHost) && root.contains(tipsHost) && root.contains(routeHost) && [...amounts.values()].every(target => root.contains(target));
   form.dataset.travelCalculatorOwned = ''; form.dataset.summaryRoot = ''; form.replaceChildren();
@@ -154,9 +156,11 @@ export function bindTripCalculator(root: HTMLElement, raw: unknown, ports: TripC
     const perPerson: YenRange = total ? [Math.round(total[0]/people),Math.round(total[1]/people)] : null;
     const perDay: YenRange = perPerson ? [Math.round(perPerson[0]/Math.max(days,1)),Math.round(perPerson[1]/Math.max(days,1))] : null;
     form!.dataset.draftStatus = draftStatus ?? '';
-    owner!.render(renderTripCalculator(runtime,{view:v,values:{...values},initial,disabled,readOnly,invalidDates:badDate||partial||badStart||badEnd||outOfRange,invalidPeople:badPeople,status,error:Boolean(error),ranges,perPerson,perDay,
+    const presentation:CalculatorPresentation={view:v,values:{...values},initial,disabled,readOnly,invalidDates:badDate||partial||badStart||badEnd||outOfRange,invalidPeople:badPeople,status,error:Boolean(error),ranges,perPerson,perDay,
       routeText:error?'':`${route?.label ?? v.copy.tripRouteCustom} · ${days} ${v.copy.tripDaysUnit} · ${people} ${v.copy.tripPeopleUnit}`,tips:!error,form:form!,amounts,statusHost,routeHost:routeHost!,tipsHost:tipsHost!,edit,action,
-      register(id,control) { if (control) controls.set(id,control); else controls.delete(id); }}));
+      register(id,control) { if (control) controls.set(id,control); else controls.delete(id); }};
+    if(content&&!content.render(renderTripCalculatorForm(runtime,presentation)))return false;
+    owner!.render(renderTripCalculator(runtime,presentation,!content));
     notify('jsg:trip-budget-updated'); return true;
   }
   const seen = new WeakSet<Event>();

@@ -12,6 +12,34 @@ Status: **in progress, not a whole-site rewrite yet** (reviewed 2026-11-04).
 - TypeScript is strict, including unchecked-index and optional-property checks.
   No `@ts-nocheck`, blanket `any`, or HTML-string wrapper counts as a migrated page.
 
+## Direct page composition (2026-11-04)
+
+The production page controller now creates one document-scoped presentation
+composition. Calculator form, all five landing sections and the account save
+panel feed their authored React children directly to `TravelShell`. Their model,
+commands, validation and persistence owners stay unchanged. Calculated summaries,
+currency presentation and modal/Leaflet views can still use legitimate portals
+into the same root. The composition creates no root or React runtime of its own.
+
+`composition.ts` is compiled in the existing page-controller extension, not the
+almost-full core renderer. Separately compiled clients borrow its frozen, checked
+document/root namespace. Each channel has one existing tree owner; snapshots are
+presentation-only and immutable. Duplicate/foreign/detached scopes and reentrant
+publishing are rejected. A failed paint restores the prior snapshot; retirement
+cannot revive it, and one throwing cleanup does not prevent remaining cleanup.
+
+Tests compare the full main DOM with the retained portal adapters, prove that the
+three primary placements no longer create their old portals, and exercise actual
+calculation, draft writes, async save/review, focus, locale and mode updates.
+Detaching either the main or its host now retires the entire page cohort, including
+currency, rather than leaving a root/listeners behind. Bfcache retains the same
+owners and controls. Later namespace replacements are preserved on cleanup.
+
+This is an actual runtime composition change, **not an enabled SSR handoff yet**.
+Source fallback controls are still handed over once; the manual `badInput` guard
+remains necessary. Initial SSR/hydration and the currency flags/controls must be
+adopted before claiming that the whole travel page has migrated completely.
+
 ## Direct calculator form / hydration foundation (2026-11-04)
 
 The remaining calculator summary, currency controls, five landing sections and

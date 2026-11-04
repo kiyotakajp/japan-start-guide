@@ -15,6 +15,7 @@ import {isRouteFilter} from './ready-routes';
 import {isPlaceStatus} from './custom-places';
 import type {TravelMode} from './modes';
 import type {StoredTravelPlace} from './place-records';
+import {createTravelComposition} from './composition';
 import type {PlaceCoordinates,CustomPlaceDraft,CustomPlacesView} from './custom-places';
 const pages=new WeakMap<Document,TravelPageController>();
 /** Single state/bootstrap/lifecycle owner. All visible rendering is delegated to
@@ -449,7 +450,8 @@ export function mountTravelPage(document:Document,window:TravelPageWindow):Trave
   window.addEventListener('languageChanged',languageChanged);window.addEventListener('pagehide',hide);
 
   travelShell = window.JSGTravelShell?.mount(document, {
-      language: getLang, translate: t, state: () => ({ mode: currentTravelMode, activeRoute: Boolean(activeRouteId) })
+      language: getLang, translate: t, state: () => ({ mode: currentTravelMode, activeRoute: Boolean(activeRouteId) }),
+      compose:(root,invalidate)=>createTravelComposition(root,invalidate,window.JSGTravelView)
   }) || null;
   window.JSGTravelDocument.mountChrome(document, {
       language: getLang, translate: t,

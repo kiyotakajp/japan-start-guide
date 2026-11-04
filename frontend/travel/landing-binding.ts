@@ -4,7 +4,8 @@ import type { TripCalculatorRuntime } from './calculator';
 import { availableTravelControl } from './controls';
 import { landingCopy, landingDictionaryKeys } from './landing-copy';
 import type { LandingDictionaryKey } from './landing-copy';
-import { renderTravelLanding } from './TravelLanding';
+import { renderTravelLanding,renderTravelLandingContent } from './TravelLanding';
+import {readTravelComposition} from './composition-contract';
 import { createTravelModes } from './modes';
 import type { TravelModePorts,TravelMode } from './modes';
 
@@ -43,7 +44,8 @@ export function bindTravelLanding(root:HTMLElement,ports:LandingPorts|undefined,
   const focusedLinkIndex=focusedHost?Array.from(focusedHost.querySelectorAll('a[href]')).findIndex(link=>link===focus):-1;
   let poster:HTMLImageElement|null=null,posterFallback=false;
   const modes=createTravelModes(root,ports.modes,()=>active(),()=>paint());if(!modes)return null;
-  const owner=runtime.joinTravelTree(root,()=>{win.removeEventListener('languageChanged',refresh);modes.dispose();poster=null;controls.clear();});
+  const dispose=()=>{win.removeEventListener('languageChanged',refresh);modes.dispose();poster=null;controls.clear();};
+  const content=readTravelComposition(root.ownerDocument)?.join('landing',root,dispose),owner=content?.owner??runtime.joinTravelTree(root,dispose);
   if(!owner)return null;
   function active(){return Boolean(owner?.active() && root.isConnected && targets.every(host=>root.contains(host)));}
   function paint():boolean {
@@ -51,7 +53,9 @@ export function bindTravelLanding(root:HTMLElement,ports:LandingPorts|undefined,
     const s:LandingPresentation={...view!,hosts,mode:modes!.mode(),modeFlags,modeRef:(mode,node)=>{if(node)controls.set(mode,node);else controls.delete(mode);},
       chooseMode:(node,mode)=>{if(active() && controls.get(mode)===node && availableTravelControl(node))modes!.activate(mode);},posterFallback,posterRef:node=>{poster=node;},posterCheck,
       activate:(event,mode)=>{const source=event.currentTarget;if(active() && availableTravelControl(source) && hosts.shortcuts.contains(source) && !event.defaultPrevented && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey && event.button===0)modes!.activate(mode,{scroll:false});}};
-    owner!.render(renderTravelLanding(runtime,s));hosts.shortcuts.setAttribute('aria-label',landingCopy.shortcuts[{ru:0,en:1,jp:2}[s.language]]!);hosts.modes.setAttribute('aria-label',s.dictionary.travelPlannerAria);return true;
+    const shortcutsLabel=landingCopy.shortcuts[{ru:0,en:1,jp:2}[s.language]]!,modeLabel=s.dictionary.travelPlannerAria;
+    if(content)return content.render({content:renderTravelLandingContent(runtime,s),modeLabel,shortcutsLabel});
+    owner!.render(renderTravelLanding(runtime,s));hosts.shortcuts.setAttribute('aria-label',shortcutsLabel);hosts.modes.setAttribute('aria-label',modeLabel);return true;
   }
   function refresh():boolean {if(!active())return false;const next=read();if(!next)return false;view=next;return paint();}
   function posterCheck(node:HTMLImageElement,error:boolean){

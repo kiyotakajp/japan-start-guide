@@ -27,7 +27,6 @@ export function renderTripAccountContent(React:Pick<TripCalculatorRuntime,'creat
 export type TripAccountContent=ReturnType<typeof renderTripAccountContent>;
 
 /** Only portal placement differs from the direct/SSR presentation. */
-export function renderTripAccount(React:TripCalculatorRuntime,s:TripAccountPresentation):React.ReactNode {
-  const parts=renderTripAccountContent(React,s);
-  return [React.createPortal(parts.panel,s.panelHost,'trip-account-panel'),parts.review && React.createPortal(parts.review,s.root,'trip-account-review')];
+export function renderTripAccount(React:TripCalculatorRuntime,s:TripAccountPresentation,includePanel=true,parts=renderTripAccountContent(React,s)):React.ReactNode {
+  return [includePanel&&React.createPortal(parts.panel,s.panelHost,'trip-account-panel'),parts.review && React.createPortal(parts.review,s.root,'trip-account-review')];
 }

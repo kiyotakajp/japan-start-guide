@@ -4,25 +4,28 @@ import type {FormEventHandler,ReactNode} from 'react';
 import type {TripCalculatorRuntime} from './calculator';
 import type {TravelShellView,TravelShellInitial} from './shell';
 import {renderTravelSymbols} from './TravelSymbols';
+import type {LandingComposition} from './composition-contract';
 
 export interface TravelShellChildren {
   form?:ReactNode;
+  landing?:LandingComposition|undefined;account?:ReactNode;
   manual?:{summary:string;label:string;hint:string;invalid:boolean;onInput:FormEventHandler<HTMLInputElement>};
 }
 
 /** Real page parents with declarative children for direct/SSR composition.
  * Existing portal clients use the same empty ports; never HTML strings. */
 export function renderTravelShell(React:Pick<TripCalculatorRuntime,'createElement'>,view:TravelShellView,initial:TravelShellInitial,children:TravelShellChildren={}){
-  const c=view.copy,hidden=(visible:boolean)=>visible?'':' hidden-content';
+  const c=view.copy,hidden=(visible:boolean)=>visible?'':' hidden-content',landing=children.landing;
+  const external={target:'_blank',rel:'noopener noreferrer'};
   const icon=(name:string,className='tl-icon')=><svg className={className} aria-hidden="true"><use href={`#${name}`}/></svg>;
   const budget=(name:string)=><span data-budget-copy={name}/>;
   const lines=[['tripFlightRange','tripSummaryFlight'],['tripStayRange','tripSummaryStay'],['tripFoodRange','tripSummaryFood'],['tripTransportRange','tripSummaryTransport'],
     ['tripActivitiesRange','tripSummaryActivities'],['tripExtrasRange','tripSummaryExtras'],['tripReserveRange','tripSummaryReserve']] as const;
   return <main id="siteMain" className="tl-landing" tabIndex={-1} data-travel-shell="">
     {renderTravelSymbols(React)}
-    <section className="tl-hero" aria-labelledby="travelLandingTitle"/>
+    <section className="tl-hero" aria-labelledby="travelLandingTitle">{landing?.content.hero}</section>
     <section className="section travel-mode-section" id="travelPlanner"><div className="container">
-      <div className="travel-mode-head"/><div className="travel-mode-grid"/>
+      <div className="travel-mode-head">{landing?.content.planning}</div><div className="travel-mode-grid" aria-label={landing?.modeLabel}>{landing?.content.modes}</div>
     </div></section>
     <section className="section trip-budget-section" id="tripBudgetCalculator"><div className="container">
       <details className="ui-budget-details" id="tripBudgetDetails" data-reveal-anchor="" ref={initial.budgetDetails}>
@@ -46,7 +49,7 @@ export function renderTravelShell(React:Pick<TripCalculatorRuntime,'createElemen
                   aria-invalid={children.manual?.invalid} onInput={children.manual?.onInput}/></label><p data-budget-copy="rateHint">{children.manual?.hint}</p>
               </details>
             </div>
-            <span data-travel-account-host=""/>
+            <span data-travel-account-host="">{children.account}</span>
             <div className="tb-breakdown"><div className="tb-breakdown-head"><h3>{icon('tb-chart')}{budget('breakdown')}</h3><p id="tripSummaryRoute"/></div>
               <div className="trip-summary-lines trip-summary-lines-pro">{lines.map(([id,key])=><div key={id}><svg className="tl-icon tb-line-icon" aria-hidden="true"/><span>{c[key]}</span><b id={id}/><small data-trip-converted={id}/></div>)}</div>
             </div>
@@ -70,14 +73,14 @@ export function renderTravelShell(React:Pick<TripCalculatorRuntime,'createElemen
           <aside className="tm-panel tm-itinerary" aria-labelledby="travelMapStopsTitle"><div id="travelMapItinerary"/></aside>
         </div>
         <p id="travelMapNote" className="tm-map-note"/>
-        <details className="tm-map-sources"><summary id="travelMapSourcesTitle"/><p><a href="https://www.naturalearthdata.com/about/terms-of-use/" target="_blank" rel="noopener noreferrer">Natural Earth</a> · <a href="https://leafletjs.com" target="_blank" rel="noopener noreferrer">Leaflet</a> · <a id="travelMapLicence" href="/map-assets/LEAFLET-LICENSE.txt" target="_blank" rel="noopener noreferrer"/></p></details>
+        <details className="tm-map-sources"><summary id="travelMapSourcesTitle"/><p><a href="https://www.naturalearthdata.com/about/terms-of-use/" {...external}>Natural Earth</a> · <a href="https://leafletjs.com" {...external}>Leaflet</a> · <a id="travelMapLicence" href="/map-assets/LEAFLET-LICENSE.txt" {...external}/></p></details>
       </div></div>
     </section>
     <section className={'section ready-routes-section travel-planner-content'+hidden(view.mode==='routes')} id="readyRoutes"><div className="container">
       <div className="travel-routes-head"><div><h2>{c.readyRoutesTitle}</h2><p className="section-text">{c.readyRoutesText}</p></div><div className="routes-source-note">{c.readyRoutesNote}</div></div>
       <div className="route-filter-buttons" role="group" aria-label={c.readyRoutesFilterAria}/><div id="readyRoutesGrid" className="ready-routes-grid"/>
     </div></section>
-    <section className="container tl-video" aria-labelledby="travelVideoTitle"/>
-    <nav className="container tl-shortcuts"/>
+    <section className="container tl-video" aria-labelledby="travelVideoTitle">{landing?.content.video}</section>
+    <nav className="container tl-shortcuts" aria-label={landing?.shortcutsLabel}>{landing?.content.shortcuts}</nav>
   </main>;
 }

@@ -5,7 +5,8 @@ import type { PreviousTrip, TripAccountModels, TripCalculation, TripSaveItem } f
 import type { TripAccountMessage } from './trip-account-copy';
 import { tripAccountLanguage, tripFingerprint, readTripSnapshot, readPreviousTrip, prepareTripAccountItem, readTripTasks } from './trip-account-model';
 import { availableTravelControl } from './controls';
-import { renderTripAccount } from './TripAccount';
+import { renderTripAccount,renderTripAccountContent } from './TripAccount';
+import {readTravelComposition} from './composition-contract';
 
 export interface TripAccountApi {
   ready: unknown;
@@ -36,10 +37,11 @@ export function bindTripAccount(root:HTMLElement, ports:TripAccountPorts, runtim
   const panelHost = pageHost??root.ownerDocument.createElement('span'); panelHost.style.display='contents'; panelHost.dataset.travelAccountOwned='';panelHost.dataset.summaryRoot='';if(!pageHost)exchange.after(panelHost);
   let busy=false, message:TripAccountMessage='', savedFingerprint='', link:TripAccountPresentation['link']='', review:TripAccountReview|null=null;
   let pendingTasks:{items:ChecklistItem[]|null;fingerprint:string}|null=null, dialog:HTMLDialogElement|null=null, cancelButton:HTMLButtonElement|null=null, saveButton:HTMLButtonElement|null=null, generation=0;
-  const owner=runtime.joinTravelTree(panelHost,()=>{
+  const dispose=()=>{
     generation++; win.removeEventListener('jsg:trip-budget-updated',updated);win.removeEventListener('languageChanged',render);
     settleReview(false);pendingTasks=null;if(!pageHost)panelHost.remove();
-  });
+  };
+  const content=readTravelComposition(root.ownerDocument)?.join('account',panelHost,dispose),owner=content?.owner??runtime.joinTravelTree(panelHost,dispose);
   if(!owner){if(!pageHost)panelHost.remove();return null;}
   const active=()=>owner.active() && root.isConnected && root.contains(panelHost) && root.contains(exchange);
   const enabled=(source:HTMLElement)=>active() && availableTravelControl(source) && (panelHost.contains(source) || Boolean(dialog?.contains(source)));
@@ -50,7 +52,9 @@ export function bindTripAccount(root:HTMLElement, ports:TripAccountPorts, runtim
     const state:TripAccountPresentation={language:language(),busy,message,retry:Boolean(pendingTasks),disabled:busy || Boolean(savedFingerprint && savedFingerprint===tripFingerprint(snapshot()) && !pendingTasks),link,review,panelHost,root,models:ports.models,
       save:source=>{void save(source);},confirm:source=>{if(enabled(source))settleReview(true);},cancel:source=>{if(!source || enabled(source))settleReview(false);},
       dialogRef:node=>{dialog=node;},cancelRef:node=>{cancelButton=node;},saveRef:node=>{saveButton=node;}};
-    owner!.render(renderTripAccount(runtime,state));return true;
+    const parts=renderTripAccountContent(runtime,state);
+    if(content&&!content.render(parts.panel))return false;
+    owner!.render(renderTripAccount(runtime,state,!content,parts));return true;
   }
   function settleReview(approved:boolean) {
     const pending=review;if(!pending)return;review=null;

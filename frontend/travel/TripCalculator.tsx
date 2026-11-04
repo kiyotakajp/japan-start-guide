@@ -68,9 +68,9 @@ export function renderTripCalculatorSummary(React:Pick<TripCalculatorRuntime,'cr
 export type CalculatorSummaryContent = ReturnType<typeof renderTripCalculatorSummary>;
 
 /** Only mounting targets live here; authored content is shared with direct trees. */
-export function renderTripCalculator(React: TripCalculatorRuntime, state: CalculatorPresentation): React.ReactNode {
+export function renderTripCalculator(React: TripCalculatorRuntime, state: CalculatorPresentation,includeForm=true): React.ReactNode {
   const parts=renderTripCalculatorSummary(React,state),portal=React.createPortal;
-  return [portal(renderTripCalculatorForm(React,state),state.form,'calculator-form'),
+  return [includeForm&&portal(renderTripCalculatorForm(React,state),state.form,'calculator-form'),
     ...[...state.amounts].map(([id,target])=>portal(parts.amount(id),target,`calculator:${id}`)),
     portal(parts.status,state.statusHost,'calculator-status'),portal(parts.route,state.routeHost,'calculator-route'),portal(parts.tips,state.tipsHost,'calculator-tips')];
 }

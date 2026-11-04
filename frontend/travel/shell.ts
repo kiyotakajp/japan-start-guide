@@ -3,6 +3,7 @@ import type {TripCalculatorRuntime} from './calculator';
 import type {TravelMapController} from './map-controller';
 import {calculatorFields} from './calculator-copy';
 import {renderTravelShell} from './TravelShell';
+import type {TravelComposition} from './composition-contract';
 
 export const shellCopyKeys=['uiTripBudget','uiTripBudgetHint','tripSummaryLabel','tripSummaryFlight','tripSummaryStay','tripSummaryFood','tripSummaryTransport',
   'tripSummaryActivities','tripSummaryExtras','tripSummaryReserve','tripSummaryNote','mapTitle','mapText','legendVisited','legendWant','legendFavorite',
@@ -13,7 +14,7 @@ export interface TravelShellInitial {
   manual:{value:string;disabled:boolean;readOnly:boolean};
   budgetDetails:(node:HTMLDetailsElement|null)=>void;manualDetails:(node:HTMLDetailsElement|null)=>void;
 }
-export interface TravelShellPorts {language:()=>unknown;translate:(key:CopyKey)=>unknown;state:()=>unknown}
+export interface TravelShellPorts {language:()=>unknown;translate:(key:CopyKey)=>unknown;state:()=>unknown;compose?:(root:HTMLElement,invalidate:()=>boolean)=>TravelComposition|null}
 export interface TravelShellBinding {active:()=>boolean;refresh:()=>boolean;manageMap:(controller:TravelMapController,released?:()=>void)=>boolean;retire:()=>void}
 const bindings=new WeakMap<Document,TravelShellBinding>();
 
@@ -24,7 +25,7 @@ export function bindTravelShell(doc:Document,ports:TravelShellPorts,runtime:Trip
   const previous=bindings.get(doc);if(previous)return previous.active()&&previous.refresh()?previous:null;
   const win=doc.defaultView,old=doc.querySelector<HTMLElement>('main#siteMain.tl-landing');
   if(!win||!doc.body||!old||old.hasAttribute('data-travel-shell')||doc.querySelector('[data-travel-react-root]')||!ports||
-    [ports.language,ports.translate,ports.state].some(value=>typeof value!=='function'))return null;
+    [ports.language,ports.translate,ports.state].some(value=>typeof value!=='function')||ports.compose!==undefined&&typeof ports.compose!=='function')return null;
   function read():TravelShellView|null{
     try{
       const language=ports.language(),state=ports.state();
@@ -53,20 +54,22 @@ export function bindTravelShell(doc:Document,ports:TravelShellPorts,runtime:Trip
   const initial:TravelShellInitial={manual:{value:manual.value,disabled:manual.disabled,readOnly:manual.readOnly},
     budgetDetails:node=>{if(node)node.open=budgetOpen;},manualDetails:node=>{if(node)node.open=manualOpen;}};
   const host=doc.createElement('div');host.dataset.travelPage='';old.before(host);
-  let observer:MutationObserver|null=null,main:HTMLElement|null=null;
+  let observer:MutationObserver|null=null,main:HTMLElement|null=null,composition:TravelComposition|null=null,disposed=false;
   const maps=new Map<TravelMapController,()=>void>();
   const moving=[...controls,...modeNodes,currency,retry,status].map(node=>({node,parent:node.parentNode!,next:node.nextSibling}));
   const owner=runtime.joinTravelTree(host,()=>{
+    disposed=true;
     // If an external navigation removed our main first, restore that exact node
     // just for React's unmount. Never rebuild HTML or mutate its owned children.
     if(main&&host.isConnected&&main.parentNode===null)host.prepend(main);
     bindings.delete(doc);win.removeEventListener('languageChanged',refresh);observer?.disconnect();
-    for(const dispose of maps.values())dispose();maps.clear();
+    try{composition?.retire();}finally{for(const dispose of maps.values())dispose();maps.clear();}
   });
   if(!owner){host.remove();return null;}
   const active=()=>owner.active()&&host.querySelector('main#siteMain')?.hasAttribute('data-travel-shell')===true;
-  function paint(){return owner!.render(renderTravelShell(runtime,view!,initial));}
+  function paint(){const content=composition?.read();return owner!.render(renderTravelShell(runtime,view!,initial,{form:content?.calculator,landing:content?.landing,account:content?.account}));}
   try{
+    composition=ports.compose?.(host,paint)??null;
     if(!paint())throw Error('Travel shell was retired before mounting');
     main=host.querySelector<HTMLElement>('main#siteMain');
     const nextForm=host.querySelector<HTMLFormElement>('#tripBudgetForm'),modes=host.querySelector<HTMLElement>('.travel-mode-grid');
@@ -92,9 +95,9 @@ export function bindTravelShell(doc:Document,ports:TravelShellPorts,runtime:Trip
       const dispose=()=>{try{if(!released){released=true;map?.off('unload',removed);controller.destroy();map?.remove();}}finally{releasedPort?.();}};
       map?.once('unload',removed);maps.set(controller,dispose);return true;
     },
-    retire(){if(owner.active())win.dispatchEvent(new win.PageTransitionEvent('pagehide',{persisted:false}));owner.retire();}
+    retire(){if(!disposed)win.dispatchEvent(new win.PageTransitionEvent('pagehide',{persisted:false}));owner.retire();}
   };
   bindings.set(doc,binding);win.addEventListener('languageChanged',refresh);
-  observer=new win.MutationObserver(()=>{if(!active())owner.retire();});observer.observe(doc.body,{childList:true,subtree:true});
+  observer=new win.MutationObserver(()=>{if(!active())binding.retire();});observer.observe(doc.body,{childList:true,subtree:true});
   return binding;
 }
