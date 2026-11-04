@@ -11,7 +11,7 @@ import './travel/map-engine-entry';
 import './travel/page-start';
 import '../assets/js/travel-map.js';
 import '../assets/js/site-ui.js';
-import '../assets/js/visitor-tools.js';
+import './visitor/travel-entry';
 import '../assets/js/travel-landing.js';
 import '../assets/js/travel-budget-ui.js';
 import '../assets/js/travel-account.js';

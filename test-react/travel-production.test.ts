@@ -118,8 +118,18 @@ test('the real production ESM graph boots once with existing drafts, map, transl
   assert.equal(catalogueApi.read(d,routeIds),catalogue);assert.equal(catalogue.routeCityNames.tokyo![2],'東京');
   assert.equal(d.querySelector('[data-travel-react-root]'),tree);assert.equal(d.querySelectorAll('[data-travel-react-root]').length,1);
   assert.equal(w.localStorage.getItem('customJapanPlaces'),saved);assert.equal(requests.filter(path=>path==='/map-assets/geography.json').length,1);assert.deepEqual(errors,[]);
+  const converterApi=scope.JSGVisitorTools as {requestRates:()=>Promise<void>|void;getRateState:()=>{loading:boolean}};assert.ok(converterApi);assert.equal(Object.isFrozen(converterApi),true);
+  const currencyHost=d.querySelector('[data-visitor-react-host]');assert.ok(currencyHost);const converter=d.querySelector<HTMLDialogElement>('#currencyConverter')!;assert.ok(converter);assert.equal(converter.open,false);
+  const show=w.HTMLDialogElement.prototype.showModal,close=w.HTMLDialogElement.prototype.close;
+  w.HTMLDialogElement.prototype.showModal=function(){this.open=true;};w.HTMLDialogElement.prototype.close=function(){this.open=false;this.dispatchEvent(new w.Event('close'));};
+  const price=d.querySelector<HTMLButtonElement>('[data-route-card] .visitor-price')!;assert.ok(price);price.click();assert.equal(converter.open,true);await new Promise(setImmediate);
+  const yen=converter.querySelector<HTMLInputElement>('[name=yen]')!;yen.value='345';yen.dispatchEvent(new w.Event('input',{bubbles:true}));app.changeLanguage('en');assert.equal(converter.querySelector('[name=yen]'),yen);assert.equal(yen.value,'345');assert.equal(d.activeElement,yen);
+  assert.equal(d.querySelector('[data-travel-react-root]'),tree);assert.equal(d.querySelectorAll('[data-travel-react-root]').length,1);assert.equal(d.querySelectorAll('[data-visitor-react-host]').length,1);
+  converter.querySelector<HTMLButtonElement>('.visitor-close')!.click();assert.equal(converter.open,false);assert.equal(d.activeElement,price);app.changeLanguage('jp');
+  w.HTMLDialogElement.prototype.showModal=show;w.HTMLDialogElement.prototype.close=close;
   w.dispatchEvent(new w.PageTransitionEvent('pagehide',{persisted:true}));assert.equal(engine.active(),true);assert.equal(controller!.active(),true);assert.equal(label.textContent,'東京');assert.equal(mapRemovals,0);
   w.dispatchEvent(new w.PageTransitionEvent('pagehide',{persisted:false}));assert.equal(engine.active(),false);assert.equal(controller!.active(),false);assert.equal(Object.keys(controller!.customMarkers).length,0);assert.equal(label.textContent,'');assert.equal(routeBadge.textContent,'');assert.equal(attached.routeLayer!.getLayers().length,0);assert.equal(w.localStorage.getItem('customJapanPlaces'),saved);
   assert.equal(mapRemovals,1);assert.equal(d.querySelectorAll('[data-travel-react-root]').length,0);
   assert.equal(page.active(),false);assert.equal(pageApi.mount(d),null);assert.equal(calculator.snapshot(),null);assert.equal(page.commands.activateRouteOnMap('golden-10'),false);
+  assert.equal(d.querySelector('#currencyConverter'),null);assert.equal(d.querySelector('[data-visitor-react-host]'),null);const rateRequests=requests.filter(path=>path==='/api/exchange-rates').length;converterApi.requestRates();assert.equal(requests.filter(path=>path==='/api/exchange-rates').length,rateRequests);
 });

@@ -10,6 +10,7 @@ import { messages } from '../frontend/content/messages';
 import { MapApp } from '../frontend/map/MapApp';
 import { buildMapCatalog } from './map-catalog';
 import { composeTravelPage,serializeTravelCatalogue } from './travel-page';
+import {verifyVisitorCompatibility} from './visitor-compat';
 
 await buildMapCatalog();
 await build();
@@ -80,6 +81,7 @@ await build({configFile:false,publicDir:false,build:{
   lib:{entry:'frontend/travel/shell-entry.ts',name:'JSGTravelShellModule',formats:['iife'],fileName:()=> 'assets/travel-shell.js'},
 }});
 await writeFile('dist/data/travel-catalogue.json',serializeTravelCatalogue());
+await verifyVisitorCompatibility();
 await build({configFile:false,publicDir:false,build:{
   outDir:'dist/client',emptyOutDir:false,target:'es2022',
   lib:{entry:'frontend/travel/page-entry.ts',name:'JSGTravelPageModule',formats:['iife'],fileName:()=> 'assets/travel-page-controller.js'},

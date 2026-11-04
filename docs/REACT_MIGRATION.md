@@ -1,6 +1,6 @@
 # React + TypeScript migration
 
-Status: **in progress, not a whole-site rewrite yet** (reviewed 2026-11-03).
+Status: **in progress, not a whole-site rewrite yet** (reviewed 2026-11-04).
 
 ## Invariants
 
@@ -11,6 +11,44 @@ Status: **in progress, not a whole-site rewrite yet** (reviewed 2026-11-03).
 - React must own its DOM; do not mount old imperative UI scripts inside React.
 - TypeScript is strict, including unchecked-index and optional-property checks.
   No `@ts-nocheck`, blanket `any`, or HTML-string wrapper counts as a migrated page.
+
+## Shared visitor tools and React currency dialog (2026-11-04)
+
+`frontend/visitor/` is the single authored owner of the existing RU/EN/JP copy,
+Japanese reading dictionary, explicit-yen parser, currency presentation and
+document-scoped exchange-rate cache. `VisitorCurrency.tsx` renders the real
+dialog through the travel page's existing shared React tree; it borrows the
+renderer and creates no second React runtime. `travel-main.ts` imports only the
+typed React entry, never the native compatibility presentation.
+
+The cache retains the original six-hour expiry, twelve-second abort, validation,
+stale fallback and explicit retry policy. Amounts and manual rates stay local.
+Only the existing `jsg-currency-v1` preference is written on explicit selection.
+Controls retain their DOM identity and raw edits through locale/rate updates.
+Close/Escape restores an available opener. Full navigation or detached main
+retires the view, cancels timers/requests and ignores late results; bfcache keeps
+the same instance. Duplicate mounting does not reset the choice or rate cache.
+Retained planner price clients can still request a quote from a folded ancestor;
+the actual trigger must remain connected, enabled, non-inert and in its declared
+price-owner root. This preserves the original catalogue/work-region contract.
+
+Legacy pages still use a small explicit typed native view adapter against this
+same controller/model/cache. Their unchanged `/assets/js/visitor-tools.js` URL
+is now a generated compatibility mirror, not a second authored implementation.
+`scripts/visitor-compat.ts` emits `dist/client/assets/visitor-tools-compat.js`;
+the normal build fails unless the committed mirror is byte-identical after
+CRLF normalization to the generated header plus artifact (one final newline).
+After editing visitor TypeScript, run `node --import tsx scripts/visitor-compat.ts`,
+update the mirror from that artifact with the header exported by the script,
+then rerun the complete build and tests. Docker copies this helper explicitly.
+The compatibility artifact has its own 26 kB raw / 11 kB gzip ceiling; all
+previous page/framework/engine ceilings remain unchanged.
+
+Native price/reading enhancement is restricted to unowned legacy content and
+never traverses a travel React root. Existing private/editable/planner exclusions
+remain; cleanup reverses only unchanged annotations it created. Legacy pages
+using that adapter, the remaining native preference/dictionary owner and the
+safe raw-number fallback are not claimed as fully migrated React pages.
 
 ## Travel main JSX and visible shared root (2026-11-03)
 
