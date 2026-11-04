@@ -1406,6 +1406,41 @@ cover the handoff and disposal. Static main-layout/summary parents, catalogue
 projections, native bootstrap/locale coordinator and the remaining legacy pages
 still need migration; travel remains a hybrid page at this checkpoint.
 
+## Strict typed travel page controller (2026-11-03)
+
+`travel/page.ts` now owns travel selection state, catalogue-to-JSX projections,
+bootstrap/query precedence, public commands and language/navigation lifecycle.
+`page-contract.ts` declares the borrowed providers; route, city, custom-place and
+calculator packets are checked against the actual view types. There is no second
+catalogue, dictionary, saved-record store, Leaflet instance or yen formula.
+Production imports `page-start.ts`, not the former native `travel.js` controller.
+The latter is now a classic-only facade whose diagnostic aliases borrow the
+same live controller; it contains no UI, mutable selection or event handlers.
+
+Mount is idempotent per document. A retired document cannot silently restart.
+The controller preserves bfcache instances, rejects foreign documents/locked
+globals before UI mutation, restores prior public descriptors on teardown and
+does not overwrite an integration that replaced a command after mount. Full
+retirement cleans every shared-root client, including later currency/account
+bindings; stale callbacks cannot recreate UI or write place records. Previously
+absent public commands remain callable but inactive, preserving the old API's
+safe refusal after navigation rather than throwing a missing-function error. The shell
+repairs an externally detached original main only during disposal so React can
+unmount that exact node without a `NotFoundError`; no HTML is reconstructed.
+
+Actual production ESM and compiled-controller regressions cover initial and
+repeated mount, shared provider identities, locales, raw edits, query/hash order,
+bfcache, full navigation, detached main/pending geography, descriptor restoration,
+invalid commands, no-Leaflet operation and safe manual-input fallback. Existing
+behavioral map/landing tests remain unchanged; ownership metadata now reads the
+actual TypeScript owner instead of the compatibility facade.
+
+The classic-only controller artifact has a 16,000 raw / 6,000 gzip ceiling and
+borrows the existing React/Leaflet APIs. All prior page/island ceilings remain
+unchanged. Native preference coordination in `assets/js/script.js` and the rare
+unrepresentable-number fallback still require migration; this checkpoint is not
+whole-page or whole-site completion.
+
 ## Test resource lifecycle (2026-10-30)
 
 The planner integration suite uses `test/helpers/browser-fixtures.js`: compiled

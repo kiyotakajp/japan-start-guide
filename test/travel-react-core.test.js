@@ -20,7 +20,7 @@ test('travel currency presentation is a bounded React entry, not the old DOM ren
 
 test('ready routes use typed React cards and filters with one catalogue and unchanged map/budget ports', async () => {
   const [bridge, component, model, binding, html] = await Promise.all([
-    'assets/js/travel.js', 'frontend/travel/ReadyRoutes.tsx', 'frontend/travel/ready-routes.ts',
+    'frontend/travel/page.ts', 'frontend/travel/ReadyRoutes.tsx', 'frontend/travel/ready-routes.ts',
     'frontend/travel/ready-routes-binding.tsx', 'travel.html',
   ].map(file => readFile(file, 'utf8')));
   const start=bridge.indexOf('function renderReadyRoutes()'),end=bridge.indexOf('function activateTravelMode(');assert.ok(start>=0 && end>start);const renderer=bridge.slice(start,end);
@@ -46,7 +46,7 @@ test('travel browser fixtures retire both React trees and reuse compiled code wi
 
 test('city and place JSX replace the legacy builders without copying catalogue data or handling storage', async () => {
   const [bridge, component, model, binding, fixture, controller] = await Promise.all([
-    'assets/js/travel.js', 'frontend/travel/TravelCities.tsx', 'frontend/travel/cities.ts',
+    'frontend/travel/page.ts', 'frontend/travel/TravelCities.tsx', 'frontend/travel/cities.ts',
     'frontend/travel/cities-binding.tsx', 'test/helpers/study-budget-source.js', 'frontend/travel/map-controller.ts',
   ].map(file => readFile(file, 'utf8')));
   const presenter = bridge.slice(bridge.indexOf('function renderTravelCities()'), bridge.indexOf('function selectCity('));
@@ -61,7 +61,7 @@ test('city and place JSX replace the legacy builders without copying catalogue d
 
 test('custom list, editor and marker popups have one typed React owner and no duplicate storage or document actions', async () => {
   const [bridge, component, model, binding, fixtures, controller] = await Promise.all([
-    'assets/js/travel.js', 'frontend/travel/CustomPlaces.tsx', 'frontend/travel/custom-places.ts',
+    'frontend/travel/page.ts', 'frontend/travel/CustomPlaces.tsx', 'frontend/travel/custom-places.ts',
     'frontend/travel/custom-places-binding.tsx', 'test/helpers/study-budget-source.js', 'frontend/travel/map-controller.ts',
   ].map(file => readFile(file, 'utf8')));
   const start=bridge.indexOf('function commitCustomPlace('),end=bridge.indexOf('function cancelCustomPlaceFocus(');assert.ok(start>=0 && end>start);const renderer=bridge.slice(start,end);
@@ -109,7 +109,7 @@ test('the compatibility panel extension contains no React runtime and the produc
 });
 
 test('map editing controls and legacy route banner have one React owner and no duplicated native mutations or listeners', async () => {
-  const [host, component, binding] = await Promise.all(['assets/js/travel.js','frontend/travel/MapControls.tsx','frontend/travel/map-panels.ts'].map(file => readFile(file, 'utf8')));
+  const [host, component, binding] = await Promise.all(['frontend/travel/page.ts','frontend/travel/MapControls.tsx','frontend/travel/map-panels.ts'].map(file => readFile(file, 'utf8')));
   const adding = host.slice(host.indexOf('function setAddingMode('),host.indexOf('function setPlaceStatus('));
   const start=host.indexOf('function updateActiveRoutePanel('),end=host.indexOf('function clearActiveRouteMap(');assert.ok(start>=0 && end>start);const banner=host.slice(start,end);
   assert.match(adding,/isAddingCustomMarker = isActive/);assert.match(adding,/travelMapExplorer\?\.render/);assert.doesNotMatch(adding,/getElementById|\.disabled|classList/);
@@ -132,7 +132,7 @@ test('all travel clients use one typed presentation tree, without storage, HTML 
 });
 
 test('trip calculator form, yen output, validation and v1 drafts are typed React owners instead of legacy HTML builders or duplicate formulas', async () => {
-  const [bridge,view,binding,copy,entry] = await Promise.all(['assets/js/travel.js','frontend/travel/TripCalculator.tsx','frontend/travel/calculator.ts','frontend/travel/calculator-copy.ts','frontend/travel/calculator-entry.ts'].map(file=>readFile(file,'utf8')));
+  const [bridge,view,binding,copy,entry] = await Promise.all(['frontend/travel/page.ts','frontend/travel/TripCalculator.tsx','frontend/travel/calculator.ts','frontend/travel/calculator-copy.ts','frontend/travel/calculator-entry.ts'].map(file=>readFile(file,'utf8')));
   assert.match(bridge,/JSGTripCalculatorView\.mount/);assert.match(bridge,/model: JSGTripBudget/);assert.match(bridge,/countries: Object\.entries\(tripFlightOrigins\)/);
   assert.doesNotMatch(bridge,/function (fillTripSelect|renderTripBudgetOptions|renderTripBudgetTips|getSelectedRouteRange|getStayRange|getFoodRange|getTransportRange|getTripDateMultiplier)|tripValidationCopy|currentTripCalculation|tripDraftFields/);
   assert.match(view,/onInput=/);assert.match(view,/onChange=/);assert.match(view,/React\.createPortal/);assert.match(binding,/ports\.model\.calculate/);assert.match(binding,/runtime\.joinTravelTree/);assert.match(binding,/register\(id,control\)/);
@@ -180,7 +180,7 @@ test('the landing extension borrows the shared runtime and fits its declared com
 });
 
 test('travel mode transitions and map refresh scheduling are typed effects with no legacy card handlers or state decoration',async()=>{
-  const [host,binding,view,modes]=await Promise.all(['assets/js/travel.js','frontend/travel/landing-binding.ts','frontend/travel/TravelLanding.tsx','frontend/travel/modes.ts'].map(file=>readFile(file,'utf8')));
+  const [host,binding,view,modes]=await Promise.all(['frontend/travel/page.ts','frontend/travel/landing-binding.ts','frontend/travel/TravelLanding.tsx','frontend/travel/modes.ts'].map(file=>readFile(file,'utf8')));
   assert.doesNotMatch(host,/function (initTravelModeCards|getTravelModeFromTarget|updateMapControlsForMode|invalidateTravelMapSoon)|\.travel-mode-card/);
   assert.match(host,/travelLandingView\?\.activate\(mode, options\)/);assert.match(host,/getMode: \(\) => currentTravelMode/);assert.match(host,/setMode: mode => \{ currentTravelMode = mode; travelShell\?\.refresh\(\); \}/);
   assert.match(view,/aria-expanded=\{s\.mode===mode\}/);assert.match(view,/s\.chooseMode/);assert.match(binding,/createTravelModes/);assert.match(modes,/timers\.clear/);assert.match(modes,/removeEventListener\('hashchange'/);
@@ -209,7 +209,7 @@ test('the map engine compatibility extension has no second framework runtime and
 });
 
 test('route geometry coordination is typed and its number/label contents belong to React rather than native HTML builders',async()=>{
-  const [host,engine,route,view,binding]=await Promise.all(['assets/js/travel.js','frontend/travel/map-engine.ts','frontend/travel/route-map.ts','frontend/travel/MapPanels.tsx','frontend/travel/map-panels.ts'].map(file=>readFile(file,'utf8')));
+  const [host,engine,route,view,binding]=await Promise.all(['frontend/travel/page.ts','frontend/travel/map-engine.ts','frontend/travel/route-map.ts','frontend/travel/MapPanels.tsx','frontend/travel/map-panels.ts'].map(file=>readFile(file,'utf8')));
   const start=host.indexOf('function renderActiveRouteOnMap('),end=host.indexOf('function clearActiveRouteMap(');assert.ok(start>=0&&end>start);const adapter=host.slice(start,end);assert.match(adapter,/travelMapExplorer\?\.renderRoute/);assert.doesNotMatch(adapter,/L\.|createElement|textContent|innerHTML|bindTooltip|bindPopup/);assert.doesNotMatch(host,/function createRouteNumberIcon|const tooltip = document\.createElement/);
   assert.match(engine,/api\.routeLayer\?\.clearLayers\(\)/);assert.match(engine,/renderRouteMap/);assert.match(route,/html:host\.badge!/);assert.match(route,/panels\.badge\(city\.id\)/);assert.match(route,/panels\.tooltip\(city\.id\)/);assert.match(view,/portal\(index\+1,target/);assert.match(binding,/badges\.clear\(\)/);
   assert.doesNotMatch(route,/innerHTML|textContent|createElement|dangerouslySetInnerHTML|localStorage|fetch\(|createRoot|setTimeout/);assert.match(route,/maxZoom:7/);assert.match(route,/dashArray:'10 8'/);
@@ -222,20 +222,20 @@ test('route drawing uses the existing map engine extension and root without a se
 });
 
 test('map construction, markers, editor hosts and all delayed focus effects have one typed lifecycle owner instead of native handlers',async()=>{
-  const [host,controller,model,entry]=await Promise.all(['assets/js/travel.js','frontend/travel/map-controller.ts','frontend/travel/map-controller-model.ts','frontend/travel/map-engine-entry.ts'].map(file=>readFile(file,'utf8')));
+  const [host,controller,model,entry]=await Promise.all(['frontend/travel/page.ts','frontend/travel/map-controller.ts','frontend/travel/map-controller-model.ts','frontend/travel/map-engine-entry.ts'].map(file=>readFile(file,'utf8')));
   assert.match(host,/JSGTravelMap\.createController/);assert.match(host,/japanMap = travelMapController\.map/);assert.match(host,/mapMarkers = travelMapController\.cityMarkers/);assert.doesNotMatch(host,/L\.|createElement|textContent|innerHTML|setTimeout|pendingCityPlaceFocus|pendingCustomPlaceFocus|function (createCrowdIndicator|createRating|getCrowdText|saveTripBudgetDraft)/);
   assert.match(controller,/timers\.get\(key\)!==timer/);assert.match(controller,/schedule\('custom',500/);assert.match(controller,/schedule\('city',500/);assert.match(controller,/schedule\('route',400/);assert.match(controller,/observer\.disconnect/);assert.match(controller,/event\.persisted/);assert.match(controller,/map\?\.off\('click',click\)/);assert.match(controller,/view\.closeEditor\(target\)/);
   assert.doesNotMatch(controller,/Marker\.prototype|innerHTML|textContent|localStorage|fetch\(|saveItem|removeItem|createRoot|hydrateRoot/);assert.doesNotMatch(model,/document\.|window\.|fetch\(|localStorage/);assert.match(entry,/createController:createTravelMapController/);
 });
 
 test('the typed calculator route method replaces external select mutation without adding a renderer, runtime or larger engine ceiling',async()=>{
-  const [host,calculator,extension]=await Promise.all(['assets/js/travel.js','frontend/travel/calculator.ts','dist/client/assets/travel-map-engine.js'].map(file=>readFile(file,'utf8')));
+  const [host,calculator,extension]=await Promise.all(['frontend/travel/page.ts','frontend/travel/calculator.ts','dist/client/assets/travel-map-engine.js'].map(file=>readFile(file,'utf8')));
   assert.match(host,/tripCalculatorView\?\.selectRoute\(routeId, true\)/);assert.doesNotMatch(host,/select\.value = routeId|tripRouteSelect\.value = routeId/);assert.match(calculator,/selectRoute\(id,reveal=false\)/);assert.match(calculator,/values\.tripRouteSelect=id/);assert.match(calculator,/if\(!render\(\)\)return false;save\(\)/);
   assert.doesNotMatch(extension,/rendererPackageName|react\.transitional\.element|react-dom-client/);const all=await measureIslands();assert.equal(islandBudgets.travelEngine.bytes,25000);assert.equal(islandBudgets.travelEngine.gzip,10000);assert.ok(all.travelEngine.bytes<=25000);assert.ok(all.travelEngine.gzip<=10000);const {pages}=await measureFrontend();assert.ok(pages.travel.bytes<=478000);assert.ok(pages.travel.gzip<=145000);
 });
 
 test('place record loading and explicit CRUD have one strict typed owner rather than duplicate native persistence',async()=>{
-  const [host,records,entry]=await Promise.all(['assets/js/travel.js','frontend/travel/place-records.ts','frontend/travel/map-engine-entry.ts'].map(file=>readFile(file,'utf8')));
+  const [host,records,entry]=await Promise.all(['frontend/travel/page.ts','frontend/travel/place-records.ts','frontend/travel/map-engine-entry.ts'].map(file=>readFile(file,'utf8')));
   assert.match(host,/JSGTravelMap\.createRecords/);assert.match(host,/const savedPlaceStatuses = travelPlaceRecords\.statuses/);assert.match(host,/const customPlaces = travelPlaceRecords\.places/);
   assert.match(host,/travelPlaceRecords\.setCityStatus/);assert.match(host,/travelPlaceRecords\.create\(coordinates, draft\)/);assert.match(host,/travelPlaceRecords\.setCustomStatus/);assert.match(host,/travelPlaceRecords\.remove\(placeId\)/);
   assert.doesNotMatch(host,/function (readTravelLocal|saveCustomPlaces)|customPlaces\.(push|splice)|savedPlaceStatuses\[|JSON\.parse|JSON\.stringify|itemType: "(?:city|place)"/);
@@ -252,7 +252,7 @@ test('record persistence stays in the existing engine extension without a duplic
 });
 
 test('travel document chrome uses shared typed React header/footer views and retires legacy chrome writers',async()=>{
-  const [host,chrome,view,header,footer,legacy,preferences]=await Promise.all(['assets/js/travel.js','frontend/travel/chrome.ts','frontend/travel/TravelChrome.tsx','frontend/components/SiteHeader.tsx','frontend/components/SiteFooter.tsx','assets/js/site-ui.js','assets/js/script.js'].map(file=>readFile(file,'utf8')));
+  const [host,chrome,view,header,footer,legacy,preferences]=await Promise.all(['frontend/travel/page.ts','frontend/travel/chrome.ts','frontend/travel/TravelChrome.tsx','frontend/components/SiteHeader.tsx','frontend/components/SiteFooter.tsx','assets/js/site-ui.js','assets/js/script.js'].map(file=>readFile(file,'utf8')));
   assert.match(host,/JSGTravelDocument\.mountChrome/);assert.match(chrome,/runtime\.joinTravelTree/);assert.match(chrome,/controller\.stop\(\)/);assert.match(chrome,/observer\.disconnect/);
   assert.match(view,/renderSiteHeader/);assert.match(view,/renderSiteFooter/);assert.match(header,/renderSiteHeader/);assert.match(footer,/renderSiteFooter/);
   assert.match(legacy,/header\?\.hasAttribute\("data-travel-chrome-owned"\)/);assert.equal((preferences.match(/if \(button\.closest\("\[data-travel-chrome-owned\]"\)\) return/g)||[]).length,2);
@@ -272,7 +272,7 @@ test('document compatibility artifact borrows one renderer and does not increase
 });
 
 test('static travel catalogue has one typed data owner and no executable city/place tables in the native host',async()=>{
-  const [host,model,entry,source,built]=await Promise.all(['assets/js/travel.js','frontend/travel/catalogue.ts','frontend/travel/catalogue-entry.ts','travel.html','dist/pages/travel.html'].map(file=>readFile(file,'utf8')));
+  const [host,model,entry,source,built]=await Promise.all(['frontend/travel/page.ts','frontend/travel/catalogue.ts','frontend/travel/catalogue-entry.ts','travel.html','dist/pages/travel.html'].map(file=>readFile(file,'utf8')));
   for(const name of ['cities','routePlaceGuides','cityPlaces','routeCovers','routeVisualCopy','routeCityNames'])assert.match(host,new RegExp(`const ${name} = travelCatalogue\\.${name};`));
   assert.ok(host.indexOf('JSGTravelCatalogue.read')<host.indexOf('JSGTravelMap.createRecords'));
   assert.match(host,/const readyRoutes = JSGGuideCatalog\.routes/);assert.match(host,/const \{ origins: tripFlightOrigins, arrivals: tripArrivalCities \} = JSGTripRates/);
@@ -296,7 +296,7 @@ test('catalogue compatibility decoder and containing HTML remain owner-only for 
 });
 
 test('the main shell owns real JSX parents in the existing root and retires native parent writers',async()=>{
-  const [shell,view,tree,modes,panels,host]=await Promise.all(['frontend/travel/shell.ts','frontend/travel/TravelShell.tsx','frontend/travel/view-tree.tsx','frontend/travel/modes.ts','frontend/travel/map-panels.ts','assets/js/travel.js'].map(file=>readFile(file,'utf8')));
+  const [shell,view,tree,modes,panels,host]=await Promise.all(['frontend/travel/shell.ts','frontend/travel/TravelShell.tsx','frontend/travel/view-tree.tsx','frontend/travel/modes.ts','frontend/travel/map-panels.ts','frontend/travel/page.ts'].map(file=>readFile(file,'utf8')));
   assert.match(view,/<main id="siteMain"/);assert.match(view,/view\.mode==='build'/);assert.match(view,/view\.mode==='routes'/);assert.match(view,/view\.activeRoute/);
   assert.match(shell,/runtime\.joinTravelTree/);assert.match(tree,/scope\.matches\('\[data-travel-page\]'\)/);assert.match(modes,/!root\.hasAttribute\('data-travel-shell'\)/);assert.match(panels,/root\.closest\('\[data-travel-shell\]'\)/);
   assert.match(host,/JSGTravelShell\?\.mount/);assert.match(shell,/controller\.destroy\(\);map\?\.remove\(\)/);assert.match(shell,/map\?\.once\('unload'/);
@@ -313,4 +313,24 @@ test('the no-runtime shell compatibility artifact is consumed once and remains o
   const[{default:request},{createApp}]=await Promise.all([import('supertest'),import('../server/app.js')]);
   const app=createApp({database:{query:async()=>{throw Error('Private shell must not access accounts');}},config:{isProduction:true,trustProxy:0,appOrigin:'http://localhost:3000',sessionDays:30,bcryptRounds:10,verificationHours:24,passwordResetMinutes:30,siteAccess:{mode:'owner-only',ownerEmail:'owner@example.test'}}});
   for(const method of ['get','head']){const response=await request(app)[method]('/react-assets/assets/travel-shell.js').expect(503);assert.match(response.headers['cache-control'],/private, no-store/);}
+});
+
+test('travel production state, data projection, bootstrap and language lifecycle have one strict typed controller rather than a native UI owner',async()=>{
+  const[page,contract,entry,start,native]=await Promise.all(['frontend/travel/page.ts','frontend/travel/page-contract.ts','frontend/travel-main.ts','frontend/travel/page-start.ts','assets/js/travel.js'].map(file=>readFile(file,'utf8')));
+  assert.match(page,/WeakMap<Document,TravelPageController>/);assert.match(page,/previous\.active\(\)\?previous:null/);assert.match(page,/satisfies ReadyRoutesView/);assert.match(page,/satisfies TravelCitiesView/);assert.match(page,/satisfies CustomPlacesView/);
+  assert.match(page,/window\.removeEventListener\('languageChanged',languageChanged\)/);assert.match(page,/if\(!event\.persisted\)destroy\(\)/);assert.match(page,/descriptor&&!descriptor\.configurable/);assert.match(page,/prior\.set\(key,descriptor\)/);
+  assert.match(contract,/TravelPageServices/);assert.match(contract,/readonly records:TravelPlaceRecords/);assert.match(entry,/\.\/travel\/page-start/);assert.doesNotMatch(entry,/import '\.\.\/assets\/js\/travel\.js'/);assert.match(start,/mount\(document\)/);
+  assert.match(native,/window\.JSGTravelPage\.mount\(document\)/);assert.doesNotMatch(native,/\blet\b|function |addEventListener|localStorage|fetch\(|innerHTML|mountReadyRoutes|mountTravelCities|mountCustomPlaces/);
+  assert.doesNotMatch(page+contract,/\bany\b|@ts-ignore|@ts-nocheck|dangerouslySetInnerHTML|innerHTML|location\.reload|createRoot|hydrateRoot/);
+});
+
+test('the page-controller compatibility artifact has no second framework or static data and remains owner-only with unchanged total ceilings',async()=>{
+  const[extension,source,built]=await Promise.all(['dist/client/assets/travel-page-controller.js','travel.html','dist/pages/travel.html'].map(file=>readFile(file,'utf8')));
+  assert.doesNotMatch(extension,/rendererPackageName|react\.transitional\.element|react-dom-client|tokyo-card\.webp|KCP International/);assert.match(extension,/JSGTravelPage/);
+  assert.equal((source.match(/src="\/react-assets\/assets\/travel-page-controller\.js/g)||[]).length,1);assert.doesNotMatch(built,/src="\/react-assets\/assets\/travel-page-controller\.js/);
+  const measured=(await measureIslands()).travelPage;assert.ok(measured.bytes<=16000);assert.ok(measured.gzip<=6000);
+  assert.equal(islandBudgets.travelCurrency.bytes,260000);assert.equal(islandBudgets.travelEngine.gzip,10000);const{pages}=await measureFrontend();assert.ok(pages.travel.bytes<=478000);assert.ok(pages.travel.gzip<=145000);
+  const[{default:request},{createApp}]=await Promise.all([import('supertest'),import('../server/app.js')]);const calls=[];
+  const app=createApp({database:{query:async(...args)=>{calls.push(args);throw Error('Private controller must not query accounts');}},config:{isProduction:true,trustProxy:0,appOrigin:'http://localhost:3000',sessionDays:30,bcryptRounds:10,verificationHours:24,passwordResetMinutes:30,siteAccess:{mode:'owner-only',ownerEmail:'owner@example.test'}}});
+  for(const method of ['get','head']){const response=await request(app)[method]('/react-assets/assets/travel-page-controller.js').expect(503);assert.match(response.headers['cache-control'],/private, no-store/);}assert.deepEqual(calls,[]);
 });

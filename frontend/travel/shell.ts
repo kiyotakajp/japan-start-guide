@@ -53,10 +53,13 @@ export function bindTravelShell(doc:Document,ports:TravelShellPorts,runtime:Trip
   const initial:TravelShellInitial={manual:{value:manual.value,disabled:manual.disabled,readOnly:manual.readOnly},
     budgetDetails:node=>{if(node)node.open=budgetOpen;},manualDetails:node=>{if(node)node.open=manualOpen;}};
   const host=doc.createElement('div');host.dataset.travelPage='';old.before(host);
-  let observer:MutationObserver|null=null;
+  let observer:MutationObserver|null=null,main:HTMLElement|null=null;
   const maps=new Map<TravelMapController,()=>void>();
   const moving=[...controls,...modeNodes,currency,retry,status].map(node=>({node,parent:node.parentNode!,next:node.nextSibling}));
   const owner=runtime.joinTravelTree(host,()=>{
+    // If an external navigation removed our main first, restore that exact node
+    // just for React's unmount. Never rebuild HTML or mutate its owned children.
+    if(main&&host.isConnected&&main.parentNode===null)host.prepend(main);
     bindings.delete(doc);win.removeEventListener('languageChanged',refresh);observer?.disconnect();
     for(const dispose of maps.values())dispose();maps.clear();
   });
@@ -65,6 +68,7 @@ export function bindTravelShell(doc:Document,ports:TravelShellPorts,runtime:Trip
   function paint(){return owner!.render(renderTravelShell(runtime,view!,initial));}
   try{
     if(!paint())throw Error('Travel shell was retired before mounting');
+    main=host.querySelector<HTMLElement>('main#siteMain');
     const nextForm=host.querySelector<HTMLFormElement>('#tripBudgetForm'),modes=host.querySelector<HTMLElement>('.travel-mode-grid');
     const currencyHost=host.querySelector<HTMLElement>('[data-travel-currency-seed]'),retryHost=host.querySelector<HTMLElement>('[data-travel-retry-seed]'),statusHost=host.querySelector<HTMLElement>('[data-travel-status-seed]');
     if(!nextForm||!modes||!currencyHost||!retryHost||!statusHost)throw Error('Travel integration ports are missing');

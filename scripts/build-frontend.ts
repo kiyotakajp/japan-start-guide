@@ -80,6 +80,10 @@ await build({configFile:false,publicDir:false,build:{
   lib:{entry:'frontend/travel/shell-entry.ts',name:'JSGTravelShellModule',formats:['iife'],fileName:()=> 'assets/travel-shell.js'},
 }});
 await writeFile('dist/data/travel-catalogue.json',serializeTravelCatalogue());
+await build({configFile:false,publicDir:false,build:{
+  outDir:'dist/client',emptyOutDir:false,target:'es2022',
+  lib:{entry:'frontend/travel/page-entry.ts',name:'JSGTravelPageModule',formats:['iife'],fileName:()=> 'assets/travel-page-controller.js'},
+}});
 const pageEntries = { home: 'frontend/main.tsx', guide: 'frontend/guide-main.tsx', services: 'frontend/services-main.tsx', videos: 'frontend/videos-main.tsx' };
 function stylesFor(key: string, visited = new Set<string>()): string[] {
   if (visited.has(key)) return [];

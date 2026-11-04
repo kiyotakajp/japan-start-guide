@@ -59,5 +59,6 @@ test('the checked-in compatibility page and every original controller remain; pr
     assert.equal(dom.window.document.querySelectorAll('script[type="module"]').length,1);
   }finally{dom.window.close();}
   assert.match(docker,/COPY scripts\/travel-page\.ts \.\/scripts\/travel-page\.ts/);assert.match(docker,/COPY travel\.html \.\/travel\.html/);
-  assert.match(server,/const reactPages = new Set\(\[[^\]]*"travel.html"/);assert.match(legacy,/window\.activateTravelMode = activateTravelMode/);
+  assert.match(server,/const reactPages = new Set\(\[[^\]]*"travel.html"/);assert.match(legacy,/window\.JSGTravelPage\.mount\(document\)/);
+  assert.doesNotMatch(legacy,/function |addEventListener|localStorage|setTimeout|initJapanMap/);
 });

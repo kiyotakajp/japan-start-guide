@@ -5,6 +5,7 @@ import { JSDOM } from 'jsdom';
 import { runInContext } from 'node:vm';
 import type { MapEngineApi,MapEngineBinding } from '../frontend/travel/map-engine';
 import type { TravelMapController,createTravelMapController } from '../frontend/travel/map-controller';
+import type {TravelPageController} from '../frontend/travel/page-contract';
 
 test('the real production ESM graph boots once with existing drafts, map, translations and native calculator', async t => {
   const html=await readFile(new URL('../dist/pages/travel.html',import.meta.url),'utf8');
@@ -58,6 +59,7 @@ test('the real production ESM graph boots once with existing drafts, map, transl
   await import(url);await new Promise(resolve=>setTimeout(resolve,30));
   const tree=d.querySelector('[data-travel-react-root]');assert.ok(tree);assert.equal(d.querySelectorAll('[data-travel-react-root]').length,1);
   assert.equal((tree as HTMLElement).hidden,false);assert.ok(tree.contains(d.querySelector('main[data-travel-shell]')));
+  const pageApi=scope.JSGTravelPage as {mount:(doc:Document)=>TravelPageController|null},page=pageApi.mount(d);assert.ok(page);assert.equal(pageApi.mount(d),page);assert.equal(page.inspect.mapController,mapController);assert.equal(Object.hasOwn(scope,'selectedCityId'),false);
   const catalogueApi=scope.JSGTravelCatalogue as {read:(doc:Document,routeIds:string[])=>import('../frontend/travel/catalogue').TravelCatalogue};
   const guide=scope.JSGGuideCatalog as {routes:{id:string}[]},routeIds=Array.from(guide.routes,route=>route.id);
   const catalogue=catalogueApi.read(d,routeIds);assert.equal(catalogue.cities.length,10);assert.equal(catalogue.cityPlaces.tokyo!.length,11);
@@ -112,10 +114,12 @@ test('the real production ESM graph boots once with existing drafts, map, transl
   d.querySelector<HTMLAnchorElement>('[data-travel-build-link]')!.click();assert.equal(d.getElementById('buildTripSection')!.classList.contains('hidden-content'),false);
   d.querySelector<HTMLAnchorElement>('.tl-shortcuts a[href="#readyRoutes"]')!.click();assert.equal(d.getElementById('readyRoutes')!.classList.contains('hidden-content'),false);
   const before=calculator.snapshot(),api=scope.JSGTravelView;await import(url);assert.equal(scope.JSGTravelView,api);assert.deepEqual(calculator.snapshot(),before);
+  assert.equal(scope.JSGTravelPage,pageApi);assert.equal(pageApi.mount(d),page);assert.equal(page.calculator,calculator);
   assert.equal(catalogueApi.read(d,routeIds),catalogue);assert.equal(catalogue.routeCityNames.tokyo![2],'東京');
   assert.equal(d.querySelector('[data-travel-react-root]'),tree);assert.equal(d.querySelectorAll('[data-travel-react-root]').length,1);
   assert.equal(w.localStorage.getItem('customJapanPlaces'),saved);assert.equal(requests.filter(path=>path==='/map-assets/geography.json').length,1);assert.deepEqual(errors,[]);
   w.dispatchEvent(new w.PageTransitionEvent('pagehide',{persisted:true}));assert.equal(engine.active(),true);assert.equal(controller!.active(),true);assert.equal(label.textContent,'東京');assert.equal(mapRemovals,0);
   w.dispatchEvent(new w.PageTransitionEvent('pagehide',{persisted:false}));assert.equal(engine.active(),false);assert.equal(controller!.active(),false);assert.equal(Object.keys(controller!.customMarkers).length,0);assert.equal(label.textContent,'');assert.equal(routeBadge.textContent,'');assert.equal(attached.routeLayer!.getLayers().length,0);assert.equal(w.localStorage.getItem('customJapanPlaces'),saved);
   assert.equal(mapRemovals,1);assert.equal(d.querySelectorAll('[data-travel-react-root]').length,0);
+  assert.equal(page.active(),false);assert.equal(pageApi.mount(d),null);assert.equal(calculator.snapshot(),null);assert.equal(page.commands.activateRouteOnMap('golden-10'),false);
 });

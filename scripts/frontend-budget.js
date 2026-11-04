@@ -24,6 +24,7 @@ export const islandBudgets = {
   travelCatalogue: { file: 'assets/travel-catalogue.js', bytes: 6_000, gzip: 2_500 },
   // Page JSX and its initial-control handoff; borrows the one existing renderer.
   travelShell: { file: 'assets/travel-shell.js', bytes: 16_000, gzip: 6_000 },
+  travelPage: { file: 'assets/travel-page-controller.js', bytes: 16_000, gzip: 6_000 },
   travelEngine: { file: 'assets/travel-map-engine.js', bytes: 25_000, gzip: 10_000 },
 };
 
