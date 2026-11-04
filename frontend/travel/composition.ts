@@ -5,13 +5,13 @@ import type {TravelViewOwner} from './view-tree';
 const compositions=new WeakMap<Document,TravelComposition>();
 /** A cache of authored React children, not another root, calculation, store of
  * user choices or copy of markup. The real shell owner performs every paint. */
-export function createTravelComposition(root:HTMLElement,invalidate:()=>boolean,runtime:Pick<TripCalculatorRuntime,'joinTravelTree'>):TravelComposition|null {
+export function createTravelComposition(root:HTMLElement,invalidate:()=>boolean,runtime:Pick<TripCalculatorRuntime,'joinTravelTree'>,seed:Partial<TravelCompositionContent>={}):TravelComposition|null {
   const doc=root.ownerDocument,win=doc.defaultView,previous=compositions.get(doc);
   if(previous)return previous.root===root&&previous.active()?previous:null;
   if(!win||!root.isConnected||!root.matches('[data-travel-page][data-travel-react-root]')||typeof invalidate!=='function')return null;
   const descriptor=Object.getOwnPropertyDescriptor(win,'JSGTravelComposition');
   if(Reflect.get(win,'JSGTravelComposition')!==undefined||descriptor&&!descriptor.configurable)throw Error('A different travel composition is installed');
-  let retired=false,painting=false,snapshot:Readonly<Partial<TravelCompositionContent>>=Object.freeze({});
+  let retired=false,painting=false,snapshot:Readonly<Partial<TravelCompositionContent>>=Object.freeze({...seed});
   const channels=new Map<keyof TravelCompositionContent,TravelViewOwner>();
   const active=()=>!retired&&root.isConnected;
   function paint(){if(!active()||painting)return false;painting=true;try{return invalidate();}finally{painting=false;}}

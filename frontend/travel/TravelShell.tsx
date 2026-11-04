@@ -33,7 +33,7 @@ export function renderTravelShell(React:Pick<TripCalculatorRuntime,'createElemen
       <div className="travel-mode-head">{landing?.content.planning}</div><div className="travel-mode-grid" aria-label={landing?.modeLabel}>{landing?.content.modes}</div>
     </div></section>
     <section className="section trip-budget-section" id="tripBudgetCalculator"><div className="container">
-      <details className="ui-budget-details" id="tripBudgetDetails" data-reveal-anchor="" ref={initial.budgetDetails}>
+      <details className="ui-budget-details" id="tripBudgetDetails" data-reveal-anchor="" ref={initial.budgetDetails} open={initial.budgetOpen}>
         <summary>{icon('tl-budget','tl-icon tl-budget-icon')}<span><strong>{c.uiTripBudget}</strong><small>{c.uiTripBudgetHint}</small></span></summary>
         <div className="trip-budget-layout tb-layout" data-inline-currency="">
           <form className="trip-budget-card tb-panel" id="tripBudgetForm" noValidate>{children.form}</form>
@@ -48,7 +48,7 @@ export function renderTravelShell(React:Pick<TripCalculatorRuntime,'createElemen
               </div>
             </div>
             <div className="tb-exchange"><p id="tripCurrencyStatus" role="status" data-travel-currency-owned={owned}>{parts?.status}</p><span data-travel-retry-seed="">{parts?.retry}</span>
-              <details id="tripManualRate" ref={initial.manualDetails} hidden={currency?.hidden} data-travel-currency-owned={owned}><summary data-travel-currency-owned={owned}>{parts?.['manual-summary']??children.manual?.summary}</summary><label><span id="tripManualLabel" data-travel-currency-owned={owned}>{parts?.['manual-label']??children.manual?.label}</span>
+              <details id="tripManualRate" ref={initial.manualDetails} open={initial.manualOpen} hidden={currency?.hidden} data-travel-currency-owned={owned}><summary data-travel-currency-owned={owned}>{parts?.['manual-summary']??children.manual?.summary}</summary><label><span id="tripManualLabel" data-travel-currency-owned={owned}>{parts?.['manual-label']??children.manual?.label}</span>
                 <input id="tripManualRateInput" type="number" min="0.000000001" max="1000000" step="any" inputMode="decimal"
                   defaultValue={initial.manual.value} disabled={initial.manual.disabled} readOnly={initial.manual.readOnly}
                   aria-invalid={currency?.invalid??children.manual?.invalid} onInput={children.manual?.onInput}/></label><p data-budget-copy="rateHint" data-travel-currency-owned={owned}>{parts?.['manual-hint']??children.manual?.hint}</p>

@@ -2,10 +2,19 @@
 /** @jsx React.createElement */
 import type * as React from 'react';
 import type { CalculatorField } from './calculator-copy';
-import { fixedCalculatorOptions } from './calculator-copy';
+import { fixedCalculatorOptions,calculatorDefaults } from './calculator-copy';
 import type { CalculatorFormState, CalculatorSummaryState, CalculatorPresentation, TripCalculatorRuntime, YenRange } from './calculator';
 import type { BudgetCopyKey } from './budget-copy';
 import type {CurrencyDecoration} from './composition-contract';
+import type {TravelFrameData} from './frame-data';
+
+export type InitialControlFlags=Pick<CalculatorFormState,'disabled'|'readOnly'>;
+/** First hydration frame only; real commands/refs are attached by the controller
+ * before any sibling can cause another form paint. No calculation runs here. */
+export function renderInitialCalculator(React:Pick<TripCalculatorRuntime,'createElement'|'budgetText'>,data:TravelFrameData['calculator'],flags?:InitialControlFlags){
+  const noop=()=>{},state:CalculatorFormState={view:data.view,values:calculatorDefaults,initial:calculatorDefaults,disabled:flags?.disabled??new Set(),readOnly:flags?.readOnly??new Set(),invalidDates:false,invalidPeople:false,edit:noop,action:noop,register:noop};
+  return(currency?:CurrencyDecoration)=>({form:renderTripCalculatorForm(React,state,currency),summary:renderTripCalculatorSummary(React,{...data.summary,view:data.view},currency)});
+}
 
 /** The same authored form is used by the portal adapter and direct/SSR trees.
  * It needs no document, mounting targets, root or second calculator model. */

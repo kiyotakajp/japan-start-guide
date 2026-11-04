@@ -12,6 +12,42 @@ Status: **in progress, not a whole-site rewrite yet** (reviewed 2026-11-04).
 - TypeScript is strict, including unchecked-index and optional-property checks.
   No `@ts-nocheck`, blanket `any`, or HTML-string wrapper counts as a migrated page.
 
+## Production travel SSR/adoption (2026-11-04)
+
+The production build now renders the actual main/form/landing/budget JSX before
+shipping HTML. A bounded, escaped, inert versioned JSON snapshot is produced from
+the authoritative catalogue, rates and copy. `calculator-state.ts` is the single
+live/build-time validation and calculation projection; there is no parallel SSR
+formula. Classic source HTML remains the unchanged diagnostic fallback.
+
+The existing document tree defers its first SSR root until the shell supplies the
+complete matching keyed frame. It calls real `hydrateRoot` once inside the first
+synchronous paint, never an empty render followed by an early root update. Initial
+component factories borrow the same renderer and authored view helpers. Live
+calculator adoption precedes sibling paints; mounted bindings skip seed clearing
+and removal for SSR-owned fields. Manual visibility, locale and saved drafts are
+then handled by their existing owners. Native disclosure state and disabled/
+read-only flags are captured without copying numeric editing buffers.
+
+Malformed or ambiguous snapshots are rejected before root adoption, mutation,
+storage or requests. An SSR owner retired before its first paint preserves the
+untouched server markup. Compiled-controller tests cover early input identity,
+selects/dates/focus, older-draft precedence, denied malformed bootstrap, inert
+strings and shared calculation. The retained native fallback still has its own
+preboot manual `badInput` regression; it is not used for the production SSR path.
+
+Read-only browser verification delayed the actual built ESM response while the
+production-CSP page was already interactive. Native typing produced real `1e-`
+editing buffers in both people and manual-rate inputs (`value === ''`,
+`validity.badInput === true`). Releasing the entry retained those buffers,
+country/arrival selections, open disclosures and focus, with one root and no
+console warnings/errors. JP translation retained both buffers. Correcting the
+inputs restored the real ten-day/three-person calculation and manual conversion;
+EN translation and a full reload retained the saved dates, people and selections.
+No API writes, account changes or test-only browser state injection were used.
+
+This is the enabled production path, not whole-site migration completion.
+
 ## Direct page composition (2026-11-04)
 
 The complete calculated summary is now inline too: yen ranges, validation,

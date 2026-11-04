@@ -1,4 +1,4 @@
-import { createRoot } from 'react-dom/client';
+import { createRoot,hydrateRoot } from 'react-dom/client';
 import { Fragment, createElement } from 'react';
 import type { ReactNode } from 'react';
 import { flushSync } from 'react-dom';
@@ -10,7 +10,7 @@ export interface TravelViewOwner {
 }
 interface TravelTree {
   host: HTMLElement;
-  root: ReturnType<typeof createRoot>;
+  root: ReturnType<typeof createRoot>|null;
   slots: Map<number, ReactNode>;
   next: number;
 }
@@ -26,13 +26,15 @@ export function joinTravelTree(scope: HTMLElement, dispose: () => void): TravelV
   if (!tree) {
     const host = scope.matches('[data-travel-page]') ? scope : doc.createElement('span');
     host.hidden = host !== scope; host.dataset.travelReactRoot = ''; if (host.hidden) doc.body.append(host);
-    tree = { host, root: createRoot(host), slots: new Map(), next: 0 };
+    tree = { host, root: host.dataset.travelSsr==='1'?null:createRoot(host), slots: new Map(), next: 0 };
     trees.set(doc, tree);
   }
-  const key = tree.next++, {host,root,slots} = tree;
+  const shared=tree,key = shared.next++, {host,slots} = shared;
   let retired = false;
   const active = () => !retired && scope.isConnected && host.isConnected;
-  const paint = () => flushSync(() => root.render([...slots.values()]));
+  // Defer SSR adoption until the first owner supplies the complete matching
+  // frame. An early root.render after hydrateRoot would replace native inputs.
+  const paint = () => flushSync(() => {const view=[...slots.values()];if(shared.root)shared.root.render(view);else shared.root=hydrateRoot(host,view);});
   const owner: TravelViewOwner = {
     active,
     render(view) {
@@ -45,8 +47,8 @@ export function joinTravelTree(scope: HTMLElement, dispose: () => void): TravelV
       win.removeEventListener('pagehide', hide);
       try { dispose(); } finally {
         slots.delete(key);
-        if (slots.size) paint();
-        else { flushSync(() => root.unmount()); host.remove(); trees.delete(doc); }
+        if (slots.size) {if(shared.root)paint();}
+        else { const root=shared.root;if(root){flushSync(() => root.unmount());host.remove();}trees.delete(doc); }
       }
     },
   };

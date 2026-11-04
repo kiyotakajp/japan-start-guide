@@ -15,6 +15,14 @@ import type {RouteFilter} from './ready-routes';
 import type {CitySeason} from './cities';
 import type {TravelMode} from './modes';
 import type {Map as LeafletMap,Marker,LayerGroup} from 'leaflet';
+import type {shellCopyKeys} from './shell';
+import type {initialCalculator,initialCurrency} from './calculator-entry';
+import type {initialLanding} from './landing-entry';
+import type {readTripCalculator} from './calculator';
+import type {amountIds} from './calculator-state';
+import type {calculatorFields} from './calculator-copy';
+import type {landingDictionaryKeys} from './landing-copy';
+import type {decodeTravelFrame} from './frame-data';
 
 export type TravelLocalized<T> = Record<Language,T>;
 /** Borrowed catalogue/rates, never a second data owner or calculator. */
@@ -33,10 +41,10 @@ export interface TravelPageServices {
   JSGGuideCatalog:{routes:TravelPageRoute[]};JSGTripRates:TravelPageRates;JSGTripBudget:TripCalculatorPorts['model'];
   JSGTravelCatalogue:{read:typeof readTravelCatalogue};
   JSGTravelView:typeof TravelView;
-  JSGTravelShell?:{mount:(doc:Document,ports:Parameters<typeof bindTravelShell>[1])=>ReturnType<typeof bindTravelShell>};
+  JSGTravelShell?:{mount:(doc:Document,ports:Parameters<typeof bindTravelShell>[1])=>ReturnType<typeof bindTravelShell>;copyKeys:typeof shellCopyKeys};
   JSGTravelDocument:{mountChrome:(doc:Document,ports:Parameters<typeof bindTravelChrome>[1])=>ReturnType<typeof bindTravelChrome>};
-  JSGTripCalculatorView:{copyKeys:typeof calculatorCopyKeys;mount:(root:HTMLElement,packet:unknown,ports:TripCalculatorPorts)=>TripCalculatorBinding|null};
-  JSGTravelLandingView:{mount:(root:HTMLElement,ports?:LandingPorts)=>LandingBinding|null};
+  JSGTripCalculatorView:{copyKeys:typeof calculatorCopyKeys;mount:(root:HTMLElement,packet:unknown,ports:TripCalculatorPorts)=>TripCalculatorBinding|null;initial:typeof initialCalculator;currency:typeof initialCurrency;decode:typeof readTripCalculator;amountIds:typeof amountIds;fields:typeof calculatorFields};
+  JSGTravelLandingView:{mount:(root:HTMLElement,ports?:LandingPorts)=>LandingBinding|null;initial:typeof initialLanding;copyKeys:typeof landingDictionaryKeys;frame:typeof decodeTravelFrame};
   JSGTravelMap:{createRecords:typeof createTravelPlaceRecords;createController:typeof createTravelMapController;attach:typeof attachTravelMap};
   JapanStartAccount?:{saveItem:(item:TravelPlacePayload)=>unknown;removeItem:(kind:'place',id:string)=>unknown};
 }

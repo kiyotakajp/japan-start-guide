@@ -8,13 +8,14 @@ import {currencies} from './budget-currency';
 import type {budgetText,Currency,CurrencyPresentation} from './budget-currency';
 import type {BudgetCopyKey} from './budget-copy';
 import type {Language} from '../lib/i18n';
-import type {CurrencyDecoration} from './composition-contract';
+import type {CurrencyDecoration,CurrencyComposition} from './composition-contract';
 import type {lineSymbols} from './budget-currency';
 
 export interface CurrencyRuntime {
   createElement:typeof React.createElement;createPortal:typeof createPortal;
   joinTravelTree:typeof joinTravelTree;budgetText:typeof budgetText;
 }
+type CurrencyFactories=Pick<CurrencyRuntime,'createElement'|'budgetText'>;
 interface Target {key:string;host:Element}
 export interface CurrencyTargets {
   labels:(Target&{copy:BudgetCopyKey})[];amounts:(Target&{amount:string})[];icons:(Target&{symbol:string})[];
@@ -28,7 +29,7 @@ const Contents=({children}:{children?:React.ReactNode})=>children;
 const currencySymbols=['¥','$','₽','€','₸','₴','£','¥','₩'] as const;
 
 /** Shared authored content; classic entries borrow the existing React runtime. */
-export function renderCurrencyContent(React:CurrencyRuntime,{language,view,defaults}:BudgetCurrencyState){
+export function renderCurrencyContent(React:CurrencyFactories,{language,view,defaults}:BudgetCurrencyState){
   const text=(key:BudgetCopyKey)=>React.budgetText(key,language);
   return {
     currency:<select id="tripCurrencySelect" defaultValue={defaults.currency} disabled={defaults.disabled}>
@@ -43,9 +44,14 @@ export function renderCurrencyContent(React:CurrencyRuntime,{language,view,defau
 export type CurrencyContent=ReturnType<typeof renderCurrencyContent>;
 
 /** Already-calculated presentation only: no request, parsing or cache here. */
-export function renderCurrencyDecoration(React:CurrencyRuntime,state:BudgetCurrencyState,symbols:typeof lineSymbols):CurrencyDecoration{
+export function renderCurrencyDecoration(React:CurrencyFactories,state:BudgetCurrencyState,symbols:typeof lineSymbols):CurrencyDecoration{
   return {hidden:state.view.manualHidden,copy:key=>key==='private'?state.view.draft:React.budgetText(key,state.language),
     amount:id=>state.view.converted[id]??'—',icon:id=><use href={`#${id==='info'?'tb-info':Reflect.get(symbols,id)??''}`}/>};
+}
+
+export function renderCurrencyComposition(React:CurrencyFactories,state:BudgetCurrencyState,symbols:typeof lineSymbols):CurrencyComposition{
+  const parts=renderCurrencyContent(React,state),wrap=(node:typeof parts.currency,root?:string)=>React.createElement('span',{style:{display:'contents'},'data-travel-currency-owned':'','data-travel-currency-root':root},node);
+  return{...renderCurrencyDecoration(React,state,symbols),content:{...parts,currency:wrap(parts.currency,''),retry:wrap(parts.retry)},invalid:state.view.manualInvalid};
 }
 
 /** Only target routing lives here; portal keys remain stable across updates. */

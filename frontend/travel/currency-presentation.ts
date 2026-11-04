@@ -1,4 +1,4 @@
-import {renderBudgetCurrency,renderCurrencyContent,renderCurrencyDecoration} from './CurrencyView';
+import {renderBudgetCurrency,renderCurrencyComposition} from './CurrencyView';
 import {readTravelComposition} from './composition-contract';
 import type {CurrencyTargets} from './CurrencyView';
 import type {PrepareCurrency} from './currency-controller';
@@ -9,7 +9,7 @@ export const prepareCurrency:PrepareCurrency=(setup,runtime,dispose)=>{
   const doc=root.ownerDocument,content=readTravelComposition(doc)?.join('currency',root,dispose),owner=content?.owner??runtime.joinTravelTree(root,dispose);
   if(!owner)return null;
   const holder=(old:HTMLElement)=>{
-    if(content){const host=old.parentElement!;old.remove();return host;}
+    if(content){const host=old.parentElement!;if(!root.closest('[data-travel-ssr="1"]'))old.remove();return host;}
     const host=doc.createElement('span');host.style.display='contents';host.dataset.travelCurrencyOwned='';
     old.before(host);old.remove();return host;
   };
@@ -30,10 +30,7 @@ export const prepareCurrency:PrepareCurrency=(setup,runtime,dispose)=>{
   const active=()=>owner.active()&&root.contains(select);
   return {owner,active,dispose:()=>{delete select.dataset.travelCurrencyRoot;},render(state){
     if(!active())return false;
-    if(content){
-      const parts=renderCurrencyContent(runtime,state),wrap=(node:typeof parts.currency,root?:string)=>runtime.createElement('span',{style:{display:'contents'},'data-travel-currency-owned':'','data-travel-currency-root':root},node);
-      return content.render({...renderCurrencyDecoration(runtime,state,setup.symbols),content:{...parts,currency:wrap(parts.currency,''),retry:wrap(parts.retry)},invalid:state.view.manualInvalid});
-    }
+    if(content)return content.render(renderCurrencyComposition(runtime,state,setup.symbols));
     const amounts:CurrencyTargets['amounts']=[],icons:CurrencyTargets['icons']=[];
     for(const id of setup.amountIds){
       const yen=doc.getElementById(id);if(!yen||!root.contains(yen))continue;

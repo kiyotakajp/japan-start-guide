@@ -6,7 +6,7 @@ import type { Language } from '../lib/i18n';
 import type { calculateTripBudget, tripDateRange, tripDay } from '../route/trip-budget-model';
 import { record, list, text } from './projection';
 import { availableTravelControl } from './controls';
-import { calculatorCopyKeys, calculatorFields, calculatorDefaults, calculatorDraftKey, calculatorValidation, fixedCalculatorOptions } from './calculator-copy';
+import { calculatorCopyKeys, calculatorFields, calculatorDefaults, calculatorDraftKey, fixedCalculatorOptions } from './calculator-copy';
 import type { CalculatorField, CalculatorValues } from './calculator-copy';
 import { renderTripCalculator,renderTripCalculatorForm,renderTripCalculatorSummary } from './TripCalculator';
 import {readTravelComposition} from './composition-contract';
@@ -23,7 +23,7 @@ export interface TripCalculatorPorts {
 }
 export interface TripCalculatorBinding { refresh: (packet: unknown) => boolean; selectRoute:(id:unknown,reveal?:boolean)=>boolean; save: () => boolean; snapshot: () => ReturnType<typeof calculateTripBudget> | null; active: () => boolean; retire: () => void }
 export type YenRange = readonly [number, number] | null;
-const amountIds = ['tripTotalRange','tripFlightRange','tripStayRange','tripFoodRange','tripTransportRange','tripActivitiesRange','tripExtrasRange','tripReserveRange'] as const;
+import {amountIds,calculatorState} from './calculator-state';
 /** Data and commands for the actual form, independent of DOM mounting targets. */
 export interface CalculatorFormState {
   view: TripCalculatorView; values: CalculatorValues; initial: CalculatorValues; disabled: ReadonlySet<CalculatorField>; readOnly: ReadonlySet<CalculatorField>;
@@ -118,11 +118,12 @@ export function bindTripCalculator(root: HTMLElement, raw: unknown, ports: TripC
   };
   const content=readTravelComposition(doc)?.join('calculator',form,dispose),owner=content?.owner??runtime.joinTravelTree(form,dispose);
   if (!owner) return null;
+  const adopted=Boolean(content&&root.closest('[data-travel-ssr="1"]'));
   const active = () => owner.active() && root.isConnected && root.contains(form) && root.contains(statusHost) && root.contains(tipsHost) && root.contains(routeHost) && [...amounts.values()].every(target => root.contains(target));
-  form.dataset.travelCalculatorOwned = ''; form.dataset.summaryRoot = ''; form.replaceChildren();
-  for (const target of [...amounts.values(),tipsHost,routeHost]) { target.replaceChildren(); if(!content)target.dataset.summaryRoot = ''; }
+  form.dataset.travelCalculatorOwned = ''; form.dataset.summaryRoot = '';
+  if(!adopted){form.replaceChildren();for (const target of [...amounts.values(),tipsHost,routeHost]) { target.replaceChildren(); if(!content)target.dataset.summaryRoot = ''; }}
   routeHost.removeAttribute('data-i18n');
-  if(!content){statusHost=doc.createElement('span');statusHost.style.display='contents';oldStatus.before(statusHost);}oldStatus.remove();
+  if(!adopted){if(!content){statusHost=doc.createElement('span');statusHost.style.display='contents';oldStatus.before(statusHost);}oldStatus.remove();}
   const available = (source: HTMLElement) => active() && form.contains(source) && availableTravelControl(source) && !(source instanceof win.HTMLInputElement && source.readOnly);
   function capture() {
     for (const id of calculatorFields) {
@@ -141,23 +142,9 @@ export function bindTripCalculator(root: HTMLElement, raw: unknown, ports: TripC
   }
   function render() {
     if (!active()) return false;
-    const v = view!, c = calculatorValidation(v.language), start = values.tripStartDate, end = values.tripEndDate, people = Number(values.tripTravelers);
-    const partial = Boolean(start) !== Boolean(end), badDate = Boolean(start && end && end < start);
-    const route = v.routes.find(item => item.id === values.tripRouteSelect), routeDays = route?.days ?? 7;
-    const actualDays = start && end ? ports.model.dateRange(start,end) : null, days = start && end ? actualDays ?? 1 : routeDays;
-    const badPeople = values.tripTravelers === '' || !Number.isInteger(people) || people < 1 || people > 8;
-    const outOfRange = days > 60 || Boolean(start && ports.model.day(start) === null || end && ports.model.day(end) === null);
-    const error = outOfRange ? c.range : badDate || badStart || badEnd ? c.dates : partial ? c.partial : badPeople ? c.people : '';
-    const status = error || (!start ? c.example.replaceAll('{days}',String(days)) : routeDays !== days ? c.mismatch.replaceAll('{days}',String(routeDays)).replaceAll('{actual}',String(days)) : '');
-    current = error ? null : ports.model.calculate({days,start,end,travelers:people,routeId:values.tripRouteSelect,country:values.tripOriginCountry,origin:values.tripOriginCity,arrival:values.tripArrivalCity,city:values.tripArrivalCity,housing:values.tripAccommodation,style:values.tripTravelStyle,transport:values.tripTransportMode,reserve:Number(values.tripReserveSelect),extra:0});
-    const range = (key: string): YenRange => { const line = current?.lines.find(item => item.key === key); return line && typeof line.low === 'number' && typeof line.high === 'number' && Number.isFinite(line.low) && Number.isFinite(line.high) && line.low >= 0 && line.high >= line.low ? [line.low,line.high] : null; };
-    const total: YenRange = current && current.totalLow !== null && current.total !== null ? [current.totalLow,current.total] : null;
-    const ranges = {tripTotalRange:total,tripFlightRange:range('flight'),tripStayRange:range('stay'),tripFoodRange:range('food'),tripTransportRange:range('transport'),tripActivitiesRange:range('activities'),tripExtrasRange:range('extras'),tripReserveRange:range('reserve')};
-    const perPerson: YenRange = total ? [Math.round(total[0]/people),Math.round(total[1]/people)] : null;
-    const perDay: YenRange = perPerson ? [Math.round(perPerson[0]/Math.max(days,1)),Math.round(perPerson[1]/Math.max(days,1))] : null;
+    const projection=calculatorState(view!,values,ports.model,badStart,badEnd);current=projection.calculation;
     form!.dataset.draftStatus = draftStatus ?? '';
-    const presentation:CalculatorPresentation={view:v,values:{...values},initial,disabled,readOnly,invalidDates:badDate||partial||badStart||badEnd||outOfRange,invalidPeople:badPeople,status,error:Boolean(error),ranges,perPerson,perDay,
-      routeText:error?'':`${route?.label ?? v.copy.tripRouteCustom} · ${days} ${v.copy.tripDaysUnit} · ${people} ${v.copy.tripPeopleUnit}`,tips:!error,form:form!,amounts,statusHost,routeHost:routeHost!,tipsHost:tipsHost!,edit,action,
+    const presentation:CalculatorPresentation={...projection.summary,values:{...values},initial,disabled,readOnly,invalidDates:projection.invalidDates,invalidPeople:projection.invalidPeople,form:form!,amounts,statusHost,routeHost:routeHost!,tipsHost:tipsHost!,edit,action,
       register(id,control) { if (control) controls.set(id,control); else controls.delete(id); }};
     if(content){if(!content.render(currency=>({form:renderTripCalculatorForm(runtime,presentation,currency),summary:renderTripCalculatorSummary(runtime,presentation,currency)})))return false;}
     else owner!.render(renderTripCalculator(runtime,presentation));

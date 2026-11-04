@@ -4,6 +4,7 @@ import type {TravelMapController} from './map-controller';
 import {calculatorFields} from './calculator-copy';
 import {renderTravelShell} from './TravelShell';
 import type {TravelComposition} from './composition-contract';
+import type {InitialTravelFrame} from './initial-frame';
 
 export const shellCopyKeys=['uiTripBudget','uiTripBudgetHint','tripSummaryLabel','tripSummaryFlight','tripSummaryStay','tripSummaryFood','tripSummaryTransport',
   'tripSummaryActivities','tripSummaryExtras','tripSummaryReserve','tripSummaryNote','mapTitle','mapText','legendVisited','legendWant','legendFavorite',
@@ -13,8 +14,9 @@ export interface TravelShellView {language:Language;mode:''|'build'|'routes';act
 export interface TravelShellInitial {
   manual:{value:string;disabled:boolean;readOnly:boolean};
   budgetDetails:(node:HTMLDetailsElement|null)=>void;manualDetails:(node:HTMLDetailsElement|null)=>void;
+  budgetOpen?:boolean;manualOpen?:boolean;
 }
-export interface TravelShellPorts {language:()=>unknown;translate:(key:CopyKey)=>unknown;state:()=>unknown;compose?:(root:HTMLElement,invalidate:()=>boolean)=>TravelComposition|null}
+export interface TravelShellPorts {language:()=>unknown;translate:(key:CopyKey)=>unknown;state:()=>unknown;compose?:(root:HTMLElement,invalidate:()=>boolean)=>TravelComposition|null;initial?:InitialTravelFrame}
 export interface TravelShellBinding {active:()=>boolean;refresh:()=>boolean;manageMap:(controller:TravelMapController,released?:()=>void)=>boolean;retire:()=>void}
 const bindings=new WeakMap<Document,TravelShellBinding>();
 
@@ -24,7 +26,8 @@ const bindings=new WeakMap<Document,TravelShellBinding>();
 export function bindTravelShell(doc:Document,ports:TravelShellPorts,runtime:TripCalculatorRuntime):TravelShellBinding|null {
   const previous=bindings.get(doc);if(previous)return previous.active()&&previous.refresh()?previous:null;
   const win=doc.defaultView,old=doc.querySelector<HTMLElement>('main#siteMain.tl-landing');
-  if(!win||!doc.body||!old||old.hasAttribute('data-travel-shell')||doc.querySelector('[data-travel-react-root]')||!ports||
+  const adopted=Boolean(old&&ports?.initial?.root===old.parentElement&&old.parentElement?.dataset.travelSsr==='1');
+  if(!win||!doc.body||!old||!adopted&&(old.hasAttribute('data-travel-shell')||doc.querySelector('[data-travel-react-root]'))||!ports||
     [ports.language,ports.translate,ports.state].some(value=>typeof value!=='function')||ports.compose!==undefined&&typeof ports.compose!=='function')return null;
   function read():TravelShellView|null{
     try{
@@ -37,13 +40,13 @@ export function bindTravelShell(doc:Document,ports:TravelShellPorts,runtime:Trip
       return{language,mode:value.mode,activeRoute:value.activeRoute,copy};
     }catch{return null;}
   }
-  let view=read();if(!view)return null;
+  let view=adopted?ports.initial!.view:read();if(!view)return null;
   const find=<T extends HTMLElement>(id:string,kind:{new(...args:never[]):T}):T|null=>{
     const matches=old.querySelectorAll(`[id="${id}"]`),node=matches[0];return matches.length===1&&node instanceof kind?node:null;
   };
   const form=find('tripBudgetForm',win.HTMLFormElement),budgetDetails=find('tripBudgetDetails',win.HTMLDetailsElement),manualDetails=find('tripManualRate',win.HTMLDetailsElement);
   const currency=find('tripCurrencySelect',win.HTMLSelectElement),manual=find('tripManualRateInput',win.HTMLInputElement),retry=find('tripCurrencyRetry',win.HTMLButtonElement),status=find('tripBudgetStatus',win.HTMLParagraphElement);
-  if(!form||!budgetDetails||!manualDetails||!currency||!manual||!retry||!status||manual.validity.badInput||old.closest('[hidden],[inert]')||form.closest('[hidden],[inert]'))return null;
+  if(!form||!budgetDetails||!manualDetails||!currency||!manual||!retry||!status||!adopted&&manual.validity.badInput||old.closest('[hidden],[inert]')||form.closest('[hidden],[inert]'))return null;
   const controls:HTMLElement[]=[];
   for(const id of calculatorFields){const node=doc.getElementById(id);if(!(node instanceof win.HTMLInputElement||node instanceof win.HTMLSelectElement)||!form.contains(node))return null;controls.push(node);}
   const modeNodes=old.querySelectorAll<HTMLButtonElement>('.travel-mode-grid > button');
@@ -51,9 +54,9 @@ export function bindTravelShell(doc:Document,ports:TravelShellPorts,runtime:Trip
   const focus=doc.activeElement,focusId=focus instanceof win.HTMLElement&&old.contains(focus)?focus.id:null;
   const focusMode=Array.from(modeNodes).find(node=>node===focus)?.dataset.travelTarget;
   const budgetOpen=budgetDetails.open,manualOpen=manualDetails.open;
-  const initial:TravelShellInitial={manual:{value:manual.value,disabled:manual.disabled,readOnly:manual.readOnly},
+  const initial:TravelShellInitial={manual:{value:adopted?'':manual.value,disabled:manual.disabled,readOnly:manual.readOnly},...(adopted?{budgetOpen,manualOpen}:{}),
     budgetDetails:node=>{if(node)node.open=budgetOpen;},manualDetails:node=>{if(node)node.open=manualOpen;}};
-  const host=doc.createElement('div');host.dataset.travelPage='';old.before(host);
+  const host=adopted?ports.initial!.root:doc.createElement('div');if(!adopted){host.dataset.travelPage='';old.before(host);}
   let observer:MutationObserver|null=null,main:HTMLElement|null=null,composition:TravelComposition|null=null,disposed=false;
   const maps=new Map<TravelMapController,()=>void>();
   const moving=[...controls,...modeNodes,currency,retry,status].map(node=>({node,parent:node.parentNode!,next:node.nextSibling}));
@@ -65,7 +68,7 @@ export function bindTravelShell(doc:Document,ports:TravelShellPorts,runtime:Trip
     bindings.delete(doc);win.removeEventListener('languageChanged',refresh);observer?.disconnect();
     try{composition?.retire();}finally{for(const dispose of maps.values())dispose();maps.clear();}
   });
-  if(!owner){host.remove();return null;}
+  if(!owner){if(!adopted)host.remove();return null;}
   const active=()=>owner.active()&&host.querySelector('main#siteMain')?.hasAttribute('data-travel-shell')===true;
   function paint(){const content=composition?.read(),calculator=content?.calculator;return owner!.render(renderTravelShell(runtime,view!,initial,{...(typeof calculator==='function'?calculator(content?.currency):{form:calculator}),landing:content?.landing,account:content?.account,currency:content?.currency}));}
   try{
@@ -77,15 +80,14 @@ export function bindTravelShell(doc:Document,ports:TravelShellPorts,runtime:Trip
     if(!nextForm||!modes||!currencyHost||!retryHost||!statusHost)throw Error('Travel integration ports are missing');
     // These nodes belong to the unowned fallback, never to another React tree.
     // Their consumers synchronously replace them with the existing JSX controls.
-    nextForm.append(...controls);if(form.dataset.draftStatus!==undefined)nextForm.dataset.draftStatus=form.dataset.draftStatus;
-    modes.append(...modeNodes);currencyHost.append(currency);retryHost.append(retry);statusHost.append(status);
-    old.remove();
+    if(!adopted){nextForm.append(...controls);if(form.dataset.draftStatus!==undefined)nextForm.dataset.draftStatus=form.dataset.draftStatus;
+      modes.append(...modeNodes);currencyHost.append(currency);retryHost.append(retry);statusHost.append(status);old.remove();}
     const focused=focusId?Array.from(host.querySelectorAll<HTMLElement>('[id]')).find(node=>node.id===focusId):focusMode?Array.from(host.querySelectorAll<HTMLElement>('[data-travel-target]')).find(node=>node.dataset.travelTarget===focusMode):null;
     focused?.focus({preventScroll:true});
   }catch{
     // Restore original controls, not reconstructed values, if a handoff fails.
-    for(const {node,parent,next} of moving.reverse())parent.insertBefore(node,next?.parentNode===parent?next:null);
-    if(!old.isConnected)host.before(old);owner.retire();return null;
+    if(!adopted){for(const {node,parent,next} of moving.reverse())parent.insertBefore(node,next?.parentNode===parent?next:null);if(!old.isConnected)host.before(old);}
+    owner.retire();return null;
   }
   function refresh(){if(!active())return false;const next=read();if(!next)return false;view=next;return paint();}
   const binding:TravelShellBinding={active,refresh,

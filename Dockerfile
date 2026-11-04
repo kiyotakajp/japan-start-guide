@@ -17,6 +17,7 @@ COPY test/helpers ./test/helpers
 COPY scripts/build-frontend.ts ./scripts/build-frontend.ts
 COPY scripts/map-catalog.ts ./scripts/map-catalog.ts
 COPY scripts/travel-page.ts ./scripts/travel-page.ts
+COPY scripts/travel-initial.ts ./scripts/travel-initial.ts
 COPY scripts/visitor-compat.ts ./scripts/visitor-compat.ts
 COPY scripts/preferences-compat.ts ./scripts/preferences-compat.ts
 COPY travel.html ./travel.html

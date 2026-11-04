@@ -5,8 +5,14 @@ import type * as React from 'react';
 import type { TripCalculatorRuntime } from './calculator';
 import type { LandingState,LandingPresentation } from './landing-binding';
 import { landingCopy } from './landing-copy';
+import type {TravelFrameData} from './frame-data';
 
 const Contents=({children}:{children?:React.ReactNode})=>children;
+
+export function renderInitialLanding(React:Pick<TripCalculatorRuntime,'createElement'>,data:TravelFrameData['landing'],modeFlags?:LandingState['modeFlags']){
+  const noop=()=>{},state:LandingState={...data,mode:'',posterFallback:false,modeFlags:modeFlags??{build:{disabled:false,hidden:false,inert:false},routes:{disabled:false,hidden:false,inert:false}},posterRef:noop,posterCheck:noop,modeRef:noop,chooseMode:noop,activate:noop};
+  return{content:renderTravelLandingContent(React,state),modeLabel:data.dictionary.travelPlannerAria,shortcutsLabel:landingCopy.shortcuts[0]};
+}
 
 /** Complete authored section children for both direct/SSR and portal trees. */
 export function renderTravelLandingContent(React:Pick<TripCalculatorRuntime,'createElement'>,s:LandingState) {

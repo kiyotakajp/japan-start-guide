@@ -5,8 +5,10 @@ import {readFile} from 'node:fs/promises';
 import {JSDOM} from 'jsdom';
 import type {TravelPageController,TravelPageWindow} from '../frontend/travel/page-contract';
 import type {Language} from '../frontend/lib/i18n';
+import {composeTravelPage} from '../scripts/travel-page';
 
 const html=await readFile(new URL('../dist/pages/travel.html',import.meta.url),'utf8');
+const nativeHTML=composeTravelPage(await readFile(new URL('../travel.html',import.meta.url),'utf8'),{entry:'assets/fixture.js',styles:[],preloads:[]});
 const files=['server/owner-map/assets/leaflet.js','assets/js/script.js','assets/js/guide-catalog.js','assets/js/trip-rates.js',
   'dist/client/assets/planning-models.js','assets/js/trip-budget.js','assets/js/trip-plan.js','dist/client/assets/travel-view.js',
   'dist/client/assets/travel-panels.js','dist/client/assets/travel-map-engine.js','dist/client/assets/trip-calculator-view.js',
@@ -16,11 +18,11 @@ const scripts=await Promise.all(files.map(file=>readFile(new URL('../'+file,impo
 const geography=JSON.parse(await readFile(new URL('../server/owner-map/assets/geography.json',import.meta.url),'utf8')) as unknown;
 const tick=()=>new Promise<void>(resolve=>setTimeout(resolve,30));
 interface Options {
-  query?:string;leaflet?:boolean;defer?:boolean;pending?:boolean;
+  query?:string;leaflet?:boolean;defer?:boolean;pending?:boolean;native?:boolean;
   setup?:(window:TravelPageWindow)=>void;
 }
 async function fixture(t:TestContext,options:Options={}){
-  const dom=new JSDOM(html,{url:'https://example.test/travel.html'+(options.query??''),runScripts:'outside-only',pretendToBeVisual:true});
+  const dom=new JSDOM(options.native?nativeHTML:html,{url:'https://example.test/travel.html'+(options.query??''),runScripts:'outside-only',pretendToBeVisual:true});
   const w=dom.window as unknown as TravelPageWindow,d=w.document,errors:unknown[]=[],requests:string[]=[],writes:unknown[]=[];
   let page:TravelPageController|null=null,release:((response:Response)=>void)|null=null;
   t.after(()=>{page?.destroy();dom.window.close();assert.deepEqual(errors,[],errors.map(error=>error instanceof Error?error.stack:String(error)).join('\n'));});
@@ -52,8 +54,9 @@ async function fixture(t:TestContext,options:Options={}){
 }
 
 test('typed page registration has no boot side effects; mounting is idempotent and borrows every canonical provider',async t=>{
-  const f=await fixture(t,{defer:true});assert.equal(f.d.querySelector('[data-travel-react-root]'),null);assert.deepEqual(f.requests,[]);assert.deepEqual(f.writes,[]);
+  const f=await fixture(t,{defer:true}),serverRoot=f.d.querySelector('[data-travel-react-root]'),serverInput=f.d.getElementById('tripTravelers');assert.ok(serverRoot?.hasAttribute('data-travel-ssr'));assert.equal(Reflect.has(f.w,'JSGTravelComposition'),false);assert.deepEqual(f.requests,[]);assert.deepEqual(f.writes,[]);
   assert.equal(Object.isFrozen(f.api),true);const page=f.mount();assert.ok(page);assert.equal(f.api.mount(f.d),page);
+  assert.equal(f.d.querySelector('[data-travel-react-root]'),serverRoot);assert.equal(f.d.getElementById('tripTravelers'),serverInput);
   assert.equal(page.inspect.readyRoutes,f.w.JSGGuideCatalog.routes);
   assert.equal(page.inspect.catalogue,f.w.JSGTravelCatalogue.read(f.d,page.inspect.readyRoutes.map(route=>route.id)));
   assert.equal(page.inspect.records.places,page.inspect.records.places);assert.equal(page.inspect.mapMarkers,page.inspect.mapController!.cityMarkers);
@@ -64,8 +67,8 @@ test('typed page registration has no boot side effects; mounting is idempotent a
 });
 
 test('mounting another document is rejected without changing either page or reading another storage',async t=>{
-  const f=await fixture(t),foreign=new JSDOM(html);t.after(()=>foreign.window.close());
-  assert.equal(f.api.mount(foreign.window.document),null);assert.equal(foreign.window.document.querySelector('[data-travel-react-root]'),null);
+  const f=await fixture(t),foreign=new JSDOM(html),foreignRoot=foreign.window.document.querySelector('[data-travel-react-root]');t.after(()=>foreign.window.close());
+  assert.equal(f.api.mount(foreign.window.document),null);assert.equal(foreign.window.document.querySelector('[data-travel-react-root]'),foreignRoot);
   assert.equal(f.api.mount(f.d),f.page);assert.deepEqual(f.writes,[]);
 });
 
@@ -125,9 +128,9 @@ test('full teardown restores original global descriptors but never overwrites a 
 test('a locked global refuses bootstrap atomically, retaining source controls and raw stored data',async t=>{
   const prior=()=>false;
   const f=await fixture(t,{defer:true,setup:w=>{Object.defineProperty(w,'selectCity',{configurable:false,value:prior});}});
-  const form=f.d.getElementById('tripBudgetForm'),stored=f.w.localStorage.getItem('customJapanPlaces');
+  const form=f.d.getElementById('tripBudgetForm'),stored=f.w.localStorage.getItem('customJapanPlaces'),serverRoot=f.d.querySelector('[data-travel-react-root]');
   assert.equal(f.mount(),null);assert.equal(f.w.selectCity,prior);assert.equal(Object.hasOwn(f.w,'setPlaceStatus'),false);
-  assert.equal(f.d.getElementById('tripBudgetForm'),form);assert.equal(f.d.querySelector('[data-travel-react-root]'),null);assert.equal(f.requests.length,0);
+  assert.equal(f.d.getElementById('tripBudgetForm'),form);assert.equal(f.d.querySelector('[data-travel-react-root]'),serverRoot);assert.equal(f.requests.length,0);
   assert.equal(f.w.localStorage.getItem('customJapanPlaces'),stored);assert.deepEqual(f.writes,[]);
 });
 
@@ -151,7 +154,7 @@ test('without Leaflet the same typed bootstrap keeps React routes, cities, budge
 });
 
 test('unrepresentable preboot manual-rate input keeps the safe fallback and still has a typed controller and complete teardown',async t=>{
-  const f=await fixture(t,{defer:true});const input=f.d.getElementById('tripManualRateInput') as HTMLInputElement;
+  const f=await fixture(t,{defer:true,native:true});const input=f.d.getElementById('tripManualRateInput') as HTMLInputElement;
   Object.defineProperty(input,'validity',{configurable:true,value:{badInput:true}});
   const page=f.mount()!;assert.ok(page);assert.equal(f.d.querySelector('[data-travel-shell]'),null);assert.equal(f.d.getElementById('tripManualRateInput'),input);
   assert.ok(page.inspect.japanMap);assert.equal(f.d.querySelectorAll('[data-route-card]').length,14);

@@ -16,6 +16,7 @@ import {isPlaceStatus} from './custom-places';
 import type {TravelMode} from './modes';
 import type {StoredTravelPlace} from './place-records';
 import {createTravelComposition} from './composition';
+import {readInitialTravelFrame} from './initial-frame';
 import type {PlaceCoordinates,CustomPlaceDraft,CustomPlacesView} from './custom-places';
 const pages=new WeakMap<Document,TravelPageController>();
 /** Single state/bootstrap/lifecycle owner. All visible rendering is delegated to
@@ -23,6 +24,8 @@ const pages=new WeakMap<Document,TravelPageController>();
 export function mountTravelPage(document:Document,window:TravelPageWindow):TravelPageController|null {
   const previous=pages.get(document);if(previous)return previous.active()?previous:null;
   if(window.document!==document||!document.body||!document.querySelector('main#siteMain.tl-landing'))return null;
+  const initialFrame=readInitialTravelFrame(document,window);
+  if(document.querySelector('[data-travel-ssr]')&&!initialFrame)return null;
   const {JSGGuideCatalog,JSGTripRates,JSGTripBudget}=window;
   let disposed=false,main:HTMLElement|null=null;
   const travelCatalogue = window.JSGTravelCatalogue.read(document, JSGGuideCatalog.routes.map(route => route.id));
@@ -451,8 +454,11 @@ export function mountTravelPage(document:Document,window:TravelPageWindow):Trave
 
   travelShell = window.JSGTravelShell?.mount(document, {
       language: getLang, translate: t, state: () => ({ mode: currentTravelMode, activeRoute: Boolean(activeRouteId) }),
-      compose:(root,invalidate)=>createTravelComposition(root,invalidate,window.JSGTravelView)
+      ...(initialFrame?{initial:initialFrame}:{}),compose:(root,invalidate)=>createTravelComposition(root,invalidate,window.JSGTravelView,initialFrame?.seed)
   }) || null;
+  if(initialFrame&&!travelShell){destroy();return null;}
+  // Adopt native inputs before a sibling repaint can restore server defaults.
+  if(initialFrame)initTripBudgetCalculator();
   window.JSGTravelDocument.mountChrome(document, {
       language: getLang, translate: t,
       setLanguage: language => window.appI18n.changeLanguage(language),
@@ -460,9 +466,10 @@ export function mountTravelPage(document:Document,window:TravelPageWindow):Trave
   });
   initTravelLanding();
   renderReadyRoutes();
-  initTripBudgetCalculator();
+  if(!initialFrame)initTripBudgetCalculator();
   renderTravelCities();
   initJapanMap();
+  if(initialFrame)travelShell?.refresh();
 
   // A recommendation opens the actual catalogue itinerary, not the generic list.
   const recommendedRoute = getRouteById(new window.URLSearchParams(window.location.search).get("route"));

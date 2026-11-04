@@ -10,6 +10,7 @@ import { messages } from '../frontend/content/messages';
 import { MapApp } from '../frontend/map/MapApp';
 import { buildMapCatalog } from './map-catalog';
 import { composeTravelPage,serializeTravelCatalogue } from './travel-page';
+import {createTravelFrameData,prerenderTravelFrame} from './travel-initial';
 import {verifyVisitorCompatibility} from './visitor-compat';
 import {verifyPreferencesCompatibility} from './preferences-compat';
 
@@ -111,7 +112,7 @@ const travelEntry = manifest['frontend/travel-main.ts'];
 if (!travelEntry?.isEntry) throw Error('React travel entrypoint is missing');
 await writeFile('dist/pages/travel.html', composeTravelPage(await readFile('travel.html', 'utf8'), {
   entry: travelEntry.file, styles: stylesFor('frontend/travel-main.ts'), preloads: preloadsFor('frontend/travel-main.ts'),
-}));
+},prerenderTravelFrame(await createTravelFrameData())));
 for (const name of Object.keys(pageConfig)) {
   if (!isPage(name)) throw new Error('Invalid page');
   const config = pageConfig[name];

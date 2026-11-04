@@ -61,7 +61,7 @@ export function bindTravelLanding(root:HTMLElement,ports:LandingPorts|undefined,
   function posterCheck(node:HTMLImageElement,error:boolean){
     if(active() && node===poster && hosts.video.contains(node) && !posterFallback && (error || node.naturalWidth>0 && node.naturalWidth<=120)){posterFallback=true;paint();}
   }
-  for(const host of targets){host.replaceChildren();host.dataset.summaryRoot='';}
+  for(const host of targets){if(!content||!root.closest('[data-travel-ssr="1"]'))host.replaceChildren();host.dataset.summaryRoot='';}
   hosts.modes.removeAttribute('data-i18n-aria-label');
   paint();
   const image=poster as HTMLImageElement|null;if(image?.complete)posterCheck(image,!image.naturalWidth);

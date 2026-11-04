@@ -1,6 +1,7 @@
 import {catalogueElementId,decodeTravelCatalogue} from '../frontend/travel/catalogue';
 import {travelCatalogueData} from '../frontend/travel/catalogue-data';
 import type {TravelCatalogue} from '../frontend/travel/catalogue';
+import type {TravelPrerender} from './travel-initial';
 // The checked-in HTML remains the compatibility fixture; production uses the shared ESM entry.
 export const travelEntryScripts = [
   '/react-assets/assets/travel-shell.js',
@@ -30,7 +31,7 @@ function asset(file: string, extension: string): string {
   if (!/^assets\/[A-Za-z0-9_./-]+$/.test(file) || file.includes('..') || !file.endsWith(extension)) throw Error('Invalid travel asset');
   return `/react-assets/${file}`;
 }
-export function composeTravelPage(source: string, assets: TravelPageAssets): string {
+export function composeTravelPage(source: string, assets: TravelPageAssets,initial?:TravelPrerender): string {
   if (source.includes('id="travelReactEntry"') || source.split('</head>').length !== 2) throw Error('Invalid travel source document');
   const module = `<script type="module" id="travelReactEntry" src="${asset(assets.entry, '.js')}"></script>`;
   const consumed = new Set<string>(); let placed = false;
@@ -44,5 +45,10 @@ export function composeTravelPage(source: string, assets: TravelPageAssets): str
   if (consumed.size !== travelEntryScripts.length) throw Error('Missing travel boot dependency');
   const links = [...new Set(assets.styles)].map(file => `<link rel="stylesheet" href="${asset(file, '.css')}">`)
     .concat([...new Set(assets.preloads)].map(file => `<link rel="modulepreload" href="${asset(file, '.js')}">`));
-  return embedTravelCatalogue(html.replace('</head>', `${links.join('\n')}\n</head>`),serializeTravelCatalogue());
+  let result=embedTravelCatalogue(html.replace('</head>', `${links.join('\n')}\n</head>`),serializeTravelCatalogue());
+  if(initial){
+    if(result.split('<main ').length!==2||result.split('</main>').length!==2||initial.markup.split('<main ').length!==2||initial.markup.split('</main>').length!==2||/<script\b/i.test(initial.markup)||/[<>&\u2028\u2029]/.test(initial.json)||initial.json.length>65536)throw Error('Invalid travel prerender');
+    result=result.replace(/<main\b[\s\S]*?<\/main>/,()=>`<div data-travel-page="" data-travel-react-root="" data-travel-ssr="1">${initial.markup}</div><script type="application/json" id="travelInitialData">${initial.json}</script>`);
+  }
+  return result;
 }
