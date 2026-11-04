@@ -1,12 +1,13 @@
-import { createContext, useContext, useLayoutEffect, useState } from 'react';
+import { createContext, useContext, useLayoutEffect, useState, useSyncExternalStore } from 'react';
 import type { PropsWithChildren } from 'react';
 import { messages } from '../content/messages';
-import { readStorage, writeStorage } from './storage';
+import {sitePreferences,serverPreferences} from './preferences';
+import type {Language,Theme} from './preferences';
+export {isLanguage} from './preferences';
+export type {Language} from './preferences';
 
-export type Language = 'ru' | 'en' | 'jp';
 export type MessageKey = keyof typeof messages.ru;
 export type Translate = (key: MessageKey) => string;
-type Theme = 'light' | 'dark';
 interface Preferences {
   language: Language;
   theme: Theme;
@@ -15,48 +16,26 @@ interface Preferences {
   t: Translate;
 }
 
-export function isLanguage(value: unknown): value is Language {
-  return value === 'ru' || value === 'en' || value === 'jp';
-}
-
 const Context = createContext<Preferences | null>(null);
+const emptySubscribe=()=>()=>{},serverSnapshot=()=>serverPreferences;
 
 export function PreferencesProvider({ children }: PropsWithChildren) {
   // Match prerendered HTML, then restore before paint. The head bootstrap keeps
   // non-Russian preferences behind a localized status until this commit is ready.
-  const [language, updateLanguage] = useState<Language>('ru');
-  const [theme, updateTheme] = useState<Theme>('light');
+  const [store]=useState(()=>typeof window==='undefined'?null:sitePreferences(window));
+  const {language,theme}=useSyncExternalStore(store?.subscribe??emptySubscribe,store?.snapshot??serverSnapshot,serverSnapshot);
   const [restored, setRestored] = useState(false);
   useLayoutEffect(() => {
-    const restore = () => {
-      const value = readStorage('siteLanguage');
-      updateLanguage(isLanguage(value) ? value : 'ru');
-      const savedTheme = readStorage('siteTheme') === 'dark' ? 'dark' : 'light';
-      updateTheme(savedTheme);
-      document.documentElement.dataset.theme = savedTheme;
-      setRestored(true);
-    };
-    restore();
-    const storage = (event: StorageEvent) => {
-      if (event.key === null || event.key === 'siteLanguage' || event.key === 'siteTheme') restore();
-    };
-    window.addEventListener('storage', storage);
-    window.addEventListener('pageshow', restore);
-    return () => { window.removeEventListener('storage', storage); window.removeEventListener('pageshow', restore); };
-  }, []);
+    store?.restore();setRestored(true);
+  }, [store]);
   useLayoutEffect(() => {
-    document.documentElement.lang = language === 'jp' ? 'ja' : language;
     if (restored) window.dispatchEvent(new window.CustomEvent('jsg:language-ready', { detail: { language } }));
   }, [language, restored]);
   const setLanguage = (next: Language) => {
-    updateLanguage(next);
-    writeStorage('siteLanguage', next);
+    store?.setLanguage(next);
   };
   const toggleTheme = () => {
-    const next = theme === 'dark' ? 'light' : 'dark';
-    updateTheme(next);
-    document.documentElement.dataset.theme = next;
-    writeStorage('siteTheme', next);
+    store?.toggleTheme();
   };
   const t: Translate = key => messages[language][key];
   return <Context value={{ language, theme, setLanguage, toggleTheme, t }}>{children}</Context>;

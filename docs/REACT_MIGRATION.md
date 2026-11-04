@@ -12,6 +12,38 @@ Status: **in progress, not a whole-site rewrite yet** (reviewed 2026-11-04).
 - TypeScript is strict, including unchecked-index and optional-property checks.
   No `@ts-nocheck`, blanket `any`, or HTML-string wrapper counts as a migrated page.
 
+## Shared language/theme ownership (2026-11-04)
+
+`frontend/lib/preferences.ts` now owns one document-scoped language/theme service.
+The React provider subscribes with `useSyncExternalStore`; classic compatibility
+pages borrow the same service through a checked window namespace, including when
+the two entries were compiled separately. There is no parallel React preference
+store, duplicate storage listener or stale render closure for rapid theme actions.
+Only `siteLanguage` and `siteTheme` are written. Denied storage leaves in-memory
+choices usable; relevant storage/pageshow events restore real local preferences.
+Full navigation retires writers/listeners; bfcache keeps the owner. SSR retains
+the original Russian/light hydration snapshot, restores before readiness and
+continues to use the existing localized first-paint gate for saved EN/JP choices.
+
+`frontend/preferences/legacy-copy.ts` preserves all 894 original keys per language,
+including the final overrides that previously appeared after startup. Identical
+React-page strings reference `content/messages.ts`; differing page formulations
+remain explicit variants. Legacy pages receive mutable per-document clones for
+their existing feature-specific extensions, never the authored base. Plain text
+and attribute translation exclude React roots and React-owned travel chrome.
+
+The old `/assets/js/script.js` is now a generated mirror of the typed preference
+entry, with build-time byte-parity verification and an explicit Docker input.
+The compatibility artifact is capped at 210 kB raw / 60 kB gzip, below the old
+script's 234944 raw / 61189 gzip. No previous page/renderer/engine cap increases.
+Regenerate with `node --import tsx scripts/preferences-compat.ts`, then update
+the mirror from its artifact and exported header before running the full build.
+
+Legacy navigation/project-card/startup-translation adapters still serve unowned
+fallback markup on not-yet-migrated pages. They are not counted as React UI or as
+whole-site completion. Travel's unrepresentable native-number fallback likewise
+remains explicit; replacing source names alone is not a completion criterion.
+
 ## Shared visitor tools and React currency dialog (2026-11-04)
 
 `frontend/visitor/` is the single authored owner of the existing RU/EN/JP copy,
