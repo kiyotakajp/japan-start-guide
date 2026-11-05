@@ -4,11 +4,13 @@ import { readFile } from "node:fs/promises";
 import { JSDOM } from "jsdom";
 
 const source = await readFile(new URL("../assets/js/account-sync.js", import.meta.url), "utf8");
+const renderer = await readFile(new URL('../dist/client/assets/route-languages.js', import.meta.url), 'utf8');
 function fixture(t, query) {
     const dom = new JSDOM("<html><body></body></html>", { url: "https://guide.example/", runScripts: "outside-only" });
     t.after(() => dom.window.close());
     const w = dom.window;
     w.fetch = async (path, options) => path === "/api/auth/me" ? { ok: true, json: async () => ({ csrfToken: "test-csrf" }) } : query(path, options);
+    w.eval(renderer);
     w.eval(source);
     return w;
 }

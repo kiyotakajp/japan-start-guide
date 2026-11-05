@@ -162,6 +162,21 @@ export function studyChoicePlan(lang: Language) {
 }
 const roots = new WeakMap<Element, Root>();
 const rootCleanup = new WeakMap<Element, () => void>();
+import { createElement } from 'react';
+import { renderAccountLimitNotice } from '../account/AccountLimitNotice';
+import type { AccountLimitCopy } from '../account/sync-copy';
+export function mountAccountLimitNotice(host: HTMLElement, copy: AccountLimitCopy, close: () => void) {
+  let retired = false, revision = 0;
+  const update = (value: AccountLimitCopy) => {
+    if (retired || !host.isConnected) return;
+    const current = ++revision;
+    render(host, renderAccountLimitNotice({ createElement }, value, () => {
+      if (!retired && current === revision && host.isConnected) close();
+    }, current));
+  };
+  update(copy);
+  return { update, retire() { if (!retired) { retired = true; unmount(host); } } };
+}
 export function mountQuestionnaireContent(form: HTMLFormElement, value: unknown, actions: QuestionnaireContentActions) {
   return mountContent(form, value, actions, { render, cleanup: (host, retire) => { rootCleanup.set(host, retire); } });
 }

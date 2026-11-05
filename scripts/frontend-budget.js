@@ -13,6 +13,8 @@ export const gzipBudgets = { home: 112_000, services: 108_000, guide: 300_000, m
 // Below the replaced classic boot chain: 478,087 raw / 145,029 gzip bytes, measured before migration.
 export const rawBudgets = { travel: 478_000 };
 export const islandBudgets = {
+  // Frozen original account-sync source; the notice borrows the page renderer.
+  accountSync: { file: 'assets/account-sync-compat.js', bytes: 5_317, gzip: 2_023 },
   // Exact replaced native trip planner footprint at ecf0703; no extra renderer.
   tripPlan: { file: 'assets/trip-plan-compat.js', bytes: 34_710, gzip: 11_993 },
   // Exact replaced native work-plan footprint at dd3c690. One borrowed renderer.

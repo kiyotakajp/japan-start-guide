@@ -8,4 +8,5 @@ export { composeMapPanels } from './travel/custom-places-binding';
 export { joinTravelTree } from './travel/view-tree';
 export { createElement } from 'react';
 export { createPortal } from 'react-dom';
+export { mountAccountLimitNotice } from './account/limit-travel-binding';
 export { budgetText } from './travel/budget-currency';

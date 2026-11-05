@@ -1,0 +1,6702 @@
+{
+  "source": "ecf07036b6d212a4cf2f0c07da3246a6389783d2",
+  "sourceSha256": "aa52b2c0801834a618e07ceda9f4a96c96100cdd545cb37025b6d006fd48efa0",
+  "footprint": {
+    "bytes": 5317,
+    "gzip": 2023
+  },
+  "api": {
+    "keys": [
+      "ready",
+      "findPersonalRoute",
+      "loadPersonalRoute",
+      "saveConfirmedTrip",
+      "saveItem",
+      "saveChecklistItems",
+      "removeItem"
+    ],
+    "frozen": true,
+    "arities": {
+      "findPersonalRoute": 1,
+      "loadPersonalRoute": 1,
+      "saveConfirmedTrip": 2,
+      "saveItem": 1,
+      "saveChecklistItems": 1,
+      "removeItem": 2
+    }
+  },
+  "cases": [
+    {
+      "language": "ru",
+      "auth": "ok",
+      "outcome": "success",
+      "method": "saveItem",
+      "ready": true,
+      "result": true,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        },
+        {
+          "path": "/api/saved-items",
+          "options": {
+            "method": "POST",
+            "body": "{\"itemType\":\"route\",\"itemKey\":\"personal:travel\",\"title\":\"Synthetic trip\",\"metadata\":{\"answers\":{\"goal\":\"travel\"}}}",
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json",
+              "Content-Type": "application/json",
+              "X-CSRF-Token": "synthetic-only"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "ru",
+      "auth": "ok",
+      "outcome": "success",
+      "method": "saveChecklistItems",
+      "ready": true,
+      "result": true,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        },
+        {
+          "path": "/api/checklist-items/import",
+          "options": {
+            "method": "POST",
+            "body": "{\"items\":[{\"title\":\"Synthetic preparation\",\"completed\":false}]}",
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json",
+              "Content-Type": "application/json",
+              "X-CSRF-Token": "synthetic-only"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "ru",
+      "auth": "ok",
+      "outcome": "success",
+      "method": "removeItem",
+      "ready": true,
+      "result": true,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        },
+        {
+          "path": "/api/saved-items?itemType=route&itemKey=personal%3Atravel+%2F+%3F",
+          "options": {
+            "method": "DELETE",
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json",
+              "Content-Type": "application/json",
+              "X-CSRF-Token": "synthetic-only"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "ru",
+      "auth": "ok",
+      "outcome": "success",
+      "method": "saveConfirmedTrip",
+      "ready": true,
+      "result": {
+        "ok": true,
+        "code": "OTHER"
+      },
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        },
+        {
+          "path": "/api/saved-items",
+          "options": {
+            "method": "POST",
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json",
+              "Content-Type": "application/json",
+              "X-CSRF-Token": "synthetic-only"
+            },
+            "body": "{\"itemType\":\"route\",\"itemKey\":\"personal:travel\",\"title\":\"Synthetic trip\",\"metadata\":{\"answers\":{\"goal\":\"travel\"}},\"expectedRoute\":{\"id\":\"synthetic-route\",\"itemType\":\"route\",\"itemKey\":\"personal:travel\",\"title\":\"Synthetic trip\",\"metadata\":{\"answers\":{\"goal\":\"travel\"}}}}"
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "ru",
+      "auth": "ok",
+      "outcome": "limit",
+      "method": "saveItem",
+      "ready": true,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        },
+        {
+          "path": "/api/saved-items",
+          "options": {
+            "method": "POST",
+            "body": "{\"itemType\":\"route\",\"itemKey\":\"personal:travel\",\"title\":\"Synthetic trip\",\"metadata\":{\"answers\":{\"goal\":\"travel\"}}}",
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json",
+              "Content-Type": "application/json",
+              "X-CSRF-Token": "synthetic-only"
+            }
+          }
+        }
+      ],
+      "notice": "19655267e4ba553febf84d94a6d21fd2ccc9b85ac3b693ee83ca55da9e7d932c"
+    },
+    {
+      "language": "ru",
+      "auth": "ok",
+      "outcome": "limit",
+      "method": "saveChecklistItems",
+      "ready": true,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        },
+        {
+          "path": "/api/checklist-items/import",
+          "options": {
+            "method": "POST",
+            "body": "{\"items\":[{\"title\":\"Synthetic preparation\",\"completed\":false}]}",
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json",
+              "Content-Type": "application/json",
+              "X-CSRF-Token": "synthetic-only"
+            }
+          }
+        }
+      ],
+      "notice": "19655267e4ba553febf84d94a6d21fd2ccc9b85ac3b693ee83ca55da9e7d932c"
+    },
+    {
+      "language": "ru",
+      "auth": "ok",
+      "outcome": "limit",
+      "method": "removeItem",
+      "ready": true,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        },
+        {
+          "path": "/api/saved-items?itemType=route&itemKey=personal%3Atravel+%2F+%3F",
+          "options": {
+            "method": "DELETE",
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json",
+              "Content-Type": "application/json",
+              "X-CSRF-Token": "synthetic-only"
+            }
+          }
+        }
+      ],
+      "notice": "19655267e4ba553febf84d94a6d21fd2ccc9b85ac3b693ee83ca55da9e7d932c"
+    },
+    {
+      "language": "ru",
+      "auth": "ok",
+      "outcome": "limit",
+      "method": "saveConfirmedTrip",
+      "ready": true,
+      "result": {
+        "ok": false,
+        "code": "SAVED_LIMIT_REACHED"
+      },
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        },
+        {
+          "path": "/api/saved-items",
+          "options": {
+            "method": "POST",
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json",
+              "Content-Type": "application/json",
+              "X-CSRF-Token": "synthetic-only"
+            },
+            "body": "{\"itemType\":\"route\",\"itemKey\":\"personal:travel\",\"title\":\"Synthetic trip\",\"metadata\":{\"answers\":{\"goal\":\"travel\"}},\"expectedRoute\":{\"id\":\"synthetic-route\",\"itemType\":\"route\",\"itemKey\":\"personal:travel\",\"title\":\"Synthetic trip\",\"metadata\":{\"answers\":{\"goal\":\"travel\"}}}}"
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "ru",
+      "auth": "ok",
+      "outcome": "conflict",
+      "method": "saveItem",
+      "ready": true,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        },
+        {
+          "path": "/api/saved-items",
+          "options": {
+            "method": "POST",
+            "body": "{\"itemType\":\"route\",\"itemKey\":\"personal:travel\",\"title\":\"Synthetic trip\",\"metadata\":{\"answers\":{\"goal\":\"travel\"}}}",
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json",
+              "Content-Type": "application/json",
+              "X-CSRF-Token": "synthetic-only"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "ru",
+      "auth": "ok",
+      "outcome": "conflict",
+      "method": "saveChecklistItems",
+      "ready": true,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        },
+        {
+          "path": "/api/checklist-items/import",
+          "options": {
+            "method": "POST",
+            "body": "{\"items\":[{\"title\":\"Synthetic preparation\",\"completed\":false}]}",
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json",
+              "Content-Type": "application/json",
+              "X-CSRF-Token": "synthetic-only"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "ru",
+      "auth": "ok",
+      "outcome": "conflict",
+      "method": "removeItem",
+      "ready": true,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        },
+        {
+          "path": "/api/saved-items?itemType=route&itemKey=personal%3Atravel+%2F+%3F",
+          "options": {
+            "method": "DELETE",
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json",
+              "Content-Type": "application/json",
+              "X-CSRF-Token": "synthetic-only"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "ru",
+      "auth": "ok",
+      "outcome": "conflict",
+      "method": "saveConfirmedTrip",
+      "ready": true,
+      "result": {
+        "ok": false,
+        "code": "SAVED_ROUTE_CONFLICT"
+      },
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        },
+        {
+          "path": "/api/saved-items",
+          "options": {
+            "method": "POST",
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json",
+              "Content-Type": "application/json",
+              "X-CSRF-Token": "synthetic-only"
+            },
+            "body": "{\"itemType\":\"route\",\"itemKey\":\"personal:travel\",\"title\":\"Synthetic trip\",\"metadata\":{\"answers\":{\"goal\":\"travel\"}},\"expectedRoute\":{\"id\":\"synthetic-route\",\"itemType\":\"route\",\"itemKey\":\"personal:travel\",\"title\":\"Synthetic trip\",\"metadata\":{\"answers\":{\"goal\":\"travel\"}}}}"
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "ru",
+      "auth": "ok",
+      "outcome": "bad-json",
+      "method": "saveItem",
+      "ready": true,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        },
+        {
+          "path": "/api/saved-items",
+          "options": {
+            "method": "POST",
+            "body": "{\"itemType\":\"route\",\"itemKey\":\"personal:travel\",\"title\":\"Synthetic trip\",\"metadata\":{\"answers\":{\"goal\":\"travel\"}}}",
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json",
+              "Content-Type": "application/json",
+              "X-CSRF-Token": "synthetic-only"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "ru",
+      "auth": "ok",
+      "outcome": "bad-json",
+      "method": "saveChecklistItems",
+      "ready": true,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        },
+        {
+          "path": "/api/checklist-items/import",
+          "options": {
+            "method": "POST",
+            "body": "{\"items\":[{\"title\":\"Synthetic preparation\",\"completed\":false}]}",
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json",
+              "Content-Type": "application/json",
+              "X-CSRF-Token": "synthetic-only"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "ru",
+      "auth": "ok",
+      "outcome": "bad-json",
+      "method": "removeItem",
+      "ready": true,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        },
+        {
+          "path": "/api/saved-items?itemType=route&itemKey=personal%3Atravel+%2F+%3F",
+          "options": {
+            "method": "DELETE",
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json",
+              "Content-Type": "application/json",
+              "X-CSRF-Token": "synthetic-only"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "ru",
+      "auth": "ok",
+      "outcome": "bad-json",
+      "method": "saveConfirmedTrip",
+      "ready": true,
+      "result": {
+        "ok": false,
+        "code": ""
+      },
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        },
+        {
+          "path": "/api/saved-items",
+          "options": {
+            "method": "POST",
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json",
+              "Content-Type": "application/json",
+              "X-CSRF-Token": "synthetic-only"
+            },
+            "body": "{\"itemType\":\"route\",\"itemKey\":\"personal:travel\",\"title\":\"Synthetic trip\",\"metadata\":{\"answers\":{\"goal\":\"travel\"}},\"expectedRoute\":{\"id\":\"synthetic-route\",\"itemType\":\"route\",\"itemKey\":\"personal:travel\",\"title\":\"Synthetic trip\",\"metadata\":{\"answers\":{\"goal\":\"travel\"}}}}"
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "ru",
+      "auth": "ok",
+      "outcome": "network",
+      "method": "saveItem",
+      "ready": true,
+      "result": {
+        "throws": "Synthetic write offline"
+      },
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        },
+        {
+          "path": "/api/saved-items",
+          "options": {
+            "method": "POST",
+            "body": "{\"itemType\":\"route\",\"itemKey\":\"personal:travel\",\"title\":\"Synthetic trip\",\"metadata\":{\"answers\":{\"goal\":\"travel\"}}}",
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json",
+              "Content-Type": "application/json",
+              "X-CSRF-Token": "synthetic-only"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "ru",
+      "auth": "ok",
+      "outcome": "network",
+      "method": "saveChecklistItems",
+      "ready": true,
+      "result": {
+        "throws": "Synthetic write offline"
+      },
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        },
+        {
+          "path": "/api/checklist-items/import",
+          "options": {
+            "method": "POST",
+            "body": "{\"items\":[{\"title\":\"Synthetic preparation\",\"completed\":false}]}",
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json",
+              "Content-Type": "application/json",
+              "X-CSRF-Token": "synthetic-only"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "ru",
+      "auth": "ok",
+      "outcome": "network",
+      "method": "removeItem",
+      "ready": true,
+      "result": {
+        "throws": "Synthetic write offline"
+      },
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        },
+        {
+          "path": "/api/saved-items?itemType=route&itemKey=personal%3Atravel+%2F+%3F",
+          "options": {
+            "method": "DELETE",
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json",
+              "Content-Type": "application/json",
+              "X-CSRF-Token": "synthetic-only"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "ru",
+      "auth": "ok",
+      "outcome": "network",
+      "method": "saveConfirmedTrip",
+      "ready": true,
+      "result": {
+        "throws": "Synthetic write offline"
+      },
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        },
+        {
+          "path": "/api/saved-items",
+          "options": {
+            "method": "POST",
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json",
+              "Content-Type": "application/json",
+              "X-CSRF-Token": "synthetic-only"
+            },
+            "body": "{\"itemType\":\"route\",\"itemKey\":\"personal:travel\",\"title\":\"Synthetic trip\",\"metadata\":{\"answers\":{\"goal\":\"travel\"}},\"expectedRoute\":{\"id\":\"synthetic-route\",\"itemType\":\"route\",\"itemKey\":\"personal:travel\",\"title\":\"Synthetic trip\",\"metadata\":{\"answers\":{\"goal\":\"travel\"}}}}"
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "ru",
+      "auth": "denied",
+      "outcome": "success",
+      "method": "saveItem",
+      "ready": false,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "ru",
+      "auth": "denied",
+      "outcome": "success",
+      "method": "saveChecklistItems",
+      "ready": false,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "ru",
+      "auth": "denied",
+      "outcome": "success",
+      "method": "removeItem",
+      "ready": false,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "ru",
+      "auth": "denied",
+      "outcome": "success",
+      "method": "saveConfirmedTrip",
+      "ready": false,
+      "result": {
+        "ok": false,
+        "code": "AUTH_REQUIRED"
+      },
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "ru",
+      "auth": "denied",
+      "outcome": "limit",
+      "method": "saveItem",
+      "ready": false,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "ru",
+      "auth": "denied",
+      "outcome": "limit",
+      "method": "saveChecklistItems",
+      "ready": false,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "ru",
+      "auth": "denied",
+      "outcome": "limit",
+      "method": "removeItem",
+      "ready": false,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "ru",
+      "auth": "denied",
+      "outcome": "limit",
+      "method": "saveConfirmedTrip",
+      "ready": false,
+      "result": {
+        "ok": false,
+        "code": "AUTH_REQUIRED"
+      },
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "ru",
+      "auth": "denied",
+      "outcome": "conflict",
+      "method": "saveItem",
+      "ready": false,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "ru",
+      "auth": "denied",
+      "outcome": "conflict",
+      "method": "saveChecklistItems",
+      "ready": false,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "ru",
+      "auth": "denied",
+      "outcome": "conflict",
+      "method": "removeItem",
+      "ready": false,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "ru",
+      "auth": "denied",
+      "outcome": "conflict",
+      "method": "saveConfirmedTrip",
+      "ready": false,
+      "result": {
+        "ok": false,
+        "code": "AUTH_REQUIRED"
+      },
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "ru",
+      "auth": "denied",
+      "outcome": "bad-json",
+      "method": "saveItem",
+      "ready": false,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "ru",
+      "auth": "denied",
+      "outcome": "bad-json",
+      "method": "saveChecklistItems",
+      "ready": false,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "ru",
+      "auth": "denied",
+      "outcome": "bad-json",
+      "method": "removeItem",
+      "ready": false,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "ru",
+      "auth": "denied",
+      "outcome": "bad-json",
+      "method": "saveConfirmedTrip",
+      "ready": false,
+      "result": {
+        "ok": false,
+        "code": "AUTH_REQUIRED"
+      },
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "ru",
+      "auth": "denied",
+      "outcome": "network",
+      "method": "saveItem",
+      "ready": false,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "ru",
+      "auth": "denied",
+      "outcome": "network",
+      "method": "saveChecklistItems",
+      "ready": false,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "ru",
+      "auth": "denied",
+      "outcome": "network",
+      "method": "removeItem",
+      "ready": false,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "ru",
+      "auth": "denied",
+      "outcome": "network",
+      "method": "saveConfirmedTrip",
+      "ready": false,
+      "result": {
+        "ok": false,
+        "code": "AUTH_REQUIRED"
+      },
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "ru",
+      "auth": "empty",
+      "outcome": "success",
+      "method": "saveItem",
+      "ready": false,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "ru",
+      "auth": "empty",
+      "outcome": "success",
+      "method": "saveChecklistItems",
+      "ready": false,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "ru",
+      "auth": "empty",
+      "outcome": "success",
+      "method": "removeItem",
+      "ready": false,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "ru",
+      "auth": "empty",
+      "outcome": "success",
+      "method": "saveConfirmedTrip",
+      "ready": false,
+      "result": {
+        "ok": false,
+        "code": "AUTH_REQUIRED"
+      },
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "ru",
+      "auth": "empty",
+      "outcome": "limit",
+      "method": "saveItem",
+      "ready": false,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "ru",
+      "auth": "empty",
+      "outcome": "limit",
+      "method": "saveChecklistItems",
+      "ready": false,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "ru",
+      "auth": "empty",
+      "outcome": "limit",
+      "method": "removeItem",
+      "ready": false,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "ru",
+      "auth": "empty",
+      "outcome": "limit",
+      "method": "saveConfirmedTrip",
+      "ready": false,
+      "result": {
+        "ok": false,
+        "code": "AUTH_REQUIRED"
+      },
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "ru",
+      "auth": "empty",
+      "outcome": "conflict",
+      "method": "saveItem",
+      "ready": false,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "ru",
+      "auth": "empty",
+      "outcome": "conflict",
+      "method": "saveChecklistItems",
+      "ready": false,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "ru",
+      "auth": "empty",
+      "outcome": "conflict",
+      "method": "removeItem",
+      "ready": false,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "ru",
+      "auth": "empty",
+      "outcome": "conflict",
+      "method": "saveConfirmedTrip",
+      "ready": false,
+      "result": {
+        "ok": false,
+        "code": "AUTH_REQUIRED"
+      },
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "ru",
+      "auth": "empty",
+      "outcome": "bad-json",
+      "method": "saveItem",
+      "ready": false,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "ru",
+      "auth": "empty",
+      "outcome": "bad-json",
+      "method": "saveChecklistItems",
+      "ready": false,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "ru",
+      "auth": "empty",
+      "outcome": "bad-json",
+      "method": "removeItem",
+      "ready": false,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "ru",
+      "auth": "empty",
+      "outcome": "bad-json",
+      "method": "saveConfirmedTrip",
+      "ready": false,
+      "result": {
+        "ok": false,
+        "code": "AUTH_REQUIRED"
+      },
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "ru",
+      "auth": "empty",
+      "outcome": "network",
+      "method": "saveItem",
+      "ready": false,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "ru",
+      "auth": "empty",
+      "outcome": "network",
+      "method": "saveChecklistItems",
+      "ready": false,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "ru",
+      "auth": "empty",
+      "outcome": "network",
+      "method": "removeItem",
+      "ready": false,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "ru",
+      "auth": "empty",
+      "outcome": "network",
+      "method": "saveConfirmedTrip",
+      "ready": false,
+      "result": {
+        "ok": false,
+        "code": "AUTH_REQUIRED"
+      },
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "ru",
+      "auth": "network",
+      "outcome": "success",
+      "method": "saveItem",
+      "ready": false,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "ru",
+      "auth": "network",
+      "outcome": "success",
+      "method": "saveChecklistItems",
+      "ready": false,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "ru",
+      "auth": "network",
+      "outcome": "success",
+      "method": "removeItem",
+      "ready": false,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "ru",
+      "auth": "network",
+      "outcome": "success",
+      "method": "saveConfirmedTrip",
+      "ready": false,
+      "result": {
+        "ok": false,
+        "code": "AUTH_REQUIRED"
+      },
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "ru",
+      "auth": "network",
+      "outcome": "limit",
+      "method": "saveItem",
+      "ready": false,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "ru",
+      "auth": "network",
+      "outcome": "limit",
+      "method": "saveChecklistItems",
+      "ready": false,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "ru",
+      "auth": "network",
+      "outcome": "limit",
+      "method": "removeItem",
+      "ready": false,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "ru",
+      "auth": "network",
+      "outcome": "limit",
+      "method": "saveConfirmedTrip",
+      "ready": false,
+      "result": {
+        "ok": false,
+        "code": "AUTH_REQUIRED"
+      },
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "ru",
+      "auth": "network",
+      "outcome": "conflict",
+      "method": "saveItem",
+      "ready": false,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "ru",
+      "auth": "network",
+      "outcome": "conflict",
+      "method": "saveChecklistItems",
+      "ready": false,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "ru",
+      "auth": "network",
+      "outcome": "conflict",
+      "method": "removeItem",
+      "ready": false,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "ru",
+      "auth": "network",
+      "outcome": "conflict",
+      "method": "saveConfirmedTrip",
+      "ready": false,
+      "result": {
+        "ok": false,
+        "code": "AUTH_REQUIRED"
+      },
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "ru",
+      "auth": "network",
+      "outcome": "bad-json",
+      "method": "saveItem",
+      "ready": false,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "ru",
+      "auth": "network",
+      "outcome": "bad-json",
+      "method": "saveChecklistItems",
+      "ready": false,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "ru",
+      "auth": "network",
+      "outcome": "bad-json",
+      "method": "removeItem",
+      "ready": false,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "ru",
+      "auth": "network",
+      "outcome": "bad-json",
+      "method": "saveConfirmedTrip",
+      "ready": false,
+      "result": {
+        "ok": false,
+        "code": "AUTH_REQUIRED"
+      },
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "ru",
+      "auth": "network",
+      "outcome": "network",
+      "method": "saveItem",
+      "ready": false,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "ru",
+      "auth": "network",
+      "outcome": "network",
+      "method": "saveChecklistItems",
+      "ready": false,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "ru",
+      "auth": "network",
+      "outcome": "network",
+      "method": "removeItem",
+      "ready": false,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "ru",
+      "auth": "network",
+      "outcome": "network",
+      "method": "saveConfirmedTrip",
+      "ready": false,
+      "result": {
+        "ok": false,
+        "code": "AUTH_REQUIRED"
+      },
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "en",
+      "auth": "ok",
+      "outcome": "success",
+      "method": "saveItem",
+      "ready": true,
+      "result": true,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        },
+        {
+          "path": "/api/saved-items",
+          "options": {
+            "method": "POST",
+            "body": "{\"itemType\":\"route\",\"itemKey\":\"personal:travel\",\"title\":\"Synthetic trip\",\"metadata\":{\"answers\":{\"goal\":\"travel\"}}}",
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json",
+              "Content-Type": "application/json",
+              "X-CSRF-Token": "synthetic-only"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "en",
+      "auth": "ok",
+      "outcome": "success",
+      "method": "saveChecklistItems",
+      "ready": true,
+      "result": true,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        },
+        {
+          "path": "/api/checklist-items/import",
+          "options": {
+            "method": "POST",
+            "body": "{\"items\":[{\"title\":\"Synthetic preparation\",\"completed\":false}]}",
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json",
+              "Content-Type": "application/json",
+              "X-CSRF-Token": "synthetic-only"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "en",
+      "auth": "ok",
+      "outcome": "success",
+      "method": "removeItem",
+      "ready": true,
+      "result": true,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        },
+        {
+          "path": "/api/saved-items?itemType=route&itemKey=personal%3Atravel+%2F+%3F",
+          "options": {
+            "method": "DELETE",
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json",
+              "Content-Type": "application/json",
+              "X-CSRF-Token": "synthetic-only"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "en",
+      "auth": "ok",
+      "outcome": "success",
+      "method": "saveConfirmedTrip",
+      "ready": true,
+      "result": {
+        "ok": true,
+        "code": "OTHER"
+      },
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        },
+        {
+          "path": "/api/saved-items",
+          "options": {
+            "method": "POST",
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json",
+              "Content-Type": "application/json",
+              "X-CSRF-Token": "synthetic-only"
+            },
+            "body": "{\"itemType\":\"route\",\"itemKey\":\"personal:travel\",\"title\":\"Synthetic trip\",\"metadata\":{\"answers\":{\"goal\":\"travel\"}},\"expectedRoute\":{\"id\":\"synthetic-route\",\"itemType\":\"route\",\"itemKey\":\"personal:travel\",\"title\":\"Synthetic trip\",\"metadata\":{\"answers\":{\"goal\":\"travel\"}}}}"
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "en",
+      "auth": "ok",
+      "outcome": "limit",
+      "method": "saveItem",
+      "ready": true,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        },
+        {
+          "path": "/api/saved-items",
+          "options": {
+            "method": "POST",
+            "body": "{\"itemType\":\"route\",\"itemKey\":\"personal:travel\",\"title\":\"Synthetic trip\",\"metadata\":{\"answers\":{\"goal\":\"travel\"}}}",
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json",
+              "Content-Type": "application/json",
+              "X-CSRF-Token": "synthetic-only"
+            }
+          }
+        }
+      ],
+      "notice": "a15412e2a5f9f234b260364a28b805e0d0547b406a351b063bce8f9ab7f2a06c"
+    },
+    {
+      "language": "en",
+      "auth": "ok",
+      "outcome": "limit",
+      "method": "saveChecklistItems",
+      "ready": true,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        },
+        {
+          "path": "/api/checklist-items/import",
+          "options": {
+            "method": "POST",
+            "body": "{\"items\":[{\"title\":\"Synthetic preparation\",\"completed\":false}]}",
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json",
+              "Content-Type": "application/json",
+              "X-CSRF-Token": "synthetic-only"
+            }
+          }
+        }
+      ],
+      "notice": "a15412e2a5f9f234b260364a28b805e0d0547b406a351b063bce8f9ab7f2a06c"
+    },
+    {
+      "language": "en",
+      "auth": "ok",
+      "outcome": "limit",
+      "method": "removeItem",
+      "ready": true,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        },
+        {
+          "path": "/api/saved-items?itemType=route&itemKey=personal%3Atravel+%2F+%3F",
+          "options": {
+            "method": "DELETE",
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json",
+              "Content-Type": "application/json",
+              "X-CSRF-Token": "synthetic-only"
+            }
+          }
+        }
+      ],
+      "notice": "a15412e2a5f9f234b260364a28b805e0d0547b406a351b063bce8f9ab7f2a06c"
+    },
+    {
+      "language": "en",
+      "auth": "ok",
+      "outcome": "limit",
+      "method": "saveConfirmedTrip",
+      "ready": true,
+      "result": {
+        "ok": false,
+        "code": "SAVED_LIMIT_REACHED"
+      },
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        },
+        {
+          "path": "/api/saved-items",
+          "options": {
+            "method": "POST",
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json",
+              "Content-Type": "application/json",
+              "X-CSRF-Token": "synthetic-only"
+            },
+            "body": "{\"itemType\":\"route\",\"itemKey\":\"personal:travel\",\"title\":\"Synthetic trip\",\"metadata\":{\"answers\":{\"goal\":\"travel\"}},\"expectedRoute\":{\"id\":\"synthetic-route\",\"itemType\":\"route\",\"itemKey\":\"personal:travel\",\"title\":\"Synthetic trip\",\"metadata\":{\"answers\":{\"goal\":\"travel\"}}}}"
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "en",
+      "auth": "ok",
+      "outcome": "conflict",
+      "method": "saveItem",
+      "ready": true,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        },
+        {
+          "path": "/api/saved-items",
+          "options": {
+            "method": "POST",
+            "body": "{\"itemType\":\"route\",\"itemKey\":\"personal:travel\",\"title\":\"Synthetic trip\",\"metadata\":{\"answers\":{\"goal\":\"travel\"}}}",
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json",
+              "Content-Type": "application/json",
+              "X-CSRF-Token": "synthetic-only"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "en",
+      "auth": "ok",
+      "outcome": "conflict",
+      "method": "saveChecklistItems",
+      "ready": true,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        },
+        {
+          "path": "/api/checklist-items/import",
+          "options": {
+            "method": "POST",
+            "body": "{\"items\":[{\"title\":\"Synthetic preparation\",\"completed\":false}]}",
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json",
+              "Content-Type": "application/json",
+              "X-CSRF-Token": "synthetic-only"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "en",
+      "auth": "ok",
+      "outcome": "conflict",
+      "method": "removeItem",
+      "ready": true,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        },
+        {
+          "path": "/api/saved-items?itemType=route&itemKey=personal%3Atravel+%2F+%3F",
+          "options": {
+            "method": "DELETE",
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json",
+              "Content-Type": "application/json",
+              "X-CSRF-Token": "synthetic-only"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "en",
+      "auth": "ok",
+      "outcome": "conflict",
+      "method": "saveConfirmedTrip",
+      "ready": true,
+      "result": {
+        "ok": false,
+        "code": "SAVED_ROUTE_CONFLICT"
+      },
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        },
+        {
+          "path": "/api/saved-items",
+          "options": {
+            "method": "POST",
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json",
+              "Content-Type": "application/json",
+              "X-CSRF-Token": "synthetic-only"
+            },
+            "body": "{\"itemType\":\"route\",\"itemKey\":\"personal:travel\",\"title\":\"Synthetic trip\",\"metadata\":{\"answers\":{\"goal\":\"travel\"}},\"expectedRoute\":{\"id\":\"synthetic-route\",\"itemType\":\"route\",\"itemKey\":\"personal:travel\",\"title\":\"Synthetic trip\",\"metadata\":{\"answers\":{\"goal\":\"travel\"}}}}"
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "en",
+      "auth": "ok",
+      "outcome": "bad-json",
+      "method": "saveItem",
+      "ready": true,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        },
+        {
+          "path": "/api/saved-items",
+          "options": {
+            "method": "POST",
+            "body": "{\"itemType\":\"route\",\"itemKey\":\"personal:travel\",\"title\":\"Synthetic trip\",\"metadata\":{\"answers\":{\"goal\":\"travel\"}}}",
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json",
+              "Content-Type": "application/json",
+              "X-CSRF-Token": "synthetic-only"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "en",
+      "auth": "ok",
+      "outcome": "bad-json",
+      "method": "saveChecklistItems",
+      "ready": true,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        },
+        {
+          "path": "/api/checklist-items/import",
+          "options": {
+            "method": "POST",
+            "body": "{\"items\":[{\"title\":\"Synthetic preparation\",\"completed\":false}]}",
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json",
+              "Content-Type": "application/json",
+              "X-CSRF-Token": "synthetic-only"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "en",
+      "auth": "ok",
+      "outcome": "bad-json",
+      "method": "removeItem",
+      "ready": true,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        },
+        {
+          "path": "/api/saved-items?itemType=route&itemKey=personal%3Atravel+%2F+%3F",
+          "options": {
+            "method": "DELETE",
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json",
+              "Content-Type": "application/json",
+              "X-CSRF-Token": "synthetic-only"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "en",
+      "auth": "ok",
+      "outcome": "bad-json",
+      "method": "saveConfirmedTrip",
+      "ready": true,
+      "result": {
+        "ok": false,
+        "code": ""
+      },
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        },
+        {
+          "path": "/api/saved-items",
+          "options": {
+            "method": "POST",
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json",
+              "Content-Type": "application/json",
+              "X-CSRF-Token": "synthetic-only"
+            },
+            "body": "{\"itemType\":\"route\",\"itemKey\":\"personal:travel\",\"title\":\"Synthetic trip\",\"metadata\":{\"answers\":{\"goal\":\"travel\"}},\"expectedRoute\":{\"id\":\"synthetic-route\",\"itemType\":\"route\",\"itemKey\":\"personal:travel\",\"title\":\"Synthetic trip\",\"metadata\":{\"answers\":{\"goal\":\"travel\"}}}}"
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "en",
+      "auth": "ok",
+      "outcome": "network",
+      "method": "saveItem",
+      "ready": true,
+      "result": {
+        "throws": "Synthetic write offline"
+      },
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        },
+        {
+          "path": "/api/saved-items",
+          "options": {
+            "method": "POST",
+            "body": "{\"itemType\":\"route\",\"itemKey\":\"personal:travel\",\"title\":\"Synthetic trip\",\"metadata\":{\"answers\":{\"goal\":\"travel\"}}}",
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json",
+              "Content-Type": "application/json",
+              "X-CSRF-Token": "synthetic-only"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "en",
+      "auth": "ok",
+      "outcome": "network",
+      "method": "saveChecklistItems",
+      "ready": true,
+      "result": {
+        "throws": "Synthetic write offline"
+      },
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        },
+        {
+          "path": "/api/checklist-items/import",
+          "options": {
+            "method": "POST",
+            "body": "{\"items\":[{\"title\":\"Synthetic preparation\",\"completed\":false}]}",
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json",
+              "Content-Type": "application/json",
+              "X-CSRF-Token": "synthetic-only"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "en",
+      "auth": "ok",
+      "outcome": "network",
+      "method": "removeItem",
+      "ready": true,
+      "result": {
+        "throws": "Synthetic write offline"
+      },
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        },
+        {
+          "path": "/api/saved-items?itemType=route&itemKey=personal%3Atravel+%2F+%3F",
+          "options": {
+            "method": "DELETE",
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json",
+              "Content-Type": "application/json",
+              "X-CSRF-Token": "synthetic-only"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "en",
+      "auth": "ok",
+      "outcome": "network",
+      "method": "saveConfirmedTrip",
+      "ready": true,
+      "result": {
+        "throws": "Synthetic write offline"
+      },
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        },
+        {
+          "path": "/api/saved-items",
+          "options": {
+            "method": "POST",
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json",
+              "Content-Type": "application/json",
+              "X-CSRF-Token": "synthetic-only"
+            },
+            "body": "{\"itemType\":\"route\",\"itemKey\":\"personal:travel\",\"title\":\"Synthetic trip\",\"metadata\":{\"answers\":{\"goal\":\"travel\"}},\"expectedRoute\":{\"id\":\"synthetic-route\",\"itemType\":\"route\",\"itemKey\":\"personal:travel\",\"title\":\"Synthetic trip\",\"metadata\":{\"answers\":{\"goal\":\"travel\"}}}}"
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "en",
+      "auth": "denied",
+      "outcome": "success",
+      "method": "saveItem",
+      "ready": false,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "en",
+      "auth": "denied",
+      "outcome": "success",
+      "method": "saveChecklistItems",
+      "ready": false,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "en",
+      "auth": "denied",
+      "outcome": "success",
+      "method": "removeItem",
+      "ready": false,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "en",
+      "auth": "denied",
+      "outcome": "success",
+      "method": "saveConfirmedTrip",
+      "ready": false,
+      "result": {
+        "ok": false,
+        "code": "AUTH_REQUIRED"
+      },
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "en",
+      "auth": "denied",
+      "outcome": "limit",
+      "method": "saveItem",
+      "ready": false,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "en",
+      "auth": "denied",
+      "outcome": "limit",
+      "method": "saveChecklistItems",
+      "ready": false,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "en",
+      "auth": "denied",
+      "outcome": "limit",
+      "method": "removeItem",
+      "ready": false,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "en",
+      "auth": "denied",
+      "outcome": "limit",
+      "method": "saveConfirmedTrip",
+      "ready": false,
+      "result": {
+        "ok": false,
+        "code": "AUTH_REQUIRED"
+      },
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "en",
+      "auth": "denied",
+      "outcome": "conflict",
+      "method": "saveItem",
+      "ready": false,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "en",
+      "auth": "denied",
+      "outcome": "conflict",
+      "method": "saveChecklistItems",
+      "ready": false,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "en",
+      "auth": "denied",
+      "outcome": "conflict",
+      "method": "removeItem",
+      "ready": false,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "en",
+      "auth": "denied",
+      "outcome": "conflict",
+      "method": "saveConfirmedTrip",
+      "ready": false,
+      "result": {
+        "ok": false,
+        "code": "AUTH_REQUIRED"
+      },
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "en",
+      "auth": "denied",
+      "outcome": "bad-json",
+      "method": "saveItem",
+      "ready": false,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "en",
+      "auth": "denied",
+      "outcome": "bad-json",
+      "method": "saveChecklistItems",
+      "ready": false,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "en",
+      "auth": "denied",
+      "outcome": "bad-json",
+      "method": "removeItem",
+      "ready": false,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "en",
+      "auth": "denied",
+      "outcome": "bad-json",
+      "method": "saveConfirmedTrip",
+      "ready": false,
+      "result": {
+        "ok": false,
+        "code": "AUTH_REQUIRED"
+      },
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "en",
+      "auth": "denied",
+      "outcome": "network",
+      "method": "saveItem",
+      "ready": false,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "en",
+      "auth": "denied",
+      "outcome": "network",
+      "method": "saveChecklistItems",
+      "ready": false,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "en",
+      "auth": "denied",
+      "outcome": "network",
+      "method": "removeItem",
+      "ready": false,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "en",
+      "auth": "denied",
+      "outcome": "network",
+      "method": "saveConfirmedTrip",
+      "ready": false,
+      "result": {
+        "ok": false,
+        "code": "AUTH_REQUIRED"
+      },
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "en",
+      "auth": "empty",
+      "outcome": "success",
+      "method": "saveItem",
+      "ready": false,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "en",
+      "auth": "empty",
+      "outcome": "success",
+      "method": "saveChecklistItems",
+      "ready": false,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "en",
+      "auth": "empty",
+      "outcome": "success",
+      "method": "removeItem",
+      "ready": false,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "en",
+      "auth": "empty",
+      "outcome": "success",
+      "method": "saveConfirmedTrip",
+      "ready": false,
+      "result": {
+        "ok": false,
+        "code": "AUTH_REQUIRED"
+      },
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "en",
+      "auth": "empty",
+      "outcome": "limit",
+      "method": "saveItem",
+      "ready": false,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "en",
+      "auth": "empty",
+      "outcome": "limit",
+      "method": "saveChecklistItems",
+      "ready": false,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "en",
+      "auth": "empty",
+      "outcome": "limit",
+      "method": "removeItem",
+      "ready": false,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "en",
+      "auth": "empty",
+      "outcome": "limit",
+      "method": "saveConfirmedTrip",
+      "ready": false,
+      "result": {
+        "ok": false,
+        "code": "AUTH_REQUIRED"
+      },
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "en",
+      "auth": "empty",
+      "outcome": "conflict",
+      "method": "saveItem",
+      "ready": false,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "en",
+      "auth": "empty",
+      "outcome": "conflict",
+      "method": "saveChecklistItems",
+      "ready": false,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "en",
+      "auth": "empty",
+      "outcome": "conflict",
+      "method": "removeItem",
+      "ready": false,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "en",
+      "auth": "empty",
+      "outcome": "conflict",
+      "method": "saveConfirmedTrip",
+      "ready": false,
+      "result": {
+        "ok": false,
+        "code": "AUTH_REQUIRED"
+      },
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "en",
+      "auth": "empty",
+      "outcome": "bad-json",
+      "method": "saveItem",
+      "ready": false,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "en",
+      "auth": "empty",
+      "outcome": "bad-json",
+      "method": "saveChecklistItems",
+      "ready": false,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "en",
+      "auth": "empty",
+      "outcome": "bad-json",
+      "method": "removeItem",
+      "ready": false,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "en",
+      "auth": "empty",
+      "outcome": "bad-json",
+      "method": "saveConfirmedTrip",
+      "ready": false,
+      "result": {
+        "ok": false,
+        "code": "AUTH_REQUIRED"
+      },
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "en",
+      "auth": "empty",
+      "outcome": "network",
+      "method": "saveItem",
+      "ready": false,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "en",
+      "auth": "empty",
+      "outcome": "network",
+      "method": "saveChecklistItems",
+      "ready": false,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "en",
+      "auth": "empty",
+      "outcome": "network",
+      "method": "removeItem",
+      "ready": false,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "en",
+      "auth": "empty",
+      "outcome": "network",
+      "method": "saveConfirmedTrip",
+      "ready": false,
+      "result": {
+        "ok": false,
+        "code": "AUTH_REQUIRED"
+      },
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "en",
+      "auth": "network",
+      "outcome": "success",
+      "method": "saveItem",
+      "ready": false,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "en",
+      "auth": "network",
+      "outcome": "success",
+      "method": "saveChecklistItems",
+      "ready": false,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "en",
+      "auth": "network",
+      "outcome": "success",
+      "method": "removeItem",
+      "ready": false,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "en",
+      "auth": "network",
+      "outcome": "success",
+      "method": "saveConfirmedTrip",
+      "ready": false,
+      "result": {
+        "ok": false,
+        "code": "AUTH_REQUIRED"
+      },
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "en",
+      "auth": "network",
+      "outcome": "limit",
+      "method": "saveItem",
+      "ready": false,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "en",
+      "auth": "network",
+      "outcome": "limit",
+      "method": "saveChecklistItems",
+      "ready": false,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "en",
+      "auth": "network",
+      "outcome": "limit",
+      "method": "removeItem",
+      "ready": false,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "en",
+      "auth": "network",
+      "outcome": "limit",
+      "method": "saveConfirmedTrip",
+      "ready": false,
+      "result": {
+        "ok": false,
+        "code": "AUTH_REQUIRED"
+      },
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "en",
+      "auth": "network",
+      "outcome": "conflict",
+      "method": "saveItem",
+      "ready": false,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "en",
+      "auth": "network",
+      "outcome": "conflict",
+      "method": "saveChecklistItems",
+      "ready": false,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "en",
+      "auth": "network",
+      "outcome": "conflict",
+      "method": "removeItem",
+      "ready": false,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "en",
+      "auth": "network",
+      "outcome": "conflict",
+      "method": "saveConfirmedTrip",
+      "ready": false,
+      "result": {
+        "ok": false,
+        "code": "AUTH_REQUIRED"
+      },
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "en",
+      "auth": "network",
+      "outcome": "bad-json",
+      "method": "saveItem",
+      "ready": false,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "en",
+      "auth": "network",
+      "outcome": "bad-json",
+      "method": "saveChecklistItems",
+      "ready": false,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "en",
+      "auth": "network",
+      "outcome": "bad-json",
+      "method": "removeItem",
+      "ready": false,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "en",
+      "auth": "network",
+      "outcome": "bad-json",
+      "method": "saveConfirmedTrip",
+      "ready": false,
+      "result": {
+        "ok": false,
+        "code": "AUTH_REQUIRED"
+      },
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "en",
+      "auth": "network",
+      "outcome": "network",
+      "method": "saveItem",
+      "ready": false,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "en",
+      "auth": "network",
+      "outcome": "network",
+      "method": "saveChecklistItems",
+      "ready": false,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "en",
+      "auth": "network",
+      "outcome": "network",
+      "method": "removeItem",
+      "ready": false,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "en",
+      "auth": "network",
+      "outcome": "network",
+      "method": "saveConfirmedTrip",
+      "ready": false,
+      "result": {
+        "ok": false,
+        "code": "AUTH_REQUIRED"
+      },
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "jp",
+      "auth": "ok",
+      "outcome": "success",
+      "method": "saveItem",
+      "ready": true,
+      "result": true,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        },
+        {
+          "path": "/api/saved-items",
+          "options": {
+            "method": "POST",
+            "body": "{\"itemType\":\"route\",\"itemKey\":\"personal:travel\",\"title\":\"Synthetic trip\",\"metadata\":{\"answers\":{\"goal\":\"travel\"}}}",
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json",
+              "Content-Type": "application/json",
+              "X-CSRF-Token": "synthetic-only"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "jp",
+      "auth": "ok",
+      "outcome": "success",
+      "method": "saveChecklistItems",
+      "ready": true,
+      "result": true,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        },
+        {
+          "path": "/api/checklist-items/import",
+          "options": {
+            "method": "POST",
+            "body": "{\"items\":[{\"title\":\"Synthetic preparation\",\"completed\":false}]}",
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json",
+              "Content-Type": "application/json",
+              "X-CSRF-Token": "synthetic-only"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "jp",
+      "auth": "ok",
+      "outcome": "success",
+      "method": "removeItem",
+      "ready": true,
+      "result": true,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        },
+        {
+          "path": "/api/saved-items?itemType=route&itemKey=personal%3Atravel+%2F+%3F",
+          "options": {
+            "method": "DELETE",
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json",
+              "Content-Type": "application/json",
+              "X-CSRF-Token": "synthetic-only"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "jp",
+      "auth": "ok",
+      "outcome": "success",
+      "method": "saveConfirmedTrip",
+      "ready": true,
+      "result": {
+        "ok": true,
+        "code": "OTHER"
+      },
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        },
+        {
+          "path": "/api/saved-items",
+          "options": {
+            "method": "POST",
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json",
+              "Content-Type": "application/json",
+              "X-CSRF-Token": "synthetic-only"
+            },
+            "body": "{\"itemType\":\"route\",\"itemKey\":\"personal:travel\",\"title\":\"Synthetic trip\",\"metadata\":{\"answers\":{\"goal\":\"travel\"}},\"expectedRoute\":{\"id\":\"synthetic-route\",\"itemType\":\"route\",\"itemKey\":\"personal:travel\",\"title\":\"Synthetic trip\",\"metadata\":{\"answers\":{\"goal\":\"travel\"}}}}"
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "jp",
+      "auth": "ok",
+      "outcome": "limit",
+      "method": "saveItem",
+      "ready": true,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        },
+        {
+          "path": "/api/saved-items",
+          "options": {
+            "method": "POST",
+            "body": "{\"itemType\":\"route\",\"itemKey\":\"personal:travel\",\"title\":\"Synthetic trip\",\"metadata\":{\"answers\":{\"goal\":\"travel\"}}}",
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json",
+              "Content-Type": "application/json",
+              "X-CSRF-Token": "synthetic-only"
+            }
+          }
+        }
+      ],
+      "notice": "8e1a57b7efcf458fe4c199585353c24ea4e7144be7abfa25dcd98e72b7949ad4"
+    },
+    {
+      "language": "jp",
+      "auth": "ok",
+      "outcome": "limit",
+      "method": "saveChecklistItems",
+      "ready": true,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        },
+        {
+          "path": "/api/checklist-items/import",
+          "options": {
+            "method": "POST",
+            "body": "{\"items\":[{\"title\":\"Synthetic preparation\",\"completed\":false}]}",
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json",
+              "Content-Type": "application/json",
+              "X-CSRF-Token": "synthetic-only"
+            }
+          }
+        }
+      ],
+      "notice": "8e1a57b7efcf458fe4c199585353c24ea4e7144be7abfa25dcd98e72b7949ad4"
+    },
+    {
+      "language": "jp",
+      "auth": "ok",
+      "outcome": "limit",
+      "method": "removeItem",
+      "ready": true,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        },
+        {
+          "path": "/api/saved-items?itemType=route&itemKey=personal%3Atravel+%2F+%3F",
+          "options": {
+            "method": "DELETE",
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json",
+              "Content-Type": "application/json",
+              "X-CSRF-Token": "synthetic-only"
+            }
+          }
+        }
+      ],
+      "notice": "8e1a57b7efcf458fe4c199585353c24ea4e7144be7abfa25dcd98e72b7949ad4"
+    },
+    {
+      "language": "jp",
+      "auth": "ok",
+      "outcome": "limit",
+      "method": "saveConfirmedTrip",
+      "ready": true,
+      "result": {
+        "ok": false,
+        "code": "SAVED_LIMIT_REACHED"
+      },
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        },
+        {
+          "path": "/api/saved-items",
+          "options": {
+            "method": "POST",
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json",
+              "Content-Type": "application/json",
+              "X-CSRF-Token": "synthetic-only"
+            },
+            "body": "{\"itemType\":\"route\",\"itemKey\":\"personal:travel\",\"title\":\"Synthetic trip\",\"metadata\":{\"answers\":{\"goal\":\"travel\"}},\"expectedRoute\":{\"id\":\"synthetic-route\",\"itemType\":\"route\",\"itemKey\":\"personal:travel\",\"title\":\"Synthetic trip\",\"metadata\":{\"answers\":{\"goal\":\"travel\"}}}}"
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "jp",
+      "auth": "ok",
+      "outcome": "conflict",
+      "method": "saveItem",
+      "ready": true,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        },
+        {
+          "path": "/api/saved-items",
+          "options": {
+            "method": "POST",
+            "body": "{\"itemType\":\"route\",\"itemKey\":\"personal:travel\",\"title\":\"Synthetic trip\",\"metadata\":{\"answers\":{\"goal\":\"travel\"}}}",
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json",
+              "Content-Type": "application/json",
+              "X-CSRF-Token": "synthetic-only"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "jp",
+      "auth": "ok",
+      "outcome": "conflict",
+      "method": "saveChecklistItems",
+      "ready": true,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        },
+        {
+          "path": "/api/checklist-items/import",
+          "options": {
+            "method": "POST",
+            "body": "{\"items\":[{\"title\":\"Synthetic preparation\",\"completed\":false}]}",
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json",
+              "Content-Type": "application/json",
+              "X-CSRF-Token": "synthetic-only"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "jp",
+      "auth": "ok",
+      "outcome": "conflict",
+      "method": "removeItem",
+      "ready": true,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        },
+        {
+          "path": "/api/saved-items?itemType=route&itemKey=personal%3Atravel+%2F+%3F",
+          "options": {
+            "method": "DELETE",
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json",
+              "Content-Type": "application/json",
+              "X-CSRF-Token": "synthetic-only"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "jp",
+      "auth": "ok",
+      "outcome": "conflict",
+      "method": "saveConfirmedTrip",
+      "ready": true,
+      "result": {
+        "ok": false,
+        "code": "SAVED_ROUTE_CONFLICT"
+      },
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        },
+        {
+          "path": "/api/saved-items",
+          "options": {
+            "method": "POST",
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json",
+              "Content-Type": "application/json",
+              "X-CSRF-Token": "synthetic-only"
+            },
+            "body": "{\"itemType\":\"route\",\"itemKey\":\"personal:travel\",\"title\":\"Synthetic trip\",\"metadata\":{\"answers\":{\"goal\":\"travel\"}},\"expectedRoute\":{\"id\":\"synthetic-route\",\"itemType\":\"route\",\"itemKey\":\"personal:travel\",\"title\":\"Synthetic trip\",\"metadata\":{\"answers\":{\"goal\":\"travel\"}}}}"
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "jp",
+      "auth": "ok",
+      "outcome": "bad-json",
+      "method": "saveItem",
+      "ready": true,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        },
+        {
+          "path": "/api/saved-items",
+          "options": {
+            "method": "POST",
+            "body": "{\"itemType\":\"route\",\"itemKey\":\"personal:travel\",\"title\":\"Synthetic trip\",\"metadata\":{\"answers\":{\"goal\":\"travel\"}}}",
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json",
+              "Content-Type": "application/json",
+              "X-CSRF-Token": "synthetic-only"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "jp",
+      "auth": "ok",
+      "outcome": "bad-json",
+      "method": "saveChecklistItems",
+      "ready": true,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        },
+        {
+          "path": "/api/checklist-items/import",
+          "options": {
+            "method": "POST",
+            "body": "{\"items\":[{\"title\":\"Synthetic preparation\",\"completed\":false}]}",
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json",
+              "Content-Type": "application/json",
+              "X-CSRF-Token": "synthetic-only"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "jp",
+      "auth": "ok",
+      "outcome": "bad-json",
+      "method": "removeItem",
+      "ready": true,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        },
+        {
+          "path": "/api/saved-items?itemType=route&itemKey=personal%3Atravel+%2F+%3F",
+          "options": {
+            "method": "DELETE",
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json",
+              "Content-Type": "application/json",
+              "X-CSRF-Token": "synthetic-only"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "jp",
+      "auth": "ok",
+      "outcome": "bad-json",
+      "method": "saveConfirmedTrip",
+      "ready": true,
+      "result": {
+        "ok": false,
+        "code": ""
+      },
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        },
+        {
+          "path": "/api/saved-items",
+          "options": {
+            "method": "POST",
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json",
+              "Content-Type": "application/json",
+              "X-CSRF-Token": "synthetic-only"
+            },
+            "body": "{\"itemType\":\"route\",\"itemKey\":\"personal:travel\",\"title\":\"Synthetic trip\",\"metadata\":{\"answers\":{\"goal\":\"travel\"}},\"expectedRoute\":{\"id\":\"synthetic-route\",\"itemType\":\"route\",\"itemKey\":\"personal:travel\",\"title\":\"Synthetic trip\",\"metadata\":{\"answers\":{\"goal\":\"travel\"}}}}"
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "jp",
+      "auth": "ok",
+      "outcome": "network",
+      "method": "saveItem",
+      "ready": true,
+      "result": {
+        "throws": "Synthetic write offline"
+      },
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        },
+        {
+          "path": "/api/saved-items",
+          "options": {
+            "method": "POST",
+            "body": "{\"itemType\":\"route\",\"itemKey\":\"personal:travel\",\"title\":\"Synthetic trip\",\"metadata\":{\"answers\":{\"goal\":\"travel\"}}}",
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json",
+              "Content-Type": "application/json",
+              "X-CSRF-Token": "synthetic-only"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "jp",
+      "auth": "ok",
+      "outcome": "network",
+      "method": "saveChecklistItems",
+      "ready": true,
+      "result": {
+        "throws": "Synthetic write offline"
+      },
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        },
+        {
+          "path": "/api/checklist-items/import",
+          "options": {
+            "method": "POST",
+            "body": "{\"items\":[{\"title\":\"Synthetic preparation\",\"completed\":false}]}",
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json",
+              "Content-Type": "application/json",
+              "X-CSRF-Token": "synthetic-only"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "jp",
+      "auth": "ok",
+      "outcome": "network",
+      "method": "removeItem",
+      "ready": true,
+      "result": {
+        "throws": "Synthetic write offline"
+      },
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        },
+        {
+          "path": "/api/saved-items?itemType=route&itemKey=personal%3Atravel+%2F+%3F",
+          "options": {
+            "method": "DELETE",
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json",
+              "Content-Type": "application/json",
+              "X-CSRF-Token": "synthetic-only"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "jp",
+      "auth": "ok",
+      "outcome": "network",
+      "method": "saveConfirmedTrip",
+      "ready": true,
+      "result": {
+        "throws": "Synthetic write offline"
+      },
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        },
+        {
+          "path": "/api/saved-items",
+          "options": {
+            "method": "POST",
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json",
+              "Content-Type": "application/json",
+              "X-CSRF-Token": "synthetic-only"
+            },
+            "body": "{\"itemType\":\"route\",\"itemKey\":\"personal:travel\",\"title\":\"Synthetic trip\",\"metadata\":{\"answers\":{\"goal\":\"travel\"}},\"expectedRoute\":{\"id\":\"synthetic-route\",\"itemType\":\"route\",\"itemKey\":\"personal:travel\",\"title\":\"Synthetic trip\",\"metadata\":{\"answers\":{\"goal\":\"travel\"}}}}"
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "jp",
+      "auth": "denied",
+      "outcome": "success",
+      "method": "saveItem",
+      "ready": false,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "jp",
+      "auth": "denied",
+      "outcome": "success",
+      "method": "saveChecklistItems",
+      "ready": false,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "jp",
+      "auth": "denied",
+      "outcome": "success",
+      "method": "removeItem",
+      "ready": false,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "jp",
+      "auth": "denied",
+      "outcome": "success",
+      "method": "saveConfirmedTrip",
+      "ready": false,
+      "result": {
+        "ok": false,
+        "code": "AUTH_REQUIRED"
+      },
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "jp",
+      "auth": "denied",
+      "outcome": "limit",
+      "method": "saveItem",
+      "ready": false,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "jp",
+      "auth": "denied",
+      "outcome": "limit",
+      "method": "saveChecklistItems",
+      "ready": false,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "jp",
+      "auth": "denied",
+      "outcome": "limit",
+      "method": "removeItem",
+      "ready": false,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "jp",
+      "auth": "denied",
+      "outcome": "limit",
+      "method": "saveConfirmedTrip",
+      "ready": false,
+      "result": {
+        "ok": false,
+        "code": "AUTH_REQUIRED"
+      },
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "jp",
+      "auth": "denied",
+      "outcome": "conflict",
+      "method": "saveItem",
+      "ready": false,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "jp",
+      "auth": "denied",
+      "outcome": "conflict",
+      "method": "saveChecklistItems",
+      "ready": false,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "jp",
+      "auth": "denied",
+      "outcome": "conflict",
+      "method": "removeItem",
+      "ready": false,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "jp",
+      "auth": "denied",
+      "outcome": "conflict",
+      "method": "saveConfirmedTrip",
+      "ready": false,
+      "result": {
+        "ok": false,
+        "code": "AUTH_REQUIRED"
+      },
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "jp",
+      "auth": "denied",
+      "outcome": "bad-json",
+      "method": "saveItem",
+      "ready": false,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "jp",
+      "auth": "denied",
+      "outcome": "bad-json",
+      "method": "saveChecklistItems",
+      "ready": false,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "jp",
+      "auth": "denied",
+      "outcome": "bad-json",
+      "method": "removeItem",
+      "ready": false,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "jp",
+      "auth": "denied",
+      "outcome": "bad-json",
+      "method": "saveConfirmedTrip",
+      "ready": false,
+      "result": {
+        "ok": false,
+        "code": "AUTH_REQUIRED"
+      },
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "jp",
+      "auth": "denied",
+      "outcome": "network",
+      "method": "saveItem",
+      "ready": false,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "jp",
+      "auth": "denied",
+      "outcome": "network",
+      "method": "saveChecklistItems",
+      "ready": false,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "jp",
+      "auth": "denied",
+      "outcome": "network",
+      "method": "removeItem",
+      "ready": false,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "jp",
+      "auth": "denied",
+      "outcome": "network",
+      "method": "saveConfirmedTrip",
+      "ready": false,
+      "result": {
+        "ok": false,
+        "code": "AUTH_REQUIRED"
+      },
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "jp",
+      "auth": "empty",
+      "outcome": "success",
+      "method": "saveItem",
+      "ready": false,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "jp",
+      "auth": "empty",
+      "outcome": "success",
+      "method": "saveChecklistItems",
+      "ready": false,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "jp",
+      "auth": "empty",
+      "outcome": "success",
+      "method": "removeItem",
+      "ready": false,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "jp",
+      "auth": "empty",
+      "outcome": "success",
+      "method": "saveConfirmedTrip",
+      "ready": false,
+      "result": {
+        "ok": false,
+        "code": "AUTH_REQUIRED"
+      },
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "jp",
+      "auth": "empty",
+      "outcome": "limit",
+      "method": "saveItem",
+      "ready": false,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "jp",
+      "auth": "empty",
+      "outcome": "limit",
+      "method": "saveChecklistItems",
+      "ready": false,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "jp",
+      "auth": "empty",
+      "outcome": "limit",
+      "method": "removeItem",
+      "ready": false,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "jp",
+      "auth": "empty",
+      "outcome": "limit",
+      "method": "saveConfirmedTrip",
+      "ready": false,
+      "result": {
+        "ok": false,
+        "code": "AUTH_REQUIRED"
+      },
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "jp",
+      "auth": "empty",
+      "outcome": "conflict",
+      "method": "saveItem",
+      "ready": false,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "jp",
+      "auth": "empty",
+      "outcome": "conflict",
+      "method": "saveChecklistItems",
+      "ready": false,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "jp",
+      "auth": "empty",
+      "outcome": "conflict",
+      "method": "removeItem",
+      "ready": false,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "jp",
+      "auth": "empty",
+      "outcome": "conflict",
+      "method": "saveConfirmedTrip",
+      "ready": false,
+      "result": {
+        "ok": false,
+        "code": "AUTH_REQUIRED"
+      },
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "jp",
+      "auth": "empty",
+      "outcome": "bad-json",
+      "method": "saveItem",
+      "ready": false,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "jp",
+      "auth": "empty",
+      "outcome": "bad-json",
+      "method": "saveChecklistItems",
+      "ready": false,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "jp",
+      "auth": "empty",
+      "outcome": "bad-json",
+      "method": "removeItem",
+      "ready": false,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "jp",
+      "auth": "empty",
+      "outcome": "bad-json",
+      "method": "saveConfirmedTrip",
+      "ready": false,
+      "result": {
+        "ok": false,
+        "code": "AUTH_REQUIRED"
+      },
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "jp",
+      "auth": "empty",
+      "outcome": "network",
+      "method": "saveItem",
+      "ready": false,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "jp",
+      "auth": "empty",
+      "outcome": "network",
+      "method": "saveChecklistItems",
+      "ready": false,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "jp",
+      "auth": "empty",
+      "outcome": "network",
+      "method": "removeItem",
+      "ready": false,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "jp",
+      "auth": "empty",
+      "outcome": "network",
+      "method": "saveConfirmedTrip",
+      "ready": false,
+      "result": {
+        "ok": false,
+        "code": "AUTH_REQUIRED"
+      },
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "jp",
+      "auth": "network",
+      "outcome": "success",
+      "method": "saveItem",
+      "ready": false,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "jp",
+      "auth": "network",
+      "outcome": "success",
+      "method": "saveChecklistItems",
+      "ready": false,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "jp",
+      "auth": "network",
+      "outcome": "success",
+      "method": "removeItem",
+      "ready": false,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "jp",
+      "auth": "network",
+      "outcome": "success",
+      "method": "saveConfirmedTrip",
+      "ready": false,
+      "result": {
+        "ok": false,
+        "code": "AUTH_REQUIRED"
+      },
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "jp",
+      "auth": "network",
+      "outcome": "limit",
+      "method": "saveItem",
+      "ready": false,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "jp",
+      "auth": "network",
+      "outcome": "limit",
+      "method": "saveChecklistItems",
+      "ready": false,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "jp",
+      "auth": "network",
+      "outcome": "limit",
+      "method": "removeItem",
+      "ready": false,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "jp",
+      "auth": "network",
+      "outcome": "limit",
+      "method": "saveConfirmedTrip",
+      "ready": false,
+      "result": {
+        "ok": false,
+        "code": "AUTH_REQUIRED"
+      },
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "jp",
+      "auth": "network",
+      "outcome": "conflict",
+      "method": "saveItem",
+      "ready": false,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "jp",
+      "auth": "network",
+      "outcome": "conflict",
+      "method": "saveChecklistItems",
+      "ready": false,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "jp",
+      "auth": "network",
+      "outcome": "conflict",
+      "method": "removeItem",
+      "ready": false,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "jp",
+      "auth": "network",
+      "outcome": "conflict",
+      "method": "saveConfirmedTrip",
+      "ready": false,
+      "result": {
+        "ok": false,
+        "code": "AUTH_REQUIRED"
+      },
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "jp",
+      "auth": "network",
+      "outcome": "bad-json",
+      "method": "saveItem",
+      "ready": false,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "jp",
+      "auth": "network",
+      "outcome": "bad-json",
+      "method": "saveChecklistItems",
+      "ready": false,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "jp",
+      "auth": "network",
+      "outcome": "bad-json",
+      "method": "removeItem",
+      "ready": false,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "jp",
+      "auth": "network",
+      "outcome": "bad-json",
+      "method": "saveConfirmedTrip",
+      "ready": false,
+      "result": {
+        "ok": false,
+        "code": "AUTH_REQUIRED"
+      },
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "jp",
+      "auth": "network",
+      "outcome": "network",
+      "method": "saveItem",
+      "ready": false,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "jp",
+      "auth": "network",
+      "outcome": "network",
+      "method": "saveChecklistItems",
+      "ready": false,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "jp",
+      "auth": "network",
+      "outcome": "network",
+      "method": "removeItem",
+      "ready": false,
+      "result": false,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "jp",
+      "auth": "network",
+      "outcome": "network",
+      "method": "saveConfirmedTrip",
+      "ready": false,
+      "result": {
+        "ok": false,
+        "code": "AUTH_REQUIRED"
+      },
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ],
+      "notice": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "language": "ru",
+      "method": "findPersonalRoute",
+      "kind": "found-first",
+      "result": {
+        "id": "synthetic-route",
+        "itemType": "route",
+        "itemKey": "personal:travel",
+        "title": "Synthetic trip",
+        "metadata": {
+          "answers": {
+            "goal": "travel"
+          }
+        }
+      },
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        },
+        {
+          "path": "/api/saved-items",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "language": "ru",
+      "method": "findPersonalRoute",
+      "kind": "found-later",
+      "result": {
+        "id": "synthetic-route",
+        "itemType": "route",
+        "itemKey": "personal:travel",
+        "title": "Synthetic trip",
+        "metadata": {
+          "answers": {
+            "goal": "travel"
+          }
+        }
+      },
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        },
+        {
+          "path": "/api/saved-items",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        },
+        {
+          "path": "/api/saved-items?cursor=older%20%2F%20%3F",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "language": "ru",
+      "method": "findPersonalRoute",
+      "kind": "repeat-cursor",
+      "result": null,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        },
+        {
+          "path": "/api/saved-items",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        },
+        {
+          "path": "/api/saved-items?cursor=same",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "language": "ru",
+      "method": "findPersonalRoute",
+      "kind": "missing",
+      "result": null,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        },
+        {
+          "path": "/api/saved-items",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "language": "ru",
+      "method": "findPersonalRoute",
+      "kind": "read-failed",
+      "result": {
+        "throws": "Saved route unavailable"
+      },
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        },
+        {
+          "path": "/api/saved-items",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "language": "ru",
+      "method": "findPersonalRoute",
+      "kind": "bad-json",
+      "result": {
+        "throws": "Synthetic malformed JSON"
+      },
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        },
+        {
+          "path": "/api/saved-items",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "language": "ru",
+      "method": "findPersonalRoute",
+      "kind": "network",
+      "result": {
+        "throws": "Synthetic read offline"
+      },
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        },
+        {
+          "path": "/api/saved-items",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "language": "en",
+      "method": "findPersonalRoute",
+      "kind": "found-first",
+      "result": {
+        "id": "synthetic-route",
+        "itemType": "route",
+        "itemKey": "personal:travel",
+        "title": "Synthetic trip",
+        "metadata": {
+          "answers": {
+            "goal": "travel"
+          }
+        }
+      },
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        },
+        {
+          "path": "/api/saved-items",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "language": "en",
+      "method": "findPersonalRoute",
+      "kind": "found-later",
+      "result": {
+        "id": "synthetic-route",
+        "itemType": "route",
+        "itemKey": "personal:travel",
+        "title": "Synthetic trip",
+        "metadata": {
+          "answers": {
+            "goal": "travel"
+          }
+        }
+      },
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        },
+        {
+          "path": "/api/saved-items",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        },
+        {
+          "path": "/api/saved-items?cursor=older%20%2F%20%3F",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "language": "en",
+      "method": "findPersonalRoute",
+      "kind": "repeat-cursor",
+      "result": null,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        },
+        {
+          "path": "/api/saved-items",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        },
+        {
+          "path": "/api/saved-items?cursor=same",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "language": "en",
+      "method": "findPersonalRoute",
+      "kind": "missing",
+      "result": null,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        },
+        {
+          "path": "/api/saved-items",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "language": "en",
+      "method": "findPersonalRoute",
+      "kind": "read-failed",
+      "result": {
+        "throws": "Saved route unavailable"
+      },
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        },
+        {
+          "path": "/api/saved-items",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "language": "en",
+      "method": "findPersonalRoute",
+      "kind": "bad-json",
+      "result": {
+        "throws": "Synthetic malformed JSON"
+      },
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        },
+        {
+          "path": "/api/saved-items",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "language": "en",
+      "method": "findPersonalRoute",
+      "kind": "network",
+      "result": {
+        "throws": "Synthetic read offline"
+      },
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        },
+        {
+          "path": "/api/saved-items",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "language": "jp",
+      "method": "findPersonalRoute",
+      "kind": "found-first",
+      "result": {
+        "id": "synthetic-route",
+        "itemType": "route",
+        "itemKey": "personal:travel",
+        "title": "Synthetic trip",
+        "metadata": {
+          "answers": {
+            "goal": "travel"
+          }
+        }
+      },
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        },
+        {
+          "path": "/api/saved-items",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "language": "jp",
+      "method": "findPersonalRoute",
+      "kind": "found-later",
+      "result": {
+        "id": "synthetic-route",
+        "itemType": "route",
+        "itemKey": "personal:travel",
+        "title": "Synthetic trip",
+        "metadata": {
+          "answers": {
+            "goal": "travel"
+          }
+        }
+      },
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        },
+        {
+          "path": "/api/saved-items",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        },
+        {
+          "path": "/api/saved-items?cursor=older%20%2F%20%3F",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "language": "jp",
+      "method": "findPersonalRoute",
+      "kind": "repeat-cursor",
+      "result": null,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        },
+        {
+          "path": "/api/saved-items",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        },
+        {
+          "path": "/api/saved-items?cursor=same",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "language": "jp",
+      "method": "findPersonalRoute",
+      "kind": "missing",
+      "result": null,
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        },
+        {
+          "path": "/api/saved-items",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "language": "jp",
+      "method": "findPersonalRoute",
+      "kind": "read-failed",
+      "result": {
+        "throws": "Saved route unavailable"
+      },
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        },
+        {
+          "path": "/api/saved-items",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "language": "jp",
+      "method": "findPersonalRoute",
+      "kind": "bad-json",
+      "result": {
+        "throws": "Synthetic malformed JSON"
+      },
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        },
+        {
+          "path": "/api/saved-items",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "language": "jp",
+      "method": "findPersonalRoute",
+      "kind": "network",
+      "result": {
+        "throws": "Synthetic read offline"
+      },
+      "calls": [
+        {
+          "path": "/api/auth/me",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        },
+        {
+          "path": "/api/saved-items",
+          "options": {
+            "credentials": "same-origin",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "frames": [
+    {
+      "language": "ru",
+      "step": "body-limit",
+      "html": "19655267e4ba553febf84d94a6d21fd2ccc9b85ac3b693ee83ca55da9e7d932c",
+      "count": 1,
+      "parent": "body"
+    },
+    {
+      "language": "ru",
+      "step": "language-en",
+      "html": "a15412e2a5f9f234b260364a28b805e0d0547b406a351b063bce8f9ab7f2a06c",
+      "count": 1,
+      "parent": "body"
+    },
+    {
+      "language": "ru",
+      "step": "language-jp",
+      "html": "8e1a57b7efcf458fe4c199585353c24ea4e7144be7abfa25dcd98e72b7949ad4",
+      "count": 1,
+      "parent": "body"
+    },
+    {
+      "language": "ru",
+      "step": "language-ru",
+      "html": "19655267e4ba553febf84d94a6d21fd2ccc9b85ac3b693ee83ca55da9e7d932c",
+      "count": 1,
+      "parent": "body"
+    },
+    {
+      "language": "ru",
+      "step": "modal-open-before-refresh",
+      "html": "19655267e4ba553febf84d94a6d21fd2ccc9b85ac3b693ee83ca55da9e7d932c",
+      "count": 1,
+      "parent": "body"
+    },
+    {
+      "language": "ru",
+      "step": "modal-refresh",
+      "html": "19655267e4ba553febf84d94a6d21fd2ccc9b85ac3b693ee83ca55da9e7d932c",
+      "count": 1,
+      "parent": "native-dialog"
+    },
+    {
+      "language": "ru",
+      "step": "repeated-limit",
+      "html": "19655267e4ba553febf84d94a6d21fd2ccc9b85ac3b693ee83ca55da9e7d932c",
+      "count": 1,
+      "parent": "native-dialog"
+    },
+    {
+      "language": "ru",
+      "step": "modal-closed",
+      "html": "19655267e4ba553febf84d94a6d21fd2ccc9b85ac3b693ee83ca55da9e7d932c",
+      "count": 1,
+      "parent": "body"
+    },
+    {
+      "language": "ru",
+      "step": "dismissed",
+      "html": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "count": 0,
+      "parent": null
+    },
+    {
+      "language": "ru",
+      "step": "dismissed-language",
+      "html": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "count": 0,
+      "parent": null
+    },
+    {
+      "language": "ru",
+      "step": "shown-again",
+      "html": "19655267e4ba553febf84d94a6d21fd2ccc9b85ac3b693ee83ca55da9e7d932c",
+      "count": 1,
+      "parent": "body"
+    },
+    {
+      "language": "en",
+      "step": "body-limit",
+      "html": "a15412e2a5f9f234b260364a28b805e0d0547b406a351b063bce8f9ab7f2a06c",
+      "count": 1,
+      "parent": "body"
+    },
+    {
+      "language": "en",
+      "step": "language-en",
+      "html": "a15412e2a5f9f234b260364a28b805e0d0547b406a351b063bce8f9ab7f2a06c",
+      "count": 1,
+      "parent": "body"
+    },
+    {
+      "language": "en",
+      "step": "language-jp",
+      "html": "8e1a57b7efcf458fe4c199585353c24ea4e7144be7abfa25dcd98e72b7949ad4",
+      "count": 1,
+      "parent": "body"
+    },
+    {
+      "language": "en",
+      "step": "language-ru",
+      "html": "19655267e4ba553febf84d94a6d21fd2ccc9b85ac3b693ee83ca55da9e7d932c",
+      "count": 1,
+      "parent": "body"
+    },
+    {
+      "language": "en",
+      "step": "modal-open-before-refresh",
+      "html": "19655267e4ba553febf84d94a6d21fd2ccc9b85ac3b693ee83ca55da9e7d932c",
+      "count": 1,
+      "parent": "body"
+    },
+    {
+      "language": "en",
+      "step": "modal-refresh",
+      "html": "a15412e2a5f9f234b260364a28b805e0d0547b406a351b063bce8f9ab7f2a06c",
+      "count": 1,
+      "parent": "native-dialog"
+    },
+    {
+      "language": "en",
+      "step": "repeated-limit",
+      "html": "a15412e2a5f9f234b260364a28b805e0d0547b406a351b063bce8f9ab7f2a06c",
+      "count": 1,
+      "parent": "native-dialog"
+    },
+    {
+      "language": "en",
+      "step": "modal-closed",
+      "html": "a15412e2a5f9f234b260364a28b805e0d0547b406a351b063bce8f9ab7f2a06c",
+      "count": 1,
+      "parent": "body"
+    },
+    {
+      "language": "en",
+      "step": "dismissed",
+      "html": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "count": 0,
+      "parent": null
+    },
+    {
+      "language": "en",
+      "step": "dismissed-language",
+      "html": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "count": 0,
+      "parent": null
+    },
+    {
+      "language": "en",
+      "step": "shown-again",
+      "html": "a15412e2a5f9f234b260364a28b805e0d0547b406a351b063bce8f9ab7f2a06c",
+      "count": 1,
+      "parent": "body"
+    },
+    {
+      "language": "jp",
+      "step": "body-limit",
+      "html": "8e1a57b7efcf458fe4c199585353c24ea4e7144be7abfa25dcd98e72b7949ad4",
+      "count": 1,
+      "parent": "body"
+    },
+    {
+      "language": "jp",
+      "step": "language-en",
+      "html": "a15412e2a5f9f234b260364a28b805e0d0547b406a351b063bce8f9ab7f2a06c",
+      "count": 1,
+      "parent": "body"
+    },
+    {
+      "language": "jp",
+      "step": "language-jp",
+      "html": "8e1a57b7efcf458fe4c199585353c24ea4e7144be7abfa25dcd98e72b7949ad4",
+      "count": 1,
+      "parent": "body"
+    },
+    {
+      "language": "jp",
+      "step": "language-ru",
+      "html": "19655267e4ba553febf84d94a6d21fd2ccc9b85ac3b693ee83ca55da9e7d932c",
+      "count": 1,
+      "parent": "body"
+    },
+    {
+      "language": "jp",
+      "step": "modal-open-before-refresh",
+      "html": "19655267e4ba553febf84d94a6d21fd2ccc9b85ac3b693ee83ca55da9e7d932c",
+      "count": 1,
+      "parent": "body"
+    },
+    {
+      "language": "jp",
+      "step": "modal-refresh",
+      "html": "8e1a57b7efcf458fe4c199585353c24ea4e7144be7abfa25dcd98e72b7949ad4",
+      "count": 1,
+      "parent": "native-dialog"
+    },
+    {
+      "language": "jp",
+      "step": "repeated-limit",
+      "html": "8e1a57b7efcf458fe4c199585353c24ea4e7144be7abfa25dcd98e72b7949ad4",
+      "count": 1,
+      "parent": "native-dialog"
+    },
+    {
+      "language": "jp",
+      "step": "modal-closed",
+      "html": "8e1a57b7efcf458fe4c199585353c24ea4e7144be7abfa25dcd98e72b7949ad4",
+      "count": 1,
+      "parent": "body"
+    },
+    {
+      "language": "jp",
+      "step": "dismissed",
+      "html": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "count": 0,
+      "parent": null
+    },
+    {
+      "language": "jp",
+      "step": "dismissed-language",
+      "html": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "count": 0,
+      "parent": null
+    },
+    {
+      "language": "jp",
+      "step": "shown-again",
+      "html": "8e1a57b7efcf458fe4c199585353c24ea4e7144be7abfa25dcd98e72b7949ad4",
+      "count": 1,
+      "parent": "body"
+    }
+  ],
+  "productionChanges": false
+}
