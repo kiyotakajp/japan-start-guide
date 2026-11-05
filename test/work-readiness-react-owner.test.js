@@ -20,7 +20,11 @@ test('readiness keeps its URL, frozen public signatures, single model and native
 });
 test('independent 4476 native model cases, 30 full UI frames and whole original test remain frozen',async()=>{
   const raw=await read('test/helpers/work-readiness-original.json');assert.equal(hash(raw),'c6f4df1b6faa78f3334ac60bda9a22a6a2642b69c577d48bb6c283b060227197');const proof=JSON.parse(raw);assert.equal(proof.models.length,4476);assert.equal(proof.frames.length,30);assert.equal(hash(await read('test/work-readiness.test.js')),proof.sources['test/work-readiness.test.js']);
-  for(const file of ['assets/js/work-explorer.js','assets/js/work-guide.js'])assert.equal(hash(await read(file)),proof.sources[file]);
+  assert.equal(hash(await read('assets/js/work-explorer.js')),proof.sources['assets/js/work-explorer.js']);
+  // The guide URL is now generated. Keep the exact original source frozen and
+  // replay its complete model/UI contracts; never replace the old hashes.
+  assert.equal(hash(await read('test/helpers/work-guide-native-source.txt')),proof.sources['assets/js/work-guide.js']);
+  assert.equal(hash(await read('test/helpers/work-guide-native.json')),'9e4042ea092f2ac6df179fd43b48a03047c33a838e768b269db2fa19e2ac9600');
 });
 test('both readiness URLs and the planner remain owner-only for GET/HEAD without record queries',async()=>{
   const[{default:request},{createApp}]=await Promise.all([import('supertest'),import('../server/app.js')]),calls=[],app=createApp({database:{query:async(...args)=>{calls.push(args);throw Error('Readiness must not query private records');}},config:{isProduction:true,trustProxy:0,appOrigin:'http://localhost:3000',sessionDays:30,bcryptRounds:10,verificationHours:24,passwordResetMinutes:30,siteAccess:{mode:'owner-only',ownerEmail:'owner@example.test'}}});

@@ -1,6 +1,7 @@
 import { readFile as readSource } from 'node:fs/promises';
 
 const model = await readSource(new URL('../../dist/client/assets/study-budget-model.js', import.meta.url), 'utf8');
+const routeRenderer = await readSource(new URL('../../dist/client/assets/route-languages.js', import.meta.url), 'utf8');
 const housing = await readSource(new URL('../../dist/client/assets/journey-housing-model.js', import.meta.url), 'utf8');
 const journey = await readSource(new URL('../../dist/client/assets/journey-plan-model.js', import.meta.url), 'utf8');
 const planning = await readSource(new URL('../../dist/client/assets/planning-models.js', import.meta.url), 'utf8');
@@ -41,6 +42,10 @@ export async function readStudyFixtureFile(path, options) {
     return source.replace(marker,()=>marker.replace('></script>',()=>`>${travelCatalogueJson}</script>`));
   }
   if (typeof source === 'string' && name.endsWith('/assets/js/travel-map.js')) return travelEngine + '\n' + source;
+  // Outside-only VM fixtures cannot fetch a lazily appended browser script.
+  // Supply the complete real renderer dependency, never a substitute presenter;
+  // preserve an existing renderer and leave the fixture's assertions untouched.
+  if (typeof source === 'string' && name.endsWith('/assets/js/work-guide.js')) return `if (typeof JSGRouteLanguages === 'undefined') {\n${routeRenderer}\n}\n${source}`;
   if (typeof source === 'string' && name.endsWith('/dist/client/assets/travel-view.js')) return source + extensions;
   if (typeof source === 'string' && name.endsWith('/assets/js/travel.js')) return `if (typeof JSGTravelView === 'undefined') {\n${travelView}\n}\nif (typeof JSGTravelMap === 'undefined') {\n${travelMap}\n}\n${source}`;
   if (typeof source === 'string' && ['study-continuation.js','work-budget.js','trip-budget.js'].some(file => name.endsWith('/assets/js/' + file))) return `if (typeof JSGPlanningModels === 'undefined') {\n${planning}\n}\n${source}`;

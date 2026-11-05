@@ -52,7 +52,7 @@ export interface WorkGuideActions { editable: () => boolean; onChange: (value: W
 export const workGuideParts = ['heading', 'reviewed', 'note', 'requirements', 'other', 'search', 'documents', 'offer', 'more', 'steps'] as const;
 export type WorkGuidePart = typeof workGuideParts[number];
 export type WorkGuideSlots = Record<WorkGuidePart, HTMLElement>;
-export interface WorkGuideView { key: string; host: HTMLElement; slots: WorkGuideSlots; data: WorkGuideData; disabled: boolean; suppressed?:readonly WorkGuidePart[];onChange: (value: WorkGuidePatch) => void }
+export interface WorkGuideView { key: string; host: HTMLElement; slots: WorkGuideSlots; attach:Record<WorkGuidePart,(node:HTMLElement|null)=>void>;data: WorkGuideData; disabled: boolean; suppressed?:readonly WorkGuidePart[];onChange: (value: WorkGuidePatch) => void }
 
 /** The work plan repeats these same cautions outside the folded guide. Keep
  * that projection on the canonical guide data, not cloned rendered DOM. */

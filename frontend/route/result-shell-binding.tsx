@@ -194,7 +194,7 @@ export function bindResultShell(container: HTMLElement, introduction: ResultIntr
       });
       guides.set(target, controller); target.dataset.summaryRoot = ''; target.dataset.workGuideRoot = '';
       roots.cleanup(target, () => { controller.retire(); if (guides.get(target) === controller) { guides.delete(target); paint(); } });
-      paint(); return controller;
+      paint(); controller.prepare(); return controller;
     },
     attachJourneyNavigation(targets:JourneyNavigationSlots,value:unknown,actions:JourneyNavigationActions){
       if(!active())return null;

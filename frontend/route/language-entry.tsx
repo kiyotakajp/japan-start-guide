@@ -699,6 +699,9 @@ const resultRootPorts = { render, cleanup: (host: HTMLElement, retire: () => voi
 import { workGuideSchema } from './work-guide';
 import type { WorkGuidePatch } from './work-guide';
 import { workGuideFor } from './work-guide-binding';
+import {WorkGuideEntry} from '../work/WorkGuideEntry';
+import type {WorkGuideEntryData} from '../work/WorkGuideEntry';
+export function mountWorkGuideEntry(host:HTMLElement,data:WorkGuideEntryData){render(host,<WorkGuideEntry data={data}/>);}
 export function workGuideSearchCity(host: HTMLElement | null, text: string) { return host ? workGuideFor(host)?.searchCity(text) ?? false : false; }
 export function mountWorkGuide(container: HTMLElement, value: unknown, onChange: (value: WorkGuidePatch) => void, busy: () => boolean, parent?: HTMLElement) {
   const data = workGuideSchema.parse(value);

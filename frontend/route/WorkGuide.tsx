@@ -84,10 +84,16 @@ export function WorkGuide(props: Props) {
   </>;
 }
 
-/** Legacy screens move complete native targets; React owns all their children. */
+/** React owns the actual structural tags as well as their content. Legacy
+ * placement adapters may move whole targets, returning them before teardown. */
 export function WorkGuidePortals(props: WorkGuideView) {
   const parts = content(props);
-  return <>{workGuideParts.filter(key=>!props.suppressed?.includes(key)).map(key => createPortal(parts[key], props.slots[key], key))}</>;
+  const ids:Partial<Record<WorkGuidePart,string>>={requirements:'work-requirements',other:'work-other',search:'work-search',documents:'work-documents',offer:'work-offer',more:'work-more'};
+  const classes:Record<WorkGuidePart,string>={heading:'',reviewed:'work-reviewed',note:'work-note',requirements:'work-requirements',other:'work-fold',search:'work-fold',documents:'work-fold',offer:'work-fold',more:'work-fold',steps:'work-steps'};
+  return createPortal(<>{workGuideParts.map(key=>{
+    const Tag=key==='heading'?'h3':key==='reviewed'||key==='note'?'p':key==='requirements'||key==='steps'?'section':'details';
+    return <Tag key={key} ref={props.attach[key]} className={classes[key]} data-summary-root="" id={ids[key]} tabIndex={key==='heading'||key==='requirements'?-1:undefined} hidden={(key==='other'||key==='steps')&&props.data.value.workTarget==='undecided'}>{props.suppressed?.includes(key)?null:parts[key]}</Tag>;
+  })}</>,props.host);
 }
 
 /** Complete guide JSX for a nested career screen; shares the existing content
