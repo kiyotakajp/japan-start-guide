@@ -2210,16 +2210,16 @@ completion marker as optional rather than as a second persistence authority.
 
 Before replacement, 57 independent auth/profile DOM-and-field snapshots were
 captured from `21aafe6` in RU/EN/JP. Their frozen manifest and all original 78
-account integration bodies remain unchanged. Thirty additional behavior cases
-cover retries, duplicate submits, input/selection retention, session races,
+account integration bodies remain unchanged. Thirty-one additional behavior cases
+cover optional shared readings, retries, duplicate submits, input/selection retention, session races,
 acknowledgements, import isolation and teardown. Four ownership/build/privacy
 tests pin actual JSX ownership, exact mirrors, bundle limits and GET/HEAD gating.
 
 This is not whole-site completion. The account navigation/header/notice shell
 effects and remaining journey/route UI/controllers still require migration.
 
-Verification: the clean export passed 1,028 application and 1,976 React tests;
-the owner worktree passed 1,034 application and the same 1,976 React cases, with
+Verification: the clean export passed 1,028 application and 1,977 React tests;
+the owner worktree passed 1,034 application and the same 1,977 React cases, with
 no failures/skips, a 1 GiB worker heap and concurrency two. Both strict builds,
 97 JS syntax checks, all previous bundle ceilings and the sparse build using
 21 actual Docker inputs passed. The new core ceiling is 65,000/22,000 raw/gzip

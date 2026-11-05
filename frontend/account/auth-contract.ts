@@ -1,4 +1,4 @@
-import type {KeyboardEvent} from 'react';
+import type {KeyboardEvent,ReactNode} from 'react';
 import type {Language} from '../lib/preferences';
 import type {LedgerState} from './ledger-contract';
 
@@ -14,6 +14,7 @@ export interface AuthPorts {
  notice:(text:string,error?:boolean)=>void;error:(error:unknown)=>string;
  changeLanguage:(language:Language)=>void;language:()=>Language;renderAccount:()=>void;refresh:()=>Promise<void>;
  browserData:()=>BrowserImport;imported:()=>void;confirmLeave:()=>boolean;
+ text:(value:string)=>ReactNode;plainText:(value:string)=>string;
 }
 export interface AuthUi {tab:'login'|'register';tabTouched:boolean;followup:AuthFollowup|null;hidePrimary:boolean;forms:Record<AuthFormId,Record<string,string>>;busy:Set<AuthFormId>;importing:boolean;loggingOut:boolean}
 export interface AuthActions {field:(kind:AuthFormId,source:EventTarget|null)=>void;submit:(kind:AuthFormId,source:HTMLFormElement)=>void;click:(id:string,source:HTMLButtonElement)=>void;key:(event:KeyboardEvent<HTMLButtonElement>)=>void}

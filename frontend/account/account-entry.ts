@@ -7,6 +7,7 @@ import type {AccountLedger} from './ledger-contract';
 import type {AccountDashboard,AccountTask,TaskChanges} from './dashboard-contract';
 import type {AccountSaved,SavedRecord} from './saved-contract';
 import type {Language} from '../lib/preferences';
+import type {AccountReactRuntime} from './runtime';
 
 declare const translations:Record<string,Record<string,string>>;
 declare const currentLanguage:Language;
@@ -18,7 +19,7 @@ declare function renderPlannerOverview():void;
 declare function setPlannerView(view:string,focus?:boolean):void;
 interface Resettable {reset?:()=>void}
 type AccountWindow=Window & typeof globalThis & {
- JSGAccountCore?:{active:()=>boolean;retire:()=>void};JSGAccountAuth?:AccountAuthentication;JSGAccountLedger:AccountLedger;JSGAccountDashboard:AccountDashboard;JSGAccountSaved:AccountSaved;
+ JSGAccountReact:AccountReactRuntime;JSGVisitorTools?:unknown;JSGAccountCore?:{active:()=>boolean;retire:()=>void};JSGAccountAuth?:AccountAuthentication;JSGAccountLedger:AccountLedger;JSGAccountDashboard:AccountDashboard;JSGAccountSaved:AccountSaved;
  JSGAccountHousing?:Resettable;JSGAccountGuideTools?:Resettable & {render:()=>void};JSGAccountRoute?:Resettable;
  JSGAccountAdmissions?:Resettable & {confirmLeave:()=>boolean};JSGAccountNeighborhood?:Resettable;JSGAccountArrival?:Resettable;
  JSGSavedNotes?:Resettable & {confirmLeave:()=>boolean};
@@ -91,7 +92,8 @@ function readLocalJson(key:string,fallback:unknown):unknown{try{return JSON.pars
 function localImportData(){return projectBrowserImport(readLocalJson,currentLanguage,accountT);}
 const authentication=createAccountAuthentication(document,host,{
  state:()=>accountState,t:accountT,api:accountApi,loggedIn:showLoggedIn,loggedOut:showLoggedOut,clearQuery:clearAuthQuery,notice:showAccountNotice,error:localizedError,changeLanguage,language:()=>currentLanguage,renderAccount,refresh:loadAccountData,browserData:localImportData,
- imported:()=>{try{host.localStorage.setItem('jsgServerImportCompleted',new Date().toISOString());}catch{/* Optional completion marker; never a saved record. */}},confirmLeave:()=>host.JSGSavedNotes?.confirmLeave()!==false&&host.JSGAccountAdmissions?.confirmLeave()!==false
+ imported:()=>{try{host.localStorage.setItem('jsgServerImportCompleted',new Date().toISOString());}catch{/* Optional completion marker; never a saved record. */}},confirmLeave:()=>host.JSGSavedNotes?.confirmLeave()!==false&&host.JSGAccountAdmissions?.confirmLeave()!==false,
+ text:value=>host.JSGAccountReact.readText(value,currentLanguage),plainText:value=>host.JSGVisitorTools?host.JSGAccountReact.plainText(value,currentLanguage):value
 });host.JSGAccountAuth=authentication;
 async function initializeAccount(){
  host.JSGAccountDashboard.prepare();host.JSGAccountSaved.prepare();host.JSGAccountLedger.prepare();authentication.prepare();
