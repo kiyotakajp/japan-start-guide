@@ -1,0 +1,13 @@
+import type {FlowFixture} from './flow-layout-cases.js';
+import type {Language} from '../../frontend/route/languages';
+import type {CareerFirst,CareerAnswers,StudyCareerModel} from '../../frontend/route/study-career-model';
+export type CareerFixture=FlowFixture&{api:Pick<StudyCareerModel,'normalize'|'summary'|'accountNote'|'tasks'>;first:CareerFirst};
+export function careerFixture(mode:'modern'|'legacy',language:Language):Promise<CareerFixture>;
+export function careerInputs():unknown[];
+export function careerFirstVariants(first:CareerFirst):CareerFirst[];
+export function careerAnswersVariants(first:CareerFirst):CareerAnswers[];
+export function careerPreferences(f:CareerFixture,enabled:boolean):void;
+export function careerSnapshot(f:CareerFixture,mode:'modern'|'legacy',language:Language,step:string):Record<string,unknown>;
+export function careerHash(value:unknown):string;
+export function careerTick():Promise<void>;
+export function closeCareerFixtures():void;

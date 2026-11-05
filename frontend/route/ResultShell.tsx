@@ -1,5 +1,7 @@
 import { createPortal } from 'react-dom';
 import {FlowLayout} from './FlowLayout';
+import {StudyCareer} from './StudyCareer';
+import type {StudyCareerFrame} from './study-career-controller';
 import type {FlowLayoutSnapshot} from './flow-layout';
 import { z } from 'zod';
 import { ResultHeading, ResultFacts, ResultReasons, ResultSource, resultIntroductionSchema } from './ResultIntroduction';
@@ -32,9 +34,10 @@ export interface ResultAdviceView { host: HTMLElement; data: ResultAdviceData; d
 export interface ResultWorkPreparationView { host: HTMLElement; data: ResultWorkPreparationData; disabled: boolean; onChange: (value: WorkPreferences) => void; onPick: (region: WorkRegion, preferences: WorkPreferences) => void }
 
 /** One render tree; native layout/print code may move whole portal targets only. */
-export function ResultShell({ introduction, slots, save, options = null, advice = null, work = null, catalogue = null, journey = null, guides = [], flow = null }: { introduction: ResultIntroductionData | null; slots: ResultIntroductionSlots | null; save: ResultSaveView | null; options?: ResultStudyOptionsView | null; advice?: ResultAdviceView | null; work?: ResultWorkPreparationView | null; catalogue?: { host: HTMLElement; props: ResultCatalogueProps } | null; journey?: JourneyNavigationProps | null; guides?: readonly WorkGuideView[];flow?:FlowLayoutSnapshot|null }) {
+export function ResultShell({ introduction, slots, save, options = null, advice = null, work = null, catalogue = null, journey = null, guides = [], flow = null,career=null }: { introduction: ResultIntroductionData | null; slots: ResultIntroductionSlots | null; save: ResultSaveView | null; options?: ResultStudyOptionsView | null; advice?: ResultAdviceView | null; work?: ResultWorkPreparationView | null; catalogue?: { host: HTMLElement; props: ResultCatalogueProps } | null; journey?: JourneyNavigationProps | null; guides?: readonly WorkGuideView[];flow?:FlowLayoutSnapshot|null;career?:StudyCareerFrame|null }) {
   return <>
     {flow&&<FlowLayout view={flow}/>}
+    {career&&<StudyCareer frame={career}/>}
     {introduction && slots && <>
       {createPortal(<ResultHeading data={introduction} />, slots.heading, 'heading')}
       {createPortal(<ResultFacts facts={introduction.facts} language={introduction.language} />, slots.facts, 'facts')}

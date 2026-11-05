@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { createPortal } from 'react-dom';
+import {useRef} from 'react';
 import { workGuideParts, workGuideView } from './work-guide';
 import type { WorkGuideData, WorkGuidePart, WorkGuidePatch, WorkGuideView } from './work-guide';
 
@@ -87,4 +88,20 @@ export function WorkGuide(props: Props) {
 export function WorkGuidePortals(props: WorkGuideView) {
   const parts = content(props);
   return <>{workGuideParts.map(key => createPortal(parts[key], props.slots[key], key))}</>;
+}
+
+/** Complete guide JSX for a nested career screen; shares the existing content
+ * presenter and result renderer, without imperative slot builders or roots. */
+export function WorkGuideInline(props:Props) {
+ const parts=content(props),host=useRef<HTMLElement>(null),ids:Partial<Record<WorkGuidePart,string>>={requirements:'work-requirements',other:'work-other',search:'work-search',documents:'work-documents',offer:'work-offer',more:'work-more'};
+ const classes:Record<WorkGuidePart,string>={heading:'',reviewed:'work-reviewed',note:'work-note',requirements:'work-requirements',other:'work-fold',search:'work-fold',documents:'work-fold',offer:'work-fold',more:'work-fold',steps:'work-steps'};
+ return <section ref={host} className="work-guide" id="work-guide" data-summary-root="" data-work-guide-root="" onClick={event=>{
+  const view=event.currentTarget.ownerDocument.defaultView;if(!view||event.defaultPrevented||event.button!==0||event.ctrlKey||event.metaKey||event.altKey||event.shiftKey||!(event.target instanceof view.Element))return;
+  const hash=event.target.closest('a')?.getAttribute('href');if(!hash||!Object.values(ids).some(id=>'#'+id===hash))return;
+  const target=Array.from(event.currentTarget.querySelectorAll<HTMLElement>('[id]')).find(node=>'#'+node.id===hash);if(!target)return;
+  event.preventDefault();if(target.tagName==='DETAILS')(target as HTMLDetailsElement).open=true;(target.querySelector<HTMLElement>('summary')??target).focus();target.scrollIntoView({block:'start',behavior:'auto'});
+ }}>{workGuideParts.map(key=>{
+  const Tag=key==='heading'?'h3':key==='reviewed'||key==='note'?'p':key==='requirements'||key==='steps'?'section':'details';
+  return <Tag key={key} className={classes[key]} data-summary-root="" id={ids[key]} tabIndex={key==='heading'||key==='requirements'?-1:undefined} hidden={(key==='other'||key==='steps')&&props.data.value.workTarget==='undecided'}>{parts[key]}</Tag>;
+ })}</section>;
 }

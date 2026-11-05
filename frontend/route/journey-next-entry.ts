@@ -39,8 +39,6 @@ function prepare(result:HTMLElement,future:HTMLElement,controller:RouteFlowContr
  const layout=root.JSGRouteLanguages.resultFlowLayoutFor(result);if(!layout)return null;
  const c=copy[language],pages=pageCopy[language],career=required(result,'#study-career'),continuation=result.querySelector<HTMLElement>('.study-continuation');
  const studyWrapper=continuation?.closest<HTMLElement>('.next-static-panel,details')??null;
- const oldHeading=required(future,':scope > h3'),oldHint=required(future,':scope > p');oldHeading.remove();oldHint.remove();
- career.querySelectorAll('.career-choices,.career-context,.career-guide-details').forEach(element=>element.remove());
  const frame=layout.nextLayout({future,retained:Array.from(future.children) as HTMLElement[],guideParent:required(career,'.career-content'),choose:c.choose});if(!frame)throw Error('Journey layout is already mounted or unavailable');
  const target=(name:keyof typeof frame.elements)=>{const node=frame.elements[name];if(!node)throw Error('Missing React journey outlet: '+name);return node;};
  const controls=target('controls'),cities=target('cities'),workMain=target('workMain'),headingSlot=target('heading'),hintSlot=target('hint'),selectors=target('choices'),workChoices=target('workChoices'),studyEmpty=target('empty'),panel=target('panel'),guideHost=target('guides');
@@ -49,7 +47,7 @@ function prepare(result:HTMLElement,future:HTMLElement,controller:RouteFlowContr
  if(studyWrapper){if(!layout.patch(studyWrapper,{flowAt:'2'}))studyWrapper.dataset.flowAt='2';for(const el of studyWrapper.querySelectorAll<HTMLElement>('[data-flow-at]'))el.dataset.flowAt='2';}
  workMain.append(career);career.dataset.flowAt='3';
  const costs=staticPanel(result.querySelector<HTMLElement>('.continuation-costs'),'h4');
- for(const[body,kind]of [[studyWrapper,'study'],[career,'work'],[costs,'route']] as const)if(body&&!body.closest('[data-continuation-root]')){if(!layout.patch(body,{icon:kind}))layout.icon(body.querySelector<HTMLElement>(':scope > .next-panel-heading, :scope > summary'),kind);}
+ for(const[body,kind]of [[studyWrapper,'study'],[career,'work'],[costs,'route']] as const)if(body&&!body.matches('[data-study-career-owned]')&&!body.closest('[data-continuation-root]')){if(!layout.patch(body,{icon:kind}))layout.icon(body.querySelector<HTMLElement>(':scope > .next-panel-heading, :scope > summary'),kind);}
  const live=()=>result.isConnected&&root.JSGRouteLanguages.resultFlowLayoutFor(result)===layout&&!busy();
  function choose(kind:JourneyChoice){
   if(!live())return;

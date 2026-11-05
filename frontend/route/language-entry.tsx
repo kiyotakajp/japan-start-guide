@@ -621,6 +621,9 @@ export function mountStudyTiming(form: HTMLFormElement, value: unknown, callback
 export {type FlowNavigationBinding as FlowBinding} from './flow-layout';
 import type {FlowNavigationBinding} from './flow-layout';
 export const resultFlowLayoutFor=(container:HTMLElement)=>resultShellFor(container)?.flowLayout()??null;
+import type {StudyCareerConfig} from './study-career-controller';
+export const studyCareerFor=(container:HTMLElement)=>resultShellFor(container)?.studyCareer()??null;
+export function mountStudyCareer(container:HTMLElement,config:Omit<StudyCareerConfig,'choices'|'guide'>&{choices:unknown;guide:(answers:Parameters<StudyCareerConfig['guide']>[0])=>unknown}){const binding=resultShellFor(container);if(!binding)throw Error('Result shell is not mounted');return binding.attachStudyCareer({...config,choices:workChoiceSchema.parse(config.choices),guide:answers=>workGuideSchema.parse(config.guide(answers))});}
 export const flowNavigationFor=(container:HTMLElement)=>resultFlowLayoutFor(container)?.navigation()??null;
 export function mountFlowNavigation(container:HTMLElement,value:unknown,initial:unknown,callbacks:{onNavigate:(index:number)=>void;onRestart:()=>void}):FlowNavigationBinding {
  const cohort=resultShellFor(container)??bindResultShell(container,null,resultRootPorts);

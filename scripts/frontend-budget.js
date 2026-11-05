@@ -13,6 +13,9 @@ export const gzipBudgets = { home: 112_000, services: 108_000, guide: 300_000, m
 // Below the replaced classic boot chain: 478,087 raw / 145,029 gzip bytes, measured before migration.
 export const rawBudgets = { travel: 478_000 };
 export const islandBudgets = {
+  // Canonical career model/projection borrows the existing result renderer.
+  // Ceiling is the replaced native source, not an allowance for another root.
+  studyCareer: { file: 'assets/study-career-compat.js', bytes: 23_178, gzip: 8_408 },
   // Strict layout coordinators borrow the result renderer. Caps are the frozen
   // a54746b classic source footprints; existing ceilings remain unchanged.
   routeFlow: { file: 'assets/route-flow-compat.js', bytes: 19_526, gzip: 6_943 },
