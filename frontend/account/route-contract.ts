@@ -6,6 +6,7 @@ import type {calculateTripBudget} from '../route/trip-budget-model';
 import type {ContinuationInput,ContinuationState} from '../route/continuation-model';
 import type {AccountRouteCopy} from './route-copy';
 import type {accountCityPhoto,accountStepStates} from './visuals-model';
+import type {WorkPlanSummaryCopy} from '../work/plan-model';
 
 export type RouteGoal='study'|'work'|'move'|'travel';
 export interface RouteStudyState extends Record<string,unknown>{school?:unknown;city?:unknown;start?:unknown;months?:unknown;rent?:unknown;living?:unknown;funds?:unknown;continuation?:ContinuationInput|null}
@@ -33,7 +34,7 @@ export interface RouteModels {
   workGuide?:{normalize:(answers:RouteAnswers)=>{workTarget:string};languageAdvice:(answers:RouteAnswers,lang:Language)=>string;copy:Record<Language,{requirements:string;source:string}>;sources:{ssw:readonly [string,string];statuses:readonly [string,string]}};
 }
 export interface RouteBudgetContext {route:PersonalRoute;m:PersonalRoute['metadata'];a:RouteAnswers;state:RouteStudyState|undefined;trip:RouteTripBudget|null;study:RouteStudyState|false|undefined;work:RouteWorkBudget|null;path:RoutePath|null;budget:RouteBudget|null}
-export interface WorkSummaryCopy {total:string;partial:string;unknown:string;monthUnit:string;note:string;labels:Record<string,string>;remaining:string;funds:string;gap:string;noExample:string;sources:string;assumptions:string;missingNote:string}
+export type WorkSummaryCopy=WorkPlanSummaryCopy;
 export interface TripSummaryCopy {total:string;partial:string;unknown:string;duration:string;nights:string;group:string;person:string;breakdown:string;labels:Record<string,string>;available:string;shortfall:string;enough:string;invalid:string;pending:string;missing:Record<string,string>;warnings:Record<string,string>;estimate:string;assumptions:string;itinerary:string}
 export interface AccountRoutePorts {
   state:()=>AccountRouteState;language:()=>unknown;view:()=>unknown;models:()=>RouteModels;

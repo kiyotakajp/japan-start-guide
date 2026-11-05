@@ -1,0 +1,4236 @@
+{
+  "source": "14babbe6c408939dd2c86cefbbeefa3776263c7e",
+  "sources": {
+    "assets/js/work-explorer.js": "e17edc9c9a64760e6bbe6e6c12d35f4b130261afdbc73f264b525ee1b2fd2994",
+    "assets/js/work-guide.js": "b97d4470ec621d1ca8b85e140660168ebc164569047553ce37377a2495da32cd",
+    "assets/js/work-plan.js": "82b2da319fee321b2005d909cf9e29389cc5a6075431da15b8ccc30461776c05"
+  },
+  "copy": "3897d8cf53ef3df2ff1b88ffcdbb5807d4a5ad87bd3dd7c21cfeb96f85027fa8",
+  "models": [
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "undecided",
+        "workSector": "care"
+      },
+      "result": "558b8426459905d6eeb2305536a5bcad72a87d3531b0f86da97f35e5bc1677b9"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "undecided",
+        "workSector": "cleaning"
+      },
+      "result": "558b8426459905d6eeb2305536a5bcad72a87d3531b0f86da97f35e5bc1677b9"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "undecided",
+        "workSector": "accommodation"
+      },
+      "result": "558b8426459905d6eeb2305536a5bcad72a87d3531b0f86da97f35e5bc1677b9"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "undecided",
+        "workSector": "food"
+      },
+      "result": "558b8426459905d6eeb2305536a5bcad72a87d3531b0f86da97f35e5bc1677b9"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "undecided",
+        "workSector": "linen"
+      },
+      "result": "558b8426459905d6eeb2305536a5bcad72a87d3531b0f86da97f35e5bc1677b9"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "undecided",
+        "workSector": "construction"
+      },
+      "result": "558b8426459905d6eeb2305536a5bcad72a87d3531b0f86da97f35e5bc1677b9"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "undecided",
+        "workSector": "manufacturing"
+      },
+      "result": "558b8426459905d6eeb2305536a5bcad72a87d3531b0f86da97f35e5bc1677b9"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "undecided",
+        "workSector": "shipbuilding"
+      },
+      "result": "558b8426459905d6eeb2305536a5bcad72a87d3531b0f86da97f35e5bc1677b9"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "undecided",
+        "workSector": "autorepair"
+      },
+      "result": "558b8426459905d6eeb2305536a5bcad72a87d3531b0f86da97f35e5bc1677b9"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "undecided",
+        "workSector": "foodproduction"
+      },
+      "result": "558b8426459905d6eeb2305536a5bcad72a87d3531b0f86da97f35e5bc1677b9"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "undecided",
+        "workSector": "wood"
+      },
+      "result": "558b8426459905d6eeb2305536a5bcad72a87d3531b0f86da97f35e5bc1677b9"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "undecided",
+        "workSector": "aviation"
+      },
+      "result": "558b8426459905d6eeb2305536a5bcad72a87d3531b0f86da97f35e5bc1677b9"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "undecided",
+        "workSector": "driving"
+      },
+      "result": "558b8426459905d6eeb2305536a5bcad72a87d3531b0f86da97f35e5bc1677b9"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "undecided",
+        "workSector": "rail"
+      },
+      "result": "558b8426459905d6eeb2305536a5bcad72a87d3531b0f86da97f35e5bc1677b9"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "undecided",
+        "workSector": "warehouse"
+      },
+      "result": "558b8426459905d6eeb2305536a5bcad72a87d3531b0f86da97f35e5bc1677b9"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "undecided",
+        "workSector": "agriculture"
+      },
+      "result": "558b8426459905d6eeb2305536a5bcad72a87d3531b0f86da97f35e5bc1677b9"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "undecided",
+        "workSector": "fishery"
+      },
+      "result": "558b8426459905d6eeb2305536a5bcad72a87d3531b0f86da97f35e5bc1677b9"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "undecided",
+        "workSector": "forestry"
+      },
+      "result": "558b8426459905d6eeb2305536a5bcad72a87d3531b0f86da97f35e5bc1677b9"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "undecided",
+        "workSector": "recycling"
+      },
+      "result": "558b8426459905d6eeb2305536a5bcad72a87d3531b0f86da97f35e5bc1677b9"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "undecided",
+        "workSector": "undecided"
+      },
+      "result": "558b8426459905d6eeb2305536a5bcad72a87d3531b0f86da97f35e5bc1677b9"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "undecided",
+        "workSector": "other"
+      },
+      "result": "558b8426459905d6eeb2305536a5bcad72a87d3531b0f86da97f35e5bc1677b9"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "undecided",
+        "workSector": "missing"
+      },
+      "result": "558b8426459905d6eeb2305536a5bcad72a87d3531b0f86da97f35e5bc1677b9"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "company",
+        "workSector": "care"
+      },
+      "result": "7682af1ded5e4e25bf4ab15e9e62601ad44151547d056fb667691fe21715fb72"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "company",
+        "workSector": "cleaning"
+      },
+      "result": "7682af1ded5e4e25bf4ab15e9e62601ad44151547d056fb667691fe21715fb72"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "company",
+        "workSector": "accommodation"
+      },
+      "result": "7682af1ded5e4e25bf4ab15e9e62601ad44151547d056fb667691fe21715fb72"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "company",
+        "workSector": "food"
+      },
+      "result": "7682af1ded5e4e25bf4ab15e9e62601ad44151547d056fb667691fe21715fb72"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "company",
+        "workSector": "linen"
+      },
+      "result": "7682af1ded5e4e25bf4ab15e9e62601ad44151547d056fb667691fe21715fb72"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "company",
+        "workSector": "construction"
+      },
+      "result": "7682af1ded5e4e25bf4ab15e9e62601ad44151547d056fb667691fe21715fb72"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "company",
+        "workSector": "manufacturing"
+      },
+      "result": "7682af1ded5e4e25bf4ab15e9e62601ad44151547d056fb667691fe21715fb72"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "company",
+        "workSector": "shipbuilding"
+      },
+      "result": "7682af1ded5e4e25bf4ab15e9e62601ad44151547d056fb667691fe21715fb72"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "company",
+        "workSector": "autorepair"
+      },
+      "result": "7682af1ded5e4e25bf4ab15e9e62601ad44151547d056fb667691fe21715fb72"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "company",
+        "workSector": "foodproduction"
+      },
+      "result": "7682af1ded5e4e25bf4ab15e9e62601ad44151547d056fb667691fe21715fb72"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "company",
+        "workSector": "wood"
+      },
+      "result": "7682af1ded5e4e25bf4ab15e9e62601ad44151547d056fb667691fe21715fb72"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "company",
+        "workSector": "aviation"
+      },
+      "result": "7682af1ded5e4e25bf4ab15e9e62601ad44151547d056fb667691fe21715fb72"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "company",
+        "workSector": "driving"
+      },
+      "result": "7682af1ded5e4e25bf4ab15e9e62601ad44151547d056fb667691fe21715fb72"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "company",
+        "workSector": "rail"
+      },
+      "result": "7682af1ded5e4e25bf4ab15e9e62601ad44151547d056fb667691fe21715fb72"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "company",
+        "workSector": "warehouse"
+      },
+      "result": "7682af1ded5e4e25bf4ab15e9e62601ad44151547d056fb667691fe21715fb72"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "company",
+        "workSector": "agriculture"
+      },
+      "result": "7682af1ded5e4e25bf4ab15e9e62601ad44151547d056fb667691fe21715fb72"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "company",
+        "workSector": "fishery"
+      },
+      "result": "7682af1ded5e4e25bf4ab15e9e62601ad44151547d056fb667691fe21715fb72"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "company",
+        "workSector": "forestry"
+      },
+      "result": "7682af1ded5e4e25bf4ab15e9e62601ad44151547d056fb667691fe21715fb72"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "company",
+        "workSector": "recycling"
+      },
+      "result": "7682af1ded5e4e25bf4ab15e9e62601ad44151547d056fb667691fe21715fb72"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "company",
+        "workSector": "undecided"
+      },
+      "result": "7682af1ded5e4e25bf4ab15e9e62601ad44151547d056fb667691fe21715fb72"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "company",
+        "workSector": "other"
+      },
+      "result": "7682af1ded5e4e25bf4ab15e9e62601ad44151547d056fb667691fe21715fb72"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "company",
+        "workSector": "missing"
+      },
+      "result": "7682af1ded5e4e25bf4ab15e9e62601ad44151547d056fb667691fe21715fb72"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "ssw",
+        "workSector": "care"
+      },
+      "result": "1114dac1834c4fbc61384e9a36e87f46ed1b5cd74debc31f70fd67976c5456a2"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "ssw",
+        "workSector": "cleaning"
+      },
+      "result": "8bc8d6a79af35f509f156c829b976e6a787ad5502de2d816da2bfbe4f4a3ca8b"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "ssw",
+        "workSector": "accommodation"
+      },
+      "result": "fb693ceb23faf7b4ff89a0a8ebe7e2077b138bfe3100564be0fc68db3da55125"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "ssw",
+        "workSector": "food"
+      },
+      "result": "505b48372eabd9919724788c1fbe5af0806ad2486d0c98a5563eb95d278e93ad"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "ssw",
+        "workSector": "linen"
+      },
+      "result": "016cfe04e3efd12e6c080d41cd73b5f33788984c120b236ecb0014442f3deafe"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "ssw",
+        "workSector": "construction"
+      },
+      "result": "a9ded71b99800a291961ad750817b55d3311b263c2695f48cfa416ab9408aba4"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "ssw",
+        "workSector": "manufacturing"
+      },
+      "result": "4a720295f51bfcd8c5ee7aed3ab7e3d67f21b4ecab31cd1ee772f8d35789995f"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "ssw",
+        "workSector": "shipbuilding"
+      },
+      "result": "92df895840e9d378fcfb063e1e1c646e9b5e696d3ebd7fb6f23af5a59cce76f5"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "ssw",
+        "workSector": "autorepair"
+      },
+      "result": "7dc0b5fb7e9dae9d4cbbc12897a6d09c7f177725d3931d1addae699d2d8c829c"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "ssw",
+        "workSector": "foodproduction"
+      },
+      "result": "d83b63f919a9f72766be0027954904888c522a9faead3d1b30939e4754fb7f58"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "ssw",
+        "workSector": "wood"
+      },
+      "result": "baee0abb49592d8c0a622f42929a492b6bf6d2f5ed56364e5ed20a7375b3e022"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "ssw",
+        "workSector": "aviation"
+      },
+      "result": "3721574e585707628c485f8dc0f4f9a2b95217257854a275e3d3c128a00baf07"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "ssw",
+        "workSector": "driving"
+      },
+      "result": "6f9b1bc68b3e0c4ced7c9a353d3923a36d46b7c42af5a3e758e4ce15670fabb3"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "ssw",
+        "workSector": "rail"
+      },
+      "result": "55b88f0bc04cceeb475fbcecf83996bf4941ffad7ff2804cf392f9628faf3700"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "ssw",
+        "workSector": "warehouse"
+      },
+      "result": "856d11f5c6d91dc60ad892712291f78ecab418db66a19584c178f74c68fb18c9"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "ssw",
+        "workSector": "agriculture"
+      },
+      "result": "8282afdc7a08e9ad382f533f0eb390250c882137c070ba66fc5074e9d57470e7"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "ssw",
+        "workSector": "fishery"
+      },
+      "result": "56bde97f619b62cf37189342fec7660862aa0ea126825d553c6abd6549d569f3"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "ssw",
+        "workSector": "forestry"
+      },
+      "result": "291974e3297c8bb432a4e8bc5314ec0c141c7d95752a11feff0393995674b5eb"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "ssw",
+        "workSector": "recycling"
+      },
+      "result": "5a969d5a7ad80372a0a789df6dd1facc0fa682a22f3a2207f4921937468be9e4"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "ssw",
+        "workSector": "undecided"
+      },
+      "result": "53b4d058d834e9268333c1244a86d99fb4901c364fc9f3d54f02bca70f897f65"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "ssw",
+        "workSector": "other"
+      },
+      "result": "7bc21b019f8a87ccec89ef3eb4d9100cfefa1fa0870f1fd37fa67b75c087c055"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "ssw",
+        "workSector": "missing"
+      },
+      "result": "53b4d058d834e9268333c1244a86d99fb4901c364fc9f3d54f02bca70f897f65"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "transfer",
+        "workSector": "care"
+      },
+      "result": "fff95b663b0186701ab5b94aac44c912ad912fbb22630a66132a2fa0aba0c394"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "transfer",
+        "workSector": "cleaning"
+      },
+      "result": "fff95b663b0186701ab5b94aac44c912ad912fbb22630a66132a2fa0aba0c394"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "transfer",
+        "workSector": "accommodation"
+      },
+      "result": "fff95b663b0186701ab5b94aac44c912ad912fbb22630a66132a2fa0aba0c394"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "transfer",
+        "workSector": "food"
+      },
+      "result": "fff95b663b0186701ab5b94aac44c912ad912fbb22630a66132a2fa0aba0c394"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "transfer",
+        "workSector": "linen"
+      },
+      "result": "fff95b663b0186701ab5b94aac44c912ad912fbb22630a66132a2fa0aba0c394"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "transfer",
+        "workSector": "construction"
+      },
+      "result": "fff95b663b0186701ab5b94aac44c912ad912fbb22630a66132a2fa0aba0c394"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "transfer",
+        "workSector": "manufacturing"
+      },
+      "result": "fff95b663b0186701ab5b94aac44c912ad912fbb22630a66132a2fa0aba0c394"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "transfer",
+        "workSector": "shipbuilding"
+      },
+      "result": "fff95b663b0186701ab5b94aac44c912ad912fbb22630a66132a2fa0aba0c394"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "transfer",
+        "workSector": "autorepair"
+      },
+      "result": "fff95b663b0186701ab5b94aac44c912ad912fbb22630a66132a2fa0aba0c394"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "transfer",
+        "workSector": "foodproduction"
+      },
+      "result": "fff95b663b0186701ab5b94aac44c912ad912fbb22630a66132a2fa0aba0c394"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "transfer",
+        "workSector": "wood"
+      },
+      "result": "fff95b663b0186701ab5b94aac44c912ad912fbb22630a66132a2fa0aba0c394"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "transfer",
+        "workSector": "aviation"
+      },
+      "result": "fff95b663b0186701ab5b94aac44c912ad912fbb22630a66132a2fa0aba0c394"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "transfer",
+        "workSector": "driving"
+      },
+      "result": "fff95b663b0186701ab5b94aac44c912ad912fbb22630a66132a2fa0aba0c394"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "transfer",
+        "workSector": "rail"
+      },
+      "result": "fff95b663b0186701ab5b94aac44c912ad912fbb22630a66132a2fa0aba0c394"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "transfer",
+        "workSector": "warehouse"
+      },
+      "result": "fff95b663b0186701ab5b94aac44c912ad912fbb22630a66132a2fa0aba0c394"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "transfer",
+        "workSector": "agriculture"
+      },
+      "result": "fff95b663b0186701ab5b94aac44c912ad912fbb22630a66132a2fa0aba0c394"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "transfer",
+        "workSector": "fishery"
+      },
+      "result": "fff95b663b0186701ab5b94aac44c912ad912fbb22630a66132a2fa0aba0c394"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "transfer",
+        "workSector": "forestry"
+      },
+      "result": "fff95b663b0186701ab5b94aac44c912ad912fbb22630a66132a2fa0aba0c394"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "transfer",
+        "workSector": "recycling"
+      },
+      "result": "fff95b663b0186701ab5b94aac44c912ad912fbb22630a66132a2fa0aba0c394"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "transfer",
+        "workSector": "undecided"
+      },
+      "result": "fff95b663b0186701ab5b94aac44c912ad912fbb22630a66132a2fa0aba0c394"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "transfer",
+        "workSector": "other"
+      },
+      "result": "fff95b663b0186701ab5b94aac44c912ad912fbb22630a66132a2fa0aba0c394"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "transfer",
+        "workSector": "missing"
+      },
+      "result": "fff95b663b0186701ab5b94aac44c912ad912fbb22630a66132a2fa0aba0c394"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "hsp",
+        "workSector": "care"
+      },
+      "result": "4cc71a19fd9aaab2bcbf3879fc8faa5c0934518ee67ddec6b50ff02e57ef5481"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "hsp",
+        "workSector": "cleaning"
+      },
+      "result": "4cc71a19fd9aaab2bcbf3879fc8faa5c0934518ee67ddec6b50ff02e57ef5481"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "hsp",
+        "workSector": "accommodation"
+      },
+      "result": "4cc71a19fd9aaab2bcbf3879fc8faa5c0934518ee67ddec6b50ff02e57ef5481"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "hsp",
+        "workSector": "food"
+      },
+      "result": "4cc71a19fd9aaab2bcbf3879fc8faa5c0934518ee67ddec6b50ff02e57ef5481"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "hsp",
+        "workSector": "linen"
+      },
+      "result": "4cc71a19fd9aaab2bcbf3879fc8faa5c0934518ee67ddec6b50ff02e57ef5481"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "hsp",
+        "workSector": "construction"
+      },
+      "result": "4cc71a19fd9aaab2bcbf3879fc8faa5c0934518ee67ddec6b50ff02e57ef5481"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "hsp",
+        "workSector": "manufacturing"
+      },
+      "result": "4cc71a19fd9aaab2bcbf3879fc8faa5c0934518ee67ddec6b50ff02e57ef5481"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "hsp",
+        "workSector": "shipbuilding"
+      },
+      "result": "4cc71a19fd9aaab2bcbf3879fc8faa5c0934518ee67ddec6b50ff02e57ef5481"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "hsp",
+        "workSector": "autorepair"
+      },
+      "result": "4cc71a19fd9aaab2bcbf3879fc8faa5c0934518ee67ddec6b50ff02e57ef5481"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "hsp",
+        "workSector": "foodproduction"
+      },
+      "result": "4cc71a19fd9aaab2bcbf3879fc8faa5c0934518ee67ddec6b50ff02e57ef5481"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "hsp",
+        "workSector": "wood"
+      },
+      "result": "4cc71a19fd9aaab2bcbf3879fc8faa5c0934518ee67ddec6b50ff02e57ef5481"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "hsp",
+        "workSector": "aviation"
+      },
+      "result": "4cc71a19fd9aaab2bcbf3879fc8faa5c0934518ee67ddec6b50ff02e57ef5481"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "hsp",
+        "workSector": "driving"
+      },
+      "result": "4cc71a19fd9aaab2bcbf3879fc8faa5c0934518ee67ddec6b50ff02e57ef5481"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "hsp",
+        "workSector": "rail"
+      },
+      "result": "4cc71a19fd9aaab2bcbf3879fc8faa5c0934518ee67ddec6b50ff02e57ef5481"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "hsp",
+        "workSector": "warehouse"
+      },
+      "result": "4cc71a19fd9aaab2bcbf3879fc8faa5c0934518ee67ddec6b50ff02e57ef5481"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "hsp",
+        "workSector": "agriculture"
+      },
+      "result": "4cc71a19fd9aaab2bcbf3879fc8faa5c0934518ee67ddec6b50ff02e57ef5481"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "hsp",
+        "workSector": "fishery"
+      },
+      "result": "4cc71a19fd9aaab2bcbf3879fc8faa5c0934518ee67ddec6b50ff02e57ef5481"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "hsp",
+        "workSector": "forestry"
+      },
+      "result": "4cc71a19fd9aaab2bcbf3879fc8faa5c0934518ee67ddec6b50ff02e57ef5481"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "hsp",
+        "workSector": "recycling"
+      },
+      "result": "4cc71a19fd9aaab2bcbf3879fc8faa5c0934518ee67ddec6b50ff02e57ef5481"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "hsp",
+        "workSector": "undecided"
+      },
+      "result": "4cc71a19fd9aaab2bcbf3879fc8faa5c0934518ee67ddec6b50ff02e57ef5481"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "hsp",
+        "workSector": "other"
+      },
+      "result": "4cc71a19fd9aaab2bcbf3879fc8faa5c0934518ee67ddec6b50ff02e57ef5481"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "hsp",
+        "workSector": "missing"
+      },
+      "result": "4cc71a19fd9aaab2bcbf3879fc8faa5c0934518ee67ddec6b50ff02e57ef5481"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "baito",
+        "workSector": "care"
+      },
+      "result": "089e7181ba4b24eeb9699f0026296bf5df57049c876683fea07c98daa1d4e92d"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "baito",
+        "workSector": "cleaning"
+      },
+      "result": "089e7181ba4b24eeb9699f0026296bf5df57049c876683fea07c98daa1d4e92d"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "baito",
+        "workSector": "accommodation"
+      },
+      "result": "089e7181ba4b24eeb9699f0026296bf5df57049c876683fea07c98daa1d4e92d"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "baito",
+        "workSector": "food"
+      },
+      "result": "089e7181ba4b24eeb9699f0026296bf5df57049c876683fea07c98daa1d4e92d"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "baito",
+        "workSector": "linen"
+      },
+      "result": "089e7181ba4b24eeb9699f0026296bf5df57049c876683fea07c98daa1d4e92d"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "baito",
+        "workSector": "construction"
+      },
+      "result": "089e7181ba4b24eeb9699f0026296bf5df57049c876683fea07c98daa1d4e92d"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "baito",
+        "workSector": "manufacturing"
+      },
+      "result": "089e7181ba4b24eeb9699f0026296bf5df57049c876683fea07c98daa1d4e92d"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "baito",
+        "workSector": "shipbuilding"
+      },
+      "result": "089e7181ba4b24eeb9699f0026296bf5df57049c876683fea07c98daa1d4e92d"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "baito",
+        "workSector": "autorepair"
+      },
+      "result": "089e7181ba4b24eeb9699f0026296bf5df57049c876683fea07c98daa1d4e92d"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "baito",
+        "workSector": "foodproduction"
+      },
+      "result": "089e7181ba4b24eeb9699f0026296bf5df57049c876683fea07c98daa1d4e92d"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "baito",
+        "workSector": "wood"
+      },
+      "result": "089e7181ba4b24eeb9699f0026296bf5df57049c876683fea07c98daa1d4e92d"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "baito",
+        "workSector": "aviation"
+      },
+      "result": "089e7181ba4b24eeb9699f0026296bf5df57049c876683fea07c98daa1d4e92d"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "baito",
+        "workSector": "driving"
+      },
+      "result": "089e7181ba4b24eeb9699f0026296bf5df57049c876683fea07c98daa1d4e92d"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "baito",
+        "workSector": "rail"
+      },
+      "result": "089e7181ba4b24eeb9699f0026296bf5df57049c876683fea07c98daa1d4e92d"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "baito",
+        "workSector": "warehouse"
+      },
+      "result": "089e7181ba4b24eeb9699f0026296bf5df57049c876683fea07c98daa1d4e92d"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "baito",
+        "workSector": "agriculture"
+      },
+      "result": "089e7181ba4b24eeb9699f0026296bf5df57049c876683fea07c98daa1d4e92d"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "baito",
+        "workSector": "fishery"
+      },
+      "result": "089e7181ba4b24eeb9699f0026296bf5df57049c876683fea07c98daa1d4e92d"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "baito",
+        "workSector": "forestry"
+      },
+      "result": "089e7181ba4b24eeb9699f0026296bf5df57049c876683fea07c98daa1d4e92d"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "baito",
+        "workSector": "recycling"
+      },
+      "result": "089e7181ba4b24eeb9699f0026296bf5df57049c876683fea07c98daa1d4e92d"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "baito",
+        "workSector": "undecided"
+      },
+      "result": "089e7181ba4b24eeb9699f0026296bf5df57049c876683fea07c98daa1d4e92d"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "baito",
+        "workSector": "other"
+      },
+      "result": "089e7181ba4b24eeb9699f0026296bf5df57049c876683fea07c98daa1d4e92d"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "baito",
+        "workSector": "missing"
+      },
+      "result": "089e7181ba4b24eeb9699f0026296bf5df57049c876683fea07c98daa1d4e92d"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "missing",
+        "workSector": "care"
+      },
+      "result": "558b8426459905d6eeb2305536a5bcad72a87d3531b0f86da97f35e5bc1677b9"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "missing",
+        "workSector": "cleaning"
+      },
+      "result": "558b8426459905d6eeb2305536a5bcad72a87d3531b0f86da97f35e5bc1677b9"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "missing",
+        "workSector": "accommodation"
+      },
+      "result": "558b8426459905d6eeb2305536a5bcad72a87d3531b0f86da97f35e5bc1677b9"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "missing",
+        "workSector": "food"
+      },
+      "result": "558b8426459905d6eeb2305536a5bcad72a87d3531b0f86da97f35e5bc1677b9"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "missing",
+        "workSector": "linen"
+      },
+      "result": "558b8426459905d6eeb2305536a5bcad72a87d3531b0f86da97f35e5bc1677b9"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "missing",
+        "workSector": "construction"
+      },
+      "result": "558b8426459905d6eeb2305536a5bcad72a87d3531b0f86da97f35e5bc1677b9"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "missing",
+        "workSector": "manufacturing"
+      },
+      "result": "558b8426459905d6eeb2305536a5bcad72a87d3531b0f86da97f35e5bc1677b9"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "missing",
+        "workSector": "shipbuilding"
+      },
+      "result": "558b8426459905d6eeb2305536a5bcad72a87d3531b0f86da97f35e5bc1677b9"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "missing",
+        "workSector": "autorepair"
+      },
+      "result": "558b8426459905d6eeb2305536a5bcad72a87d3531b0f86da97f35e5bc1677b9"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "missing",
+        "workSector": "foodproduction"
+      },
+      "result": "558b8426459905d6eeb2305536a5bcad72a87d3531b0f86da97f35e5bc1677b9"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "missing",
+        "workSector": "wood"
+      },
+      "result": "558b8426459905d6eeb2305536a5bcad72a87d3531b0f86da97f35e5bc1677b9"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "missing",
+        "workSector": "aviation"
+      },
+      "result": "558b8426459905d6eeb2305536a5bcad72a87d3531b0f86da97f35e5bc1677b9"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "missing",
+        "workSector": "driving"
+      },
+      "result": "558b8426459905d6eeb2305536a5bcad72a87d3531b0f86da97f35e5bc1677b9"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "missing",
+        "workSector": "rail"
+      },
+      "result": "558b8426459905d6eeb2305536a5bcad72a87d3531b0f86da97f35e5bc1677b9"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "missing",
+        "workSector": "warehouse"
+      },
+      "result": "558b8426459905d6eeb2305536a5bcad72a87d3531b0f86da97f35e5bc1677b9"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "missing",
+        "workSector": "agriculture"
+      },
+      "result": "558b8426459905d6eeb2305536a5bcad72a87d3531b0f86da97f35e5bc1677b9"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "missing",
+        "workSector": "fishery"
+      },
+      "result": "558b8426459905d6eeb2305536a5bcad72a87d3531b0f86da97f35e5bc1677b9"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "missing",
+        "workSector": "forestry"
+      },
+      "result": "558b8426459905d6eeb2305536a5bcad72a87d3531b0f86da97f35e5bc1677b9"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "missing",
+        "workSector": "recycling"
+      },
+      "result": "558b8426459905d6eeb2305536a5bcad72a87d3531b0f86da97f35e5bc1677b9"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "missing",
+        "workSector": "undecided"
+      },
+      "result": "558b8426459905d6eeb2305536a5bcad72a87d3531b0f86da97f35e5bc1677b9"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "missing",
+        "workSector": "other"
+      },
+      "result": "558b8426459905d6eeb2305536a5bcad72a87d3531b0f86da97f35e5bc1677b9"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "missing",
+        "workSector": "missing"
+      },
+      "result": "558b8426459905d6eeb2305536a5bcad72a87d3531b0f86da97f35e5bc1677b9"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "",
+        "workSector": "care"
+      },
+      "result": "558b8426459905d6eeb2305536a5bcad72a87d3531b0f86da97f35e5bc1677b9"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "",
+        "workSector": "cleaning"
+      },
+      "result": "558b8426459905d6eeb2305536a5bcad72a87d3531b0f86da97f35e5bc1677b9"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "",
+        "workSector": "accommodation"
+      },
+      "result": "558b8426459905d6eeb2305536a5bcad72a87d3531b0f86da97f35e5bc1677b9"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "",
+        "workSector": "food"
+      },
+      "result": "558b8426459905d6eeb2305536a5bcad72a87d3531b0f86da97f35e5bc1677b9"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "",
+        "workSector": "linen"
+      },
+      "result": "558b8426459905d6eeb2305536a5bcad72a87d3531b0f86da97f35e5bc1677b9"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "",
+        "workSector": "construction"
+      },
+      "result": "558b8426459905d6eeb2305536a5bcad72a87d3531b0f86da97f35e5bc1677b9"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "",
+        "workSector": "manufacturing"
+      },
+      "result": "558b8426459905d6eeb2305536a5bcad72a87d3531b0f86da97f35e5bc1677b9"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "",
+        "workSector": "shipbuilding"
+      },
+      "result": "558b8426459905d6eeb2305536a5bcad72a87d3531b0f86da97f35e5bc1677b9"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "",
+        "workSector": "autorepair"
+      },
+      "result": "558b8426459905d6eeb2305536a5bcad72a87d3531b0f86da97f35e5bc1677b9"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "",
+        "workSector": "foodproduction"
+      },
+      "result": "558b8426459905d6eeb2305536a5bcad72a87d3531b0f86da97f35e5bc1677b9"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "",
+        "workSector": "wood"
+      },
+      "result": "558b8426459905d6eeb2305536a5bcad72a87d3531b0f86da97f35e5bc1677b9"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "",
+        "workSector": "aviation"
+      },
+      "result": "558b8426459905d6eeb2305536a5bcad72a87d3531b0f86da97f35e5bc1677b9"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "",
+        "workSector": "driving"
+      },
+      "result": "558b8426459905d6eeb2305536a5bcad72a87d3531b0f86da97f35e5bc1677b9"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "",
+        "workSector": "rail"
+      },
+      "result": "558b8426459905d6eeb2305536a5bcad72a87d3531b0f86da97f35e5bc1677b9"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "",
+        "workSector": "warehouse"
+      },
+      "result": "558b8426459905d6eeb2305536a5bcad72a87d3531b0f86da97f35e5bc1677b9"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "",
+        "workSector": "agriculture"
+      },
+      "result": "558b8426459905d6eeb2305536a5bcad72a87d3531b0f86da97f35e5bc1677b9"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "",
+        "workSector": "fishery"
+      },
+      "result": "558b8426459905d6eeb2305536a5bcad72a87d3531b0f86da97f35e5bc1677b9"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "",
+        "workSector": "forestry"
+      },
+      "result": "558b8426459905d6eeb2305536a5bcad72a87d3531b0f86da97f35e5bc1677b9"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "",
+        "workSector": "recycling"
+      },
+      "result": "558b8426459905d6eeb2305536a5bcad72a87d3531b0f86da97f35e5bc1677b9"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "",
+        "workSector": "undecided"
+      },
+      "result": "558b8426459905d6eeb2305536a5bcad72a87d3531b0f86da97f35e5bc1677b9"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "",
+        "workSector": "other"
+      },
+      "result": "558b8426459905d6eeb2305536a5bcad72a87d3531b0f86da97f35e5bc1677b9"
+    },
+    {
+      "language": "ru",
+      "input": {
+        "workTarget": "",
+        "workSector": "missing"
+      },
+      "result": "558b8426459905d6eeb2305536a5bcad72a87d3531b0f86da97f35e5bc1677b9"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "undecided",
+        "workSector": "care"
+      },
+      "result": "6acfd6c09f1d9576d6b5a350e0a588627c18096f28d51d6012ae628f7c48bbfd"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "undecided",
+        "workSector": "cleaning"
+      },
+      "result": "6acfd6c09f1d9576d6b5a350e0a588627c18096f28d51d6012ae628f7c48bbfd"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "undecided",
+        "workSector": "accommodation"
+      },
+      "result": "6acfd6c09f1d9576d6b5a350e0a588627c18096f28d51d6012ae628f7c48bbfd"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "undecided",
+        "workSector": "food"
+      },
+      "result": "6acfd6c09f1d9576d6b5a350e0a588627c18096f28d51d6012ae628f7c48bbfd"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "undecided",
+        "workSector": "linen"
+      },
+      "result": "6acfd6c09f1d9576d6b5a350e0a588627c18096f28d51d6012ae628f7c48bbfd"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "undecided",
+        "workSector": "construction"
+      },
+      "result": "6acfd6c09f1d9576d6b5a350e0a588627c18096f28d51d6012ae628f7c48bbfd"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "undecided",
+        "workSector": "manufacturing"
+      },
+      "result": "6acfd6c09f1d9576d6b5a350e0a588627c18096f28d51d6012ae628f7c48bbfd"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "undecided",
+        "workSector": "shipbuilding"
+      },
+      "result": "6acfd6c09f1d9576d6b5a350e0a588627c18096f28d51d6012ae628f7c48bbfd"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "undecided",
+        "workSector": "autorepair"
+      },
+      "result": "6acfd6c09f1d9576d6b5a350e0a588627c18096f28d51d6012ae628f7c48bbfd"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "undecided",
+        "workSector": "foodproduction"
+      },
+      "result": "6acfd6c09f1d9576d6b5a350e0a588627c18096f28d51d6012ae628f7c48bbfd"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "undecided",
+        "workSector": "wood"
+      },
+      "result": "6acfd6c09f1d9576d6b5a350e0a588627c18096f28d51d6012ae628f7c48bbfd"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "undecided",
+        "workSector": "aviation"
+      },
+      "result": "6acfd6c09f1d9576d6b5a350e0a588627c18096f28d51d6012ae628f7c48bbfd"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "undecided",
+        "workSector": "driving"
+      },
+      "result": "6acfd6c09f1d9576d6b5a350e0a588627c18096f28d51d6012ae628f7c48bbfd"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "undecided",
+        "workSector": "rail"
+      },
+      "result": "6acfd6c09f1d9576d6b5a350e0a588627c18096f28d51d6012ae628f7c48bbfd"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "undecided",
+        "workSector": "warehouse"
+      },
+      "result": "6acfd6c09f1d9576d6b5a350e0a588627c18096f28d51d6012ae628f7c48bbfd"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "undecided",
+        "workSector": "agriculture"
+      },
+      "result": "6acfd6c09f1d9576d6b5a350e0a588627c18096f28d51d6012ae628f7c48bbfd"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "undecided",
+        "workSector": "fishery"
+      },
+      "result": "6acfd6c09f1d9576d6b5a350e0a588627c18096f28d51d6012ae628f7c48bbfd"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "undecided",
+        "workSector": "forestry"
+      },
+      "result": "6acfd6c09f1d9576d6b5a350e0a588627c18096f28d51d6012ae628f7c48bbfd"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "undecided",
+        "workSector": "recycling"
+      },
+      "result": "6acfd6c09f1d9576d6b5a350e0a588627c18096f28d51d6012ae628f7c48bbfd"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "undecided",
+        "workSector": "undecided"
+      },
+      "result": "6acfd6c09f1d9576d6b5a350e0a588627c18096f28d51d6012ae628f7c48bbfd"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "undecided",
+        "workSector": "other"
+      },
+      "result": "6acfd6c09f1d9576d6b5a350e0a588627c18096f28d51d6012ae628f7c48bbfd"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "undecided",
+        "workSector": "missing"
+      },
+      "result": "6acfd6c09f1d9576d6b5a350e0a588627c18096f28d51d6012ae628f7c48bbfd"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "company",
+        "workSector": "care"
+      },
+      "result": "9ce33fa73df0f974497d36d594faa84fbd27436a3f009fbda908ce9f8d19afd4"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "company",
+        "workSector": "cleaning"
+      },
+      "result": "9ce33fa73df0f974497d36d594faa84fbd27436a3f009fbda908ce9f8d19afd4"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "company",
+        "workSector": "accommodation"
+      },
+      "result": "9ce33fa73df0f974497d36d594faa84fbd27436a3f009fbda908ce9f8d19afd4"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "company",
+        "workSector": "food"
+      },
+      "result": "9ce33fa73df0f974497d36d594faa84fbd27436a3f009fbda908ce9f8d19afd4"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "company",
+        "workSector": "linen"
+      },
+      "result": "9ce33fa73df0f974497d36d594faa84fbd27436a3f009fbda908ce9f8d19afd4"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "company",
+        "workSector": "construction"
+      },
+      "result": "9ce33fa73df0f974497d36d594faa84fbd27436a3f009fbda908ce9f8d19afd4"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "company",
+        "workSector": "manufacturing"
+      },
+      "result": "9ce33fa73df0f974497d36d594faa84fbd27436a3f009fbda908ce9f8d19afd4"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "company",
+        "workSector": "shipbuilding"
+      },
+      "result": "9ce33fa73df0f974497d36d594faa84fbd27436a3f009fbda908ce9f8d19afd4"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "company",
+        "workSector": "autorepair"
+      },
+      "result": "9ce33fa73df0f974497d36d594faa84fbd27436a3f009fbda908ce9f8d19afd4"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "company",
+        "workSector": "foodproduction"
+      },
+      "result": "9ce33fa73df0f974497d36d594faa84fbd27436a3f009fbda908ce9f8d19afd4"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "company",
+        "workSector": "wood"
+      },
+      "result": "9ce33fa73df0f974497d36d594faa84fbd27436a3f009fbda908ce9f8d19afd4"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "company",
+        "workSector": "aviation"
+      },
+      "result": "9ce33fa73df0f974497d36d594faa84fbd27436a3f009fbda908ce9f8d19afd4"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "company",
+        "workSector": "driving"
+      },
+      "result": "9ce33fa73df0f974497d36d594faa84fbd27436a3f009fbda908ce9f8d19afd4"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "company",
+        "workSector": "rail"
+      },
+      "result": "9ce33fa73df0f974497d36d594faa84fbd27436a3f009fbda908ce9f8d19afd4"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "company",
+        "workSector": "warehouse"
+      },
+      "result": "9ce33fa73df0f974497d36d594faa84fbd27436a3f009fbda908ce9f8d19afd4"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "company",
+        "workSector": "agriculture"
+      },
+      "result": "9ce33fa73df0f974497d36d594faa84fbd27436a3f009fbda908ce9f8d19afd4"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "company",
+        "workSector": "fishery"
+      },
+      "result": "9ce33fa73df0f974497d36d594faa84fbd27436a3f009fbda908ce9f8d19afd4"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "company",
+        "workSector": "forestry"
+      },
+      "result": "9ce33fa73df0f974497d36d594faa84fbd27436a3f009fbda908ce9f8d19afd4"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "company",
+        "workSector": "recycling"
+      },
+      "result": "9ce33fa73df0f974497d36d594faa84fbd27436a3f009fbda908ce9f8d19afd4"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "company",
+        "workSector": "undecided"
+      },
+      "result": "9ce33fa73df0f974497d36d594faa84fbd27436a3f009fbda908ce9f8d19afd4"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "company",
+        "workSector": "other"
+      },
+      "result": "9ce33fa73df0f974497d36d594faa84fbd27436a3f009fbda908ce9f8d19afd4"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "company",
+        "workSector": "missing"
+      },
+      "result": "9ce33fa73df0f974497d36d594faa84fbd27436a3f009fbda908ce9f8d19afd4"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "ssw",
+        "workSector": "care"
+      },
+      "result": "8a7245e4bff3550d559202053535f2ba43f7df24ff058a0a9ca6a3038480bb73"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "ssw",
+        "workSector": "cleaning"
+      },
+      "result": "8f6506dd6f9735c1151673c8f2ad46bf2c60f1a7263a6e4e17510f7e466787f2"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "ssw",
+        "workSector": "accommodation"
+      },
+      "result": "8a5b0b41238026e3aab74db0140f38bad1fc7c536195c29aeed08e0bfd662dae"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "ssw",
+        "workSector": "food"
+      },
+      "result": "a6210807e3d60032d1d46bb9ecdff3650846c45afd3e901c2dcac3008f2c1c2c"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "ssw",
+        "workSector": "linen"
+      },
+      "result": "cd05f685cdd2c0e57f16195d623af44e5c8427292cc21b55dfb8f2b63c357dbc"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "ssw",
+        "workSector": "construction"
+      },
+      "result": "1ab06dcbfb8ccf136f475884bb42f8456a9495a70ff0e3bb9ef65418de95cd2d"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "ssw",
+        "workSector": "manufacturing"
+      },
+      "result": "5771f59b02fd447e418b0aad4cecbc44051c66b2e4ba18a2ebb8e00817da92a1"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "ssw",
+        "workSector": "shipbuilding"
+      },
+      "result": "928ca9c0bae1e1d7cdea751b257aeeab0f1ada4f8588e8741707d1d44253186a"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "ssw",
+        "workSector": "autorepair"
+      },
+      "result": "89352b95b071094327119385377e657f5170378e86f31964c5e78e94fd72c9a5"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "ssw",
+        "workSector": "foodproduction"
+      },
+      "result": "16813e023678b86d13f745b1a5727a43732911e64eff155b6d2f414f8d1ebd04"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "ssw",
+        "workSector": "wood"
+      },
+      "result": "72d4c672b4000f9da6451cdc96e1590ce98155555326fb29b2c6b935ae89078e"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "ssw",
+        "workSector": "aviation"
+      },
+      "result": "dace2660dcc00635bd1814cc84497afb29ffe8c941d1748aa72671b5f312bd1f"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "ssw",
+        "workSector": "driving"
+      },
+      "result": "fce6132f0e6709a44e39ad53eab9b47766a3dc1199860f8ca04d42610d9c3f3d"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "ssw",
+        "workSector": "rail"
+      },
+      "result": "fc21b1630ddefb91325697b1b4ceb0f82e6477ec1107bdb56a35efbba156d06f"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "ssw",
+        "workSector": "warehouse"
+      },
+      "result": "848a10eedfd81672ca1db0dfae87a6063e7225488c8b20ea488deb04b1dae8fc"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "ssw",
+        "workSector": "agriculture"
+      },
+      "result": "e9796c07bf3ff5d08bf432f80a33558fb0eae64428bd970383811b6ce73736c9"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "ssw",
+        "workSector": "fishery"
+      },
+      "result": "54dd617f39ba3aceb737ce21aff4fbe70ddf5aaf5ad1ebd5b74b3a13fa2091aa"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "ssw",
+        "workSector": "forestry"
+      },
+      "result": "9bf4178988ce219840da294f7b19ff69ff436675c1201020d767e6fb8bf99dd5"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "ssw",
+        "workSector": "recycling"
+      },
+      "result": "47830bd9e7b3f95372de1646c6ce3f7ece94429aca5600281dc5c68a096bbb07"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "ssw",
+        "workSector": "undecided"
+      },
+      "result": "09b8dc7acb1675d5b020e38e40cabad21c7dd345a88206266b533c7ffd8fd233"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "ssw",
+        "workSector": "other"
+      },
+      "result": "9b620b1d1d5af65e03ee4c9d54ca7500ab31c5e81f996d1ea98b9cbcf4d47ec3"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "ssw",
+        "workSector": "missing"
+      },
+      "result": "09b8dc7acb1675d5b020e38e40cabad21c7dd345a88206266b533c7ffd8fd233"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "transfer",
+        "workSector": "care"
+      },
+      "result": "59fb720a894e593fc4cb614627cd14ff4ed91eb2f1caa9fc22db246ca1cb45a0"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "transfer",
+        "workSector": "cleaning"
+      },
+      "result": "59fb720a894e593fc4cb614627cd14ff4ed91eb2f1caa9fc22db246ca1cb45a0"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "transfer",
+        "workSector": "accommodation"
+      },
+      "result": "59fb720a894e593fc4cb614627cd14ff4ed91eb2f1caa9fc22db246ca1cb45a0"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "transfer",
+        "workSector": "food"
+      },
+      "result": "59fb720a894e593fc4cb614627cd14ff4ed91eb2f1caa9fc22db246ca1cb45a0"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "transfer",
+        "workSector": "linen"
+      },
+      "result": "59fb720a894e593fc4cb614627cd14ff4ed91eb2f1caa9fc22db246ca1cb45a0"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "transfer",
+        "workSector": "construction"
+      },
+      "result": "59fb720a894e593fc4cb614627cd14ff4ed91eb2f1caa9fc22db246ca1cb45a0"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "transfer",
+        "workSector": "manufacturing"
+      },
+      "result": "59fb720a894e593fc4cb614627cd14ff4ed91eb2f1caa9fc22db246ca1cb45a0"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "transfer",
+        "workSector": "shipbuilding"
+      },
+      "result": "59fb720a894e593fc4cb614627cd14ff4ed91eb2f1caa9fc22db246ca1cb45a0"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "transfer",
+        "workSector": "autorepair"
+      },
+      "result": "59fb720a894e593fc4cb614627cd14ff4ed91eb2f1caa9fc22db246ca1cb45a0"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "transfer",
+        "workSector": "foodproduction"
+      },
+      "result": "59fb720a894e593fc4cb614627cd14ff4ed91eb2f1caa9fc22db246ca1cb45a0"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "transfer",
+        "workSector": "wood"
+      },
+      "result": "59fb720a894e593fc4cb614627cd14ff4ed91eb2f1caa9fc22db246ca1cb45a0"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "transfer",
+        "workSector": "aviation"
+      },
+      "result": "59fb720a894e593fc4cb614627cd14ff4ed91eb2f1caa9fc22db246ca1cb45a0"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "transfer",
+        "workSector": "driving"
+      },
+      "result": "59fb720a894e593fc4cb614627cd14ff4ed91eb2f1caa9fc22db246ca1cb45a0"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "transfer",
+        "workSector": "rail"
+      },
+      "result": "59fb720a894e593fc4cb614627cd14ff4ed91eb2f1caa9fc22db246ca1cb45a0"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "transfer",
+        "workSector": "warehouse"
+      },
+      "result": "59fb720a894e593fc4cb614627cd14ff4ed91eb2f1caa9fc22db246ca1cb45a0"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "transfer",
+        "workSector": "agriculture"
+      },
+      "result": "59fb720a894e593fc4cb614627cd14ff4ed91eb2f1caa9fc22db246ca1cb45a0"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "transfer",
+        "workSector": "fishery"
+      },
+      "result": "59fb720a894e593fc4cb614627cd14ff4ed91eb2f1caa9fc22db246ca1cb45a0"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "transfer",
+        "workSector": "forestry"
+      },
+      "result": "59fb720a894e593fc4cb614627cd14ff4ed91eb2f1caa9fc22db246ca1cb45a0"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "transfer",
+        "workSector": "recycling"
+      },
+      "result": "59fb720a894e593fc4cb614627cd14ff4ed91eb2f1caa9fc22db246ca1cb45a0"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "transfer",
+        "workSector": "undecided"
+      },
+      "result": "59fb720a894e593fc4cb614627cd14ff4ed91eb2f1caa9fc22db246ca1cb45a0"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "transfer",
+        "workSector": "other"
+      },
+      "result": "59fb720a894e593fc4cb614627cd14ff4ed91eb2f1caa9fc22db246ca1cb45a0"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "transfer",
+        "workSector": "missing"
+      },
+      "result": "59fb720a894e593fc4cb614627cd14ff4ed91eb2f1caa9fc22db246ca1cb45a0"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "hsp",
+        "workSector": "care"
+      },
+      "result": "a10274cba2904b519ba5d48e6a30125610e641abe07b359b555038c5cf91e0e4"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "hsp",
+        "workSector": "cleaning"
+      },
+      "result": "a10274cba2904b519ba5d48e6a30125610e641abe07b359b555038c5cf91e0e4"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "hsp",
+        "workSector": "accommodation"
+      },
+      "result": "a10274cba2904b519ba5d48e6a30125610e641abe07b359b555038c5cf91e0e4"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "hsp",
+        "workSector": "food"
+      },
+      "result": "a10274cba2904b519ba5d48e6a30125610e641abe07b359b555038c5cf91e0e4"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "hsp",
+        "workSector": "linen"
+      },
+      "result": "a10274cba2904b519ba5d48e6a30125610e641abe07b359b555038c5cf91e0e4"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "hsp",
+        "workSector": "construction"
+      },
+      "result": "a10274cba2904b519ba5d48e6a30125610e641abe07b359b555038c5cf91e0e4"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "hsp",
+        "workSector": "manufacturing"
+      },
+      "result": "a10274cba2904b519ba5d48e6a30125610e641abe07b359b555038c5cf91e0e4"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "hsp",
+        "workSector": "shipbuilding"
+      },
+      "result": "a10274cba2904b519ba5d48e6a30125610e641abe07b359b555038c5cf91e0e4"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "hsp",
+        "workSector": "autorepair"
+      },
+      "result": "a10274cba2904b519ba5d48e6a30125610e641abe07b359b555038c5cf91e0e4"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "hsp",
+        "workSector": "foodproduction"
+      },
+      "result": "a10274cba2904b519ba5d48e6a30125610e641abe07b359b555038c5cf91e0e4"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "hsp",
+        "workSector": "wood"
+      },
+      "result": "a10274cba2904b519ba5d48e6a30125610e641abe07b359b555038c5cf91e0e4"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "hsp",
+        "workSector": "aviation"
+      },
+      "result": "a10274cba2904b519ba5d48e6a30125610e641abe07b359b555038c5cf91e0e4"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "hsp",
+        "workSector": "driving"
+      },
+      "result": "a10274cba2904b519ba5d48e6a30125610e641abe07b359b555038c5cf91e0e4"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "hsp",
+        "workSector": "rail"
+      },
+      "result": "a10274cba2904b519ba5d48e6a30125610e641abe07b359b555038c5cf91e0e4"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "hsp",
+        "workSector": "warehouse"
+      },
+      "result": "a10274cba2904b519ba5d48e6a30125610e641abe07b359b555038c5cf91e0e4"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "hsp",
+        "workSector": "agriculture"
+      },
+      "result": "a10274cba2904b519ba5d48e6a30125610e641abe07b359b555038c5cf91e0e4"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "hsp",
+        "workSector": "fishery"
+      },
+      "result": "a10274cba2904b519ba5d48e6a30125610e641abe07b359b555038c5cf91e0e4"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "hsp",
+        "workSector": "forestry"
+      },
+      "result": "a10274cba2904b519ba5d48e6a30125610e641abe07b359b555038c5cf91e0e4"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "hsp",
+        "workSector": "recycling"
+      },
+      "result": "a10274cba2904b519ba5d48e6a30125610e641abe07b359b555038c5cf91e0e4"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "hsp",
+        "workSector": "undecided"
+      },
+      "result": "a10274cba2904b519ba5d48e6a30125610e641abe07b359b555038c5cf91e0e4"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "hsp",
+        "workSector": "other"
+      },
+      "result": "a10274cba2904b519ba5d48e6a30125610e641abe07b359b555038c5cf91e0e4"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "hsp",
+        "workSector": "missing"
+      },
+      "result": "a10274cba2904b519ba5d48e6a30125610e641abe07b359b555038c5cf91e0e4"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "baito",
+        "workSector": "care"
+      },
+      "result": "803eb55ba5716995b85b4e80202bf1fd2ef0ab13e493e26006fc1eeecca5c6a2"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "baito",
+        "workSector": "cleaning"
+      },
+      "result": "803eb55ba5716995b85b4e80202bf1fd2ef0ab13e493e26006fc1eeecca5c6a2"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "baito",
+        "workSector": "accommodation"
+      },
+      "result": "803eb55ba5716995b85b4e80202bf1fd2ef0ab13e493e26006fc1eeecca5c6a2"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "baito",
+        "workSector": "food"
+      },
+      "result": "803eb55ba5716995b85b4e80202bf1fd2ef0ab13e493e26006fc1eeecca5c6a2"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "baito",
+        "workSector": "linen"
+      },
+      "result": "803eb55ba5716995b85b4e80202bf1fd2ef0ab13e493e26006fc1eeecca5c6a2"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "baito",
+        "workSector": "construction"
+      },
+      "result": "803eb55ba5716995b85b4e80202bf1fd2ef0ab13e493e26006fc1eeecca5c6a2"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "baito",
+        "workSector": "manufacturing"
+      },
+      "result": "803eb55ba5716995b85b4e80202bf1fd2ef0ab13e493e26006fc1eeecca5c6a2"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "baito",
+        "workSector": "shipbuilding"
+      },
+      "result": "803eb55ba5716995b85b4e80202bf1fd2ef0ab13e493e26006fc1eeecca5c6a2"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "baito",
+        "workSector": "autorepair"
+      },
+      "result": "803eb55ba5716995b85b4e80202bf1fd2ef0ab13e493e26006fc1eeecca5c6a2"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "baito",
+        "workSector": "foodproduction"
+      },
+      "result": "803eb55ba5716995b85b4e80202bf1fd2ef0ab13e493e26006fc1eeecca5c6a2"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "baito",
+        "workSector": "wood"
+      },
+      "result": "803eb55ba5716995b85b4e80202bf1fd2ef0ab13e493e26006fc1eeecca5c6a2"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "baito",
+        "workSector": "aviation"
+      },
+      "result": "803eb55ba5716995b85b4e80202bf1fd2ef0ab13e493e26006fc1eeecca5c6a2"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "baito",
+        "workSector": "driving"
+      },
+      "result": "803eb55ba5716995b85b4e80202bf1fd2ef0ab13e493e26006fc1eeecca5c6a2"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "baito",
+        "workSector": "rail"
+      },
+      "result": "803eb55ba5716995b85b4e80202bf1fd2ef0ab13e493e26006fc1eeecca5c6a2"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "baito",
+        "workSector": "warehouse"
+      },
+      "result": "803eb55ba5716995b85b4e80202bf1fd2ef0ab13e493e26006fc1eeecca5c6a2"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "baito",
+        "workSector": "agriculture"
+      },
+      "result": "803eb55ba5716995b85b4e80202bf1fd2ef0ab13e493e26006fc1eeecca5c6a2"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "baito",
+        "workSector": "fishery"
+      },
+      "result": "803eb55ba5716995b85b4e80202bf1fd2ef0ab13e493e26006fc1eeecca5c6a2"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "baito",
+        "workSector": "forestry"
+      },
+      "result": "803eb55ba5716995b85b4e80202bf1fd2ef0ab13e493e26006fc1eeecca5c6a2"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "baito",
+        "workSector": "recycling"
+      },
+      "result": "803eb55ba5716995b85b4e80202bf1fd2ef0ab13e493e26006fc1eeecca5c6a2"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "baito",
+        "workSector": "undecided"
+      },
+      "result": "803eb55ba5716995b85b4e80202bf1fd2ef0ab13e493e26006fc1eeecca5c6a2"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "baito",
+        "workSector": "other"
+      },
+      "result": "803eb55ba5716995b85b4e80202bf1fd2ef0ab13e493e26006fc1eeecca5c6a2"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "baito",
+        "workSector": "missing"
+      },
+      "result": "803eb55ba5716995b85b4e80202bf1fd2ef0ab13e493e26006fc1eeecca5c6a2"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "missing",
+        "workSector": "care"
+      },
+      "result": "6acfd6c09f1d9576d6b5a350e0a588627c18096f28d51d6012ae628f7c48bbfd"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "missing",
+        "workSector": "cleaning"
+      },
+      "result": "6acfd6c09f1d9576d6b5a350e0a588627c18096f28d51d6012ae628f7c48bbfd"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "missing",
+        "workSector": "accommodation"
+      },
+      "result": "6acfd6c09f1d9576d6b5a350e0a588627c18096f28d51d6012ae628f7c48bbfd"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "missing",
+        "workSector": "food"
+      },
+      "result": "6acfd6c09f1d9576d6b5a350e0a588627c18096f28d51d6012ae628f7c48bbfd"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "missing",
+        "workSector": "linen"
+      },
+      "result": "6acfd6c09f1d9576d6b5a350e0a588627c18096f28d51d6012ae628f7c48bbfd"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "missing",
+        "workSector": "construction"
+      },
+      "result": "6acfd6c09f1d9576d6b5a350e0a588627c18096f28d51d6012ae628f7c48bbfd"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "missing",
+        "workSector": "manufacturing"
+      },
+      "result": "6acfd6c09f1d9576d6b5a350e0a588627c18096f28d51d6012ae628f7c48bbfd"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "missing",
+        "workSector": "shipbuilding"
+      },
+      "result": "6acfd6c09f1d9576d6b5a350e0a588627c18096f28d51d6012ae628f7c48bbfd"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "missing",
+        "workSector": "autorepair"
+      },
+      "result": "6acfd6c09f1d9576d6b5a350e0a588627c18096f28d51d6012ae628f7c48bbfd"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "missing",
+        "workSector": "foodproduction"
+      },
+      "result": "6acfd6c09f1d9576d6b5a350e0a588627c18096f28d51d6012ae628f7c48bbfd"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "missing",
+        "workSector": "wood"
+      },
+      "result": "6acfd6c09f1d9576d6b5a350e0a588627c18096f28d51d6012ae628f7c48bbfd"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "missing",
+        "workSector": "aviation"
+      },
+      "result": "6acfd6c09f1d9576d6b5a350e0a588627c18096f28d51d6012ae628f7c48bbfd"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "missing",
+        "workSector": "driving"
+      },
+      "result": "6acfd6c09f1d9576d6b5a350e0a588627c18096f28d51d6012ae628f7c48bbfd"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "missing",
+        "workSector": "rail"
+      },
+      "result": "6acfd6c09f1d9576d6b5a350e0a588627c18096f28d51d6012ae628f7c48bbfd"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "missing",
+        "workSector": "warehouse"
+      },
+      "result": "6acfd6c09f1d9576d6b5a350e0a588627c18096f28d51d6012ae628f7c48bbfd"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "missing",
+        "workSector": "agriculture"
+      },
+      "result": "6acfd6c09f1d9576d6b5a350e0a588627c18096f28d51d6012ae628f7c48bbfd"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "missing",
+        "workSector": "fishery"
+      },
+      "result": "6acfd6c09f1d9576d6b5a350e0a588627c18096f28d51d6012ae628f7c48bbfd"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "missing",
+        "workSector": "forestry"
+      },
+      "result": "6acfd6c09f1d9576d6b5a350e0a588627c18096f28d51d6012ae628f7c48bbfd"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "missing",
+        "workSector": "recycling"
+      },
+      "result": "6acfd6c09f1d9576d6b5a350e0a588627c18096f28d51d6012ae628f7c48bbfd"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "missing",
+        "workSector": "undecided"
+      },
+      "result": "6acfd6c09f1d9576d6b5a350e0a588627c18096f28d51d6012ae628f7c48bbfd"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "missing",
+        "workSector": "other"
+      },
+      "result": "6acfd6c09f1d9576d6b5a350e0a588627c18096f28d51d6012ae628f7c48bbfd"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "missing",
+        "workSector": "missing"
+      },
+      "result": "6acfd6c09f1d9576d6b5a350e0a588627c18096f28d51d6012ae628f7c48bbfd"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "",
+        "workSector": "care"
+      },
+      "result": "6acfd6c09f1d9576d6b5a350e0a588627c18096f28d51d6012ae628f7c48bbfd"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "",
+        "workSector": "cleaning"
+      },
+      "result": "6acfd6c09f1d9576d6b5a350e0a588627c18096f28d51d6012ae628f7c48bbfd"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "",
+        "workSector": "accommodation"
+      },
+      "result": "6acfd6c09f1d9576d6b5a350e0a588627c18096f28d51d6012ae628f7c48bbfd"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "",
+        "workSector": "food"
+      },
+      "result": "6acfd6c09f1d9576d6b5a350e0a588627c18096f28d51d6012ae628f7c48bbfd"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "",
+        "workSector": "linen"
+      },
+      "result": "6acfd6c09f1d9576d6b5a350e0a588627c18096f28d51d6012ae628f7c48bbfd"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "",
+        "workSector": "construction"
+      },
+      "result": "6acfd6c09f1d9576d6b5a350e0a588627c18096f28d51d6012ae628f7c48bbfd"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "",
+        "workSector": "manufacturing"
+      },
+      "result": "6acfd6c09f1d9576d6b5a350e0a588627c18096f28d51d6012ae628f7c48bbfd"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "",
+        "workSector": "shipbuilding"
+      },
+      "result": "6acfd6c09f1d9576d6b5a350e0a588627c18096f28d51d6012ae628f7c48bbfd"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "",
+        "workSector": "autorepair"
+      },
+      "result": "6acfd6c09f1d9576d6b5a350e0a588627c18096f28d51d6012ae628f7c48bbfd"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "",
+        "workSector": "foodproduction"
+      },
+      "result": "6acfd6c09f1d9576d6b5a350e0a588627c18096f28d51d6012ae628f7c48bbfd"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "",
+        "workSector": "wood"
+      },
+      "result": "6acfd6c09f1d9576d6b5a350e0a588627c18096f28d51d6012ae628f7c48bbfd"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "",
+        "workSector": "aviation"
+      },
+      "result": "6acfd6c09f1d9576d6b5a350e0a588627c18096f28d51d6012ae628f7c48bbfd"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "",
+        "workSector": "driving"
+      },
+      "result": "6acfd6c09f1d9576d6b5a350e0a588627c18096f28d51d6012ae628f7c48bbfd"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "",
+        "workSector": "rail"
+      },
+      "result": "6acfd6c09f1d9576d6b5a350e0a588627c18096f28d51d6012ae628f7c48bbfd"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "",
+        "workSector": "warehouse"
+      },
+      "result": "6acfd6c09f1d9576d6b5a350e0a588627c18096f28d51d6012ae628f7c48bbfd"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "",
+        "workSector": "agriculture"
+      },
+      "result": "6acfd6c09f1d9576d6b5a350e0a588627c18096f28d51d6012ae628f7c48bbfd"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "",
+        "workSector": "fishery"
+      },
+      "result": "6acfd6c09f1d9576d6b5a350e0a588627c18096f28d51d6012ae628f7c48bbfd"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "",
+        "workSector": "forestry"
+      },
+      "result": "6acfd6c09f1d9576d6b5a350e0a588627c18096f28d51d6012ae628f7c48bbfd"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "",
+        "workSector": "recycling"
+      },
+      "result": "6acfd6c09f1d9576d6b5a350e0a588627c18096f28d51d6012ae628f7c48bbfd"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "",
+        "workSector": "undecided"
+      },
+      "result": "6acfd6c09f1d9576d6b5a350e0a588627c18096f28d51d6012ae628f7c48bbfd"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "",
+        "workSector": "other"
+      },
+      "result": "6acfd6c09f1d9576d6b5a350e0a588627c18096f28d51d6012ae628f7c48bbfd"
+    },
+    {
+      "language": "en",
+      "input": {
+        "workTarget": "",
+        "workSector": "missing"
+      },
+      "result": "6acfd6c09f1d9576d6b5a350e0a588627c18096f28d51d6012ae628f7c48bbfd"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "undecided",
+        "workSector": "care"
+      },
+      "result": "0da366384888c787ede3818a6f41b7f0aed8079285c884a2b2c9d533ea431b43"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "undecided",
+        "workSector": "cleaning"
+      },
+      "result": "0da366384888c787ede3818a6f41b7f0aed8079285c884a2b2c9d533ea431b43"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "undecided",
+        "workSector": "accommodation"
+      },
+      "result": "0da366384888c787ede3818a6f41b7f0aed8079285c884a2b2c9d533ea431b43"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "undecided",
+        "workSector": "food"
+      },
+      "result": "0da366384888c787ede3818a6f41b7f0aed8079285c884a2b2c9d533ea431b43"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "undecided",
+        "workSector": "linen"
+      },
+      "result": "0da366384888c787ede3818a6f41b7f0aed8079285c884a2b2c9d533ea431b43"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "undecided",
+        "workSector": "construction"
+      },
+      "result": "0da366384888c787ede3818a6f41b7f0aed8079285c884a2b2c9d533ea431b43"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "undecided",
+        "workSector": "manufacturing"
+      },
+      "result": "0da366384888c787ede3818a6f41b7f0aed8079285c884a2b2c9d533ea431b43"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "undecided",
+        "workSector": "shipbuilding"
+      },
+      "result": "0da366384888c787ede3818a6f41b7f0aed8079285c884a2b2c9d533ea431b43"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "undecided",
+        "workSector": "autorepair"
+      },
+      "result": "0da366384888c787ede3818a6f41b7f0aed8079285c884a2b2c9d533ea431b43"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "undecided",
+        "workSector": "foodproduction"
+      },
+      "result": "0da366384888c787ede3818a6f41b7f0aed8079285c884a2b2c9d533ea431b43"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "undecided",
+        "workSector": "wood"
+      },
+      "result": "0da366384888c787ede3818a6f41b7f0aed8079285c884a2b2c9d533ea431b43"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "undecided",
+        "workSector": "aviation"
+      },
+      "result": "0da366384888c787ede3818a6f41b7f0aed8079285c884a2b2c9d533ea431b43"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "undecided",
+        "workSector": "driving"
+      },
+      "result": "0da366384888c787ede3818a6f41b7f0aed8079285c884a2b2c9d533ea431b43"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "undecided",
+        "workSector": "rail"
+      },
+      "result": "0da366384888c787ede3818a6f41b7f0aed8079285c884a2b2c9d533ea431b43"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "undecided",
+        "workSector": "warehouse"
+      },
+      "result": "0da366384888c787ede3818a6f41b7f0aed8079285c884a2b2c9d533ea431b43"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "undecided",
+        "workSector": "agriculture"
+      },
+      "result": "0da366384888c787ede3818a6f41b7f0aed8079285c884a2b2c9d533ea431b43"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "undecided",
+        "workSector": "fishery"
+      },
+      "result": "0da366384888c787ede3818a6f41b7f0aed8079285c884a2b2c9d533ea431b43"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "undecided",
+        "workSector": "forestry"
+      },
+      "result": "0da366384888c787ede3818a6f41b7f0aed8079285c884a2b2c9d533ea431b43"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "undecided",
+        "workSector": "recycling"
+      },
+      "result": "0da366384888c787ede3818a6f41b7f0aed8079285c884a2b2c9d533ea431b43"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "undecided",
+        "workSector": "undecided"
+      },
+      "result": "0da366384888c787ede3818a6f41b7f0aed8079285c884a2b2c9d533ea431b43"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "undecided",
+        "workSector": "other"
+      },
+      "result": "0da366384888c787ede3818a6f41b7f0aed8079285c884a2b2c9d533ea431b43"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "undecided",
+        "workSector": "missing"
+      },
+      "result": "0da366384888c787ede3818a6f41b7f0aed8079285c884a2b2c9d533ea431b43"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "company",
+        "workSector": "care"
+      },
+      "result": "96d16a2ab208a5442a72e896fc220269af75fa907821b554ec1661f8c7fd5512"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "company",
+        "workSector": "cleaning"
+      },
+      "result": "96d16a2ab208a5442a72e896fc220269af75fa907821b554ec1661f8c7fd5512"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "company",
+        "workSector": "accommodation"
+      },
+      "result": "96d16a2ab208a5442a72e896fc220269af75fa907821b554ec1661f8c7fd5512"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "company",
+        "workSector": "food"
+      },
+      "result": "96d16a2ab208a5442a72e896fc220269af75fa907821b554ec1661f8c7fd5512"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "company",
+        "workSector": "linen"
+      },
+      "result": "96d16a2ab208a5442a72e896fc220269af75fa907821b554ec1661f8c7fd5512"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "company",
+        "workSector": "construction"
+      },
+      "result": "96d16a2ab208a5442a72e896fc220269af75fa907821b554ec1661f8c7fd5512"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "company",
+        "workSector": "manufacturing"
+      },
+      "result": "96d16a2ab208a5442a72e896fc220269af75fa907821b554ec1661f8c7fd5512"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "company",
+        "workSector": "shipbuilding"
+      },
+      "result": "96d16a2ab208a5442a72e896fc220269af75fa907821b554ec1661f8c7fd5512"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "company",
+        "workSector": "autorepair"
+      },
+      "result": "96d16a2ab208a5442a72e896fc220269af75fa907821b554ec1661f8c7fd5512"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "company",
+        "workSector": "foodproduction"
+      },
+      "result": "96d16a2ab208a5442a72e896fc220269af75fa907821b554ec1661f8c7fd5512"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "company",
+        "workSector": "wood"
+      },
+      "result": "96d16a2ab208a5442a72e896fc220269af75fa907821b554ec1661f8c7fd5512"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "company",
+        "workSector": "aviation"
+      },
+      "result": "96d16a2ab208a5442a72e896fc220269af75fa907821b554ec1661f8c7fd5512"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "company",
+        "workSector": "driving"
+      },
+      "result": "96d16a2ab208a5442a72e896fc220269af75fa907821b554ec1661f8c7fd5512"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "company",
+        "workSector": "rail"
+      },
+      "result": "96d16a2ab208a5442a72e896fc220269af75fa907821b554ec1661f8c7fd5512"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "company",
+        "workSector": "warehouse"
+      },
+      "result": "96d16a2ab208a5442a72e896fc220269af75fa907821b554ec1661f8c7fd5512"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "company",
+        "workSector": "agriculture"
+      },
+      "result": "96d16a2ab208a5442a72e896fc220269af75fa907821b554ec1661f8c7fd5512"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "company",
+        "workSector": "fishery"
+      },
+      "result": "96d16a2ab208a5442a72e896fc220269af75fa907821b554ec1661f8c7fd5512"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "company",
+        "workSector": "forestry"
+      },
+      "result": "96d16a2ab208a5442a72e896fc220269af75fa907821b554ec1661f8c7fd5512"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "company",
+        "workSector": "recycling"
+      },
+      "result": "96d16a2ab208a5442a72e896fc220269af75fa907821b554ec1661f8c7fd5512"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "company",
+        "workSector": "undecided"
+      },
+      "result": "96d16a2ab208a5442a72e896fc220269af75fa907821b554ec1661f8c7fd5512"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "company",
+        "workSector": "other"
+      },
+      "result": "96d16a2ab208a5442a72e896fc220269af75fa907821b554ec1661f8c7fd5512"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "company",
+        "workSector": "missing"
+      },
+      "result": "96d16a2ab208a5442a72e896fc220269af75fa907821b554ec1661f8c7fd5512"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "ssw",
+        "workSector": "care"
+      },
+      "result": "42b5863997da9a9f03de71b7599d26ec0177cd2113b8dc06284ffabbc4d2ef4d"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "ssw",
+        "workSector": "cleaning"
+      },
+      "result": "91ba26a3192394d57c813229f2e0f9d968082043c29c712801cce5e3c9ec4c44"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "ssw",
+        "workSector": "accommodation"
+      },
+      "result": "1daafe966ed2e51645457dcb95e4c478911042a03370eea4ee8a8bcc1037ae35"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "ssw",
+        "workSector": "food"
+      },
+      "result": "7b80b23356b20d07f99477234a7234ca54e538f50bf40bc03b637b1e0c8a96f2"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "ssw",
+        "workSector": "linen"
+      },
+      "result": "8d2f1955ee5efdc43be55d8282912031a1240561f5bcbf10c6251c7d78e4c100"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "ssw",
+        "workSector": "construction"
+      },
+      "result": "45c20ffd90872d529a3f82bb6d0badb9cbd60f448acfbc8b3a6d42d6ec2c7f86"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "ssw",
+        "workSector": "manufacturing"
+      },
+      "result": "f2ef3262f91774f1e3276e7cbb5daf35d7a46a5b57bb8b6a126becdf2e148a94"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "ssw",
+        "workSector": "shipbuilding"
+      },
+      "result": "64e09642cfc9e855c5e9c9b399ad6c0910ee2d175ca53d636a5289d6007d1c1c"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "ssw",
+        "workSector": "autorepair"
+      },
+      "result": "ec27f6c501e9e5ee97e67123a1d24ddcd745eaf70faf40569e38ba29744835da"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "ssw",
+        "workSector": "foodproduction"
+      },
+      "result": "b7b7184d50aa30432c359511e5c557f155c20df2d239b3e4b10c5edb1c0e86e3"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "ssw",
+        "workSector": "wood"
+      },
+      "result": "481b7e38ac5e914b60f1aa9c88fc8ff0d8b130a5acb042d48d1d1709090a7091"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "ssw",
+        "workSector": "aviation"
+      },
+      "result": "fc00d9b8fb60a11cc62a171ea684e778543e03ddc75d44f23a559ef845071dfa"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "ssw",
+        "workSector": "driving"
+      },
+      "result": "615ff7c82967e08a4707959e32c196ea2583d4d0803933f864759a3a58e097eb"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "ssw",
+        "workSector": "rail"
+      },
+      "result": "d578199542243f51e8bd61c048cf92abe149435e6323b2fff6afa2ca4215691b"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "ssw",
+        "workSector": "warehouse"
+      },
+      "result": "51de80f234c9342a84dccd807431c56519f82e369b43190cdf9a31b0064e2889"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "ssw",
+        "workSector": "agriculture"
+      },
+      "result": "b3df836a6a9a81d494efd906a020a232ba3a409f0074285463da40c341cf4f3b"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "ssw",
+        "workSector": "fishery"
+      },
+      "result": "1fd50182532daa86a70a806d018fdc49aa70c3cabe53b9db2bd82bf0095515c9"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "ssw",
+        "workSector": "forestry"
+      },
+      "result": "4c5b0989ae6532c1504b33a377352443bbcd69249b17c567b01f1abef84237d6"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "ssw",
+        "workSector": "recycling"
+      },
+      "result": "cd533609a0c3bc92818f4574ff5a1e766330f5505baa4830d1890438727f8b4f"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "ssw",
+        "workSector": "undecided"
+      },
+      "result": "f0da2b4f3c8ce9ee5ffe65b2b51030433568bc11c56a706dedde54e32aee3037"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "ssw",
+        "workSector": "other"
+      },
+      "result": "48f888dc7ef1d0be56c1919cc26d4708904a4aad599bf5d34c80f017953f5be2"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "ssw",
+        "workSector": "missing"
+      },
+      "result": "f0da2b4f3c8ce9ee5ffe65b2b51030433568bc11c56a706dedde54e32aee3037"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "transfer",
+        "workSector": "care"
+      },
+      "result": "6dd4d8f0baf3b25cdd49f0dd9ad3ca2925d7a3c0bb446550f8a866f18aa6647b"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "transfer",
+        "workSector": "cleaning"
+      },
+      "result": "6dd4d8f0baf3b25cdd49f0dd9ad3ca2925d7a3c0bb446550f8a866f18aa6647b"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "transfer",
+        "workSector": "accommodation"
+      },
+      "result": "6dd4d8f0baf3b25cdd49f0dd9ad3ca2925d7a3c0bb446550f8a866f18aa6647b"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "transfer",
+        "workSector": "food"
+      },
+      "result": "6dd4d8f0baf3b25cdd49f0dd9ad3ca2925d7a3c0bb446550f8a866f18aa6647b"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "transfer",
+        "workSector": "linen"
+      },
+      "result": "6dd4d8f0baf3b25cdd49f0dd9ad3ca2925d7a3c0bb446550f8a866f18aa6647b"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "transfer",
+        "workSector": "construction"
+      },
+      "result": "6dd4d8f0baf3b25cdd49f0dd9ad3ca2925d7a3c0bb446550f8a866f18aa6647b"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "transfer",
+        "workSector": "manufacturing"
+      },
+      "result": "6dd4d8f0baf3b25cdd49f0dd9ad3ca2925d7a3c0bb446550f8a866f18aa6647b"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "transfer",
+        "workSector": "shipbuilding"
+      },
+      "result": "6dd4d8f0baf3b25cdd49f0dd9ad3ca2925d7a3c0bb446550f8a866f18aa6647b"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "transfer",
+        "workSector": "autorepair"
+      },
+      "result": "6dd4d8f0baf3b25cdd49f0dd9ad3ca2925d7a3c0bb446550f8a866f18aa6647b"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "transfer",
+        "workSector": "foodproduction"
+      },
+      "result": "6dd4d8f0baf3b25cdd49f0dd9ad3ca2925d7a3c0bb446550f8a866f18aa6647b"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "transfer",
+        "workSector": "wood"
+      },
+      "result": "6dd4d8f0baf3b25cdd49f0dd9ad3ca2925d7a3c0bb446550f8a866f18aa6647b"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "transfer",
+        "workSector": "aviation"
+      },
+      "result": "6dd4d8f0baf3b25cdd49f0dd9ad3ca2925d7a3c0bb446550f8a866f18aa6647b"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "transfer",
+        "workSector": "driving"
+      },
+      "result": "6dd4d8f0baf3b25cdd49f0dd9ad3ca2925d7a3c0bb446550f8a866f18aa6647b"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "transfer",
+        "workSector": "rail"
+      },
+      "result": "6dd4d8f0baf3b25cdd49f0dd9ad3ca2925d7a3c0bb446550f8a866f18aa6647b"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "transfer",
+        "workSector": "warehouse"
+      },
+      "result": "6dd4d8f0baf3b25cdd49f0dd9ad3ca2925d7a3c0bb446550f8a866f18aa6647b"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "transfer",
+        "workSector": "agriculture"
+      },
+      "result": "6dd4d8f0baf3b25cdd49f0dd9ad3ca2925d7a3c0bb446550f8a866f18aa6647b"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "transfer",
+        "workSector": "fishery"
+      },
+      "result": "6dd4d8f0baf3b25cdd49f0dd9ad3ca2925d7a3c0bb446550f8a866f18aa6647b"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "transfer",
+        "workSector": "forestry"
+      },
+      "result": "6dd4d8f0baf3b25cdd49f0dd9ad3ca2925d7a3c0bb446550f8a866f18aa6647b"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "transfer",
+        "workSector": "recycling"
+      },
+      "result": "6dd4d8f0baf3b25cdd49f0dd9ad3ca2925d7a3c0bb446550f8a866f18aa6647b"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "transfer",
+        "workSector": "undecided"
+      },
+      "result": "6dd4d8f0baf3b25cdd49f0dd9ad3ca2925d7a3c0bb446550f8a866f18aa6647b"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "transfer",
+        "workSector": "other"
+      },
+      "result": "6dd4d8f0baf3b25cdd49f0dd9ad3ca2925d7a3c0bb446550f8a866f18aa6647b"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "transfer",
+        "workSector": "missing"
+      },
+      "result": "6dd4d8f0baf3b25cdd49f0dd9ad3ca2925d7a3c0bb446550f8a866f18aa6647b"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "hsp",
+        "workSector": "care"
+      },
+      "result": "9cf96f6eff7db5f7231f3e7fe5f73e3a43f31fbb6fb24af9f0bf4c064333026e"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "hsp",
+        "workSector": "cleaning"
+      },
+      "result": "9cf96f6eff7db5f7231f3e7fe5f73e3a43f31fbb6fb24af9f0bf4c064333026e"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "hsp",
+        "workSector": "accommodation"
+      },
+      "result": "9cf96f6eff7db5f7231f3e7fe5f73e3a43f31fbb6fb24af9f0bf4c064333026e"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "hsp",
+        "workSector": "food"
+      },
+      "result": "9cf96f6eff7db5f7231f3e7fe5f73e3a43f31fbb6fb24af9f0bf4c064333026e"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "hsp",
+        "workSector": "linen"
+      },
+      "result": "9cf96f6eff7db5f7231f3e7fe5f73e3a43f31fbb6fb24af9f0bf4c064333026e"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "hsp",
+        "workSector": "construction"
+      },
+      "result": "9cf96f6eff7db5f7231f3e7fe5f73e3a43f31fbb6fb24af9f0bf4c064333026e"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "hsp",
+        "workSector": "manufacturing"
+      },
+      "result": "9cf96f6eff7db5f7231f3e7fe5f73e3a43f31fbb6fb24af9f0bf4c064333026e"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "hsp",
+        "workSector": "shipbuilding"
+      },
+      "result": "9cf96f6eff7db5f7231f3e7fe5f73e3a43f31fbb6fb24af9f0bf4c064333026e"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "hsp",
+        "workSector": "autorepair"
+      },
+      "result": "9cf96f6eff7db5f7231f3e7fe5f73e3a43f31fbb6fb24af9f0bf4c064333026e"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "hsp",
+        "workSector": "foodproduction"
+      },
+      "result": "9cf96f6eff7db5f7231f3e7fe5f73e3a43f31fbb6fb24af9f0bf4c064333026e"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "hsp",
+        "workSector": "wood"
+      },
+      "result": "9cf96f6eff7db5f7231f3e7fe5f73e3a43f31fbb6fb24af9f0bf4c064333026e"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "hsp",
+        "workSector": "aviation"
+      },
+      "result": "9cf96f6eff7db5f7231f3e7fe5f73e3a43f31fbb6fb24af9f0bf4c064333026e"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "hsp",
+        "workSector": "driving"
+      },
+      "result": "9cf96f6eff7db5f7231f3e7fe5f73e3a43f31fbb6fb24af9f0bf4c064333026e"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "hsp",
+        "workSector": "rail"
+      },
+      "result": "9cf96f6eff7db5f7231f3e7fe5f73e3a43f31fbb6fb24af9f0bf4c064333026e"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "hsp",
+        "workSector": "warehouse"
+      },
+      "result": "9cf96f6eff7db5f7231f3e7fe5f73e3a43f31fbb6fb24af9f0bf4c064333026e"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "hsp",
+        "workSector": "agriculture"
+      },
+      "result": "9cf96f6eff7db5f7231f3e7fe5f73e3a43f31fbb6fb24af9f0bf4c064333026e"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "hsp",
+        "workSector": "fishery"
+      },
+      "result": "9cf96f6eff7db5f7231f3e7fe5f73e3a43f31fbb6fb24af9f0bf4c064333026e"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "hsp",
+        "workSector": "forestry"
+      },
+      "result": "9cf96f6eff7db5f7231f3e7fe5f73e3a43f31fbb6fb24af9f0bf4c064333026e"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "hsp",
+        "workSector": "recycling"
+      },
+      "result": "9cf96f6eff7db5f7231f3e7fe5f73e3a43f31fbb6fb24af9f0bf4c064333026e"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "hsp",
+        "workSector": "undecided"
+      },
+      "result": "9cf96f6eff7db5f7231f3e7fe5f73e3a43f31fbb6fb24af9f0bf4c064333026e"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "hsp",
+        "workSector": "other"
+      },
+      "result": "9cf96f6eff7db5f7231f3e7fe5f73e3a43f31fbb6fb24af9f0bf4c064333026e"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "hsp",
+        "workSector": "missing"
+      },
+      "result": "9cf96f6eff7db5f7231f3e7fe5f73e3a43f31fbb6fb24af9f0bf4c064333026e"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "baito",
+        "workSector": "care"
+      },
+      "result": "8dafbffaf0d228594afb64567d3d404870aba30db789d69726bedd7175d750ed"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "baito",
+        "workSector": "cleaning"
+      },
+      "result": "8dafbffaf0d228594afb64567d3d404870aba30db789d69726bedd7175d750ed"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "baito",
+        "workSector": "accommodation"
+      },
+      "result": "8dafbffaf0d228594afb64567d3d404870aba30db789d69726bedd7175d750ed"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "baito",
+        "workSector": "food"
+      },
+      "result": "8dafbffaf0d228594afb64567d3d404870aba30db789d69726bedd7175d750ed"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "baito",
+        "workSector": "linen"
+      },
+      "result": "8dafbffaf0d228594afb64567d3d404870aba30db789d69726bedd7175d750ed"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "baito",
+        "workSector": "construction"
+      },
+      "result": "8dafbffaf0d228594afb64567d3d404870aba30db789d69726bedd7175d750ed"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "baito",
+        "workSector": "manufacturing"
+      },
+      "result": "8dafbffaf0d228594afb64567d3d404870aba30db789d69726bedd7175d750ed"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "baito",
+        "workSector": "shipbuilding"
+      },
+      "result": "8dafbffaf0d228594afb64567d3d404870aba30db789d69726bedd7175d750ed"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "baito",
+        "workSector": "autorepair"
+      },
+      "result": "8dafbffaf0d228594afb64567d3d404870aba30db789d69726bedd7175d750ed"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "baito",
+        "workSector": "foodproduction"
+      },
+      "result": "8dafbffaf0d228594afb64567d3d404870aba30db789d69726bedd7175d750ed"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "baito",
+        "workSector": "wood"
+      },
+      "result": "8dafbffaf0d228594afb64567d3d404870aba30db789d69726bedd7175d750ed"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "baito",
+        "workSector": "aviation"
+      },
+      "result": "8dafbffaf0d228594afb64567d3d404870aba30db789d69726bedd7175d750ed"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "baito",
+        "workSector": "driving"
+      },
+      "result": "8dafbffaf0d228594afb64567d3d404870aba30db789d69726bedd7175d750ed"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "baito",
+        "workSector": "rail"
+      },
+      "result": "8dafbffaf0d228594afb64567d3d404870aba30db789d69726bedd7175d750ed"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "baito",
+        "workSector": "warehouse"
+      },
+      "result": "8dafbffaf0d228594afb64567d3d404870aba30db789d69726bedd7175d750ed"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "baito",
+        "workSector": "agriculture"
+      },
+      "result": "8dafbffaf0d228594afb64567d3d404870aba30db789d69726bedd7175d750ed"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "baito",
+        "workSector": "fishery"
+      },
+      "result": "8dafbffaf0d228594afb64567d3d404870aba30db789d69726bedd7175d750ed"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "baito",
+        "workSector": "forestry"
+      },
+      "result": "8dafbffaf0d228594afb64567d3d404870aba30db789d69726bedd7175d750ed"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "baito",
+        "workSector": "recycling"
+      },
+      "result": "8dafbffaf0d228594afb64567d3d404870aba30db789d69726bedd7175d750ed"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "baito",
+        "workSector": "undecided"
+      },
+      "result": "8dafbffaf0d228594afb64567d3d404870aba30db789d69726bedd7175d750ed"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "baito",
+        "workSector": "other"
+      },
+      "result": "8dafbffaf0d228594afb64567d3d404870aba30db789d69726bedd7175d750ed"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "baito",
+        "workSector": "missing"
+      },
+      "result": "8dafbffaf0d228594afb64567d3d404870aba30db789d69726bedd7175d750ed"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "missing",
+        "workSector": "care"
+      },
+      "result": "0da366384888c787ede3818a6f41b7f0aed8079285c884a2b2c9d533ea431b43"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "missing",
+        "workSector": "cleaning"
+      },
+      "result": "0da366384888c787ede3818a6f41b7f0aed8079285c884a2b2c9d533ea431b43"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "missing",
+        "workSector": "accommodation"
+      },
+      "result": "0da366384888c787ede3818a6f41b7f0aed8079285c884a2b2c9d533ea431b43"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "missing",
+        "workSector": "food"
+      },
+      "result": "0da366384888c787ede3818a6f41b7f0aed8079285c884a2b2c9d533ea431b43"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "missing",
+        "workSector": "linen"
+      },
+      "result": "0da366384888c787ede3818a6f41b7f0aed8079285c884a2b2c9d533ea431b43"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "missing",
+        "workSector": "construction"
+      },
+      "result": "0da366384888c787ede3818a6f41b7f0aed8079285c884a2b2c9d533ea431b43"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "missing",
+        "workSector": "manufacturing"
+      },
+      "result": "0da366384888c787ede3818a6f41b7f0aed8079285c884a2b2c9d533ea431b43"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "missing",
+        "workSector": "shipbuilding"
+      },
+      "result": "0da366384888c787ede3818a6f41b7f0aed8079285c884a2b2c9d533ea431b43"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "missing",
+        "workSector": "autorepair"
+      },
+      "result": "0da366384888c787ede3818a6f41b7f0aed8079285c884a2b2c9d533ea431b43"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "missing",
+        "workSector": "foodproduction"
+      },
+      "result": "0da366384888c787ede3818a6f41b7f0aed8079285c884a2b2c9d533ea431b43"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "missing",
+        "workSector": "wood"
+      },
+      "result": "0da366384888c787ede3818a6f41b7f0aed8079285c884a2b2c9d533ea431b43"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "missing",
+        "workSector": "aviation"
+      },
+      "result": "0da366384888c787ede3818a6f41b7f0aed8079285c884a2b2c9d533ea431b43"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "missing",
+        "workSector": "driving"
+      },
+      "result": "0da366384888c787ede3818a6f41b7f0aed8079285c884a2b2c9d533ea431b43"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "missing",
+        "workSector": "rail"
+      },
+      "result": "0da366384888c787ede3818a6f41b7f0aed8079285c884a2b2c9d533ea431b43"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "missing",
+        "workSector": "warehouse"
+      },
+      "result": "0da366384888c787ede3818a6f41b7f0aed8079285c884a2b2c9d533ea431b43"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "missing",
+        "workSector": "agriculture"
+      },
+      "result": "0da366384888c787ede3818a6f41b7f0aed8079285c884a2b2c9d533ea431b43"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "missing",
+        "workSector": "fishery"
+      },
+      "result": "0da366384888c787ede3818a6f41b7f0aed8079285c884a2b2c9d533ea431b43"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "missing",
+        "workSector": "forestry"
+      },
+      "result": "0da366384888c787ede3818a6f41b7f0aed8079285c884a2b2c9d533ea431b43"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "missing",
+        "workSector": "recycling"
+      },
+      "result": "0da366384888c787ede3818a6f41b7f0aed8079285c884a2b2c9d533ea431b43"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "missing",
+        "workSector": "undecided"
+      },
+      "result": "0da366384888c787ede3818a6f41b7f0aed8079285c884a2b2c9d533ea431b43"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "missing",
+        "workSector": "other"
+      },
+      "result": "0da366384888c787ede3818a6f41b7f0aed8079285c884a2b2c9d533ea431b43"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "missing",
+        "workSector": "missing"
+      },
+      "result": "0da366384888c787ede3818a6f41b7f0aed8079285c884a2b2c9d533ea431b43"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "",
+        "workSector": "care"
+      },
+      "result": "0da366384888c787ede3818a6f41b7f0aed8079285c884a2b2c9d533ea431b43"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "",
+        "workSector": "cleaning"
+      },
+      "result": "0da366384888c787ede3818a6f41b7f0aed8079285c884a2b2c9d533ea431b43"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "",
+        "workSector": "accommodation"
+      },
+      "result": "0da366384888c787ede3818a6f41b7f0aed8079285c884a2b2c9d533ea431b43"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "",
+        "workSector": "food"
+      },
+      "result": "0da366384888c787ede3818a6f41b7f0aed8079285c884a2b2c9d533ea431b43"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "",
+        "workSector": "linen"
+      },
+      "result": "0da366384888c787ede3818a6f41b7f0aed8079285c884a2b2c9d533ea431b43"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "",
+        "workSector": "construction"
+      },
+      "result": "0da366384888c787ede3818a6f41b7f0aed8079285c884a2b2c9d533ea431b43"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "",
+        "workSector": "manufacturing"
+      },
+      "result": "0da366384888c787ede3818a6f41b7f0aed8079285c884a2b2c9d533ea431b43"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "",
+        "workSector": "shipbuilding"
+      },
+      "result": "0da366384888c787ede3818a6f41b7f0aed8079285c884a2b2c9d533ea431b43"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "",
+        "workSector": "autorepair"
+      },
+      "result": "0da366384888c787ede3818a6f41b7f0aed8079285c884a2b2c9d533ea431b43"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "",
+        "workSector": "foodproduction"
+      },
+      "result": "0da366384888c787ede3818a6f41b7f0aed8079285c884a2b2c9d533ea431b43"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "",
+        "workSector": "wood"
+      },
+      "result": "0da366384888c787ede3818a6f41b7f0aed8079285c884a2b2c9d533ea431b43"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "",
+        "workSector": "aviation"
+      },
+      "result": "0da366384888c787ede3818a6f41b7f0aed8079285c884a2b2c9d533ea431b43"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "",
+        "workSector": "driving"
+      },
+      "result": "0da366384888c787ede3818a6f41b7f0aed8079285c884a2b2c9d533ea431b43"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "",
+        "workSector": "rail"
+      },
+      "result": "0da366384888c787ede3818a6f41b7f0aed8079285c884a2b2c9d533ea431b43"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "",
+        "workSector": "warehouse"
+      },
+      "result": "0da366384888c787ede3818a6f41b7f0aed8079285c884a2b2c9d533ea431b43"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "",
+        "workSector": "agriculture"
+      },
+      "result": "0da366384888c787ede3818a6f41b7f0aed8079285c884a2b2c9d533ea431b43"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "",
+        "workSector": "fishery"
+      },
+      "result": "0da366384888c787ede3818a6f41b7f0aed8079285c884a2b2c9d533ea431b43"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "",
+        "workSector": "forestry"
+      },
+      "result": "0da366384888c787ede3818a6f41b7f0aed8079285c884a2b2c9d533ea431b43"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "",
+        "workSector": "recycling"
+      },
+      "result": "0da366384888c787ede3818a6f41b7f0aed8079285c884a2b2c9d533ea431b43"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "",
+        "workSector": "undecided"
+      },
+      "result": "0da366384888c787ede3818a6f41b7f0aed8079285c884a2b2c9d533ea431b43"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "",
+        "workSector": "other"
+      },
+      "result": "0da366384888c787ede3818a6f41b7f0aed8079285c884a2b2c9d533ea431b43"
+    },
+    {
+      "language": "jp",
+      "input": {
+        "workTarget": "",
+        "workSector": "missing"
+      },
+      "result": "0da366384888c787ede3818a6f41b7f0aed8079285c884a2b2c9d533ea431b43"
+    }
+  ],
+  "productionChanges": false
+}

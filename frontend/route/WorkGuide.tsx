@@ -35,7 +35,7 @@ function content({ data, disabled, onChange }: Props): Record<WorkGuidePart, Rea
         </details>
         <p className="work-selected">{view.chosen[0]}</p><ul>{view.chosen[2].map((line, index) => <li key={index}>{line}</li>)}</ul><p>{view.advice}</p>
         {['none', 'n5'].includes(profile.japanese) && <p className="work-note">{c.lower}</p>}
-        {value.workTarget === 'company' && !['bachelor', 'master'].includes(profile.education) && <p className="work-caution">{c.noDegree}</p>}
+        {view.cautions.company!==null && <p className="work-caution">{view.cautions.company}</p>}
         {value.workTarget === 'ssw' && <>
           {!data.externalSectorPicker && <label>{c.sectorQuestion[0]}<select data-work-sector="" value={value.workSector} disabled={disabled}
             onChange={event => { if (!disabled) onChange({ workSector: event.currentTarget.value }); }}>
@@ -45,7 +45,7 @@ function content({ data, disabled, onChange }: Props): Record<WorkGuidePart, Rea
             {view.field.paragraphs.map((line, index) => <p key={index} className={line.caution ? 'work-caution' : undefined}>{line.text}</p>)}
             <a href={view.field.url} target="_blank" rel="noopener noreferrer">{data.sectors.official}</a>
           </section>}
-          {['partner', 'family'].includes(profile.companions) && <p className="work-caution">{c.family}</p>}
+          {view.cautions.family!==null && <p className="work-caution">{view.cautions.family}</p>}
           {external('ssw', c.allSectors)}
         </>}
         <div className="work-links">{view.sources.map(key => external(key))}</div>
@@ -87,7 +87,7 @@ export function WorkGuide(props: Props) {
 /** Legacy screens move complete native targets; React owns all their children. */
 export function WorkGuidePortals(props: WorkGuideView) {
   const parts = content(props);
-  return <>{workGuideParts.map(key => createPortal(parts[key], props.slots[key], key))}</>;
+  return <>{workGuideParts.filter(key=>!props.suppressed?.includes(key)).map(key => createPortal(parts[key], props.slots[key], key))}</>;
 }
 
 /** Complete guide JSX for a nested career screen; shares the existing content

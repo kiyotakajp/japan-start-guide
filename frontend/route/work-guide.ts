@@ -52,7 +52,14 @@ export interface WorkGuideActions { editable: () => boolean; onChange: (value: W
 export const workGuideParts = ['heading', 'reviewed', 'note', 'requirements', 'other', 'search', 'documents', 'offer', 'more', 'steps'] as const;
 export type WorkGuidePart = typeof workGuideParts[number];
 export type WorkGuideSlots = Record<WorkGuidePart, HTMLElement>;
-export interface WorkGuideView { key: string; host: HTMLElement; slots: WorkGuideSlots; data: WorkGuideData; disabled: boolean; onChange: (value: WorkGuidePatch) => void }
+export interface WorkGuideView { key: string; host: HTMLElement; slots: WorkGuideSlots; data: WorkGuideData; disabled: boolean; suppressed?:readonly WorkGuidePart[];onChange: (value: WorkGuidePatch) => void }
+
+/** The work plan repeats these same cautions outside the folded guide. Keep
+ * that projection on the canonical guide data, not cloned rendered DOM. */
+export function workGuideCautions(data:WorkGuideData):string[]{
+  const {cautions}=workGuideView(data);
+  return [...(cautions.company===null?[]:[cautions.company]),...cautions.field,...(cautions.family===null?[]:[cautions.family])];
+}
 
 const cities = {
   ru: { tokyo: 'Токио', osaka: 'Осака', kyoto: 'Киото', fukuoka: 'Фукуока', sapporo: 'Саппоро', okinawa: 'Окинава' },
@@ -73,6 +80,7 @@ const sourceKeys = {
 export function workGuideView(data: WorkGuideData) {
   const { copy: c, value, profile, language } = data;
   const chosen = value.workTarget === 'undecided' ? null : c.paths[value.workTarget];
+  const field=data.sectors.groups.flatMap(group=>group.items).find(item=>item.id===value.workSector);
   const recommended = ['unknown', 'other', 'studying'].includes(profile.education) ? null :
     ['bachelor', 'master'].includes(profile.education) ? 'company' : 'ssw';
   const city = Object.entries(cities[language]).find(([id]) => id === profile.city)?.[1];
@@ -85,7 +93,12 @@ export function workGuideView(data: WorkGuideData) {
     advice: value.workTarget === 'ssw' ? c.sswLanguage : value.workTarget === 'baito' ? c.paths.baito[2][0] ?? '' : c.language,
     sources: value.workTarget === 'undecided' ? [] : sourceKeys[value.workTarget],
     explanation: data.paths.items.find(item => item.id === value.workTarget),
-    field: data.sectors.groups.flatMap(group => group.items).find(item => item.id === value.workSector),
+    field,
+    cautions:{
+      company:chosen&&value.workTarget==='company'&&!['bachelor','master'].includes(profile.education)?c.noDegree:null,
+      field:chosen&&value.workTarget==='ssw'?(field?.paragraphs.filter(line=>line.caution).map(line=>line.text)??[]):[],
+      family:chosen&&value.workTarget==='ssw'&&['partner','family'].includes(profile.companions)?c.family:null,
+    },
     guideTitles: guideTitles[language],
   };
 }

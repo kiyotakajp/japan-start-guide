@@ -29,7 +29,7 @@ function createSlots(host: HTMLElement): WorkGuideSlots {
 
 /** One lifetime per movable target. The shared result supplies rendering and saving. */
 export function bindWorkGuide(host: HTMLElement, owner: HTMLElement, initial: WorkGuideData, actions: WorkGuideActions, ports: WorkGuidePorts) {
-  let data = initial, retired = false;
+  let data = initial, retired = false,suppressSteps=false;
   const key = `work-guide:${++nextGuideKey}`;
   const slots = createSlots(host);
   const visibility = () => { slots.other.hidden = slots.steps.hidden = data.value.workTarget === 'undecided'; };
@@ -72,7 +72,8 @@ export function bindWorkGuide(host: HTMLElement, owner: HTMLElement, initial: Wo
   };
   owner.addEventListener('click', navigate);
   const binding = {
-    snapshot(): WorkGuideView { return { key, host, slots, data, disabled: retired || !actions.editable() || ports.busy(), onChange }; },
+    snapshot(): WorkGuideView { return { key, host, slots, data, disabled: retired || !actions.editable() || ports.busy(),suppressed:suppressSteps?['steps']:[], onChange }; },
+    inWorkPlan(value:boolean){if(retired||suppressSteps===value)return false;suppressSteps=value;ports.paint();return true;},
     update(value: unknown) {
       if (!attached()) return false;
       const next = workGuideSchema.parse(value);

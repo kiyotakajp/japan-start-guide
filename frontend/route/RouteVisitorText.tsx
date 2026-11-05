@@ -10,6 +10,7 @@ export function useRouteVisitor(document:Document,get:(()=>RouteVisitorApi|undef
  return api;
 }
 export function RouteText({text,language,api}:{text:string|undefined;language:Language;api:RouteVisitorApi|null}){return text===undefined?null:api?readVisitorText(text,language):text;}
-export function RoutePrice({text,api,disabled}:{text:string;api:RouteVisitorApi|null;disabled:boolean}){
- const values=api?.parseYen(text);return <>{text}{values&&<button type="button" className="visitor-price" data-amount={values.at(-1)} data-low={values[0]} title={values.length===2?`${text.trim()} · ${values.at(-1)} JPY`:text.trim()} disabled={disabled} onClick={event=>{if(!disabled)event.currentTarget.ownerDocument.defaultView?.dispatchEvent(new CustomEvent('jsg:convert-yen',{detail:{text,trigger:event.currentTarget}}));}}>{api!.priceLabel()}</button>}</>;
+export function RoutePriceAction({text,api,disabled}:{text:string;api:RouteVisitorApi|null;disabled:boolean}){
+ const values=api?.parseYen(text);return values?<button type="button" className="visitor-price" data-amount={values.at(-1)} data-low={values[0]} title={values.length===2?`${text.trim()} · ${values.at(-1)} JPY`:text.trim()} disabled={disabled} onClick={event=>{if(!disabled)event.currentTarget.ownerDocument.defaultView?.dispatchEvent(new CustomEvent('jsg:convert-yen',{detail:{text,trigger:event.currentTarget}}));}}>{api!.priceLabel()}</button>:null;
 }
+export function RoutePrice(props:{text:string;api:RouteVisitorApi|null;disabled:boolean}){return <>{props.text}<RoutePriceAction {...props}/></>;}

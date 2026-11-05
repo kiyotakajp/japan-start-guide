@@ -38,6 +38,8 @@ import {createComparisonOwner} from './school-comparison-owner';
 import type {ComparisonOwner} from './school-comparison-owner';
 import {createReadinessOwner,readinessViewSchema} from '../work/readiness-owner';
 import type {ReadinessActions,ReadinessOwner} from '../work/readiness-owner';
+import {createWorkPlanOwner} from '../work/plan-owner';
+import type {WorkPlanConfig,WorkPlanOwner} from '../work/plan-owner';
 
 export interface ResultSaveActions { onSave: () => void; onRestart: () => void }
 export interface ResultStudyActions extends ResultStudyOptionsActions { editable: () => boolean }
@@ -65,6 +67,7 @@ export function bindResultShell(container: HTMLElement, introduction: ResultIntr
   let overview:OverviewController|null=null;
   let comparison:ComparisonOwner|null=null;
   const readiness=new Map<HTMLElement,ReadinessOwner>();let readinessSerial=0;
+  let workPlan:WorkPlanOwner|null=null;
   const doc = container.ownerDocument;
   const slot = <K extends keyof HTMLElementTagNameMap,>(tag: K, className: string) => {
     const node = doc.createElement(tag); node.className = className;
@@ -106,7 +109,7 @@ export function bindResultShell(container: HTMLElement, introduction: ResultIntr
       advice={advice ? { host: advice.host, data: advice.data, disabled: advice.data.advice.disabled || !editable(advice), onChoose: onPreparation } : null}
       work={work ? { host: work.host, data: work.data, disabled: work.data.disabled || !editable(work), onChange: onRegions, onPick: onRegion } : null}
       catalogue={catalogue ? { host: catalogue.host, props: catalogue.controller.snapshot() } : null}
-      guides={[...guides.values()].map(guide => guide.snapshot())} flow={flow?.snapshot()??null} career={career?.snapshot()??null} housing={housing?.snapshot()??null} integration={integration?.snapshot()??null} overview={overview?.snapshot()??null} comparison={comparison?.snapshot()??null} readiness={[...readiness.values()].map(owner=>owner.snapshot())}
+      guides={[...guides.values()].map(guide => guide.snapshot())} flow={flow?.snapshot()??null} career={career?.snapshot()??null} housing={housing?.snapshot()??null} integration={integration?.snapshot()??null} overview={overview?.snapshot()??null} comparison={comparison?.snapshot()??null} readiness={[...readiness.values()].map(owner=>owner.snapshot())} workPlan={workPlan?.snapshot()??null}
       journey={currentJourney&&save?{slots:currentJourney.slots,data:currentJourney.data,disabled:!currentJourney.actions.editable()||save.feedback.snapshot().phase==='saving',save:{host:save.host,state:save.feedback.snapshot(),data:save.data,onSave,onRestart},onChoose:(choice:JourneyChoice)=>{const target=choice==='study'?currentJourney.slots.choices:currentJourney.slots.workChoice;if(journeyLive(currentJourney,target)&&(choice!=='study'||currentJourney.data.eligible))currentJourney.actions.onChoose(choice);},onAdvance:()=>{if(journeyLive(currentJourney,currentJourney.slots.panel))currentJourney.actions.onAdvance();},onSave:()=>{if(journeyLive(currentJourney,currentJourney.slots.panel))commitSave();}}:null} />);
   };
   const binding = {
@@ -116,6 +119,16 @@ export function bindResultShell(container: HTMLElement, introduction: ResultIntr
     housing:()=>active()?housing:null,
     journeyIntegration:()=>active()?integration:null,
     overview:()=>active()?overview:null,
+    workPlan:()=>active()?workPlan:null,
+    attachWorkPlan(config:WorkPlanConfig){
+      if(!active())throw Error('Result owner is retired');if(workPlan)throw Error('Work plan is already mounted');
+      if(config.answers.goal!=='work'||config.answers.languagePath==='school'||save&&save.data.language!==config.language||introduction&&introduction.language!==config.language)throw Error('Work plan needs this result and language');
+      const host=container.querySelector<HTMLElement>('.work-guide'),guide=host?guides.get(host)??null:null;
+      const owner=createWorkPlanOwner(container,config,guide,{active:()=>active()&&workPlan===owner,busy:()=>save?.feedback.snapshot().phase==='saving',paint,notice:message=>save?.feedback.notice(message)});
+      workPlan=owner;paint();owner.prepare();
+      const target=owner.snapshot().elements.section;if(!target)throw Error('Work plan section is not mounted');
+      roots.cleanup(target,()=>{if(workPlan===owner){workPlan=null;owner.retire();paint();}});return owner.binding;
+    },
     attachReadiness(target:HTMLElement,value:unknown,actions:ReadinessActions){
       if(!active())throw Error('Result owner is retired');
       const data=readinessViewSchema.parse(value);
@@ -257,7 +270,7 @@ export function bindResultShell(container: HTMLElement, introduction: ResultIntr
     // A visible sidebar may save while the main toolbar is on another flow page.
     saving() { return saveActive() && save ? { feedback: save.feedback, data: save.data, onSave: commitSave } : null; },
   };
-  roots.cleanup(host, () => { retired = true;for(const owner of readiness.values())owner.retire();readiness.clear(); comparison?.retire();comparison=null;overview?.retire();overview=null;integration?.retire();integration=null;housing?.retire();housing=null;career?.retire();career=null;flow?.retire(); unsubscribe(); unsubscribe = () => {}; for (const guide of guides.values()) guide.retire(); guides.clear(); catalogue?.controller.retire(); if (catalogue) roots.cleanup(catalogue.host, () => {}); catalogue = null; journey=null; save = null; options = null; advice = null; work = null; introduction = null; if (bindings.get(container) === binding) bindings.delete(container); });
+  roots.cleanup(host, () => { retired = true;workPlan?.retire();workPlan=null;for(const owner of readiness.values())owner.retire();readiness.clear(); comparison?.retire();comparison=null;overview?.retire();overview=null;integration?.retire();integration=null;housing?.retire();housing=null;career?.retire();career=null;flow?.retire(); unsubscribe(); unsubscribe = () => {}; for (const guide of guides.values()) guide.retire(); guides.clear(); catalogue?.controller.retire(); if (catalogue) roots.cleanup(catalogue.host, () => {}); catalogue = null; journey=null; save = null; options = null; advice = null; work = null; introduction = null; if (bindings.get(container) === binding) bindings.delete(container); });
   flow=createFlowLayout(container,{active,paint});
   bindings.set(container, binding); paint(); return binding;
 }

@@ -14,11 +14,14 @@ export interface WorkProfile { japanese?: string; english?: string; experience?:
 export interface PickerProps {
   language: Language; value: WorkPreferences; city: string; profile?: WorkProfile; rents?: RentExample[];
   disabled?: boolean; study?: boolean; map?: ReactNode; inspectedCity?: string | null;
+  // The work plan previously disabled every button, including readonly local
+  // inspection controls. Own that policy in JSX, without a native DOM override.
+  lockAll?:boolean;
   // Optional journey slots keep a single React-owned picker and its state.
   targets?: { controls: HTMLElement; results: HTMLElement };
   onChange: (value: WorkPreferences) => void; onPick: (region: WorkRegion, preferences: WorkPreferences) => void;
 }
-export function WorkRegionPicker({ language, value, city, profile, rents = [], disabled = false, study = false, map, inspectedCity, targets, onChange, onPick }: PickerProps) {
+export function WorkRegionPicker({ language, value, city, profile, rents = [], disabled = false, study = false, map, inspectedCity, targets, onChange, onPick,lockAll=false }: PickerProps) {
   const t = translate(language), prefs = normalizePreferences(value), id = useId();
   const [compared, setCompared] = useState<string[]>([]), [showAll, setShowAll] = useState(false);
   const [pending, setPending] = useState<PendingChoice | null>(null);
@@ -41,7 +44,7 @@ export function WorkRegionPicker({ language, value, city, profile, rents = [], d
     t('education'), Number(profile.budget) > 0 ? t('budget') : null,
   ].filter(Boolean) : [];
   const change = (next: WorkPreferences) => { if (disabled) return; setCompared([]); setShowAll(false); onChange(next); };
-  const fieldButton = (field: WorkField) => <button key={field} type="button" data-work-field={field} aria-label={fields[field][language]} title={fields[field][language]} aria-pressed={prefs.field === field} onClick={() => change(normalizePreferences({field}))}><WorkIcon field={field}/><span>{fieldLabels[field][language]}</span></button>;
+  const fieldButton = (field: WorkField) => <button key={field} type="button" data-work-field={field} aria-label={fields[field][language]} title={fields[field][language]} aria-pressed={prefs.field === field} disabled={lockAll&&disabled} onClick={() => change(normalizePreferences({field}))}><WorkIcon field={field}/><span>{fieldLabels[field][language]}</span></button>;
   const rent = (region: WorkRegion) => {
     const example = rents.find(item => item.city === region.city);
     if (!example) return <p className="wr-muted">{t('unknownCost')}</p>;
@@ -56,7 +59,7 @@ export function WorkRegionPicker({ language, value, city, profile, rents = [], d
         <button type="button" className="btn btn-primary" disabled={disabled} onClick={() => { clearPending(); setPending(null); onPick(pending.region,pending.preferences); }}>{t('apply')}</button>
         <button type="button" className="btn btn-secondary" disabled={disabled} onClick={() => { clearPending(); setPending(null); }}>{t('dismiss')}</button></div>}
       <fieldset disabled={disabled}><legend>{t('field')}</legend><div className="wr-options wr-field-options">{primaryFields.map(fieldButton)}</div><details className="wr-other-fields" ref={extraFields}><summary>{t('otherFields')}</summary><div className="wr-options wr-field-options">{otherFields.map(fieldButton)}</div></details></fieldset>
-      {choicesFor(prefs.field).length > 1 && <fieldset disabled={disabled}><legend>{t('specialty')}</legend><div className="wr-options wr-specialties">{choicesFor(prefs.field).map(specialty => <button key={specialty} type="button" data-work-specialty={specialty} aria-pressed={prefs.specialty === specialty} onClick={() => change({...prefs,specialty})}>{specialties[specialty][language]}</button>)}</div></fieldset>}
+      {choicesFor(prefs.field).length > 1 && <fieldset disabled={disabled}><legend>{t('specialty')}</legend><div className="wr-options wr-specialties">{choicesFor(prefs.field).map(specialty => <button key={specialty} type="button" data-work-specialty={specialty} aria-pressed={prefs.specialty === specialty} disabled={lockAll&&disabled} onClick={() => change({...prefs,specialty})}>{specialties[specialty][language]}</button>)}</div></fieldset>}
       {profileNotes.length > 0 && <details className="wr-profile"><summary>{t('profile')}</summary><ul>{profileNotes.map(note => <li key={note}>{note}</li>)}</ul></details>}
       {!map && <a className="wr-map-link" href={mapUrl(prefs,city)} target="_blank" rel="noopener noreferrer">{t('map')} ↗</a>}
       <details className="wr-method"><summary>{t('method')}</summary><p>{t('order')}</p><p>{t('methodText')}</p><a href="https://shigoto.mhlw.go.jp/User/topics/detail/584" target="_blank" rel="noopener noreferrer">MHLW · job tag ↗</a></details>
@@ -76,7 +79,7 @@ export function WorkRegionPicker({ language, value, city, profile, rents = [], d
         </article>)}</div>
         {compared.length >= 3 && <p className="wr-muted" role="status">{t('compareLimit')}</p>}
         {!inspected && candidates.length > 3 && !showAll && <button type="button" className="btn btn-secondary" disabled={disabled} onClick={() => setShowAll(true)}>{t('more')} · {candidates.length-3}</button>}
-        {comparisons.length > 1 && <section className="wr-comparison" aria-label={t('compareTitle')}><h4>{t('compareTitle')}</h4><div className="wr-grid">{comparisons.map(region => <article className="wr-card" key={region.id}><header><RegionPhoto region={region}/><div><h4>{region.name[language]}</h4><small>{visualFor(region).scope[language]}</small></div></header><h5>{t('costs')}</h5>{rent(region)}<details><summary>{t('details')}</summary><p>{region.check[language]}</p><RegionPhotoCredit region={region} language={language}/></details></article>)}</div><button type="button" className="btn btn-secondary" onClick={() => setCompared([])}>{t('clear')}</button></section>}
+        {comparisons.length > 1 && <section className="wr-comparison" aria-label={t('compareTitle')}><h4>{t('compareTitle')}</h4><div className="wr-grid">{comparisons.map(region => <article className="wr-card" key={region.id}><header><RegionPhoto region={region}/><div><h4>{region.name[language]}</h4><small>{visualFor(region).scope[language]}</small></div></header><h5>{t('costs')}</h5>{rent(region)}<details><summary>{t('details')}</summary><p>{region.check[language]}</p><RegionPhotoCredit region={region} language={language}/></details></article>)}</div><button type="button" className="btn btn-secondary" disabled={lockAll&&disabled} onClick={() => setCompared([])}>{t('clear')}</button></section>}
       </>}
     </div>;
   if (targets && !map) return <>

@@ -134,6 +134,9 @@ import {WorkReadiness} from '../work/WorkReadiness';
 import {createReadinessOwner,readinessViewSchema} from '../work/readiness-owner';
 import type {ReadinessContext,ReadinessOwner} from '../work/readiness-owner';
 import type {ReadinessTarget} from '../work/readiness-model';
+import type {WorkPlanConfig,PlanBudget} from '../work/plan-owner';
+import type {workPlanCopy} from '../work/plan-copy';
+import {WorkPlanStandaloneSummary} from '../work/WorkPlanStandaloneSummary';
 import { TuitionReceipt } from './TuitionReceipt';
 import { tuitionReceiptSchema, receiptDatesSchema, receiptPhoto } from './tuition-receipt';
 import type { TuitionReceiptData, TuitionReceiptView } from './tuition-receipt';
@@ -347,6 +350,10 @@ export function mountWorkReadiness(host:HTMLElement,value:unknown,onOpen:(target
   owner.update();return{active:owner.active,update:owner.update};
 }
 export function updateWorkReadiness(host:HTMLElement){return workReadiness.get(host)?.update()??false;}
+export function mountWorkPlan(container:HTMLElement,config:WorkPlanConfig){if(!container.isConnected)throw Error('Work plan needs a connected result');const owner=resultShellFor(container)??bindResultShell(container,null,resultRootPorts);return owner.attachWorkPlan(config);}
+export function mountWorkPlanSummary(host:HTMLElement,data:PlanBudget,language:Language,copy:typeof workPlanCopy[Language]){
+  host.dataset.summaryRoot='';render(host,<WorkPlanStandaloneSummary host={host} data={data} language={language} copy={copy}/>);
+}
 const schoolComparisons = new WeakMap<HTMLElement, SchoolComparisonBinding>(), retiredComparisons = new WeakSet<HTMLElement>();
 import {bindSchoolComparison} from './school-comparison-panel';
 import type {ComparisonOwner} from './school-comparison-owner';

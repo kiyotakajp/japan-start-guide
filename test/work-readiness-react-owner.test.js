@@ -7,9 +7,9 @@ import {measureIslands,islandBudgets} from '../scripts/frontend-budget.js';
 const read=file=>readFile(new URL('../'+file,import.meta.url),'utf8'),hash=value=>createHash('sha256').update(value.replaceAll('\r\n','\n')).digest('hex');
 
 test('readiness content, lifetime and model are authored in strict TS/JSX, not a second legacy DOM builder',async()=>{
-  const[view,owner,model,entry,shell,binding,bridge,work]=await Promise.all(['frontend/work/WorkReadiness.tsx','frontend/work/readiness-owner.ts','frontend/work/readiness-model.ts','frontend/work/readiness-entry.ts','frontend/route/ResultShell.tsx','frontend/route/result-shell-binding.tsx','frontend/route/language-entry.tsx','assets/js/work-plan.js'].map(read));
+  const[view,owner,model,entry,shell,binding,bridge,work,plan]=await Promise.all(['frontend/work/WorkReadiness.tsx','frontend/work/readiness-owner.ts','frontend/work/readiness-model.ts','frontend/work/readiness-entry.ts','frontend/route/ResultShell.tsx','frontend/route/result-shell-binding.tsx','frontend/route/language-entry.tsx','frontend/work/WorkPlan.tsx','frontend/work/plan-owner.ts'].map(read));
   assert.match(view,/<article data-work-check/);assert.match(shell,/createPortal\(<WorkReadiness/);assert.match(binding,/attachReadiness\(/);assert.match(binding,/for\(const owner of readiness.values\(\)\)owner.retire/);assert.match(bridge,/cohort.attachReadiness\(host,data,actions\)/);
-  assert.match(work,/openHelp,\{result,busy\}/);assert.match(work,/updateWorkReadiness\(readinessHost\)/);assert.match(work,/\.route-result-actions,\[data-work-readiness-root\]/);
+  assert.match(work,/<section ref=\{f.attach.readiness\}/);assert.match(work,/<WorkReadiness host=\{f.parent\}/);assert.match(plan,/child=createReadinessOwner/);assert.match(plan,/child\?\.retire/);
   assert.doesNotMatch(view+owner+model+entry,/createRoot|createElement\(|innerHTML|dangerouslySetInnerHTML|replaceChildren|@ts-nocheck|@ts-ignore|:\s*any\b|as any\b|localStorage|sessionStorage|fetch\(/);
 });
 test('readiness keeps its URL, frozen public signatures, single model and native size limits',async()=>{
