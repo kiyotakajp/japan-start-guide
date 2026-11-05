@@ -2,6 +2,7 @@ import {createAccountRoute} from './route-controller';
 import type {AccountRouteState,AccountRoute,RouteModels} from './route-contract';
 import type {AccountReactRuntime} from './runtime';
 import type {accountCityPhoto,accountStepStates} from './visuals-model';
+import type {AccountLedger} from './ledger-contract';
 import type {VisitorApi} from '../visitor/binding';
 
 declare const accountState:AccountRouteState;
@@ -14,8 +15,7 @@ declare function formatMoney(value:number,currency:'JPY'):string;
 declare function formatDate(value:string):string;
 declare function todayLocal():string;
 declare function accountT(key:string):string;
-declare const accountElements:{planForm:HTMLFormElement};
-type RouteWindow=Window & typeof globalThis & {JSGAccountRoute?:AccountRoute;JSGAccountReact?:AccountReactRuntime;JSGVisitorTools?:VisitorApi;
+type RouteWindow=Window & typeof globalThis & {JSGAccountRoute?:AccountRoute;JSGAccountLedger:AccountLedger;JSGAccountReact?:AccountReactRuntime;JSGVisitorTools?:VisitorApi;
   JSGGuideCatalog:RouteModels['catalogue'];JSGStudyPlan:RouteModels['study'];JSGRouteBudget?:RouteModels['routeBudget'];JSGStudyContinuation?:RouteModels['continuation'];JSGStudyCareer?:RouteModels['career'];JSGWorkBudget?:RouteModels['workBudget'];JSGTripBudget?:RouteModels['tripBudget'];JSGWorkPlan?:RouteModels['workPlan'];JSGTripPlan?:RouteModels['tripPlan'];JSGWorkExplorer?:RouteModels['workExplorer'];JSGWorkGuide?:RouteModels['workGuide'];
   JSGAccountNeighborhood?:{label:()=>string};JSGAccountVisuals:{photo:typeof accountCityPhoto;states:typeof accountStepStates}};
 const host=window as RouteWindow;
@@ -29,9 +29,6 @@ host.JSGAccountRoute=createAccountRoute(document,host,{
   convert:(source,text)=>host.dispatchEvent(new host.CustomEvent('jsg:convert-yen',{detail:{text,trigger:source}})),
   goal:value=>{
     if(accountState.user?.id!==value.owner)return;openPlanDialog(true);if(accountState.user?.id!==value.owner)return;
-    const fields=accountElements.planForm.elements;
-    for(const[key,text]of Object.entries({name:value.name,planType:value.planType,currency:'JPY',targetAmount:String(value.total),targetDate:value.date})){
-      const field=fields.namedItem(key);if(field instanceof host.HTMLInputElement||field instanceof host.HTMLSelectElement)field.value=text;
-    }
+    host.JSGAccountLedger.prefill({name:value.name,planType:value.planType,currency:'JPY',targetAmount:String(value.total),targetDate:value.date});
   }
 });

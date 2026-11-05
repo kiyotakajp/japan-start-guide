@@ -1,0 +1,21 @@
+import type {LedgerEntry,LedgerPlan,PlanDraft,EntryDraft,LedgerUi,LedgerPorts} from './ledger-contract';
+const object=(value:unknown):value is Record<string,unknown>=>Boolean(value)&&typeof value==='object'&&!Array.isArray(value);
+const numeric=(value:unknown)=>typeof value==='number'&&Number.isFinite(value)&&value>=0;
+export const emptyPlan=():PlanDraft=>({name:'',planType:'move',currency:'JPY',targetAmount:'0',startDate:'',targetDate:''});
+export const emptyEntry=(today:string):EntryDraft=>({entryType:'expense',amount:'',category:'',occurredOn:today,note:''});
+export const lockedCurrency=(plan:LedgerPlan|null)=>Boolean(plan&&(Number(plan.incomeTotal)>0||Number(plan.expenseTotal)>0||Number(plan.savedTotal)>0));
+export const planDraft=(plan:LedgerPlan|null,isNew:boolean):PlanDraft=>!plan||isNew?emptyPlan():{name:plan.name,planType:plan.planType,currency:plan.currency,targetAmount:String(plan.targetAmount),startDate:plan.startDate?String(plan.startDate).slice(0,10):'',targetDate:plan.targetDate?String(plan.targetDate).slice(0,10):''};
+export function decodePlan(value:unknown):LedgerPlan{
+ if(!object(value)||typeof value.id!=='string'||!value.id||typeof value.name!=='string'||!['move','study','travel','custom'].includes(String(value.planType))||!['JPY','RUB','USD','EUR'].includes(String(value.currency))||!numeric(value.targetAmount)||['incomeTotal','expenseTotal','savedTotal'].some(key=>value[key]!==undefined&&!numeric(value[key]))||['startDate','targetDate'].some(key=>value[key]!==undefined&&value[key]!==null&&typeof value[key]!=='string'))throw Error('Invalid budget response');
+ return value as unknown as LedgerPlan;
+}
+export function decodeEntry(value:unknown,planId:string):LedgerEntry{
+ if(!object(value)||typeof value.id!=='string'||!value.id||!['expense','income','saving'].includes(String(value.entryType))||typeof value.category!=='string'||!numeric(value.amount)||typeof value.occurredOn!=='string'||value.note!==undefined&&typeof value.note!=='string'||value.planId!==undefined&&value.planId!==planId)throw Error('Invalid ledger response');return value as unknown as LedgerEntry;
+}
+// Acknowledgements follow the server's existing cleanText contract. This never
+// rewrites the live draft or invents a confirmed amount from a saved total.
+const acknowledgedText=(value:string)=>value.replace(/[\u0000-\u001F\u007F]/g,' ').replace(/\s+/g,' ').trim();
+export function confirmsPlan(reply:LedgerPlan,draft:Omit<PlanDraft,'targetAmount'> & {targetAmount:string|number}){return acknowledgedText(reply.name)===acknowledgedText(draft.name)&&reply.planType===draft.planType&&reply.currency===draft.currency&&reply.targetAmount===Number(draft.targetAmount)&&(reply.startDate?String(reply.startDate).slice(0,10):'')===draft.startDate&&(reply.targetDate?String(reply.targetDate).slice(0,10):'')===draft.targetDate;}
+export function confirmsEntry(reply:LedgerEntry,draft:EntryDraft){return reply.entryType===draft.entryType&&reply.amount===Number(draft.amount)&&acknowledgedText(reply.category)===acknowledgedText(draft.category)&&acknowledgedText(reply.note??'')===acknowledgedText(draft.note)&&String(reply.occurredOn).slice(0,10)===draft.occurredOn;}
+export function spending(entries:readonly LedgerEntry[]){const categories=new Map<string,number>();for(const row of entries.filter(row=>row.entryType==='expense'))categories.set(row.category,(categories.get(row.category)||0)+Number(row.amount));const total=[...categories.values()].reduce((sum,value)=>sum+value,0);return{total,rows:[...categories].sort((a,b)=>b[1]-a[1]).map(([category,amount],index)=>({category,amount,percent:total?amount/total*100:0,tone:String(index%6)}))};}
+export function milestones(plan:LedgerPlan|null,ui:LedgerUi,ports:LedgerPorts){const goal=ports.model.goal(plan,ports.today()),unit=plan?.currency==='JPY'?1:100,threshold=(percent:number)=>Math.ceil(goal.target*percent/100*unit)/unit;if(ui.milestonePlan!==(plan?.id??null)){ui.milestonePlan=plan?.id??null;ui.milestone=null;}const percent=ui.milestone||[25,50,75,100].find(value=>goal.saved<threshold(value))||100,target=threshold(percent),left=Math.max(0,target-goal.saved);return{percent,hint:goal.target>0?ports.t(left>0?'milestoneNext':'milestoneDone',{percent,amount:ports.money(left>0?left:target,plan?.currency)}):'',reached:(value:number)=>goal.target>0&&goal.saved>=threshold(value)};}

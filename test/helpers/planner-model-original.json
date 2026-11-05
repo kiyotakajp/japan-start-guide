@@ -1,0 +1,41 @@
+{
+  "source": "bfc1bb51a59636f9ebb17c3f81ba6dfdbeac251a",
+  "sourceHash": "52b111aca6ef08c04efa15af2b4bb786e61bc146284002e9e91fd6e285f8492c",
+  "groups": [
+    {
+      "name": "goal",
+      "count": 680,
+      "hash": "f747e54c9a02cc7ba49c2d4da221b6dcc37609e132c3a9e3d2305ae2a7722863"
+    },
+    {
+      "name": "tasks",
+      "count": 60,
+      "hash": "3fd9481ffe9ca327fd2db39c3bba97b7bebd09b8a3d8157fc48e70b4632a70e2"
+    },
+    {
+      "name": "entries",
+      "count": 70,
+      "hash": "2e6fb7ffc399b3f4496a3f0a00d584e6edd9c4fc3b082bd6348c14cd75d6ab6f"
+    },
+    {
+      "name": "saved",
+      "count": 84,
+      "hash": "92873f4cc98bd32048fab6bb47f2e04e0ebcd3343a5de13341c10d59dd622475"
+    },
+    {
+      "name": "safeLink",
+      "count": 17,
+      "hash": "97b980ac118918e306a8dc080fcf72ecb6c350a76e5deb6a96ebd9fdea2d76ca"
+    },
+    {
+      "name": "csv",
+      "count": 20,
+      "hash": "1ba25951242df713e06180c136d46f1b699c1aae18e5e800f92055e8983ac383"
+    },
+    {
+      "name": "day",
+      "count": 12,
+      "hash": "7e5c9ee845c18c043a7e7f0be9c79d7af0cf4e2883a57bca8400456a66803755"
+    }
+  ]
+}

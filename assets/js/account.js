@@ -529,6 +529,7 @@ function setFormBusy(form, busy) {
 }
 
 function showLoggedOut() {
+    window.JSGAccountLedger?.reset();
     window.JSGAccountHousing?.reset?.();
     window.JSGAccountGuideTools?.reset?.();
     window.JSGAccountDashboard?.reset();
@@ -639,12 +640,13 @@ function todayLocal() {
 
 async function loadAccountData() {
     const userId = accountState.user?.id;
+    const ledgerRead = window.JSGAccountLedger.beginRead();
     const [plansPayload, savedPayload, checklistPayload] = await Promise.all([
         accountApi("/api/budget-plans"),
         accountApi("/api/saved-items"),
         accountApi("/api/checklist-items")
     ]);
-    if (!userId || accountState.user?.id !== userId) return;
+    if (!userId || accountState.user?.id !== userId || !window.JSGAccountLedger.readActive(ledgerRead)) return;
     // Refresh pages already opened too, so an unrelated task/budget edit does not
     // drop older saved cards (and the user's unsaved note drafts) from the screen.
     const loadedCount = accountState.savedItems.length;
@@ -652,154 +654,31 @@ async function loadAccountData() {
     while (savedPayload.nextCursor && savedPayload.savedItems.length < loadedCount && !cursors.has(savedPayload.nextCursor)) {
         cursors.add(savedPayload.nextCursor);
         const page = await accountApi(`/api/saved-items?cursor=${encodeURIComponent(savedPayload.nextCursor)}`);
-        if (accountState.user?.id !== userId) return;
+        if (accountState.user?.id !== userId || !window.JSGAccountLedger.readActive(ledgerRead)) return;
         const known = new Set(savedPayload.savedItems.map((item) => item.id));
         savedPayload.savedItems.push(...page.savedItems.filter((item) => !known.has(item.id)));
         savedPayload.nextCursor = page.nextCursor || null;
     }
-    accountState.plans = plansPayload.plans;
+    if (!window.JSGAccountLedger.acceptPlans(plansPayload.plans, ledgerRead)) return;
     accountState.savedItems = savedPayload.savedItems;
     accountState.savedCursor = savedPayload.nextCursor || null;
     accountState.checklistItems = checklistPayload.checklistItems;
 
-    const rememberedPlan = localStorage.getItem("jsgSelectedServerPlan");
-    if (!accountState.plans.some((plan) => plan.id === accountState.selectedPlanId)) {
-        accountState.selectedPlanId = accountState.plans.some((plan) => plan.id === rememberedPlan)
-            ? rememberedPlan
-            : accountState.plans[0]?.id || null;
-    }
     await loadEntries();
     renderAccount();
 }
 
-async function loadEntries() {
-    if (!accountState.selectedPlanId) {
-        accountState.entries = [];
-        return;
-    }
-    const planId = accountState.selectedPlanId;
-    const payload = await accountApi(`/api/budget-plans/${planId}/entries`);
-    if (accountState.user && accountState.selectedPlanId === planId) accountState.entries = payload.entries;
-}
+async function loadEntries() { return window.JSGAccountLedger.loadEntries(); }
 
-function renderPlanSelector() {
-    accountElements.planSelect.replaceChildren();
-    if (!accountState.plans.length) {
-        const option = document.createElement("option");
-        option.value = "";
-        option.textContent = accountT("noPlans");
-        accountElements.planSelect.append(option);
-        accountElements.planSelect.disabled = true;
-        accountState.planFormMode = "new";
-        return;
-    }
-    accountElements.planSelect.disabled = false;
-    accountState.plans.forEach((plan) => {
-        const option = document.createElement("option");
-        option.value = plan.id;
-        option.textContent = `${plan.name} · ${plan.currency}`;
-        option.selected = plan.id === accountState.selectedPlanId;
-        accountElements.planSelect.append(option);
-    });
-}
+function renderPlanSelector() { window.JSGAccountLedger.render(); }
 
-function renderSummary() {
-    const plan = selectedPlan();
-    const currency = plan?.currency || "JPY";
-    const target = plan?.targetAmount || 0;
-    const saved = plan?.savedTotal || 0;
-    const expenses = plan?.expenseTotal || 0;
-    const balance = (plan?.incomeTotal || 0) - expenses;
-    const remaining = Math.max(0, target - saved);
-    const progress = JSGPlanner.goal(plan, todayLocal()).progress;
+function renderSummary() { window.JSGAccountLedger.render(); }
 
-    accountElements.summaryTarget.textContent = formatMoney(target, currency);
-    accountElements.summarySaved.textContent = formatMoney(saved, currency);
-    accountElements.summaryExpenses.textContent = formatMoney(expenses, currency);
-    accountElements.summaryBalance.textContent = formatMoney(balance, currency);
-    accountElements.summaryRemaining.textContent = target > 0 && remaining === 0
-        ? accountT("goalReached")
-        : `${accountT("remainingPrefix")}: ${formatMoney(remaining, currency)}`;
-    accountElements.goalProgressValue.textContent = `${progress}%`;
-    accountElements.goalProgressBar.value = progress;
-    const ring = document.getElementById("goalProgressRing");
-    if (ring) { ring.hidden = !(target > 0); ring.style.setProperty("--goal-progress", `${progress}%`); }
-}
+function fillPlanForm() { window.JSGAccountLedger.fillPlanForm(); }
 
-function fillPlanForm() {
-    const plan = selectedPlan();
-    const form = accountElements.planForm;
-    const isNew = accountState.planFormMode === "new" || !plan;
-    document.getElementById("planFormHeading").textContent = accountT(isNew ? "newPlanTitle" : "planSettingsTitle");
-    accountElements.deletePlan.hidden = isNew;
-    accountElements.cancelPlan.hidden = false;
-    const locked = !isNew && (Number(plan?.incomeTotal) > 0 || Number(plan?.expenseTotal) > 0 || Number(plan?.savedTotal) > 0);
-    form.elements.currency.disabled = locked;
-    plannerEl("currencyLockHint").hidden = !locked;
 
-    if (isNew) {
-        form.reset();
-        form.elements.planType.value = "move";
-        form.elements.currency.value = "JPY";
-        form.elements.targetAmount.value = "0";
-        return;
-    }
-    form.elements.name.value = plan.name;
-    form.elements.planType.value = plan.planType;
-    form.elements.currency.value = plan.currency;
-    form.elements.targetAmount.value = plan.targetAmount;
-    form.elements.startDate.value = plan.startDate ? String(plan.startDate).slice(0, 10) : "";
-    form.elements.targetDate.value = plan.targetDate ? String(plan.targetDate).slice(0, 10) : "";
-}
 
-function createIconButton(label, handler) {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "account-icon-button";
-    button.textContent = "×";
-    button.title = label;
-    button.setAttribute("aria-label", label);
-    button.addEventListener("click", handler);
-    return button;
-}
-
-function renderEntries() {
-    const plan = selectedPlan();
-    const entries = filteredPlannerEntries();
-    const hasEntries = accountState.entries.length > 0;
-    accountElements.entriesList.replaceChildren();
-    accountElements.entryCount.textContent = `${entries.length} / ${accountState.entries.length}`;
-    accountElements.entryCount.hidden = !hasEntries;
-    plannerEl("entriesToolbar").hidden = !hasEntries;
-    plannerEl("exportEntriesBtn").hidden = !hasEntries;
-    accountElements.entriesEmpty.hidden = entries.length > 0;
-    accountElements.entriesEmpty.textContent = accountT(accountState.entries.length ? "noMatches" : "entriesEmpty");
-    plannerEl("exportEntriesBtn").disabled = entries.length === 0;
-    const typeKeys = { income: "entryTypeIncome", expense: "entryTypeExpense", saving: "entryTypeSaving" };
-    const signs = { income: "+", expense: "−", saving: "+" };
-
-    entries.forEach((entry) => {
-        const item = document.createElement("article");
-        item.className = "account-list-item";
-        const icon = document.createElement("span");
-        icon.className = `account-list-icon ${entry.entryType}`;
-        icon.textContent = signs[entry.entryType];
-        const copy = document.createElement("div");
-        copy.className = "account-list-copy";
-        const title = document.createElement("strong");
-        title.textContent = entry.category;
-        const meta = document.createElement("small");
-        meta.textContent = [accountT(typeKeys[entry.entryType]), formatDate(entry.occurredOn), entry.note].filter(Boolean).join(" · ");
-        copy.append(title, meta);
-        const value = document.createElement("div");
-        value.className = "account-list-value";
-        const amount = document.createElement("strong");
-        amount.textContent = `${signs[entry.entryType]}${formatMoney(entry.amount, plan?.currency)}`;
-        value.append(amount, createIconButton(accountT("deleteNamed", { title: entry.category }), () => deleteEntry(entry.id)));
-        item.append(icon, copy, value);
-        accountElements.entriesList.append(item);
-    });
-}
+function renderEntries() { window.JSGAccountLedger.render(); }
 
 // One destination policy for the full collection and its dashboard shortcuts.
 function savedItemDestination(saved) { return window.JSGAccountSaved.destination(saved); }
@@ -815,17 +694,10 @@ function renderChecklist() {
 }
 
 function renderAccount() {
-    renderPlanSelector();
-    renderSummary();
-    if (!plannerEl("planDialog").open) fillPlanForm();
-    renderEntries();
+    window.JSGAccountLedger.render();
     renderSavedItems();
     renderChecklist();
     renderPlanner();
-    const noPlan = !selectedPlan();
-    accountElements.entryForm.querySelectorAll("input, select, button").forEach((control) => {
-        control.disabled = noPlan;
-    });
 }
 
 async function handleAuthSubmit(form, endpoint, noticeKey) {
@@ -910,84 +782,13 @@ async function completePasswordReset(event) {
     }
 }
 
-async function savePlan(event) {
-    event.preventDefault();
-    const form = event.currentTarget;
-    const values = Object.fromEntries(new FormData(form));
-    const current = selectedPlan();
-    const isNew = accountState.planFormMode === "new" || !current;
-    const body = { ...values, currency: values.currency || current?.currency, targetAmount: Number(values.targetAmount) };
-    if (body.startDate && body.targetDate && body.targetDate < body.startDate) {
-        showAccountNotice(accountT("dateOrderError"), true);
-        return;
-    }
-    setFormBusy(form, true);
-    try {
-        const payload = await accountApi(isNew ? "/api/budget-plans" : `/api/budget-plans/${current.id}`, {
-            method: isNew ? "POST" : "PATCH",
-            body
-        });
-        accountState.selectedPlanId = payload.plan.id;
-        accountState.planFormMode = "edit";
-        localStorage.setItem("jsgSelectedServerPlan", payload.plan.id);
-        plannerEl("planDialog").close();
-        await loadAccountData();
-        showAccountNotice(accountT("planSavedNotice"));
-    } catch (error) {
-        showAccountNotice(localizedError(error), true);
-    } finally {
-        setFormBusy(form, false);
-        if (!isNew) form.elements.currency.disabled = Number(current.incomeTotal) > 0 || Number(current.expenseTotal) > 0 || Number(current.savedTotal) > 0;
-    }
-}
+async function savePlan(event) { event.preventDefault(); window.JSGAccountLedger.savePlan(event.currentTarget); }
 
-async function deletePlan() {
-    const plan = selectedPlan();
-    if (!plan || !window.confirm(accountT("confirmDeletePlan"))) return;
-    try {
-        await accountApi(`/api/budget-plans/${plan.id}`, { method: "DELETE" });
-        accountState.selectedPlanId = null;
-        accountState.planFormMode = "edit";
-        plannerEl("planDialog").close();
-        await loadAccountData();
-        showAccountNotice(accountT("planDeletedNotice"));
-    } catch (error) {
-        showAccountNotice(localizedError(error), true);
-    }
-}
+async function deletePlan() { window.JSGAccountLedger.deletePlan(); }
 
-async function saveEntry(event) {
-    event.preventDefault();
-    const plan = selectedPlan();
-    if (!plan) return;
-    const form = event.currentTarget;
-    const values = Object.fromEntries(new FormData(form));
-    setFormBusy(form, true);
-    try {
-        await accountApi(`/api/budget-plans/${plan.id}/entries`, {
-            method: "POST",
-            body: { ...values, amount: Number(values.amount) }
-        });
-        form.reset();
-        form.elements.occurredOn.value = todayLocal();
-        await loadAccountData();
-        showAccountNotice(accountT("entryAddedNotice"));
-    } catch (error) {
-        showAccountNotice(localizedError(error), true);
-    } finally {
-        setFormBusy(form, false);
-    }
-}
+async function saveEntry(event) { event.preventDefault(); window.JSGAccountLedger.saveEntry(event.currentTarget); }
 
-async function deleteEntry(entryId) {
-    if (!window.confirm(accountT("confirmDeleteEntry"))) return;
-    try {
-        await accountApi(`/api/budget-entries/${entryId}`, { method: "DELETE" });
-        await loadAccountData();
-    } catch (error) {
-        showAccountNotice(localizedError(error), true);
-    }
-}
+async function deleteEntry(entryId) { window.JSGAccountLedger.deleteEntry(entryId); }
 
 function updateChecklistItem(itemId, changes) {
     return window.JSGAccountDashboard.updateTask(itemId, changes);
@@ -1136,6 +937,7 @@ async function saveProfile(event) {
 async function initializeAccount() {
     window.JSGAccountDashboard.prepare();
     window.JSGAccountSaved.prepare();
+    window.JSGAccountLedger.prepare();
     Object.assign(accountElements, {
         notice: document.getElementById("accountNotice"),
         auth: document.getElementById("accountAuth"),
@@ -1204,37 +1006,11 @@ async function initializeAccount() {
             showAccountNotice(localizedError(error), true);
         }
     });
-    document.getElementById("newPlanBtn").addEventListener("click", () => openPlanDialog(true));
-    accountElements.cancelPlan.addEventListener("click", () => {
-        accountState.planFormMode = "edit";
-        plannerEl("planDialog").close();
-    });
-    accountElements.deletePlan.addEventListener("click", deletePlan);
-    accountElements.planForm.addEventListener("submit", savePlan);
-    accountElements.entryForm.addEventListener("submit", saveEntry);
     accountElements.profileForm.addEventListener("submit", saveProfile);
     accountElements.importButton.addEventListener("click", importBrowserData);
-    accountElements.planSelect.addEventListener("change", async () => {
-        const previousPlanId = accountState.selectedPlanId;
-        accountState.selectedPlanId = accountElements.planSelect.value || null;
-        accountState.planFormMode = "edit";
-        accountElements.planSelect.disabled = true;
-        setFormBusy(accountElements.entryForm, true);
-        try {
-            await loadEntries();
-            if (accountState.selectedPlanId) localStorage.setItem("jsgSelectedServerPlan", accountState.selectedPlanId);
-            accountElements.entryForm.reset();
-            accountElements.entryForm.elements.occurredOn.value = todayLocal();
-            renderAccount();
-        } catch (error) {
-            if (accountState.user) { accountState.selectedPlanId = previousPlanId; renderAccount(); }
-            showAccountNotice(localizedError(error), true);
-        }
-    });
     window.addEventListener("languageChanged", () => {
         if (accountState.user) renderAccount();
     });
-    accountElements.entryForm.elements.occurredOn.value = todayLocal();
     changeLanguage(currentLanguage);
 
     const authParams = new URLSearchParams(window.location.search);

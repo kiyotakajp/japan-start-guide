@@ -1,0 +1,336 @@
+{
+  "source": "bfc1bb51a59636f9ebb17c3f81ba6dfdbeac251a",
+  "fixedNow": "2026-11-05T03:00:00Z",
+  "sourceHashes": {
+    "assets/js/account.js": "de3f842a684dc7e3a112b22b8395dd1bfc3cd30718510356d6f5cbff25710199",
+    "assets/js/account-planner.js": "c366d6aa7a40998d13cf8a32d011905f0cb3ea120b1c4e80018bb7796fd68c07",
+    "assets/js/planner-model.js": "52b111aca6ef08c04efa15af2b4bb786e61bc146284002e9e91fd6e285f8492c",
+    "account.html": "e3365a05f287fb2c414097d56e9cbfb820209fcb080ba6a9fc5a9d63eab28f91"
+  },
+  "cases": [
+    {
+      "kind": "default",
+      "language": "ru",
+      "budgetHash": "cfe02a3695c4babb4a09696d6891a73e89f86e152d5e5083336da423dddae3e2",
+      "dialogHash": "fe3e64f2948de0f1aaa898a44878e8c53509db9022c695e4a2c3205b0b4781c7"
+    },
+    {
+      "kind": "no-plan",
+      "language": "ru",
+      "budgetHash": "cdcab8e9cecaefde811515a0d27d9b3579441872afb04563cfb1149c976468a6",
+      "dialogHash": "791eff2fa929f4d80180968b5aeedfec06d41861636d623c70465a30d2d58d77"
+    },
+    {
+      "kind": "zero-goal",
+      "language": "ru",
+      "budgetHash": "30f7e13a119e61ca00e821f9c5414db85b9b47ecd05846dba5c630a63a1fa0d6",
+      "dialogHash": "80fc769785d87f6eab8c83612384d22350c8be480896405c5fbb9a45fed99ef6"
+    },
+    {
+      "kind": "goal-complete",
+      "language": "ru",
+      "budgetHash": "a0f83cefcbe882aa53944b09e492b1bd7b26e80f8b360f49f03dad4a21ce2913",
+      "dialogHash": "fe3e64f2948de0f1aaa898a44878e8c53509db9022c695e4a2c3205b0b4781c7"
+    },
+    {
+      "kind": "over-goal",
+      "language": "ru",
+      "budgetHash": "7832efc4395551092c1a5450958067c02f0eb58b9a653629b221a2f70f42c6e1",
+      "dialogHash": "fe3e64f2948de0f1aaa898a44878e8c53509db9022c695e4a2c3205b0b4781c7"
+    },
+    {
+      "kind": "negative-balance",
+      "language": "ru",
+      "budgetHash": "8ecdc89c420b77970fc390d9a677acd2c9a96170e8531506fbb72ba0da1884e1",
+      "dialogHash": "fe3e64f2948de0f1aaa898a44878e8c53509db9022c695e4a2c3205b0b4781c7"
+    },
+    {
+      "kind": "no-entries",
+      "language": "ru",
+      "budgetHash": "f913e31236f41398a4b2cdd2d847828b091083d108c63a183e487b22bbb59e24",
+      "dialogHash": "fe3e64f2948de0f1aaa898a44878e8c53509db9022c695e4a2c3205b0b4781c7"
+    },
+    {
+      "kind": "expense-only",
+      "language": "ru",
+      "budgetHash": "9bf030448c03fbf1bdc4d27e66f3ffa4eca8684b55fe420b2363b18d2b253a2c",
+      "dialogHash": "fe3e64f2948de0f1aaa898a44878e8c53509db9022c695e4a2c3205b0b4781c7"
+    },
+    {
+      "kind": "search-no-match",
+      "language": "ru",
+      "budgetHash": "71e5bc9ec04eaee8ac5c67197ec1fc7d7c27b15b3e115d995b1ecc3c20540526",
+      "dialogHash": "fe3e64f2948de0f1aaa898a44878e8c53509db9022c695e4a2c3205b0b4781c7"
+    },
+    {
+      "kind": "filter-income",
+      "language": "ru",
+      "budgetHash": "6bb96a6251b83ffbf71653b67170acadc9037cd71f6982641e8f4aec11db6b64",
+      "dialogHash": "fe3e64f2948de0f1aaa898a44878e8c53509db9022c695e4a2c3205b0b4781c7"
+    },
+    {
+      "kind": "filter-saving",
+      "language": "ru",
+      "budgetHash": "c6780482338bad37ea279aa64592d5b1783ff91d9f158d0aa65cee8b998c1e21",
+      "dialogHash": "fe3e64f2948de0f1aaa898a44878e8c53509db9022c695e4a2c3205b0b4781c7"
+    },
+    {
+      "kind": "other-currency",
+      "language": "ru",
+      "budgetHash": "ee2036a3d6312c0220f5b48c4046524a132767621045fae9a732ac868a160ebb",
+      "dialogHash": "3bb0d367d9a888c7a5eb0b7af42dd6d710dd88aefde53d6c12e0070c0f4a6f1b"
+    },
+    {
+      "kind": "new-plan-editor",
+      "language": "ru",
+      "budgetHash": "cfe02a3695c4babb4a09696d6891a73e89f86e152d5e5083336da423dddae3e2",
+      "dialogHash": "e4d4a3eb39c807287ec88406353229c3ccdfb3aee8ffa35e26794ae1ec94a3cf"
+    },
+    {
+      "kind": "locked-plan-editor",
+      "language": "ru",
+      "budgetHash": "cfe02a3695c4babb4a09696d6891a73e89f86e152d5e5083336da423dddae3e2",
+      "dialogHash": "0aef202f92d0fb31fc13e0adac817670fc803c2cf82383203f1224df4bed7379"
+    },
+    {
+      "kind": "unlocked-plan-editor",
+      "language": "ru",
+      "budgetHash": "88e322b8cc45c471f40545b7ed87a2e59ce5dd32f6a9541e83f0a2a92580bd8e",
+      "dialogHash": "1285c47a8c2a2bf772d8990a7d3a0827b7beb7c47aa36f84ec286177b28891a7"
+    },
+    {
+      "kind": "unsafe-category",
+      "language": "ru",
+      "budgetHash": "f054d6e481fbe234ea752db8e3e60ac44044578822691f91313b965c6e90e2e3",
+      "dialogHash": "fe3e64f2948de0f1aaa898a44878e8c53509db9022c695e4a2c3205b0b4781c7"
+    },
+    {
+      "kind": "mixed-categories",
+      "language": "ru",
+      "budgetHash": "3ab2fc88c36a256a4236183977c038fd65d8401af8fb83aefb1b7c9e88451cc4",
+      "dialogHash": "fe3e64f2948de0f1aaa898a44878e8c53509db9022c695e4a2c3205b0b4781c7"
+    },
+    {
+      "kind": "ledger-partial-sample",
+      "language": "ru",
+      "budgetHash": "e783cd0e8511903694253a3444d09e699f8104abcffc0b35e8f76efd11aecd6f",
+      "dialogHash": "fe3e64f2948de0f1aaa898a44878e8c53509db9022c695e4a2c3205b0b4781c7"
+    },
+    {
+      "kind": "default",
+      "language": "en",
+      "budgetHash": "08e1b353d4db9ba35ed31811941be9dd50d666ebc1e573585bb515210b9a98ef",
+      "dialogHash": "f9bdd9f44600bcf74ff36b3a4a40890f55009096a3c424bb67e719beb96bd440"
+    },
+    {
+      "kind": "no-plan",
+      "language": "en",
+      "budgetHash": "f3ffcd8c8be05497b488614801c5578460ecea39581ebb043973078984aaed5a",
+      "dialogHash": "ec98248845ad671620fca58bede69bc96c8842cfb9e4ccd5583abb92a4aab056"
+    },
+    {
+      "kind": "zero-goal",
+      "language": "en",
+      "budgetHash": "7aaee08a5c462b40e40992ca30f6bd9d498a78812afd0357849a61110813ca2e",
+      "dialogHash": "58e6ca3de607d5e18cf283860afd1877d2cda407ed1e98c3b09ba71d70624096"
+    },
+    {
+      "kind": "goal-complete",
+      "language": "en",
+      "budgetHash": "ca24acbcd36e3ff906beb0a2a971667339e4a0a5451e31b4dbd3262cc6c5e257",
+      "dialogHash": "f9bdd9f44600bcf74ff36b3a4a40890f55009096a3c424bb67e719beb96bd440"
+    },
+    {
+      "kind": "over-goal",
+      "language": "en",
+      "budgetHash": "051b6e47f30ce7243dbdd45191d51ddbf7b89c325ae6c5f16fd8a435c7fbaeca",
+      "dialogHash": "f9bdd9f44600bcf74ff36b3a4a40890f55009096a3c424bb67e719beb96bd440"
+    },
+    {
+      "kind": "negative-balance",
+      "language": "en",
+      "budgetHash": "cb5971987f98d60f0f4c85e8b0cb2f5ce4fc26a15cb146fd542661ce509304fb",
+      "dialogHash": "f9bdd9f44600bcf74ff36b3a4a40890f55009096a3c424bb67e719beb96bd440"
+    },
+    {
+      "kind": "no-entries",
+      "language": "en",
+      "budgetHash": "4bbac85591b669c62d64ae8823a9b5bb4010490cbe01f126d65701cb7cf05a71",
+      "dialogHash": "f9bdd9f44600bcf74ff36b3a4a40890f55009096a3c424bb67e719beb96bd440"
+    },
+    {
+      "kind": "expense-only",
+      "language": "en",
+      "budgetHash": "c29c9a13a22a7a014bb805aeec28ad1736e4f4a4ccfab613397488bad4a2167a",
+      "dialogHash": "f9bdd9f44600bcf74ff36b3a4a40890f55009096a3c424bb67e719beb96bd440"
+    },
+    {
+      "kind": "search-no-match",
+      "language": "en",
+      "budgetHash": "9c56094bfe317d90d444523874d038bd73b864b921eeada9ac1d9bb7c6fcefc8",
+      "dialogHash": "f9bdd9f44600bcf74ff36b3a4a40890f55009096a3c424bb67e719beb96bd440"
+    },
+    {
+      "kind": "filter-income",
+      "language": "en",
+      "budgetHash": "c4d220c4febb3298f8c7a2691f8f0533b8b724c06c79308b582bad91827c11ff",
+      "dialogHash": "f9bdd9f44600bcf74ff36b3a4a40890f55009096a3c424bb67e719beb96bd440"
+    },
+    {
+      "kind": "filter-saving",
+      "language": "en",
+      "budgetHash": "66e353ed9de893ef5f811020d55d7951583c1af6b789769bfa1b8ade11e8d53b",
+      "dialogHash": "f9bdd9f44600bcf74ff36b3a4a40890f55009096a3c424bb67e719beb96bd440"
+    },
+    {
+      "kind": "other-currency",
+      "language": "en",
+      "budgetHash": "38c64b0644a9ac405d1554d3af7937457d315c94ba06a57f0810b937926da412",
+      "dialogHash": "2be5df4951d7b33d028e5d2b852d4c50b2866fd92365f2a0461664f300882129"
+    },
+    {
+      "kind": "new-plan-editor",
+      "language": "en",
+      "budgetHash": "08e1b353d4db9ba35ed31811941be9dd50d666ebc1e573585bb515210b9a98ef",
+      "dialogHash": "b054a7beaae23047a23ed017b47d19a8cec5cd1d9af537af645d82b2e954d138"
+    },
+    {
+      "kind": "locked-plan-editor",
+      "language": "en",
+      "budgetHash": "08e1b353d4db9ba35ed31811941be9dd50d666ebc1e573585bb515210b9a98ef",
+      "dialogHash": "5c55ad8a886431d721dbb4ca9f8a8837099da96fe46f4f845de7145e3b3a51d4"
+    },
+    {
+      "kind": "unlocked-plan-editor",
+      "language": "en",
+      "budgetHash": "b8acb0b4c9e359be1cb30ff8131b47ff2269fda430a97776e5d5b504fd1e3c78",
+      "dialogHash": "9cd1f9e6cee865637d2b930e8e8f66991bda62fab9b43a6701eacdcadf7cebdb"
+    },
+    {
+      "kind": "unsafe-category",
+      "language": "en",
+      "budgetHash": "c6dec84c6af4d0690e942b5b1135aa8e26bbf16f86869038ad65c197d2116095",
+      "dialogHash": "f9bdd9f44600bcf74ff36b3a4a40890f55009096a3c424bb67e719beb96bd440"
+    },
+    {
+      "kind": "mixed-categories",
+      "language": "en",
+      "budgetHash": "c4f8341b3ed87df23e747fc78368676e20260cef64af4f8677fb3d96b94c454a",
+      "dialogHash": "f9bdd9f44600bcf74ff36b3a4a40890f55009096a3c424bb67e719beb96bd440"
+    },
+    {
+      "kind": "ledger-partial-sample",
+      "language": "en",
+      "budgetHash": "0e93082bf0e9bfaed76e32791e9796a2f09d4f1badfc7c7d6f0685749a81a03d",
+      "dialogHash": "f9bdd9f44600bcf74ff36b3a4a40890f55009096a3c424bb67e719beb96bd440"
+    },
+    {
+      "kind": "default",
+      "language": "jp",
+      "budgetHash": "5f8f1d580dace618147a104b7a6e99cfb85bd549efadbb90466a209579f34262",
+      "dialogHash": "a16407a75695629fe218d28a8b730cf7caf4ed52b4210219145e2ad0aa972e87"
+    },
+    {
+      "kind": "no-plan",
+      "language": "jp",
+      "budgetHash": "3b09148c21a8234f606354b0c672f3b0a508cdf17bbe813b2f6bd3fccfdad41d",
+      "dialogHash": "f8910c5a74526c048b61e7df9b8e260ee7bef462632bfc0df6c212ae4c9d2203"
+    },
+    {
+      "kind": "zero-goal",
+      "language": "jp",
+      "budgetHash": "130021b3b3d47d056012bafea7e2ab19406759a36b9f783a60f7116c97a6a13e",
+      "dialogHash": "2ac25b486889cfefe56902338be48e72be77d9a62effa7fea6e0ba526e6d557f"
+    },
+    {
+      "kind": "goal-complete",
+      "language": "jp",
+      "budgetHash": "c9052ec43df393a4b755de222d6ab2a92509e682e05bd37d956855271e912e39",
+      "dialogHash": "a16407a75695629fe218d28a8b730cf7caf4ed52b4210219145e2ad0aa972e87"
+    },
+    {
+      "kind": "over-goal",
+      "language": "jp",
+      "budgetHash": "110fa473ad73b3e27548c6736e457d238ae43be2db08e45ead40c3547eb6eb92",
+      "dialogHash": "a16407a75695629fe218d28a8b730cf7caf4ed52b4210219145e2ad0aa972e87"
+    },
+    {
+      "kind": "negative-balance",
+      "language": "jp",
+      "budgetHash": "273eb2913c44e63f1fb22e14c12166fb6a7035977bcf97b071070f30e593eb59",
+      "dialogHash": "a16407a75695629fe218d28a8b730cf7caf4ed52b4210219145e2ad0aa972e87"
+    },
+    {
+      "kind": "no-entries",
+      "language": "jp",
+      "budgetHash": "c31562ad8276a98a7007c8bccc70be9085147183890b832c4299773e21ed407f",
+      "dialogHash": "a16407a75695629fe218d28a8b730cf7caf4ed52b4210219145e2ad0aa972e87"
+    },
+    {
+      "kind": "expense-only",
+      "language": "jp",
+      "budgetHash": "74f96b51eb9ba24ae42ae85371137351f9e5b43832a775fd1e40f9cc2e53b143",
+      "dialogHash": "a16407a75695629fe218d28a8b730cf7caf4ed52b4210219145e2ad0aa972e87"
+    },
+    {
+      "kind": "search-no-match",
+      "language": "jp",
+      "budgetHash": "d1700ea4df8b5604c5209a4187625e679d2d1b10a7fd0de85dc1c1870d3a03b8",
+      "dialogHash": "a16407a75695629fe218d28a8b730cf7caf4ed52b4210219145e2ad0aa972e87"
+    },
+    {
+      "kind": "filter-income",
+      "language": "jp",
+      "budgetHash": "a623f633e1758fe6cf38e389247fe6f6b58d4050b901d1adb74b62b0737689af",
+      "dialogHash": "a16407a75695629fe218d28a8b730cf7caf4ed52b4210219145e2ad0aa972e87"
+    },
+    {
+      "kind": "filter-saving",
+      "language": "jp",
+      "budgetHash": "739fa02ee8e313b038f3857330d2c0cc3eb2241af711124ecec5d6053318dd6d",
+      "dialogHash": "a16407a75695629fe218d28a8b730cf7caf4ed52b4210219145e2ad0aa972e87"
+    },
+    {
+      "kind": "other-currency",
+      "language": "jp",
+      "budgetHash": "5bee71322dd7115311f99f4e67451462c20436580ee70f8f885849c0da04205b",
+      "dialogHash": "48197c91c68c1e691f2065f364a30f0dafc7adab8eca542bf3af7edd17ba5c6f"
+    },
+    {
+      "kind": "new-plan-editor",
+      "language": "jp",
+      "budgetHash": "5f8f1d580dace618147a104b7a6e99cfb85bd549efadbb90466a209579f34262",
+      "dialogHash": "73e787e4dc7b3bd7f5d74edee52005684e35b2f6452880f4f33450d7b1cced1c"
+    },
+    {
+      "kind": "locked-plan-editor",
+      "language": "jp",
+      "budgetHash": "5f8f1d580dace618147a104b7a6e99cfb85bd549efadbb90466a209579f34262",
+      "dialogHash": "687a834560fa3f19f9870fd65d90308e7a37b727b4df7e5a22352d019b8920bd"
+    },
+    {
+      "kind": "unlocked-plan-editor",
+      "language": "jp",
+      "budgetHash": "e49e9f7a7892269b07456032b67a88264fe0e9020b4aea09fa38c1cad8a76e70",
+      "dialogHash": "7aaa176ac96c7155fe24f9c50bb08ad4cef3434c08148ab096c629933188d4f6"
+    },
+    {
+      "kind": "unsafe-category",
+      "language": "jp",
+      "budgetHash": "ab779eb6bd1717a173fca5b70b7edc210bd62c81b72a4592cdfcaefe61c30feb",
+      "dialogHash": "a16407a75695629fe218d28a8b730cf7caf4ed52b4210219145e2ad0aa972e87"
+    },
+    {
+      "kind": "mixed-categories",
+      "language": "jp",
+      "budgetHash": "8d03a5b20efbce0a94379a25cce0e47019ab97ec3b061915f914979db0429507",
+      "dialogHash": "a16407a75695629fe218d28a8b730cf7caf4ed52b4210219145e2ad0aa972e87"
+    },
+    {
+      "kind": "ledger-partial-sample",
+      "language": "jp",
+      "budgetHash": "e9bf51fa507cc7451d5fc654c6f7d83f8a117587ca18842791dd9f9fbea0a389",
+      "dialogHash": "a16407a75695629fe218d28a8b730cf7caf4ed52b4210219145e2ad0aa972e87"
+    }
+  ]
+}

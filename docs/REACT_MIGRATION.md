@@ -2125,3 +2125,58 @@ only rent/type/reference crossed the callback. Logout cleared private housing,
 converter amount and manual-rate draft. Neither test page logged warnings/errors;
 the public fixture had no duplicate IDs or horizontal overflow. Temporary tabs
 and servers were closed; no production account records were used or changed.
+
+### Account ledger, budget editor and canonical planner model (2026-11-05)
+
+`LedgerPanels.tsx` now owns the actual savings card, budget chooser/statistics,
+entry form, spending chart, filtered history and native-dialog editor. Eight
+non-overlapping retained hosts borrow the existing account React renderer;
+the HTML shell, CSS, URLs and financial API/CSRF contract stay unchanged.
+`account-planner.js` and `planner-model.js` are generated compatibility URLs.
+The latter exposes the canonical pure TypeScript rules without requiring DOM
+or React, preserving numeric coercion, dates, search and CSV escaping.
+
+The ledger controller uses the same authoritative account arrays, not another
+persisted store. It owns only transient form, filter and pending-operation
+state. Account/read generations reject responses from retired owners, older
+refreshes and superseded budget switches. Budget selection commits currency
+and entries together. A successful late entry save cannot erase a draft for
+another budget, and a late editor acknowledgement cannot close a newer editor.
+Validated acknowledgements must match the intended amounts, currency and text;
+failed writes retain raw input and do not report confirmation. Existing currency
+locks and explicit deletion confirmations remain. Logout clears private fields
+and invalidates pending work without deleting stored records.
+
+Optional Japanese readings and currency shortcuts use the existing shared
+dictionary, parser and converter. They are rendered as JSX rather than applied
+by a second DOM owner. Typing in an editor updates only that editor, avoiding
+reformatting the unrelated history and money panels. Form nodes and caret stay
+stable across language changes; non-bubbling legacy integrations still work.
+
+Independent pre-replacement evidence from `bfc1bb5` freezes 54 budget/editor
+DOM states in RU/EN/JP and 943 pure planner cases across seven families. The
+original 78 account integration tests are retained byte-for-byte after newline
+normalization. Thirty-five new behavior tests cover drafts, retries, duplicate
+submits, acknowledgement validation, read/write races, currency locks, owner
+retirement, CSV safety and optional shared decorations. These frozen proofs
+must not be regenerated to fit the replacement UI.
+
+This is not whole-site completion. Native account shell/auth and remaining
+journey/route owners are still pending. Typed compatibility commands for those
+shells do not count as complete React UI ownership.
+
+Verification: the clean export passed 1,024 application and 1,889 React tests;
+the owner worktree passed 1,030 application and the same 1,889 React tests,
+with no failures or skips, a 1 GiB worker heap and concurrency two. Strict
+production builds, the sparse build using 21 actual Docker inputs, 97 JS syntax
+checks, existing bundle ceilings, dependency audit and redacted secret scan
+passed. The new ledger/model ceilings are 68,000/24,000 and 3,000/1,500 raw/gzip
+bytes; no existing ceiling increased. All 16 unrelated files remain byte-exact.
+
+Browser QA used production scripts/CSP, synthetic in-memory records and disabled
+database access. A failed entry save retained its draft; an explicit retry saved
+once. Editing and creating budgets, currency locks, atomic JPY/USD selection,
+history search, RU/EN/JP changes, Japanese readings and the shared converter
+passed. Logout cleared private names and form fields. The final page had no
+duplicate IDs, horizontal overflow, console warnings or errors. Temporary QA
+tabs/server were cleaned up; no production records were used or changed.

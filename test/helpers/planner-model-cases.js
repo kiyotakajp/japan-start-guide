@@ -1,0 +1,19 @@
+export function stablePlannerValue(value){if(value===undefined)return{$undefined:true};if(typeof value==='number'&&(!Number.isFinite(value)||Object.is(value,-0)))return{$number:String(value)};if(Array.isArray(value))return value.map(stablePlannerValue);if(value&&typeof value==='object')return Object.fromEntries(Object.keys(value).sort().map(key=>[key,stablePlannerValue(value[key])]));return value;}
+export function plannerOriginalCases(api){
+ const result={goal:[],tasks:[],entries:[],saved:[],safeLink:[],csv:[],day:[]};
+ const add=(key,args)=>{let value;try{value=api[key](...args);}catch(error){value={$error:error.name};}result[key].push({args:stablePlannerValue(args),value:stablePlannerValue(value)});};
+ const amounts=[undefined,null,'',0,-1,1,100.01,200000,1000000,'100.50','1e3','NaN',NaN,Infinity,false,true,[],{}];
+ for(const targetAmount of amounts)for(const savedTotal of amounts)for(const currency of ['JPY','USD'])add('goal',[{targetAmount,savedTotal,currency,targetDate:'2027-04-01'},'2026-11-05']);
+ for(const targetDate of [undefined,null,'','2026-11-04','2026-11-05','2026-11-06','2027-01-31','2027-02-28','2028-02-29','invalid'])for(const today of ['2026-11-05','2027-01-31','2028-01-31'])add('goal',[{targetAmount:1001,savedTotal:1,currency:'USD',targetDate},today]);
+ for(const value of [null,undefined])add('goal',[value,'2026-11-05']);
+ const tasks=[{id:'a',completed:false,dueDate:'2026-11-04',createdAt:'2026-01-01'},{id:'b',completed:true,dueDate:null},{id:'c',completed:false,dueDate:'2026-11-05'},{id:'d',completed:false,dueDate:'2026-11-06'},{id:'e',dueDate:''},{id:'f',completed:0,dueDate:'2026-11-04',createdAt:'2026-02-01'}];
+ for(const filter of ['all','open','done','overdue','unknown'])for(const today of ['2026-11-03','2026-11-04','2026-11-05','2026-11-07'])for(const items of [[],tasks,tasks.slice().reverse()])add('tasks',[items,filter,today]);
+ const entries=[{id:'a',entryType:'expense',category:'Жильё',note:'Kyoto'},{id:'b',entryType:'income',category:'Work',note:''},{id:'c',entryType:'saving',category:'貯金'},{id:'d',entryType:'expense',category:'Food',note:'日本 Tokyo'}];
+ for(const type of ['all','expense','income','saving','invalid'])for(const search of ['', ' kyoto ','ЖИЛЬЁ','work','日本','貯金','missing'])for(const items of [[],entries])add('entries',[items,type,search]);
+ const saved=[{id:'a',itemType:'school',itemKey:'school-1',title:'School',metadata:{city:'Kyoto'}},{id:'b',itemType:'study',itemKey:'tool:hsp',title:'HSP'},{id:'c',itemType:'study',itemKey:'guide:bank-accounts-cards',title:'Bank'},{id:'d',itemType:'video',itemKey:'video-1',title:'日本',personalNote:'Memo'},{id:'e',itemType:'place',itemKey:'place-1',title:'Place',metadata:{city:42}},{id:'f',itemType:'route',itemKey:'personal:study',title:'Route',metadata:null},{id:'g',itemType:'service',itemKey:'service-1',title:'Service'},{id:'h',itemType:'study',itemKey:'other',title:'Study',personalNote:10}];
+ for(const type of ['all','schools','places','services','videos','guides','invalid'])for(const search of ['', 'kyoto','MEMO','日本','study','missing'])for(const items of [[],saved])add('saved',[items,type,search]);
+ for(const value of [undefined,null,0,{},'', 'https://school.example/path?q=1#part','http://example.test','//example.test','/guide.html','javascript:alert(1)','data:text/html,x','ftp://example.test','https://user:pass@example.test','https://example.test@evil.test','HTTPS://EXAMPLE.TEST/a','https://例.jp/日本',' https://example.test/ '])add('safeLink',[value]);
+ for(const value of [undefined,null,'',0,-0,1,false,true,'2026-11-05T12:00:00Z','invalid',{},[]])add('day',[value]);
+ for(const value of [undefined,null,'',0,1,-1,'plain','a,b','"quote"','line\nnext','=SUM(1,2)',' +1','-1','@x','\t=1','\rnext','\nnext','\uFEFF=1','日本','Жильё'])add('csv',[[['date','note'],['2026-11-05',value]]]);
+ return result;
+}
