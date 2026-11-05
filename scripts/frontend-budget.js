@@ -13,6 +13,8 @@ export const gzipBudgets = { home: 112_000, services: 108_000, guide: 300_000, m
 // Below the replaced classic boot chain: 478,087 raw / 145,029 gzip bytes, measured before migration.
 export const rawBudgets = { travel: 478_000 };
 export const islandBudgets = {
+  // Native journey facade footprint at 2407bbb; no renderer or duplicated core.
+  journeyPlan: { file: 'assets/journey-plan-compat.js', bytes: 28_206, gzip: 10_641 },
   // Native controller replacement; model and view borrow their existing owners.
   journeyHousing: { file: 'assets/journey-housing-compat.js', bytes: 20_461, gzip: 8_597 },
   // Canonical career model/projection borrows the existing result renderer.

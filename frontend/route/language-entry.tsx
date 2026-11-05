@@ -273,6 +273,9 @@ function registerHousing(binding:HousingOwner){
  rootCleanup.set(host,retire);rootCleanup.set(report,retire);journeyHousingRoots.set(host,binding);return binding;
 }
 export const journeyHousingFor=(container:HTMLElement)=>resultShellFor(container)?.housing()??null;
+import type {JourneyIntegrationConfig} from './journey-integration-controller';
+export const journeyIntegrationFor=(container:HTMLElement)=>resultShellFor(container)?.journeyIntegration()??null;
+export function mountJourneyIntegration(container:HTMLElement,config:JourneyIntegrationConfig){const cohort=resultShellFor(container);if(!cohort)throw Error('Journey integration needs the existing result shell');return cohort.attachJourneyIntegration(config);}
 export function mountJourneyHousingLayout(container:HTMLElement,config:HousingLayoutConfig,actions:JourneyHousingActions){
  const cohort=resultShellFor(container);if(!cohort)throw Error('Housing needs the existing result shell');const binding=cohort.attachHousing(config,actions);return binding?registerHousing(binding):null;
 }

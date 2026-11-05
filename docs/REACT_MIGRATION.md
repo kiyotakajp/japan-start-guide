@@ -12,6 +12,50 @@ Status: **in progress, not a whole-site rewrite yet** (reviewed 2026-11-05).
 - TypeScript is strict, including unchecked-index and optional-property checks.
   No `@ts-nocheck`, blanket `any`, or HTML-string wrapper counts as a migrated page.
 
+## Journey integration UI and controller (2026-11-05, verified checkpoint)
+
+`JourneyIntegration.tsx` owns the actual itinerary, education/work explanation
+and the retained non-automatic housing fields inside the existing `ResultShell`
+React root. The former imperative builders/listeners in `journey-plan.js` are
+removed. Modern automatic-housing routes do not build twelve unused old fields
+just to delete them again. Legacy controls remain available with the same names,
+values, null/zero handling, native events, validation, focus and disclosures.
+The strict controller keeps only transient presentation and forwards explicit
+edits to the existing canonical session; no additional storage or calculation
+owner, copied catalogue, network request or account write is introduced.
+
+The stable script URL is generated from `journey-plan-entry.ts`; it retains the
+frozen public API, live model-port identity, exact date/city callbacks and mutable
+nested copy used by the automatic housing integration. The original native cap
+is 28,206 raw / 10,641 gzip bytes. No previous bundle ceiling has been raised.
+
+The independently captured 2407bbb native proof freezes 30 complete model output
+triples and 105 DOM/field/answer/focus frames across ten cases and three languages.
+Only exact owner metadata is ignored. The existing independently captured native
+college-restore policy selects its saved-answer hash only when all six retained
+input hashes match; unknown input sets fail. Both whole journey integration test
+files remain byte-for-byte unchanged. Synchronous continuation-rent callbacks
+still execute before rereading settings, matching the native callback order.
+
+Both complete suites passed with a 1 GiB worker heap and no manual collection:
+clean export 1,058 application / 2,304 React tests; retained-user worktree 1,064
+application / 2,304 React tests. There were no failures, skips or cancellations.
+Strict client/server builds, the sparse build from all 21 Docker builder inputs,
+97 JS syntax checks, all previous bundle ceilings, the production dependency
+audit and clean-source secret scan passed. Browser QA under production CSP used
+synthetic GET/HEAD-only responses with database access disabled: all six pages
+and six further locale cycles kept one itinerary, profession panel, housing
+editor and study form, no unused legacy fields, duplicate IDs, horizontal
+overflow or console warnings/errors. Light/dark presentation was checked and
+the temporary browser tab/server were closed; production records were not read
+or modified.
+
+This checkpoint is not a whole-site completion claim. The imperative overview
+(`route-overview.js`), affordability alternatives (`route-affordability.js`),
+remaining untyped compatibility controllers and a whole-site ownership audit
+still require work. The study form itself already delegates to typed React
+shell/runtime owners; a legacy filename alone is not evidence of a DOM owner.
+
 ## Private saved materials and annotations (2026-11-04)
 
 `SavedPanel.tsx`, `RecentSaved` and `SavedNotes.tsx` now author the complete

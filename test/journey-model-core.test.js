@@ -22,10 +22,11 @@ test('journey facade delegates exact arguments and live root/rules once, retaini
   assert.ok(Object.isFrozen(context.JSGJourneyPlan)); assert.deepEqual(Object.keys(context.JSGJourneyPlan), ['normalize', 'calculate', 'mount', 'copy', 'addMonths', 'itinerary']);
 });
 test('old normalization and composition are removed, while calendar/city rules, itinerary and presentation remain compatible', async () => {
-  const bridge = facade.slice(facade.indexOf('    const modelRules='), facade.indexOf('    const node='));
-  assert.match(bridge, /normalizeJourneyPlan\(value,modelRules\)/); assert.match(bridge, /calculateJourneyPlan\(answers,root,modelRules\)/);
+  const typed = await read('frontend/route/journey-integration-model.ts');
+  const bridge = typed.slice(typed.indexOf(' const normalize='), typed.indexOf(' function itinerary('));
+  assert.match(bridge, /normalizeJourneyPlan\(value,rules\)/); assert.match(bridge, /calculateJourneyPlan\(answers,root,rules\)/);
   assert.doesNotMatch(bridge, /extraBase|fundingGap|knownTotal|\.reduce\(|Math\.|moving=|gapMonths/);
-  assert.match(facade, /function itinerary\(answers\)/); assert.match(facade, /function mount\(/);
+  assert.match(typed, /function itinerary\(answers:/); assert.match(await read('frontend/route/journey-plan-entry.ts'), /function mount\(/);
   const core = await read('frontend/route/journey-plan-model.ts');
   assert.doesNotMatch(core, /globalThis|document\.|localStorage|fetch\(|createRoot|:\s*any\b|as any\b|@ts-nocheck|answers\.\w+\s*=(?!=)/);
 });

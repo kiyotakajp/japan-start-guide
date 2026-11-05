@@ -1,0 +1,4059 @@
+{
+  "source": "2407bbb538e3c859b5f513b3bff2983a1b535537",
+  "sources": {
+    "assets/js/journey-plan.js": "1dd10f415458a73f0819ec1002463bbf94e2027e3233ad2e57b8a068fcdee5ad",
+    "test/journey-plan.test.js": "4143780a70bfe15cf277dfab5400865132600d6a88941343aa2b222005c6ab4c",
+    "test/personal-route-journey.test.js": "3b3f40664f70f893494bdba6f0d59740a1c2b266414362c9ae91a05d57404c1d"
+  },
+  "models": [
+    {
+      "kind": "language",
+      "language": "ru",
+      "normalize": "2e2582bf52efe2738afc7d165c1884d4da6fb133792ca4a32fec0dff0bf9e0d3",
+      "calculation": "1faf71fbc77b07f32016c4cb5583dc7d19603e29a7f583b13b9df8054f749d0e",
+      "itinerary": "9780f6e947076667f43bf8fc22548bc4152524d0b11329e380616a3f9c6dd2f2"
+    },
+    {
+      "kind": "undated",
+      "language": "ru",
+      "normalize": "2e2582bf52efe2738afc7d165c1884d4da6fb133792ca4a32fec0dff0bf9e0d3",
+      "calculation": "fbe9a8c9dc81cfdb415f45284f55234a7c38854acbeae7302a675f74a9af6c25",
+      "itinerary": "118bf02661dfd656abac3cfe1f69421e6cfd3b18b6f891bcc935f0db3e9afa54"
+    },
+    {
+      "kind": "unconfirmed",
+      "language": "ru",
+      "normalize": "2e2582bf52efe2738afc7d165c1884d4da6fb133792ca4a32fec0dff0bf9e0d3",
+      "calculation": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "itinerary": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "kind": "no-continuation",
+      "language": "ru",
+      "normalize": "2e2582bf52efe2738afc7d165c1884d4da6fb133792ca4a32fec0dff0bf9e0d3",
+      "calculation": "dd93b18e652c8b6d8e5d2194f52f048e4915a96f5d1fd9227cab956d1296a27a",
+      "itinerary": "a1e96a6b70d640eff282d1b68c21d1861d0fd14810c7e2bf0f5c280012500b23"
+    },
+    {
+      "kind": "no-work",
+      "language": "ru",
+      "normalize": "2e2582bf52efe2738afc7d165c1884d4da6fb133792ca4a32fec0dff0bf9e0d3",
+      "calculation": "439ab7fccb57b4fa9c23b4a016eeffcd0cec661b48d1388f713f329b443c83cf",
+      "itinerary": "0c00127b8ac6576f302449cbaf33ba76bfea82066c67a061dccc32bc1c05573e"
+    },
+    {
+      "kind": "unknown-costs",
+      "language": "ru",
+      "normalize": "2e2582bf52efe2738afc7d165c1884d4da6fb133792ca4a32fec0dff0bf9e0d3",
+      "calculation": "1316e1ce4d568990d6c23447405a6363089ebf5eae06d32f9497a4cb9b3112e5",
+      "itinerary": "9780f6e947076667f43bf8fc22548bc4152524d0b11329e380616a3f9c6dd2f2"
+    },
+    {
+      "kind": "overlap",
+      "language": "ru",
+      "normalize": "2e2582bf52efe2738afc7d165c1884d4da6fb133792ca4a32fec0dff0bf9e0d3",
+      "calculation": "2921a7d31db36f3fb851ed6e5631db6624784eca2cc3d1db01d5d9ff4f8fc009",
+      "itinerary": "32b7571c2a1e3adf11ccf0c2186cc2e648fcf36798f6e8de0f2c1b99d56a9bff"
+    },
+    {
+      "kind": "college",
+      "language": "ru",
+      "normalize": "2e2582bf52efe2738afc7d165c1884d4da6fb133792ca4a32fec0dff0bf9e0d3",
+      "calculation": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "itinerary": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "kind": "university",
+      "language": "ru",
+      "normalize": "84dafe47a53c6cdce8b5c6842da5dacd6d20ce1cdcd0f1f0534ccf8146b3e765",
+      "calculation": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "itinerary": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "kind": "legacy",
+      "language": "ru",
+      "normalize": "2e2582bf52efe2738afc7d165c1884d4da6fb133792ca4a32fec0dff0bf9e0d3",
+      "calculation": "c045eb48ec08c3e2fcc5038b066684722d18f7e68d4e80c54d2bcbe0a2f727bf",
+      "itinerary": "5539abbb2930845c9b006a93e77238d6a35d1873c753290733016ccdf0028727"
+    },
+    {
+      "kind": "language",
+      "language": "en",
+      "normalize": "2e2582bf52efe2738afc7d165c1884d4da6fb133792ca4a32fec0dff0bf9e0d3",
+      "calculation": "1faf71fbc77b07f32016c4cb5583dc7d19603e29a7f583b13b9df8054f749d0e",
+      "itinerary": "9780f6e947076667f43bf8fc22548bc4152524d0b11329e380616a3f9c6dd2f2"
+    },
+    {
+      "kind": "undated",
+      "language": "en",
+      "normalize": "2e2582bf52efe2738afc7d165c1884d4da6fb133792ca4a32fec0dff0bf9e0d3",
+      "calculation": "fbe9a8c9dc81cfdb415f45284f55234a7c38854acbeae7302a675f74a9af6c25",
+      "itinerary": "118bf02661dfd656abac3cfe1f69421e6cfd3b18b6f891bcc935f0db3e9afa54"
+    },
+    {
+      "kind": "unconfirmed",
+      "language": "en",
+      "normalize": "2e2582bf52efe2738afc7d165c1884d4da6fb133792ca4a32fec0dff0bf9e0d3",
+      "calculation": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "itinerary": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "kind": "no-continuation",
+      "language": "en",
+      "normalize": "2e2582bf52efe2738afc7d165c1884d4da6fb133792ca4a32fec0dff0bf9e0d3",
+      "calculation": "dd93b18e652c8b6d8e5d2194f52f048e4915a96f5d1fd9227cab956d1296a27a",
+      "itinerary": "a1e96a6b70d640eff282d1b68c21d1861d0fd14810c7e2bf0f5c280012500b23"
+    },
+    {
+      "kind": "no-work",
+      "language": "en",
+      "normalize": "2e2582bf52efe2738afc7d165c1884d4da6fb133792ca4a32fec0dff0bf9e0d3",
+      "calculation": "439ab7fccb57b4fa9c23b4a016eeffcd0cec661b48d1388f713f329b443c83cf",
+      "itinerary": "0c00127b8ac6576f302449cbaf33ba76bfea82066c67a061dccc32bc1c05573e"
+    },
+    {
+      "kind": "unknown-costs",
+      "language": "en",
+      "normalize": "2e2582bf52efe2738afc7d165c1884d4da6fb133792ca4a32fec0dff0bf9e0d3",
+      "calculation": "1316e1ce4d568990d6c23447405a6363089ebf5eae06d32f9497a4cb9b3112e5",
+      "itinerary": "9780f6e947076667f43bf8fc22548bc4152524d0b11329e380616a3f9c6dd2f2"
+    },
+    {
+      "kind": "overlap",
+      "language": "en",
+      "normalize": "2e2582bf52efe2738afc7d165c1884d4da6fb133792ca4a32fec0dff0bf9e0d3",
+      "calculation": "2921a7d31db36f3fb851ed6e5631db6624784eca2cc3d1db01d5d9ff4f8fc009",
+      "itinerary": "32b7571c2a1e3adf11ccf0c2186cc2e648fcf36798f6e8de0f2c1b99d56a9bff"
+    },
+    {
+      "kind": "college",
+      "language": "en",
+      "normalize": "2e2582bf52efe2738afc7d165c1884d4da6fb133792ca4a32fec0dff0bf9e0d3",
+      "calculation": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "itinerary": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "kind": "university",
+      "language": "en",
+      "normalize": "84dafe47a53c6cdce8b5c6842da5dacd6d20ce1cdcd0f1f0534ccf8146b3e765",
+      "calculation": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "itinerary": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "kind": "legacy",
+      "language": "en",
+      "normalize": "2e2582bf52efe2738afc7d165c1884d4da6fb133792ca4a32fec0dff0bf9e0d3",
+      "calculation": "c045eb48ec08c3e2fcc5038b066684722d18f7e68d4e80c54d2bcbe0a2f727bf",
+      "itinerary": "5539abbb2930845c9b006a93e77238d6a35d1873c753290733016ccdf0028727"
+    },
+    {
+      "kind": "language",
+      "language": "jp",
+      "normalize": "2e2582bf52efe2738afc7d165c1884d4da6fb133792ca4a32fec0dff0bf9e0d3",
+      "calculation": "1faf71fbc77b07f32016c4cb5583dc7d19603e29a7f583b13b9df8054f749d0e",
+      "itinerary": "9780f6e947076667f43bf8fc22548bc4152524d0b11329e380616a3f9c6dd2f2"
+    },
+    {
+      "kind": "undated",
+      "language": "jp",
+      "normalize": "2e2582bf52efe2738afc7d165c1884d4da6fb133792ca4a32fec0dff0bf9e0d3",
+      "calculation": "fbe9a8c9dc81cfdb415f45284f55234a7c38854acbeae7302a675f74a9af6c25",
+      "itinerary": "118bf02661dfd656abac3cfe1f69421e6cfd3b18b6f891bcc935f0db3e9afa54"
+    },
+    {
+      "kind": "unconfirmed",
+      "language": "jp",
+      "normalize": "2e2582bf52efe2738afc7d165c1884d4da6fb133792ca4a32fec0dff0bf9e0d3",
+      "calculation": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "itinerary": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "kind": "no-continuation",
+      "language": "jp",
+      "normalize": "2e2582bf52efe2738afc7d165c1884d4da6fb133792ca4a32fec0dff0bf9e0d3",
+      "calculation": "dd93b18e652c8b6d8e5d2194f52f048e4915a96f5d1fd9227cab956d1296a27a",
+      "itinerary": "a1e96a6b70d640eff282d1b68c21d1861d0fd14810c7e2bf0f5c280012500b23"
+    },
+    {
+      "kind": "no-work",
+      "language": "jp",
+      "normalize": "2e2582bf52efe2738afc7d165c1884d4da6fb133792ca4a32fec0dff0bf9e0d3",
+      "calculation": "439ab7fccb57b4fa9c23b4a016eeffcd0cec661b48d1388f713f329b443c83cf",
+      "itinerary": "0c00127b8ac6576f302449cbaf33ba76bfea82066c67a061dccc32bc1c05573e"
+    },
+    {
+      "kind": "unknown-costs",
+      "language": "jp",
+      "normalize": "2e2582bf52efe2738afc7d165c1884d4da6fb133792ca4a32fec0dff0bf9e0d3",
+      "calculation": "1316e1ce4d568990d6c23447405a6363089ebf5eae06d32f9497a4cb9b3112e5",
+      "itinerary": "9780f6e947076667f43bf8fc22548bc4152524d0b11329e380616a3f9c6dd2f2"
+    },
+    {
+      "kind": "overlap",
+      "language": "jp",
+      "normalize": "2e2582bf52efe2738afc7d165c1884d4da6fb133792ca4a32fec0dff0bf9e0d3",
+      "calculation": "2921a7d31db36f3fb851ed6e5631db6624784eca2cc3d1db01d5d9ff4f8fc009",
+      "itinerary": "32b7571c2a1e3adf11ccf0c2186cc2e648fcf36798f6e8de0f2c1b99d56a9bff"
+    },
+    {
+      "kind": "college",
+      "language": "jp",
+      "normalize": "2e2582bf52efe2738afc7d165c1884d4da6fb133792ca4a32fec0dff0bf9e0d3",
+      "calculation": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "itinerary": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "kind": "university",
+      "language": "jp",
+      "normalize": "84dafe47a53c6cdce8b5c6842da5dacd6d20ce1cdcd0f1f0534ccf8146b3e765",
+      "calculation": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "itinerary": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "kind": "legacy",
+      "language": "jp",
+      "normalize": "2e2582bf52efe2738afc7d165c1884d4da6fb133792ca4a32fec0dff0bf9e0d3",
+      "calculation": "c045eb48ec08c3e2fcc5038b066684722d18f7e68d4e80c54d2bcbe0a2f727bf",
+      "itinerary": "5539abbb2930845c9b006a93e77238d6a35d1873c753290733016ccdf0028727"
+    }
+  ],
+  "frames": [
+    {
+      "kind": "language",
+      "language": "ru",
+      "page": "study",
+      "actualPage": "study",
+      "elements": {
+        ".journey-path": "632f9d1350a112167f9194f8cab8bb1772e82530520dbd7e23e08f9a2ebbd44c",
+        ".journey-profession": "0cfeddb92b89c5f098792d673c97b9cb61ed60bda3d28d2d614d96c92638e2c4"
+      },
+      "fields": [],
+      "answers": "a6c09cd49f1d1a5ea2d62c4d4099a0d6a83f08b491d1df5b85df9e4e20eb4ee1",
+      "calculation": "1faf71fbc77b07f32016c4cb5583dc7d19603e29a7f583b13b9df8054f749d0e",
+      "focus": null
+    },
+    {
+      "kind": "language",
+      "language": "ru",
+      "page": "work",
+      "actualPage": "work",
+      "elements": {
+        ".journey-path": "632f9d1350a112167f9194f8cab8bb1772e82530520dbd7e23e08f9a2ebbd44c",
+        ".journey-profession": "0cfeddb92b89c5f098792d673c97b9cb61ed60bda3d28d2d614d96c92638e2c4"
+      },
+      "fields": [],
+      "answers": "a6c09cd49f1d1a5ea2d62c4d4099a0d6a83f08b491d1df5b85df9e4e20eb4ee1",
+      "calculation": "1faf71fbc77b07f32016c4cb5583dc7d19603e29a7f583b13b9df8054f749d0e",
+      "focus": null
+    },
+    {
+      "kind": "language",
+      "language": "ru",
+      "page": "plan",
+      "actualPage": "plan",
+      "elements": {
+        ".journey-path": "632f9d1350a112167f9194f8cab8bb1772e82530520dbd7e23e08f9a2ebbd44c",
+        ".journey-profession": "0cfeddb92b89c5f098792d673c97b9cb61ed60bda3d28d2d614d96c92638e2c4"
+      },
+      "fields": [],
+      "answers": "a6c09cd49f1d1a5ea2d62c4d4099a0d6a83f08b491d1df5b85df9e4e20eb4ee1",
+      "calculation": "1faf71fbc77b07f32016c4cb5583dc7d19603e29a7f583b13b9df8054f749d0e",
+      "focus": null
+    },
+    {
+      "kind": "undated",
+      "language": "ru",
+      "page": "study",
+      "actualPage": "study",
+      "elements": {
+        ".journey-path": "4f255b3735340eb8bb326fa6c6fc57e0b6425809919465167d280e66f59edecf",
+        ".journey-profession": "0cfeddb92b89c5f098792d673c97b9cb61ed60bda3d28d2d614d96c92638e2c4"
+      },
+      "fields": [],
+      "answers": "fcef2e9b4282714a8f24a3c5fb2408a4e3716e1763475ad3762eed0ef876dcbc",
+      "calculation": "fbe9a8c9dc81cfdb415f45284f55234a7c38854acbeae7302a675f74a9af6c25",
+      "focus": null
+    },
+    {
+      "kind": "undated",
+      "language": "ru",
+      "page": "work",
+      "actualPage": "work",
+      "elements": {
+        ".journey-path": "4f255b3735340eb8bb326fa6c6fc57e0b6425809919465167d280e66f59edecf",
+        ".journey-profession": "0cfeddb92b89c5f098792d673c97b9cb61ed60bda3d28d2d614d96c92638e2c4"
+      },
+      "fields": [],
+      "answers": "fcef2e9b4282714a8f24a3c5fb2408a4e3716e1763475ad3762eed0ef876dcbc",
+      "calculation": "fbe9a8c9dc81cfdb415f45284f55234a7c38854acbeae7302a675f74a9af6c25",
+      "focus": null
+    },
+    {
+      "kind": "undated",
+      "language": "ru",
+      "page": "plan",
+      "actualPage": "plan",
+      "elements": {
+        ".journey-path": "4f255b3735340eb8bb326fa6c6fc57e0b6425809919465167d280e66f59edecf",
+        ".journey-profession": "0cfeddb92b89c5f098792d673c97b9cb61ed60bda3d28d2d614d96c92638e2c4"
+      },
+      "fields": [],
+      "answers": "fcef2e9b4282714a8f24a3c5fb2408a4e3716e1763475ad3762eed0ef876dcbc",
+      "calculation": "fbe9a8c9dc81cfdb415f45284f55234a7c38854acbeae7302a675f74a9af6c25",
+      "focus": null
+    },
+    {
+      "kind": "unconfirmed",
+      "language": "ru",
+      "page": "study",
+      "actualPage": "school",
+      "elements": {
+        ".journey-path": "bd7fc816dab728f8200e72106dead2b93067a3b60a5cf964de891a79035b6279",
+        ".journey-profession": "0cfeddb92b89c5f098792d673c97b9cb61ed60bda3d28d2d614d96c92638e2c4"
+      },
+      "fields": [],
+      "answers": "c485c525b9d174f1a496399c7207148d3a22db25ad00c13ab7e68fa48b788a70",
+      "calculation": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "focus": null
+    },
+    {
+      "kind": "unconfirmed",
+      "language": "ru",
+      "page": "work",
+      "actualPage": "school",
+      "elements": {
+        ".journey-path": "bd7fc816dab728f8200e72106dead2b93067a3b60a5cf964de891a79035b6279",
+        ".journey-profession": "0cfeddb92b89c5f098792d673c97b9cb61ed60bda3d28d2d614d96c92638e2c4"
+      },
+      "fields": [],
+      "answers": "c485c525b9d174f1a496399c7207148d3a22db25ad00c13ab7e68fa48b788a70",
+      "calculation": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "focus": null
+    },
+    {
+      "kind": "unconfirmed",
+      "language": "ru",
+      "page": "plan",
+      "actualPage": "school",
+      "elements": {
+        ".journey-path": "bd7fc816dab728f8200e72106dead2b93067a3b60a5cf964de891a79035b6279",
+        ".journey-profession": "0cfeddb92b89c5f098792d673c97b9cb61ed60bda3d28d2d614d96c92638e2c4"
+      },
+      "fields": [],
+      "answers": "c485c525b9d174f1a496399c7207148d3a22db25ad00c13ab7e68fa48b788a70",
+      "calculation": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "focus": null
+    },
+    {
+      "kind": "no-continuation",
+      "language": "ru",
+      "page": "study",
+      "actualPage": "study",
+      "elements": {
+        ".journey-path": "80931e227d040dd921f639098de1c882e3c1186c900b4eb98183591ebbe0c703",
+        ".journey-profession": "0cfeddb92b89c5f098792d673c97b9cb61ed60bda3d28d2d614d96c92638e2c4"
+      },
+      "fields": [],
+      "answers": "e7c0f2275c41e1424a9b344656e1c0e5c424f18a4b979b7f27dd0855a42f80d2",
+      "calculation": "dd93b18e652c8b6d8e5d2194f52f048e4915a96f5d1fd9227cab956d1296a27a",
+      "focus": null
+    },
+    {
+      "kind": "no-continuation",
+      "language": "ru",
+      "page": "work",
+      "actualPage": "work",
+      "elements": {
+        ".journey-path": "80931e227d040dd921f639098de1c882e3c1186c900b4eb98183591ebbe0c703",
+        ".journey-profession": "0cfeddb92b89c5f098792d673c97b9cb61ed60bda3d28d2d614d96c92638e2c4"
+      },
+      "fields": [],
+      "answers": "e7c0f2275c41e1424a9b344656e1c0e5c424f18a4b979b7f27dd0855a42f80d2",
+      "calculation": "dd93b18e652c8b6d8e5d2194f52f048e4915a96f5d1fd9227cab956d1296a27a",
+      "focus": null
+    },
+    {
+      "kind": "no-continuation",
+      "language": "ru",
+      "page": "plan",
+      "actualPage": "plan",
+      "elements": {
+        ".journey-path": "80931e227d040dd921f639098de1c882e3c1186c900b4eb98183591ebbe0c703",
+        ".journey-profession": "0cfeddb92b89c5f098792d673c97b9cb61ed60bda3d28d2d614d96c92638e2c4"
+      },
+      "fields": [],
+      "answers": "e7c0f2275c41e1424a9b344656e1c0e5c424f18a4b979b7f27dd0855a42f80d2",
+      "calculation": "dd93b18e652c8b6d8e5d2194f52f048e4915a96f5d1fd9227cab956d1296a27a",
+      "focus": null
+    },
+    {
+      "kind": "no-work",
+      "language": "ru",
+      "page": "study",
+      "actualPage": "study",
+      "elements": {
+        ".journey-path": "0096e455b62dbc446d0830d1d15cbd9b43bd795f282075963fa6b855e95cfcd6",
+        ".journey-profession": "0cfeddb92b89c5f098792d673c97b9cb61ed60bda3d28d2d614d96c92638e2c4"
+      },
+      "fields": [],
+      "answers": "6efdffc955d21e47ad100a136000be7f04aa7566b70b0ba4d60a88fc4b51a8eb",
+      "calculation": "439ab7fccb57b4fa9c23b4a016eeffcd0cec661b48d1388f713f329b443c83cf",
+      "focus": null
+    },
+    {
+      "kind": "no-work",
+      "language": "ru",
+      "page": "work",
+      "actualPage": "work",
+      "elements": {
+        ".journey-path": "0096e455b62dbc446d0830d1d15cbd9b43bd795f282075963fa6b855e95cfcd6",
+        ".journey-profession": "0cfeddb92b89c5f098792d673c97b9cb61ed60bda3d28d2d614d96c92638e2c4"
+      },
+      "fields": [],
+      "answers": "6efdffc955d21e47ad100a136000be7f04aa7566b70b0ba4d60a88fc4b51a8eb",
+      "calculation": "439ab7fccb57b4fa9c23b4a016eeffcd0cec661b48d1388f713f329b443c83cf",
+      "focus": null
+    },
+    {
+      "kind": "no-work",
+      "language": "ru",
+      "page": "plan",
+      "actualPage": "plan",
+      "elements": {
+        ".journey-path": "0096e455b62dbc446d0830d1d15cbd9b43bd795f282075963fa6b855e95cfcd6",
+        ".journey-profession": "0cfeddb92b89c5f098792d673c97b9cb61ed60bda3d28d2d614d96c92638e2c4"
+      },
+      "fields": [],
+      "answers": "6efdffc955d21e47ad100a136000be7f04aa7566b70b0ba4d60a88fc4b51a8eb",
+      "calculation": "439ab7fccb57b4fa9c23b4a016eeffcd0cec661b48d1388f713f329b443c83cf",
+      "focus": null
+    },
+    {
+      "kind": "unknown-costs",
+      "language": "ru",
+      "page": "study",
+      "actualPage": "study",
+      "elements": {
+        ".journey-path": "632f9d1350a112167f9194f8cab8bb1772e82530520dbd7e23e08f9a2ebbd44c",
+        ".journey-profession": "0cfeddb92b89c5f098792d673c97b9cb61ed60bda3d28d2d614d96c92638e2c4"
+      },
+      "fields": [],
+      "answers": "bbcffd043ad99d7a06ba22ed7efa10ae0280e7173999ee0639d4c5a220cd5219",
+      "calculation": "1316e1ce4d568990d6c23447405a6363089ebf5eae06d32f9497a4cb9b3112e5",
+      "focus": null
+    },
+    {
+      "kind": "unknown-costs",
+      "language": "ru",
+      "page": "work",
+      "actualPage": "work",
+      "elements": {
+        ".journey-path": "632f9d1350a112167f9194f8cab8bb1772e82530520dbd7e23e08f9a2ebbd44c",
+        ".journey-profession": "0cfeddb92b89c5f098792d673c97b9cb61ed60bda3d28d2d614d96c92638e2c4"
+      },
+      "fields": [],
+      "answers": "bbcffd043ad99d7a06ba22ed7efa10ae0280e7173999ee0639d4c5a220cd5219",
+      "calculation": "1316e1ce4d568990d6c23447405a6363089ebf5eae06d32f9497a4cb9b3112e5",
+      "focus": null
+    },
+    {
+      "kind": "unknown-costs",
+      "language": "ru",
+      "page": "plan",
+      "actualPage": "plan",
+      "elements": {
+        ".journey-path": "632f9d1350a112167f9194f8cab8bb1772e82530520dbd7e23e08f9a2ebbd44c",
+        ".journey-profession": "0cfeddb92b89c5f098792d673c97b9cb61ed60bda3d28d2d614d96c92638e2c4"
+      },
+      "fields": [],
+      "answers": "bbcffd043ad99d7a06ba22ed7efa10ae0280e7173999ee0639d4c5a220cd5219",
+      "calculation": "1316e1ce4d568990d6c23447405a6363089ebf5eae06d32f9497a4cb9b3112e5",
+      "focus": null
+    },
+    {
+      "kind": "overlap",
+      "language": "ru",
+      "page": "study",
+      "actualPage": "study",
+      "elements": {
+        ".journey-path": "678aada090de5805028cc9a42b0cac4a5aceb273d770d3d48be8b5871598f7e4",
+        ".journey-profession": "0cfeddb92b89c5f098792d673c97b9cb61ed60bda3d28d2d614d96c92638e2c4"
+      },
+      "fields": [],
+      "answers": "5a67b88053e596173b2d0be186cab148755334677fa4b3ac78f18343a6f75a7e",
+      "calculation": "2921a7d31db36f3fb851ed6e5631db6624784eca2cc3d1db01d5d9ff4f8fc009",
+      "focus": null
+    },
+    {
+      "kind": "overlap",
+      "language": "ru",
+      "page": "work",
+      "actualPage": "study",
+      "elements": {
+        ".journey-path": "678aada090de5805028cc9a42b0cac4a5aceb273d770d3d48be8b5871598f7e4",
+        ".journey-profession": "0cfeddb92b89c5f098792d673c97b9cb61ed60bda3d28d2d614d96c92638e2c4"
+      },
+      "fields": [],
+      "answers": "5a67b88053e596173b2d0be186cab148755334677fa4b3ac78f18343a6f75a7e",
+      "calculation": "2921a7d31db36f3fb851ed6e5631db6624784eca2cc3d1db01d5d9ff4f8fc009",
+      "focus": null
+    },
+    {
+      "kind": "overlap",
+      "language": "ru",
+      "page": "plan",
+      "actualPage": "study",
+      "elements": {
+        ".journey-path": "678aada090de5805028cc9a42b0cac4a5aceb273d770d3d48be8b5871598f7e4",
+        ".journey-profession": "0cfeddb92b89c5f098792d673c97b9cb61ed60bda3d28d2d614d96c92638e2c4"
+      },
+      "fields": [],
+      "answers": "5a67b88053e596173b2d0be186cab148755334677fa4b3ac78f18343a6f75a7e",
+      "calculation": "2921a7d31db36f3fb851ed6e5631db6624784eca2cc3d1db01d5d9ff4f8fc009",
+      "focus": null
+    },
+    {
+      "kind": "college",
+      "language": "ru",
+      "page": "study",
+      "actualPage": "school",
+      "elements": {
+        ".journey-path": "bd7fc816dab728f8200e72106dead2b93067a3b60a5cf964de891a79035b6279",
+        ".journey-profession": "0cfeddb92b89c5f098792d673c97b9cb61ed60bda3d28d2d614d96c92638e2c4"
+      },
+      "fields": [],
+      "answers": "435029635ee567a1a8c04369ef758b48e27bab0db39537c72c4fdca5619de2c1",
+      "calculation": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "focus": null
+    },
+    {
+      "kind": "college",
+      "language": "ru",
+      "page": "work",
+      "actualPage": "school",
+      "elements": {
+        ".journey-path": "bd7fc816dab728f8200e72106dead2b93067a3b60a5cf964de891a79035b6279",
+        ".journey-profession": "0cfeddb92b89c5f098792d673c97b9cb61ed60bda3d28d2d614d96c92638e2c4"
+      },
+      "fields": [],
+      "answers": "435029635ee567a1a8c04369ef758b48e27bab0db39537c72c4fdca5619de2c1",
+      "calculation": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "focus": null
+    },
+    {
+      "kind": "college",
+      "language": "ru",
+      "page": "plan",
+      "actualPage": "school",
+      "elements": {
+        ".journey-path": "bd7fc816dab728f8200e72106dead2b93067a3b60a5cf964de891a79035b6279",
+        ".journey-profession": "0cfeddb92b89c5f098792d673c97b9cb61ed60bda3d28d2d614d96c92638e2c4"
+      },
+      "fields": [],
+      "answers": "435029635ee567a1a8c04369ef758b48e27bab0db39537c72c4fdca5619de2c1",
+      "calculation": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "focus": null
+    },
+    {
+      "kind": "university",
+      "language": "ru",
+      "page": "study",
+      "elements": {
+        ".journey-path": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        ".journey-profession": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+      },
+      "fields": [],
+      "answers": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "calculation": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "focus": null
+    },
+    {
+      "kind": "university",
+      "language": "ru",
+      "page": "work",
+      "elements": {
+        ".journey-path": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        ".journey-profession": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+      },
+      "fields": [],
+      "answers": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "calculation": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "focus": null
+    },
+    {
+      "kind": "university",
+      "language": "ru",
+      "page": "plan",
+      "elements": {
+        ".journey-path": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        ".journey-profession": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+      },
+      "fields": [],
+      "answers": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "calculation": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "focus": null
+    },
+    {
+      "kind": "legacy",
+      "language": "ru",
+      "page": "study",
+      "actualPage": "study",
+      "elements": {
+        ".journey-path": "bd61cc5a12725a58a22c0c553e29dbc869003d609fe57028f904a3a1044d3f9c",
+        ".journey-profession": "0cfeddb92b89c5f098792d673c97b9cb61ed60bda3d28d2d614d96c92638e2c4",
+        ".journey-work-home": "e6901d724fc8a80a102e0f6e527918b7b8ff9e0a723116eaa3ce1977d2d84295",
+        ".continuation-costs > .journey-home": "f3af82005597979fc12b8297f45440bb0458d30be0b078b01fcf66d8fcac51f3"
+      },
+      "fields": [
+        {
+          "key": "second.city",
+          "tag": "select",
+          "type": "select-one",
+          "value": "",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "second.housing",
+          "tag": "select",
+          "type": "select-one",
+          "value": "dorm",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "second.moving",
+          "tag": "input",
+          "type": "number",
+          "value": "20000",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "second.setup",
+          "tag": "input",
+          "type": "number",
+          "value": "80000",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.city",
+          "tag": "select",
+          "type": "select-one",
+          "value": "",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.housing",
+          "tag": "select",
+          "type": "select-one",
+          "value": "apartment",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.start",
+          "tag": "input",
+          "type": "month",
+          "value": "2031-07",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.months",
+          "tag": "select",
+          "type": "select-one",
+          "value": "6",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.rent",
+          "tag": "input",
+          "type": "number",
+          "value": "70000",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.living",
+          "tag": "input",
+          "type": "number",
+          "value": "60000",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.moving",
+          "tag": "input",
+          "type": "number",
+          "value": "40000",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.setup",
+          "tag": "input",
+          "type": "number",
+          "value": "200000",
+          "disabled": false,
+          "invalid": "false"
+        }
+      ],
+      "answers": "771f86844a1663aa56f91dcc1e363474574c90bdd36985f2b0547471147287c7",
+      "calculation": "c045eb48ec08c3e2fcc5038b066684722d18f7e68d4e80c54d2bcbe0a2f727bf",
+      "focus": null
+    },
+    {
+      "kind": "legacy",
+      "language": "ru",
+      "page": "work",
+      "actualPage": "study",
+      "elements": {
+        ".journey-path": "bd61cc5a12725a58a22c0c553e29dbc869003d609fe57028f904a3a1044d3f9c",
+        ".journey-profession": "0cfeddb92b89c5f098792d673c97b9cb61ed60bda3d28d2d614d96c92638e2c4",
+        ".journey-work-home": "e6901d724fc8a80a102e0f6e527918b7b8ff9e0a723116eaa3ce1977d2d84295",
+        ".continuation-costs > .journey-home": "f3af82005597979fc12b8297f45440bb0458d30be0b078b01fcf66d8fcac51f3"
+      },
+      "fields": [
+        {
+          "key": "second.city",
+          "tag": "select",
+          "type": "select-one",
+          "value": "",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "second.housing",
+          "tag": "select",
+          "type": "select-one",
+          "value": "dorm",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "second.moving",
+          "tag": "input",
+          "type": "number",
+          "value": "20000",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "second.setup",
+          "tag": "input",
+          "type": "number",
+          "value": "80000",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.city",
+          "tag": "select",
+          "type": "select-one",
+          "value": "",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.housing",
+          "tag": "select",
+          "type": "select-one",
+          "value": "apartment",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.start",
+          "tag": "input",
+          "type": "month",
+          "value": "2031-07",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.months",
+          "tag": "select",
+          "type": "select-one",
+          "value": "6",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.rent",
+          "tag": "input",
+          "type": "number",
+          "value": "70000",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.living",
+          "tag": "input",
+          "type": "number",
+          "value": "60000",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.moving",
+          "tag": "input",
+          "type": "number",
+          "value": "40000",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.setup",
+          "tag": "input",
+          "type": "number",
+          "value": "200000",
+          "disabled": false,
+          "invalid": "false"
+        }
+      ],
+      "answers": "771f86844a1663aa56f91dcc1e363474574c90bdd36985f2b0547471147287c7",
+      "calculation": "c045eb48ec08c3e2fcc5038b066684722d18f7e68d4e80c54d2bcbe0a2f727bf",
+      "focus": null
+    },
+    {
+      "kind": "legacy",
+      "language": "ru",
+      "page": "plan",
+      "actualPage": "plan",
+      "elements": {
+        ".journey-path": "67baa6863719803d78988d046c3436e1b8d962f753eba9aadcb058dc41ecdfd5",
+        ".journey-profession": "0cfeddb92b89c5f098792d673c97b9cb61ed60bda3d28d2d614d96c92638e2c4",
+        ".journey-work-home": "e6901d724fc8a80a102e0f6e527918b7b8ff9e0a723116eaa3ce1977d2d84295",
+        ".continuation-costs > .journey-home": "f3af82005597979fc12b8297f45440bb0458d30be0b078b01fcf66d8fcac51f3"
+      },
+      "fields": [
+        {
+          "key": "second.city",
+          "tag": "select",
+          "type": "select-one",
+          "value": "",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "second.housing",
+          "tag": "select",
+          "type": "select-one",
+          "value": "dorm",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "second.moving",
+          "tag": "input",
+          "type": "number",
+          "value": "20000",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "second.setup",
+          "tag": "input",
+          "type": "number",
+          "value": "80000",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.city",
+          "tag": "select",
+          "type": "select-one",
+          "value": "",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.housing",
+          "tag": "select",
+          "type": "select-one",
+          "value": "apartment",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.start",
+          "tag": "input",
+          "type": "month",
+          "value": "2031-07",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.months",
+          "tag": "select",
+          "type": "select-one",
+          "value": "6",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.rent",
+          "tag": "input",
+          "type": "number",
+          "value": "70000",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.living",
+          "tag": "input",
+          "type": "number",
+          "value": "60000",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.moving",
+          "tag": "input",
+          "type": "number",
+          "value": "40000",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.setup",
+          "tag": "input",
+          "type": "number",
+          "value": "200000",
+          "disabled": false,
+          "invalid": "false"
+        }
+      ],
+      "answers": "771f86844a1663aa56f91dcc1e363474574c90bdd36985f2b0547471147287c7",
+      "calculation": "c045eb48ec08c3e2fcc5038b066684722d18f7e68d4e80c54d2bcbe0a2f727bf",
+      "focus": null
+    },
+    {
+      "kind": "legacy",
+      "language": "ru",
+      "page": "legacy-housing",
+      "actualPage": "housing",
+      "elements": {
+        ".journey-path": "67baa6863719803d78988d046c3436e1b8d962f753eba9aadcb058dc41ecdfd5",
+        ".journey-profession": "0cfeddb92b89c5f098792d673c97b9cb61ed60bda3d28d2d614d96c92638e2c4",
+        ".journey-work-home": "db58f3efe41d653287af5912298a4963ed31aa46eb227eab1b7c55e7bebc3b49",
+        ".continuation-costs > .journey-home": "f3af82005597979fc12b8297f45440bb0458d30be0b078b01fcf66d8fcac51f3"
+      },
+      "fields": [
+        {
+          "key": "second.city",
+          "tag": "select",
+          "type": "select-one",
+          "value": "",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "second.housing",
+          "tag": "select",
+          "type": "select-one",
+          "value": "dorm",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "second.moving",
+          "tag": "input",
+          "type": "number",
+          "value": "20000",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "second.setup",
+          "tag": "input",
+          "type": "number",
+          "value": "80000",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.city",
+          "tag": "select",
+          "type": "select-one",
+          "value": "",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.housing",
+          "tag": "select",
+          "type": "select-one",
+          "value": "apartment",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.start",
+          "tag": "input",
+          "type": "month",
+          "value": "2031-07",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.months",
+          "tag": "select",
+          "type": "select-one",
+          "value": "6",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.rent",
+          "tag": "input",
+          "type": "number",
+          "value": "70000",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.living",
+          "tag": "input",
+          "type": "number",
+          "value": "60000",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.moving",
+          "tag": "input",
+          "type": "number",
+          "value": "40000",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.setup",
+          "tag": "input",
+          "type": "number",
+          "value": "200000",
+          "disabled": false,
+          "invalid": "false"
+        }
+      ],
+      "answers": "771f86844a1663aa56f91dcc1e363474574c90bdd36985f2b0547471147287c7",
+      "calculation": "c045eb48ec08c3e2fcc5038b066684722d18f7e68d4e80c54d2bcbe0a2f727bf",
+      "focus": null
+    },
+    {
+      "kind": "legacy",
+      "language": "ru",
+      "page": "work.city=Tokyo",
+      "actualPage": "housing",
+      "elements": {
+        ".journey-path": "67baa6863719803d78988d046c3436e1b8d962f753eba9aadcb058dc41ecdfd5",
+        ".journey-profession": "0cfeddb92b89c5f098792d673c97b9cb61ed60bda3d28d2d614d96c92638e2c4",
+        ".journey-work-home": "042735142a6a54477c0e8b3404d896b0806ec33c1f3c35753ed1fb8d2014d3e5",
+        ".continuation-costs > .journey-home": "f3af82005597979fc12b8297f45440bb0458d30be0b078b01fcf66d8fcac51f3"
+      },
+      "fields": [
+        {
+          "key": "second.city",
+          "tag": "select",
+          "type": "select-one",
+          "value": "",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "second.housing",
+          "tag": "select",
+          "type": "select-one",
+          "value": "dorm",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "second.moving",
+          "tag": "input",
+          "type": "number",
+          "value": "20000",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "second.setup",
+          "tag": "input",
+          "type": "number",
+          "value": "80000",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.city",
+          "tag": "select",
+          "type": "select-one",
+          "value": "Tokyo",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.housing",
+          "tag": "select",
+          "type": "select-one",
+          "value": "apartment",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.start",
+          "tag": "input",
+          "type": "month",
+          "value": "2031-07",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.months",
+          "tag": "select",
+          "type": "select-one",
+          "value": "6",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.rent",
+          "tag": "input",
+          "type": "number",
+          "value": "",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.living",
+          "tag": "input",
+          "type": "number",
+          "value": "60000",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.moving",
+          "tag": "input",
+          "type": "number",
+          "value": "",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.setup",
+          "tag": "input",
+          "type": "number",
+          "value": "",
+          "disabled": false,
+          "invalid": "false"
+        }
+      ],
+      "answers": "b55c4760189078dae3cbcfbaf5d6a0b1c7cd600f2b74c8d47188f07f4841db12",
+      "calculation": "0f9914a9358f2c15434e8e46a3811ff75d71c666bb9937976ad7e3002d6fddec",
+      "focus": "work.city"
+    },
+    {
+      "kind": "legacy",
+      "language": "ru",
+      "page": "work.housing=share",
+      "actualPage": "housing",
+      "elements": {
+        ".journey-path": "67baa6863719803d78988d046c3436e1b8d962f753eba9aadcb058dc41ecdfd5",
+        ".journey-profession": "0cfeddb92b89c5f098792d673c97b9cb61ed60bda3d28d2d614d96c92638e2c4",
+        ".journey-work-home": "042735142a6a54477c0e8b3404d896b0806ec33c1f3c35753ed1fb8d2014d3e5",
+        ".continuation-costs > .journey-home": "f3af82005597979fc12b8297f45440bb0458d30be0b078b01fcf66d8fcac51f3"
+      },
+      "fields": [
+        {
+          "key": "second.city",
+          "tag": "select",
+          "type": "select-one",
+          "value": "",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "second.housing",
+          "tag": "select",
+          "type": "select-one",
+          "value": "dorm",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "second.moving",
+          "tag": "input",
+          "type": "number",
+          "value": "20000",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "second.setup",
+          "tag": "input",
+          "type": "number",
+          "value": "80000",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.city",
+          "tag": "select",
+          "type": "select-one",
+          "value": "Tokyo",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.housing",
+          "tag": "select",
+          "type": "select-one",
+          "value": "share",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.start",
+          "tag": "input",
+          "type": "month",
+          "value": "2031-07",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.months",
+          "tag": "select",
+          "type": "select-one",
+          "value": "6",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.rent",
+          "tag": "input",
+          "type": "number",
+          "value": "",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.living",
+          "tag": "input",
+          "type": "number",
+          "value": "60000",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.moving",
+          "tag": "input",
+          "type": "number",
+          "value": "",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.setup",
+          "tag": "input",
+          "type": "number",
+          "value": "",
+          "disabled": false,
+          "invalid": "false"
+        }
+      ],
+      "answers": "59efd285d5a77d7b668ed3d02a4e74179c2366a47098d76d6f514ec9c4934737",
+      "calculation": "5ed36b9f80858197a4de07fe44c9f003238af7a3c1507699ab5fca2b20340ca9",
+      "focus": "work.housing"
+    },
+    {
+      "kind": "legacy",
+      "language": "ru",
+      "page": "work.months=12",
+      "actualPage": "housing",
+      "elements": {
+        ".journey-path": "67baa6863719803d78988d046c3436e1b8d962f753eba9aadcb058dc41ecdfd5",
+        ".journey-profession": "0cfeddb92b89c5f098792d673c97b9cb61ed60bda3d28d2d614d96c92638e2c4",
+        ".journey-work-home": "4363c2e7c9c9494535c0e3019b3ac8369c0cfc30a7fc298b499beea5b465a109",
+        ".continuation-costs > .journey-home": "f3af82005597979fc12b8297f45440bb0458d30be0b078b01fcf66d8fcac51f3"
+      },
+      "fields": [
+        {
+          "key": "second.city",
+          "tag": "select",
+          "type": "select-one",
+          "value": "",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "second.housing",
+          "tag": "select",
+          "type": "select-one",
+          "value": "dorm",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "second.moving",
+          "tag": "input",
+          "type": "number",
+          "value": "20000",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "second.setup",
+          "tag": "input",
+          "type": "number",
+          "value": "80000",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.city",
+          "tag": "select",
+          "type": "select-one",
+          "value": "Tokyo",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.housing",
+          "tag": "select",
+          "type": "select-one",
+          "value": "share",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.start",
+          "tag": "input",
+          "type": "month",
+          "value": "2031-07",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.months",
+          "tag": "select",
+          "type": "select-one",
+          "value": "12",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.rent",
+          "tag": "input",
+          "type": "number",
+          "value": "",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.living",
+          "tag": "input",
+          "type": "number",
+          "value": "60000",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.moving",
+          "tag": "input",
+          "type": "number",
+          "value": "",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.setup",
+          "tag": "input",
+          "type": "number",
+          "value": "",
+          "disabled": false,
+          "invalid": "false"
+        }
+      ],
+      "answers": "c7050710700e9a6c44a6777428bbc60bddd2c2d358839086736dcad6fac5971b",
+      "calculation": "9d637a28b75ba18bd0597bfb91f8fdbdc7bde8ccf7bde0d75b9d92b6ecfdd3b4",
+      "focus": "work.months"
+    },
+    {
+      "kind": "legacy",
+      "language": "ru",
+      "page": "second.city=Osaka",
+      "actualPage": "housing",
+      "elements": {
+        ".journey-path": "67baa6863719803d78988d046c3436e1b8d962f753eba9aadcb058dc41ecdfd5",
+        ".journey-profession": "0cfeddb92b89c5f098792d673c97b9cb61ed60bda3d28d2d614d96c92638e2c4",
+        ".journey-work-home": "4363c2e7c9c9494535c0e3019b3ac8369c0cfc30a7fc298b499beea5b465a109",
+        ".continuation-costs > .journey-home": "f3af82005597979fc12b8297f45440bb0458d30be0b078b01fcf66d8fcac51f3"
+      },
+      "fields": [
+        {
+          "key": "second.city",
+          "tag": "select",
+          "type": "select-one",
+          "value": "Osaka",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "second.housing",
+          "tag": "select",
+          "type": "select-one",
+          "value": "dorm",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "second.moving",
+          "tag": "input",
+          "type": "number",
+          "value": "20000",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "second.setup",
+          "tag": "input",
+          "type": "number",
+          "value": "80000",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.city",
+          "tag": "select",
+          "type": "select-one",
+          "value": "Tokyo",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.housing",
+          "tag": "select",
+          "type": "select-one",
+          "value": "share",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.start",
+          "tag": "input",
+          "type": "month",
+          "value": "2031-07",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.months",
+          "tag": "select",
+          "type": "select-one",
+          "value": "12",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.rent",
+          "tag": "input",
+          "type": "number",
+          "value": "",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.living",
+          "tag": "input",
+          "type": "number",
+          "value": "60000",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.moving",
+          "tag": "input",
+          "type": "number",
+          "value": "",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.setup",
+          "tag": "input",
+          "type": "number",
+          "value": "",
+          "disabled": false,
+          "invalid": "false"
+        }
+      ],
+      "answers": "05eb2dce70e4df02ee68fce3e1f4d8ee298d3423e45068005f13a8f01e3b106e",
+      "calculation": "0029f63e7a3ab5779d958c7d74c6ce9f79a5f20067970e3b56f3a5e44b9e8efb",
+      "focus": "second.city"
+    },
+    {
+      "kind": "language",
+      "language": "en",
+      "page": "study",
+      "actualPage": "study",
+      "elements": {
+        ".journey-path": "4c1942da18f11c4b155669aa426c91bfde04b1782d25d2c785d4d3c88d15779f",
+        ".journey-profession": "fc10c03d8b9a330b0ec219e08e895522a7b2bf05c36e8afc2b8432b5e2ccdd64"
+      },
+      "fields": [],
+      "answers": "a6c09cd49f1d1a5ea2d62c4d4099a0d6a83f08b491d1df5b85df9e4e20eb4ee1",
+      "calculation": "1faf71fbc77b07f32016c4cb5583dc7d19603e29a7f583b13b9df8054f749d0e",
+      "focus": null
+    },
+    {
+      "kind": "language",
+      "language": "en",
+      "page": "work",
+      "actualPage": "work",
+      "elements": {
+        ".journey-path": "4c1942da18f11c4b155669aa426c91bfde04b1782d25d2c785d4d3c88d15779f",
+        ".journey-profession": "fc10c03d8b9a330b0ec219e08e895522a7b2bf05c36e8afc2b8432b5e2ccdd64"
+      },
+      "fields": [],
+      "answers": "a6c09cd49f1d1a5ea2d62c4d4099a0d6a83f08b491d1df5b85df9e4e20eb4ee1",
+      "calculation": "1faf71fbc77b07f32016c4cb5583dc7d19603e29a7f583b13b9df8054f749d0e",
+      "focus": null
+    },
+    {
+      "kind": "language",
+      "language": "en",
+      "page": "plan",
+      "actualPage": "plan",
+      "elements": {
+        ".journey-path": "4c1942da18f11c4b155669aa426c91bfde04b1782d25d2c785d4d3c88d15779f",
+        ".journey-profession": "fc10c03d8b9a330b0ec219e08e895522a7b2bf05c36e8afc2b8432b5e2ccdd64"
+      },
+      "fields": [],
+      "answers": "a6c09cd49f1d1a5ea2d62c4d4099a0d6a83f08b491d1df5b85df9e4e20eb4ee1",
+      "calculation": "1faf71fbc77b07f32016c4cb5583dc7d19603e29a7f583b13b9df8054f749d0e",
+      "focus": null
+    },
+    {
+      "kind": "undated",
+      "language": "en",
+      "page": "study",
+      "actualPage": "study",
+      "elements": {
+        ".journey-path": "d3964811831643407b373d7623e466f79c1cd15dea09bd59de3ff338f6720846",
+        ".journey-profession": "fc10c03d8b9a330b0ec219e08e895522a7b2bf05c36e8afc2b8432b5e2ccdd64"
+      },
+      "fields": [],
+      "answers": "fcef2e9b4282714a8f24a3c5fb2408a4e3716e1763475ad3762eed0ef876dcbc",
+      "calculation": "fbe9a8c9dc81cfdb415f45284f55234a7c38854acbeae7302a675f74a9af6c25",
+      "focus": null
+    },
+    {
+      "kind": "undated",
+      "language": "en",
+      "page": "work",
+      "actualPage": "work",
+      "elements": {
+        ".journey-path": "d3964811831643407b373d7623e466f79c1cd15dea09bd59de3ff338f6720846",
+        ".journey-profession": "fc10c03d8b9a330b0ec219e08e895522a7b2bf05c36e8afc2b8432b5e2ccdd64"
+      },
+      "fields": [],
+      "answers": "fcef2e9b4282714a8f24a3c5fb2408a4e3716e1763475ad3762eed0ef876dcbc",
+      "calculation": "fbe9a8c9dc81cfdb415f45284f55234a7c38854acbeae7302a675f74a9af6c25",
+      "focus": null
+    },
+    {
+      "kind": "undated",
+      "language": "en",
+      "page": "plan",
+      "actualPage": "plan",
+      "elements": {
+        ".journey-path": "d3964811831643407b373d7623e466f79c1cd15dea09bd59de3ff338f6720846",
+        ".journey-profession": "fc10c03d8b9a330b0ec219e08e895522a7b2bf05c36e8afc2b8432b5e2ccdd64"
+      },
+      "fields": [],
+      "answers": "fcef2e9b4282714a8f24a3c5fb2408a4e3716e1763475ad3762eed0ef876dcbc",
+      "calculation": "fbe9a8c9dc81cfdb415f45284f55234a7c38854acbeae7302a675f74a9af6c25",
+      "focus": null
+    },
+    {
+      "kind": "unconfirmed",
+      "language": "en",
+      "page": "study",
+      "actualPage": "school",
+      "elements": {
+        ".journey-path": "b0f30bf2cdf2159422ad512dcfbfecb8b30940a275c1b7b457472477edd6c291",
+        ".journey-profession": "fc10c03d8b9a330b0ec219e08e895522a7b2bf05c36e8afc2b8432b5e2ccdd64"
+      },
+      "fields": [],
+      "answers": "c485c525b9d174f1a496399c7207148d3a22db25ad00c13ab7e68fa48b788a70",
+      "calculation": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "focus": null
+    },
+    {
+      "kind": "unconfirmed",
+      "language": "en",
+      "page": "work",
+      "actualPage": "school",
+      "elements": {
+        ".journey-path": "b0f30bf2cdf2159422ad512dcfbfecb8b30940a275c1b7b457472477edd6c291",
+        ".journey-profession": "fc10c03d8b9a330b0ec219e08e895522a7b2bf05c36e8afc2b8432b5e2ccdd64"
+      },
+      "fields": [],
+      "answers": "c485c525b9d174f1a496399c7207148d3a22db25ad00c13ab7e68fa48b788a70",
+      "calculation": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "focus": null
+    },
+    {
+      "kind": "unconfirmed",
+      "language": "en",
+      "page": "plan",
+      "actualPage": "school",
+      "elements": {
+        ".journey-path": "b0f30bf2cdf2159422ad512dcfbfecb8b30940a275c1b7b457472477edd6c291",
+        ".journey-profession": "fc10c03d8b9a330b0ec219e08e895522a7b2bf05c36e8afc2b8432b5e2ccdd64"
+      },
+      "fields": [],
+      "answers": "c485c525b9d174f1a496399c7207148d3a22db25ad00c13ab7e68fa48b788a70",
+      "calculation": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "focus": null
+    },
+    {
+      "kind": "no-continuation",
+      "language": "en",
+      "page": "study",
+      "actualPage": "study",
+      "elements": {
+        ".journey-path": "818c03e01e90c1d3f02d407587d6553451e5d213c394ac03bf08979f6210ded0",
+        ".journey-profession": "fc10c03d8b9a330b0ec219e08e895522a7b2bf05c36e8afc2b8432b5e2ccdd64"
+      },
+      "fields": [],
+      "answers": "e7c0f2275c41e1424a9b344656e1c0e5c424f18a4b979b7f27dd0855a42f80d2",
+      "calculation": "dd93b18e652c8b6d8e5d2194f52f048e4915a96f5d1fd9227cab956d1296a27a",
+      "focus": null
+    },
+    {
+      "kind": "no-continuation",
+      "language": "en",
+      "page": "work",
+      "actualPage": "work",
+      "elements": {
+        ".journey-path": "818c03e01e90c1d3f02d407587d6553451e5d213c394ac03bf08979f6210ded0",
+        ".journey-profession": "fc10c03d8b9a330b0ec219e08e895522a7b2bf05c36e8afc2b8432b5e2ccdd64"
+      },
+      "fields": [],
+      "answers": "e7c0f2275c41e1424a9b344656e1c0e5c424f18a4b979b7f27dd0855a42f80d2",
+      "calculation": "dd93b18e652c8b6d8e5d2194f52f048e4915a96f5d1fd9227cab956d1296a27a",
+      "focus": null
+    },
+    {
+      "kind": "no-continuation",
+      "language": "en",
+      "page": "plan",
+      "actualPage": "plan",
+      "elements": {
+        ".journey-path": "818c03e01e90c1d3f02d407587d6553451e5d213c394ac03bf08979f6210ded0",
+        ".journey-profession": "fc10c03d8b9a330b0ec219e08e895522a7b2bf05c36e8afc2b8432b5e2ccdd64"
+      },
+      "fields": [],
+      "answers": "e7c0f2275c41e1424a9b344656e1c0e5c424f18a4b979b7f27dd0855a42f80d2",
+      "calculation": "dd93b18e652c8b6d8e5d2194f52f048e4915a96f5d1fd9227cab956d1296a27a",
+      "focus": null
+    },
+    {
+      "kind": "no-work",
+      "language": "en",
+      "page": "study",
+      "actualPage": "study",
+      "elements": {
+        ".journey-path": "19663718831db1c63d10398eca48fd9a9a23cbafd93b2dc3ed72d8e56a8c6c05",
+        ".journey-profession": "fc10c03d8b9a330b0ec219e08e895522a7b2bf05c36e8afc2b8432b5e2ccdd64"
+      },
+      "fields": [],
+      "answers": "6efdffc955d21e47ad100a136000be7f04aa7566b70b0ba4d60a88fc4b51a8eb",
+      "calculation": "439ab7fccb57b4fa9c23b4a016eeffcd0cec661b48d1388f713f329b443c83cf",
+      "focus": null
+    },
+    {
+      "kind": "no-work",
+      "language": "en",
+      "page": "work",
+      "actualPage": "work",
+      "elements": {
+        ".journey-path": "19663718831db1c63d10398eca48fd9a9a23cbafd93b2dc3ed72d8e56a8c6c05",
+        ".journey-profession": "fc10c03d8b9a330b0ec219e08e895522a7b2bf05c36e8afc2b8432b5e2ccdd64"
+      },
+      "fields": [],
+      "answers": "6efdffc955d21e47ad100a136000be7f04aa7566b70b0ba4d60a88fc4b51a8eb",
+      "calculation": "439ab7fccb57b4fa9c23b4a016eeffcd0cec661b48d1388f713f329b443c83cf",
+      "focus": null
+    },
+    {
+      "kind": "no-work",
+      "language": "en",
+      "page": "plan",
+      "actualPage": "plan",
+      "elements": {
+        ".journey-path": "19663718831db1c63d10398eca48fd9a9a23cbafd93b2dc3ed72d8e56a8c6c05",
+        ".journey-profession": "fc10c03d8b9a330b0ec219e08e895522a7b2bf05c36e8afc2b8432b5e2ccdd64"
+      },
+      "fields": [],
+      "answers": "6efdffc955d21e47ad100a136000be7f04aa7566b70b0ba4d60a88fc4b51a8eb",
+      "calculation": "439ab7fccb57b4fa9c23b4a016eeffcd0cec661b48d1388f713f329b443c83cf",
+      "focus": null
+    },
+    {
+      "kind": "unknown-costs",
+      "language": "en",
+      "page": "study",
+      "actualPage": "study",
+      "elements": {
+        ".journey-path": "4c1942da18f11c4b155669aa426c91bfde04b1782d25d2c785d4d3c88d15779f",
+        ".journey-profession": "fc10c03d8b9a330b0ec219e08e895522a7b2bf05c36e8afc2b8432b5e2ccdd64"
+      },
+      "fields": [],
+      "answers": "bbcffd043ad99d7a06ba22ed7efa10ae0280e7173999ee0639d4c5a220cd5219",
+      "calculation": "1316e1ce4d568990d6c23447405a6363089ebf5eae06d32f9497a4cb9b3112e5",
+      "focus": null
+    },
+    {
+      "kind": "unknown-costs",
+      "language": "en",
+      "page": "work",
+      "actualPage": "work",
+      "elements": {
+        ".journey-path": "4c1942da18f11c4b155669aa426c91bfde04b1782d25d2c785d4d3c88d15779f",
+        ".journey-profession": "fc10c03d8b9a330b0ec219e08e895522a7b2bf05c36e8afc2b8432b5e2ccdd64"
+      },
+      "fields": [],
+      "answers": "bbcffd043ad99d7a06ba22ed7efa10ae0280e7173999ee0639d4c5a220cd5219",
+      "calculation": "1316e1ce4d568990d6c23447405a6363089ebf5eae06d32f9497a4cb9b3112e5",
+      "focus": null
+    },
+    {
+      "kind": "unknown-costs",
+      "language": "en",
+      "page": "plan",
+      "actualPage": "plan",
+      "elements": {
+        ".journey-path": "4c1942da18f11c4b155669aa426c91bfde04b1782d25d2c785d4d3c88d15779f",
+        ".journey-profession": "fc10c03d8b9a330b0ec219e08e895522a7b2bf05c36e8afc2b8432b5e2ccdd64"
+      },
+      "fields": [],
+      "answers": "bbcffd043ad99d7a06ba22ed7efa10ae0280e7173999ee0639d4c5a220cd5219",
+      "calculation": "1316e1ce4d568990d6c23447405a6363089ebf5eae06d32f9497a4cb9b3112e5",
+      "focus": null
+    },
+    {
+      "kind": "overlap",
+      "language": "en",
+      "page": "study",
+      "actualPage": "study",
+      "elements": {
+        ".journey-path": "e1e34d69a9d573ab2504cb9dc1e75fb33aa0fddc475bb4b3bbffbc1dea60b68b",
+        ".journey-profession": "fc10c03d8b9a330b0ec219e08e895522a7b2bf05c36e8afc2b8432b5e2ccdd64"
+      },
+      "fields": [],
+      "answers": "5a67b88053e596173b2d0be186cab148755334677fa4b3ac78f18343a6f75a7e",
+      "calculation": "2921a7d31db36f3fb851ed6e5631db6624784eca2cc3d1db01d5d9ff4f8fc009",
+      "focus": null
+    },
+    {
+      "kind": "overlap",
+      "language": "en",
+      "page": "work",
+      "actualPage": "study",
+      "elements": {
+        ".journey-path": "e1e34d69a9d573ab2504cb9dc1e75fb33aa0fddc475bb4b3bbffbc1dea60b68b",
+        ".journey-profession": "fc10c03d8b9a330b0ec219e08e895522a7b2bf05c36e8afc2b8432b5e2ccdd64"
+      },
+      "fields": [],
+      "answers": "5a67b88053e596173b2d0be186cab148755334677fa4b3ac78f18343a6f75a7e",
+      "calculation": "2921a7d31db36f3fb851ed6e5631db6624784eca2cc3d1db01d5d9ff4f8fc009",
+      "focus": null
+    },
+    {
+      "kind": "overlap",
+      "language": "en",
+      "page": "plan",
+      "actualPage": "study",
+      "elements": {
+        ".journey-path": "e1e34d69a9d573ab2504cb9dc1e75fb33aa0fddc475bb4b3bbffbc1dea60b68b",
+        ".journey-profession": "fc10c03d8b9a330b0ec219e08e895522a7b2bf05c36e8afc2b8432b5e2ccdd64"
+      },
+      "fields": [],
+      "answers": "5a67b88053e596173b2d0be186cab148755334677fa4b3ac78f18343a6f75a7e",
+      "calculation": "2921a7d31db36f3fb851ed6e5631db6624784eca2cc3d1db01d5d9ff4f8fc009",
+      "focus": null
+    },
+    {
+      "kind": "college",
+      "language": "en",
+      "page": "study",
+      "actualPage": "school",
+      "elements": {
+        ".journey-path": "b0f30bf2cdf2159422ad512dcfbfecb8b30940a275c1b7b457472477edd6c291",
+        ".journey-profession": "fc10c03d8b9a330b0ec219e08e895522a7b2bf05c36e8afc2b8432b5e2ccdd64"
+      },
+      "fields": [],
+      "answers": "435029635ee567a1a8c04369ef758b48e27bab0db39537c72c4fdca5619de2c1",
+      "calculation": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "focus": null
+    },
+    {
+      "kind": "college",
+      "language": "en",
+      "page": "work",
+      "actualPage": "school",
+      "elements": {
+        ".journey-path": "b0f30bf2cdf2159422ad512dcfbfecb8b30940a275c1b7b457472477edd6c291",
+        ".journey-profession": "fc10c03d8b9a330b0ec219e08e895522a7b2bf05c36e8afc2b8432b5e2ccdd64"
+      },
+      "fields": [],
+      "answers": "435029635ee567a1a8c04369ef758b48e27bab0db39537c72c4fdca5619de2c1",
+      "calculation": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "focus": null
+    },
+    {
+      "kind": "college",
+      "language": "en",
+      "page": "plan",
+      "actualPage": "school",
+      "elements": {
+        ".journey-path": "b0f30bf2cdf2159422ad512dcfbfecb8b30940a275c1b7b457472477edd6c291",
+        ".journey-profession": "fc10c03d8b9a330b0ec219e08e895522a7b2bf05c36e8afc2b8432b5e2ccdd64"
+      },
+      "fields": [],
+      "answers": "435029635ee567a1a8c04369ef758b48e27bab0db39537c72c4fdca5619de2c1",
+      "calculation": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "focus": null
+    },
+    {
+      "kind": "university",
+      "language": "en",
+      "page": "study",
+      "elements": {
+        ".journey-path": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        ".journey-profession": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+      },
+      "fields": [],
+      "answers": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "calculation": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "focus": null
+    },
+    {
+      "kind": "university",
+      "language": "en",
+      "page": "work",
+      "elements": {
+        ".journey-path": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        ".journey-profession": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+      },
+      "fields": [],
+      "answers": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "calculation": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "focus": null
+    },
+    {
+      "kind": "university",
+      "language": "en",
+      "page": "plan",
+      "elements": {
+        ".journey-path": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        ".journey-profession": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+      },
+      "fields": [],
+      "answers": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "calculation": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "focus": null
+    },
+    {
+      "kind": "legacy",
+      "language": "en",
+      "page": "study",
+      "actualPage": "study",
+      "elements": {
+        ".journey-path": "165671a8424c1bcf25f11716321fbe4a2b2ccf27df8810c26626f44cab3e04e6",
+        ".journey-profession": "fc10c03d8b9a330b0ec219e08e895522a7b2bf05c36e8afc2b8432b5e2ccdd64",
+        ".journey-work-home": "bdc9f63275551f544cf92327c1c91444a043742ad725aaad247095876ee3ea52",
+        ".continuation-costs > .journey-home": "cf0f8dd523de630acba78b69e5d698d70ba188f05c0cb3e9e5d0e4bd20a13e0a"
+      },
+      "fields": [
+        {
+          "key": "second.city",
+          "tag": "select",
+          "type": "select-one",
+          "value": "",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "second.housing",
+          "tag": "select",
+          "type": "select-one",
+          "value": "dorm",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "second.moving",
+          "tag": "input",
+          "type": "number",
+          "value": "20000",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "second.setup",
+          "tag": "input",
+          "type": "number",
+          "value": "80000",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.city",
+          "tag": "select",
+          "type": "select-one",
+          "value": "",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.housing",
+          "tag": "select",
+          "type": "select-one",
+          "value": "apartment",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.start",
+          "tag": "input",
+          "type": "month",
+          "value": "2031-07",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.months",
+          "tag": "select",
+          "type": "select-one",
+          "value": "6",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.rent",
+          "tag": "input",
+          "type": "number",
+          "value": "70000",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.living",
+          "tag": "input",
+          "type": "number",
+          "value": "60000",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.moving",
+          "tag": "input",
+          "type": "number",
+          "value": "40000",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.setup",
+          "tag": "input",
+          "type": "number",
+          "value": "200000",
+          "disabled": false,
+          "invalid": "false"
+        }
+      ],
+      "answers": "771f86844a1663aa56f91dcc1e363474574c90bdd36985f2b0547471147287c7",
+      "calculation": "c045eb48ec08c3e2fcc5038b066684722d18f7e68d4e80c54d2bcbe0a2f727bf",
+      "focus": null
+    },
+    {
+      "kind": "legacy",
+      "language": "en",
+      "page": "work",
+      "actualPage": "study",
+      "elements": {
+        ".journey-path": "165671a8424c1bcf25f11716321fbe4a2b2ccf27df8810c26626f44cab3e04e6",
+        ".journey-profession": "fc10c03d8b9a330b0ec219e08e895522a7b2bf05c36e8afc2b8432b5e2ccdd64",
+        ".journey-work-home": "bdc9f63275551f544cf92327c1c91444a043742ad725aaad247095876ee3ea52",
+        ".continuation-costs > .journey-home": "cf0f8dd523de630acba78b69e5d698d70ba188f05c0cb3e9e5d0e4bd20a13e0a"
+      },
+      "fields": [
+        {
+          "key": "second.city",
+          "tag": "select",
+          "type": "select-one",
+          "value": "",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "second.housing",
+          "tag": "select",
+          "type": "select-one",
+          "value": "dorm",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "second.moving",
+          "tag": "input",
+          "type": "number",
+          "value": "20000",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "second.setup",
+          "tag": "input",
+          "type": "number",
+          "value": "80000",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.city",
+          "tag": "select",
+          "type": "select-one",
+          "value": "",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.housing",
+          "tag": "select",
+          "type": "select-one",
+          "value": "apartment",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.start",
+          "tag": "input",
+          "type": "month",
+          "value": "2031-07",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.months",
+          "tag": "select",
+          "type": "select-one",
+          "value": "6",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.rent",
+          "tag": "input",
+          "type": "number",
+          "value": "70000",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.living",
+          "tag": "input",
+          "type": "number",
+          "value": "60000",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.moving",
+          "tag": "input",
+          "type": "number",
+          "value": "40000",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.setup",
+          "tag": "input",
+          "type": "number",
+          "value": "200000",
+          "disabled": false,
+          "invalid": "false"
+        }
+      ],
+      "answers": "771f86844a1663aa56f91dcc1e363474574c90bdd36985f2b0547471147287c7",
+      "calculation": "c045eb48ec08c3e2fcc5038b066684722d18f7e68d4e80c54d2bcbe0a2f727bf",
+      "focus": null
+    },
+    {
+      "kind": "legacy",
+      "language": "en",
+      "page": "plan",
+      "actualPage": "plan",
+      "elements": {
+        ".journey-path": "7baef03b5fd6cbebc0a252e39e7282d4c571d3085f95a27c87e50794f42aa4cb",
+        ".journey-profession": "fc10c03d8b9a330b0ec219e08e895522a7b2bf05c36e8afc2b8432b5e2ccdd64",
+        ".journey-work-home": "bdc9f63275551f544cf92327c1c91444a043742ad725aaad247095876ee3ea52",
+        ".continuation-costs > .journey-home": "cf0f8dd523de630acba78b69e5d698d70ba188f05c0cb3e9e5d0e4bd20a13e0a"
+      },
+      "fields": [
+        {
+          "key": "second.city",
+          "tag": "select",
+          "type": "select-one",
+          "value": "",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "second.housing",
+          "tag": "select",
+          "type": "select-one",
+          "value": "dorm",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "second.moving",
+          "tag": "input",
+          "type": "number",
+          "value": "20000",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "second.setup",
+          "tag": "input",
+          "type": "number",
+          "value": "80000",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.city",
+          "tag": "select",
+          "type": "select-one",
+          "value": "",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.housing",
+          "tag": "select",
+          "type": "select-one",
+          "value": "apartment",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.start",
+          "tag": "input",
+          "type": "month",
+          "value": "2031-07",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.months",
+          "tag": "select",
+          "type": "select-one",
+          "value": "6",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.rent",
+          "tag": "input",
+          "type": "number",
+          "value": "70000",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.living",
+          "tag": "input",
+          "type": "number",
+          "value": "60000",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.moving",
+          "tag": "input",
+          "type": "number",
+          "value": "40000",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.setup",
+          "tag": "input",
+          "type": "number",
+          "value": "200000",
+          "disabled": false,
+          "invalid": "false"
+        }
+      ],
+      "answers": "771f86844a1663aa56f91dcc1e363474574c90bdd36985f2b0547471147287c7",
+      "calculation": "c045eb48ec08c3e2fcc5038b066684722d18f7e68d4e80c54d2bcbe0a2f727bf",
+      "focus": null
+    },
+    {
+      "kind": "legacy",
+      "language": "en",
+      "page": "legacy-housing",
+      "actualPage": "housing",
+      "elements": {
+        ".journey-path": "7baef03b5fd6cbebc0a252e39e7282d4c571d3085f95a27c87e50794f42aa4cb",
+        ".journey-profession": "fc10c03d8b9a330b0ec219e08e895522a7b2bf05c36e8afc2b8432b5e2ccdd64",
+        ".journey-work-home": "cb109dde4eece808cc195b3842fc0e60f1d01baab9a4d30850dd87b4bf5be1f7",
+        ".continuation-costs > .journey-home": "cf0f8dd523de630acba78b69e5d698d70ba188f05c0cb3e9e5d0e4bd20a13e0a"
+      },
+      "fields": [
+        {
+          "key": "second.city",
+          "tag": "select",
+          "type": "select-one",
+          "value": "",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "second.housing",
+          "tag": "select",
+          "type": "select-one",
+          "value": "dorm",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "second.moving",
+          "tag": "input",
+          "type": "number",
+          "value": "20000",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "second.setup",
+          "tag": "input",
+          "type": "number",
+          "value": "80000",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.city",
+          "tag": "select",
+          "type": "select-one",
+          "value": "",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.housing",
+          "tag": "select",
+          "type": "select-one",
+          "value": "apartment",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.start",
+          "tag": "input",
+          "type": "month",
+          "value": "2031-07",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.months",
+          "tag": "select",
+          "type": "select-one",
+          "value": "6",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.rent",
+          "tag": "input",
+          "type": "number",
+          "value": "70000",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.living",
+          "tag": "input",
+          "type": "number",
+          "value": "60000",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.moving",
+          "tag": "input",
+          "type": "number",
+          "value": "40000",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.setup",
+          "tag": "input",
+          "type": "number",
+          "value": "200000",
+          "disabled": false,
+          "invalid": "false"
+        }
+      ],
+      "answers": "771f86844a1663aa56f91dcc1e363474574c90bdd36985f2b0547471147287c7",
+      "calculation": "c045eb48ec08c3e2fcc5038b066684722d18f7e68d4e80c54d2bcbe0a2f727bf",
+      "focus": null
+    },
+    {
+      "kind": "legacy",
+      "language": "en",
+      "page": "work.city=Tokyo",
+      "actualPage": "housing",
+      "elements": {
+        ".journey-path": "7baef03b5fd6cbebc0a252e39e7282d4c571d3085f95a27c87e50794f42aa4cb",
+        ".journey-profession": "fc10c03d8b9a330b0ec219e08e895522a7b2bf05c36e8afc2b8432b5e2ccdd64",
+        ".journey-work-home": "f7d157326f5283ba1a99454b821112c1a4794529bd42472a090a6cccbf79eea8",
+        ".continuation-costs > .journey-home": "cf0f8dd523de630acba78b69e5d698d70ba188f05c0cb3e9e5d0e4bd20a13e0a"
+      },
+      "fields": [
+        {
+          "key": "second.city",
+          "tag": "select",
+          "type": "select-one",
+          "value": "",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "second.housing",
+          "tag": "select",
+          "type": "select-one",
+          "value": "dorm",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "second.moving",
+          "tag": "input",
+          "type": "number",
+          "value": "20000",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "second.setup",
+          "tag": "input",
+          "type": "number",
+          "value": "80000",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.city",
+          "tag": "select",
+          "type": "select-one",
+          "value": "Tokyo",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.housing",
+          "tag": "select",
+          "type": "select-one",
+          "value": "apartment",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.start",
+          "tag": "input",
+          "type": "month",
+          "value": "2031-07",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.months",
+          "tag": "select",
+          "type": "select-one",
+          "value": "6",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.rent",
+          "tag": "input",
+          "type": "number",
+          "value": "",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.living",
+          "tag": "input",
+          "type": "number",
+          "value": "60000",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.moving",
+          "tag": "input",
+          "type": "number",
+          "value": "",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.setup",
+          "tag": "input",
+          "type": "number",
+          "value": "",
+          "disabled": false,
+          "invalid": "false"
+        }
+      ],
+      "answers": "b55c4760189078dae3cbcfbaf5d6a0b1c7cd600f2b74c8d47188f07f4841db12",
+      "calculation": "0f9914a9358f2c15434e8e46a3811ff75d71c666bb9937976ad7e3002d6fddec",
+      "focus": "work.city"
+    },
+    {
+      "kind": "legacy",
+      "language": "en",
+      "page": "work.housing=share",
+      "actualPage": "housing",
+      "elements": {
+        ".journey-path": "7baef03b5fd6cbebc0a252e39e7282d4c571d3085f95a27c87e50794f42aa4cb",
+        ".journey-profession": "fc10c03d8b9a330b0ec219e08e895522a7b2bf05c36e8afc2b8432b5e2ccdd64",
+        ".journey-work-home": "f7d157326f5283ba1a99454b821112c1a4794529bd42472a090a6cccbf79eea8",
+        ".continuation-costs > .journey-home": "cf0f8dd523de630acba78b69e5d698d70ba188f05c0cb3e9e5d0e4bd20a13e0a"
+      },
+      "fields": [
+        {
+          "key": "second.city",
+          "tag": "select",
+          "type": "select-one",
+          "value": "",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "second.housing",
+          "tag": "select",
+          "type": "select-one",
+          "value": "dorm",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "second.moving",
+          "tag": "input",
+          "type": "number",
+          "value": "20000",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "second.setup",
+          "tag": "input",
+          "type": "number",
+          "value": "80000",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.city",
+          "tag": "select",
+          "type": "select-one",
+          "value": "Tokyo",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.housing",
+          "tag": "select",
+          "type": "select-one",
+          "value": "share",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.start",
+          "tag": "input",
+          "type": "month",
+          "value": "2031-07",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.months",
+          "tag": "select",
+          "type": "select-one",
+          "value": "6",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.rent",
+          "tag": "input",
+          "type": "number",
+          "value": "",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.living",
+          "tag": "input",
+          "type": "number",
+          "value": "60000",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.moving",
+          "tag": "input",
+          "type": "number",
+          "value": "",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.setup",
+          "tag": "input",
+          "type": "number",
+          "value": "",
+          "disabled": false,
+          "invalid": "false"
+        }
+      ],
+      "answers": "59efd285d5a77d7b668ed3d02a4e74179c2366a47098d76d6f514ec9c4934737",
+      "calculation": "5ed36b9f80858197a4de07fe44c9f003238af7a3c1507699ab5fca2b20340ca9",
+      "focus": "work.housing"
+    },
+    {
+      "kind": "legacy",
+      "language": "en",
+      "page": "work.months=12",
+      "actualPage": "housing",
+      "elements": {
+        ".journey-path": "7baef03b5fd6cbebc0a252e39e7282d4c571d3085f95a27c87e50794f42aa4cb",
+        ".journey-profession": "fc10c03d8b9a330b0ec219e08e895522a7b2bf05c36e8afc2b8432b5e2ccdd64",
+        ".journey-work-home": "d5cc64877e11440069c7b14a1f8020a34f059d484ea0e49e3c7eb3e70faf509c",
+        ".continuation-costs > .journey-home": "cf0f8dd523de630acba78b69e5d698d70ba188f05c0cb3e9e5d0e4bd20a13e0a"
+      },
+      "fields": [
+        {
+          "key": "second.city",
+          "tag": "select",
+          "type": "select-one",
+          "value": "",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "second.housing",
+          "tag": "select",
+          "type": "select-one",
+          "value": "dorm",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "second.moving",
+          "tag": "input",
+          "type": "number",
+          "value": "20000",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "second.setup",
+          "tag": "input",
+          "type": "number",
+          "value": "80000",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.city",
+          "tag": "select",
+          "type": "select-one",
+          "value": "Tokyo",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.housing",
+          "tag": "select",
+          "type": "select-one",
+          "value": "share",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.start",
+          "tag": "input",
+          "type": "month",
+          "value": "2031-07",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.months",
+          "tag": "select",
+          "type": "select-one",
+          "value": "12",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.rent",
+          "tag": "input",
+          "type": "number",
+          "value": "",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.living",
+          "tag": "input",
+          "type": "number",
+          "value": "60000",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.moving",
+          "tag": "input",
+          "type": "number",
+          "value": "",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.setup",
+          "tag": "input",
+          "type": "number",
+          "value": "",
+          "disabled": false,
+          "invalid": "false"
+        }
+      ],
+      "answers": "c7050710700e9a6c44a6777428bbc60bddd2c2d358839086736dcad6fac5971b",
+      "calculation": "9d637a28b75ba18bd0597bfb91f8fdbdc7bde8ccf7bde0d75b9d92b6ecfdd3b4",
+      "focus": "work.months"
+    },
+    {
+      "kind": "legacy",
+      "language": "en",
+      "page": "second.city=Osaka",
+      "actualPage": "housing",
+      "elements": {
+        ".journey-path": "7baef03b5fd6cbebc0a252e39e7282d4c571d3085f95a27c87e50794f42aa4cb",
+        ".journey-profession": "fc10c03d8b9a330b0ec219e08e895522a7b2bf05c36e8afc2b8432b5e2ccdd64",
+        ".journey-work-home": "d5cc64877e11440069c7b14a1f8020a34f059d484ea0e49e3c7eb3e70faf509c",
+        ".continuation-costs > .journey-home": "cf0f8dd523de630acba78b69e5d698d70ba188f05c0cb3e9e5d0e4bd20a13e0a"
+      },
+      "fields": [
+        {
+          "key": "second.city",
+          "tag": "select",
+          "type": "select-one",
+          "value": "Osaka",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "second.housing",
+          "tag": "select",
+          "type": "select-one",
+          "value": "dorm",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "second.moving",
+          "tag": "input",
+          "type": "number",
+          "value": "20000",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "second.setup",
+          "tag": "input",
+          "type": "number",
+          "value": "80000",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.city",
+          "tag": "select",
+          "type": "select-one",
+          "value": "Tokyo",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.housing",
+          "tag": "select",
+          "type": "select-one",
+          "value": "share",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.start",
+          "tag": "input",
+          "type": "month",
+          "value": "2031-07",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.months",
+          "tag": "select",
+          "type": "select-one",
+          "value": "12",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.rent",
+          "tag": "input",
+          "type": "number",
+          "value": "",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.living",
+          "tag": "input",
+          "type": "number",
+          "value": "60000",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.moving",
+          "tag": "input",
+          "type": "number",
+          "value": "",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.setup",
+          "tag": "input",
+          "type": "number",
+          "value": "",
+          "disabled": false,
+          "invalid": "false"
+        }
+      ],
+      "answers": "05eb2dce70e4df02ee68fce3e1f4d8ee298d3423e45068005f13a8f01e3b106e",
+      "calculation": "0029f63e7a3ab5779d958c7d74c6ce9f79a5f20067970e3b56f3a5e44b9e8efb",
+      "focus": "second.city"
+    },
+    {
+      "kind": "language",
+      "language": "jp",
+      "page": "study",
+      "actualPage": "study",
+      "elements": {
+        ".journey-path": "66f461abe7652614722df0ab333d280e9347bb534f50fd4c80f452f61dd94ba9",
+        ".journey-profession": "1901ffbd9bf3b847126b7d0c02464d88c0db081f9d0da50831c9ba8e7b2dc248"
+      },
+      "fields": [],
+      "answers": "a6c09cd49f1d1a5ea2d62c4d4099a0d6a83f08b491d1df5b85df9e4e20eb4ee1",
+      "calculation": "1faf71fbc77b07f32016c4cb5583dc7d19603e29a7f583b13b9df8054f749d0e",
+      "focus": null
+    },
+    {
+      "kind": "language",
+      "language": "jp",
+      "page": "work",
+      "actualPage": "work",
+      "elements": {
+        ".journey-path": "66f461abe7652614722df0ab333d280e9347bb534f50fd4c80f452f61dd94ba9",
+        ".journey-profession": "1901ffbd9bf3b847126b7d0c02464d88c0db081f9d0da50831c9ba8e7b2dc248"
+      },
+      "fields": [],
+      "answers": "a6c09cd49f1d1a5ea2d62c4d4099a0d6a83f08b491d1df5b85df9e4e20eb4ee1",
+      "calculation": "1faf71fbc77b07f32016c4cb5583dc7d19603e29a7f583b13b9df8054f749d0e",
+      "focus": null
+    },
+    {
+      "kind": "language",
+      "language": "jp",
+      "page": "plan",
+      "actualPage": "plan",
+      "elements": {
+        ".journey-path": "66f461abe7652614722df0ab333d280e9347bb534f50fd4c80f452f61dd94ba9",
+        ".journey-profession": "1901ffbd9bf3b847126b7d0c02464d88c0db081f9d0da50831c9ba8e7b2dc248"
+      },
+      "fields": [],
+      "answers": "a6c09cd49f1d1a5ea2d62c4d4099a0d6a83f08b491d1df5b85df9e4e20eb4ee1",
+      "calculation": "1faf71fbc77b07f32016c4cb5583dc7d19603e29a7f583b13b9df8054f749d0e",
+      "focus": null
+    },
+    {
+      "kind": "undated",
+      "language": "jp",
+      "page": "study",
+      "actualPage": "study",
+      "elements": {
+        ".journey-path": "a829782cb3d89d27499d5ec9f52d1eee6ca1f4821e1d5d26003819692dfa1ccf",
+        ".journey-profession": "1901ffbd9bf3b847126b7d0c02464d88c0db081f9d0da50831c9ba8e7b2dc248"
+      },
+      "fields": [],
+      "answers": "fcef2e9b4282714a8f24a3c5fb2408a4e3716e1763475ad3762eed0ef876dcbc",
+      "calculation": "fbe9a8c9dc81cfdb415f45284f55234a7c38854acbeae7302a675f74a9af6c25",
+      "focus": null
+    },
+    {
+      "kind": "undated",
+      "language": "jp",
+      "page": "work",
+      "actualPage": "work",
+      "elements": {
+        ".journey-path": "a829782cb3d89d27499d5ec9f52d1eee6ca1f4821e1d5d26003819692dfa1ccf",
+        ".journey-profession": "1901ffbd9bf3b847126b7d0c02464d88c0db081f9d0da50831c9ba8e7b2dc248"
+      },
+      "fields": [],
+      "answers": "fcef2e9b4282714a8f24a3c5fb2408a4e3716e1763475ad3762eed0ef876dcbc",
+      "calculation": "fbe9a8c9dc81cfdb415f45284f55234a7c38854acbeae7302a675f74a9af6c25",
+      "focus": null
+    },
+    {
+      "kind": "undated",
+      "language": "jp",
+      "page": "plan",
+      "actualPage": "plan",
+      "elements": {
+        ".journey-path": "a829782cb3d89d27499d5ec9f52d1eee6ca1f4821e1d5d26003819692dfa1ccf",
+        ".journey-profession": "1901ffbd9bf3b847126b7d0c02464d88c0db081f9d0da50831c9ba8e7b2dc248"
+      },
+      "fields": [],
+      "answers": "fcef2e9b4282714a8f24a3c5fb2408a4e3716e1763475ad3762eed0ef876dcbc",
+      "calculation": "fbe9a8c9dc81cfdb415f45284f55234a7c38854acbeae7302a675f74a9af6c25",
+      "focus": null
+    },
+    {
+      "kind": "unconfirmed",
+      "language": "jp",
+      "page": "study",
+      "actualPage": "school",
+      "elements": {
+        ".journey-path": "8c75a5d6e30285e6c45725200f2730ba3cbade94bce272e872775694c382eff4",
+        ".journey-profession": "1901ffbd9bf3b847126b7d0c02464d88c0db081f9d0da50831c9ba8e7b2dc248"
+      },
+      "fields": [],
+      "answers": "c485c525b9d174f1a496399c7207148d3a22db25ad00c13ab7e68fa48b788a70",
+      "calculation": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "focus": null
+    },
+    {
+      "kind": "unconfirmed",
+      "language": "jp",
+      "page": "work",
+      "actualPage": "school",
+      "elements": {
+        ".journey-path": "8c75a5d6e30285e6c45725200f2730ba3cbade94bce272e872775694c382eff4",
+        ".journey-profession": "1901ffbd9bf3b847126b7d0c02464d88c0db081f9d0da50831c9ba8e7b2dc248"
+      },
+      "fields": [],
+      "answers": "c485c525b9d174f1a496399c7207148d3a22db25ad00c13ab7e68fa48b788a70",
+      "calculation": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "focus": null
+    },
+    {
+      "kind": "unconfirmed",
+      "language": "jp",
+      "page": "plan",
+      "actualPage": "school",
+      "elements": {
+        ".journey-path": "8c75a5d6e30285e6c45725200f2730ba3cbade94bce272e872775694c382eff4",
+        ".journey-profession": "1901ffbd9bf3b847126b7d0c02464d88c0db081f9d0da50831c9ba8e7b2dc248"
+      },
+      "fields": [],
+      "answers": "c485c525b9d174f1a496399c7207148d3a22db25ad00c13ab7e68fa48b788a70",
+      "calculation": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "focus": null
+    },
+    {
+      "kind": "no-continuation",
+      "language": "jp",
+      "page": "study",
+      "actualPage": "study",
+      "elements": {
+        ".journey-path": "d50e0eb4f1e5cb0bfd2212cc94ba3835117a0cacdc5fdfa5719e48baf533d5eb",
+        ".journey-profession": "1901ffbd9bf3b847126b7d0c02464d88c0db081f9d0da50831c9ba8e7b2dc248"
+      },
+      "fields": [],
+      "answers": "e7c0f2275c41e1424a9b344656e1c0e5c424f18a4b979b7f27dd0855a42f80d2",
+      "calculation": "dd93b18e652c8b6d8e5d2194f52f048e4915a96f5d1fd9227cab956d1296a27a",
+      "focus": null
+    },
+    {
+      "kind": "no-continuation",
+      "language": "jp",
+      "page": "work",
+      "actualPage": "work",
+      "elements": {
+        ".journey-path": "d50e0eb4f1e5cb0bfd2212cc94ba3835117a0cacdc5fdfa5719e48baf533d5eb",
+        ".journey-profession": "1901ffbd9bf3b847126b7d0c02464d88c0db081f9d0da50831c9ba8e7b2dc248"
+      },
+      "fields": [],
+      "answers": "e7c0f2275c41e1424a9b344656e1c0e5c424f18a4b979b7f27dd0855a42f80d2",
+      "calculation": "dd93b18e652c8b6d8e5d2194f52f048e4915a96f5d1fd9227cab956d1296a27a",
+      "focus": null
+    },
+    {
+      "kind": "no-continuation",
+      "language": "jp",
+      "page": "plan",
+      "actualPage": "plan",
+      "elements": {
+        ".journey-path": "d50e0eb4f1e5cb0bfd2212cc94ba3835117a0cacdc5fdfa5719e48baf533d5eb",
+        ".journey-profession": "1901ffbd9bf3b847126b7d0c02464d88c0db081f9d0da50831c9ba8e7b2dc248"
+      },
+      "fields": [],
+      "answers": "e7c0f2275c41e1424a9b344656e1c0e5c424f18a4b979b7f27dd0855a42f80d2",
+      "calculation": "dd93b18e652c8b6d8e5d2194f52f048e4915a96f5d1fd9227cab956d1296a27a",
+      "focus": null
+    },
+    {
+      "kind": "no-work",
+      "language": "jp",
+      "page": "study",
+      "actualPage": "study",
+      "elements": {
+        ".journey-path": "a72c9d911dd61b26108958e145f390e7782e29a2bb2e3e94fa3a7e5ef781b37c",
+        ".journey-profession": "1901ffbd9bf3b847126b7d0c02464d88c0db081f9d0da50831c9ba8e7b2dc248"
+      },
+      "fields": [],
+      "answers": "6efdffc955d21e47ad100a136000be7f04aa7566b70b0ba4d60a88fc4b51a8eb",
+      "calculation": "439ab7fccb57b4fa9c23b4a016eeffcd0cec661b48d1388f713f329b443c83cf",
+      "focus": null
+    },
+    {
+      "kind": "no-work",
+      "language": "jp",
+      "page": "work",
+      "actualPage": "work",
+      "elements": {
+        ".journey-path": "a72c9d911dd61b26108958e145f390e7782e29a2bb2e3e94fa3a7e5ef781b37c",
+        ".journey-profession": "1901ffbd9bf3b847126b7d0c02464d88c0db081f9d0da50831c9ba8e7b2dc248"
+      },
+      "fields": [],
+      "answers": "6efdffc955d21e47ad100a136000be7f04aa7566b70b0ba4d60a88fc4b51a8eb",
+      "calculation": "439ab7fccb57b4fa9c23b4a016eeffcd0cec661b48d1388f713f329b443c83cf",
+      "focus": null
+    },
+    {
+      "kind": "no-work",
+      "language": "jp",
+      "page": "plan",
+      "actualPage": "plan",
+      "elements": {
+        ".journey-path": "a72c9d911dd61b26108958e145f390e7782e29a2bb2e3e94fa3a7e5ef781b37c",
+        ".journey-profession": "1901ffbd9bf3b847126b7d0c02464d88c0db081f9d0da50831c9ba8e7b2dc248"
+      },
+      "fields": [],
+      "answers": "6efdffc955d21e47ad100a136000be7f04aa7566b70b0ba4d60a88fc4b51a8eb",
+      "calculation": "439ab7fccb57b4fa9c23b4a016eeffcd0cec661b48d1388f713f329b443c83cf",
+      "focus": null
+    },
+    {
+      "kind": "unknown-costs",
+      "language": "jp",
+      "page": "study",
+      "actualPage": "study",
+      "elements": {
+        ".journey-path": "66f461abe7652614722df0ab333d280e9347bb534f50fd4c80f452f61dd94ba9",
+        ".journey-profession": "1901ffbd9bf3b847126b7d0c02464d88c0db081f9d0da50831c9ba8e7b2dc248"
+      },
+      "fields": [],
+      "answers": "bbcffd043ad99d7a06ba22ed7efa10ae0280e7173999ee0639d4c5a220cd5219",
+      "calculation": "1316e1ce4d568990d6c23447405a6363089ebf5eae06d32f9497a4cb9b3112e5",
+      "focus": null
+    },
+    {
+      "kind": "unknown-costs",
+      "language": "jp",
+      "page": "work",
+      "actualPage": "work",
+      "elements": {
+        ".journey-path": "66f461abe7652614722df0ab333d280e9347bb534f50fd4c80f452f61dd94ba9",
+        ".journey-profession": "1901ffbd9bf3b847126b7d0c02464d88c0db081f9d0da50831c9ba8e7b2dc248"
+      },
+      "fields": [],
+      "answers": "bbcffd043ad99d7a06ba22ed7efa10ae0280e7173999ee0639d4c5a220cd5219",
+      "calculation": "1316e1ce4d568990d6c23447405a6363089ebf5eae06d32f9497a4cb9b3112e5",
+      "focus": null
+    },
+    {
+      "kind": "unknown-costs",
+      "language": "jp",
+      "page": "plan",
+      "actualPage": "plan",
+      "elements": {
+        ".journey-path": "66f461abe7652614722df0ab333d280e9347bb534f50fd4c80f452f61dd94ba9",
+        ".journey-profession": "1901ffbd9bf3b847126b7d0c02464d88c0db081f9d0da50831c9ba8e7b2dc248"
+      },
+      "fields": [],
+      "answers": "bbcffd043ad99d7a06ba22ed7efa10ae0280e7173999ee0639d4c5a220cd5219",
+      "calculation": "1316e1ce4d568990d6c23447405a6363089ebf5eae06d32f9497a4cb9b3112e5",
+      "focus": null
+    },
+    {
+      "kind": "overlap",
+      "language": "jp",
+      "page": "study",
+      "actualPage": "study",
+      "elements": {
+        ".journey-path": "b46c56323d011654ed8806588c3b1a04c67a231a6b3be7b9003c76bec4ecea0f",
+        ".journey-profession": "1901ffbd9bf3b847126b7d0c02464d88c0db081f9d0da50831c9ba8e7b2dc248"
+      },
+      "fields": [],
+      "answers": "5a67b88053e596173b2d0be186cab148755334677fa4b3ac78f18343a6f75a7e",
+      "calculation": "2921a7d31db36f3fb851ed6e5631db6624784eca2cc3d1db01d5d9ff4f8fc009",
+      "focus": null
+    },
+    {
+      "kind": "overlap",
+      "language": "jp",
+      "page": "work",
+      "actualPage": "study",
+      "elements": {
+        ".journey-path": "b46c56323d011654ed8806588c3b1a04c67a231a6b3be7b9003c76bec4ecea0f",
+        ".journey-profession": "1901ffbd9bf3b847126b7d0c02464d88c0db081f9d0da50831c9ba8e7b2dc248"
+      },
+      "fields": [],
+      "answers": "5a67b88053e596173b2d0be186cab148755334677fa4b3ac78f18343a6f75a7e",
+      "calculation": "2921a7d31db36f3fb851ed6e5631db6624784eca2cc3d1db01d5d9ff4f8fc009",
+      "focus": null
+    },
+    {
+      "kind": "overlap",
+      "language": "jp",
+      "page": "plan",
+      "actualPage": "study",
+      "elements": {
+        ".journey-path": "b46c56323d011654ed8806588c3b1a04c67a231a6b3be7b9003c76bec4ecea0f",
+        ".journey-profession": "1901ffbd9bf3b847126b7d0c02464d88c0db081f9d0da50831c9ba8e7b2dc248"
+      },
+      "fields": [],
+      "answers": "5a67b88053e596173b2d0be186cab148755334677fa4b3ac78f18343a6f75a7e",
+      "calculation": "2921a7d31db36f3fb851ed6e5631db6624784eca2cc3d1db01d5d9ff4f8fc009",
+      "focus": null
+    },
+    {
+      "kind": "college",
+      "language": "jp",
+      "page": "study",
+      "actualPage": "school",
+      "elements": {
+        ".journey-path": "8c75a5d6e30285e6c45725200f2730ba3cbade94bce272e872775694c382eff4",
+        ".journey-profession": "1901ffbd9bf3b847126b7d0c02464d88c0db081f9d0da50831c9ba8e7b2dc248"
+      },
+      "fields": [],
+      "answers": "435029635ee567a1a8c04369ef758b48e27bab0db39537c72c4fdca5619de2c1",
+      "calculation": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "focus": null
+    },
+    {
+      "kind": "college",
+      "language": "jp",
+      "page": "work",
+      "actualPage": "school",
+      "elements": {
+        ".journey-path": "8c75a5d6e30285e6c45725200f2730ba3cbade94bce272e872775694c382eff4",
+        ".journey-profession": "1901ffbd9bf3b847126b7d0c02464d88c0db081f9d0da50831c9ba8e7b2dc248"
+      },
+      "fields": [],
+      "answers": "435029635ee567a1a8c04369ef758b48e27bab0db39537c72c4fdca5619de2c1",
+      "calculation": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "focus": null
+    },
+    {
+      "kind": "college",
+      "language": "jp",
+      "page": "plan",
+      "actualPage": "school",
+      "elements": {
+        ".journey-path": "8c75a5d6e30285e6c45725200f2730ba3cbade94bce272e872775694c382eff4",
+        ".journey-profession": "1901ffbd9bf3b847126b7d0c02464d88c0db081f9d0da50831c9ba8e7b2dc248"
+      },
+      "fields": [],
+      "answers": "435029635ee567a1a8c04369ef758b48e27bab0db39537c72c4fdca5619de2c1",
+      "calculation": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "focus": null
+    },
+    {
+      "kind": "university",
+      "language": "jp",
+      "page": "study",
+      "elements": {
+        ".journey-path": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        ".journey-profession": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+      },
+      "fields": [],
+      "answers": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "calculation": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "focus": null
+    },
+    {
+      "kind": "university",
+      "language": "jp",
+      "page": "work",
+      "elements": {
+        ".journey-path": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        ".journey-profession": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+      },
+      "fields": [],
+      "answers": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "calculation": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "focus": null
+    },
+    {
+      "kind": "university",
+      "language": "jp",
+      "page": "plan",
+      "elements": {
+        ".journey-path": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        ".journey-profession": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+      },
+      "fields": [],
+      "answers": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "calculation": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "focus": null
+    },
+    {
+      "kind": "legacy",
+      "language": "jp",
+      "page": "study",
+      "actualPage": "study",
+      "elements": {
+        ".journey-path": "48e5e3b462e69a3a253d28a58dea1ec557269a2e206dbd8bd1b2a5d90ca5dc76",
+        ".journey-profession": "1901ffbd9bf3b847126b7d0c02464d88c0db081f9d0da50831c9ba8e7b2dc248",
+        ".journey-work-home": "91012910c5cfed460b02ab0b6ea1a3c192795dd08abec57eadfbe69c3b84c773",
+        ".continuation-costs > .journey-home": "c41b0c9fb1176fd574f90b83d6a38868fb9d73faed59298a50c776e0fdf509c5"
+      },
+      "fields": [
+        {
+          "key": "second.city",
+          "tag": "select",
+          "type": "select-one",
+          "value": "",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "second.housing",
+          "tag": "select",
+          "type": "select-one",
+          "value": "dorm",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "second.moving",
+          "tag": "input",
+          "type": "number",
+          "value": "20000",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "second.setup",
+          "tag": "input",
+          "type": "number",
+          "value": "80000",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.city",
+          "tag": "select",
+          "type": "select-one",
+          "value": "",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.housing",
+          "tag": "select",
+          "type": "select-one",
+          "value": "apartment",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.start",
+          "tag": "input",
+          "type": "month",
+          "value": "2031-07",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.months",
+          "tag": "select",
+          "type": "select-one",
+          "value": "6",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.rent",
+          "tag": "input",
+          "type": "number",
+          "value": "70000",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.living",
+          "tag": "input",
+          "type": "number",
+          "value": "60000",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.moving",
+          "tag": "input",
+          "type": "number",
+          "value": "40000",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.setup",
+          "tag": "input",
+          "type": "number",
+          "value": "200000",
+          "disabled": false,
+          "invalid": "false"
+        }
+      ],
+      "answers": "771f86844a1663aa56f91dcc1e363474574c90bdd36985f2b0547471147287c7",
+      "calculation": "c045eb48ec08c3e2fcc5038b066684722d18f7e68d4e80c54d2bcbe0a2f727bf",
+      "focus": null
+    },
+    {
+      "kind": "legacy",
+      "language": "jp",
+      "page": "work",
+      "actualPage": "study",
+      "elements": {
+        ".journey-path": "48e5e3b462e69a3a253d28a58dea1ec557269a2e206dbd8bd1b2a5d90ca5dc76",
+        ".journey-profession": "1901ffbd9bf3b847126b7d0c02464d88c0db081f9d0da50831c9ba8e7b2dc248",
+        ".journey-work-home": "91012910c5cfed460b02ab0b6ea1a3c192795dd08abec57eadfbe69c3b84c773",
+        ".continuation-costs > .journey-home": "c41b0c9fb1176fd574f90b83d6a38868fb9d73faed59298a50c776e0fdf509c5"
+      },
+      "fields": [
+        {
+          "key": "second.city",
+          "tag": "select",
+          "type": "select-one",
+          "value": "",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "second.housing",
+          "tag": "select",
+          "type": "select-one",
+          "value": "dorm",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "second.moving",
+          "tag": "input",
+          "type": "number",
+          "value": "20000",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "second.setup",
+          "tag": "input",
+          "type": "number",
+          "value": "80000",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.city",
+          "tag": "select",
+          "type": "select-one",
+          "value": "",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.housing",
+          "tag": "select",
+          "type": "select-one",
+          "value": "apartment",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.start",
+          "tag": "input",
+          "type": "month",
+          "value": "2031-07",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.months",
+          "tag": "select",
+          "type": "select-one",
+          "value": "6",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.rent",
+          "tag": "input",
+          "type": "number",
+          "value": "70000",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.living",
+          "tag": "input",
+          "type": "number",
+          "value": "60000",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.moving",
+          "tag": "input",
+          "type": "number",
+          "value": "40000",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.setup",
+          "tag": "input",
+          "type": "number",
+          "value": "200000",
+          "disabled": false,
+          "invalid": "false"
+        }
+      ],
+      "answers": "771f86844a1663aa56f91dcc1e363474574c90bdd36985f2b0547471147287c7",
+      "calculation": "c045eb48ec08c3e2fcc5038b066684722d18f7e68d4e80c54d2bcbe0a2f727bf",
+      "focus": null
+    },
+    {
+      "kind": "legacy",
+      "language": "jp",
+      "page": "plan",
+      "actualPage": "plan",
+      "elements": {
+        ".journey-path": "7924bc21835a7a33d2a2b9aa50f53c3cf2748557f1c661423ebcf479df1ef0e5",
+        ".journey-profession": "1901ffbd9bf3b847126b7d0c02464d88c0db081f9d0da50831c9ba8e7b2dc248",
+        ".journey-work-home": "91012910c5cfed460b02ab0b6ea1a3c192795dd08abec57eadfbe69c3b84c773",
+        ".continuation-costs > .journey-home": "c41b0c9fb1176fd574f90b83d6a38868fb9d73faed59298a50c776e0fdf509c5"
+      },
+      "fields": [
+        {
+          "key": "second.city",
+          "tag": "select",
+          "type": "select-one",
+          "value": "",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "second.housing",
+          "tag": "select",
+          "type": "select-one",
+          "value": "dorm",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "second.moving",
+          "tag": "input",
+          "type": "number",
+          "value": "20000",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "second.setup",
+          "tag": "input",
+          "type": "number",
+          "value": "80000",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.city",
+          "tag": "select",
+          "type": "select-one",
+          "value": "",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.housing",
+          "tag": "select",
+          "type": "select-one",
+          "value": "apartment",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.start",
+          "tag": "input",
+          "type": "month",
+          "value": "2031-07",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.months",
+          "tag": "select",
+          "type": "select-one",
+          "value": "6",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.rent",
+          "tag": "input",
+          "type": "number",
+          "value": "70000",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.living",
+          "tag": "input",
+          "type": "number",
+          "value": "60000",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.moving",
+          "tag": "input",
+          "type": "number",
+          "value": "40000",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.setup",
+          "tag": "input",
+          "type": "number",
+          "value": "200000",
+          "disabled": false,
+          "invalid": "false"
+        }
+      ],
+      "answers": "771f86844a1663aa56f91dcc1e363474574c90bdd36985f2b0547471147287c7",
+      "calculation": "c045eb48ec08c3e2fcc5038b066684722d18f7e68d4e80c54d2bcbe0a2f727bf",
+      "focus": null
+    },
+    {
+      "kind": "legacy",
+      "language": "jp",
+      "page": "legacy-housing",
+      "actualPage": "housing",
+      "elements": {
+        ".journey-path": "7924bc21835a7a33d2a2b9aa50f53c3cf2748557f1c661423ebcf479df1ef0e5",
+        ".journey-profession": "1901ffbd9bf3b847126b7d0c02464d88c0db081f9d0da50831c9ba8e7b2dc248",
+        ".journey-work-home": "628af456b85499654abb203c7ad7de56c909844eeba1810107f996785f0ea0c5",
+        ".continuation-costs > .journey-home": "c41b0c9fb1176fd574f90b83d6a38868fb9d73faed59298a50c776e0fdf509c5"
+      },
+      "fields": [
+        {
+          "key": "second.city",
+          "tag": "select",
+          "type": "select-one",
+          "value": "",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "second.housing",
+          "tag": "select",
+          "type": "select-one",
+          "value": "dorm",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "second.moving",
+          "tag": "input",
+          "type": "number",
+          "value": "20000",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "second.setup",
+          "tag": "input",
+          "type": "number",
+          "value": "80000",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.city",
+          "tag": "select",
+          "type": "select-one",
+          "value": "",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.housing",
+          "tag": "select",
+          "type": "select-one",
+          "value": "apartment",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.start",
+          "tag": "input",
+          "type": "month",
+          "value": "2031-07",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.months",
+          "tag": "select",
+          "type": "select-one",
+          "value": "6",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.rent",
+          "tag": "input",
+          "type": "number",
+          "value": "70000",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.living",
+          "tag": "input",
+          "type": "number",
+          "value": "60000",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.moving",
+          "tag": "input",
+          "type": "number",
+          "value": "40000",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.setup",
+          "tag": "input",
+          "type": "number",
+          "value": "200000",
+          "disabled": false,
+          "invalid": "false"
+        }
+      ],
+      "answers": "771f86844a1663aa56f91dcc1e363474574c90bdd36985f2b0547471147287c7",
+      "calculation": "c045eb48ec08c3e2fcc5038b066684722d18f7e68d4e80c54d2bcbe0a2f727bf",
+      "focus": null
+    },
+    {
+      "kind": "legacy",
+      "language": "jp",
+      "page": "work.city=Tokyo",
+      "actualPage": "housing",
+      "elements": {
+        ".journey-path": "7924bc21835a7a33d2a2b9aa50f53c3cf2748557f1c661423ebcf479df1ef0e5",
+        ".journey-profession": "1901ffbd9bf3b847126b7d0c02464d88c0db081f9d0da50831c9ba8e7b2dc248",
+        ".journey-work-home": "ff81ccb99d1c82e96cf4e05e142e1eae0f06ef47ee19ae0fe4f7400632f28fbd",
+        ".continuation-costs > .journey-home": "c41b0c9fb1176fd574f90b83d6a38868fb9d73faed59298a50c776e0fdf509c5"
+      },
+      "fields": [
+        {
+          "key": "second.city",
+          "tag": "select",
+          "type": "select-one",
+          "value": "",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "second.housing",
+          "tag": "select",
+          "type": "select-one",
+          "value": "dorm",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "second.moving",
+          "tag": "input",
+          "type": "number",
+          "value": "20000",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "second.setup",
+          "tag": "input",
+          "type": "number",
+          "value": "80000",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.city",
+          "tag": "select",
+          "type": "select-one",
+          "value": "Tokyo",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.housing",
+          "tag": "select",
+          "type": "select-one",
+          "value": "apartment",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.start",
+          "tag": "input",
+          "type": "month",
+          "value": "2031-07",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.months",
+          "tag": "select",
+          "type": "select-one",
+          "value": "6",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.rent",
+          "tag": "input",
+          "type": "number",
+          "value": "",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.living",
+          "tag": "input",
+          "type": "number",
+          "value": "60000",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.moving",
+          "tag": "input",
+          "type": "number",
+          "value": "",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.setup",
+          "tag": "input",
+          "type": "number",
+          "value": "",
+          "disabled": false,
+          "invalid": "false"
+        }
+      ],
+      "answers": "b55c4760189078dae3cbcfbaf5d6a0b1c7cd600f2b74c8d47188f07f4841db12",
+      "calculation": "0f9914a9358f2c15434e8e46a3811ff75d71c666bb9937976ad7e3002d6fddec",
+      "focus": "work.city"
+    },
+    {
+      "kind": "legacy",
+      "language": "jp",
+      "page": "work.housing=share",
+      "actualPage": "housing",
+      "elements": {
+        ".journey-path": "7924bc21835a7a33d2a2b9aa50f53c3cf2748557f1c661423ebcf479df1ef0e5",
+        ".journey-profession": "1901ffbd9bf3b847126b7d0c02464d88c0db081f9d0da50831c9ba8e7b2dc248",
+        ".journey-work-home": "ff81ccb99d1c82e96cf4e05e142e1eae0f06ef47ee19ae0fe4f7400632f28fbd",
+        ".continuation-costs > .journey-home": "c41b0c9fb1176fd574f90b83d6a38868fb9d73faed59298a50c776e0fdf509c5"
+      },
+      "fields": [
+        {
+          "key": "second.city",
+          "tag": "select",
+          "type": "select-one",
+          "value": "",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "second.housing",
+          "tag": "select",
+          "type": "select-one",
+          "value": "dorm",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "second.moving",
+          "tag": "input",
+          "type": "number",
+          "value": "20000",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "second.setup",
+          "tag": "input",
+          "type": "number",
+          "value": "80000",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.city",
+          "tag": "select",
+          "type": "select-one",
+          "value": "Tokyo",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.housing",
+          "tag": "select",
+          "type": "select-one",
+          "value": "share",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.start",
+          "tag": "input",
+          "type": "month",
+          "value": "2031-07",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.months",
+          "tag": "select",
+          "type": "select-one",
+          "value": "6",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.rent",
+          "tag": "input",
+          "type": "number",
+          "value": "",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.living",
+          "tag": "input",
+          "type": "number",
+          "value": "60000",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.moving",
+          "tag": "input",
+          "type": "number",
+          "value": "",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.setup",
+          "tag": "input",
+          "type": "number",
+          "value": "",
+          "disabled": false,
+          "invalid": "false"
+        }
+      ],
+      "answers": "59efd285d5a77d7b668ed3d02a4e74179c2366a47098d76d6f514ec9c4934737",
+      "calculation": "5ed36b9f80858197a4de07fe44c9f003238af7a3c1507699ab5fca2b20340ca9",
+      "focus": "work.housing"
+    },
+    {
+      "kind": "legacy",
+      "language": "jp",
+      "page": "work.months=12",
+      "actualPage": "housing",
+      "elements": {
+        ".journey-path": "7924bc21835a7a33d2a2b9aa50f53c3cf2748557f1c661423ebcf479df1ef0e5",
+        ".journey-profession": "1901ffbd9bf3b847126b7d0c02464d88c0db081f9d0da50831c9ba8e7b2dc248",
+        ".journey-work-home": "bd1864c7af9cbfb81103873dd6a3747e33268d053d54a6d58bcb9421280bd0c2",
+        ".continuation-costs > .journey-home": "c41b0c9fb1176fd574f90b83d6a38868fb9d73faed59298a50c776e0fdf509c5"
+      },
+      "fields": [
+        {
+          "key": "second.city",
+          "tag": "select",
+          "type": "select-one",
+          "value": "",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "second.housing",
+          "tag": "select",
+          "type": "select-one",
+          "value": "dorm",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "second.moving",
+          "tag": "input",
+          "type": "number",
+          "value": "20000",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "second.setup",
+          "tag": "input",
+          "type": "number",
+          "value": "80000",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.city",
+          "tag": "select",
+          "type": "select-one",
+          "value": "Tokyo",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.housing",
+          "tag": "select",
+          "type": "select-one",
+          "value": "share",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.start",
+          "tag": "input",
+          "type": "month",
+          "value": "2031-07",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.months",
+          "tag": "select",
+          "type": "select-one",
+          "value": "12",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.rent",
+          "tag": "input",
+          "type": "number",
+          "value": "",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.living",
+          "tag": "input",
+          "type": "number",
+          "value": "60000",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.moving",
+          "tag": "input",
+          "type": "number",
+          "value": "",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.setup",
+          "tag": "input",
+          "type": "number",
+          "value": "",
+          "disabled": false,
+          "invalid": "false"
+        }
+      ],
+      "answers": "c7050710700e9a6c44a6777428bbc60bddd2c2d358839086736dcad6fac5971b",
+      "calculation": "9d637a28b75ba18bd0597bfb91f8fdbdc7bde8ccf7bde0d75b9d92b6ecfdd3b4",
+      "focus": "work.months"
+    },
+    {
+      "kind": "legacy",
+      "language": "jp",
+      "page": "second.city=Osaka",
+      "actualPage": "housing",
+      "elements": {
+        ".journey-path": "7924bc21835a7a33d2a2b9aa50f53c3cf2748557f1c661423ebcf479df1ef0e5",
+        ".journey-profession": "1901ffbd9bf3b847126b7d0c02464d88c0db081f9d0da50831c9ba8e7b2dc248",
+        ".journey-work-home": "bd1864c7af9cbfb81103873dd6a3747e33268d053d54a6d58bcb9421280bd0c2",
+        ".continuation-costs > .journey-home": "c41b0c9fb1176fd574f90b83d6a38868fb9d73faed59298a50c776e0fdf509c5"
+      },
+      "fields": [
+        {
+          "key": "second.city",
+          "tag": "select",
+          "type": "select-one",
+          "value": "Osaka",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "second.housing",
+          "tag": "select",
+          "type": "select-one",
+          "value": "dorm",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "second.moving",
+          "tag": "input",
+          "type": "number",
+          "value": "20000",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "second.setup",
+          "tag": "input",
+          "type": "number",
+          "value": "80000",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.city",
+          "tag": "select",
+          "type": "select-one",
+          "value": "Tokyo",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.housing",
+          "tag": "select",
+          "type": "select-one",
+          "value": "share",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.start",
+          "tag": "input",
+          "type": "month",
+          "value": "2031-07",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.months",
+          "tag": "select",
+          "type": "select-one",
+          "value": "12",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.rent",
+          "tag": "input",
+          "type": "number",
+          "value": "",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.living",
+          "tag": "input",
+          "type": "number",
+          "value": "60000",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.moving",
+          "tag": "input",
+          "type": "number",
+          "value": "",
+          "disabled": false,
+          "invalid": "false"
+        },
+        {
+          "key": "work.setup",
+          "tag": "input",
+          "type": "number",
+          "value": "",
+          "disabled": false,
+          "invalid": "false"
+        }
+      ],
+      "answers": "05eb2dce70e4df02ee68fce3e1f4d8ee298d3423e45068005f13a8f01e3b106e",
+      "calculation": "0029f63e7a3ab5779d958c7d74c6ce9f79a5f20067970e3b56f3a5e44b9e8efb",
+      "focus": "second.city"
+    }
+  ]
+}
