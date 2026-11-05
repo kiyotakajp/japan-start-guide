@@ -142,7 +142,7 @@
                 catalogue.before(study);
                 focused?.focus({ preventScroll: true });
             }
-            for (const el of result.querySelectorAll("[data-flow-at]")) el.classList.toggle("flow-off", !el.dataset.flowAt.split(" ").includes(String(stage)));
+            for (const el of result.querySelectorAll("[data-flow-at]")) if(!el.matches("[data-study-dates-owned],[data-study-course-status-owned]")) el.classList.toggle("flow-off", !el.dataset.flowAt.split(" ").includes(String(stage)));
             ui.update({
                 current: stage, busy: busy(), heading: c.steps[stage],
                 hint: journeyMode ? c.hints[stage] : answers.goal === "study" && stage === 2 ? beginner[language].final
@@ -157,15 +157,10 @@
             root.JSGRouteLanguages.resultCatalogueFor(catalogue)?.fold(c.more);
             const receipt = result.querySelector(".study-quick-receipt");
             root.JSGRouteLanguages.tuitionReceiptFor(receipt)?.fold(c.receipt);
-            let quoteStatus = basic.querySelector(".flow-course-status");
-            if (!quoteStatus) { quoteStatus = node("p", "", "flow-course-status"); receipt.before(quoteStatus); mark(quoteStatus, "1"); }
             const state = controller.state(), school = root.JSGStudyPlan.schools(root.JSGGuideCatalog).find(item => item.id === state.school);
             const kind = school && root.JSGSchoolFees?.quote(school.name, state).status === "available" ? "exact"
                 : school && root.JSGTuitionEstimate?.get(school.name, state.city, state.months).status === "estimate" ? "reference" : "missing";
-            quoteStatus.hidden = !school;
-            quoteStatus.dataset.feeStatus = kind;
-            quoteStatus.textContent = feeCopy[language]?.[kind] || feeCopy.ru[kind];
-            quoteStatus.classList.toggle("flow-off", stage !== 1);
+            studyShell?.courseQuote({visible:Boolean(school),kind,text:feeCopy[language]?.[kind]||feeCopy.ru[kind],off:stage!==1});
             root.JSGJourneyDates?.update(result, controller, language);
             root.JSGJourneySummary?.update(result, language);
             root.JSGJourneySchool?.update(result, controller, language, answers);

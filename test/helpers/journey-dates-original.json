@@ -1,0 +1,371 @@
+{
+  "source": "68c43466da4e591e1e8097c08a2bf900b8ccae32",
+  "sourceHashes": {
+    "assets/js/journey-dates.js": "faa2e582b0a0c639d84ea3e5597d236d7d5d25458861cc9b2a3c50bb258d36bf",
+    "frontend/route/StudyPlanShell.tsx": "69df6f3d99c051a6e6ea55f9033ce4d0773766f8170a32b8d713b79cda6a16de",
+    "frontend/route/study-plan-shell-binding.tsx": "98e9b3d666aab7941270b5b01d01bc8bcc12f5ed3572d5eead9a0eee790b0334",
+    "assets/js/journey-next.js": "d86efca8d647d94ed36969357e63982c83d7ed58d3f7c9e5ecf2e10a5d4641f8"
+  },
+  "cases": [
+    {
+      "kind": "language",
+      "language": "ru",
+      "cardHash": "31adc371093e0163c7673458d3b1f77050127e00d8172aee77a6b00635d7ae09",
+      "cardExists": true,
+      "cardVisible": true,
+      "page": "dates",
+      "fields": {
+        "study-school": "language-5",
+        "study-city": "Kyoto",
+        "study-months": "12",
+        "study-start": "2028-04"
+      },
+      "hint": "Укажи срок и начало обучения. Без дат общий календарь останется предварительным."
+    },
+    {
+      "kind": "isi-nagano",
+      "language": "ru",
+      "cardHash": "77c01756dd757ae3e2df280905d651b1a3c8564d23c2a393a51d0476f77bf867",
+      "cardExists": true,
+      "cardVisible": true,
+      "page": "dates",
+      "fields": {
+        "study-school": "language-0",
+        "study-city": "Nagano",
+        "study-months": "12",
+        "study-start": "2028-04"
+      },
+      "hint": "Укажи срок и начало обучения. Без дат общий календарь останется предварительным."
+    },
+    {
+      "kind": "missing-quote",
+      "language": "ru",
+      "cardHash": "14adf3176e8de73de21aa8ace040960011050f63ff886374250c9c2db814a134",
+      "cardExists": true,
+      "cardVisible": true,
+      "page": "dates",
+      "fields": {
+        "study-school": "language-1",
+        "study-city": "Kyoto",
+        "study-months": "24",
+        "study-start": "2028-04"
+      },
+      "hint": "Укажи срок и начало обучения. Без дат общий календарь останется предварительным."
+    },
+    {
+      "kind": "undated",
+      "language": "ru",
+      "cardHash": "31adc371093e0163c7673458d3b1f77050127e00d8172aee77a6b00635d7ae09",
+      "cardExists": true,
+      "cardVisible": true,
+      "page": "dates",
+      "fields": {
+        "study-school": "language-5",
+        "study-city": "Kyoto",
+        "study-months": "12",
+        "study-start": ""
+      },
+      "hint": "Укажи срок и начало обучения. Без дат общий календарь останется предварительным."
+    },
+    {
+      "kind": "hidden-school",
+      "language": "ru",
+      "cardHash": "2b2eb9079e0efa4d80d57b092afc75a10f155fecef5c9cd2c9cdfa481e3169c8",
+      "cardExists": true,
+      "cardVisible": false,
+      "page": "school",
+      "fields": {
+        "study-school": "language-5",
+        "study-city": "Kyoto",
+        "study-months": "12",
+        "study-start": "2028-04"
+      },
+      "hint": "Выбери первый учебный этап своего пути. От этого зависят сроки и дальнейшие шаги."
+    },
+    {
+      "kind": "unconfirmed",
+      "language": "ru",
+      "cardHash": "4c25a433da88c93f0ce97ddaee8ff2ed7ae2b1360e70896affac0f99c5d4a638",
+      "cardExists": true,
+      "cardVisible": false,
+      "page": "school",
+      "fields": {
+        "study-school": "language-5",
+        "study-city": "Kyoto",
+        "study-months": "12",
+        "study-start": "2028-04"
+      },
+      "hint": "Выбери первый учебный этап своего пути. От этого зависят сроки и дальнейшие шаги."
+    },
+    {
+      "kind": "college",
+      "language": "ru",
+      "cardHash": "35e7b76b2318824839a58cc9ec394ecfb5df448c7c85da9ffaac884b0838fbc0",
+      "cardExists": true,
+      "cardVisible": false,
+      "page": "school",
+      "fields": {
+        "study-school": "",
+        "study-city": "Kyoto",
+        "study-months": "24",
+        "study-start": "2028-04"
+      },
+      "hint": "Выбери первый учебный этап своего пути. От этого зависят сроки и дальнейшие шаги."
+    },
+    {
+      "kind": "university",
+      "language": "ru",
+      "cardHash": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "cardExists": false,
+      "cardVisible": false,
+      "page": null,
+      "fields": {
+        "study-school": null,
+        "study-city": null,
+        "study-months": null,
+        "study-start": null
+      },
+      "hint": ""
+    },
+    {
+      "kind": "language",
+      "language": "en",
+      "cardHash": "281ac9899980cd1eaa04e1558cab4d4ef49d4ca819fae62a44f181be28bf95c1",
+      "cardExists": true,
+      "cardVisible": true,
+      "page": "dates",
+      "fields": {
+        "study-school": "language-5",
+        "study-city": "Kyoto",
+        "study-months": "12",
+        "study-start": "2028-04"
+      },
+      "hint": "Choose the duration and start of study. Without dates, the overall calendar remains preliminary."
+    },
+    {
+      "kind": "isi-nagano",
+      "language": "en",
+      "cardHash": "6deb349b92e502419ed41a977e7583e53b46d8a430e1e06e00d63857523162a2",
+      "cardExists": true,
+      "cardVisible": true,
+      "page": "dates",
+      "fields": {
+        "study-school": "language-0",
+        "study-city": "Nagano",
+        "study-months": "12",
+        "study-start": "2028-04"
+      },
+      "hint": "Choose the duration and start of study. Without dates, the overall calendar remains preliminary."
+    },
+    {
+      "kind": "missing-quote",
+      "language": "en",
+      "cardHash": "9980b3f1f2dfd58df6bd606298ff7e819ba9bff2c37a6205c936889eca8b702c",
+      "cardExists": true,
+      "cardVisible": true,
+      "page": "dates",
+      "fields": {
+        "study-school": "language-1",
+        "study-city": "Kyoto",
+        "study-months": "24",
+        "study-start": "2028-04"
+      },
+      "hint": "Choose the duration and start of study. Without dates, the overall calendar remains preliminary."
+    },
+    {
+      "kind": "undated",
+      "language": "en",
+      "cardHash": "281ac9899980cd1eaa04e1558cab4d4ef49d4ca819fae62a44f181be28bf95c1",
+      "cardExists": true,
+      "cardVisible": true,
+      "page": "dates",
+      "fields": {
+        "study-school": "language-5",
+        "study-city": "Kyoto",
+        "study-months": "12",
+        "study-start": ""
+      },
+      "hint": "Choose the duration and start of study. Without dates, the overall calendar remains preliminary."
+    },
+    {
+      "kind": "hidden-school",
+      "language": "en",
+      "cardHash": "101ebc63b62b7b5c010f2640c2fe5d5b1d9fe51526fb63c312563945d64c5f0d",
+      "cardExists": true,
+      "cardVisible": false,
+      "page": "school",
+      "fields": {
+        "study-school": "language-5",
+        "study-city": "Kyoto",
+        "study-months": "12",
+        "study-start": "2028-04"
+      },
+      "hint": "Choose the first study stage of your journey. It shapes your dates and next steps."
+    },
+    {
+      "kind": "unconfirmed",
+      "language": "en",
+      "cardHash": "456f89eab8d2fc6ddfbc7c9bad335867d905fa09bb340c5e7c863c93177fad77",
+      "cardExists": true,
+      "cardVisible": false,
+      "page": "school",
+      "fields": {
+        "study-school": "language-5",
+        "study-city": "Kyoto",
+        "study-months": "12",
+        "study-start": "2028-04"
+      },
+      "hint": "Choose the first study stage of your journey. It shapes your dates and next steps."
+    },
+    {
+      "kind": "college",
+      "language": "en",
+      "cardHash": "c27401f42e86783f295ad47f4593af2004103d0a8ff6c9e221b9de74d5510a73",
+      "cardExists": true,
+      "cardVisible": false,
+      "page": "school",
+      "fields": {
+        "study-school": "",
+        "study-city": "Kyoto",
+        "study-months": "24",
+        "study-start": "2028-04"
+      },
+      "hint": "Choose the first study stage of your journey. It shapes your dates and next steps."
+    },
+    {
+      "kind": "university",
+      "language": "en",
+      "cardHash": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "cardExists": false,
+      "cardVisible": false,
+      "page": null,
+      "fields": {
+        "study-school": null,
+        "study-city": null,
+        "study-months": null,
+        "study-start": null
+      },
+      "hint": ""
+    },
+    {
+      "kind": "language",
+      "language": "jp",
+      "cardHash": "3288f4848fc4c5d30e952101ec311cbff1f3cb85b63d2bff445c8c58ae0b78d4",
+      "cardExists": true,
+      "cardVisible": true,
+      "page": "dates",
+      "fields": {
+        "study-school": "language-5",
+        "study-city": "Kyoto",
+        "study-months": "12",
+        "study-start": "2028-04"
+      },
+      "hint": "学習期間と開始月を選択してください。日程未定の場合、全体のカレンダーは仮のものです。"
+    },
+    {
+      "kind": "isi-nagano",
+      "language": "jp",
+      "cardHash": "66045f4ffab1d8afe0e083074f1db780e5efbdc55e30d77bb60a5ba6a5809bcc",
+      "cardExists": true,
+      "cardVisible": true,
+      "page": "dates",
+      "fields": {
+        "study-school": "language-0",
+        "study-city": "Nagano",
+        "study-months": "12",
+        "study-start": "2028-04"
+      },
+      "hint": "学習期間と開始月を選択してください。日程未定の場合、全体のカレンダーは仮のものです。"
+    },
+    {
+      "kind": "missing-quote",
+      "language": "jp",
+      "cardHash": "e77dcd3b019d74aad5abce255139b2ffbf99a6d3c6f492c9e849109c6755409d",
+      "cardExists": true,
+      "cardVisible": true,
+      "page": "dates",
+      "fields": {
+        "study-school": "language-1",
+        "study-city": "Kyoto",
+        "study-months": "24",
+        "study-start": "2028-04"
+      },
+      "hint": "学習期間と開始月を選択してください。日程未定の場合、全体のカレンダーは仮のものです。"
+    },
+    {
+      "kind": "undated",
+      "language": "jp",
+      "cardHash": "3288f4848fc4c5d30e952101ec311cbff1f3cb85b63d2bff445c8c58ae0b78d4",
+      "cardExists": true,
+      "cardVisible": true,
+      "page": "dates",
+      "fields": {
+        "study-school": "language-5",
+        "study-city": "Kyoto",
+        "study-months": "12",
+        "study-start": ""
+      },
+      "hint": "学習期間と開始月を選択してください。日程未定の場合、全体のカレンダーは仮のものです。"
+    },
+    {
+      "kind": "hidden-school",
+      "language": "jp",
+      "cardHash": "3586668e6116840bdcde98192738384817d3a27a1c0baab711474dbe6f5dc838",
+      "cardExists": true,
+      "cardVisible": false,
+      "page": "school",
+      "fields": {
+        "study-school": "language-5",
+        "study-city": "Kyoto",
+        "study-months": "12",
+        "study-start": "2028-04"
+      },
+      "hint": "最初の留学先を選びましょう。日程と次のステップにつながります。"
+    },
+    {
+      "kind": "unconfirmed",
+      "language": "jp",
+      "cardHash": "62c9208de5022303964c1712a32cb5af301f0d7ce685ee6c75a5420a97814094",
+      "cardExists": true,
+      "cardVisible": false,
+      "page": "school",
+      "fields": {
+        "study-school": "language-5",
+        "study-city": "Kyoto",
+        "study-months": "12",
+        "study-start": "2028-04"
+      },
+      "hint": "最初の留学先を選びましょう。日程と次のステップにつながります。"
+    },
+    {
+      "kind": "college",
+      "language": "jp",
+      "cardHash": "42bf43a56e66121cf37e4227b190e91394c9da3535443712078bb45fcb7ec0ae",
+      "cardExists": true,
+      "cardVisible": false,
+      "page": "school",
+      "fields": {
+        "study-school": "",
+        "study-city": "Kyoto",
+        "study-months": "24",
+        "study-start": "2028-04"
+      },
+      "hint": "最初の留学先を選びましょう。日程と次のステップにつながります。"
+    },
+    {
+      "kind": "university",
+      "language": "jp",
+      "cardHash": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "cardExists": false,
+      "cardVisible": false,
+      "page": null,
+      "fields": {
+        "study-school": null,
+        "study-city": null,
+        "study-months": null,
+        "study-start": null
+      },
+      "hint": ""
+    }
+  ]
+}

@@ -13,6 +13,8 @@ export const gzipBudgets = { home: 112_000, services: 108_000, guide: 300_000, m
 // Below the replaced classic boot chain: 478,087 raw / 145,029 gzip bytes, measured before migration.
 export const rawBudgets = { travel: 478_000 };
 export const islandBudgets = {
+  // The strict dates projection stays below the replaced classic script footprint.
+  journeyDates: { file: 'assets/journey-dates-compat.js', bytes: 4_350, gzip: 1_891 },
   travelCurrency: { file: 'assets/travel-view.js', bytes: 260_000, gzip: 85_000 },
   travelPanels: { file: 'assets/travel-panels.js', bytes: 15_000, gzip: 5_000 },
   // Compatibility view only; production folds it into the unchanged travel graph ceiling.

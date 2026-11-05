@@ -42,7 +42,7 @@ test('school photo changes preserve self-only image hosting and direct programme
   assert.ok(html.indexOf('school-media.js')<html.indexOf('journey-dates.js'));
   const server=await read('server/app.js');
   assert.match(server,/imgSrc: \["'self'", "data:", "https:\/\/unpkg.com", "https:\/\/\*\.tile.openstreetmap.org", "https:\/\/i.ytimg.com"\]/);
-  const design=await read('assets/js/journey-dates.js');
+  const design=await read('frontend/route/journey-dates-entry.ts');
   assert.doesNotMatch(design,/cityArt|images\/travel\//);
   assert.match(design,/tuitionReceiptFor\(receipt\)\?\.dates\(/);
   assert.doesNotMatch(design,/body\.querySelectorAll|receipt\.childNodes/);

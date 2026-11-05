@@ -1,5 +1,7 @@
 import { createPortal } from 'react-dom';
 import { useRef } from 'react';
+import {StudyDatesCard,StudyCourseQuote} from './StudyDatesCard';
+import type {StudyDatesTargets,DatesCardData,CourseQuoteData} from './StudyDatesCard';
 import { z } from 'zod';
 
 const text = z.string();
@@ -28,9 +30,10 @@ function Residence({ data }: { data: NonNullable<StudyPlanShellData['residence']
   return <>{data.label}<select id="study-residenceCity" name="residenceCity" defaultValue={first.current}><option value="">{data.follow}</option>{data.options.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}</select></>;
 }
 /** React owns only these portal contents. Native form/layout hosts remain movable. */
-export function StudyPlanShell({ data, slots, view, basic, linkLabel, onPrint }: { data: StudyPlanShellData; slots: StudyPlanSlots; view: StudyPlanView; basic: string; linkLabel: string; onPrint: () => void }) {
+export function StudyPlanShell({ data, slots, view, basic, linkLabel, onPrint, datesTargets, dates, quote }: { data: StudyPlanShellData; slots: StudyPlanSlots; view: StudyPlanView; basic: string; linkLabel: string; onPrint: () => void; datesTargets:StudyDatesTargets;dates:DatesCardData|null;quote:CourseQuoteData|null }) {
   const c = data.copy;
   return <>
+    {dates?<StudyDatesCard targets={datesTargets} value={dates} quote={quote}/>:quote&&<StudyCourseQuote targets={datesTargets} value={quote}/>}
     {createPortal(<><span className="route-result-kicker">04 · {view.chosen ? c.selected : c.school}</span><h3>{c.title}</h3><p>{c.intro}</p></>, slots.header, 'header')}
     {createPortal(basic, slots.basic, 'basic')}{createPortal(c.expenses, slots.expenses, 'expenses')}
     {createPortal(<Housing data={data} />, slots.housing, 'housing')}

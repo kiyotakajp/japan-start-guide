@@ -26,6 +26,7 @@ function fixture(language: Language = 'en') {
       calls.push('shell'); assert.equal(host, container); contexts.push(packet);
       return { section, form, receipt: d.createElement('div'), calendar: d.createElement('section'), housingHost: d.createElement('div'), active: () => true,
         onRetire: () => () => {}, placeHousing: () => { calls.push('placeHousing'); return true; }, update: () => true, basicTitle: () => true,
+        dates: () => true, courseQuote: () => true,
         schoolLink: value => { calls.push('link'); contexts.push(value); return true; },
       };
     },
