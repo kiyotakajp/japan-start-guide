@@ -188,6 +188,7 @@ function render(host: Element, content: React.ReactNode) {
 }
 export function unmount(host: Element | null) {
   if (!host) return;
+  retireWorkExplorerHost(host);
   rootCleanup.get(host)?.(); rootCleanup.delete(host);
   roots.get(host)?.unmount(); roots.delete(host);
 }
@@ -702,6 +703,8 @@ import { workGuideFor } from './work-guide-binding';
 import {WorkGuideEntry} from '../work/WorkGuideEntry';
 import type {WorkGuideEntryData} from '../work/WorkGuideEntry';
 export function mountWorkGuideEntry(host:HTMLElement,data:WorkGuideEntryData){render(host,<WorkGuideEntry data={data}/>);}
+import {retireWorkExplorerHost} from '../work/explorer-append-owner';
+export {appendWorkExplorer,retireWorkExplorerAppends} from '../work/explorer-append-owner';
 export function workGuideSearchCity(host: HTMLElement | null, text: string) { return host ? workGuideFor(host)?.searchCity(text) ?? false : false; }
 export function mountWorkGuide(container: HTMLElement, value: unknown, onChange: (value: WorkGuidePatch) => void, busy: () => boolean, parent?: HTMLElement) {
   const data = workGuideSchema.parse(value);

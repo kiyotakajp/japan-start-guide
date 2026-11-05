@@ -15,6 +15,7 @@ export const rawBudgets = { travel: 478_000 };
 export const islandBudgets = {
   // Full replaced native work-guide facade: copy/model only, one borrowed view.
   workGuide: { file: 'assets/work-guide-compat.js', bytes: 39_272, gzip: 14_430 },
+  workExplorer: { file: 'assets/work-explorer-compat.js', bytes: 33_916, gzip: 13_266 },
   // Frozen original account-sync source; the notice borrows the page renderer.
   accountSync: { file: 'assets/account-sync-compat.js', bytes: 5_317, gzip: 2_023 },
   // Exact replaced native trip planner footprint at ecf0703; no extra renderer.

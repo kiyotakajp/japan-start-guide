@@ -20,7 +20,8 @@ test('readiness keeps its URL, frozen public signatures, single model and native
 });
 test('independent 4476 native model cases, 30 full UI frames and whole original test remain frozen',async()=>{
   const raw=await read('test/helpers/work-readiness-original.json');assert.equal(hash(raw),'c6f4df1b6faa78f3334ac60bda9a22a6a2642b69c577d48bb6c283b060227197');const proof=JSON.parse(raw);assert.equal(proof.models.length,4476);assert.equal(proof.frames.length,30);assert.equal(hash(await read('test/work-readiness.test.js')),proof.sources['test/work-readiness.test.js']);
-  assert.equal(hash(await read('assets/js/work-explorer.js')),proof.sources['assets/js/work-explorer.js']);
+  assert.equal(hash(await read('test/helpers/work-explorer-native-source.txt')),proof.sources['assets/js/work-explorer.js']);
+  assert.equal(hash(await read('test/helpers/work-explorer-native.json')),'eff0961ea000210be8186d59a1e04db9a90e3d22612b1425a7ea6d619cc294f0');
   // The guide URL is now generated. Keep the exact original source frozen and
   // replay its complete model/UI contracts; never replace the old hashes.
   assert.equal(hash(await read('test/helpers/work-guide-native-source.txt')),proof.sources['assets/js/work-guide.js']);
