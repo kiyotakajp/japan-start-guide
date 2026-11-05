@@ -1,0 +1,1341 @@
+{
+  "source": "f49bae4e81980945a6ab9ef5503e4a79e7b48982",
+  "sources": {
+    "assets/js/route-affordability.js": "99f96380c5187c04482c8292e2d4c05ad22f9ed9122105105a4314730fa262db",
+    "test/route-affordability.test.js": "fdd37211f7b596a3666ebbd9c97008ae991c11c5236b8ffe61b46b97d13aabfb"
+  },
+  "models": [
+    {
+      "index": 0,
+      "input": null,
+      "result": "c57b2a86e66f36e3fc1a56d086994a06fd1aaae0756d1637d140b9f4e2177f51"
+    },
+    {
+      "index": 1,
+      "input": {
+        "school": "language-0",
+        "confirmed": false,
+        "city": "Tokyo",
+        "months": 12,
+        "start": "2028-04",
+        "housing": "apartment",
+        "tuition": 2000000,
+        "feeMode": "manual",
+        "rent": 100000,
+        "living": 64000,
+        "flight": 100000,
+        "setup": 200000,
+        "funds": 1000000,
+        "reserve": 15,
+        "budgetOptions": {
+          "extras": 0,
+          "startupMonths": 3
+        }
+      },
+      "result": "c57b2a86e66f36e3fc1a56d086994a06fd1aaae0756d1637d140b9f4e2177f51"
+    },
+    {
+      "index": 2,
+      "input": {
+        "school": "missing",
+        "confirmed": true,
+        "city": "Tokyo",
+        "months": 12,
+        "start": "2028-04",
+        "housing": "apartment",
+        "tuition": 2000000,
+        "feeMode": "manual",
+        "rent": 100000,
+        "living": 64000,
+        "flight": 100000,
+        "setup": 200000,
+        "funds": 1000000,
+        "reserve": 15,
+        "budgetOptions": {
+          "extras": 0,
+          "startupMonths": 3
+        }
+      },
+      "result": "c57b2a86e66f36e3fc1a56d086994a06fd1aaae0756d1637d140b9f4e2177f51"
+    },
+    {
+      "index": 3,
+      "input": {
+        "school": "language-0",
+        "confirmed": true,
+        "city": "Tokyo",
+        "months": 12,
+        "start": "2028-04",
+        "housing": "apartment",
+        "tuition": 2000000,
+        "feeMode": "manual",
+        "rent": 100000,
+        "living": 64000,
+        "flight": 100000,
+        "setup": 200000,
+        "funds": 1000000,
+        "reserve": 15,
+        "budgetOptions": {
+          "extras": 0,
+          "startupMonths": 3
+        }
+      },
+      "result": "7545185f7b51b38c73b07c49986488004dbc01b575862c37993d4f9db8faf397"
+    },
+    {
+      "index": 4,
+      "input": {
+        "school": "language-0",
+        "confirmed": true,
+        "city": "Tokyo",
+        "months": 12,
+        "start": "",
+        "housing": "apartment",
+        "tuition": 2000000,
+        "feeMode": "manual",
+        "rent": 100000,
+        "living": 64000,
+        "flight": 100000,
+        "setup": 200000,
+        "funds": 1000000,
+        "reserve": 15,
+        "budgetOptions": {
+          "extras": 0,
+          "startupMonths": 3
+        }
+      },
+      "result": "24c77c560690b8f3744be6ffb6fcef5d54a8bc25b0ce8e8c199d46d36c9fcfd2"
+    },
+    {
+      "index": 5,
+      "input": {
+        "school": "language-0",
+        "confirmed": true,
+        "city": "Tokyo",
+        "months": 12,
+        "start": "2028-04",
+        "housing": "apartment",
+        "tuition": 2000000,
+        "feeMode": "manual",
+        "rent": 100000,
+        "living": 64000,
+        "flight": 100000,
+        "setup": 200000,
+        "funds": null,
+        "reserve": 15,
+        "budgetOptions": {
+          "extras": 0,
+          "startupMonths": 3
+        }
+      },
+      "result": "a659e6c06188707fd6a2440a9150dc6bb889abf5c121b74939f060fe83175f2c"
+    },
+    {
+      "index": 6,
+      "input": {
+        "school": "language-0",
+        "confirmed": true,
+        "city": "Tokyo",
+        "months": 12,
+        "start": "2028-04",
+        "housing": "apartment",
+        "tuition": 2000000,
+        "feeMode": "manual",
+        "rent": 100000,
+        "living": 64000,
+        "flight": null,
+        "setup": 200000,
+        "funds": 1000000,
+        "reserve": 15,
+        "budgetOptions": {
+          "extras": 0,
+          "startupMonths": 3
+        }
+      },
+      "result": "e00540c92f1a6a4aef6300538b77ffc9d0af75e088bf75403b5af2cab8345445"
+    },
+    {
+      "index": 7,
+      "input": {
+        "school": "language-0",
+        "confirmed": true,
+        "city": "Tokyo",
+        "months": 12,
+        "start": "2028-04",
+        "housing": "apartment",
+        "tuition": 2000000,
+        "feeMode": "manual",
+        "rent": 100000,
+        "living": 64000,
+        "flight": 100000,
+        "setup": 200000,
+        "funds": 99999999,
+        "reserve": 15,
+        "budgetOptions": {
+          "extras": 0,
+          "startupMonths": 3
+        }
+      },
+      "result": "f9852f41571cc5b6873ea9fcb790ebfeda9f77ab70fa6309d68a600dd8fcc81a"
+    },
+    {
+      "index": 8,
+      "input": {
+        "school": "language-0",
+        "confirmed": true,
+        "city": "Tokyo",
+        "months": 12,
+        "start": "2025-01",
+        "housing": "apartment",
+        "tuition": 2000000,
+        "feeMode": "manual",
+        "rent": 100000,
+        "living": 64000,
+        "flight": 100000,
+        "setup": 200000,
+        "funds": 1000000,
+        "reserve": 15,
+        "budgetOptions": {
+          "extras": 0,
+          "startupMonths": 3
+        }
+      },
+      "result": "d8146db788d11031c25f81235f65a41f282a6701231593b9a9d941ff72b4bbbb"
+    },
+    {
+      "index": 9,
+      "input": {
+        "school": "language-0",
+        "confirmed": true,
+        "city": "Tokyo",
+        "months": 12,
+        "start": "2028-04",
+        "housing": "apartment",
+        "tuition": 2000000,
+        "feeMode": "manual",
+        "rent": null,
+        "living": 64000,
+        "flight": 100000,
+        "setup": 200000,
+        "funds": 1000000,
+        "reserve": 15,
+        "budgetOptions": {
+          "extras": 0,
+          "startupMonths": 3
+        }
+      },
+      "result": "f24ab2c81818f9b9e63f7a5eb2a0a30a8cf6a6da259eaa895f2c4b99fde8a79d"
+    },
+    {
+      "index": 10,
+      "input": {
+        "school": "language-0",
+        "confirmed": true,
+        "city": "Tokyo",
+        "months": 36,
+        "start": "2028-04",
+        "housing": "apartment",
+        "tuition": null,
+        "feeMode": "official",
+        "rent": 100000,
+        "living": 64000,
+        "flight": 100000,
+        "setup": 200000,
+        "funds": 1000000,
+        "reserve": 15,
+        "budgetOptions": {
+          "extras": 0,
+          "startupMonths": 3
+        }
+      },
+      "result": "c57b2a86e66f36e3fc1a56d086994a06fd1aaae0756d1637d140b9f4e2177f51"
+    },
+    {
+      "index": 11,
+      "input": {
+        "school": "language-0",
+        "confirmed": true,
+        "city": "Tokyo",
+        "months": 12,
+        "start": "2028-04",
+        "housing": "dorm",
+        "tuition": 2000000,
+        "feeMode": "manual",
+        "rent": 1000,
+        "living": 64000,
+        "flight": 100000,
+        "setup": 200000,
+        "funds": 1000000,
+        "reserve": 15,
+        "budgetOptions": {
+          "extras": 0,
+          "startupMonths": 3
+        }
+      },
+      "result": "023cb102bde17067c6e4af7af7eee44514963bcb1bd193025ce3887344fa0ffc"
+    },
+    {
+      "index": 12,
+      "input": {
+        "school": "language-0",
+        "confirmed": true,
+        "city": "Tokyo",
+        "months": 12,
+        "start": "2028-04",
+        "housing": "apartment",
+        "tuition": 1,
+        "feeMode": "manual",
+        "rent": 150000,
+        "living": 64000,
+        "flight": 100000,
+        "setup": 200000,
+        "funds": 1000000,
+        "reserve": 15,
+        "budgetOptions": {
+          "extras": 0,
+          "startupMonths": 3
+        }
+      },
+      "result": "2ebf3c0546f329736dc4946e1582ed38c1ee2defbf6d2c0490dbd382f35fd0dc"
+    },
+    {
+      "index": 13,
+      "input": {
+        "school": "language-0",
+        "confirmed": true,
+        "city": "Tokyo",
+        "months": 12,
+        "start": "2028-04",
+        "housing": "apartment",
+        "tuition": 2000000,
+        "feeMode": "manual",
+        "rent": 100000,
+        "living": 64000,
+        "flight": 100000,
+        "setup": 200000,
+        "funds": 1000000,
+        "reserve": 15,
+        "budgetOptions": {
+          "extras": 0,
+          "startupMonths": 3
+        },
+        "continuation": {
+          "enabled": true,
+          "school": "university-0",
+          "transition": 90000
+        }
+      },
+      "result": "97253a52a3f81d704d14c5fd619753dbf88e5b816bff4afd7e0a9abdb7149e94"
+    }
+  ],
+  "frames": [
+    {
+      "language": "ru",
+      "step": "closed",
+      "html": "9091251e99c0665b6652195cd2942341b51489741f25cd83d81919168129d401",
+      "state": "eedcb4078b6befdba15de01531a70118e863d39baf808c1c78db03ec1ba15ec7",
+      "writes": 0,
+      "focus": "body",
+      "expanded": "false",
+      "panelHidden": true,
+      "buttons": [
+        {
+          "class": "afford-toggle",
+          "disabled": false
+        }
+      ]
+    },
+    {
+      "language": "ru",
+      "step": "open",
+      "html": "d19b2d0eaf6dfe646368b51594f39175fb71da1c56187b9b1a6003619d707d53",
+      "state": "eedcb4078b6befdba15de01531a70118e863d39baf808c1c78db03ec1ba15ec7",
+      "writes": 0,
+      "focus": "body",
+      "expanded": "true",
+      "panelHidden": false,
+      "buttons": [
+        {
+          "class": "afford-toggle",
+          "disabled": false
+        },
+        {
+          "class": "btn btn-secondary afford-review",
+          "disabled": false
+        },
+        {
+          "class": "btn btn-secondary afford-review",
+          "disabled": false
+        },
+        {
+          "class": "btn btn-secondary afford-review",
+          "disabled": false
+        }
+      ]
+    },
+    {
+      "language": "ru",
+      "step": "review",
+      "html": "4ee596fe350d5fd85ab7947efd0280c126f5ed190b7eba6ce7ca8d3c5a9b2521",
+      "state": "eedcb4078b6befdba15de01531a70118e863d39baf808c1c78db03ec1ba15ec7",
+      "writes": 0,
+      "focus": "afford-confirm",
+      "expanded": "true",
+      "panelHidden": false,
+      "buttons": [
+        {
+          "class": "afford-toggle",
+          "disabled": false
+        },
+        {
+          "class": "btn btn-secondary afford-review",
+          "disabled": false
+        },
+        {
+          "class": "btn btn-secondary afford-review",
+          "disabled": false
+        },
+        {
+          "class": "btn btn-secondary afford-review",
+          "disabled": false
+        },
+        {
+          "class": "btn btn-primary",
+          "disabled": false
+        },
+        {
+          "class": "btn btn-secondary",
+          "disabled": false
+        }
+      ]
+    },
+    {
+      "language": "ru",
+      "step": "cancel",
+      "html": "d19b2d0eaf6dfe646368b51594f39175fb71da1c56187b9b1a6003619d707d53",
+      "state": "eedcb4078b6befdba15de01531a70118e863d39baf808c1c78db03ec1ba15ec7",
+      "writes": 0,
+      "focus": "btn btn-secondary afford-review",
+      "expanded": "true",
+      "panelHidden": false,
+      "buttons": [
+        {
+          "class": "afford-toggle",
+          "disabled": false
+        },
+        {
+          "class": "btn btn-secondary afford-review",
+          "disabled": false
+        },
+        {
+          "class": "btn btn-secondary afford-review",
+          "disabled": false
+        },
+        {
+          "class": "btn btn-secondary afford-review",
+          "disabled": false
+        }
+      ]
+    },
+    {
+      "language": "ru",
+      "step": "city-review",
+      "html": "9f1e8a39fb987c8676ad366f3cffe171a48491141602a97c7caf0f1f0a2cd5aa",
+      "state": "eedcb4078b6befdba15de01531a70118e863d39baf808c1c78db03ec1ba15ec7",
+      "writes": 0,
+      "focus": "afford-confirm",
+      "expanded": "true",
+      "panelHidden": false,
+      "buttons": [
+        {
+          "class": "afford-toggle",
+          "disabled": false
+        },
+        {
+          "class": "btn btn-secondary afford-review",
+          "disabled": false
+        },
+        {
+          "class": "btn btn-secondary afford-review",
+          "disabled": false
+        },
+        {
+          "class": "btn btn-secondary afford-review",
+          "disabled": false
+        },
+        {
+          "class": "btn btn-primary",
+          "disabled": false
+        },
+        {
+          "class": "btn btn-secondary",
+          "disabled": false
+        }
+      ]
+    },
+    {
+      "language": "ru",
+      "step": "city-cancel",
+      "html": "d19b2d0eaf6dfe646368b51594f39175fb71da1c56187b9b1a6003619d707d53",
+      "state": "eedcb4078b6befdba15de01531a70118e863d39baf808c1c78db03ec1ba15ec7",
+      "writes": 0,
+      "focus": "btn btn-secondary afford-review",
+      "expanded": "true",
+      "panelHidden": false,
+      "buttons": [
+        {
+          "class": "afford-toggle",
+          "disabled": false
+        },
+        {
+          "class": "btn btn-secondary afford-review",
+          "disabled": false
+        },
+        {
+          "class": "btn btn-secondary afford-review",
+          "disabled": false
+        },
+        {
+          "class": "btn btn-secondary afford-review",
+          "disabled": false
+        }
+      ]
+    },
+    {
+      "language": "ru",
+      "step": "stale",
+      "html": "1a5c604f4251850c64c19deeb4bb49e2b4dcd739b5779b0093c8ddf29ef8f80d",
+      "state": "2156dc81d03dd4c3e713d95defa7e73b1485b3064e7e0a63c55aeea79dd5554c",
+      "writes": 0,
+      "focus": "body",
+      "expanded": "true",
+      "panelHidden": false,
+      "buttons": [
+        {
+          "class": "afford-toggle",
+          "disabled": false
+        },
+        {
+          "class": "btn btn-secondary afford-review",
+          "disabled": false
+        },
+        {
+          "class": "btn btn-secondary afford-review",
+          "disabled": false
+        },
+        {
+          "class": "btn btn-secondary afford-review",
+          "disabled": false
+        }
+      ]
+    },
+    {
+      "language": "ru",
+      "step": "restored",
+      "html": "d19b2d0eaf6dfe646368b51594f39175fb71da1c56187b9b1a6003619d707d53",
+      "state": "eedcb4078b6befdba15de01531a70118e863d39baf808c1c78db03ec1ba15ec7",
+      "writes": 0,
+      "focus": "body",
+      "expanded": "true",
+      "panelHidden": false,
+      "buttons": [
+        {
+          "class": "afford-toggle",
+          "disabled": false
+        },
+        {
+          "class": "btn btn-secondary afford-review",
+          "disabled": false
+        },
+        {
+          "class": "btn btn-secondary afford-review",
+          "disabled": false
+        },
+        {
+          "class": "btn btn-secondary afford-review",
+          "disabled": false
+        }
+      ]
+    },
+    {
+      "language": "ru",
+      "step": "applied",
+      "html": "4ee596fe350d5fd85ab7947efd0280c126f5ed190b7eba6ce7ca8d3c5a9b2521",
+      "state": "3e016783e2ef27e255a5ff94ff9507c5b8f2d0257f1af81b28fe6f9ff4f42378",
+      "writes": 1,
+      "focus": "afford-confirm",
+      "expanded": "true",
+      "panelHidden": false,
+      "buttons": [
+        {
+          "class": "afford-toggle",
+          "disabled": false
+        },
+        {
+          "class": "btn btn-secondary afford-review",
+          "disabled": false
+        },
+        {
+          "class": "btn btn-secondary afford-review",
+          "disabled": false
+        },
+        {
+          "class": "btn btn-secondary afford-review",
+          "disabled": false
+        },
+        {
+          "class": "btn btn-primary",
+          "disabled": false
+        },
+        {
+          "class": "btn btn-secondary",
+          "disabled": false
+        }
+      ]
+    },
+    {
+      "language": "ru",
+      "step": "updated",
+      "html": "b4ee5bdf3bf8de0365060bda50540527806ae054608e55eba71c9415115dc981",
+      "state": "3e016783e2ef27e255a5ff94ff9507c5b8f2d0257f1af81b28fe6f9ff4f42378",
+      "writes": 1,
+      "focus": "body",
+      "expanded": "true",
+      "panelHidden": false,
+      "buttons": [
+        {
+          "class": "afford-toggle",
+          "disabled": false
+        },
+        {
+          "class": "btn btn-secondary afford-review",
+          "disabled": false
+        },
+        {
+          "class": "btn btn-secondary afford-review",
+          "disabled": false
+        }
+      ]
+    },
+    {
+      "language": "ru",
+      "step": "busy",
+      "html": "b319ee9e18beb40100ebbb527962e87f3ea8bb970407be5dd178eee46617ccd6",
+      "state": "3e016783e2ef27e255a5ff94ff9507c5b8f2d0257f1af81b28fe6f9ff4f42378",
+      "writes": 1,
+      "focus": "body",
+      "expanded": "true",
+      "panelHidden": false,
+      "buttons": [
+        {
+          "class": "afford-toggle",
+          "disabled": true
+        },
+        {
+          "class": "btn btn-secondary afford-review",
+          "disabled": true
+        },
+        {
+          "class": "btn btn-secondary afford-review",
+          "disabled": true
+        }
+      ]
+    },
+    {
+      "language": "ru",
+      "step": "closed-again",
+      "html": "622e290f4f764f3eb0135258e4ff47adb951ca724d8d68cecb2d3dc35d807c73",
+      "state": "3e016783e2ef27e255a5ff94ff9507c5b8f2d0257f1af81b28fe6f9ff4f42378",
+      "writes": 1,
+      "focus": "body",
+      "expanded": "false",
+      "panelHidden": true,
+      "buttons": [
+        {
+          "class": "afford-toggle",
+          "disabled": false
+        },
+        {
+          "class": "btn btn-secondary afford-review",
+          "disabled": false
+        },
+        {
+          "class": "btn btn-secondary afford-review",
+          "disabled": false
+        }
+      ]
+    },
+    {
+      "language": "en",
+      "step": "closed",
+      "html": "6949e842714ef44d6e216677ef1b94afe19e4637630f4081b92009f396cc3120",
+      "state": "eedcb4078b6befdba15de01531a70118e863d39baf808c1c78db03ec1ba15ec7",
+      "writes": 0,
+      "focus": "body",
+      "expanded": "false",
+      "panelHidden": true,
+      "buttons": [
+        {
+          "class": "afford-toggle",
+          "disabled": false
+        }
+      ]
+    },
+    {
+      "language": "en",
+      "step": "open",
+      "html": "c944dda71fe9c3430dc28d5ccafa970be5e0ca8ff193c5c74a49d3043d3199da",
+      "state": "eedcb4078b6befdba15de01531a70118e863d39baf808c1c78db03ec1ba15ec7",
+      "writes": 0,
+      "focus": "body",
+      "expanded": "true",
+      "panelHidden": false,
+      "buttons": [
+        {
+          "class": "afford-toggle",
+          "disabled": false
+        },
+        {
+          "class": "btn btn-secondary afford-review",
+          "disabled": false
+        },
+        {
+          "class": "btn btn-secondary afford-review",
+          "disabled": false
+        },
+        {
+          "class": "btn btn-secondary afford-review",
+          "disabled": false
+        }
+      ]
+    },
+    {
+      "language": "en",
+      "step": "review",
+      "html": "5c75e77896425a70f527eb99092027a885acf6e4a7bce571af1b036f8d65db13",
+      "state": "eedcb4078b6befdba15de01531a70118e863d39baf808c1c78db03ec1ba15ec7",
+      "writes": 0,
+      "focus": "afford-confirm",
+      "expanded": "true",
+      "panelHidden": false,
+      "buttons": [
+        {
+          "class": "afford-toggle",
+          "disabled": false
+        },
+        {
+          "class": "btn btn-secondary afford-review",
+          "disabled": false
+        },
+        {
+          "class": "btn btn-secondary afford-review",
+          "disabled": false
+        },
+        {
+          "class": "btn btn-secondary afford-review",
+          "disabled": false
+        },
+        {
+          "class": "btn btn-primary",
+          "disabled": false
+        },
+        {
+          "class": "btn btn-secondary",
+          "disabled": false
+        }
+      ]
+    },
+    {
+      "language": "en",
+      "step": "cancel",
+      "html": "c944dda71fe9c3430dc28d5ccafa970be5e0ca8ff193c5c74a49d3043d3199da",
+      "state": "eedcb4078b6befdba15de01531a70118e863d39baf808c1c78db03ec1ba15ec7",
+      "writes": 0,
+      "focus": "btn btn-secondary afford-review",
+      "expanded": "true",
+      "panelHidden": false,
+      "buttons": [
+        {
+          "class": "afford-toggle",
+          "disabled": false
+        },
+        {
+          "class": "btn btn-secondary afford-review",
+          "disabled": false
+        },
+        {
+          "class": "btn btn-secondary afford-review",
+          "disabled": false
+        },
+        {
+          "class": "btn btn-secondary afford-review",
+          "disabled": false
+        }
+      ]
+    },
+    {
+      "language": "en",
+      "step": "city-review",
+      "html": "3deec6e0d483ad641f370296e3a79d564fccbfadb83bc5a39bdd4b71c05cfd7f",
+      "state": "eedcb4078b6befdba15de01531a70118e863d39baf808c1c78db03ec1ba15ec7",
+      "writes": 0,
+      "focus": "afford-confirm",
+      "expanded": "true",
+      "panelHidden": false,
+      "buttons": [
+        {
+          "class": "afford-toggle",
+          "disabled": false
+        },
+        {
+          "class": "btn btn-secondary afford-review",
+          "disabled": false
+        },
+        {
+          "class": "btn btn-secondary afford-review",
+          "disabled": false
+        },
+        {
+          "class": "btn btn-secondary afford-review",
+          "disabled": false
+        },
+        {
+          "class": "btn btn-primary",
+          "disabled": false
+        },
+        {
+          "class": "btn btn-secondary",
+          "disabled": false
+        }
+      ]
+    },
+    {
+      "language": "en",
+      "step": "city-cancel",
+      "html": "c944dda71fe9c3430dc28d5ccafa970be5e0ca8ff193c5c74a49d3043d3199da",
+      "state": "eedcb4078b6befdba15de01531a70118e863d39baf808c1c78db03ec1ba15ec7",
+      "writes": 0,
+      "focus": "btn btn-secondary afford-review",
+      "expanded": "true",
+      "panelHidden": false,
+      "buttons": [
+        {
+          "class": "afford-toggle",
+          "disabled": false
+        },
+        {
+          "class": "btn btn-secondary afford-review",
+          "disabled": false
+        },
+        {
+          "class": "btn btn-secondary afford-review",
+          "disabled": false
+        },
+        {
+          "class": "btn btn-secondary afford-review",
+          "disabled": false
+        }
+      ]
+    },
+    {
+      "language": "en",
+      "step": "stale",
+      "html": "8a90a6b39b8bceee019b27af2f7e87668a6abf43be4dfabda54e1579f30ef19a",
+      "state": "2156dc81d03dd4c3e713d95defa7e73b1485b3064e7e0a63c55aeea79dd5554c",
+      "writes": 0,
+      "focus": "body",
+      "expanded": "true",
+      "panelHidden": false,
+      "buttons": [
+        {
+          "class": "afford-toggle",
+          "disabled": false
+        },
+        {
+          "class": "btn btn-secondary afford-review",
+          "disabled": false
+        },
+        {
+          "class": "btn btn-secondary afford-review",
+          "disabled": false
+        },
+        {
+          "class": "btn btn-secondary afford-review",
+          "disabled": false
+        }
+      ]
+    },
+    {
+      "language": "en",
+      "step": "restored",
+      "html": "c944dda71fe9c3430dc28d5ccafa970be5e0ca8ff193c5c74a49d3043d3199da",
+      "state": "eedcb4078b6befdba15de01531a70118e863d39baf808c1c78db03ec1ba15ec7",
+      "writes": 0,
+      "focus": "body",
+      "expanded": "true",
+      "panelHidden": false,
+      "buttons": [
+        {
+          "class": "afford-toggle",
+          "disabled": false
+        },
+        {
+          "class": "btn btn-secondary afford-review",
+          "disabled": false
+        },
+        {
+          "class": "btn btn-secondary afford-review",
+          "disabled": false
+        },
+        {
+          "class": "btn btn-secondary afford-review",
+          "disabled": false
+        }
+      ]
+    },
+    {
+      "language": "en",
+      "step": "applied",
+      "html": "5c75e77896425a70f527eb99092027a885acf6e4a7bce571af1b036f8d65db13",
+      "state": "3e016783e2ef27e255a5ff94ff9507c5b8f2d0257f1af81b28fe6f9ff4f42378",
+      "writes": 1,
+      "focus": "afford-confirm",
+      "expanded": "true",
+      "panelHidden": false,
+      "buttons": [
+        {
+          "class": "afford-toggle",
+          "disabled": false
+        },
+        {
+          "class": "btn btn-secondary afford-review",
+          "disabled": false
+        },
+        {
+          "class": "btn btn-secondary afford-review",
+          "disabled": false
+        },
+        {
+          "class": "btn btn-secondary afford-review",
+          "disabled": false
+        },
+        {
+          "class": "btn btn-primary",
+          "disabled": false
+        },
+        {
+          "class": "btn btn-secondary",
+          "disabled": false
+        }
+      ]
+    },
+    {
+      "language": "en",
+      "step": "updated",
+      "html": "f41b223f46eaba656e598e6b22ddc2bfa823d45153fa0a728cd4f260d4e9f024",
+      "state": "3e016783e2ef27e255a5ff94ff9507c5b8f2d0257f1af81b28fe6f9ff4f42378",
+      "writes": 1,
+      "focus": "body",
+      "expanded": "true",
+      "panelHidden": false,
+      "buttons": [
+        {
+          "class": "afford-toggle",
+          "disabled": false
+        },
+        {
+          "class": "btn btn-secondary afford-review",
+          "disabled": false
+        },
+        {
+          "class": "btn btn-secondary afford-review",
+          "disabled": false
+        }
+      ]
+    },
+    {
+      "language": "en",
+      "step": "busy",
+      "html": "165c27c4e9ec1bfc0f2f88b4ad69e9e2fe996bf81c0dfa297977e973fbb0d7d5",
+      "state": "3e016783e2ef27e255a5ff94ff9507c5b8f2d0257f1af81b28fe6f9ff4f42378",
+      "writes": 1,
+      "focus": "body",
+      "expanded": "true",
+      "panelHidden": false,
+      "buttons": [
+        {
+          "class": "afford-toggle",
+          "disabled": true
+        },
+        {
+          "class": "btn btn-secondary afford-review",
+          "disabled": true
+        },
+        {
+          "class": "btn btn-secondary afford-review",
+          "disabled": true
+        }
+      ]
+    },
+    {
+      "language": "en",
+      "step": "closed-again",
+      "html": "d7cea51688e71ea577a96c6add1d43b9c14e98518a90070f6b4458e3c582a4e8",
+      "state": "3e016783e2ef27e255a5ff94ff9507c5b8f2d0257f1af81b28fe6f9ff4f42378",
+      "writes": 1,
+      "focus": "body",
+      "expanded": "false",
+      "panelHidden": true,
+      "buttons": [
+        {
+          "class": "afford-toggle",
+          "disabled": false
+        },
+        {
+          "class": "btn btn-secondary afford-review",
+          "disabled": false
+        },
+        {
+          "class": "btn btn-secondary afford-review",
+          "disabled": false
+        }
+      ]
+    },
+    {
+      "language": "jp",
+      "step": "closed",
+      "html": "ea5b884cc5be8de25b3cb346add1bf535523fd71dee8ca5c288443b95101cbd4",
+      "state": "eedcb4078b6befdba15de01531a70118e863d39baf808c1c78db03ec1ba15ec7",
+      "writes": 0,
+      "focus": "body",
+      "expanded": "false",
+      "panelHidden": true,
+      "buttons": [
+        {
+          "class": "afford-toggle",
+          "disabled": false
+        }
+      ]
+    },
+    {
+      "language": "jp",
+      "step": "open",
+      "html": "7b5e733f909bf55a24ad04c5e5560a448bc21650034a23a7ec6fbf290ae2d6a6",
+      "state": "eedcb4078b6befdba15de01531a70118e863d39baf808c1c78db03ec1ba15ec7",
+      "writes": 0,
+      "focus": "body",
+      "expanded": "true",
+      "panelHidden": false,
+      "buttons": [
+        {
+          "class": "afford-toggle",
+          "disabled": false
+        },
+        {
+          "class": "btn btn-secondary afford-review",
+          "disabled": false
+        },
+        {
+          "class": "btn btn-secondary afford-review",
+          "disabled": false
+        },
+        {
+          "class": "btn btn-secondary afford-review",
+          "disabled": false
+        }
+      ]
+    },
+    {
+      "language": "jp",
+      "step": "review",
+      "html": "2967735ac7516fbe6115ec281b7bfb4b4bbf724dd1b963de648a830d59e91b27",
+      "state": "eedcb4078b6befdba15de01531a70118e863d39baf808c1c78db03ec1ba15ec7",
+      "writes": 0,
+      "focus": "afford-confirm",
+      "expanded": "true",
+      "panelHidden": false,
+      "buttons": [
+        {
+          "class": "afford-toggle",
+          "disabled": false
+        },
+        {
+          "class": "btn btn-secondary afford-review",
+          "disabled": false
+        },
+        {
+          "class": "btn btn-secondary afford-review",
+          "disabled": false
+        },
+        {
+          "class": "btn btn-secondary afford-review",
+          "disabled": false
+        },
+        {
+          "class": "btn btn-primary",
+          "disabled": false
+        },
+        {
+          "class": "btn btn-secondary",
+          "disabled": false
+        }
+      ]
+    },
+    {
+      "language": "jp",
+      "step": "cancel",
+      "html": "7b5e733f909bf55a24ad04c5e5560a448bc21650034a23a7ec6fbf290ae2d6a6",
+      "state": "eedcb4078b6befdba15de01531a70118e863d39baf808c1c78db03ec1ba15ec7",
+      "writes": 0,
+      "focus": "btn btn-secondary afford-review",
+      "expanded": "true",
+      "panelHidden": false,
+      "buttons": [
+        {
+          "class": "afford-toggle",
+          "disabled": false
+        },
+        {
+          "class": "btn btn-secondary afford-review",
+          "disabled": false
+        },
+        {
+          "class": "btn btn-secondary afford-review",
+          "disabled": false
+        },
+        {
+          "class": "btn btn-secondary afford-review",
+          "disabled": false
+        }
+      ]
+    },
+    {
+      "language": "jp",
+      "step": "city-review",
+      "html": "6aa65d599c12e168edccd07bc649310241737012470e259a5f83794b074600e7",
+      "state": "eedcb4078b6befdba15de01531a70118e863d39baf808c1c78db03ec1ba15ec7",
+      "writes": 0,
+      "focus": "afford-confirm",
+      "expanded": "true",
+      "panelHidden": false,
+      "buttons": [
+        {
+          "class": "afford-toggle",
+          "disabled": false
+        },
+        {
+          "class": "btn btn-secondary afford-review",
+          "disabled": false
+        },
+        {
+          "class": "btn btn-secondary afford-review",
+          "disabled": false
+        },
+        {
+          "class": "btn btn-secondary afford-review",
+          "disabled": false
+        },
+        {
+          "class": "btn btn-primary",
+          "disabled": false
+        },
+        {
+          "class": "btn btn-secondary",
+          "disabled": false
+        }
+      ]
+    },
+    {
+      "language": "jp",
+      "step": "city-cancel",
+      "html": "7b5e733f909bf55a24ad04c5e5560a448bc21650034a23a7ec6fbf290ae2d6a6",
+      "state": "eedcb4078b6befdba15de01531a70118e863d39baf808c1c78db03ec1ba15ec7",
+      "writes": 0,
+      "focus": "btn btn-secondary afford-review",
+      "expanded": "true",
+      "panelHidden": false,
+      "buttons": [
+        {
+          "class": "afford-toggle",
+          "disabled": false
+        },
+        {
+          "class": "btn btn-secondary afford-review",
+          "disabled": false
+        },
+        {
+          "class": "btn btn-secondary afford-review",
+          "disabled": false
+        },
+        {
+          "class": "btn btn-secondary afford-review",
+          "disabled": false
+        }
+      ]
+    },
+    {
+      "language": "jp",
+      "step": "stale",
+      "html": "4adbcc157fe6153af5e00ec5d84862f1b620e4a2acd7b16abcffc0161293adc6",
+      "state": "2156dc81d03dd4c3e713d95defa7e73b1485b3064e7e0a63c55aeea79dd5554c",
+      "writes": 0,
+      "focus": "body",
+      "expanded": "true",
+      "panelHidden": false,
+      "buttons": [
+        {
+          "class": "afford-toggle",
+          "disabled": false
+        },
+        {
+          "class": "btn btn-secondary afford-review",
+          "disabled": false
+        },
+        {
+          "class": "btn btn-secondary afford-review",
+          "disabled": false
+        },
+        {
+          "class": "btn btn-secondary afford-review",
+          "disabled": false
+        }
+      ]
+    },
+    {
+      "language": "jp",
+      "step": "restored",
+      "html": "7b5e733f909bf55a24ad04c5e5560a448bc21650034a23a7ec6fbf290ae2d6a6",
+      "state": "eedcb4078b6befdba15de01531a70118e863d39baf808c1c78db03ec1ba15ec7",
+      "writes": 0,
+      "focus": "body",
+      "expanded": "true",
+      "panelHidden": false,
+      "buttons": [
+        {
+          "class": "afford-toggle",
+          "disabled": false
+        },
+        {
+          "class": "btn btn-secondary afford-review",
+          "disabled": false
+        },
+        {
+          "class": "btn btn-secondary afford-review",
+          "disabled": false
+        },
+        {
+          "class": "btn btn-secondary afford-review",
+          "disabled": false
+        }
+      ]
+    },
+    {
+      "language": "jp",
+      "step": "applied",
+      "html": "2967735ac7516fbe6115ec281b7bfb4b4bbf724dd1b963de648a830d59e91b27",
+      "state": "3e016783e2ef27e255a5ff94ff9507c5b8f2d0257f1af81b28fe6f9ff4f42378",
+      "writes": 1,
+      "focus": "afford-confirm",
+      "expanded": "true",
+      "panelHidden": false,
+      "buttons": [
+        {
+          "class": "afford-toggle",
+          "disabled": false
+        },
+        {
+          "class": "btn btn-secondary afford-review",
+          "disabled": false
+        },
+        {
+          "class": "btn btn-secondary afford-review",
+          "disabled": false
+        },
+        {
+          "class": "btn btn-secondary afford-review",
+          "disabled": false
+        },
+        {
+          "class": "btn btn-primary",
+          "disabled": false
+        },
+        {
+          "class": "btn btn-secondary",
+          "disabled": false
+        }
+      ]
+    },
+    {
+      "language": "jp",
+      "step": "updated",
+      "html": "b92c31aa889f72d8e0ed44d7296f2f9867c99a040caca168d9b3c5da79180122",
+      "state": "3e016783e2ef27e255a5ff94ff9507c5b8f2d0257f1af81b28fe6f9ff4f42378",
+      "writes": 1,
+      "focus": "body",
+      "expanded": "true",
+      "panelHidden": false,
+      "buttons": [
+        {
+          "class": "afford-toggle",
+          "disabled": false
+        },
+        {
+          "class": "btn btn-secondary afford-review",
+          "disabled": false
+        },
+        {
+          "class": "btn btn-secondary afford-review",
+          "disabled": false
+        }
+      ]
+    },
+    {
+      "language": "jp",
+      "step": "busy",
+      "html": "cd72e05abd23181ac650bee8b488ddb0ba170370a64fc26470318ae9ee450f5c",
+      "state": "3e016783e2ef27e255a5ff94ff9507c5b8f2d0257f1af81b28fe6f9ff4f42378",
+      "writes": 1,
+      "focus": "body",
+      "expanded": "true",
+      "panelHidden": false,
+      "buttons": [
+        {
+          "class": "afford-toggle",
+          "disabled": true
+        },
+        {
+          "class": "btn btn-secondary afford-review",
+          "disabled": true
+        },
+        {
+          "class": "btn btn-secondary afford-review",
+          "disabled": true
+        }
+      ]
+    },
+    {
+      "language": "jp",
+      "step": "closed-again",
+      "html": "1edf7ac934dd542eee10bfbd031eb63c59b552f4fe8af84a275ac64ca970bac4",
+      "state": "3e016783e2ef27e255a5ff94ff9507c5b8f2d0257f1af81b28fe6f9ff4f42378",
+      "writes": 1,
+      "focus": "body",
+      "expanded": "false",
+      "panelHidden": true,
+      "buttons": [
+        {
+          "class": "afford-toggle",
+          "disabled": false
+        },
+        {
+          "class": "btn btn-secondary afford-review",
+          "disabled": false
+        },
+        {
+          "class": "btn btn-secondary afford-review",
+          "disabled": false
+        }
+      ]
+    }
+  ]
+}

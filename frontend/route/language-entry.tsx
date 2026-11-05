@@ -275,6 +275,22 @@ function registerHousing(binding:HousingOwner){
 export const journeyHousingFor=(container:HTMLElement)=>resultShellFor(container)?.housing()??null;
 import type {JourneyIntegrationConfig} from './journey-integration-controller';
 export const journeyIntegrationFor=(container:HTMLElement)=>resultShellFor(container)?.journeyIntegration()??null;
+import type {OverviewConfig} from './overview-controller';
+import {Affordability} from './Affordability';
+import {createAffordability} from './affordability-controller';
+import type {AffordabilityConfig,AffordabilityController} from './affordability-controller';
+export const overviewFor=(container:HTMLElement)=>resultShellFor(container)?.overview()??null;
+export function mountOverview(container:HTMLElement,config:OverviewConfig){const cohort=resultShellFor(container)??bindResultShell(container,null,resultRootPorts);return cohort.attachOverview(config);}
+export function mountAffordability(config:AffordabilityConfig,owner?:HTMLElement):AffordabilityController|null{
+ if(owner){const overview=resultShellFor(owner)?.overview();if(!overview)throw Error('Affordability needs the existing overview');return overview.attachAffordability(config);}
+ // Public standalone callers borrow this same renderer. Production overviews
+ // take the branch above and never allocate an extra root.
+ const holder=document.createElement('span');let binding!:AffordabilityController,retired=false;
+ const paint=()=>{if(!retired)render(holder,<Affordability frame={binding.snapshot()}/>);};
+ binding=createAffordability(holder,config,{active:()=>!retired,paint});paint();const section=binding.snapshot().elements.section;
+ if(!section)throw Error('Standalone affordability section is not mounted');
+ rootCleanup.set(section,()=>{retired=true;binding.retire();unmount(holder);});return binding;
+}
 export function mountJourneyIntegration(container:HTMLElement,config:JourneyIntegrationConfig){const cohort=resultShellFor(container);if(!cohort)throw Error('Journey integration needs the existing result shell');return cohort.attachJourneyIntegration(config);}
 export function mountJourneyHousingLayout(container:HTMLElement,config:HousingLayoutConfig,actions:JourneyHousingActions){
  const cohort=resultShellFor(container);if(!cohort)throw Error('Housing needs the existing result shell');const binding=cohort.attachHousing(config,actions);return binding?registerHousing(binding):null;

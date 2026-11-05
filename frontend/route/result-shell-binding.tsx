@@ -32,6 +32,8 @@ import type {HousingOwner,HousingLayoutConfig} from './journey-housing-owner';
 import type {JourneyHousingActions} from './journey-housing';
 import {createJourneyIntegration} from './journey-integration-controller';
 import type {JourneyIntegrationConfig,JourneyIntegrationController} from './journey-integration-controller';
+import {createOverview} from './overview-controller';
+import type {OverviewConfig,OverviewController} from './overview-controller';
 
 export interface ResultSaveActions { onSave: () => void; onRestart: () => void }
 export interface ResultStudyActions extends ResultStudyOptionsActions { editable: () => boolean }
@@ -56,6 +58,7 @@ export function bindResultShell(container: HTMLElement, introduction: ResultIntr
   let career:StudyCareerController|null=null;
   let housing:HousingOwner|null=null;
   let integration:JourneyIntegrationController|null=null;
+  let overview:OverviewController|null=null;
   const doc = container.ownerDocument;
   const slot = <K extends keyof HTMLElementTagNameMap,>(tag: K, className: string) => {
     const node = doc.createElement(tag); node.className = className;
@@ -97,7 +100,7 @@ export function bindResultShell(container: HTMLElement, introduction: ResultIntr
       advice={advice ? { host: advice.host, data: advice.data, disabled: advice.data.advice.disabled || !editable(advice), onChoose: onPreparation } : null}
       work={work ? { host: work.host, data: work.data, disabled: work.data.disabled || !editable(work), onChange: onRegions, onPick: onRegion } : null}
       catalogue={catalogue ? { host: catalogue.host, props: catalogue.controller.snapshot() } : null}
-      guides={[...guides.values()].map(guide => guide.snapshot())} flow={flow?.snapshot()??null} career={career?.snapshot()??null} housing={housing?.snapshot()??null} integration={integration?.snapshot()??null}
+      guides={[...guides.values()].map(guide => guide.snapshot())} flow={flow?.snapshot()??null} career={career?.snapshot()??null} housing={housing?.snapshot()??null} integration={integration?.snapshot()??null} overview={overview?.snapshot()??null}
       journey={currentJourney&&save?{slots:currentJourney.slots,data:currentJourney.data,disabled:!currentJourney.actions.editable()||save.feedback.snapshot().phase==='saving',save:{host:save.host,state:save.feedback.snapshot(),data:save.data,onSave,onRestart},onChoose:(choice:JourneyChoice)=>{const target=choice==='study'?currentJourney.slots.choices:currentJourney.slots.workChoice;if(journeyLive(currentJourney,target)&&(choice!=='study'||currentJourney.data.eligible))currentJourney.actions.onChoose(choice);},onAdvance:()=>{if(journeyLive(currentJourney,currentJourney.slots.panel))currentJourney.actions.onAdvance();},onSave:()=>{if(journeyLive(currentJourney,currentJourney.slots.panel))commitSave();}}:null} />);
   };
   const binding = {
@@ -106,6 +109,12 @@ export function bindResultShell(container: HTMLElement, introduction: ResultIntr
     studyCareer:()=>active()?career:null,
     housing:()=>active()?housing:null,
     journeyIntegration:()=>active()?integration:null,
+    overview:()=>active()?overview:null,
+    attachOverview(config:OverviewConfig){
+      if(!active())return null;if(overview)throw Error('Overview is already mounted');
+      if(!container.contains(config.parent)||save&&save.data.language!==config.language||introduction&&introduction.language!==config.language)throw Error('Overview needs this result and language');
+      overview=createOverview(container,config,{active,paint});paint();overview.prepare();return overview;
+    },
     attachJourneyIntegration(config:JourneyIntegrationConfig){
       if(!active())return null;if(integration)throw Error('Journey integration is already mounted');
       if([config.future,config.pathParent,config.legalParent,...config.secondParent?[config.secondParent]:[]].some(target=>!container.contains(target))||save&&save.data.language!==config.language||introduction&&introduction.language!==config.language)throw Error('Journey integration needs this result and language');
@@ -224,7 +233,7 @@ export function bindResultShell(container: HTMLElement, introduction: ResultIntr
     // A visible sidebar may save while the main toolbar is on another flow page.
     saving() { return saveActive() && save ? { feedback: save.feedback, data: save.data, onSave: commitSave } : null; },
   };
-  roots.cleanup(host, () => { retired = true; integration?.retire();integration=null;housing?.retire();housing=null;career?.retire();career=null;flow?.retire(); unsubscribe(); unsubscribe = () => {}; for (const guide of guides.values()) guide.retire(); guides.clear(); catalogue?.controller.retire(); if (catalogue) roots.cleanup(catalogue.host, () => {}); catalogue = null; journey=null; save = null; options = null; advice = null; work = null; introduction = null; if (bindings.get(container) === binding) bindings.delete(container); });
+  roots.cleanup(host, () => { retired = true; overview?.retire();overview=null;integration?.retire();integration=null;housing?.retire();housing=null;career?.retire();career=null;flow?.retire(); unsubscribe(); unsubscribe = () => {}; for (const guide of guides.values()) guide.retire(); guides.clear(); catalogue?.controller.retire(); if (catalogue) roots.cleanup(catalogue.host, () => {}); catalogue = null; journey=null; save = null; options = null; advice = null; work = null; introduction = null; if (bindings.get(container) === binding) bindings.delete(container); });
   flow=createFlowLayout(container,{active,paint});
   bindings.set(container, binding); paint(); return binding;
 }

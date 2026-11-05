@@ -13,6 +13,9 @@ export const gzipBudgets = { home: 112_000, services: 108_000, guide: 300_000, m
 // Below the replaced classic boot chain: 478,087 raw / 145,029 gzip bytes, measured before migration.
 export const rawBudgets = { travel: 478_000 };
 export const islandBudgets = {
+  // Exact native footprints from f49bae4; strict facades borrow the one renderer.
+  routeOverview: { file: 'assets/route-overview-compat.js', bytes: 37_285, gzip: 12_191 },
+  routeAffordability: { file: 'assets/route-affordability-compat.js', bytes: 27_220, gzip: 9_214 },
   // Native journey facade footprint at 2407bbb; no renderer or duplicated core.
   journeyPlan: { file: 'assets/journey-plan-compat.js', bytes: 28_206, gzip: 10_641 },
   // Native controller replacement; model and view borrow their existing owners.

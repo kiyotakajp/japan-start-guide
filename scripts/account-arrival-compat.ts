@@ -33,6 +33,7 @@ export async function buildAccountArrivalCompatibility(){
   outputs.push({source:'frontend/route/study-career-entry.ts',artifact:'study-career-compat.js',mirror:'assets/js/study-career.js',header:'/* GENERATED from frontend/route/study-career-entry.ts. Edit TypeScript/React sources; see docs/REACT_MIGRATION.md. */\n'});
   outputs.push({source:'frontend/route/journey-housing-entry.ts',artifact:'journey-housing-compat.js',mirror:'assets/js/journey-housing.js',header:'/* GENERATED from frontend/route/journey-housing-entry.ts. Edit TypeScript/React sources; see docs/REACT_MIGRATION.md. */\n'});
   outputs.push({source:'frontend/route/journey-plan-entry.ts',artifact:'journey-plan-compat.js',mirror:'assets/js/journey-plan.js',header:'/* GENERATED from frontend/route/journey-plan-entry.ts. Edit TypeScript/React sources; see docs/REACT_MIGRATION.md. */\n'});
+  for(const name of ['overview','affordability'])outputs.push({source:`frontend/route/${name}-entry.ts`,artifact:`route-${name}-compat.js`,mirror:`assets/js/route-${name}.js`,header:`/* GENERATED from frontend/route/${name}-entry.ts. Edit TypeScript/React sources; see docs/REACT_MIGRATION.md. */\n`});
   for(const name of ['journey-next','journey-school','journey-summary'])outputs.push({source:`frontend/route/${name}-entry.ts`,artifact:`${name}-compat.js`,mirror:`assets/js/${name}.js`,header:`/* GENERATED from frontend/route/${name}-entry.ts. Edit TypeScript/React sources; see docs/REACT_MIGRATION.md. */\n`});
   const result=[];
   for(const output of outputs){

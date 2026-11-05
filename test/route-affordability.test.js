@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import { readStudyFixtureFile as readFile } from './helpers/study-budget-source.js';
 import { createContext, runInContext } from "node:vm";
 import { JSDOM } from "jsdom";
+import {browserFixtures} from './helpers/browser-fixtures.js';
+const pages=browserFixtures(),languageSource=await readFile(new URL('../dist/client/assets/route-languages.js',import.meta.url),'utf8');
 const names = ["guide-catalog", "institution-data", "college-data", "school-fees", "school-profiles", "tuition-estimate", "housing-data", "study-plan", "route-budget", "study-continuation", "route-affordability"];
 const scripts = await Promise.all(names.map(name => readFile(new URL(`../assets/js/${name}.js`, import.meta.url), "utf8")));
 const root = createContext(); scripts.forEach(source => runInContext(source, root));
@@ -74,9 +76,9 @@ test("changing school does not inherit another school's dorm price; housing uses
 });
 test("review is explicit, cancellable, localized, stale-safe, and preserves the original on open", t => {
     for (const language of ["ru", "en", "jp"]) {
-        const dom = new JSDOM('<body></body>', { runScripts: "outside-only" }); t.after(() => dom.window.close());
+        const dom = pages.track(new JSDOM('<body></body>', { runScripts: "outside-only" })); t.after(() => dom.window.close());
         const w = dom.window, d = w.document; w.HTMLElement.prototype.scrollIntoView = () => {};
-        scripts.forEach(source => runInContext(source, dom.getInternalVMContext()));
+        runInContext(languageSource,dom.getInternalVMContext());scripts.forEach(source => runInContext(source, dom.getInternalVMContext()));
         let current = structuredClone(state), writes = 0;
         const mounted = w.JSGRouteAffordability.mount(() => current, language, next => { writes++; current = next; }); d.body.append(mounted.section);
         mounted.update(); assert.equal(d.querySelector('.afford-panel').hidden, true);

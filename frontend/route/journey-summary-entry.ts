@@ -1,5 +1,5 @@
 import type {Language} from './languages';
-type Views=Pick<typeof import('./language-entry'),'flowNavigationFor'|'resultFlowLayoutFor'>;
+type Views=Pick<typeof import('./language-entry'),'flowNavigationFor'|'resultFlowLayoutFor'|'overviewFor'>;
 interface Models {JSGRouteLanguages:Views;JSGJourneyNext?:unknown;JSGJourneySummary?:{update:typeof update}}
 const root=globalThis as unknown as Models;
 const copy={
@@ -13,7 +13,7 @@ function update(result:HTMLElement,language:Language) {
  const c=copy[language],active=result.dataset.flowPage==='plan',navigation=root.JSGRouteLanguages.flowNavigationFor(result),layout=root.JSGRouteLanguages.resultFlowLayoutFor(result);
  if(!layout)return;
  navigation?.subtitle({text:c.subtitle,hidden:!active});navigation?.level(active?1:undefined);if(active)navigation?.hint(c.hint);
- const mark=(element:HTMLElement|null,key:string)=>{if(element&&!layout.patch(element,{planDetail:key}))element.dataset.planDetail=key;};
+ const mark=(element:HTMLElement|null,key:string)=>{if(element&&!root.JSGRouteLanguages.overviewFor(result)?.planDetail(element,key)&&!layout.patch(element,{planDetail:key}))element.dataset.planDetail=key;};
  mark(result.querySelector('.result-details'),'stages');mark(result.querySelector('.journey-housing-report'),'housing');
  mark(result.querySelector('.study-budget')?.closest<HTMLElement>('.flow-details')??null,'budget');
  mark(result.querySelector('[data-flow-expenses]'),'expenses');mark(result.querySelector('.study-timeline')?.closest<HTMLElement>('.flow-details')??null,'timeline');
