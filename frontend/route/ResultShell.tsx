@@ -6,6 +6,8 @@ import {JourneyIntegration} from './JourneyIntegration';
 import {RouteOverview} from './RouteOverview';
 import {SchoolComparisonHost} from './SchoolComparisonHost';
 import type {ComparisonOwnerFrame} from './school-comparison-owner';
+import {WorkReadiness} from '../work/WorkReadiness';
+import type {ReadinessFrame} from '../work/readiness-owner';
 import type {OverviewFrame} from './overview-controller';
 import type {JourneyIntegrationFrame} from './journey-integration-controller';
 import type {HousingOwnerFrame} from './journey-housing-owner';
@@ -42,7 +44,7 @@ export interface ResultAdviceView { host: HTMLElement; data: ResultAdviceData; d
 export interface ResultWorkPreparationView { host: HTMLElement; data: ResultWorkPreparationData; disabled: boolean; onChange: (value: WorkPreferences) => void; onPick: (region: WorkRegion, preferences: WorkPreferences) => void }
 
 /** One render tree; native layout/print code may move whole portal targets only. */
-export function ResultShell({ introduction, slots, save, options = null, advice = null, work = null, catalogue = null, journey = null, guides = [], flow = null,career=null,housing=null,integration=null,overview=null,comparison=null }: { introduction: ResultIntroductionData | null; slots: ResultIntroductionSlots | null; save: ResultSaveView | null; options?: ResultStudyOptionsView | null; advice?: ResultAdviceView | null; work?: ResultWorkPreparationView | null; catalogue?: { host: HTMLElement; props: ResultCatalogueProps } | null; journey?: JourneyNavigationProps | null; guides?: readonly WorkGuideView[];flow?:FlowLayoutSnapshot|null;career?:StudyCareerFrame|null;housing?:HousingOwnerFrame|null;integration?:JourneyIntegrationFrame|null;overview?:OverviewFrame|null;comparison?:ComparisonOwnerFrame|null }) {
+export function ResultShell({ introduction, slots, save, options = null, advice = null, work = null, catalogue = null, journey = null, guides = [], flow = null,career=null,housing=null,integration=null,overview=null,comparison=null,readiness=[] }: { introduction: ResultIntroductionData | null; slots: ResultIntroductionSlots | null; save: ResultSaveView | null; options?: ResultStudyOptionsView | null; advice?: ResultAdviceView | null; work?: ResultWorkPreparationView | null; catalogue?: { host: HTMLElement; props: ResultCatalogueProps } | null; journey?: JourneyNavigationProps | null; guides?: readonly WorkGuideView[];flow?:FlowLayoutSnapshot|null;career?:StudyCareerFrame|null;housing?:HousingOwnerFrame|null;integration?:JourneyIntegrationFrame|null;overview?:OverviewFrame|null;comparison?:ComparisonOwnerFrame|null;readiness?:readonly ReadinessFrame[] }) {
   return <>
     {flow&&<FlowLayout view={flow}/>}
     {career&&<StudyCareer frame={career}/>}
@@ -50,6 +52,7 @@ export function ResultShell({ introduction, slots, save, options = null, advice 
     {integration&&<JourneyIntegration frame={integration}/>}
     {overview&&<RouteOverview frame={overview}/>}
     {comparison&&<SchoolComparisonHost frame={comparison}/>}
+    {readiness.map(frame=>createPortal(<WorkReadiness host={frame.host} data={frame.data} disabled={frame.disabled} onOpen={frame.onOpen}/>,frame.host,frame.key))}
     {introduction && slots && <>
       {createPortal(<ResultHeading data={introduction} />, slots.heading, 'heading')}
       {createPortal(<ResultFacts facts={introduction.facts} language={introduction.language} />, slots.facts, 'facts')}

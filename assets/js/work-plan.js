@@ -71,7 +71,7 @@
         ["japanese","education","experience"].forEach((key,i)=>{const item=node("div"),select=document.querySelector(`#routeForm [name="${key}"]`);item.append(node("dt",c.profile[i]),node("dd",[...(select?.options||[])].find(option=>option.value===answers[key])?.textContent||c.unknown));profile.append(item);});
         const profileDetails=node("details",undefined,"work-plan-fold");profileDetails.append(node("summary",help.answers),profile);screens[0].append(profileDetails);
         const readinessHost=node("section");screens[0].append(readinessHost);
-        const readiness=root.JSGWorkReadiness.mount(readinessHost,answers,lang,openHelp);
+        const readiness=root.JSGWorkReadiness.mount(readinessHost,answers,lang,openHelp,{result,busy});
         const advice=result.querySelector(".route-path-advice"),languageDetails=node("details",undefined,"work-plan-fold");
         languageDetails.append(node("summary",help.language));languageDetails.hidden=!advice||advice.hidden;if(advice)languageDetails.append(advice);screens[0].append(languageDetails);
         const guide=result.querySelector(".work-guide"),guideDetails=node("details",undefined,"work-plan-fold");guideDetails.append(node("summary",help.guide));guideDetails.open=answers.workTarget==="undecided";if(guide)guideDetails.append(guide);screens[0].append(guideDetails);
@@ -155,7 +155,8 @@
                 pending:[...(!state.city?[compact.city]:[]),...(!state.start?[compact.date]:[]),...data.missing.map(key=>c.labels[key]),...readiness.items.map(item=>item.title)],
                 next:{label:readiness.first.title,description:readiness.first.body,run:()=>nextLink.click()},busy:busy(),
             });
-            section.querySelectorAll("button").forEach(button=>{if(!button.closest(".route-result-actions"))button.disabled=busy();});}
+            root.JSGRouteLanguages.updateWorkReadiness(readinessHost);
+            section.querySelectorAll("button").forEach(button=>{if(!button.closest(".route-result-actions,[data-work-readiness-root]"))button.disabled=busy();});}
         form.addEventListener("change",event=>{if(busy()||!event.target.name)return;const el=event.target;if(!el.validity.valid){el.setAttribute("aria-invalid","true");estimate.replaceChildren(node("p",c.invalid,"trip-error"));alert.textContent=c.invalid;alert.hidden=false;return;}el.removeAttribute("aria-invalid");alert.hidden=true;
             let next={...state,[el.name]:el.value};
             // Changing the housing context must not reuse a quote for another city/type.

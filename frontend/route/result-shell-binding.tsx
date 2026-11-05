@@ -36,6 +36,8 @@ import {createOverview} from './overview-controller';
 import type {OverviewConfig,OverviewController} from './overview-controller';
 import {createComparisonOwner} from './school-comparison-owner';
 import type {ComparisonOwner} from './school-comparison-owner';
+import {createReadinessOwner,readinessViewSchema} from '../work/readiness-owner';
+import type {ReadinessActions,ReadinessOwner} from '../work/readiness-owner';
 
 export interface ResultSaveActions { onSave: () => void; onRestart: () => void }
 export interface ResultStudyActions extends ResultStudyOptionsActions { editable: () => boolean }
@@ -62,6 +64,7 @@ export function bindResultShell(container: HTMLElement, introduction: ResultIntr
   let integration:JourneyIntegrationController|null=null;
   let overview:OverviewController|null=null;
   let comparison:ComparisonOwner|null=null;
+  const readiness=new Map<HTMLElement,ReadinessOwner>();let readinessSerial=0;
   const doc = container.ownerDocument;
   const slot = <K extends keyof HTMLElementTagNameMap,>(tag: K, className: string) => {
     const node = doc.createElement(tag); node.className = className;
@@ -103,7 +106,7 @@ export function bindResultShell(container: HTMLElement, introduction: ResultIntr
       advice={advice ? { host: advice.host, data: advice.data, disabled: advice.data.advice.disabled || !editable(advice), onChoose: onPreparation } : null}
       work={work ? { host: work.host, data: work.data, disabled: work.data.disabled || !editable(work), onChange: onRegions, onPick: onRegion } : null}
       catalogue={catalogue ? { host: catalogue.host, props: catalogue.controller.snapshot() } : null}
-      guides={[...guides.values()].map(guide => guide.snapshot())} flow={flow?.snapshot()??null} career={career?.snapshot()??null} housing={housing?.snapshot()??null} integration={integration?.snapshot()??null} overview={overview?.snapshot()??null} comparison={comparison?.snapshot()??null}
+      guides={[...guides.values()].map(guide => guide.snapshot())} flow={flow?.snapshot()??null} career={career?.snapshot()??null} housing={housing?.snapshot()??null} integration={integration?.snapshot()??null} overview={overview?.snapshot()??null} comparison={comparison?.snapshot()??null} readiness={[...readiness.values()].map(owner=>owner.snapshot())}
       journey={currentJourney&&save?{slots:currentJourney.slots,data:currentJourney.data,disabled:!currentJourney.actions.editable()||save.feedback.snapshot().phase==='saving',save:{host:save.host,state:save.feedback.snapshot(),data:save.data,onSave,onRestart},onChoose:(choice:JourneyChoice)=>{const target=choice==='study'?currentJourney.slots.choices:currentJourney.slots.workChoice;if(journeyLive(currentJourney,target)&&(choice!=='study'||currentJourney.data.eligible))currentJourney.actions.onChoose(choice);},onAdvance:()=>{if(journeyLive(currentJourney,currentJourney.slots.panel))currentJourney.actions.onAdvance();},onSave:()=>{if(journeyLive(currentJourney,currentJourney.slots.panel))commitSave();}}:null} />);
   };
   const binding = {
@@ -113,6 +116,18 @@ export function bindResultShell(container: HTMLElement, introduction: ResultIntr
     housing:()=>active()?housing:null,
     journeyIntegration:()=>active()?integration:null,
     overview:()=>active()?overview:null,
+    attachReadiness(target:HTMLElement,value:unknown,actions:ReadinessActions){
+      if(!active())throw Error('Result owner is retired');
+      const data=readinessViewSchema.parse(value);
+      if(target===container||target.ownerDocument!==doc||target.isConnected&&!container.contains(target)||target.childNodes.length||readiness.has(target))throw Error('Readiness needs an empty target in this result');
+      if(save&&save.data.language!==data.language||introduction&&introduction.language!==data.language)throw Error('Readiness needs this result language');
+      if([...readiness.values()].some(owner=>owner.snapshot().data.language!==data.language))throw Error('Readiness cannot mix result languages');
+      const controller=createReadinessOwner(`work-readiness-${++readinessSerial}`,target,data,actions,{
+        active:()=>active()&&readiness.get(target)===controller,contains:()=>container.contains(target),busy:()=>save?.feedback.snapshot().phase==='saving',paint,
+        onRetire:()=>{if(readiness.get(target)===controller){readiness.delete(target);paint();}},
+      });
+      readiness.set(target,controller);roots.cleanup(target,controller.retire);paint();return controller;
+    },
     attachComparisonHost(){
       if(!active())throw Error('Result owner is retired');if(comparison)throw Error('Comparison already belongs to this result');
       const before=container.querySelector<HTMLElement>('.study-plan');if(!before)throw Error('Comparison needs the study target');
@@ -231,6 +246,7 @@ export function bindResultShell(container: HTMLElement, introduction: ResultIntr
       if (!active()) return null;
       if(journey&&journey.data.language!==data.language)throw Error('Save controls cannot change the journey cohort language');
       if ([...guides.values()].some(guide => guide.snapshot().data.language !== data.language)) throw Error('Save controls cannot change the work guide cohort language');
+      if([...readiness.values()].some(owner=>owner.snapshot().data.language!==data.language))throw Error('Save controls cannot change the readiness cohort language');
       if (!save) {
         const actions = doc.createElement('div'); actions.className = 'route-result-actions';
         const target = doc.createElement('div'); target.dataset.summaryRoot = ''; target.dataset.saveControlsRoot = ''; target.style.display = 'contents';
@@ -241,7 +257,7 @@ export function bindResultShell(container: HTMLElement, introduction: ResultIntr
     // A visible sidebar may save while the main toolbar is on another flow page.
     saving() { return saveActive() && save ? { feedback: save.feedback, data: save.data, onSave: commitSave } : null; },
   };
-  roots.cleanup(host, () => { retired = true; comparison?.retire();comparison=null;overview?.retire();overview=null;integration?.retire();integration=null;housing?.retire();housing=null;career?.retire();career=null;flow?.retire(); unsubscribe(); unsubscribe = () => {}; for (const guide of guides.values()) guide.retire(); guides.clear(); catalogue?.controller.retire(); if (catalogue) roots.cleanup(catalogue.host, () => {}); catalogue = null; journey=null; save = null; options = null; advice = null; work = null; introduction = null; if (bindings.get(container) === binding) bindings.delete(container); });
+  roots.cleanup(host, () => { retired = true;for(const owner of readiness.values())owner.retire();readiness.clear(); comparison?.retire();comparison=null;overview?.retire();overview=null;integration?.retire();integration=null;housing?.retire();housing=null;career?.retire();career=null;flow?.retire(); unsubscribe(); unsubscribe = () => {}; for (const guide of guides.values()) guide.retire(); guides.clear(); catalogue?.controller.retire(); if (catalogue) roots.cleanup(catalogue.host, () => {}); catalogue = null; journey=null; save = null; options = null; advice = null; work = null; introduction = null; if (bindings.get(container) === binding) bindings.delete(container); });
   flow=createFlowLayout(container,{active,paint});
   bindings.set(container, binding); paint(); return binding;
 }

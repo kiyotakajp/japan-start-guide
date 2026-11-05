@@ -130,6 +130,10 @@ import type { ResultCatalogueBinding, ResultCatalogueActions } from './result-ca
 export { resultCatalogueFor };
 import { SchoolComparison } from './SchoolComparison';
 import type { SchoolComparisonActions } from './school-comparison';
+import {WorkReadiness} from '../work/WorkReadiness';
+import {createReadinessOwner,readinessViewSchema} from '../work/readiness-owner';
+import type {ReadinessContext,ReadinessOwner} from '../work/readiness-owner';
+import type {ReadinessTarget} from '../work/readiness-model';
 import { TuitionReceipt } from './TuitionReceipt';
 import { tuitionReceiptSchema, receiptDatesSchema, receiptPhoto } from './tuition-receipt';
 import type { TuitionReceiptData, TuitionReceiptView } from './tuition-receipt';
@@ -327,6 +331,22 @@ export function mountTuitionReceipt(host: HTMLElement, value: unknown): TuitionR
   tuitionReceipts.set(host, binding); paint(); return binding;
 }
 interface SchoolComparisonBinding { update: (value: unknown) => boolean; active: () => boolean }
+const workReadiness=new WeakMap<HTMLElement,ReadinessOwner>(),retiredReadiness=new WeakSet<HTMLElement>();
+export function mountWorkReadiness(host:HTMLElement,value:unknown,onOpen:(target:ReadinessTarget)=>void,context:ReadinessContext={}){
+  const data=readinessViewSchema.parse(value);
+  if(retiredReadiness.has(host)||workReadiness.has(host)||host.childNodes.length)throw Error('Readiness target is occupied or retired');
+  if(context.result&&(context.result===host||context.result.ownerDocument!==host.ownerDocument||!context.result.isConnected||host.isConnected&&!context.result.contains(host)))throw Error('Readiness target belongs to another result');
+  const actions={onOpen,busy:context.busy??(()=>false),onRetire:()=>{retiredReadiness.add(host);workReadiness.delete(host);}};
+  let owner:ReadinessOwner;
+  if(context.result){const cohort=resultShellFor(context.result)??bindResultShell(context.result,null,resultRootPorts);owner=cohort.attachReadiness(host,data,actions);}
+  else{
+    owner=createReadinessOwner('work-readiness',host,data,actions,{active:()=>true,contains:()=>true,busy:()=>false,paint:()=>{const frame=owner.snapshot();render(host,<WorkReadiness host={host} data={frame.data} disabled={frame.disabled} onOpen={frame.onOpen}/>);}});
+    rootCleanup.set(host,owner.retire);
+  }
+  workReadiness.set(host,owner);host.classList.add('work-readiness');host.dataset.summaryRoot='';host.dataset.workReadinessRoot='';
+  owner.update();return{active:owner.active,update:owner.update};
+}
+export function updateWorkReadiness(host:HTMLElement){return workReadiness.get(host)?.update()??false;}
 const schoolComparisons = new WeakMap<HTMLElement, SchoolComparisonBinding>(), retiredComparisons = new WeakSet<HTMLElement>();
 import {bindSchoolComparison} from './school-comparison-panel';
 import type {ComparisonOwner} from './school-comparison-owner';
