@@ -2180,3 +2180,65 @@ history search, RU/EN/JP changes, Japanese readings and the shared converter
 passed. Logout cleared private names and form fields. The final page had no
 duplicate IDs, horizontal overflow, console warnings or errors. Temporary QA
 tabs/server were cleaned up; no production records were used or changed.
+
+### Account authentication, profile and typed request/bootstrap service (2026-11-05)
+
+`assets/js/account.js` is now generated from `frontend/account/account-entry.ts`.
+The retained URL exposes the same canonical account state and request service to
+classic integrations; it does not introduce a second account cache, renderer,
+cookie, endpoint or password store. Original copy and override order live in
+`account-copy.ts`; the browser-import projection is a separate typed pure model.
+
+`AuthPanels.tsx` owns the actual guest introduction, login/registration, recovery,
+verification and profile fields. The controller adopts three non-overlapping
+hosts and preserves field identity, raw drafts, caret and tab focus across locale
+changes. Existing non-bubbling integration events remain supported. Real browser
+submits retain native constraint validation; explicitly dispatched integration
+submits still use the original server validation contract. Hidden credential
+forms, inert/disabled controls and detached owners cannot submit. The existing
+profile/logout/import commands remain callable while the profile view is hidden,
+as required by the retained integrations, but still require a live account.
+
+Pending actions are deduplicated and scoped to the document/session generation.
+Late login, initial-session, profile and 401 responses cannot overwrite or log
+out a newer account. Profile acknowledgements must match the intended owner,
+name and language. Failed writes retain input. Logout/full page teardown clear
+passwords, private profile fields, CSRF and canonical private arrays; bfcache
+navigation retains drafts. Browser import keeps original local records, batches
+the same authenticated endpoints, stops after owner retirement and treats its
+completion marker as optional rather than as a second persistence authority.
+
+Before replacement, 57 independent auth/profile DOM-and-field snapshots were
+captured from `21aafe6` in RU/EN/JP. Their frozen manifest and all original 78
+account integration bodies remain unchanged. Thirty additional behavior cases
+cover retries, duplicate submits, input/selection retention, session races,
+acknowledgements, import isolation and teardown. Four ownership/build/privacy
+tests pin actual JSX ownership, exact mirrors, bundle limits and GET/HEAD gating.
+
+This is not whole-site completion. The account navigation/header/notice shell
+effects and remaining journey/route UI/controllers still require migration.
+
+Verification: the clean export passed 1,028 application and 1,976 React tests;
+the owner worktree passed 1,034 application and the same 1,976 React cases, with
+no failures/skips, a 1 GiB worker heap and concurrency two. Both strict builds,
+97 JS syntax checks, all previous bundle ceilings and the sparse build using
+21 actual Docker inputs passed. The new core ceiling is 65,000/22,000 raw/gzip
+bytes; it borrows the existing renderer. All 16 unrelated edits stay byte-exact.
+
+Dependency audit found no advisories. Secret scanning has a narrowly scoped
+exception for the 33 exact, frozen SHA-256 DOM fingerprints that the generic
+API-key rule mistakes for credentials. This is not a file-wide or auth/token
+exemption: the manifest remains independently hash-pinned. No real credentials,
+API keys or production records are present in those synthetic snapshots.
+
+Browser QA used the production scripts/CSP with an in-memory synthetic account
+and database access disabled. Login/profile drafts survived locale changes and
+deliberate network failures, followed by explicit successful retries. Logout
+cleared hidden passwords, profile names and email text. Recovery requests were
+simulated without sending mail; registration tabs retained their layout. The
+final page had no duplicate IDs, horizontal overflow or console warnings/errors.
+The temporary tab and server were closed; no real account was edited.
+
+Two earlier salary test setups scraped formatter functions from the classic
+source. They now use the actual formatter services installed by the typed core,
+without altering any of the 46 salary assertions or their frozen DOM manifest.

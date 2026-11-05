@@ -8,7 +8,7 @@ test('housing is genuine JSX over one canonical data model, not wrapped native b
  const files=['frontend/housing/HousingGuide.tsx','frontend/housing/guide-controller.ts','frontend/housing/model.ts','frontend/housing/entry.ts','frontend/account/HousingPanel.tsx','frontend/account/housing-controller.ts','frontend/account/housing-model.ts','frontend/account/housing-entry.ts'],sources=await Promise.all(files.map(read));
  assert.match(sources[0],/function HousingGuide/);assert.match(sources[4],/createElement\(api.View/);assert.match(sources[5],/createRoot\(host\)/);assert.match(sources[7],/JSGAccountDashboard.importTasks/);assert.match(sources[7],/JSGAccountDashboard.updateTask/);
  assert.doesNotMatch(sources.join(''),/innerHTML|replaceChildren|dangerouslySetInnerHTML|document\.createElement|@ts-ignore|@ts-nocheck|:\s*any\b|fetch\(|\/api\/|localStorage|sessionStorage|indexedDB/);
- assert.match(await read('assets/js/account.js'),/JSGAccountHousing\?\.reset\?\.\(\)/);
+ assert.match(await read('frontend/account/account-entry.ts'),/JSGAccountHousing\?\.reset\?\.\(\)/);
 });
 test('all three housing classic URLs are generated mirrors borrowing the page renderer and unchanged old ceilings',async()=>{
  for(const[source,artifact,mirror,jsx]of[['frontend/housing/model-entry.ts','housing-data-model.js','housing-data.js',false],['frontend/housing/entry.ts','housing-guide-react.js','housing-guide.js',true],['frontend/account/housing-entry.ts','account-housing-react.js','account-housing.js',true]]){

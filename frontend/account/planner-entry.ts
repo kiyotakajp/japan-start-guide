@@ -1,5 +1,6 @@
 import {installPlannerCopy} from './planner-copy';
 import {createAccountLedger} from './ledger-controller';
+import type {AccountAuthentication} from './auth-contract';
 import type {AccountLedger,LedgerPorts,LedgerState} from './ledger-contract';
 import type {AccountDashboard} from './dashboard-contract';
 import type {AccountReactRuntime} from './runtime';
@@ -9,7 +10,7 @@ declare const translations:Record<string,Record<string,string>>;declare const cu
 declare function accountT(key:string,values?:Record<string,unknown>):string;declare function accountApi(path:string,options?:{method?:string;body?:unknown}):Promise<unknown>;
 declare function showAccountNotice(text:string,error?:boolean):void;declare function localizedError(error:unknown):string;declare function todayLocal():string;declare function formatDate(value:string):string;declare function formatMoney(value:number,currency?:string):string;
 declare function loadAccountData():Promise<void>;declare function renderAccount():void;declare function renderSavedItems():void;declare function renderChecklist():void;declare function showLoggedIn(value:{user:NonNullable<LedgerState['user']>;csrfToken:string}):Promise<void>;
-type PlannerWindow=Window & typeof globalThis & {JSGAccountLedger?:AccountLedger;JSGVisitorTools?:VisitorApi;JSGAccountReact?:AccountReactRuntime;JSGPlanner:LedgerPorts['model'];JSGAccountDashboard:AccountDashboard;JSGAccountSaved:{recent:()=>void};JSGAccountGuideTools?:{render:()=>void};JSGAccountRoute?:{render:()=>void};JSGAccountHousing?:{render:()=>void};JSGAccountArrival?:{heading:()=>void;render:()=>void};JSGAccountNeighborhood?:{render:()=>void};JSGAccountAdmissions?:{render:()=>void}};
+type PlannerWindow=Window & typeof globalThis & {JSGAccountAuth?:AccountAuthentication;JSGAccountLedger?:AccountLedger;JSGVisitorTools?:VisitorApi;JSGAccountReact?:AccountReactRuntime;JSGPlanner:LedgerPorts['model'];JSGAccountDashboard:AccountDashboard;JSGAccountSaved:{recent:()=>void};JSGAccountGuideTools?:{render:()=>void};JSGAccountRoute?:{render:()=>void};JSGAccountHousing?:{render:()=>void};JSGAccountArrival?:{heading:()=>void;render:()=>void};JSGAccountNeighborhood?:{render:()=>void};JSGAccountAdmissions?:{render:()=>void}};
 const host=window as PlannerWindow;if(host.JSGAccountLedger)throw Error('An account ledger owner is already installed');
 installPlannerCopy(translations);
 const plannerUi={view:'overview'},plannerEl=<T extends HTMLElement=HTMLElement>(id:string)=>{const node=document.getElementById(id);if(!node)throw Error('Missing account host: '+id);return node as T;},plannerText=(id:string,text:string)=>{plannerEl(id).textContent=text;};
@@ -29,7 +30,7 @@ function setPlannerView(value:unknown,focus=false){
  plannerEl('plannerViewTitle').dataset.i18n=key;plannerText('plannerViewTitle',accountT(key));plannerText('plannerViewDescription',accountT(`${view}Description`,{name:accountState.user?.displayName||''}));
  if(accountState.user)host.history.replaceState(null,'',`${host.location.pathname}${host.location.search}#${view}`);if(focus)plannerEl('plannerViewTitle').focus();host.JSGAccountArrival?.heading();if(view==='neighborhood')host.JSGAccountNeighborhood?.render();host.JSGAccountAdmissions?.render();
 }
-function switchAuthTab(tab:string,focus=false){document.querySelectorAll<HTMLElement>('[data-auth-tab]').forEach(button=>{const active=button.dataset.authTab===tab;button.setAttribute('aria-selected',String(active));button.tabIndex=active?0:-1;plannerEl(`${button.dataset.authTab}Form`).hidden=!active;if(active&&focus)button.focus();});}
+function switchAuthTab(tab:string,focus=false){host.JSGAccountAuth?.tab(tab,focus);}
 function openPlanDialog(isNew=false){ledger.open(isNew);}
 function renderSavingsMilestones(){ledger.render();}
 function renderPlannerBudget(){ledger.render();}
@@ -37,10 +38,10 @@ function renderPlannerOverview(){host.JSGAccountGuideTools?.render();host.JSGAcc
 function renderRecentSaved(){host.JSGAccountSaved.recent();}
 function filteredPlannerEntries(){return ledger.filtered();}
 function exportPlannerEntries(){ledger.export();}
-function renderPlanner(){setPlannerView(plannerUi.view);plannerText('plannerAvatar',(accountState.user?.displayName||'日').slice(0,1).toLocaleUpperCase());plannerText('accountUserName',accountState.user?.displayName||'');renderPlannerOverview();renderPlannerBudget();}
+function renderPlanner(){setPlannerView(plannerUi.view);plannerText('plannerAvatar',(accountState.user?.displayName||'日').slice(0,1).toLocaleUpperCase());host.JSGAccountAuth?.render();renderPlannerOverview();renderPlannerBudget();}
 function initializePlanner(){
  plannerUi.view=host.location.hash.slice(1)||'overview';
- document.querySelectorAll<HTMLElement>('[data-auth-tab]').forEach(button=>{button.addEventListener('click',()=>switchAuthTab(button.dataset.authTab??'login'));button.addEventListener('keydown',event=>{if(['ArrowLeft','ArrowRight','Home','End'].includes(event.key)){event.preventDefault();switchAuthTab(event.key==='Home'?'login':event.key==='End'?'register':button.dataset.authTab==='login'?'register':'login',true);}});});
+ document.querySelectorAll<HTMLElement>('[data-auth-tab]').forEach(button=>{if(button.closest('[data-account-auth-owned]'))return;button.addEventListener('click',()=>switchAuthTab(button.dataset.authTab??'login'));button.addEventListener('keydown',event=>{if(['ArrowLeft','ArrowRight','Home','End'].includes(event.key)){event.preventDefault();switchAuthTab(event.key==='Home'?'login':event.key==='End'?'register':button.dataset.authTab==='login'?'register':'login',true);}});});
  document.querySelectorAll<HTMLElement>('[data-view], [data-go-view]').forEach(button=>{if(button.closest('[data-account-dashboard-owned],[data-account-ledger-owned]'))return;button.addEventListener('click',()=>{setPlannerView(button.dataset.view||button.dataset.goView,true);if(button.dataset.goView==='saved'){plannerEl<HTMLSelectElement>('savedFilter').value=button.dataset.savedFilter||'all';plannerEl<HTMLInputElement>('savedSearch').value='';renderSavedItems();}if(button.dataset.taskFilter){plannerEl<HTMLSelectElement>('taskFilter').value=button.dataset.taskFilter;renderChecklist();}if(button.dataset.focus){const input=document.getElementById(button.dataset.focus),details=input?.closest('details');if(details)details.open=true;input?.focus();}});});
  plannerEl<HTMLSelectElement>('plannerSectionSelect').addEventListener('change',event=>setPlannerView((event.currentTarget as HTMLSelectElement).value,true));host.addEventListener('hashchange',()=>{if(accountState.user)setPlannerView(host.location.hash.slice(1),true);});
  document.querySelectorAll<HTMLElement>('[data-edit-plan]').forEach(button=>{if(!button.closest('[data-account-ledger-owned]'))button.addEventListener('click',()=>openPlanDialog());});

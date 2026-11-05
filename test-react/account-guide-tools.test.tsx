@@ -11,8 +11,9 @@ import type {SalaryPorts} from '../frontend/account/guide-tools-controller';
 import type {VisitorApi} from '../frontend/visitor/binding';
 import {parseAccountSalary} from '../frontend/account/guide-tools-model';
 import {sampleSalary,salaryResult} from '../frontend/guide/practical-calculations';
-const source=await readFile('assets/js/account-guide-tools.js','utf8'),account=await readFile('assets/js/account.js','utf8');
-const formatters=['accountLocale','formatMoney'].map(name=>{const match=account.match(new RegExp('function '+name+'\\([^]*?\\n\\}'));assert.ok(match);return match[0];}).join('\n');
+const source=await readFile('assets/js/account-guide-tools.js','utf8');
+// The fixture now installs the real typed core formatters; do not scrape generated JS.
+const formatters='';
 async function setup(t:TestContext){const ctx=await fixture(t,{empty:true,plainReadings:true});installSalary(ctx,source,formatters);configureSalary(ctx,'valid','ru');return ctx;}
 const panel=(ctx:SalaryFixture)=>{const node=ctx.document.getElementById('guideSalaryScenario');assert.ok(node);return node;};
 const writes=(ctx:SalaryFixture)=>ctx.calls.filter(row=>['POST','PATCH','DELETE'].includes(row.method??''));

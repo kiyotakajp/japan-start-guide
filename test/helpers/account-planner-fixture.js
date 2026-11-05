@@ -9,7 +9,7 @@ const arrivalSources = await Promise.all(["arrival-model", "account-arrival"].ma
 const neighborhoodSources = await Promise.all(["campus-access", "school-neighborhood-model", "account-neighborhood"].map(name => readFile(new URL(`../../assets/js/${name}.js`, import.meta.url), "utf8")));
 const admissionSources = await Promise.all(["admissions-model", "account-admissions"].map(name => readFile(new URL(`../../assets/js/${name}.js`, import.meta.url), "utf8")));
 
-export async function fixture(t, { signedIn = true, empty = false, failLoad = false, savedItems, url = "https://guide.example/account.html", fixedNow, plainReadings = false } = {}) {
+export async function fixture(t, { signedIn = true, empty = false, failLoad = false, savedItems, url = "https://guide.example/account.html", fixedNow, plainReadings = false, beforeStart } = {}) {
     const dom = new JSDOM(html, { url, runScripts: "outside-only", pretendToBeVisual: true });
     const w = dom.window;
     t.after(() => {
@@ -86,6 +86,7 @@ export async function fixture(t, { signedIn = true, empty = false, failLoad = fa
     };
     // Production installs the shared account runtime before planner/saved/core.
     const ordered=[...sources.slice(0,-3),...arrivalSources,...neighborhoodSources,...admissionSources,...sources.slice(-3)];
+    beforeStart?.(w);
     w.eval(ordered.join("\n;\n") + "\nwindow.testAccount = { get state() { return accountState; }, get translations() { return translations; }, changeLanguage, renderAccount, loadAccountData, setPlannerView, exportPlannerEntries, requestedAccountContinuation };\n");
     // Original DOM captures precede the optional visitor enhancement. Only those
     // tests supply an identity display-text port. The actual React modules,

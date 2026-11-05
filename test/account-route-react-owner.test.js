@@ -18,8 +18,8 @@ test('the early route and visual URLs are exact generated mirrors and forward to
 });
 
 test('route loading order and the original account data, task and ledger authorities stay intact',async()=>{
-  const[html,entry,model,controller,account]=await Promise.all(['account.html','frontend/account/route-entry.ts','frontend/account/route-model.ts','frontend/account/route-controller.ts','assets/js/account.js'].map(read));
+  const[html,entry,model,controller,account]=await Promise.all(['account.html','frontend/account/route-entry.ts','frontend/account/route-model.ts','frontend/account/route-controller.ts','frontend/account/account-entry.ts'].map(read));
   assert.ok(html.indexOf('src="assets/js/account-visuals.js')<html.indexOf('src="assets/js/account-route.js'));assert.ok(html.indexOf('src="assets/js/account-route.js')<html.indexOf('src="assets/js/account-arrival.js'));
-  assert.doesNotMatch(entry+model+controller,/localStorage|sessionStorage|indexedDB|fetch\(|\/api\//);assert.match(entry,/updateChecklistItem\(id,value\)/);assert.match(entry,/openPlanDialog\(true\)/);assert.match(account,/JSGAccountRoute\?\.reset\?\.\(\)/);assert.match(account,/return window\.JSGAccountDashboard\.updateTask\(itemId, changes\)/);
+  assert.doesNotMatch(entry+model+controller,/localStorage|sessionStorage|indexedDB|fetch\(|\/api\//);assert.match(entry,/updateChecklistItem\(id,value\)/);assert.match(entry,/openPlanDialog\(true\)/);assert.match(account,/JSGAccountRoute\?\.reset\?\.\(\)/);assert.match(account,/return host\.JSGAccountDashboard\.updateTask\(id,changes\)/);
   assert.doesNotMatch(model,/m\.(?:studyBudget|workBudget|tripBudget)/);assert.match(model,/firstBudget\.total|total:path\.total/);
 });

@@ -5,9 +5,9 @@ import {createHash} from 'node:crypto';
 import {measureIslands,islandBudgets} from '../scripts/frontend-budget.js';
 const read=file=>readFile(new URL('../'+file,import.meta.url),'utf8');
 test('dashboard, task rows, documents, editor and task writes have one strict React owner',async()=>{
- const paths=['frontend/account/dashboard-controller.ts','frontend/account/dashboard-model.ts','frontend/account/task-controller.ts','frontend/account/DashboardPanels.tsx','frontend/account/TaskPanels.tsx'],sources=await Promise.all(paths.map(read)),[account,planner,saved]=await Promise.all(['assets/js/account.js','assets/js/account-planner.js','frontend/account/saved-controller.ts'].map(read));
+ const paths=['frontend/account/dashboard-controller.ts','frontend/account/dashboard-model.ts','frontend/account/task-controller.ts','frontend/account/DashboardPanels.tsx','frontend/account/TaskPanels.tsx'],sources=await Promise.all(paths.map(read)),[account,planner,saved]=await Promise.all(['frontend/account/account-entry.ts','assets/js/account-planner.js','frontend/account/saved-controller.ts'].map(read));
  assert.doesNotMatch(sources.join(''),/innerHTML|replaceChildren|dangerouslySetInnerHTML|document\.createElement|@ts-ignore|@ts-nocheck|:\s*any\b|localStorage|sessionStorage|indexedDB|fetch\(/);
- assert.match(sources[0],/createRoot\(host!\)/);assert.match(account,/JSGAccountDashboard.prepare\(\)/);assert.match(account,/JSGAccountDashboard.updateTask\(itemId, changes\)/);assert.match(saved,/ports.taskImport\(/);
+ assert.match(sources[0],/createRoot\(host!\)/);assert.match(account,/JSGAccountDashboard.prepare\(\)/);assert.match(account,/JSGAccountDashboard.updateTask\(id,changes\)/);assert.match(saved,/ports.taskImport\(/);
  assert.doesNotMatch(account+planner,/function (?:createPlannerTask|addChecklistItem|deleteChecklistItem|addStarterTasks)\b|taskEditForm"\).addEventListener/);
  assert.match(sources[2],/patch.revision>start/);assert.match(sources[2],/ui.editor!==editor/);assert.match(sources[0],/epoch===token.epoch/);
 });

@@ -5,7 +5,7 @@ import type {AccountReactRuntime} from '../../frontend/account/runtime';
 import type {AccountSaved} from '../../frontend/account/saved-contract';
 import type {AccountDashboard,DashboardState} from '../../frontend/account/dashboard-contract';
 
-export interface PlannerFixtureOptions {signedIn?:boolean;empty?:boolean;failLoad?:boolean;savedItems?:unknown[];url?:string;fixedNow?:string;plainReadings?:boolean}
+export interface PlannerFixtureOptions {signedIn?:boolean;empty?:boolean;failLoad?:boolean;savedItems?:unknown[];url?:string;fixedNow?:string;plainReadings?:boolean;beforeStart?:(window:Window & typeof globalThis)=>void}
 export interface PlannerFixture {
   w:Window & typeof globalThis & {
     JSGAccountRoute:AccountRoute;JSGAccountReact:AccountReactRuntime;JSGAccountSaved:AccountSaved;JSGAccountDashboard:AccountDashboard;
