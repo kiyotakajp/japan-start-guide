@@ -6,7 +6,8 @@ import { JSDOM, VirtualConsole } from 'jsdom';
 
 const read = path => readFile(new URL(`../${path}`, import.meta.url), 'utf8');
 const pages = browserFixtures(); afterEach(() => pages.closeAll());
-const [html, bundle, hostSource, flowSource, schoolSource, compareSource] = await Promise.all(['personal-route.html', 'dist/client/assets/route-languages.js', 'assets/js/personal-route.js', 'assets/js/route-flow.js', 'assets/js/journey-school.js', 'assets/js/school-compare.js'].map(read));
+const [html, bundle, hostSource, flowSource, schoolSource, compareSource] = await Promise.all(['personal-route.html', 'dist/client/assets/route-languages.js', 'frontend/route/planner-runtime.ts', 'assets/js/route-flow.js', 'assets/js/journey-school.js', 'assets/js/school-compare.js'].map(read));
+const catalogueCopySource=await read('frontend/route/planner-copy.ts');
 const excluded = new Set(['theme-init.js', 'account-sync.js', 'site-ui.js', 'visitor-tools.js']);
 const sources = await Promise.all([...html.matchAll(/<script src="([^"?]+)[^"]*"><\/script>/g)].map(match => match[1]).filter(path => !excluded.has(path.split('/').pop())).map(path => read(path.startsWith('/react-assets/') ? path.replace('/react-assets/', 'dist/client/') : path)));
 const tick = async () => { for (let i = 0; i < 4; i++) await new Promise(setImmediate); };
@@ -43,7 +44,7 @@ test('city replacement retires old cards and live compare/choice bindings cannot
 });
 
 test('root binding enforces live save locks, stale comparison limits and safe cleanup without extra actions', t => {
-  const ctx = fixture(t, false), { w, d, errors } = ctx, host = d.querySelector('section'), source = hostSource.slice(hostSource.indexOf('    const catalogCopy ='), hostSource.indexOf('    function refreshStudyLinks'));
+  const ctx = fixture(t, false), { w, d, errors } = ctx, host = d.querySelector('section'), source = 'const catalogCopy ='+catalogueCopySource.match(/const catalogCopy[^=]*=([\s\S]*?)\n return\{/)[1];
   runInContext(`${source};globalThis.testCatalogueCopy=catalogCopy;`, ctx.dom.getInternalVMContext());
   const packet = { language: 'en', city: 'kyoto', anyCity: 'Any', workTitle: 'Work', canChoose: true, navigation: { path: 'language', teaching: 'japanese', city: 'kyoto' }, copy: w.testCatalogueCopy.en, selection: { mode: 'study', alternatives: false, items: [{ id: 'language-10', kind: 'school', title: 'School', type: 'language', schoolName: 'School', campusCity: 'Kyoto', cityText: 'Kyoto', city: true, budget: null, range: null, href: 'move.html?school=language-10#study', hasFees: false }] } };
   let busy = false, choices = 0, comparisons = 0; const binding = w.JSGRouteLanguages.mountResultCatalogue(host, packet, { onChoose: () => choices++, busy: () => busy });

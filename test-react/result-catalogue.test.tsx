@@ -1,4 +1,5 @@
 import test from 'node:test';
+import {createPlannerCopy} from '../frontend/route/planner-copy';
 import type { TestContext } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
@@ -67,7 +68,7 @@ test('the currency action emits the complete current range without choosing or c
 test('known catalogue matcher output retains identities, price availability, seasonal warnings and no-selection semantics across 756 projections', async () => {
   const context = createContext({ JSGRouteLanguages: { considersEnglish: () => false, needsStudyChoice: () => false } });
   for (const name of ['guide-catalog', 'institution-data', 'college-data', 'school-fees', 'school-profiles', 'school-media', 'tuition-estimate', 'route-matcher']) runInContext(await readFile(new URL(`../assets/js/${name}.js`, import.meta.url), 'utf8'), context);
-  const host = await readFile(new URL('../assets/js/personal-route.js', import.meta.url), 'utf8'), start = host.indexOf('    const catalogCopy ='), end = host.indexOf('    function refreshStudyLinks', start); runInContext(`${host.slice(start, end)};globalThis.catalogueCopy=catalogCopy;`, context);
+  context.catalogueCopy=createPlannerCopy().catalogCopy;
   const models = context as unknown as { JSGGuideCatalog: unknown; JSGRouteMatcher: { match: (answers: object, catalog: unknown) => { mode: string; alternatives?: boolean; items: Record<string, unknown>[] } }; JSGSchoolFees: { list: (name: string, city?: string) => unknown[] }; JSGSchoolMedia: { get: (name: string, city: string) => unknown }; catalogueCopy: Record<string, unknown> };
   let checked = 0;
   for (const language of ['ru', 'en', 'jp'] as const) for (const goal of ['study', 'work', 'move', 'travel']) for (const studyTarget of ['language', 'college', 'university']) for (const city of ['any', 'kyoto', 'tokyo', 'osaka', 'nagano', 'beppu', 'bad-city']) for (const budget of [null, 0, 3000000]) {

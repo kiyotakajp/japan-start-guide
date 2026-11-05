@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { JSDOM } from 'jsdom';
 import { browserFixtures, runBrowserScript } from './helpers/browser-fixtures.js';
 const read = path => readFile(new URL(`../${path}`, import.meta.url), 'utf8');
-const [html, hostSource, coordinatorSource] = await Promise.all(['personal-route.html','assets/js/personal-route.js','frontend/route/result-coordinator.ts'].map(read));
+const [html, hostSource, coordinatorSource] = await Promise.all(['personal-route.html','frontend/route/planner-runtime.ts','frontend/route/result-coordinator.ts'].map(read));
 const excluded = new Set(['theme-init.js','account-sync.js','site-ui.js','visitor-tools.js']);
 const sources = await Promise.all([...html.matchAll(/<script src="([^"?]+)[^"]*"><\/script>/g)].map(match=>match[1]).filter(path=>!excluded.has(path.split('/').pop())).map(async path=>[path,await read(path.startsWith('/react-assets/') ? path.replace('/react-assets/','dist/client/') : path)]));
 const pages = browserFixtures(); afterEach(()=>pages.closeAll());

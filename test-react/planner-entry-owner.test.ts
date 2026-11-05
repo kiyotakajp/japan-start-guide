@@ -1,0 +1,37 @@
+import test from 'node:test';
+import type {TestContext} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {JSDOM} from 'jsdom';
+import {installPlannerEntry} from '../frontend/route/planner-runtime';
+import type {PlannerRuntime} from '../frontend/route/planner-types';
+import type {Language} from '../frontend/route/languages';
+import type {RouteAccount} from '../frontend/route/route-account-save';
+import {readStudyFixtureFile} from '../test/helpers/study-budget-source.js';
+import {browserFixtures,runBrowserScript} from '../test/helpers/browser-fixtures.js';
+const read=(file:string)=>readStudyFixtureFile(new URL('../'+file,import.meta.url),'utf8');
+const html=await readFile(new URL('../personal-route.html',import.meta.url),'utf8'),excluded=new Set(['theme-init.js','account-sync.js','site-ui.js','visitor-tools.js','personal-route.js']);
+const sources=await Promise.all([...html.matchAll(/<script src="([^"?]+)[^"]*"><\/script>/g)].map(match=>match[1]!).filter(path=>!excluded.has(path.split('/').at(-1)!)).map(path=>read(path.startsWith('/react-assets/')?path.replace('/react-assets/','dist/client/'):path)));
+const tick=async()=>{for(let i=0;i<4;i++)await new Promise(setImmediate);};
+const saved={goal:'travel',city:'tokyo',companions:'solo',travelStyle:'classic',tripDays:7,budget:350000,targetDate:'2027-04'};
+async function fixture(t:TestContext,options:{url?:string;language?:string;account?:RouteAccount&{loadPersonalRoute:(goal:string)=>Promise<unknown>}}={}){
+ const pages=browserFixtures(),dom=pages.track(new JSDOM(html,{url:options.url??'https://guide.example/personal-route.html',runScripts:'outside-only',pretendToBeVisual:true})),w=dom.window,d=w.document,errors:unknown[]=[];
+ w.localStorage.setItem('siteLanguage',options.language??'en');w.matchMedia=(()=>({matches:false,addEventListener(){},removeEventListener(){}})) as unknown as typeof w.matchMedia;w.HTMLElement.prototype.scrollIntoView=function(){};
+ w.HTMLDialogElement.prototype.showModal=function(){this.open=true;};w.HTMLDialogElement.prototype.close=function(){this.open=false;this.dispatchEvent(new w.Event('close'));};w.addEventListener('error',event=>errors.push(event.error));
+ const win=w as unknown as PlannerRuntime&{appI18n:{getLanguage:()=>Language;changeLanguage:(language:Language)=>void}};if(options.account)win.JapanStartAccount=options.account;
+ for(const source of sources)runBrowserScript(source,dom.getInternalVMContext());const binding=installPlannerEntry(win);assert.ok(binding);await tick();
+ t.after(()=>{binding.retire();pages.closeAll();assert.deepEqual(errors,[]);});return{w,win,d,binding,errors,form:d.getElementById('routeForm') as HTMLFormElement,result:d.getElementById('routeResult')!};
+}
+test('whole strict planner is idempotent and does not duplicate handlers or React targets',async t=>{const f=await fixture(t),before=f.form.innerHTML,storage=f.w.localStorage.getItem('jsgPersonalRouteDraftV1');assert.equal(installPlannerEntry(f.win),undefined);assert.equal(f.form.innerHTML,before);assert.equal(f.w.localStorage.getItem('jsgPersonalRouteDraftV1'),storage);assert.equal(f.d.querySelectorAll('#routeForm').length,1);assert.equal(f.binding.live(),true);});
+test('work entry hints still patch the real radio group and show SSW fields',async t=>{const f=await fixture(t,{url:'https://guide.example/personal-route.html?work=ssw'});assert.equal(f.form.querySelector<HTMLInputElement>('input[name="goal"]:checked')?.value,'work');assert.equal(f.form.dataset.quizQuestion,'workSector');assert.equal(f.d.querySelectorAll('.work-field-list .work-explorer-card').length,19);assert.equal(f.form.querySelector<HTMLSelectElement>('select[name="workTarget"]')?.value,'ssw');});
+test('retirement cancels delayed saved-route restoration without rewriting local answers or reviving UI',async t=>{let resolve!:(value:unknown)=>void;const loaded=new Promise<unknown>(done=>{resolve=done;});const f=await fixture(t,{url:'https://guide.example/personal-route.html?saved=travel#result',account:{ready:Promise.resolve(true),saveItem:async()=>true,saveChecklistItems:async()=>true,loadPersonalRoute:()=>loaded}});f.binding.retire();const before=f.d.querySelector('.route-app')!.innerHTML;resolve(saved);await tick();assert.equal(f.d.querySelector('.route-app')!.innerHTML,before);assert.equal(f.w.localStorage.getItem('jsgPersonalRouteResultV1'),null);assert.equal(f.result.hidden,true);});
+test('bfcache suspension preserves the live planner and locale updates',async t=>{const f=await fixture(t);f.w.dispatchEvent(new f.w.PageTransitionEvent('pagehide',{persisted:true}));assert.equal(f.binding.live(),true);f.win.appI18n.changeLanguage('jp');await tick();assert.match(f.d.querySelector('.route-intro h1')!.textContent!,/日本/);assert.equal(f.form.dataset.quizQuestion,'goal');});
+test('full navigation retires handlers and blocks late locale/result updates',async t=>{const f=await fixture(t);f.w.dispatchEvent(new f.w.PageTransitionEvent('pagehide',{persisted:false}));assert.equal(f.binding.live(),false);const before=f.d.querySelector('.route-intro')!.innerHTML;f.w.dispatchEvent(new f.w.CustomEvent('languageChanged'));await tick();assert.equal(f.d.querySelector('.route-intro')!.innerHTML,before);assert.equal(f.w.localStorage.getItem('jsgPersonalRouteResultV1'),null);});
+test('disposing a planner shell retires its controller without creating another owner',async t=>{const f=await fixture(t);f.win.JSGRouteLanguages.unmount(f.d.querySelector<HTMLElement>('.route-intro'));assert.equal(f.binding.live(),false);const root=f.result.innerHTML;f.w.dispatchEvent(new f.w.CustomEvent('languageChanged'));await tick();assert.equal(f.result.innerHTML,root);});
+test('unsupported inherited locale names are refused by the planner language boundary',async t=>{const f=await fixture(t);f.win.appI18n={...f.win.appI18n,getLanguage:()=> 'constructor' as Language};f.w.dispatchEvent(new f.w.CustomEvent('languageChanged'));await tick();assert.match(f.d.querySelector('.route-intro h1')!.textContent!,/Японию/);assert.equal(f.binding.live(),true);});
+test('a detached planner cannot respond to locale changes or rebuild hidden results',async t=>{const f=await fixture(t);f.result.remove();assert.equal(f.binding.live(),false);const before=f.d.querySelector('.route-intro')!.innerHTML;f.w.dispatchEvent(new f.w.CustomEvent('languageChanged'));await tick();assert.equal(f.d.querySelector('.route-intro')!.innerHTML,before);});
+test('an authorized pending account save settles without repainting a retired planner',async t=>{
+ let finish!:(value:boolean)=>void;const pending=new Promise<boolean>(done=>{finish=done;});let routes=0,tasks=0;
+ const f=await fixture(t,{url:'https://guide.example/personal-route.html?saved=travel#result',account:{ready:Promise.resolve(true),loadPersonalRoute:async()=>({...saved,tripPlan:{city:'tokyo',routeId:'custom',start:'2027-04-05',end:'2027-04-12',days:8,travelers:1,flightMode:'manual',flight:123456,extra:0}}),saveItem:()=>{routes++;return pending;},saveChecklistItems:async()=>{tasks++;return true;}}});
+ const button=f.result.querySelector<HTMLButtonElement>('[data-save-route]');assert.ok(button);button.click();await tick();assert.equal(routes,1);f.binding.retire();const before=f.result.innerHTML;finish(true);await tick();assert.equal(tasks,1);assert.equal(f.result.innerHTML,before);assert.equal(f.binding.live(),false);
+});

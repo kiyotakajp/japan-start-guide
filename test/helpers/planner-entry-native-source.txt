@@ -1,0 +1,676 @@
+(function () {
+    "use strict";
+
+    const {draftKey,resultKey}=JSGRouteLanguages;
+    const form = document.getElementById("routeForm");
+    const result = document.getElementById("routeResult");
+    if (!form || !result || form.dataset.routeInitialized === "true") return;
+    form.dataset.routeInitialized = "true";
+    // Do not expose the native, pre-quiz form before local answers are restored.
+    form.hidden = true;
+    form.setAttribute("inert", "");
+
+    const localeData = {
+        ru: {
+            eyebrow: "ТВОЙ ПУТЬ", title: "Собери персональный маршрут в Японию", intro: "Ответь на несколько вопросов. Сайт подберёт понятную отправную точку и три ближайших действия.", privacy: "Ответы остаются в этом браузере. В аккаунт они попадут только после твоего нажатия.",
+            goalTitle: "Что ты хочешь сделать в Японии?", goalText: "Выбери главную цель. Её всегда можно изменить позже.", goalLegend: "Главная цель", goalStudy: "Учиться", goalStudyHint: "Школа, колледж или университет", goalWork: "Работать", goalWorkHint: "Подготовка к поиску работы", goalMove: "Переехать", goalMoveHint: "Хочу жить в Японии, но пока выбираю между учёбой и работой", goalTravel: "Путешествовать", goalTravelHint: "Маршрут, даты и бюджет",
+            profileTitle: "Какая у тебя исходная ситуация?", profileText: "Возраст — только контекст. Рекомендация строится по сочетанию ответов.", ageLabel: "Возрастная группа", educationLabel: "Образование", japaneseLabel: "Японский язык", experienceLabel: "Опыт работы", travelStyleLabel: "Что интереснее всего?", tripDaysLabel: "Сколько дней?",
+            planTitle: "Какие у тебя условия?", planText: "Это ориентир для первого плана, а не проверка права на визу или поступление.", budgetLabel: "Доступный бюджет, ¥", targetLabel: "Когда хочешь приехать?", cityLabel: "Предпочтительный город", companionsLabel: "С кем планируешь?", back: "Назад", next: "Продолжить", build: "Показать мой маршрут",
+            select: "Выбери вариант", steps: ["Цель", "Исходная ситуация", "Сроки и бюджет"], error: "Заполни отмеченные поля, чтобы продолжить.", resultKicker: "РЕКОМЕНДОВАННАЯ ОТПРАВНАЯ ТОЧКА", scoreLabel: "План собран", scoreHint: "Три следующих действия — ниже. Требования нужно проверить отдельно.", why: "Почему такой маршрут", nextActions: "Три ближайших действия", source: "Сверь актуальные требования в официальном источнике:", saveAccount: "Сохранить в кабинет", restart: "Пройти заново", localSaved: "Маршрут сохранён на этом устройстве.", accountSaved: "Маршрут и три задачи добавлены в кабинет.", saveFailed: "Не удалось сохранить в кабинет. Маршрут остался на этом устройстве.", login: "Войти или зарегистрироваться →", saving: "Сохраняем…",
+            factDate: "Ориентир", factCity: "Город", factBudget: "Бюджет", factContext: "Контекст", anyCity: "Можно уточнить позже", solo: "самостоятельно", partner: "с партнёром", family: "с семьёй", friends: "с друзьями",
+            paceSoon: "Срок короткий: сначала проверь ближайшие наборы и доступность документов.", paceNormal: "Срок позволяет разбить подготовку на спокойные этапы.", budgetLow: "Бюджет требует особенно внимательно сравнить обязательные расходы и запас.", budgetOk: "Бюджет даёт основу для первого расчёта, но его нужно сверить с выбранным городом.", companionsReason: "План строится {{companions}} — расходы и документы нужно считать для всех участников.", officialStudy: "Study in Japan", officialWork: "Иммиграционная служба Японии", officialTravel: "JNTO — официальный туристический гид",
+            options: {
+                age: [["under20", "До 20"], ["20-29", "20–29"], ["30-39", "30–39"], ["40-49", "40–49"], ["50plus", "50+"]],
+                education: [["school", "Школа / среднее"], ["college", "Колледж"], ["bachelor", "Бакалавриат"], ["master", "Магистратура и выше"]],
+                japanese: [["none", "Пока не знаю"], ["n5", "Начальный / N5–N4"], ["n3", "Средний / N3"], ["n2", "Продвинутый / N2–N1"]],
+                experience: [["none", "Нет опыта"], ["up2", "До 2 лет"], ["3plus", "3 года и больше"]],
+                travelStyle: [["classic", "Первое знакомство"], ["culture", "Культура и история"], ["food", "Еда и города"], ["nature", "Природа и спокойный отдых"]],
+                city: [["any", "Пока не решил(а)"], ["tokyo", "Токио"], ["osaka", "Осака"], ["kyoto", "Киото"], ["fukuoka", "Фукуока"], ["sapporo", "Саппоро"], ["okinawa", "Окинава"]],
+                companions: [["solo", "Один / одна"], ["partner", "С партнёром"], ["family", "С семьёй"], ["friends", "С друзьями"]]
+            },
+            plans: {
+                studyLanguage: ["Языковая школа как первый этап", "Сначала укрепи японский и параллельно сравни программы дальнейшего обучения.", ["Текущий уровень языка — главный практический разрыв перед учёбой.", "Языковая школа может дать время для адаптации и подготовки к следующему этапу."], [["Сравнить варианты учёбы", "move.html#study"], ["Посчитать цель и расходы", "account.html#budget"], ["Посмотреть ответы про учёбу", "videos.html#start-school"]]],
+                studyAcademic: ["Прямой поиск колледжа или университета", "Уровень языка позволяет начать с требований конкретных программ и сроков подачи.", ["Продвинутый японский расширяет выбор программ.", "Предыдущее высшее образование помогает точнее выбрать следующий академический шаг."], [["Изучить учебные программы", "move.html#study"], ["Собрать финансовый план", "account.html#budget"], ["Проверить опыт в видео", "videos.html#start-school"]]],
+                studyVocational: ["Профессиональный колледж как основной вариант", "Сравни направления, требования и перспективы трудоустройства после обучения.", ["Уровень языка уже подходит для более предметного поиска.", "Профессиональная программа связывает обучение с конкретной специальностью."], [["Сравнить колледжи", "move.html#study"], ["Посчитать бюджет", "account.html#budget"], ["Сохранить вопросы к школам", "account.html#tasks"]]],
+                workCompany: ["Прямой поиск работодателя", "Начни с японского резюме, подходящих вакансий и проверки визового основания.", ["Продвинутый японский снижает языковой барьер при найме.", "Опыт от трёх лет даёт материал для сильного портфолио и резюме."], [["Открыть маршрут работы", "move.html#work"], ["Составить список задач", "account.html#tasks"], ["Проверить официальные статусы", "https://www.moj.go.jp/isa/"]]],
+                workSkilled: ["Подготовка к практической работе", "Определи востребованную сферу, подтяни профессиональный японский и проверь подходящий статус пребывания.", ["Средний японский — рабочая база, которую стоит связать с профессией.", "Практический опыт поможет выбрать более реалистичный тип вакансий."], [["Сравнить рабочие пути", "move.html#work"], ["Добавить этапы в чек-лист", "account.html#tasks"], ["Посмотреть видеоответы", "videos.html"]]],
+                workPrep: ["Подготовка к трудоустройству", "Выбери подходящие вакансии, сопоставь их требования со своими навыками и подготовь резюме. Язык и опыт учитываются отдельно.", ["Для поиска работы важны требования конкретной вакансии, профессиональные навыки и основание для пребывания.", "Недостаток опыта сам по себе не означает, что нужно поступать в университет."], [["Разобраться с рабочими путями", "move.html#work"], ["Подготовить резюме и портфолио", "account.html#tasks"], ["Проверить официальные статусы", "https://www.moj.go.jp/isa/"]]],
+                moveFoundation: ["Сначала выбрать основание для переезда", "Переезд начинается не с города, а с понятного основания: учёба, работа или семья.", ["Для долгого пребывания нужен конкретный и проверяемый маршрут.", "После выбора основания можно точно считать документы, сроки и бюджет."], [["Сравнить учёбу и работу", "move.html"], ["Посчитать финансовую цель", "account.html#budget"], ["Проверить официальные статусы", "https://www.moj.go.jp/isa/"]]],
+                travelClassic: ["Первое путешествие: Токио — Киото — Осака", "Начни с готового маршрута, затем подстрой длительность, жильё и транспорт под бюджет.", ["Классический маршрут даёт разные стороны Японии без сложной логистики.", "Количество дней и компания уже учтены как рамки плана."], [["Открыть готовые маршруты", "travel.html#readyRoutes"], ["Рассчитать поездку", "travel.html#tripBudgetCalculator"], ["Сохранить места", "travel.html#travelPlanner"]]],
+                travelCulture: ["Культурный маршрут: Киото и Нара", "Собери поездку вокруг храмов, старых районов и спокойных дневных маршрутов.", ["Выбранный интерес лучше раскрывается в регионе Кансай.", "Маршрут можно расширить Осакой без сложных переездов."], [["Открыть культурные маршруты", "travel.html#readyRoutes"], ["Рассчитать поездку", "travel.html#tripBudgetCalculator"], ["Посмотреть советы в видео", "videos.html"]]],
+                travelFood: ["Гастрономический маршрут: Осака и Токио", "Сочетай рынки, вечерние районы и небольшие однодневные выезды.", ["Осака подходит для уличной еды, Токио — для разнообразия районов.", "Бюджет важно разделить на жильё, транспорт и ежедневные траты."], [["Открыть маршруты по еде", "travel.html#readyRoutes"], ["Рассчитать бюджет", "travel.html#tripBudgetCalculator"], ["Выбрать города", "travel.html#travelPlanner"]]],
+                travelNature: ["Спокойная Япония: природа и небольшие города", "Выбери один регион и оставь свободные дни вместо частых переездов.", ["Такой темп лучше соответствует природе и отдыху.", "Один регион делает логистику и бюджет понятнее."], [["Найти спокойный маршрут", "travel.html#readyRoutes"], ["Рассчитать поездку", "travel.html#tripBudgetCalculator"], ["Добавить места на карту", "travel.html#travelPlanner"]]]
+            }
+        },
+        en: {
+            eyebrow: "YOUR PATH", title: "Build your personal route to Japan", intro: "Answer a few questions. The guide will suggest a clear starting point and three next actions.", privacy: "Answers stay in this browser. They are added to your account only when you choose to save them.",
+            goalTitle: "What do you want to do in Japan?", goalText: "Choose your main goal. You can change it later.", goalLegend: "Main goal", goalStudy: "Study", goalStudyHint: "Language school, college or university", goalWork: "Work", goalWorkHint: "Prepare for a job search", goalMove: "Move", goalMoveHint: "I want to live in Japan, but have not chosen between study and work", goalTravel: "Travel", goalTravelHint: "Route, dates and budget",
+            profileTitle: "What is your starting point?", profileText: "Age is context only. The recommendation combines all your answers.", ageLabel: "Age group", educationLabel: "Education", japaneseLabel: "Japanese level", experienceLabel: "Work experience", travelStyleLabel: "What interests you most?", tripDaysLabel: "How many days?",
+            planTitle: "What are your constraints?", planText: "This is a planning guide, not a visa or admission eligibility check.", budgetLabel: "Available budget, ¥", targetLabel: "When do you want to arrive?", cityLabel: "Preferred city", companionsLabel: "Who are you going with?", back: "Back", next: "Continue", build: "Show my route",
+            select: "Select an option", steps: ["Goal", "Starting point", "Timing and budget"], error: "Complete the highlighted fields to continue.", resultKicker: "RECOMMENDED STARTING POINT", scoreLabel: "Plan assembled", scoreHint: "Your next three actions are below. Check eligibility separately.", why: "Why this route", nextActions: "Your next three actions", source: "Check current requirements at the official source:", saveAccount: "Save to account", restart: "Start again", localSaved: "Route saved on this device.", accountSaved: "Route and three tasks added to your account.", saveFailed: "Could not save to your account. The route is still on this device.", login: "Sign in or create an account →", saving: "Saving…",
+            factDate: "Target", factCity: "City", factBudget: "Budget", factContext: "Context", anyCity: "Decide later", solo: "on your own", partner: "with a partner", family: "with family", friends: "with friends",
+            paceSoon: "The timeline is short: check the nearest intakes and document availability first.", paceNormal: "The timeline lets you divide preparation into manageable stages.", budgetLow: "The budget needs a careful check of mandatory costs and contingency.", budgetOk: "The budget is a useful starting point, but compare it with your chosen city.", companionsReason: "This plan is for travelling {{companions}}; calculate costs and documents for everyone.", officialStudy: "Study in Japan", officialWork: "Immigration Services Agency of Japan", officialTravel: "JNTO official travel guide",
+            options: {
+                age: [["under20", "Under 20"], ["20-29", "20–29"], ["30-39", "30–39"], ["40-49", "40–49"], ["50plus", "50+"]], education: [["school", "Secondary school"], ["college", "College"], ["bachelor", "Bachelor's degree"], ["master", "Master's degree or higher"]], japanese: [["none", "Not yet"], ["n5", "Beginner / N5–N4"], ["n3", "Intermediate / N3"], ["n2", "Advanced / N2–N1"]], experience: [["none", "No experience"], ["up2", "Up to 2 years"], ["3plus", "3 years or more"]], travelStyle: [["classic", "First visit"], ["culture", "Culture and history"], ["food", "Food and cities"], ["nature", "Nature and a slower pace"]], city: [["any", "Not decided yet"], ["tokyo", "Tokyo"], ["osaka", "Osaka"], ["kyoto", "Kyoto"], ["fukuoka", "Fukuoka"], ["sapporo", "Sapporo"], ["okinawa", "Okinawa"]], companions: [["solo", "Solo"], ["partner", "With a partner"], ["family", "With family"], ["friends", "With friends"]]
+            },
+            plans: {
+                studyLanguage: ["Language school as your first stage", "Build your Japanese first while comparing the study programmes you want to enter next.", ["Your current language level is the main practical gap before study.", "Language school can give you time to adapt and prepare for the next stage."], [["Compare study options", "move.html#study"], ["Plan your savings and costs", "account.html#budget"], ["Watch study answers", "videos.html#start-school"]]],
+                studyAcademic: ["Apply directly to a college or university", "Your language level lets you focus on programme requirements and application dates.", ["Advanced Japanese opens a wider range of programmes.", "Previous higher education helps define the right academic next step."], [["Explore study programmes", "move.html#study"], ["Build a financial plan", "account.html#budget"], ["Check real experience in videos", "videos.html#start-school"]]],
+                studyVocational: ["A vocational college as your main option", "Compare fields, admission requirements and employment prospects after graduation.", ["Your language level supports a more focused search.", "A vocational programme connects study to a specific profession."], [["Compare vocational colleges", "move.html#study"], ["Estimate your budget", "account.html#budget"], ["Save questions for schools", "account.html#tasks"]]],
+                workCompany: ["Search directly for an employer", "Start with a Japanese resume, suitable roles and a check of your residence-status basis.", ["Advanced Japanese reduces the language barrier in hiring.", "Three or more years of experience gives you material for a strong portfolio and resume."], [["Open the work route", "move.html#work"], ["Create a task list", "account.html#tasks"], ["Check official statuses", "https://www.moj.go.jp/isa/"]]],
+                workSkilled: ["Prepare for a practical work route", "Choose an in-demand field, improve job-specific Japanese and check the relevant residence status.", ["Intermediate Japanese is a base you can connect to a profession.", "Practical experience helps narrow the search to realistic roles."], [["Compare work routes", "move.html#work"], ["Add checklist stages", "account.html#tasks"], ["Watch video answers", "videos.html"]]],
+                workPrep: ["Prepare for employment", "Choose relevant roles, compare their requirements with your skills and prepare your resume. Language and experience are considered separately.", ["A job search depends on the specific role, professional skills and residence-status requirements.", "Limited experience alone does not mean you need to enrol in a university."], [["Explore work routes", "move.html#work"], ["Prepare a resume and portfolio", "account.html#tasks"], ["Check official statuses", "https://www.moj.go.jp/isa/"]]],
+                moveFoundation: ["Choose your basis for moving first", "A long-term move starts with a clear basis: study, work or family.", ["Long-term residence needs a specific, verifiable route.", "Once the basis is chosen, documents, timing and costs become clearer."], [["Compare study and work", "move.html"], ["Set a financial target", "account.html#budget"], ["Check official statuses", "https://www.moj.go.jp/isa/"]]],
+                travelClassic: ["First trip: Tokyo — Kyoto — Osaka", "Start with a proven route, then adjust its length, accommodation and transport to your budget.", ["The classic route shows different sides of Japan without complex logistics.", "Trip length and party size already frame the plan."], [["Open ready-made routes", "travel.html#readyRoutes"], ["Estimate the trip", "travel.html#tripBudgetCalculator"], ["Save places", "travel.html#travelPlanner"]]],
+                travelCulture: ["Culture route: Kyoto and Nara", "Build the trip around temples, old neighbourhoods and slower day routes.", ["The Kansai region fits your chosen interest particularly well.", "You can add Osaka without complicated transfers."], [["Open culture routes", "travel.html#readyRoutes"], ["Estimate the trip", "travel.html#tripBudgetCalculator"], ["Watch practical advice", "videos.html"]]],
+                travelFood: ["Food route: Osaka and Tokyo", "Combine markets, evening districts and a few short day trips.", ["Osaka suits street food; Tokyo offers exceptional neighbourhood variety.", "Split the budget into accommodation, transport and daily spending."], [["Open food routes", "travel.html#readyRoutes"], ["Estimate the budget", "travel.html#tripBudgetCalculator"], ["Choose cities", "travel.html#travelPlanner"]]],
+                travelNature: ["A slower Japan: nature and smaller cities", "Choose one region and keep free days instead of making frequent transfers.", ["A slower pace fits nature and recovery time.", "One region keeps logistics and costs easier to understand."], [["Find a slower route", "travel.html#readyRoutes"], ["Estimate the trip", "travel.html#tripBudgetCalculator"], ["Add places to the map", "travel.html#travelPlanner"]]]
+            }
+        },
+        jp: {
+            eyebrow: "あなたのルート", title: "自分に合う日本へのルートを作る", intro: "いくつかの質問に答えると、出発点と次の3つの行動がわかります。", privacy: "回答はこのブラウザに保存されます。自分で保存を選ぶまで、アカウントには追加されません。",
+            goalTitle: "日本で何をしたいですか？", goalText: "一番大切な目的を選んでください。後で変更できます。", goalLegend: "主な目的", goalStudy: "留学", goalStudyHint: "日本語学校・専門学校・大学", goalWork: "就職", goalWorkHint: "仕事探しの準備", goalMove: "移住", goalMoveHint: "日本に住みたいけれど、留学か就職かはまだ未定", goalTravel: "旅行", goalTravelHint: "ルート・日程・予算",
+            profileTitle: "現在の状況を教えてください", profileText: "年齢だけで判断しません。すべての回答を組み合わせて提案します。", ageLabel: "年齢層", educationLabel: "最終学歴", japaneseLabel: "日本語レベル", experienceLabel: "職歴", travelStyleLabel: "一番興味があること", tripDaysLabel: "旅行日数",
+            planTitle: "希望する条件を教えてください", planText: "計画の目安であり、ビザや入学資格の判定ではありません。", budgetLabel: "利用できる予算・円", targetLabel: "来日の希望時期", cityLabel: "希望する都市", companionsLabel: "同行者", back: "戻る", next: "次へ", build: "ルートを見る",
+            select: "選択してください", steps: ["目的", "現在の状況", "時期と予算"], error: "続けるには、必要な項目を入力してください。", resultKicker: "おすすめの出発点", scoreLabel: "計画ができました", scoreHint: "次の3つの行動を確認しましょう。応募・在留条件は別途確認が必要です。", why: "このルートを勧める理由", nextActions: "次の3つの行動", source: "最新の条件は公式サイトで確認してください：", saveAccount: "マイページに保存", restart: "もう一度作る", localSaved: "この端末にルートを保存しました。", accountSaved: "ルートと3つのタスクをマイページに追加しました。", saveFailed: "マイページに保存できませんでした。ルートはこの端末に残っています。", login: "ログイン・新規登録 →", saving: "保存中…",
+            factDate: "目標時期", factCity: "都市", factBudget: "予算", factContext: "条件", anyCity: "後で決める", solo: "一人で", partner: "パートナーと", family: "家族と", friends: "友人と",
+            paceSoon: "準備期間が短いため、直近の募集時期と書類の準備状況を先に確認しましょう。", paceNormal: "準備を無理のない段階に分けられる期間があります。", budgetLow: "必要経費と予備費を特に丁寧に比較する必要があります。", budgetOk: "最初の試算に使える予算ですが、希望都市の費用と照らし合わせましょう。", companionsReason: "{{companions}}の計画です。全員分の費用と必要書類を確認しましょう。", officialStudy: "Study in Japan", officialWork: "出入国在留管理庁", officialTravel: "日本政府観光局（JNTO）",
+            options: {
+                age: [["under20", "20歳未満"], ["20-29", "20～29歳"], ["30-39", "30～39歳"], ["40-49", "40～49歳"], ["50plus", "50歳以上"]], education: [["school", "高校まで"], ["college", "短大・専門学校"], ["bachelor", "大学卒"], ["master", "大学院卒以上"]], japanese: [["none", "まだ学んでいない"], ["n5", "初級・N5～N4"], ["n3", "中級・N3"], ["n2", "上級・N2～N1"]], experience: [["none", "職歴なし"], ["up2", "2年未満"], ["3plus", "3年以上"]], travelStyle: [["classic", "初めての日本"], ["culture", "文化と歴史"], ["food", "食と都市"], ["nature", "自然とのんびり旅"]], city: [["any", "まだ決めていない"], ["tokyo", "東京"], ["osaka", "大阪"], ["kyoto", "京都"], ["fukuoka", "福岡"], ["sapporo", "札幌"], ["okinawa", "沖縄"]], companions: [["solo", "一人"], ["partner", "パートナー"], ["family", "家族"], ["friends", "友人"]]
+            },
+            plans: {
+                studyLanguage: ["最初の段階は日本語学校", "まず日本語力を伸ばしながら、その後に進む学校やプログラムを比較しましょう。", ["現在の日本語力が、留学準備で最初に埋めたい差です。", "日本語学校では、生活に慣れながら次の進学準備ができます。"], [["留学方法を比較する", "move.html#study"], ["貯金と費用を計算する", "account.html#budget"], ["留学動画を見る", "videos.html#start-school"]]],
+                studyAcademic: ["専門学校・大学へ直接出願", "現在の日本語力なら、各プログラムの条件と出願時期を具体的に調べられます。", ["高い日本語力により選べるプログラムが増えます。", "これまでの高等教育を基に次の学習段階を選べます。"], [["学校を調べる", "move.html#study"], ["資金計画を作る", "account.html#budget"], ["体験動画を見る", "videos.html#start-school"]]],
+                studyVocational: ["専門学校を中心に検討", "分野、入学条件、卒業後の就職を比較しましょう。", ["現在の日本語力なら具体的な学校探しを始められます。", "専門課程は学習と仕事を結びつけやすい選択肢です。"], [["専門学校を比較する", "move.html#study"], ["予算を計算する", "account.html#budget"], ["学校への質問を保存する", "account.html#tasks"]]],
+                workCompany: ["企業への直接応募", "日本語の履歴書、適切な求人、在留資格の確認から始めましょう。", ["高い日本語力は採用時の言葉の壁を小さくします。", "3年以上の経験を履歴書やポートフォリオに活用できます。"], [["就職ルートを見る", "move.html#work"], ["タスクを作る", "account.html#tasks"], ["在留資格を確認する", "https://www.moj.go.jp/isa/"]]],
+                workSkilled: ["実務型の就職ルートを準備", "需要のある分野を選び、仕事で使う日本語を伸ばし、在留資格を確認しましょう。", ["中級の日本語を職種に結びつけられます。", "実務経験を基に現実的な求人を絞れます。"], [["就職方法を比較する", "move.html#work"], ["準備タスクを追加する", "account.html#tasks"], ["動画で確認する", "videos.html"]]],
+                workPrep: ["就職に向けた準備", "希望職種を選び、応募条件と自分のスキルを比較して履歴書を準備しましょう。日本語力と職歴は別々に考えます。", ["仕事探しでは、求人ごとの条件、専門スキル、在留資格を確認しましょう。", "職歴が少ないという理由だけで大学への進学が必要になるわけではありません。"], [["就職ルートを調べる", "move.html#work"], ["履歴書とポートフォリオを準備する", "account.html#tasks"], ["在留資格を確認する", "https://www.moj.go.jp/isa/"]]],
+                moveFoundation: ["移住の基盤を先に選ぶ", "長期滞在には、留学・就職・家族など明確な基盤が必要です。", ["長期滞在には確認できる具体的なルートが必要です。", "基盤を選ぶと、書類・時期・費用を正確に考えられます。"], [["留学と就職を比較する", "move.html"], ["資金目標を作る", "account.html#budget"], ["在留資格を確認する", "https://www.moj.go.jp/isa/"]]],
+                travelClassic: ["初めての旅：東京・京都・大阪", "定番ルートを基に、日数、宿泊、交通を予算に合わせて調整しましょう。", ["複雑な移動を避けながら日本の様々な魅力を体験できます。", "旅行日数と人数を計画の条件に入れています。"], [["モデルコースを見る", "travel.html#readyRoutes"], ["旅行費用を計算する", "travel.html#tripBudgetCalculator"], ["場所を保存する", "travel.html#travelPlanner"]]],
+                travelCulture: ["文化の旅：京都と奈良", "寺社、古い町並み、ゆったりした一日のルートを中心に作りましょう。", ["関西は選んだ興味に特に合う地域です。", "複雑な移動なしで大阪も追加できます。"], [["文化ルートを見る", "travel.html#readyRoutes"], ["旅行費用を計算する", "travel.html#tripBudgetCalculator"], ["動画でヒントを見る", "videos.html"]]],
+                travelFood: ["食の旅：大阪と東京", "市場、夜の街、短い日帰り旅行を組み合わせましょう。", ["大阪では食べ歩き、東京では多様な街を楽しめます。", "宿泊、交通、毎日の食費に予算を分けましょう。"], [["食のルートを見る", "travel.html#readyRoutes"], ["予算を計算する", "travel.html#tripBudgetCalculator"], ["都市を選ぶ", "travel.html#travelPlanner"]]],
+                travelNature: ["自然と小さな町を楽しむゆったり旅", "一つの地域を選び、移動を増やさず自由な日を残しましょう。", ["ゆったりしたペースは自然と休息に合います。", "一地域に絞ると移動と費用がわかりやすくなります。"], [["ゆったりルートを探す", "travel.html#readyRoutes"], ["旅行費用を計算する", "travel.html#tripBudgetCalculator"], ["地図に場所を追加する", "travel.html#travelPlanner"]]]
+            }
+        }
+    };
+
+    // Destinations added with the shared study catalogue must also be selectable
+    // in the first questionnaire, not only after a route has been generated.
+    for (const [lang, copy] of Object.entries(localeData)) {
+        for (const city of ["Nagoya", "Kobe", "Kanazawa", "Hiroshima", "Higashihiroshima", "Yokohama", "Tsukuba", "Nagano", "Okazaki", "Sendai", "Beppu", "Nara", "Kumamoto", "Kagoshima"]) {
+            copy.options.city.push([city.toLowerCase(), JSGGuideCatalog.cityLabel(city, lang)]);
+        }
+    }
+    let currentAnswers = null;
+    const accountSave = JSGRouteLanguages.createRouteAccountSave();
+    const saveFeedback = JSGRouteLanguages.createSaveFeedback();
+    const resetConfirmation = JSGRouteLanguages.createRouteReset({ language, busy: () => accountSave.busy, onConfirm: restart, onUnavailable: message => saveFeedback.notice(message) });
+    let studyController = null;
+    let careerController = null;
+    let compareController = null;
+    let flowController = null;
+    let tripController = null;
+    let workController = null;
+    let impactController = null;
+    let updateWorkRegions = () => {};
+    const resultCoordinator = JSGRouteLanguages.createResultCoordinator({
+        valid: validAnswers, live: () => result.isConnected, busy: () => accountSave.busy,
+        read: () => currentAnswers, commit: value => { currentAnswers = value; },
+        preview: () => impactController?.current() || null, change: changePlan,
+        before: () => { impactController?.destroy(); impactController = null; },
+        feedback: saveFeedback, write: storeLocally, href: () => location.href,
+        replaceURL: path => history.replaceState(null, "", path)
+    });
+    const nativeFields=JSGRouteLanguages.mountQuestionnaireFields(form,questionnaireFieldsData(copy().budgetLabel));
+    const shell=JSGRouteLanguages.mountPlannerShell(form,result,shellData(),{
+        onContinue:()=>boot.continueLocal(),onReady:()=>quiz.render(),onRetire:()=>{resultCoordinator.invalidate();boot.destroy();questionnaire.destroy();}
+    });
+    const quiz = window.JSGRouteQuiz.mount(form, language, () => copy(), {
+        canEdit:()=>!accountSave.busy,
+        onNext: () => questionnaire.advance(),
+        onBack: () => questionnaire.back(),onError:message=>shell.error(message)
+    });
+    const routeStore=JSGRouteLanguages.createRouteStore(()=>localStorage,storageWarning);
+    const questionnaire=JSGRouteLanguages.mountQuestionnaireForm(form,quiz,{
+        active:()=>!accountSave.busy,continueLocal:continueLocally,advice:updateLanguageAdvice,
+        clearError:()=>shell.clearError(),invalid:()=>shell.notice("validation"),
+        draft:saveDraft,links:refreshStudyLinks,answers:getAnswers,valid:validAnswers,
+        prefersEnglish:()=>JSGRouteLanguages.considersEnglish(getAnswers()),
+        complete:answers=>{renderResult(applyRequestedSchool(answers));result.focus();}
+    });
+    const boot=JSGRouteLanguages.createPlannerRestore({
+        href:()=>location.href,replaceURL:path=>history.replaceState(null,"",path),
+        workTargets:()=>JSGWorkGuide.options("en").workTarget.map(([id])=>id),readLocal,
+        restoreForm:value=>JSGRouteLanguages.restoreForm(form,value),profile:updateProfiles,question:value=>quiz.restore(value),
+        patch:values=>{for(const [name,value] of Object.entries(values))form.elements[name].value=value;},
+        valid:validAnswers,result:renderResult,localStage:()=>flowController?.go(tripController?1:2),
+        accountStage:editStudy=>{
+            if(studyController&&editStudy){
+                flowController?.go(0);const settings=result.querySelector(".study-config");
+                settings?.scrollIntoView({block:"start",behavior:"auto"});settings?.querySelector("select")?.focus({preventScroll:true});
+            }else flowController?.go(tripController?1:flowController?.finalStage??2);
+        },
+        load:goal=>window.JapanStartAccount?.loadPersonalRoute?.(goal),loading:pending=>shell.loading(pending),ready:()=>{shell.ready();refreshStudyLinks();},
+        notice:kind=>shell.notice(kind),localFocused:()=>shell.localFocused(),focusQuestion:()=>quiz.focus()
+    });
+
+    function validAnswers(data) {
+        const options=Object.fromEntries(["city","companions","age","education","japanese","experience","travelStyle"].map(group=>[
+            group,(JSGRouteLanguages.options(group,"en",localeData.en.options[group])||localeData.en.options[group]).map(([key])=>key)
+        ]));
+        return JSGRouteLanguages.validateRouteAnswers(data,options);
+    }
+
+    function storeLocally(key,value) { return routeStore.write(key,value); }
+
+    function language() {
+        let preference;
+        try { preference = localStorage.getItem("siteLanguage"); } catch { /* Optional preference. */ }
+        const value = window.appI18n?.getLanguage?.() || preference || "ru";
+        return localeData[value] ? value : "ru";
+    }
+
+    function storageWarning() { shell.storageWarning(); }
+    function copy() { return localeData[language()]; }
+    function shellData() {
+        const c=copy(),q=JSGRouteQuiz.copy[language()];
+        return {language:language(),intro:{eyebrow:c.eyebrow,title:q.title,text:q.intro,privacy:c.privacy},validation:c.error,login:c.login,failed:c.saveFailed};
+    }
+    function continueLocally() { boot.continueLocal(); }
+    function escapeHtml(value) { return String(value).replace(/[&<>'"]/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" })[character]); }
+    function interpolate(text, values) { return text.replace(/\{\{(\w+)\}\}/g, (_match, key) => values[key] || ""); }
+    function selectedLabel(group, value) { return (JSGRouteLanguages.options(group, language(), copy().options[group]) || copy().options[group])?.find(([key]) => key === value)?.[1] || value; }
+
+    function questionnaireFieldsData(budgetLabel) {
+        const c=copy(),lang=language(),path=JSGRoutePath.copy[lang];
+        const labels=Object.fromEntries(["age","education","japanese","experience","travelStyle","tripDays","city","companions"].map(name=>[name,c[`${name}Label`]]));
+        labels.budget=budgetLabel;labels.targetDate=c.targetLabel;labels.studyTarget=path.target;
+        for(const name of ["workTarget","workSector"])labels[name]=JSGWorkGuide.questions(lang)[name][0];
+        for(const name of ["studyTeaching","english"])labels[name]=JSGRouteLanguages.question(name,lang)[0];
+        const options=Object.fromEntries(["age","workTarget","workSector","education","japanese","studyTeaching","english","experience","travelStyle","city","companions"].map(name=>[
+            name,JSGRouteLanguages.options(name,lang,c.options[name])||c.options[name]||JSGWorkGuide.options(lang)[name]
+        ]));
+        options.studyTarget=["undecided","language","college","university"].map((value,index)=>[value,path.targets[index]]);
+        return {prompt:c.select,labels,options};
+    }
+
+    function renderCopy() {
+        shell.localize(shellData());boot.refresh();
+        document.querySelectorAll("[data-route-copy]").forEach((element) => {
+            const value = copy()[element.dataset.routeCopy];
+            if (value) element.textContent = value;
+        });
+        nativeFields.update(questionnaireFieldsData(catalogCopy[language()].budgetLabel));
+        document.title = `${copy().title} — Japan Start Guide`;
+        updateLanguageAdvice();
+        quiz.refresh();
+        if (currentAnswers) renderResult(currentAnswers, false);
+        resetConfirmation.refresh();
+    }
+
+    function updateProfiles() { questionnaire.profile(); }
+
+    function updateLanguageAdvice() {
+        if (!window.JSGRoutePath) return;
+        JSGRoutePath.panel(document.getElementById("routeLanguageAdvice"), getAnswers(), language(), value => questionnaire.preparation(value), { questionnaire: true });
+    }
+
+    function getAnswers() { return JSGRouteLanguages.readRouteAnswers(form); }
+
+    // School-detail links are only applied after the visitor completes the chosen
+    // route. They never open a second calculator or override a different city/goal.
+    function applyRequestedSchool(answers) {
+        const request = window.JSGTuitionEstimate?.readRequest(location.search);
+        if (!request || !JSGRouteMatcher.languagePath(answers) || answers.studyPlan?.confirmed) return answers;
+        const school = JSGStudyPlan.schools(JSGGuideCatalog).find(item => item.id === request.school);
+        const city = JSGGuideCatalog.schoolCities(school).find(value => value.toLowerCase() === answers.city);
+        if (!city || request.city && request.city !== city) return answers;
+        return { ...answers, studyPlan: { ...JSGStudyPlan.normalize(undefined, answers, JSGGuideCatalog), school: request.school, confirmed: true, city, months: request.months } };
+    }
+
+    function choosePlan(data) {
+        if (data.goal === "travel") { const style = data.travelStyle === 'any' ? 'classic' : data.travelStyle || 'classic'; return `travel${style[0].toUpperCase()}${style.slice(1)}`; }
+        if (window.JSGRouteMatcher?.languagePath(data)) return "studyLanguage";
+        if (data.goal === "move") return "moveFoundation";
+        if (data.goal === "study") {
+            if (data.studyTarget === "college") return "studyVocational";
+            if (data.studyTarget === "university") return "studyAcademic";
+            return ["bachelor", "master"].includes(data.education) ? "studyAcademic" : "studyVocational";
+        }
+        if (data.japanese === "n2" && data.experience === "3plus") return "workCompany";
+        if (["n2", "n3"].includes(data.japanese) && ["up2", "3plus"].includes(data.experience)) return "workSkilled";
+        return "workPrep";
+    }
+
+    function monthsUntil(targetDate) {
+        const [year, month] = targetDate.split("-").map(Number);
+        const now = new Date();
+        return (year - now.getFullYear()) * 12 + month - now.getMonth() - 1;
+    }
+
+    function officialSource(goal) {
+        if (goal === "travel") return [copy().officialTravel, "https://www.japan.travel/en/"];
+        if (goal === "study") return [copy().officialStudy, "https://www.studyinjapan.go.jp/en/"];
+        return [copy().officialWork, "https://www.moj.go.jp/isa/"];
+    }
+
+    function dateLabel(value) {
+        if (!value) return quiz.copy().unknown;
+        const [year, month] = value.split("-").map(Number);
+        return new Intl.DateTimeFormat(language() === "jp" ? "ja-JP" : language() === "en" ? "en-US" : "ru-RU", { month: "long", year: "numeric" }).format(new Date(year, month - 1, 1));
+    }
+
+    function formatBudget(value) {
+        if (value === null) return quiz.copy().unknown;
+        return new Intl.NumberFormat(language() === "jp" ? "ja-JP" : language() === "en" ? "en-US" : "ru-RU", { style: "currency", currency: "JPY", maximumFractionDigits: 0 }).format(value);
+    }
+
+    function recommendation(data) {
+        let planKey = choosePlan(data);
+        let plan = copy().plans[planKey];
+        if (window.JSGRoutePath && window.JSGRouteMatcher) {
+            const pathCopy = JSGRoutePath.copy[language()];
+            if (JSGRouteMatcher.languagePath(data)) {
+                const target = data.goal === "work" || data.goal === "move" ? data.goal : ["university", "college"].includes(data.studyTarget) ? data.studyTarget : "language";
+                plan = [plan[0], pathCopy[target], [pathCopy.optional, pathCopy.language], plan[3]];
+            } else if (data.goal === "study" && data.languagePath === "skip") {
+                const target = JSGRouteMatcher.studyType(data);
+                plan = [pathCopy.skipped, pathCopy[target], [pathCopy.optional, pathCopy[target]], plan[3]];
+            }
+        }
+        if (data.goal === "work") {
+            const work = JSGWorkGuide.recommendation(data, language());
+            if (work && !JSGRouteMatcher.languagePath(data)) {
+                if (work.title) planKey += `:${JSGWorkGuide.normalize(data).workTarget}`;
+                plan = [work.title || plan[0], work.summary || plan[1], work.reasons || plan[2], work.actions];
+            } else if (work?.title) {
+                plan = [plan[0], JSGWorkGuide.languageAdvice(data, language()), plan[2], plan[3]];
+            }
+        }
+        if (JSGRouteLanguages.exploresEnglish(data)) {
+            planKey = "studyEnglish";
+            plan = JSGRouteLanguages.recommendation(data, language());
+        } else if (JSGRouteLanguages.considersEnglish(data)) {
+            const lc = JSGRouteLanguages.copy[language()];
+            plan = [plan[0], lc.schoolOnly, [lc.explanation, lc.schoolOnly], plan[3]];
+        }
+        if (JSGRouteLanguages.needsStudyChoice(data, JSGRouteMatcher.languagePath(data))) {
+            planKey = 'studyExplore'; plan = JSGRouteLanguages.studyChoicePlan(language());
+        }
+        if (data.goal === "travel" && (Number.isInteger(data.tripDays) && data.tripDays < 6 || ["fukuoka", "sapporo", "okinawa"].includes(data.city))) {
+            const city = selectedLabel("city", data.city === "any" ? "tokyo" : data.city);
+            const localPlans = {
+                ru: [`${city}: один регион без спешки`, "Построй поездку вокруг одного города и ближайших мест. Выбранные интересы помогут наполнить дни.", ["Короткой поездке или выбранному удалённому региону подходит меньше дальних переездов.", `Тема поездки: ${selectedLabel("travelStyle", data.travelStyle)}.`]],
+                en: [`${city}: one region at your own pace`, "Build the trip around one city and nearby places. Use your interests to plan each day.", ["A short visit or a distant region works best with fewer long transfers.", `Trip focus: ${selectedLabel("travelStyle", data.travelStyle)}.`]],
+                jp: [`${city}：一つの地域をゆっくり巡る`, "一つの都市と周辺の場所を中心に、興味に合わせて日程を組みましょう。", ["短い旅行や離れた地域では、長距離移動を減らすと計画しやすくなります。", `旅のテーマ：${selectedLabel("travelStyle", data.travelStyle)}。`]]
+            };
+            plan = [...localPlans[language()], plan[3]];
+        }
+        const context = data.goal === "travel" ? data.tripDaysUnknown ? quiz.copy().unknown : `${data.tripDays} ${language() === "jp" ? "日" : language() === "en" ? "days" : "дн."}` : selectedLabel("age", data.age);
+        const companionKey = data.companions;
+        const reasons = [...plan[2], !data.targetDate ? quiz.copy().datePending : monthsUntil(data.targetDate) < 6 ? copy().paceSoon : copy().paceNormal, data.budget === null ? quiz.copy().budgetPending : copy().budgetOk];
+        if (!["solo", "unknown"].includes(companionKey)) reasons.push(interpolate(copy().companionsReason, { companions: copy()[companionKey] }));
+        reasons.push(...JSGRouteLanguages.profileNotes(data, language()));
+        const actions = plan[3].map(action => [...action]);
+        if (window.JSGRouteMatcher && window.JSGGuideCatalog) {
+            const selection = JSGRouteMatcher.match(data, JSGGuideCatalog);
+            const first = selection.items[0];
+            if (first && !selection.alternatives && data.goal !== "study" && !JSGRouteMatcher.languagePath(data)) {
+                const title = typeof first.title === "string" ? first.title : first.title[language()];
+                actions[0] = [title, first.href];
+            }
+        }
+        return { planKey, title: plan[0], summary: plan[1], baseReasons: plan[2], reasons, actions, context };
+    }
+
+    const catalogCopy = {
+        ru: { title: "Варианты из каталога для тебя", alternative: "Ближайшие альтернативы", note: "Сначала — совпадение города и условий, затем интересы. Это подбор из каталога сайта, без гарантии поступления или наличия мест.", none: "Точного совпадения по всем условиям нет. Ниже — варианты с ограничениями: можно изменить бюджет, город или длительность.", work: "В каталоге нет актуальных вакансий. Следующие шаги помогут подготовиться к поиску работодателя; школа не предлагается как обязательный путь.", move: "Сначала выбери основание — учёба или работа. После этого мастер сможет подобрать конкретные варианты из учебного каталога.", open: "Открыть этот вариант →", city: "Нужный город есть в маршруте / кампусах", otherCity: "Другой город — потребуется изменить предпочтение", interest: "Совпадает с твоими интересами", days: "Длительность", long: "Длиннее выбранного срока", fitsBudget: "Введённый бюджет покрывает верхнюю границу указанного ориентира", overBudget: "Бюджет ниже верхней границы ориентира", unknown: "Нет сопоставимой годовой цены — уточни стоимость у школы", travelCost: "На человека, без перелёта. Ориентир каталога; проверь цены на свои даты.", schoolCost: "Только первый год учёбы, без жилья и жизни. Ориентир каталога; проверь стоимость у школы.", language: "Языковая школа", university: "Университет", college: "Профессиональный колледж", budgetLabel: "Бюджет на одного человека, ¥", budgetNote: "Для путешествия — на всю поездку; для учёбы — средства на первый год. Расходы семьи нужно считать отдельно." },
+        en: { title: "Catalogue options for you", alternative: "Closest alternatives", note: "City and practical constraints come first, followed by interests. These are catalogue suggestions, not a guarantee of admission or availability.", none: "No option matches all conditions. These alternatives need a change of budget, city or duration.", work: "The catalogue has no live job vacancies. The next steps help prepare your employer search; language school is not a required route.", move: "Choose a basis first: study or work. The guide can then suggest specific study options.", open: "Open this option →", city: "Your city is included in the route or campuses", otherCity: "Different city — a preference change is needed", interest: "Matches your interests", days: "Duration", long: "Longer than your available time", fitsBudget: "Your budget covers the upper end of this estimate", overBudget: "Your budget is below the upper end of the estimate", unknown: "No comparable annual price — ask the school", travelCost: "Per person, excluding flights. Catalogue estimate; check prices for your dates.", schoolCost: "First-year tuition only, excluding housing and living costs. Catalogue estimate; confirm with the school.", language: "Language school", university: "University", college: "Vocational college", budgetLabel: "Budget per person, ¥", budgetNote: "For travel: the whole trip. For study: funds for the first year. Calculate family costs separately." },
+        jp: { title: "カタログから選んだ候補", alternative: "条件に近い別の候補", note: "都市と日数・予算を優先し、次に興味を比較します。カタログからの提案であり、入学や空き状況の保証ではありません。", none: "すべての条件に合う候補はありません。予算・都市・日数の調整が必要な候補を表示しています。", work: "このカタログには最新の求人はありません。次の行動で企業探しを準備しましょう。日本語学校は必須ではありません。", move: "まず留学か就職かを選びましょう。その後、具体的な学校を提案できます。", open: "この候補を見る →", city: "希望都市がルート・キャンパスに含まれます", otherCity: "別の都市です。希望条件の変更が必要です", interest: "興味に合うテーマです", days: "日数", long: "希望の日数より長いルートです", fitsBudget: "入力予算は概算の上限を満たしています", overBudget: "入力予算は概算の上限を下回っています", unknown: "比較できる年間学費がありません。学校に確認してください", travelCost: "1人分・航空券を除くカタログの概算です。旅行日の料金を確認してください。", schoolCost: "初年度の学費のみ。住居・生活費を含みません。学校に最新の金額を確認してください。", language: "日本語学校", university: "大学", college: "専門学校", budgetLabel: "1人分の予算・円", budgetNote: "旅行は全日程、留学は初年度の資金です。家族分の費用は別に計算してください。" }
+    };
+
+    function refreshStudyLinks() {
+        const selected = form.hidden ? currentAnswers : getAnswers();
+        if (!selected || selected.goal === "travel" || selected.goal === "work" && !JSGRouteMatcher.languagePath(selected)) {
+            for (const link of document.querySelectorAll('#siteNavigation a[data-study-navigation]')) link.href = link.dataset.studyNavigation;
+            return;
+        }
+        const context = JSGRouteLanguages.studyContext.fromAnswers({ ...selected, languagePath: JSGRouteMatcher.languagePath(selected) ? "school" : selected.languagePath });
+        for (const link of document.querySelectorAll('#routeResult a[href], #siteNavigation a[href]')) {
+            if(link.closest('[data-result-catalog-root]'))continue;
+            const url = new URL(link.href, location.href);
+            if (url.origin !== location.origin) continue;
+            if (link.closest('#siteNavigation') && ['/map.html', '/move.html'].includes(url.pathname)) {
+                link.dataset.studyNavigation = url.pathname;
+                link.href = url.pathname === '/map.html' ? JSGRouteLanguages.studyContext.mapUrl(context) : JSGRouteLanguages.studyContext.catalogueUrl(context);
+                continue;
+            }
+            if (url.pathname === "/map.html" && !url.searchParams.has("mode")) link.href = JSGRouteLanguages.studyContext.mapUrl(context);
+            if (url.pathname === "/move.html" && (url.hash === "#study" || url.searchParams.has("school"))) link.href = JSGRouteLanguages.studyContext.catalogueUrl(context, url.searchParams.get("school"));
+        }
+    }
+    // Also covers React islands and links re-rendered after a school/city change.
+    result.addEventListener("click", refreshStudyLinks, true);
+    document.getElementById("siteNavigation")?.addEventListener("click", refreshStudyLinks, true);
+
+    function renderCatalog(data, introduction) {
+        if (JSGRouteLanguages.exploresEnglish(data) || JSGRouteLanguages.needsStudyChoice(data, JSGRouteMatcher.languagePath(data))) return introduction.catalogue(null);
+        if (!window.JSGRouteMatcher || !window.JSGGuideCatalog) return introduction.catalogue(null);
+        if (data.goal === "work" && !JSGRouteMatcher.languagePath(data)) return introduction.catalogue(null);
+        if ((data.goal === "study" || JSGRouteMatcher.languagePath(data)) && data.studyPlan) data = { ...data, city: data.studyPlan.city?.toLowerCase() || "any" };
+        const selection = JSGRouteMatcher.match(data, JSGGuideCatalog);
+        const c = catalogCopy[language()];
+        introduction.catalogue({
+            language:language(),city:data.city,anyCity:copy().anyCity,workTitle:copy().goalWork,canChoose:Boolean(window.JSGStudyPlan),
+            navigation:JSGRouteLanguages.studyContext.fromAnswers(data),copy:c,
+            selection:{...selection,items:selection.items.map(item=>({...item,
+                ...(item.kind==="school"?{hasFees:Boolean(window.JSGSchoolFees?.list(item.schoolName,item.campusCity||undefined).length),media:window.JSGSchoolMedia?.get(item.schoolName,item.campusCity)}:{})
+            }))}
+        },{onChoose:selectStudySchool,busy:()=>accountSave.busy});
+    }
+
+    function selectStudySchool(id) {
+        if(accountSave.busy||!studyController)return;
+        studyController.selectSchool(id);
+        if (studyController.selected()) flowController?.go(1);
+    }
+
+    function changePlan(next, commit) {
+        const apply = () => { if (commit() !== false) impactController?.remember(); };
+        if (!impactController?.request(next, apply)) apply();
+    }
+
+    function renderResult(data, persist = true) {
+        const session = resultCoordinator.begin(data, persist);
+        if (!session) return;
+        const tripStep = data.goal === "travel" ? Number(result.querySelector(".trip-plan")?.dataset.tripStep) : null;
+        const workStep = data.goal === "work" ? Number(result.querySelector(".work-plan")?.dataset.workStep) : null;
+        data = session.data;
+        const { englishRoute, studyChoice } = session;
+        flowController = null;
+        tripController = null;
+        workController = null;
+        updateWorkRegions = () => {};
+        careerController = null;
+        const c = copy();
+        const rec = recommendation(data);
+        const source = officialSource(data.goal);
+        result.classList.remove('route-short-result');
+        const introduction = JSGRouteLanguages.mountResultShell(result, { introduction: {
+            language: language(), copy: c, recommendation: rec, source,
+            facts: {
+                date: { label: c.factDate, value: dateLabel(data.targetDate) },
+                city: { label: c.factCity, value: data.studyPlan?.city || (data.city === "any" ? c.anyCity : selectedLabel("city", data.city)) },
+                budget: { label: c.factBudget, value: formatBudget(data.budget) },
+                context: { label: c.factContext, value: rec.context }
+            }
+        }, save: {
+            language: language(), copy: c,
+            success: { career: JSGStudyCareer.copy[language()].accountSaved, work: window.JSGWorkPlan?.copy[language()].saveDone || c.accountSaved, travel: window.JSGTripPlan?.copy[language()].saveDone || c.accountSaved }
+        } }, saveFeedback, { onSave: saveToAccount, onRestart: requestRestart });
+        form.hidden = true;
+        quiz.hideNote();
+        if (window.JSGRoutePath) {
+            introduction.preparationAdvice({ language: language(), advice: JSGRoutePath.adviceData(data, language()) }, { editable: () => session.active() && !accountSave.busy, onChoose: value => {
+                const action = session.preparation(value);
+                if (!action) return;
+                if (action.kind === "inspect") {
+                    flowController?.go(0);
+                    result.querySelector(".route-catalog")?.scrollIntoView({ block: "start", behavior: "auto" });
+                    result.querySelector("[data-study-school]")?.focus({ preventScroll: true });
+                    return;
+                }
+                window.JSGSchoolCompare?.reset();
+                const next = action.answers;
+                form.elements.languageSchool.value = "";
+                form.elements.languagePath.value = value;
+                form.elements.studyTarget.value = next.studyTarget || "undecided";
+                renderResult(next);
+                result.querySelector(".route-path-advice")?.querySelector(`[data-language-path="${value}"]`)?.focus();
+            } });
+        }
+        renderCatalog(data, introduction);
+        compareController = null;
+        studyController = !englishRoute && !studyChoice && window.JSGStudyPlan?.mount(result, data, language(), (state, message, storageError) => {
+            session.study(state, { saved: message, storage: storageError }, ({ state, cityChanged, dateChanged }) => {
+                if (dateChanged) form.elements.targetDate.value = state.start;
+                if (dateChanged || cityChanged) introduction.updateFacts({
+                    ...(dateChanged ? { date: dateLabel(state.start) } : {}),
+                    ...(cityChanged ? { city: state.city || copy().anyCity } : {})
+                });
+                if (cityChanged) {
+                    renderCatalog({ ...currentAnswers, city: state.city.toLowerCase() || "any" }, introduction);
+                    refreshStudyLinks();
+                }
+            }, () => {
+                compareController?.update();
+                careerController?.update();
+                flowController?.update(currentAnswers);
+            });
+        }) || null;
+        if (studyController) {
+            session.adoptStudy(studyController.state());
+            result.querySelectorAll(".study-config fieldset, .study-continuation fieldset").forEach(field => { field.disabled = accountSave.busy; });
+            JSGRouteLanguages.resultCatalogueFor(result.querySelector(".route-catalog"))?.lock(accountSave.busy);
+            compareController = window.JSGSchoolCompare?.mount(result, () => studyController.state(), (id, programme, amounts = {}) => {
+                if (accountSave.busy) return;
+                studyController.selectSchool(id);
+                const field = result.querySelector("#study-feeOption");
+                if (programme && field && [...field.options].some(option => option.value === programme)) {
+                    field.value = programme;
+                    field.dispatchEvent(new Event("change", { bubbles: true }));
+                }
+                for (const key of ["rent", "living", "flight", "setup", "reserve"]) {
+                    if (!Object.hasOwn(amounts, key)) continue;
+                    const input = result.querySelector(`#study-${key}`);
+                    input.value = amounts[key];
+                    input.dispatchEvent(new Event("change", { bubbles: true }));
+                }
+                flowController?.go(1);
+            }, language(), () => accountSave.busy, JSGRouteMatcher.languagePath(data) ? "language" : data.languagePath === "skip" || ["college", "university"].includes(data.studyTarget) ? JSGRouteMatcher.studyType(data) : null) || null;
+        }
+        introduction.studyOptions(englishRoute ? {
+            kind: "english", language: language(), answers: data, catalogue: JSGEnglishPrograms.programmes,
+            schoolNames: Object.fromEntries(JSGStudyPlan.schools(JSGGuideCatalog).map(s => [s.id, s.name]))
+        } : studyChoice ? { kind: "choice", language: language() } : { kind: "none" }, {
+            editable: () => !accountSave.busy,
+            onJapanese() {
+                const next = session.preferences({ studyTeaching: 'japanese', languagePath: '' });
+                if (!next) return;
+                form.elements.studyTeaching.value = 'japanese'; form.elements.languagePath.value = '';
+                renderResult(next);
+            },
+            onChoose(value) {
+                const next = session.preferences({ studyTarget: value });
+                if (!next) return;
+                form.elements.studyTarget.value = value;
+                renderResult(next);
+                result.querySelector('#study-school')?.focus();
+            }
+        });
+        document.querySelector(".route-progress-wrap").hidden = true;
+        result.hidden = false;
+        if (data.goal === "travel" && window.JSGTripPlan) {
+            result.classList.remove("route-guided", "route-calm"); delete result.dataset.flowStage;
+            window.JSGRouteFlow?.reset();
+            tripController = JSGTripPlan.mount(result, currentAnswers, language(), (state, message, storageError) => {
+                session.plan("tripPlan", state, { saved: message, storage: storageError });
+            }, () => accountSave.busy, tripStep);
+            session.adopt("tripPlan", tripController.state());
+            flowController = tripController;
+        } else if (data.goal === "work" && !studyController && window.JSGWorkPlan) {
+            result.classList.remove("route-guided", "route-calm"); delete result.dataset.flowStage;
+            window.JSGRouteFlow?.reset();
+        } else if (englishRoute || studyChoice) {
+            result.classList.remove('route-guided', 'route-calm'); delete result.dataset.flowStage;
+            window.JSGRouteFlow?.reset();
+            flowController = JSGRouteFlow.mount(result, null, language(), () => accountSave.busy, currentAnswers);
+        } else flowController = window.JSGRouteFlow?.mount(result, studyController, language(), () => accountSave.busy, currentAnswers, (studyPlan, message) => {
+            session.alternative(studyPlan, next => {
+                form.elements.targetDate.value = next.targetDate;
+                renderResult(next);
+                flowController?.go(flowController?.finalStage??2);
+                if (saveFeedback.snapshot().phase !== "storage") saveFeedback.dirty(message);
+                result.querySelector("#route-overview-heading")?.focus();
+            });
+        }) || null;
+        careerController=JSGStudyCareer.mount(result,studyController,()=>currentAnswers,language(),careerPlan=>{
+            const c = JSGStudyCareer.copy[language()];
+            session.career(careerPlan, { saved: c.saved, storage: c.storage }, () => {
+                careerController?.update();
+                flowController?.update(currentAnswers);
+            });
+        },()=>accountSave.busy);
+        if(window.JSGJourneyPlan&&studyController&&data.goal==="study"){
+            const journey=JSGJourneyPlan.mount(result,studyController,()=>currentAnswers,language(),(journeyPlan,message)=>{
+                session.journey(journeyPlan, { saved: message, storage: JSGStudyCareer.copy[language()].storage }, () => {
+                    flowController?.update(currentAnswers);
+                });
+            },()=>accountSave.busy);
+            flowController?.attachJourney?.(journey);
+        }
+        JSGWorkGuide.mount(result, currentAnswers, language(), patch => {
+            const next = session.workChoice(patch);
+            if (!next) return;
+            form.elements.workTarget.value = next.workTarget; form.elements.workSector.value = next.workSector;
+            updateProfiles();
+            renderResult(next);
+            workController?.go(0);
+            result.querySelector(".work-guide h3")?.focus();
+        }, () => accountSave.busy);
+        if (data.goal === "work" && !studyController && window.JSGWorkPlan) {
+            workController = JSGWorkPlan.mount(result, currentAnswers, language(), (state, message, storageError) => {
+                session.plan("workPlan", state, { saved: message, storage: storageError });
+            }, () => accountSave.busy, workStep);
+            session.adopt("workPlan", workController.state());
+            flowController = workController;
+        }
+        // A worker who chooses language preparation still needs a future work city.
+        // Keep that city in workPlan, never in the selected school/campus settings.
+        if (data.goal === "work" && studyController) {
+            session.adopt("workPlan", JSGWorkBudget.normalize(currentAnswers.workPlan,{...currentAnswers,city:""}));
+            const change = patch => {
+                if (!session.active() || !currentAnswers) return;
+                session.plan("workPlan", JSGWorkBudget.normalize({ ...currentAnswers.workPlan, ...patch }),
+                    { saved: copy().localSaved, storage: JSGWorkPlan.copy[language()].storage }, updateWorkRegions);
+            };
+            updateWorkRegions=()=>introduction.workPreparation({
+                kind:"work",language:language(),value:currentAnswers.workPlan.regions,city:currentAnswers.workPlan.city,profile:currentAnswers,disabled:accountSave.busy,
+                rents:JSGHousingData.cities.flatMap(city=>JSGHousingData.get(city).examples).filter(item=>item.type==="apartment"&&item.high!==null).map(item=>({...item,area:item.area[{ru:0,en:1,jp:2}[language()]]})),
+            },{editable:()=>session.active()&&!accountSave.busy,
+                onChange:regions=>change({regions}),onPick:(region,regions)=>change({city:region.city,regions,...(region.city!==currentAnswers.workPlan.city?Object.fromEntries(JSGWorkBudget.housingKeys.map(key=>[key,null])):{})})
+            });
+            updateWorkRegions();
+        }
+        if (studyController && window.JSGRouteImpact) impactController = JSGRouteImpact.mount(result,()=>currentAnswers,language(),(previous,stage,trigger)=>{
+            renderResult(previous,false);
+            if (stage !== undefined && Number.isInteger(Number(stage))) flowController?.go(Number(stage));
+            const focus=[...result.querySelectorAll('[id], [name], [data-study-school]')].find(el=>trigger&&(trigger.id&&el.id===trigger.id||trigger.name&&el.getAttribute('name')===trigger.name||trigger.school&&el.dataset.studySchool===trigger.school));
+            focus?.focus({preventScroll:true});
+        },()=>accountSave.busy);
+        session.finish();
+        refreshStudyLinks();
+    }
+
+    async function saveToAccount() {
+        if (impactController?.isPending()) return;
+        if (accountSave.busy || !currentAnswers) return;
+        if (tripController && !tripController.valid()) return;
+        if (workController && !workController.valid()) return;
+        const journey=currentAnswers.goal==="study"&&window.JSGJourneyPlan?.calculate(currentAnswers);
+        if(journey?.overlap){saveFeedback.notice(JSGJourneyPlan.copy[language()].overlap);flowController?.go(journey.path?.status==="overlap"?2:3);return;}
+        const invalidDuration = result.querySelector("#study-months");
+        if (studyController && invalidDuration && !invalidDuration.checkValidity()) {
+            saveFeedback.notice(invalidDuration.validationMessage);
+            flowController?.go(1); invalidDuration.focus(); invalidDuration.reportValidity(); return;
+        }
+        const invalidCost = [...result.querySelectorAll(".study-config input, .study-continuation:not([hidden]) input, .journey-home:not([hidden]) input")].find(field => !field.disabled && !field.closest('[data-continuation-content][hidden]') && field.value !== "" && !field.validity.valid);
+        if (invalidCost) {
+            saveFeedback.notice({ ru: "Исправь выделенную сумму или дату перед сохранением.", en: "Correct the highlighted amount or date before saving.", jp: "保存前に強調された金額・日付を修正してください。" }[language()]);
+            flowController?.go(invalidCost.name === "start" ? 1 : currentAnswers.goal==="study"&&window.JSGJourneyPlan?3:2);
+            for (let parent = invalidCost.parentElement; parent && parent !== result; parent = parent.parentElement) if (parent.tagName === "DETAILS") parent.open = true;
+            invalidCost.focus(); invalidCost.reportValidity(); return;
+        }
+        if (studyController && !studyController.selected()) {
+            saveFeedback.notice({ ru: "Сначала выбери и подтверди школу и город в настройках обучения.", en: "Choose and confirm your school and city in the study settings first.", jp: "最初に留学設定で学校と都市を選択・確認してください。" }[language()]);
+            result.querySelector(".study-config")?.scrollIntoView({ block: "start", behavior: "auto" });
+            result.querySelector("#study-school")?.focus();
+            return;
+        }
+        if (!saveFeedback.begin()) return;
+        const kind = workController ? "work" : currentAnswers.goal === "study" && currentAnswers.careerPlan?.enabled ? "career" : tripController ? "travel" : studyController ? "study" : "general";
+        const completion = accountSave.save(window.JapanStartAccount, () => JSGRouteLanguages.prepareRouteSave(currentAnswers, language(), {
+            recommendation: recommendation(currentAnswers),
+            study: studyController ? { title: studyController.title(), tasks: studyController.tasks() } : null,
+            trip: tripController ? { title: tripController.title(), tasks: tripController.tasks() } : null,
+            work: workController ? { title: workController.title(), tasks: workController.tasks() } : null
+        }));
+        resetConfirmation.refresh();
+        tripController?.update();
+        workController?.update();
+        updateWorkRegions();
+        careerController?.update();
+        compareController?.update();
+        flowController?.update(currentAnswers);
+        result.querySelectorAll(".study-config fieldset, .study-continuation fieldset").forEach(field => { field.disabled = true; });
+        JSGRouteLanguages.resultCatalogueFor(result.querySelector(".route-catalog"))?.lock(true);
+        try {
+            const outcome = await completion;
+            saveFeedback.finish(outcome.status === "busy" ? "failed" : outcome.status, kind);
+        } catch {
+            saveFeedback.finish("failed");
+        } finally {
+            resetConfirmation.refresh();
+            result.querySelectorAll(".study-config fieldset, .study-continuation fieldset").forEach(field => { field.disabled = false; });
+            JSGRouteLanguages.resultCatalogueFor(result.querySelector(".route-catalog"))?.lock(false);
+            tripController?.update();
+            workController?.update();
+            updateWorkRegions();
+            careerController?.update();
+            compareController?.update();
+            flowController?.update(currentAnswers);
+        }
+    }
+
+    function saveDraft() { storeLocally(draftKey,JSGRouteLanguages.captureDraft(form,quiz.current())); }
+
+    function readLocal(key) { return routeStore.read(key); }
+
+
+    function requestRestart() { resetConfirmation.open(); }
+
+    function restart() {
+        if (accountSave.busy) return;
+        resultCoordinator.invalidate();
+        impactController?.destroy(); impactController = null;
+        continueLocally();
+        window.JSGRouteFlow?.reset(); flowController = null;
+        window.JSGSchoolCompare?.reset();
+        compareController = null;
+        routeStore.remove(resultKey);
+        currentAnswers = null;
+        updateWorkRegions = () => {};
+        result.hidden = true;
+        JSGRouteLanguages.unmountSummaries(result);
+        result.replaceChildren();
+        form.hidden = false;
+        document.querySelector(".route-progress-wrap").hidden = false;
+        quiz.reset();
+        shell.clearError();
+        history.replaceState(null, "", location.pathname);
+        form.querySelector("[name=goal]").focus();
+    }
+
+    function setDefaultTarget() {
+        const field = form.elements.targetDate;
+        field.min = `${new Date().getFullYear()}-${String(new Date().getMonth() + 1).padStart(2, "0")}`;
+        field.max = "2099-12";
+        // Never turn an unchosen date into an apparently confirmed arrival month.
+    }
+
+    window.addEventListener("languageChanged", renderCopy);
+
+    renderCopy();
+    setDefaultTarget();
+    boot.run();
+})();

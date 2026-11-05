@@ -4,7 +4,7 @@ import { readStudyFixtureFile as readFile } from './helpers/study-budget-source.
 import { JSDOM } from 'jsdom';
 import { browserFixtures, runBrowserScript } from './helpers/browser-fixtures.js';
 const read = path => readFile(new URL(`../${path}`, import.meta.url), 'utf8');
-const [html, bundle, visitor, hostSource] = await Promise.all(['personal-route.html','dist/client/assets/route-languages.js','assets/js/visitor-tools.js','assets/js/personal-route.js'].map(read));
+const [html, bundle, visitor, hostSource] = await Promise.all(['personal-route.html','dist/client/assets/route-languages.js','assets/js/visitor-tools.js','frontend/route/planner-runtime.ts'].map(read));
 const excluded = new Set(['theme-init.js','account-sync.js','site-ui.js','visitor-tools.js']);
 const sources = await Promise.all([...html.matchAll(/<script src="([^"?]+)[^"]*"><\/script>/g)].map(match => match[1]).filter(path => !excluded.has(path.split('/').pop())).map(path => read(path.startsWith('/react-assets/') ? path.replace('/react-assets/', 'dist/client/') : path)));
 const pages = browserFixtures(); afterEach(() => pages.closeAll());

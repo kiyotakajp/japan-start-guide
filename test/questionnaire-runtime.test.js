@@ -5,7 +5,7 @@ import { runInContext } from 'node:vm';
 import { JSDOM, VirtualConsole } from 'jsdom';
 
 const read = path => readFile(new URL(`../${path}`, import.meta.url), 'utf8');
-const [html, host] = await Promise.all(['personal-route.html', 'assets/js/personal-route.js'].map(read));
+const [html, host] = await Promise.all(['personal-route.html', 'frontend/route/planner-runtime.ts'].map(read));
 const excluded = new Set(['theme-init.js', 'account-sync.js', 'site-ui.js', 'visitor-tools.js']);
 const sources = await Promise.all([...html.matchAll(/<script src="([^"?]+)[^"]*"><\/script>/g)].map(match => match[1]).filter(path => !excluded.has(path.split('/').pop())).map(path => read(path.startsWith('/react-assets/') ? path.replace('/react-assets/', 'dist/client/') : path)));
 const tick = async () => { for (let i = 0; i < 4; i++) await new Promise(setImmediate); };

@@ -4,6 +4,8 @@ import { needsStudyChoice } from './optional-answers';
 import type { SaveFeedback } from './save-feedback';
 import { draftKey, resultKey } from './draft-store';
 import type { PreparationAction } from './LanguageAdvice';
+import type {WorkBudgetState} from './work-budget-model';
+import type {TripPlanState} from '../travel/trip-plan-model';
 
 type State = Record<string, unknown>;
 export interface ResultStudyState extends State {
@@ -84,11 +86,11 @@ export function createResultCoordinator(ports: ResultCoordinatorPorts, models: R
           if (!active()) return false;
           ports.commit({ ...data, studyPlan: clone(state) }); return true;
         },
-        adopt(kind: 'tripPlan' | 'workPlan', state: State) {
+        adopt(kind: 'tripPlan' | 'workPlan', state: State | WorkBudgetState | TripPlanState) {
           const current = ports.read(); if (!active() || !current) return false;
           ports.commit({ ...current, [kind]: state }); return true;
         },
-        plan(kind: 'tripPlan' | 'workPlan', state: State, messages: Messages, after: () => void = () => {}) {
+        plan(kind: 'tripPlan' | 'workPlan', state: State | WorkBudgetState | TripPlanState, messages: Messages, after: () => void = () => {}) {
           const current = ports.read(); if (!editable() || !current) return false;
           ports.commit({ ...current, [kind]: state }); save(messages); after(); return true;
         },

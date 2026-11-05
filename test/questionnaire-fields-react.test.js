@@ -5,7 +5,7 @@ import { JSDOM } from 'jsdom';
 import { browserFixtures, runBrowserScript } from './helpers/browser-fixtures.js';
 
 const read = path => readFile(new URL(`../${path}`, import.meta.url), 'utf8');
-const [html, bundle, source] = await Promise.all(['personal-route.html', 'dist/client/assets/route-languages.js', 'assets/js/personal-route.js'].map(read));
+const [html, bundle, source] = await Promise.all(['personal-route.html', 'dist/client/assets/route-languages.js', 'frontend/route/planner-runtime.ts'].map(read));
 const excluded = new Set(['theme-init.js', 'account-sync.js', 'site-ui.js', 'visitor-tools.js']);
 const sources = await Promise.all([...html.matchAll(/<script src="([^"?]+)[^"]*"><\/script>/g)].map(match => match[1]).filter(path => !excluded.has(path.split('/').pop())).map(path => read(path.startsWith('/react-assets/') ? path.replace('/react-assets/', 'dist/client/') : path)));
 const names = ['age', 'workTarget', 'workSector', 'education', 'japanese', 'studyTeaching', 'english', 'studyTarget', 'experience', 'travelStyle', 'city', 'companions', 'tripDays', 'budget', 'targetDate'];

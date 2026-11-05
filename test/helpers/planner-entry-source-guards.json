@@ -1,0 +1,35 @@
+{
+  "source": "b46afdbf64f6fa7245b5ae1b23bf6a8d111af37f",
+  "adaptation": "Eight inspection paths point to the authored strict controller. Two catalogue fixtures read the same actual editorial copy from its new typed owner. Runtime fixtures still execute the generated classic URL. Restoring only these setup dependencies reproduces every entire original file, including all assertions and all 756 projection cases.",
+  "fixtureRestore": [
+    [
+      "const catalogueCopySource=await read('frontend/route/planner-copy.ts');\n",
+      ""
+    ],
+    [
+      "source = 'const catalogCopy ='+catalogueCopySource.match(/const catalogCopy[^=]*=([\\s\\S]*?)\\n return\\{/)[1]",
+      "source = hostSource.slice(hostSource.indexOf('    const catalogCopy ='), hostSource.indexOf('    function refreshStudyLinks'))"
+    ]
+  ],
+  "typedFixtureRestore": [
+    [
+      "import {createPlannerCopy} from '../frontend/route/planner-copy';\n",
+      ""
+    ],
+    [
+      "context.catalogueCopy=createPlannerCopy().catalogCopy;",
+      "const host = await readFile(new URL('../assets/js/personal-route.js', import.meta.url), 'utf8'), start = host.indexOf('    const catalogCopy ='), end = host.indexOf('    function refreshStudyLinks', start); runInContext(`${host.slice(start, end)};globalThis.catalogueCopy=catalogCopy;`, context);"
+    ]
+  ],
+  "sources": {
+    "test/planner-shell-react.test.js": "c9df021f90a3fa88ded9fbd92f224c75d42bbe2b28af6697034e9e4d244d394c",
+    "test/questionnaire-fields-react.test.js": "7ebfae57e40238c5fb987ee732183dd39c9be4fd38a31b2c1492329db385ef6d",
+    "test/questionnaire-runtime.test.js": "953264d96c2523f97771be72ccd62d2b104403401db677e85eb2f18734f9f586",
+    "test/result-catalogue-react.test.js": "f17faadbfd70e3d41045575514ea8c00d0aee80655a9fa130209874e71b16806",
+    "test/result-coordinator-react.test.js": "e05f5771c704bc49d1d533156a6611b71becba8c79f634053b464131ceff0ffd",
+    "test/result-shell-react.test.js": "acea6344d570d182a317ea0767d40d0e14cbbf44b35d7560fec8a3a97ad38154",
+    "test/result-study-options-react.test.js": "ca06f75e6b0605097c2ca6b36550f42f50ed2aea76e6f6bf1c0dce24652965c4",
+    "test/result-preparation-react.test.js": "2151baee3781b36cfa4a0d8f13e182d5ef7aaf5ba26b9cd9bd0e5f03526b898e",
+    "test-react/result-catalogue.test.tsx": "f4d0b4dc8913f0528ee9d2fe115cf0acd04a63cde0c7f3fc750041e1dfe7b1bc"
+  }
+}

@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
+import {plannerEntryCases} from '../test/helpers/planner-entry-cases.js';
+import {createPlannerCopy} from '../frontend/route/planner-copy';
+const raw=await readFile(new URL('../test/helpers/planner-entry-native.json',import.meta.url),'utf8');
+assert.equal(createHash('sha256').update(raw.replaceAll('\r\n','\n')).digest('hex'),'079296ae282daad37a2b3ae7d710438877db3fda677856215465af457ae83aaa');
+const native=JSON.parse(raw) as {profiles:unknown[];frames:unknown[];clock:string;copy:unknown};
+test('whole typed planner entry preserves all 120 original modern UI/control/focus/URL/saved-answer frames',async()=>{const actual=await plannerEntryCases();assert.equal(actual.frames.length,120);assert.deepEqual(actual.profiles,native.profiles);assert.equal(actual.clock,native.clock);assert.deepEqual(JSON.parse(JSON.stringify(actual.frames)),native.frames);});
+test('complete planner copy remains exact, mutable, isolated per installation and without another translation store',()=>{const first=createPlannerCopy(),second=createPlannerCopy();assert.deepEqual(JSON.parse(JSON.stringify(first)),native.copy);first.localeData.en.options.city.push(['synthetic','Synthetic']);assert.notEqual(first.localeData.en.options.city.length,second.localeData.en.options.city.length);assert.deepEqual(JSON.parse(JSON.stringify(second)),native.copy);});
