@@ -2,6 +2,9 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { JSDOM } from "jsdom";
+import {tsImport} from "tsx/esm/api";
+// Arrival now delegates its header to the real React navigation owner.
+const {createAccountNavigation}=await tsImport("../frontend/account/navigation-controller.ts",import.meta.url);
 
 const modelSource = await readFile(new URL("../assets/js/arrival-model.js",import.meta.url),"utf8");
 const uiSource = await readFile(new URL("../assets/js/account-arrival.js",import.meta.url),"utf8");
@@ -9,9 +12,10 @@ const tick = async()=> { for(let i=0;i<5;i++) await new Promise(setImmediate); }
 const routeId = "22222222-2222-4222-8222-222222222222";
 const initialState = {enabled:true,arrivalDate:null,accommodationAddress:"",schoolAddress:"",contactNote:""};
 function fixture(t,{goal="study",enabled=false}={}) {
-    const dom = new JSDOM('<h1 id="plannerViewTitle"></h1><p id="plannerViewDescription"></p><section id="view-overview"><div id="accountArrival"></div><div id="original">Previous route and budget</div></section>',{url:"https://guide.example/account.html",runScripts:"outside-only",pretendToBeVisual:true});
-    t.after(()=>dom.window.close());
+    const dom = new JSDOM('<aside class="planner-sidebar"></aside><div class="planner-page-heading"><h1 id="plannerViewTitle"></h1><p id="plannerViewDescription"></p></div><div id="accountNoticeHost"><div id="accountNotice" hidden></div></div><section id="view-overview"><div id="accountArrival"></div><div id="original">Previous route and budget</div></section>',{url:"https://guide.example/account.html",runScripts:"outside-only",pretendToBeVisual:true});
     const w=dom.window,d=w.document,calls=[],downloads=[];
+    const priorWindow=globalThis.window;globalThis.window=w;
+    t.after(async()=>{w.JSGAccountNavigation?.retire();w.JSGAccountArrival?.retire();await tick();dom.window.close();if(priorWindow===undefined)delete globalThis.window;else globalThis.window=priorWindow;});
     const route={id:routeId,itemType:"route",itemKey:`personal:${goal}`,title:"My route",metadata:{goal,answers:{city:"Osaka",...(goal === "study" ? {studyPlan:{city:"Osaka",school:"isi"}} : {})}},arrivalState:{...initialState,enabled},arrivalVersion:0};
     w.accountState={user:{id:"owner"},savedItems:[structuredClone(route)],checklistItems:[],plans:[{targetAmount:123456789}]};
     const server={route:structuredClone(route),tasks:[]};
@@ -45,7 +49,8 @@ function fixture(t,{goal="study",enabled=false}={}) {
     w.Blob=class{constructor(parts){this.content=parts.join("");}};
     w.URL.createObjectURL=blob=>{downloads.push(blob.content);return "blob:offline-test";};w.URL.revokeObjectURL=()=>{};
     w.HTMLAnchorElement.prototype.click=function(){};
-    w.eval(`${modelSource}\n${uiSource}`);w.JSGAccountArrival.render();
+    w.JSGAccountNavigation=createAccountNavigation(d,w,{user:()=>w.accountState.user,view:()=>w.plannerUi.view,setView:view=>{w.plannerUi.view=view;},t:key=>key,text:value=>value,plainText:value=>value,arrival:()=>w.JSGAccountArrival?.heading(),neighborhood:()=>{},admissions:()=>{}});
+    w.JSGAccountNavigation.prepare();w.eval(`${modelSource}\n${uiSource}`);w.JSGAccountArrival.render();
     const press=async(key)=>{const button=d.querySelector(`[data-arrival-focus="${key}"]`);assert.ok(button,key);button.click();await tick();};
     const input=(name,value)=>{const node=d.querySelector(`[name="${name}"]`);node.value=value;node.dispatchEvent(new w.Event("input",{bubbles:true}));return node;};
     const submit=async()=>{d.querySelector(".arrival-details").dispatchEvent(new w.Event("submit",{bubbles:true,cancelable:true}));await tick();};

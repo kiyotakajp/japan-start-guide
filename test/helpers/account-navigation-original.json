@@ -1,0 +1,768 @@
+{
+  "source": "66fe94e826af3b5e5453e4caacd7f26eff7272f9",
+  "fixedNow": "2026-11-05T03:00:00Z",
+  "sourceHashes": {
+    "account.html": "e3365a05f287fb2c414097d56e9cbfb820209fcb080ba6a9fc5a9d63eab28f91",
+    "assets/js/account-planner.js": "c8d9ac9dd2bd6e9dc21ca1308851b5d6c1e127a773d4368f67485008607fa93d",
+    "assets/js/account.js": "cfe88b046457939b7b3ff22a37dcd0cd0b37875a6b9a46c89c5aaec64b39a766",
+    "frontend/account/arrival-entry.ts": "cf90f225bc28f1255c71d4f65d37a1ed3cab7e2778ea73d78ae59ca7fc9585a4"
+  },
+  "cases": [
+    {
+      "kind": "overview",
+      "language": "ru",
+      "sidebarHash": "2591341b4a3335d0b59c9d6a29d6169cfc5e25cde53f914397edcd5523923c79",
+      "headingHash": "5944f2abe6fa2a7979de7e5bf3ca3afb22a83c470250bf05a4170bbe90265c13",
+      "noticeHash": "93b2bfea6c125f7a5f6d82537a5d04a31b4771cec6cf32a1449f05ff9748b5e9",
+      "noticeParent": "accountNoticeHost",
+      "hash": "#overview",
+      "visibleViews": [
+        "view-overview"
+      ]
+    },
+    {
+      "kind": "budget",
+      "language": "ru",
+      "sidebarHash": "5f3983ad7d2624956620052d4f7b48b2053137182a19d73a96bd96c88acdd7f0",
+      "headingHash": "0890fa3d8ebe2971995c50e1352d575f84da5a39eb670920012959cb08a17f2b",
+      "noticeHash": "93b2bfea6c125f7a5f6d82537a5d04a31b4771cec6cf32a1449f05ff9748b5e9",
+      "noticeParent": "accountNoticeHost",
+      "hash": "#budget",
+      "visibleViews": [
+        "view-budget"
+      ]
+    },
+    {
+      "kind": "tasks",
+      "language": "ru",
+      "sidebarHash": "a5a0b0924dc63376530f9c9baf3b6f96a5874c7b9d041d5b44319777ec6c53e6",
+      "headingHash": "18f4ef4749cabec06a9ddf13d409bb464db2db62163ca9f5fc6bf289c6fd29f5",
+      "noticeHash": "93b2bfea6c125f7a5f6d82537a5d04a31b4771cec6cf32a1449f05ff9748b5e9",
+      "noticeParent": "accountNoticeHost",
+      "hash": "#tasks",
+      "visibleViews": [
+        "view-tasks"
+      ]
+    },
+    {
+      "kind": "documents",
+      "language": "ru",
+      "sidebarHash": "72ffeded2a78a135f09c5b589be005ef59d35c3c0eefed0c3a08f410b646b851",
+      "headingHash": "dac9a9f1039331ab178c96b16d545596ff29d2986680e7d91e61f2c997fa3307",
+      "noticeHash": "93b2bfea6c125f7a5f6d82537a5d04a31b4771cec6cf32a1449f05ff9748b5e9",
+      "noticeParent": "accountNoticeHost",
+      "hash": "#documents",
+      "visibleViews": [
+        "view-documents"
+      ]
+    },
+    {
+      "kind": "housing",
+      "language": "ru",
+      "sidebarHash": "32ab322e9fb0a9c26584075b7f00b6029fbf88caaec88c7dac7fdedfd28e1bda",
+      "headingHash": "603bf7ff1c618d2a2d41fed23e4d1f1b90169be554911bd1a9608c330014b086",
+      "noticeHash": "93b2bfea6c125f7a5f6d82537a5d04a31b4771cec6cf32a1449f05ff9748b5e9",
+      "noticeParent": "accountNoticeHost",
+      "hash": "#housing",
+      "visibleViews": [
+        "view-housing"
+      ]
+    },
+    {
+      "kind": "neighborhood",
+      "language": "ru",
+      "sidebarHash": "0ab645e01d816e1ef46119bc566b7c0de6dcffd9ef463d4f2aad3c7b610a41c9",
+      "headingHash": "d50b198e93cb1eca930fb1e3dfc168969f758b7f9ada487851c4aeeb3720e776",
+      "noticeHash": "93b2bfea6c125f7a5f6d82537a5d04a31b4771cec6cf32a1449f05ff9748b5e9",
+      "noticeParent": "accountNoticeHost",
+      "hash": "#neighborhood",
+      "visibleViews": [
+        "view-neighborhood"
+      ]
+    },
+    {
+      "kind": "admissions",
+      "language": "ru",
+      "sidebarHash": "8386263ffaccf37cac6270684d7be980b12019aded9c697e7f6a541426242199",
+      "headingHash": "ac6a22be5e024c73fde4de07883d795d1d40e03dba0c342a2985ed5e9a837f66",
+      "noticeHash": "93b2bfea6c125f7a5f6d82537a5d04a31b4771cec6cf32a1449f05ff9748b5e9",
+      "noticeParent": "accountNoticeHost",
+      "hash": "#admissions",
+      "visibleViews": [
+        "view-admissions"
+      ]
+    },
+    {
+      "kind": "saved",
+      "language": "ru",
+      "sidebarHash": "ac8a589acac94fe49b693bc9cf2174afa50d65ca7decc1cad259d37bc77e6d50",
+      "headingHash": "63c312601275bad1e6cb3b9f56fed5d775e641cbcd9ab6722cb15524a39e1598",
+      "noticeHash": "93b2bfea6c125f7a5f6d82537a5d04a31b4771cec6cf32a1449f05ff9748b5e9",
+      "noticeParent": "accountNoticeHost",
+      "hash": "#saved",
+      "visibleViews": [
+        "view-saved"
+      ]
+    },
+    {
+      "kind": "profile",
+      "language": "ru",
+      "sidebarHash": "d062cb569573ec208751a087575975ff162a291b355a92696ba14cd3dd530c59",
+      "headingHash": "327005d9130890ba2cbd490460d5d10a4d678c57a32ec6d756c4875d98acad1d",
+      "noticeHash": "93b2bfea6c125f7a5f6d82537a5d04a31b4771cec6cf32a1449f05ff9748b5e9",
+      "noticeParent": "accountNoticeHost",
+      "hash": "#profile",
+      "visibleViews": [
+        "view-profile"
+      ]
+    },
+    {
+      "kind": "preparation-alias",
+      "language": "ru",
+      "sidebarHash": "a5a0b0924dc63376530f9c9baf3b6f96a5874c7b9d041d5b44319777ec6c53e6",
+      "headingHash": "18f4ef4749cabec06a9ddf13d409bb464db2db62163ca9f5fc6bf289c6fd29f5",
+      "noticeHash": "93b2bfea6c125f7a5f6d82537a5d04a31b4771cec6cf32a1449f05ff9748b5e9",
+      "noticeParent": "accountNoticeHost",
+      "hash": "#tasks",
+      "visibleViews": [
+        "view-tasks"
+      ]
+    },
+    {
+      "kind": "invalid-view",
+      "language": "ru",
+      "sidebarHash": "2591341b4a3335d0b59c9d6a29d6169cfc5e25cde53f914397edcd5523923c79",
+      "headingHash": "5944f2abe6fa2a7979de7e5bf3ca3afb22a83c470250bf05a4170bbe90265c13",
+      "noticeHash": "93b2bfea6c125f7a5f6d82537a5d04a31b4771cec6cf32a1449f05ff9748b5e9",
+      "noticeParent": "accountNoticeHost",
+      "hash": "#overview",
+      "visibleViews": [
+        "view-overview"
+      ]
+    },
+    {
+      "kind": "guest",
+      "language": "ru",
+      "sidebarHash": "2591341b4a3335d0b59c9d6a29d6169cfc5e25cde53f914397edcd5523923c79",
+      "headingHash": "41a5281eb69b4f8d334965a3d54257af82b7ded02bd7a0ac376132e97af8787a",
+      "noticeHash": "93b2bfea6c125f7a5f6d82537a5d04a31b4771cec6cf32a1449f05ff9748b5e9",
+      "noticeParent": "accountNoticeHost",
+      "hash": "",
+      "visibleViews": [
+        "view-overview"
+      ]
+    },
+    {
+      "kind": "failed-load",
+      "language": "ru",
+      "sidebarHash": "2591341b4a3335d0b59c9d6a29d6169cfc5e25cde53f914397edcd5523923c79",
+      "headingHash": "5944f2abe6fa2a7979de7e5bf3ca3afb22a83c470250bf05a4170bbe90265c13",
+      "noticeHash": "0ce03680180694ed4bc30104594b01df6b7bcebf971d81b2ab7ff81f47a2d5b8",
+      "noticeParent": "accountNoticeHost",
+      "hash": "#overview",
+      "visibleViews": [
+        "view-overview"
+      ]
+    },
+    {
+      "kind": "long-name",
+      "language": "ru",
+      "sidebarHash": "2591341b4a3335d0b59c9d6a29d6169cfc5e25cde53f914397edcd5523923c79",
+      "headingHash": "073c38480a734202f384481d454ce8aac0d3bd089ba3b22e13b1661a7b026ad9",
+      "noticeHash": "93b2bfea6c125f7a5f6d82537a5d04a31b4771cec6cf32a1449f05ff9748b5e9",
+      "noticeParent": "accountNoticeHost",
+      "hash": "#overview",
+      "visibleViews": [
+        "view-overview"
+      ]
+    },
+    {
+      "kind": "Japanese-name",
+      "language": "ru",
+      "sidebarHash": "2591341b4a3335d0b59c9d6a29d6169cfc5e25cde53f914397edcd5523923c79",
+      "headingHash": "0a36fc27032f27b629e502cbabee6cf17bb8b786cf0b87b50fe668eb127f915f",
+      "noticeHash": "93b2bfea6c125f7a5f6d82537a5d04a31b4771cec6cf32a1449f05ff9748b5e9",
+      "noticeParent": "accountNoticeHost",
+      "hash": "#overview",
+      "visibleViews": [
+        "view-overview"
+      ]
+    },
+    {
+      "kind": "unsafe-name",
+      "language": "ru",
+      "sidebarHash": "2591341b4a3335d0b59c9d6a29d6169cfc5e25cde53f914397edcd5523923c79",
+      "headingHash": "104706e8f0acb6ce5659e7a15641d5fba64c5b30a7e45432d6ab39ee8ef0aa7c",
+      "noticeHash": "93b2bfea6c125f7a5f6d82537a5d04a31b4771cec6cf32a1449f05ff9748b5e9",
+      "noticeParent": "accountNoticeHost",
+      "hash": "#overview",
+      "visibleViews": [
+        "view-overview"
+      ]
+    },
+    {
+      "kind": "arrived-overview",
+      "language": "ru",
+      "sidebarHash": "2591341b4a3335d0b59c9d6a29d6169cfc5e25cde53f914397edcd5523923c79",
+      "headingHash": "e827c3fa5f2d9dced2233b15ab547c9b6fbec45245b921229435c15e34ad1e92",
+      "noticeHash": "93b2bfea6c125f7a5f6d82537a5d04a31b4771cec6cf32a1449f05ff9748b5e9",
+      "noticeParent": "accountNoticeHost",
+      "hash": "#overview",
+      "visibleViews": [
+        "view-overview"
+      ]
+    },
+    {
+      "kind": "notice-success",
+      "language": "ru",
+      "sidebarHash": "5f3983ad7d2624956620052d4f7b48b2053137182a19d73a96bd96c88acdd7f0",
+      "headingHash": "0890fa3d8ebe2971995c50e1352d575f84da5a39eb670920012959cb08a17f2b",
+      "noticeHash": "9a2a638f50aa2e4c0d37782f6035771b3da3bb107cfdf4667fe2992dc71b62bf",
+      "noticeParent": "accountNoticeHost",
+      "hash": "#budget",
+      "visibleViews": [
+        "view-budget"
+      ]
+    },
+    {
+      "kind": "notice-error",
+      "language": "ru",
+      "sidebarHash": "5f3983ad7d2624956620052d4f7b48b2053137182a19d73a96bd96c88acdd7f0",
+      "headingHash": "0890fa3d8ebe2971995c50e1352d575f84da5a39eb670920012959cb08a17f2b",
+      "noticeHash": "e91b823c372800c36fe8efc3d0ee0554e131b3c2840f770f707edd131e197881",
+      "noticeParent": "accountNoticeHost",
+      "hash": "#budget",
+      "visibleViews": [
+        "view-budget"
+      ]
+    },
+    {
+      "kind": "notice-plan",
+      "language": "ru",
+      "sidebarHash": "5f3983ad7d2624956620052d4f7b48b2053137182a19d73a96bd96c88acdd7f0",
+      "headingHash": "0890fa3d8ebe2971995c50e1352d575f84da5a39eb670920012959cb08a17f2b",
+      "noticeHash": "e91b823c372800c36fe8efc3d0ee0554e131b3c2840f770f707edd131e197881",
+      "noticeParent": "planDialog",
+      "hash": "#budget",
+      "visibleViews": [
+        "view-budget"
+      ]
+    },
+    {
+      "kind": "notice-task",
+      "language": "ru",
+      "sidebarHash": "a5a0b0924dc63376530f9c9baf3b6f96a5874c7b9d041d5b44319777ec6c53e6",
+      "headingHash": "18f4ef4749cabec06a9ddf13d409bb464db2db62163ca9f5fc6bf289c6fd29f5",
+      "noticeHash": "e91b823c372800c36fe8efc3d0ee0554e131b3c2840f770f707edd131e197881",
+      "noticeParent": "taskDialog",
+      "hash": "#tasks",
+      "visibleViews": [
+        "view-tasks"
+      ]
+    },
+    {
+      "kind": "overview",
+      "language": "en",
+      "sidebarHash": "25a569280924ce32860e64f8d74b4a3e8b711d6913007051ad959a85033e2069",
+      "headingHash": "e701cacdcd949879235e1596ecadaa22e3cb55e00a27818857224ec9474bcbc4",
+      "noticeHash": "93b2bfea6c125f7a5f6d82537a5d04a31b4771cec6cf32a1449f05ff9748b5e9",
+      "noticeParent": "accountNoticeHost",
+      "hash": "#overview",
+      "visibleViews": [
+        "view-overview"
+      ]
+    },
+    {
+      "kind": "budget",
+      "language": "en",
+      "sidebarHash": "5f86a145e5c18e244a8a2937768b144cdccacdc532bb0c73520124c7d8106803",
+      "headingHash": "d350fe64c0bed7ad25766c6ce4eb569c0352e5bc0ce32d211c5888df2f38ce10",
+      "noticeHash": "93b2bfea6c125f7a5f6d82537a5d04a31b4771cec6cf32a1449f05ff9748b5e9",
+      "noticeParent": "accountNoticeHost",
+      "hash": "#budget",
+      "visibleViews": [
+        "view-budget"
+      ]
+    },
+    {
+      "kind": "tasks",
+      "language": "en",
+      "sidebarHash": "e3a9d74a870b466801ce4f467a4b2dc578b65c982cb6f9ba911f435cf9ed8b25",
+      "headingHash": "a847359a6ebb04387ff5024917dec828620e6187e9797180a9f503577aaebe30",
+      "noticeHash": "93b2bfea6c125f7a5f6d82537a5d04a31b4771cec6cf32a1449f05ff9748b5e9",
+      "noticeParent": "accountNoticeHost",
+      "hash": "#tasks",
+      "visibleViews": [
+        "view-tasks"
+      ]
+    },
+    {
+      "kind": "documents",
+      "language": "en",
+      "sidebarHash": "8cb4ffc847dd2162a6b43a6c48e82ccc68d053239f869c6437ce132708162bcc",
+      "headingHash": "d497355d6c92862f2afb47a1a5321a80ade24b1911153facdf17ebf6c8726fbc",
+      "noticeHash": "93b2bfea6c125f7a5f6d82537a5d04a31b4771cec6cf32a1449f05ff9748b5e9",
+      "noticeParent": "accountNoticeHost",
+      "hash": "#documents",
+      "visibleViews": [
+        "view-documents"
+      ]
+    },
+    {
+      "kind": "housing",
+      "language": "en",
+      "sidebarHash": "a6912ecda1e5396bc020d29544fc8020662919cd84dc0984f59dc36fae18f208",
+      "headingHash": "691ecb8b3fbdd82d8bf8c45eedcb538ba002aa52e525076e1125d02621f82b2e",
+      "noticeHash": "93b2bfea6c125f7a5f6d82537a5d04a31b4771cec6cf32a1449f05ff9748b5e9",
+      "noticeParent": "accountNoticeHost",
+      "hash": "#housing",
+      "visibleViews": [
+        "view-housing"
+      ]
+    },
+    {
+      "kind": "neighborhood",
+      "language": "en",
+      "sidebarHash": "2b64496661207a66a24ba5ce51771a28ec83c130a5fe8dfbb3087c0c603f340d",
+      "headingHash": "6dceca2e42ec0f3205d67a54a68c0fe772b9cbfdf0d552c407775a73c815723d",
+      "noticeHash": "93b2bfea6c125f7a5f6d82537a5d04a31b4771cec6cf32a1449f05ff9748b5e9",
+      "noticeParent": "accountNoticeHost",
+      "hash": "#neighborhood",
+      "visibleViews": [
+        "view-neighborhood"
+      ]
+    },
+    {
+      "kind": "admissions",
+      "language": "en",
+      "sidebarHash": "9cfd893a2905ccb1cd267fa2f8e0dbdd06cbb292e42fca844b911dd3c3129799",
+      "headingHash": "bd18e93c46b68fe895fa741657f36853683f192c7a04174c4d14c95aaa4499e4",
+      "noticeHash": "93b2bfea6c125f7a5f6d82537a5d04a31b4771cec6cf32a1449f05ff9748b5e9",
+      "noticeParent": "accountNoticeHost",
+      "hash": "#admissions",
+      "visibleViews": [
+        "view-admissions"
+      ]
+    },
+    {
+      "kind": "saved",
+      "language": "en",
+      "sidebarHash": "f1846f5c192ef1bb821922ca66a33251eac8f51cc25e68a6209e627138e91470",
+      "headingHash": "be9e95460aa5ec15de0ae305fcbce4dd85a75596f0eca938256d8a036406c663",
+      "noticeHash": "93b2bfea6c125f7a5f6d82537a5d04a31b4771cec6cf32a1449f05ff9748b5e9",
+      "noticeParent": "accountNoticeHost",
+      "hash": "#saved",
+      "visibleViews": [
+        "view-saved"
+      ]
+    },
+    {
+      "kind": "profile",
+      "language": "en",
+      "sidebarHash": "8873711fca6959f88fb12bc4b36c466616e9a3254be4b41759cbec6eea305070",
+      "headingHash": "e7ab43cb87f49ef77de23c490fdb1ea96ac7fe1c1bee62cdec7b0e56035ec91b",
+      "noticeHash": "93b2bfea6c125f7a5f6d82537a5d04a31b4771cec6cf32a1449f05ff9748b5e9",
+      "noticeParent": "accountNoticeHost",
+      "hash": "#profile",
+      "visibleViews": [
+        "view-profile"
+      ]
+    },
+    {
+      "kind": "preparation-alias",
+      "language": "en",
+      "sidebarHash": "e3a9d74a870b466801ce4f467a4b2dc578b65c982cb6f9ba911f435cf9ed8b25",
+      "headingHash": "a847359a6ebb04387ff5024917dec828620e6187e9797180a9f503577aaebe30",
+      "noticeHash": "93b2bfea6c125f7a5f6d82537a5d04a31b4771cec6cf32a1449f05ff9748b5e9",
+      "noticeParent": "accountNoticeHost",
+      "hash": "#tasks",
+      "visibleViews": [
+        "view-tasks"
+      ]
+    },
+    {
+      "kind": "invalid-view",
+      "language": "en",
+      "sidebarHash": "25a569280924ce32860e64f8d74b4a3e8b711d6913007051ad959a85033e2069",
+      "headingHash": "e701cacdcd949879235e1596ecadaa22e3cb55e00a27818857224ec9474bcbc4",
+      "noticeHash": "93b2bfea6c125f7a5f6d82537a5d04a31b4771cec6cf32a1449f05ff9748b5e9",
+      "noticeParent": "accountNoticeHost",
+      "hash": "#overview",
+      "visibleViews": [
+        "view-overview"
+      ]
+    },
+    {
+      "kind": "guest",
+      "language": "en",
+      "sidebarHash": "25a569280924ce32860e64f8d74b4a3e8b711d6913007051ad959a85033e2069",
+      "headingHash": "b8c408ac70a3bdca034521c087de1dc78cbd9724785a31125889c703ef174d3f",
+      "noticeHash": "93b2bfea6c125f7a5f6d82537a5d04a31b4771cec6cf32a1449f05ff9748b5e9",
+      "noticeParent": "accountNoticeHost",
+      "hash": "",
+      "visibleViews": [
+        "view-overview"
+      ]
+    },
+    {
+      "kind": "failed-load",
+      "language": "en",
+      "sidebarHash": "25a569280924ce32860e64f8d74b4a3e8b711d6913007051ad959a85033e2069",
+      "headingHash": "e701cacdcd949879235e1596ecadaa22e3cb55e00a27818857224ec9474bcbc4",
+      "noticeHash": "0ce03680180694ed4bc30104594b01df6b7bcebf971d81b2ab7ff81f47a2d5b8",
+      "noticeParent": "accountNoticeHost",
+      "hash": "#overview",
+      "visibleViews": [
+        "view-overview"
+      ]
+    },
+    {
+      "kind": "long-name",
+      "language": "en",
+      "sidebarHash": "25a569280924ce32860e64f8d74b4a3e8b711d6913007051ad959a85033e2069",
+      "headingHash": "8938d29414c4b5e8436ad8115e6f0bb4bb18e33858817a96fd5ec9d1a59e362a",
+      "noticeHash": "93b2bfea6c125f7a5f6d82537a5d04a31b4771cec6cf32a1449f05ff9748b5e9",
+      "noticeParent": "accountNoticeHost",
+      "hash": "#overview",
+      "visibleViews": [
+        "view-overview"
+      ]
+    },
+    {
+      "kind": "Japanese-name",
+      "language": "en",
+      "sidebarHash": "25a569280924ce32860e64f8d74b4a3e8b711d6913007051ad959a85033e2069",
+      "headingHash": "2b0f59b8854a8bffe25f9228a545db871055f426cf1b77b5b58811bcd4a8919a",
+      "noticeHash": "93b2bfea6c125f7a5f6d82537a5d04a31b4771cec6cf32a1449f05ff9748b5e9",
+      "noticeParent": "accountNoticeHost",
+      "hash": "#overview",
+      "visibleViews": [
+        "view-overview"
+      ]
+    },
+    {
+      "kind": "unsafe-name",
+      "language": "en",
+      "sidebarHash": "25a569280924ce32860e64f8d74b4a3e8b711d6913007051ad959a85033e2069",
+      "headingHash": "8a5195be8b57db46f6fdda3b7030140d6a7ae1a20ed00d8f6ef21cac175886d7",
+      "noticeHash": "93b2bfea6c125f7a5f6d82537a5d04a31b4771cec6cf32a1449f05ff9748b5e9",
+      "noticeParent": "accountNoticeHost",
+      "hash": "#overview",
+      "visibleViews": [
+        "view-overview"
+      ]
+    },
+    {
+      "kind": "arrived-overview",
+      "language": "en",
+      "sidebarHash": "25a569280924ce32860e64f8d74b4a3e8b711d6913007051ad959a85033e2069",
+      "headingHash": "399c3a5d91c6cfd4e1730ab8f7dd287323a024f36ad43a9e4cf02c2ab54660e2",
+      "noticeHash": "93b2bfea6c125f7a5f6d82537a5d04a31b4771cec6cf32a1449f05ff9748b5e9",
+      "noticeParent": "accountNoticeHost",
+      "hash": "#overview",
+      "visibleViews": [
+        "view-overview"
+      ]
+    },
+    {
+      "kind": "notice-success",
+      "language": "en",
+      "sidebarHash": "5f86a145e5c18e244a8a2937768b144cdccacdc532bb0c73520124c7d8106803",
+      "headingHash": "d350fe64c0bed7ad25766c6ce4eb569c0352e5bc0ce32d211c5888df2f38ce10",
+      "noticeHash": "15a15259d0aeb60893139393a754a8a16364eb86fe0ea8dc02805466ed58b1e0",
+      "noticeParent": "accountNoticeHost",
+      "hash": "#budget",
+      "visibleViews": [
+        "view-budget"
+      ]
+    },
+    {
+      "kind": "notice-error",
+      "language": "en",
+      "sidebarHash": "5f86a145e5c18e244a8a2937768b144cdccacdc532bb0c73520124c7d8106803",
+      "headingHash": "d350fe64c0bed7ad25766c6ce4eb569c0352e5bc0ce32d211c5888df2f38ce10",
+      "noticeHash": "c15345383572668760f3385fe3e1bf75b7aa00e3b5f6e00885f32327a205975a",
+      "noticeParent": "accountNoticeHost",
+      "hash": "#budget",
+      "visibleViews": [
+        "view-budget"
+      ]
+    },
+    {
+      "kind": "notice-plan",
+      "language": "en",
+      "sidebarHash": "5f86a145e5c18e244a8a2937768b144cdccacdc532bb0c73520124c7d8106803",
+      "headingHash": "d350fe64c0bed7ad25766c6ce4eb569c0352e5bc0ce32d211c5888df2f38ce10",
+      "noticeHash": "c15345383572668760f3385fe3e1bf75b7aa00e3b5f6e00885f32327a205975a",
+      "noticeParent": "planDialog",
+      "hash": "#budget",
+      "visibleViews": [
+        "view-budget"
+      ]
+    },
+    {
+      "kind": "notice-task",
+      "language": "en",
+      "sidebarHash": "e3a9d74a870b466801ce4f467a4b2dc578b65c982cb6f9ba911f435cf9ed8b25",
+      "headingHash": "a847359a6ebb04387ff5024917dec828620e6187e9797180a9f503577aaebe30",
+      "noticeHash": "c15345383572668760f3385fe3e1bf75b7aa00e3b5f6e00885f32327a205975a",
+      "noticeParent": "taskDialog",
+      "hash": "#tasks",
+      "visibleViews": [
+        "view-tasks"
+      ]
+    },
+    {
+      "kind": "overview",
+      "language": "jp",
+      "sidebarHash": "1c971f40d199aa1adf411bf4c32eb8b25b9a41f0c798b2769ca3f1df78a4496d",
+      "headingHash": "2ccf524ef2941059d5c087008b3d94ce42472721fb55a3332d7d92c1dfe436a3",
+      "noticeHash": "93b2bfea6c125f7a5f6d82537a5d04a31b4771cec6cf32a1449f05ff9748b5e9",
+      "noticeParent": "accountNoticeHost",
+      "hash": "#overview",
+      "visibleViews": [
+        "view-overview"
+      ]
+    },
+    {
+      "kind": "budget",
+      "language": "jp",
+      "sidebarHash": "78ba7cfb7985e9f0abd9868522ab543e05ccf4322d9cab61dd2539ce1a47ed54",
+      "headingHash": "19c0abde1f8799709ec39676e20af8ad8d950d04557aa90ed860f0d09028b55e",
+      "noticeHash": "93b2bfea6c125f7a5f6d82537a5d04a31b4771cec6cf32a1449f05ff9748b5e9",
+      "noticeParent": "accountNoticeHost",
+      "hash": "#budget",
+      "visibleViews": [
+        "view-budget"
+      ]
+    },
+    {
+      "kind": "tasks",
+      "language": "jp",
+      "sidebarHash": "9f237ec73bfa0065f1f235a2f3a13b65b96478fb87ea337d7dcba1587422f6e3",
+      "headingHash": "ad17e3a8aebaf46587b9600d9277ab509d6b2cf8e749ec6c08249a6498b33cb2",
+      "noticeHash": "93b2bfea6c125f7a5f6d82537a5d04a31b4771cec6cf32a1449f05ff9748b5e9",
+      "noticeParent": "accountNoticeHost",
+      "hash": "#tasks",
+      "visibleViews": [
+        "view-tasks"
+      ]
+    },
+    {
+      "kind": "documents",
+      "language": "jp",
+      "sidebarHash": "b07c6abe8b99555f9495438c1f4ecc44684f479b49a6aa86975469c5b44593e1",
+      "headingHash": "a8c3604301b477fad93dceb1c02c6d7e06e1fbd9a06ddd0990e5f84a947e12a3",
+      "noticeHash": "93b2bfea6c125f7a5f6d82537a5d04a31b4771cec6cf32a1449f05ff9748b5e9",
+      "noticeParent": "accountNoticeHost",
+      "hash": "#documents",
+      "visibleViews": [
+        "view-documents"
+      ]
+    },
+    {
+      "kind": "housing",
+      "language": "jp",
+      "sidebarHash": "b550d52927000b6458426cde2b9ef0034bdb41e9ba9bba708da9fcf5e36055b2",
+      "headingHash": "4edb3c0394e6bcb24ddaee16547672f7f80284a5ad1e972c3c647a630afa3b15",
+      "noticeHash": "93b2bfea6c125f7a5f6d82537a5d04a31b4771cec6cf32a1449f05ff9748b5e9",
+      "noticeParent": "accountNoticeHost",
+      "hash": "#housing",
+      "visibleViews": [
+        "view-housing"
+      ]
+    },
+    {
+      "kind": "neighborhood",
+      "language": "jp",
+      "sidebarHash": "24aedd5c2f01eec9c623f36090cdbbe5cbc5bfeef658e86fcd3355a69215b575",
+      "headingHash": "95c35c9382862126bd682544f8b3af3924a6cd9cfd6f081a3327d0f8428cb970",
+      "noticeHash": "93b2bfea6c125f7a5f6d82537a5d04a31b4771cec6cf32a1449f05ff9748b5e9",
+      "noticeParent": "accountNoticeHost",
+      "hash": "#neighborhood",
+      "visibleViews": [
+        "view-neighborhood"
+      ]
+    },
+    {
+      "kind": "admissions",
+      "language": "jp",
+      "sidebarHash": "5aa3c4f2b16a0834a39d2eadd71ce36847d7f864bd1e3734b20572b2eb6a07df",
+      "headingHash": "e9d891edf56fc6955f941d6b26c062d521aadba1a93cdb931beabd48a28a49d6",
+      "noticeHash": "93b2bfea6c125f7a5f6d82537a5d04a31b4771cec6cf32a1449f05ff9748b5e9",
+      "noticeParent": "accountNoticeHost",
+      "hash": "#admissions",
+      "visibleViews": [
+        "view-admissions"
+      ]
+    },
+    {
+      "kind": "saved",
+      "language": "jp",
+      "sidebarHash": "f7818320c0458695ceea3b9658ce7d4fb18564ae4414a5b8da9eb03beb684929",
+      "headingHash": "1f1afe5b92f8f921e61916a93561c04370c8208ad1066673bf972824081c275e",
+      "noticeHash": "93b2bfea6c125f7a5f6d82537a5d04a31b4771cec6cf32a1449f05ff9748b5e9",
+      "noticeParent": "accountNoticeHost",
+      "hash": "#saved",
+      "visibleViews": [
+        "view-saved"
+      ]
+    },
+    {
+      "kind": "profile",
+      "language": "jp",
+      "sidebarHash": "a11134093018b741d800686f0ab7019cd39bed47ef0ae1843fe8bde6693e1737",
+      "headingHash": "a43512cf4f361859169f8b14f8403eb1c9979fd3924d6a22fdf8a48e2845f603",
+      "noticeHash": "93b2bfea6c125f7a5f6d82537a5d04a31b4771cec6cf32a1449f05ff9748b5e9",
+      "noticeParent": "accountNoticeHost",
+      "hash": "#profile",
+      "visibleViews": [
+        "view-profile"
+      ]
+    },
+    {
+      "kind": "preparation-alias",
+      "language": "jp",
+      "sidebarHash": "9f237ec73bfa0065f1f235a2f3a13b65b96478fb87ea337d7dcba1587422f6e3",
+      "headingHash": "ad17e3a8aebaf46587b9600d9277ab509d6b2cf8e749ec6c08249a6498b33cb2",
+      "noticeHash": "93b2bfea6c125f7a5f6d82537a5d04a31b4771cec6cf32a1449f05ff9748b5e9",
+      "noticeParent": "accountNoticeHost",
+      "hash": "#tasks",
+      "visibleViews": [
+        "view-tasks"
+      ]
+    },
+    {
+      "kind": "invalid-view",
+      "language": "jp",
+      "sidebarHash": "1c971f40d199aa1adf411bf4c32eb8b25b9a41f0c798b2769ca3f1df78a4496d",
+      "headingHash": "2ccf524ef2941059d5c087008b3d94ce42472721fb55a3332d7d92c1dfe436a3",
+      "noticeHash": "93b2bfea6c125f7a5f6d82537a5d04a31b4771cec6cf32a1449f05ff9748b5e9",
+      "noticeParent": "accountNoticeHost",
+      "hash": "#overview",
+      "visibleViews": [
+        "view-overview"
+      ]
+    },
+    {
+      "kind": "guest",
+      "language": "jp",
+      "sidebarHash": "1c971f40d199aa1adf411bf4c32eb8b25b9a41f0c798b2769ca3f1df78a4496d",
+      "headingHash": "4a79826d0669be6d6d2b48f9eeff115c5a975c073291ce4a8febbc409be46a2f",
+      "noticeHash": "93b2bfea6c125f7a5f6d82537a5d04a31b4771cec6cf32a1449f05ff9748b5e9",
+      "noticeParent": "accountNoticeHost",
+      "hash": "",
+      "visibleViews": [
+        "view-overview"
+      ]
+    },
+    {
+      "kind": "failed-load",
+      "language": "jp",
+      "sidebarHash": "1c971f40d199aa1adf411bf4c32eb8b25b9a41f0c798b2769ca3f1df78a4496d",
+      "headingHash": "2ccf524ef2941059d5c087008b3d94ce42472721fb55a3332d7d92c1dfe436a3",
+      "noticeHash": "0ce03680180694ed4bc30104594b01df6b7bcebf971d81b2ab7ff81f47a2d5b8",
+      "noticeParent": "accountNoticeHost",
+      "hash": "#overview",
+      "visibleViews": [
+        "view-overview"
+      ]
+    },
+    {
+      "kind": "long-name",
+      "language": "jp",
+      "sidebarHash": "1c971f40d199aa1adf411bf4c32eb8b25b9a41f0c798b2769ca3f1df78a4496d",
+      "headingHash": "ff86e438111b9c7004b142929535eaa74fc9d0535c34ebc4cd05263e94efffd0",
+      "noticeHash": "93b2bfea6c125f7a5f6d82537a5d04a31b4771cec6cf32a1449f05ff9748b5e9",
+      "noticeParent": "accountNoticeHost",
+      "hash": "#overview",
+      "visibleViews": [
+        "view-overview"
+      ]
+    },
+    {
+      "kind": "Japanese-name",
+      "language": "jp",
+      "sidebarHash": "1c971f40d199aa1adf411bf4c32eb8b25b9a41f0c798b2769ca3f1df78a4496d",
+      "headingHash": "7a35089d0fb15bd439df15f199db614129e2a5f078c2b1e1be952239fcc7fcda",
+      "noticeHash": "93b2bfea6c125f7a5f6d82537a5d04a31b4771cec6cf32a1449f05ff9748b5e9",
+      "noticeParent": "accountNoticeHost",
+      "hash": "#overview",
+      "visibleViews": [
+        "view-overview"
+      ]
+    },
+    {
+      "kind": "unsafe-name",
+      "language": "jp",
+      "sidebarHash": "1c971f40d199aa1adf411bf4c32eb8b25b9a41f0c798b2769ca3f1df78a4496d",
+      "headingHash": "8031349eef4669243a55ffbec31bc5f0e565a8d6804653da612087486c06c005",
+      "noticeHash": "93b2bfea6c125f7a5f6d82537a5d04a31b4771cec6cf32a1449f05ff9748b5e9",
+      "noticeParent": "accountNoticeHost",
+      "hash": "#overview",
+      "visibleViews": [
+        "view-overview"
+      ]
+    },
+    {
+      "kind": "arrived-overview",
+      "language": "jp",
+      "sidebarHash": "1c971f40d199aa1adf411bf4c32eb8b25b9a41f0c798b2769ca3f1df78a4496d",
+      "headingHash": "a2732a837e9ef85491bdde77959c7414797d05aa06f06044cda2714c9b426b8b",
+      "noticeHash": "93b2bfea6c125f7a5f6d82537a5d04a31b4771cec6cf32a1449f05ff9748b5e9",
+      "noticeParent": "accountNoticeHost",
+      "hash": "#overview",
+      "visibleViews": [
+        "view-overview"
+      ]
+    },
+    {
+      "kind": "notice-success",
+      "language": "jp",
+      "sidebarHash": "78ba7cfb7985e9f0abd9868522ab543e05ccf4322d9cab61dd2539ce1a47ed54",
+      "headingHash": "19c0abde1f8799709ec39676e20af8ad8d950d04557aa90ed860f0d09028b55e",
+      "noticeHash": "fba237e2516874f520e6c9802d9f0371c9b1a84997a4fc9d71edd572c47e778e",
+      "noticeParent": "accountNoticeHost",
+      "hash": "#budget",
+      "visibleViews": [
+        "view-budget"
+      ]
+    },
+    {
+      "kind": "notice-error",
+      "language": "jp",
+      "sidebarHash": "78ba7cfb7985e9f0abd9868522ab543e05ccf4322d9cab61dd2539ce1a47ed54",
+      "headingHash": "19c0abde1f8799709ec39676e20af8ad8d950d04557aa90ed860f0d09028b55e",
+      "noticeHash": "73e119fad07903858cb7e9c4335f03dc6a433a7affd7b22314f9b438ef1238f7",
+      "noticeParent": "accountNoticeHost",
+      "hash": "#budget",
+      "visibleViews": [
+        "view-budget"
+      ]
+    },
+    {
+      "kind": "notice-plan",
+      "language": "jp",
+      "sidebarHash": "78ba7cfb7985e9f0abd9868522ab543e05ccf4322d9cab61dd2539ce1a47ed54",
+      "headingHash": "19c0abde1f8799709ec39676e20af8ad8d950d04557aa90ed860f0d09028b55e",
+      "noticeHash": "73e119fad07903858cb7e9c4335f03dc6a433a7affd7b22314f9b438ef1238f7",
+      "noticeParent": "planDialog",
+      "hash": "#budget",
+      "visibleViews": [
+        "view-budget"
+      ]
+    },
+    {
+      "kind": "notice-task",
+      "language": "jp",
+      "sidebarHash": "9f237ec73bfa0065f1f235a2f3a13b65b96478fb87ea337d7dcba1587422f6e3",
+      "headingHash": "ad17e3a8aebaf46587b9600d9277ab509d6b2cf8e749ec6c08249a6498b33cb2",
+      "noticeHash": "73e119fad07903858cb7e9c4335f03dc6a433a7affd7b22314f9b438ef1238f7",
+      "noticeParent": "taskDialog",
+      "hash": "#tasks",
+      "visibleViews": [
+        "view-tasks"
+      ]
+    }
+  ]
+}

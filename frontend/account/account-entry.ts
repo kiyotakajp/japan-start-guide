@@ -1,5 +1,7 @@
 import {installAccountCopy} from './account-copy';
 import {createAccountAuthentication} from './auth-controller';
+import {createAccountNavigation} from './navigation-controller';
+import type {AccountNavigation} from './navigation-contract';
 import {authRecord,decodeAccountUser} from './auth-contract';
 import {localImportData as projectBrowserImport} from './browser-import';
 import type {CoreAccountState,AccountAuthentication} from './auth-contract';
@@ -19,9 +21,9 @@ declare function renderPlannerOverview():void;
 declare function setPlannerView(view:string,focus?:boolean):void;
 interface Resettable {reset?:()=>void}
 type AccountWindow=Window & typeof globalThis & {
- JSGAccountReact:AccountReactRuntime;JSGVisitorTools?:unknown;JSGAccountCore?:{active:()=>boolean;retire:()=>void};JSGAccountAuth?:AccountAuthentication;JSGAccountLedger:AccountLedger;JSGAccountDashboard:AccountDashboard;JSGAccountSaved:AccountSaved;
+ JSGAccountNavigation?:AccountNavigation;plannerUi:{view:string};JSGAccountReact:AccountReactRuntime;JSGVisitorTools?:unknown;JSGAccountCore?:{active:()=>boolean;retire:()=>void};JSGAccountAuth?:AccountAuthentication;JSGAccountLedger:AccountLedger;JSGAccountDashboard:AccountDashboard;JSGAccountSaved:AccountSaved;
  JSGAccountHousing?:Resettable;JSGAccountGuideTools?:Resettable & {render:()=>void};JSGAccountRoute?:Resettable;
- JSGAccountAdmissions?:Resettable & {confirmLeave:()=>boolean};JSGAccountNeighborhood?:Resettable;JSGAccountArrival?:Resettable;
+ JSGAccountAdmissions?:Resettable & {confirmLeave:()=>boolean;render?:()=>void};JSGAccountNeighborhood?:Resettable & {render?:()=>void};JSGAccountArrival?:Resettable & {heading?:()=>void};
  JSGSavedNotes?:Resettable & {confirmLeave:()=>boolean};
 };
 const host=window as AccountWindow;
@@ -30,13 +32,11 @@ installAccountCopy(translations);
 const accountState:CoreAccountState={user:null,csrfToken:'',plans:[],selectedPlanId:null,entries:[],savedItems:[],savedCursor:null,savedLoading:false,checklistItems:[],planFormMode:'edit'};
 interface AccountElements {notice:HTMLDivElement;auth:HTMLElement;authGrid:HTMLElement;dashboard:HTMLElement;resetRequestForm:HTMLFormElement;resendForm:HTMLFormElement;resetForm:HTMLFormElement}
 const accountElements={} as AccountElements;
-let noticeTimer:number|undefined;
 let retired=false;
 
 function accountT(key:string,replacements:Record<string,unknown>={}){const dictionary=translations[currentLanguage]||translations.ru!;let value=dictionary[key]||translations.ru![key]||key;for(const[name,replacement]of Object.entries(replacements))value=value.replace(`{${name}}`,String(replacement));return value;}
 function accountLocale(){return currentLanguage==='jp'?'ja-JP':currentLanguage==='en'?'en-US':'ru-RU';}
-/** Existing notice placement is a shell effect; no form or private tree is built here. */
-function showAccountNotice(message:string,isError=false){if(retired)return;host.clearTimeout(noticeTimer);const dialog=document.querySelector('.planner-dialog[open]');(dialog||plannerEl('accountNoticeHost')).prepend(accountElements.notice);accountElements.notice.textContent=message;accountElements.notice.setAttribute('role',isError?'alert':'status');accountElements.notice.classList.toggle('is-error',isError);accountElements.notice.hidden=false;noticeTimer=host.setTimeout(()=>{accountElements.notice.hidden=true;},6500);}
+function showAccountNotice(message:string,isError=false){navigation.notice(message,isError);}
 function localizedError(error:unknown){const code=authRecord(error)?String(error.code):'';const keys:Record<string,string>={INVALID_CREDENTIALS:'invalidCredentialsError',EMAIL_NOT_VERIFIED:'emailNotVerifiedError',EMAIL_DELIVERY_FAILED:'emailDeliveryError',RESET_TOKEN_INVALID:'resetTokenInvalidError',ACCOUNT_UNAVAILABLE:'accountUnavailableError',AUTH_RATE_LIMITED:'authRateError',RATE_LIMITED:'authRateError',WRITE_RATE_LIMITED:'authRateError',VALIDATION_ERROR:'validationError',AUTH_REQUIRED:'sessionExpiredError',CURRENCY_LOCKED:'currencyLockedError',ROUTE_CURRENCY_MISMATCH:'dashboardLinkCurrency',SAVED_LIMIT_REACHED:'savedLimitError'};return accountT(keys[code]||'genericError');}
 class AccountApiError extends Error {code:unknown;status:number;savedItem?:unknown;constructor(message:string,status:number,code:unknown){super(message);this.status=status;this.code=code;}}
 async function accountApi(path:string,options:{method?:string;body?:unknown;headers?:Record<string,string>}={}):Promise<unknown>{
@@ -47,7 +47,7 @@ async function accountApi(path:string,options:{method?:string;body?:unknown;head
  const payload:unknown=await response.json().catch(()=>({}));if(!response.ok){const detail=authRecord(payload)&&authRecord(payload.error)?payload.error:{};const error=new AccountApiError(typeof detail.message==='string'?detail.message:'Request failed',response.status,detail.code);if(error.code==='SAVED_ITEM_CONFLICT'&&authRecord(payload))error.savedItem=payload.savedItem;if(response.status===401&&!path.includes('/auth/login')&&authentication.sessionActive(generation))showLoggedOut();throw error;}return payload;
 }
 function showLoggedOut(){
- authentication.reset();host.JSGAccountLedger?.reset();host.JSGAccountHousing?.reset?.();host.JSGAccountGuideTools?.reset?.();host.JSGAccountDashboard?.reset();host.JSGAccountRoute?.reset?.();host.JSGAccountAdmissions?.reset?.();host.JSGAccountNeighborhood?.reset?.();host.JSGAccountArrival?.reset?.();host.JSGSavedNotes?.reset?.();
+ authentication.reset();navigation.clearPrivate();host.JSGAccountLedger?.reset();host.JSGAccountHousing?.reset?.();host.JSGAccountGuideTools?.reset?.();host.JSGAccountDashboard?.reset();host.JSGAccountRoute?.reset?.();host.JSGAccountAdmissions?.reset?.();host.JSGAccountNeighborhood?.reset?.();host.JSGAccountArrival?.reset?.();host.JSGSavedNotes?.reset?.();
  accountState.user=null;accountState.csrfToken='';accountState.plans=[];accountState.entries=[];accountState.savedItems=[];accountState.savedCursor=null;accountState.savedLoading=false;accountState.checklistItems=[];accountState.selectedPlanId=null;
  document.querySelectorAll<HTMLDialogElement>('.planner-dialog[open]').forEach(dialog=>dialog.close());plannerEl('accountLoading').hidden=true;plannerEl('accountLoadError').hidden=true;plannerEl('accountGuestIntro').hidden=false;accountElements.auth.hidden=false;accountElements.dashboard.hidden=true;accountElements.authGrid.hidden=false;hideAuthFollowups();host.dispatchEvent(new host.Event('jsg:account-cleared'));
 }
@@ -90,13 +90,18 @@ function deleteEntry(id:string){host.JSGAccountLedger.deleteEntry(id);}
 function updateChecklistItem(id:string,changes:TaskChanges){return host.JSGAccountDashboard.updateTask(id,changes);}
 function readLocalJson(key:string,fallback:unknown):unknown{try{return JSON.parse(host.localStorage.getItem(key)||'null')??fallback;}catch{return fallback;}}
 function localImportData(){return projectBrowserImport(readLocalJson,currentLanguage,accountT);}
+const navigation=createAccountNavigation(document,host,{
+ user:()=>accountState.user,view:()=>host.plannerUi.view,setView:view=>{host.plannerUi.view=view;},t:accountT,
+ text:value=>host.JSGAccountReact.readText(value,currentLanguage),plainText:value=>host.JSGVisitorTools?host.JSGAccountReact.plainText(value,currentLanguage):value,
+ arrival:()=>host.JSGAccountArrival?.heading?.(),neighborhood:()=>host.JSGAccountNeighborhood?.render?.(),admissions:()=>host.JSGAccountAdmissions?.render?.()
+});host.JSGAccountNavigation=navigation;
 const authentication=createAccountAuthentication(document,host,{
  state:()=>accountState,t:accountT,api:accountApi,loggedIn:showLoggedIn,loggedOut:showLoggedOut,clearQuery:clearAuthQuery,notice:showAccountNotice,error:localizedError,changeLanguage,language:()=>currentLanguage,renderAccount,refresh:loadAccountData,browserData:localImportData,
  imported:()=>{try{host.localStorage.setItem('jsgServerImportCompleted',new Date().toISOString());}catch{/* Optional completion marker; never a saved record. */}},confirmLeave:()=>host.JSGSavedNotes?.confirmLeave()!==false&&host.JSGAccountAdmissions?.confirmLeave()!==false,
  text:value=>host.JSGAccountReact.readText(value,currentLanguage),plainText:value=>host.JSGVisitorTools?host.JSGAccountReact.plainText(value,currentLanguage):value
 });host.JSGAccountAuth=authentication;
 async function initializeAccount(){
- host.JSGAccountDashboard.prepare();host.JSGAccountSaved.prepare();host.JSGAccountLedger.prepare();authentication.prepare();
+ navigation.prepare();host.JSGAccountDashboard.prepare();host.JSGAccountSaved.prepare();host.JSGAccountLedger.prepare();authentication.prepare();
  Object.assign(accountElements,{notice:plannerEl('accountNotice'),auth:plannerEl('accountAuth'),authGrid:plannerEl('accountAuthGrid'),dashboard:plannerEl('accountDashboard'),resetRequestForm:plannerEl('passwordResetRequestForm'),resendForm:plannerEl('verificationResendForm'),resetForm:plannerEl('passwordResetForm')});initializePlanner();
  host.addEventListener('languageChanged',changed);changeLanguage(currentLanguage);
  const authParams=new URLSearchParams(host.location.search),resetState=authParams.get('reset');if(resetState){showLoggedOut();if(resetState==='1'){showAuthFollowup(accountElements.resetForm,{hidePrimary:true});(accountElements.resetForm.elements.namedItem('password') as HTMLInputElement).focus();}else{showAccountNotice(accountT('resetInvalidNotice'),true);clearAuthQuery();}return;}
@@ -111,7 +116,7 @@ async function initializeAccount(){
 // bootstrap or a compatibility store. Auth/profile controls are solely JSX-owned.
 Object.assign(host,{accountState,accountElements,accountT,accountLocale,showAccountNotice,localizedError,accountApi,showLoggedOut,hideAuthFollowups,showAuthFollowup,clearAuthQuery,requestedAccountContinuation,showLoggedIn,selectedPlan,formatMoney,formatDate,todayLocal,loadAccountData,loadEntries,renderPlanSelector,renderSummary,fillPlanForm,renderEntries,savedItemDestination,renderSavedItems,renderChecklist,renderAccount,savePlan,deletePlan,saveEntry,deleteEntry,updateChecklistItem,readLocalJson,localImportData,initializeAccount});
 function changed(){if(!retired&&accountState.user)renderAccount();}
-function retire(){if(retired)return;retired=true;host.clearTimeout(noticeTimer);authentication.retire();accountState.user=null;accountState.csrfToken='';accountState.plans=[];accountState.entries=[];accountState.savedItems=[];accountState.savedCursor=null;accountState.savedLoading=false;accountState.checklistItems=[];accountState.selectedPlanId=null;host.removeEventListener('languageChanged',changed);host.removeEventListener('pagehide',hide);}
+function retire(){if(retired)return;retired=true;navigation.retire();authentication.retire();accountState.user=null;accountState.csrfToken='';accountState.plans=[];accountState.entries=[];accountState.savedItems=[];accountState.savedCursor=null;accountState.savedLoading=false;accountState.checklistItems=[];accountState.selectedPlanId=null;host.removeEventListener('languageChanged',changed);host.removeEventListener('pagehide',hide);}
 function hide(event:PageTransitionEvent){if(!event.persisted)retire();}
 host.JSGAccountCore=Object.freeze({active:()=>!retired,retire});host.addEventListener('pagehide',hide);
 void initializeAccount();

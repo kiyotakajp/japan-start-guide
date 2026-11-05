@@ -2242,3 +2242,11 @@ The temporary tab and server were closed; no real account was edited.
 Two earlier salary test setups scraped formatter functions from the classic
 source. They now use the actual formatter services installed by the typed core,
 without altering any of the 46 salary assertions or their frozen DOM manifest.
+
+### Account navigation, heading and notices (2026-11-05)
+
+- `NavigationPanels.tsx` owns the retained sidebar (including mobile navigation), page heading/avatar/greeting and notice text. `navigation-controller.ts` owns URL/focus/visibility/notice-placement effects and the 6.5-second superseding timer. The only selected-view value remains `plannerUi.view`; there is no second account store, request client, persistence layer or renderer.
+- Sidebar SVGs borrow the canonical dashboard icon system. Former dashboard icon and greeting roots have been removed; their existing compatibility attributes are preserved without nested roots. Arrival-mode headings delegate to the same navigation owner. Legacy `preparation` hashes still resolve to tasks; unknown hashes resolve to overview, preserving the query string.
+- Logout/full document retirement clears private heading/notice content and timers without deleting saved records. Guest/hidden/inert/disabled/detached navigation controls cannot perform private actions. Full pagehide removes listeners and roots; bfcache navigation remains active.
+- Independent pre-migration navigation proof: 63 states (21 each in RU/EN/JP), source `66fe94e826af3b5e5453e4caacd7f26eff7272f9`, SHA-256 `09e48e1bf6b7159dd5e53bc51d65d88c26cfe5f3a72632ed5b406e9d8cb4bb96`. The 57 auth proofs and original 78 account integration test bodies remain frozen. Semantic comparisons ignore only the new ownership markers; content, original attributes, URLs, active states and dialog placement remain checked.
+- This is a migration checkpoint, not completion of the entire site. Remaining journey/personal-route/native integration owners must be audited and migrated before the persistent goal can be marked complete.
