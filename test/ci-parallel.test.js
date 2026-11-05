@@ -11,11 +11,12 @@ test('CI runs both full regression commands on separate runners without weakenin
     assert.match(regression, /timeout-minutes: 20/);
     assert.match(regression, /fail-fast: false/);
     const groups = [...regression.matchAll(/- suite: ([^\n]+)\n\s+label: ([^\n]+)(?:\n\s+shard: ([^\n]+))?/g)].map(([,suite,label,shard]) => ({suite,label,shard:shard || null}));
-    assert.deepEqual(groups, [{suite:'application',label:'application 1/2',shard:'1/2'},{suite:'application',label:'application 2/2',shard:'2/2'},{suite:'react',label:'react',shard:null}]);
+    assert.deepEqual(groups, [{suite:'application',label:'application 1/2',shard:'1/2'},{suite:'application',label:'application 2/2',shard:'2/2'},{suite:'react',label:'react 1/2',shard:'1/2'},{suite:'react',label:'react 2/2',shard:'2/2'}]);
     assert.doesNotMatch(regression, /\bexclude:|test-skip-pattern/);
     assert.match(regression, /name: Run application tests\s+if: matrix\.suite == 'application'\s+run: node --test --test-concurrency=2 --test-shard=\$\{\{ matrix\.shard \}\} test\/\*\.test\.js\n/);
     assert.equal(packageScripts.test, 'node --test --test-concurrency=2 test/*.test.js');
-    assert.match(regression, /name: Run React tests\s+if: matrix\.suite == 'react'\s+run: pnpm test:react\n/);
+    assert.match(regression, /name: Run React tests\s+if: matrix\.suite == 'react'\s+run: node --import tsx --test --test-concurrency=2 --test-shard=\$\{\{ matrix\.shard \}\} test-react\/\*\.test\.ts test-react\/\*\.test\.tsx\n/);
+    assert.equal(packageScripts['test:react'], 'tsx --test test-react/*.test.ts test-react/*.test.tsx');
     for (const command of ['pnpm install --frozen-lockfile', 'pnpm audit --audit-level=moderate', 'pnpm build', 'pnpm check:js', 'pnpm check:bundle']) assert.ok(regression.includes(command), command);
     assert.doesNotMatch(workflow, /continue-on-error|NODE_OPTIONS|test-name-pattern/);
     assert.match(workflow, /permissions:\s+contents: read/);

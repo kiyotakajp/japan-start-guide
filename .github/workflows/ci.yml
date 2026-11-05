@@ -16,8 +16,8 @@ jobs:
   regression:
     name: ${{ matrix.label }} tests (Node 22)
     runs-on: ubuntu-latest
-    # Native test shards partition every application file, without filtering tests
-    # or increasing the existing time limit. The aggregate requires all three jobs.
+    # Native test shards partition every application and React file, without
+    # filtering tests or increasing the time limit. The aggregate requires all four jobs.
     timeout-minutes: 20
     strategy:
       fail-fast: false
@@ -30,7 +30,11 @@ jobs:
             label: application 2/2
             shard: 2/2
           - suite: react
-            label: react
+            label: react 1/2
+            shard: 1/2
+          - suite: react
+            label: react 2/2
+            shard: 2/2
     steps:
       - name: Check out code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -70,7 +74,7 @@ jobs:
 
       - name: Run React tests
         if: matrix.suite == 'react'
-        run: pnpm test:react
+        run: node --import tsx --test --test-concurrency=2 --test-shard=${{ matrix.shard }} test-react/*.test.ts test-react/*.test.tsx
 
   verify:
     name: Build and tests (Node 22)
