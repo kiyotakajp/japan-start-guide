@@ -1,0 +1,192 @@
+{
+  "originalApplication": "6c69d68b31db6f6266eb817a568ba646d7768f98",
+  "description": "Independent original application replay with the 16 retained user files, before overlaying this migration. Only result/answer hashes differ in the existing college restore policy; all other original fields and assertions remain required.",
+  "inputHashes": {
+    "published": {
+      "personal-route.html": "64d44254efdcdf3c8751f413c10691e08a27d9701738f716d74270929152d5ce",
+      "assets/js/guide-catalog.js": "6a6d4d7586e03fc6511150493259b33a72ebce7ed65feb75876ee54373632283",
+      "assets/js/institution-data.js": "02bbd723b2fdf8f3bb0b1b01981db923d4530104c5755cd2ff2075568cf23290",
+      "assets/js/english-programs.js": "d7275a6ef4f15f94d16d2b78e9e8ca10041cb82109d4b76dba0b19791a08e442",
+      "assets/js/study-plan.js": "6b5be8af4e899de26ba56286db107c13a67418d09433ae8014bacb6d37f0a9a3",
+      "assets/js/study-continuation.js": "8ac7431b42e29ea14d55c04493838b5fc77967b6fd55560d78f8e11ba8557ae2"
+    },
+    "retainedUserChanges": {
+      "personal-route.html": "dd777426e9dc9219e528792adfcdc6173a639a28ad10c6d88d982c1a49df9834",
+      "assets/js/guide-catalog.js": "6a6d4d7586e03fc6511150493259b33a72ebce7ed65feb75876ee54373632283",
+      "assets/js/institution-data.js": "02bbd723b2fdf8f3bb0b1b01981db923d4530104c5755cd2ff2075568cf23290",
+      "assets/js/english-programs.js": "d7275a6ef4f15f94d16d2b78e9e8ca10041cb82109d4b76dba0b19791a08e442",
+      "assets/js/study-plan.js": "7adb7f1bd6f2dd0b3e47d3276671d6d7b1b2c28e0bd90d567f036a96934553a2",
+      "assets/js/study-continuation.js": "cf363f951b7357f1715ee93c351afb8b5c630a03f0d619fd500478749d0bc45e"
+    }
+  },
+  "cases": [
+    {
+      "kind": "college",
+      "language": "ru",
+      "requestedPage": "school",
+      "resultHash": "9095709c869d93e096e9e70c604efdf1d352df26ecb321b08614839d27cdb35d",
+      "answersHash": "7c5bf6a22789c9069e359b15a79623a96e7b36a0314b6f1176e3060aedfa3b40"
+    },
+    {
+      "kind": "college",
+      "language": "ru",
+      "requestedPage": "dates",
+      "resultHash": "1bb9c58d12cc7194c7844f902794e63a03fae4b6afc459d30dcbe7d1ea20e25b",
+      "answersHash": "7c5bf6a22789c9069e359b15a79623a96e7b36a0314b6f1176e3060aedfa3b40"
+    },
+    {
+      "kind": "college",
+      "language": "ru",
+      "requestedPage": "study",
+      "resultHash": "1bb9c58d12cc7194c7844f902794e63a03fae4b6afc459d30dcbe7d1ea20e25b",
+      "answersHash": "7c5bf6a22789c9069e359b15a79623a96e7b36a0314b6f1176e3060aedfa3b40"
+    },
+    {
+      "kind": "college",
+      "language": "ru",
+      "requestedPage": "work",
+      "resultHash": "1bb9c58d12cc7194c7844f902794e63a03fae4b6afc459d30dcbe7d1ea20e25b",
+      "answersHash": "7c5bf6a22789c9069e359b15a79623a96e7b36a0314b6f1176e3060aedfa3b40"
+    },
+    {
+      "kind": "college",
+      "language": "ru",
+      "requestedPage": "housing",
+      "resultHash": "1bb9c58d12cc7194c7844f902794e63a03fae4b6afc459d30dcbe7d1ea20e25b",
+      "answersHash": "7c5bf6a22789c9069e359b15a79623a96e7b36a0314b6f1176e3060aedfa3b40"
+    },
+    {
+      "kind": "college",
+      "language": "ru",
+      "requestedPage": "plan",
+      "resultHash": "1bb9c58d12cc7194c7844f902794e63a03fae4b6afc459d30dcbe7d1ea20e25b",
+      "answersHash": "7c5bf6a22789c9069e359b15a79623a96e7b36a0314b6f1176e3060aedfa3b40"
+    },
+    {
+      "kind": "college",
+      "language": "ru",
+      "requestedPage": "beforeprint",
+      "resultHash": "cdda7de4112446c6d02a69bef1ff8fa57b286e39f6bf2a3a3fe92c20978b59ab",
+      "answersHash": "7c5bf6a22789c9069e359b15a79623a96e7b36a0314b6f1176e3060aedfa3b40"
+    },
+    {
+      "kind": "college",
+      "language": "ru",
+      "requestedPage": "afterprint",
+      "resultHash": "1bb9c58d12cc7194c7844f902794e63a03fae4b6afc459d30dcbe7d1ea20e25b",
+      "answersHash": "7c5bf6a22789c9069e359b15a79623a96e7b36a0314b6f1176e3060aedfa3b40"
+    },
+    {
+      "kind": "college",
+      "language": "en",
+      "requestedPage": "school",
+      "resultHash": "001314f1818cc8d6c4057e7fe6de0bf47f8beaf0d7cd1e77e6cfc686ede575b1",
+      "answersHash": "7c5bf6a22789c9069e359b15a79623a96e7b36a0314b6f1176e3060aedfa3b40"
+    },
+    {
+      "kind": "college",
+      "language": "en",
+      "requestedPage": "dates",
+      "resultHash": "47771cf342481086602c7990b8a4f6b0a7957cdfb0b60fd85e82516352411332",
+      "answersHash": "7c5bf6a22789c9069e359b15a79623a96e7b36a0314b6f1176e3060aedfa3b40"
+    },
+    {
+      "kind": "college",
+      "language": "en",
+      "requestedPage": "study",
+      "resultHash": "47771cf342481086602c7990b8a4f6b0a7957cdfb0b60fd85e82516352411332",
+      "answersHash": "7c5bf6a22789c9069e359b15a79623a96e7b36a0314b6f1176e3060aedfa3b40"
+    },
+    {
+      "kind": "college",
+      "language": "en",
+      "requestedPage": "work",
+      "resultHash": "47771cf342481086602c7990b8a4f6b0a7957cdfb0b60fd85e82516352411332",
+      "answersHash": "7c5bf6a22789c9069e359b15a79623a96e7b36a0314b6f1176e3060aedfa3b40"
+    },
+    {
+      "kind": "college",
+      "language": "en",
+      "requestedPage": "housing",
+      "resultHash": "47771cf342481086602c7990b8a4f6b0a7957cdfb0b60fd85e82516352411332",
+      "answersHash": "7c5bf6a22789c9069e359b15a79623a96e7b36a0314b6f1176e3060aedfa3b40"
+    },
+    {
+      "kind": "college",
+      "language": "en",
+      "requestedPage": "plan",
+      "resultHash": "47771cf342481086602c7990b8a4f6b0a7957cdfb0b60fd85e82516352411332",
+      "answersHash": "7c5bf6a22789c9069e359b15a79623a96e7b36a0314b6f1176e3060aedfa3b40"
+    },
+    {
+      "kind": "college",
+      "language": "en",
+      "requestedPage": "beforeprint",
+      "resultHash": "568d1cf66f072c9986ed89d7d76b81ca0d48154d1dff18a4f63ca92c0c757ae6",
+      "answersHash": "7c5bf6a22789c9069e359b15a79623a96e7b36a0314b6f1176e3060aedfa3b40"
+    },
+    {
+      "kind": "college",
+      "language": "en",
+      "requestedPage": "afterprint",
+      "resultHash": "47771cf342481086602c7990b8a4f6b0a7957cdfb0b60fd85e82516352411332",
+      "answersHash": "7c5bf6a22789c9069e359b15a79623a96e7b36a0314b6f1176e3060aedfa3b40"
+    },
+    {
+      "kind": "college",
+      "language": "jp",
+      "requestedPage": "school",
+      "resultHash": "a0b345cb2411138b45601b80dbf0b4607d762de44f2e1ef44c133efed98a0bd6",
+      "answersHash": "7c5bf6a22789c9069e359b15a79623a96e7b36a0314b6f1176e3060aedfa3b40"
+    },
+    {
+      "kind": "college",
+      "language": "jp",
+      "requestedPage": "dates",
+      "resultHash": "d9653aaa2f5aeddf062c3bfc33943eaf5cafedf38acbb0a9288f72b74aba39be",
+      "answersHash": "7c5bf6a22789c9069e359b15a79623a96e7b36a0314b6f1176e3060aedfa3b40"
+    },
+    {
+      "kind": "college",
+      "language": "jp",
+      "requestedPage": "study",
+      "resultHash": "d9653aaa2f5aeddf062c3bfc33943eaf5cafedf38acbb0a9288f72b74aba39be",
+      "answersHash": "7c5bf6a22789c9069e359b15a79623a96e7b36a0314b6f1176e3060aedfa3b40"
+    },
+    {
+      "kind": "college",
+      "language": "jp",
+      "requestedPage": "work",
+      "resultHash": "d9653aaa2f5aeddf062c3bfc33943eaf5cafedf38acbb0a9288f72b74aba39be",
+      "answersHash": "7c5bf6a22789c9069e359b15a79623a96e7b36a0314b6f1176e3060aedfa3b40"
+    },
+    {
+      "kind": "college",
+      "language": "jp",
+      "requestedPage": "housing",
+      "resultHash": "d9653aaa2f5aeddf062c3bfc33943eaf5cafedf38acbb0a9288f72b74aba39be",
+      "answersHash": "7c5bf6a22789c9069e359b15a79623a96e7b36a0314b6f1176e3060aedfa3b40"
+    },
+    {
+      "kind": "college",
+      "language": "jp",
+      "requestedPage": "plan",
+      "resultHash": "d9653aaa2f5aeddf062c3bfc33943eaf5cafedf38acbb0a9288f72b74aba39be",
+      "answersHash": "7c5bf6a22789c9069e359b15a79623a96e7b36a0314b6f1176e3060aedfa3b40"
+    },
+    {
+      "kind": "college",
+      "language": "jp",
+      "requestedPage": "beforeprint",
+      "resultHash": "c311efa412b111f4cdd72e02ac1fd1c4075493ba7770501968a94191f3e20abf",
+      "answersHash": "7c5bf6a22789c9069e359b15a79623a96e7b36a0314b6f1176e3060aedfa3b40"
+    },
+    {
+      "kind": "college",
+      "language": "jp",
+      "requestedPage": "afterprint",
+      "resultHash": "d9653aaa2f5aeddf062c3bfc33943eaf5cafedf38acbb0a9288f72b74aba39be",
+      "answersHash": "7c5bf6a22789c9069e359b15a79623a96e7b36a0314b6f1176e3060aedfa3b40"
+    }
+  ]
+}

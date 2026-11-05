@@ -96,7 +96,6 @@ import { SidebarSaveControls, saveControlsSchema, sidebarSaveSchema } from './Sa
 import type { SaveFeedback } from './save-feedback';
 export { createSaveFeedback } from './save-feedback';
 export { createPlannerNavigation } from './planner-navigation';
-import { FlowSteps, FlowControls, flowNavigationSchema, flowViewSchema } from './FlowNavigation';
 import { ResetDialog, resetCopy } from './ResetDialog';
 import { StudyDurationField, StudyArrivalField, StudyDurationNotice, studyTimingSchema, studyTimingState } from './StudyTiming';
 import { StudySchoolField, StudySchoolSelection, studySchoolSchema } from './StudySchool';
@@ -619,47 +618,14 @@ export function mountStudyTiming(form: HTMLFormElement, value: unknown, callback
   };
   rootCleanup.set(months, () => { retired = true; }); update(value); return { update };
 }
-interface FlowBinding {
-  update: (value: unknown) => boolean;
-  status: (text: string) => boolean;
-  hint: (text: string) => boolean;
-  level: (value?: 1) => void;
-  focus: () => void;
-  center: () => void;
-}
-const flowBindings = new WeakMap<HTMLElement, FlowBinding>();
-export const flowNavigationFor = (container: HTMLElement) => flowBindings.get(container) ?? null;
-export function mountFlowNavigation(container: HTMLElement, value: unknown, initial: unknown, callbacks: { onNavigate: (index: number) => void; onRestart: () => void }): FlowBinding {
-  const data = flowNavigationSchema.parse(value);
-  let view = flowViewSchema.parse(initial), retired = false;
-  const host = <K extends keyof HTMLElementTagNameMap,>(tag: K, className: string) => {
-    const element = container.ownerDocument.createElement(tag); element.className = className;
-    element.dataset.summaryRoot = ''; element.dataset.flowNavigationRoot = ''; return element;
-  };
-  const navigation = host('nav', 'flow-progress'), heading = host('h3', 'flow-heading'), hint = host('p', 'flow-hint'), status = host('p', 'flow-status'), controls = host('div', 'flow-controls');
-  navigation.setAttribute('aria-label', data.progress); navigation.style.setProperty('--route-step-count', String(data.steps.length)); heading.tabIndex = -1;
-  status.setAttribute('role', 'status'); status.setAttribute('aria-live', 'polite'); status.setAttribute('aria-atomic', 'true');
-  container.prepend(navigation, heading, hint, status); container.append(controls);
-  const binding: FlowBinding = {
-    update(value) {
-      if (retired) return false;
-      const next = flowViewSchema.parse(value); if (next.current >= data.steps.length) throw new Error('Invalid planner step'); view = next;
-      render(navigation, <FlowSteps data={data} view={view} onNavigate={callbacks.onNavigate} />);
-      render(controls, <FlowControls data={data} view={view} {...callbacks} />);
-      render(heading, view.heading); render(hint, view.hint); heading.removeAttribute('aria-level'); return true;
-    },
-    status(text) { if (retired) return false; render(status, text); return true; },
-    hint(text) { if (retired) return false; render(hint, text); return true; },
-    level(value) { if (!retired) { if (value) heading.setAttribute('aria-level', String(value)); else heading.removeAttribute('aria-level'); } },
-    focus() { if (!retired) { heading.focus({ preventScroll: true }); heading.scrollIntoView({ block: 'start', behavior: 'auto' }); } },
-    center() {
-      if (retired || !data.journey || navigation.scrollWidth <= navigation.clientWidth) return;
-      const current = navigation.querySelector<HTMLElement>(`[data-flow-step="${view.current}"]`);
-      if (current) navigation.scrollLeft = current.offsetLeft - (navigation.clientWidth - current.offsetWidth) / 2;
-    },
-  };
-  rootCleanup.set(navigation, () => { retired = true; if (flowBindings.get(container) === binding) flowBindings.delete(container); });
-  flowBindings.set(container, binding); binding.update(view); binding.status(''); return binding;
+export {type FlowNavigationBinding as FlowBinding} from './flow-layout';
+import type {FlowNavigationBinding} from './flow-layout';
+export const resultFlowLayoutFor=(container:HTMLElement)=>resultShellFor(container)?.flowLayout()??null;
+export const flowNavigationFor=(container:HTMLElement)=>resultFlowLayoutFor(container)?.navigation()??null;
+export function mountFlowNavigation(container:HTMLElement,value:unknown,initial:unknown,callbacks:{onNavigate:(index:number)=>void;onRestart:()=>void}):FlowNavigationBinding {
+ const cohort=resultShellFor(container)??bindResultShell(container,null,resultRootPorts);
+ const layout=cohort.flowLayout();if(!layout)throw Error('Result flow layout is not mounted');
+ return layout.mountNavigation(value,initial,callbacks);
 }
 export function createRouteReset(options: { language: () => Language; busy: () => boolean; onConfirm: () => void; onUnavailable: (message: string) => void }) {
   let host: HTMLDivElement | null = null, trigger: HTMLElement | null = null;

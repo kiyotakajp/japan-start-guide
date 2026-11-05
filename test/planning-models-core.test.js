@@ -12,7 +12,7 @@ test('retired calculator bodies are removed instead of retained as production fa
  const body=continuation.slice(continuation.indexOf('    const continuationRules='));assert.doesNotMatch(body,/tuitionLow|gapMonths|firstBudget|Math\.|innerHTML|createElement/);assert.match(continuation,/function mount\(/);assert.match(continuation,/JSGRouteLanguages\.mountStudyContinuation/);
 });
 test('React continuation presentation is declarative and layout adapters only configure or move whole hosts',async()=>{
- const [component,binding,housing,next]=await Promise.all(['frontend/route/StudyContinuation.tsx','frontend/route/study-continuation-binding.tsx','assets/js/journey-housing.js','assets/js/journey-next.js'].map(read));
+ const [component,binding,housing,next]=await Promise.all(['frontend/route/StudyContinuation.tsx','frontend/route/study-continuation-binding.tsx','assets/js/journey-housing.js','frontend/route/journey-next-entry.ts'].map(read));
  assert.doesNotMatch(component+binding,/dangerouslySetInnerHTML|innerHTML\s*=|detailsHtml|:\s*any\b|as any\b|@ts-nocheck/);assert.match(component,/<EducationNotice/);assert.match(component,/<InstitutionFacts/);
- assert.match(housing,/configureStudyContinuation\(result,busy\)/);assert.doesNotMatch(housing,/input\.closest\("label"\)\.firstChild\.textContent|costs\.querySelector\(":scope > p"\)\.textContent/);assert.match(next,/closest\("\[data-continuation-root\]"\)/);
+ assert.match(housing,/configureStudyContinuation\(result,busy\)/);assert.doesNotMatch(housing,/input\.closest\("label"\)\.firstChild\.textContent|costs\.querySelector\(":scope > p"\)\.textContent/);assert.match(next,/closest\('\[data-continuation-root\]'\)/);
 });

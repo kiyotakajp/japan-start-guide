@@ -5,7 +5,7 @@ import { runInContext } from 'node:vm';
 import { JSDOM, VirtualConsole } from 'jsdom';
 
 const read = path => readFile(new URL(`../${path}`, import.meta.url), 'utf8');
-const [bundle, html, budgetModule, studyModule, visitors, flowModule] = await Promise.all(['dist/client/assets/route-languages.js', 'personal-route.html', 'assets/js/route-budget.js', 'assets/js/study-plan.js', 'assets/js/visitor-tools.js', 'assets/js/route-flow.js'].map(read));
+const [bundle, html, budgetModule, studyModule, visitors, flowModule] = await Promise.all(['dist/client/assets/route-languages.js', 'personal-route.html', 'assets/js/route-budget.js', 'assets/js/study-plan.js', 'assets/js/visitor-tools.js', 'frontend/route/route-flow-entry.ts'].map(read));
 const excluded = new Set(['theme-init.js', 'account-sync.js', 'site-ui.js', 'visitor-tools.js']);
 const sources = await Promise.all([...html.matchAll(/<script src="([^"?]+)[^"]*"><\/script>/g)].map(match => match[1]).filter(path => !excluded.has(path.split('/').pop())).map(path => read(path.startsWith('/react-assets/') ? path.replace('/react-assets/', 'dist/client/') : path)));
 const legacySources = await Promise.all(['guide-catalog', 'institution-data', 'college-data', 'study-plan'].map(name => read(`assets/js/${name}.js`)));

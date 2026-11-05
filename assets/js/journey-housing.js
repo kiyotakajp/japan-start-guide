@@ -32,32 +32,18 @@
         en: { convert:"In another currency", stage:"Stage", answers:"Review your answers before budgeting. Expand to see your route.", estimate:"A planning estimate", caution:"Prices depend on the city, housing type and season. Use this to plan your budget, not as a rental offer.", housing:"Housing and moves — all selected stages" },
         jp: { convert:"他の通貨で", stage:"ステップ", answers:"計算前に回答を確認しましょう。開くとルートを表示します。", estimate:"計画用の概算です", caution:"費用は都市・住居の種類・時期で変わります。予算準備の目安であり、賃貸の見積もりではありません。", housing:"住居と引越し — 選択した全ステップ" }
     };
-    function icon(name) {
-        const paths = {
-            home:"M3 11 12 3l9 8M5 10v11h5v-7h4v7h5V10",
-            utilities:"m13 2-8 12h6l-1 8 9-12h-6l1-8",
-            management:"M5 21V5l7-3 7 3v16M9 7h.01M15 7h.01M9 11h.01M15 11h.01M10 21v-6h4v6",
-            receipt:"M6 3h12v18l-3-2-3 2-3-2-3 2V3ZM9 7h6M9 11h6M9 15h3",
-            renewal:"M20 8a8 8 0 1 0 0 8M20 3v5h-5",
-            calculator:"M6 2h12a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1ZM8 6h8v4H8ZM8 14h1M15 14h1M8 18h1M15 18h1",
-            flower:"M12 11C3-3 1 11 10 12c-14 3-5 13 2 2 3 14 13 5 2-2 14-3 5-13-2-2C9-2 1 5 12 11Z",
-            truck:"M2 5h12v12H2ZM14 9h5l3 4v4h-8M7 19a2 2 0 1 0-4 0 2 2 0 0 0 4 0ZM21 19a2 2 0 1 0-4 0 2 2 0 0 0 4 0Z",
-            info:"M12 11v6M12 7h.01M22 12a10 10 0 1 0-20 0 10 10 0 0 0 20 0Z"
-        };
-        const svg=document.createElementNS("http://www.w3.org/2000/svg","svg"),path=document.createElementNS(svg.namespaceURI,"path");
-        svg.setAttribute("viewBox","0 0 24 24");svg.setAttribute("fill","none");svg.setAttribute("stroke","currentColor");svg.setAttribute("stroke-width","1.7");svg.setAttribute("stroke-linecap","round");svg.setAttribute("stroke-linejoin","round");svg.setAttribute("aria-hidden","true");svg.setAttribute("class","housing-icon");path.setAttribute("d",paths[name]||paths.receipt);svg.append(path);return svg;
-    }
     function mount(result,controller,getAnswers,language,notify,busy){
         const c=copy[language]||copy.ru, host=node("section",undefined,"journey-auto-housing");host.dataset.flowAt=String(root.JSGJourneyNext?.flow.housing??3);
         const design=designCopy[language]||designCopy.ru;
         host.dataset.housingCurrencyRoot="";host.setAttribute("aria-label",c.title);
         const facts=result.querySelector(".route-facts")?.closest("details");
-        if(facts){facts.classList.add("housing-answers");const summary=facts.querySelector("summary"),label=node("span",summary.textContent);label.append(node("small",design.answers));summary.replaceChildren(icon("receipt"),label);}
+        const flowLayout=root.JSGRouteLanguages.resultFlowLayoutFor(result);
+        if(facts){flowLayout.class(facts,"housing-answers");flowLayout.patch(facts,{answers:design.answers});}
         const future=result.querySelector(".flow-future");
         // Every editor in this old wrapper belongs to Next stage now. Keeping its
         // outer frame on Housing would display an empty college/university box.
         future.dataset.flowAt=root.JSGJourneyNext?"2 3":"2";future.after(host);
-        const report=node("details",undefined,"journey-housing-report"),reportBody=node("div");report.append(node("summary",c.grand),reportBody);result.querySelector("#route-overview").append(report);
+        const reportBody=node("div");result.querySelector("#route-overview").append(reportBody);flowLayout.fold(reportBody,c.grand,"journey-housing-report");
         const view=root.JSGRouteLanguages.mountJourneyHousing(host,reportBody,{
             busy,
             type(key,type){
@@ -70,9 +56,9 @@
             }
         });
         result.querySelectorAll(".journey-home").forEach(el=>el.remove());
-        const expenses=result.querySelector("[data-flow-expenses]");expenses.dataset.flowAt=String(root.JSGJourneyNext?.flow.plan??4);expenses.open=false;
-        expenses.querySelector("summary").textContent=({ru:"Уточнить обучение, перелёт и остальные расходы",en:"Refine tuition, flights and other costs",jp:"学費・航空券・その他の費用を調整"})[language];
-        const guide=result.querySelector("[data-flow-housing]");if(guide)guide.remove();
+        const expenses=result.querySelector("[data-flow-expenses]");flowLayout.patch(expenses,{flowAt:String(root.JSGJourneyNext?.flow.plan??4)});expenses.open=false;
+        flowLayout.patch(expenses,{label:({ru:"Уточнить обучение, перелёт и остальные расходы",en:"Refine tuition, flights and other costs",jp:"学費・航空券・その他の費用を調整"})[language]});
+        const guide=result.querySelector("[data-flow-housing]");if(guide)flowLayout.remove(guide);
         for(const name of ["residenceCity","housing","rent","setup"]){const label=result.querySelector(`.study-config [name="${name}"]`)?.closest("label");if(label)label.hidden=true;}
         // The remaining second-stage fields are tuition/exam estimates, not housing questions.
         const costs=result.querySelector(".continuation-costs");if(costs)costs.dataset.flowAt="2";

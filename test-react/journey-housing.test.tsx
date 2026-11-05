@@ -10,7 +10,7 @@ import { journeyHousingSchema, housingCosts } from '../frontend/route/journey-ho
 import type { JourneyHousingData, HousingStage, HousingType, HousingBuffer } from '../frontend/route/journey-housing';
 
 const source = await readFile(new URL('../assets/js/journey-housing.js', import.meta.url), 'utf8'), context = createContext();
-runInContext(`${source.slice(source.indexOf('    const copy='), source.indexOf('    const node='))}${source.slice(source.indexOf('    const designCopy ='), source.indexOf('    function icon('))};globalThis.copies=copy;globalThis.designs=designCopy;`, context);
+runInContext(`${source.slice(source.indexOf('    const copy='), source.indexOf('    const node='))}${source.slice(source.indexOf('    const designCopy ='), source.indexOf('    function mount('))};globalThis.copies=copy;globalThis.designs=designCopy;`, context);
 const labels = context as unknown as { copies: Record<string, JourneyHousingData['copy']>; designs: Record<string, JourneyHousingData['design']> };
 function input(): JourneyHousingData {
   const stage = { key: 'first', type: 'dorm', city: 'Osaka', cityLabel: 'Osaka', fromLabel: 'Tokyo', months: 12, start: '2028-04', end: '2029-04', rent: 40000, utilities: 9000, management: 0, monthly: 49000, setup: 105000, upfront: 154000, renewal: 0, total: 693000, moving: null, source: 'https://www.studyinjapan.go.jp/en/life/accomodation/', checked: '2026-10-22', basis: 'JASSO 2023 planning proxy', note: 'Not a school dorm quote' };

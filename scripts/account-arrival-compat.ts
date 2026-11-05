@@ -29,6 +29,8 @@ export async function buildAccountArrivalCompatibility(){
   ];
   outputs.push({source:'frontend/route/journey-dates-entry.ts',artifact:'journey-dates-compat.js',mirror:'assets/js/journey-dates.js',header:'/* GENERATED from frontend/route/journey-dates-entry.ts. Edit TypeScript/React sources; see docs/REACT_MIGRATION.md. */\n'});
   outputs.push({source:'frontend/route/school-inquiry-entry.ts',artifact:'school-inquiry-compat.js',mirror:'assets/js/school-inquiry.js',header:'/* GENERATED from frontend/route/school-inquiry-entry.ts. Edit TypeScript/React sources; see docs/REACT_MIGRATION.md. */\n'});
+  outputs.push({source:'frontend/route/route-flow-entry.ts',artifact:'route-flow-compat.js',mirror:'assets/js/route-flow.js',header:'/* GENERATED from frontend/route/route-flow-entry.ts. Edit TypeScript/React sources; see docs/REACT_MIGRATION.md. */\n'});
+  for(const name of ['journey-next','journey-school','journey-summary'])outputs.push({source:`frontend/route/${name}-entry.ts`,artifact:`${name}-compat.js`,mirror:`assets/js/${name}.js`,header:`/* GENERATED from frontend/route/${name}-entry.ts. Edit TypeScript/React sources; see docs/REACT_MIGRATION.md. */\n`});
   const result=[];
   for(const output of outputs){
     const externalReact=output.artifact==='account-admissions-react.js';

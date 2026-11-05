@@ -91,9 +91,9 @@
             for(const child of future.children)child.dataset.flowAt="2";
         }
         result.querySelector(".route-result-actions").after(future);
-        if(continuation){continuation.querySelector(":scope > .next-panel-heading, :scope > summary").textContent=next.study;future.append(continuation);
+        if(continuation){if(!root.JSGRouteLanguages.resultFlowLayoutFor(result)?.patch(continuation,{label:next.study}))continuation.querySelector(":scope > .next-panel-heading, :scope > summary").textContent=next.study;future.append(continuation);
             if(root.JSGJourneyPlan){
-                continuation.dataset.flowAt="2 3";if(!fixedPanels)continuation.open=true;
+                if(!root.JSGRouteLanguages.resultFlowLayoutFor(result)?.patch(continuation,{flowAt:"2 3"}))continuation.dataset.flowAt="2 3";if(!fixedPanels)continuation.open=true;
                 const inner=continuation.querySelector(".study-continuation");inner.dataset.flowAt="2 3";
                 for(const el of [...inner.children,...inner.querySelector('[data-continuation-content]').children])el.dataset.flowAt="2";
                 const content=inner.querySelector('[data-continuation-content]');content.dataset.flowAt="2 3";
@@ -116,7 +116,7 @@
                 onPick:(region,preferences)=>{if(busy())return;state=normalize({...state,city:region.cityId,regions:preferences});changed();}
             });
             const hasNextStudy=root.JSGStudyContinuation.eligible(controller.state());
-            if(continuation)continuation.hidden=!hasNextStudy;
+            if(continuation&&!root.JSGRouteLanguages.resultFlowLayoutFor(result)?.patch(continuation,{hidden:!hasNextStudy}))continuation.hidden=!hasNextStudy;
             future.hidden=!controller.selected();
             sectorLabel.hidden=sectorHint.hidden=state.workTarget!=="ssw";sector.disabled=busy();sector.value=state.workSector;
             const value=summary(controller.state(),{...getAnswers(),careerPlan:state},lang);

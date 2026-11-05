@@ -29,7 +29,7 @@ export function StudyDatesCard({targets,value,quote}:{targets:StudyDatesTargets;
   if(targets.calendar.parentElement===targets.basic&&card.nextSibling!==targets.calendar)targets.basic.insertBefore(card,targets.calendar);
   const ordered=[title.current,targets.course,targets.receipt,status.current,targets.schoolLink].filter((node):node is HTMLElement=>Boolean(node));
   let next:Node|null=null;for(const node of ordered.reverse()){if(node.parentNode!==card||node.nextSibling!==next)card.insertBefore(node,next);next=node;}
-  const tariff=targets.tariff();if(tariff){tariff.classList.add('dates-tariff');if(targets.calendar.nextSibling!==tariff)targets.calendar.after(tariff);}
+  const tariff=targets.tariff();if(tariff){if(!tariff.hasAttribute('data-flow-layout-owned'))tariff.classList.add('dates-tariff');if(targets.calendar.nextSibling!==tariff)targets.calendar.after(tariff);}
   targets.fields.classList.add('dates-fields');targets.course.classList.add('dates-cost-note');
  });
  useLayoutEffect(()=>()=>{

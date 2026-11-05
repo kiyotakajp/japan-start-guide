@@ -13,6 +13,12 @@ export const gzipBudgets = { home: 112_000, services: 108_000, guide: 300_000, m
 // Below the replaced classic boot chain: 478,087 raw / 145,029 gzip bytes, measured before migration.
 export const rawBudgets = { travel: 478_000 };
 export const islandBudgets = {
+  // Strict layout coordinators borrow the result renderer. Caps are the frozen
+  // a54746b classic source footprints; existing ceilings remain unchanged.
+  routeFlow: { file: 'assets/route-flow-compat.js', bytes: 19_526, gzip: 6_943 },
+  journeyNext: { file: 'assets/journey-next-compat.js', bytes: 13_427, gzip: 5_568 },
+  journeySchool: { file: 'assets/journey-school-compat.js', bytes: 5_388, gzip: 2_303 },
+  journeySummary: { file: 'assets/journey-summary-compat.js', bytes: 2_490, gzip: 1_180 },
   // Below the former local-letter script, with the study root borrowing React.
   schoolInquiry: { file: 'assets/school-inquiry-compat.js', bytes: 14_904, gzip: 6_378 },
   // The strict dates projection stays below the replaced classic script footprint.

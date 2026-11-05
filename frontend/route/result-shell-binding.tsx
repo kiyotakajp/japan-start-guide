@@ -23,6 +23,8 @@ import { workGuideSchema } from './work-guide';
 import type { WorkGuideActions } from './work-guide';
 import { bindWorkGuide } from './work-guide-binding';
 import type { WorkGuideBinding } from './work-guide-binding';
+import {createFlowLayout} from './flow-layout';
+import type {FlowLayoutController} from './flow-layout';
 
 export interface ResultSaveActions { onSave: () => void; onRestart: () => void }
 export interface ResultStudyActions extends ResultStudyOptionsActions { editable: () => boolean }
@@ -43,6 +45,7 @@ export function bindResultShell(container: HTMLElement, introduction: ResultIntr
   let catalogue: { host: HTMLElement; controller: ResultCatalogueController } | null = null;
   let journey:JourneyBinding|null=null;
   const guides = new Map<HTMLElement, WorkGuideBinding>();
+  let flow:FlowLayoutController|null=null;
   const doc = container.ownerDocument;
   const slot = <K extends keyof HTMLElementTagNameMap,>(tag: K, className: string) => {
     const node = doc.createElement(tag); node.className = className;
@@ -84,11 +87,12 @@ export function bindResultShell(container: HTMLElement, introduction: ResultIntr
       advice={advice ? { host: advice.host, data: advice.data, disabled: advice.data.advice.disabled || !editable(advice), onChoose: onPreparation } : null}
       work={work ? { host: work.host, data: work.data, disabled: work.data.disabled || !editable(work), onChange: onRegions, onPick: onRegion } : null}
       catalogue={catalogue ? { host: catalogue.host, props: catalogue.controller.snapshot() } : null}
-      guides={[...guides.values()].map(guide => guide.snapshot())}
+      guides={[...guides.values()].map(guide => guide.snapshot())} flow={flow?.snapshot()??null}
       journey={currentJourney&&save?{slots:currentJourney.slots,data:currentJourney.data,disabled:!currentJourney.actions.editable()||save.feedback.snapshot().phase==='saving',save:{host:save.host,state:save.feedback.snapshot(),data:save.data,onSave,onRestart},onChoose:(choice:JourneyChoice)=>{const target=choice==='study'?currentJourney.slots.choices:currentJourney.slots.workChoice;if(journeyLive(currentJourney,target)&&(choice!=='study'||currentJourney.data.eligible))currentJourney.actions.onChoose(choice);},onAdvance:()=>{if(journeyLive(currentJourney,currentJourney.slots.panel))currentJourney.actions.onAdvance();},onSave:()=>{if(journeyLive(currentJourney,currentJourney.slots.panel))commitSave();}}:null} />);
   };
   const binding = {
     active,
+    flowLayout:()=>active()?flow:null,
     attachWorkGuide(target: HTMLElement, value: unknown, actions: WorkGuideActions) {
       if (!active()) return null;
       const data = workGuideSchema.parse(value);
@@ -191,7 +195,8 @@ export function bindResultShell(container: HTMLElement, introduction: ResultIntr
     // A visible sidebar may save while the main toolbar is on another flow page.
     saving() { return saveActive() && save ? { feedback: save.feedback, data: save.data, onSave: commitSave } : null; },
   };
-  roots.cleanup(host, () => { retired = true; unsubscribe(); unsubscribe = () => {}; for (const guide of guides.values()) guide.retire(); guides.clear(); catalogue?.controller.retire(); if (catalogue) roots.cleanup(catalogue.host, () => {}); catalogue = null; journey=null; save = null; options = null; advice = null; work = null; introduction = null; if (bindings.get(container) === binding) bindings.delete(container); });
+  roots.cleanup(host, () => { retired = true; flow?.retire(); unsubscribe(); unsubscribe = () => {}; for (const guide of guides.values()) guide.retire(); guides.clear(); catalogue?.controller.retire(); if (catalogue) roots.cleanup(catalogue.host, () => {}); catalogue = null; journey=null; save = null; options = null; advice = null; work = null; introduction = null; if (bindings.get(container) === binding) bindings.delete(container); });
+  flow=createFlowLayout(container,{active,paint});
   bindings.set(container, binding); paint(); return binding;
 }
 export function resultShellFor(container: HTMLElement) { const binding = bindings.get(container); return binding?.active() ? binding : null; }
