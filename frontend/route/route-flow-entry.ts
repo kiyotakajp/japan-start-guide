@@ -7,7 +7,7 @@ import {copy,feeCopy,beginner} from './route-flow-copy';
 export interface RouteFlowAnswers {[key:string]:unknown;goal?:string;careerPlan?:unknown}
 export interface RouteFlowCopy {steps:readonly string[];hints:readonly string[];next:readonly string[];first:string;secondRequired:string;overlap:string;field:string;costs:string}
 export interface RouteFlowController {selected:()=>boolean;state:()=>StudyRuntimeState&{continuation?:{school?:string;enabled?:boolean}}}
-type RouteFlowViews=Pick<typeof import('./language-entry'),'createPlannerNavigation'|'resultFlowLayoutFor'|'mountFlowNavigation'|'studyPlanShellFor'|'budgetReportFor'|'resultCatalogueFor'|'tuitionReceiptFor'|'studyCareerFor'>;
+type RouteFlowViews=Pick<typeof import('./language-entry'),'createPlannerNavigation'|'resultFlowLayoutFor'|'mountFlowNavigation'|'studyPlanShellFor'|'budgetReportFor'|'resultCatalogueFor'|'tuitionReceiptFor'|'studyCareerFor'|'journeyHousingFor'>;
 interface Overview {section:HTMLElement;copy:{details:string;continuation:string};update:(answers?:RouteFlowAnswers)=>void}
 export interface RouteFlowModels {
  document:Document;addEventListener:Window['addEventListener'];JSGRouteLanguages:RouteFlowViews;
@@ -149,6 +149,7 @@ export function installRouteFlow(root:RouteFlowModels) {
             result.dataset.flowStage = String(stage);
             result.dataset.flowPage = Object.entries(pages).find(([,value])=>value===stage)?.[0]||"";
             root.JSGRouteLanguages.studyCareerFor(result)?.stage(stage);
+            root.JSGRouteLanguages.journeyHousingFor(result)?.stage(stage);
             journey?.update();
             const catalogue = mark(result.querySelector<HTMLElement>(".route-catalog"), "0");
             // City and the complete school picker precede suggestions, including
@@ -159,7 +160,7 @@ export function installRouteFlow(root:RouteFlowModels) {
                 catalogue.before(study);
                 focused?.focus({ preventScroll: true });
             }
-            for (const el of result.querySelectorAll<HTMLElement>("[data-flow-at]")) if(!layout.has(el)&&!el.matches("[data-study-dates-owned],[data-study-course-status-owned],[data-flow-frame-owned],[data-study-career-owned]")) el.classList.toggle("flow-off", !el.dataset.flowAt!.split(" ").includes(String(stage)));
+            for (const el of result.querySelectorAll<HTMLElement>("[data-flow-at]")) if(!layout.has(el)&&!el.matches("[data-study-dates-owned],[data-study-course-status-owned],[data-flow-frame-owned],[data-study-career-owned],[data-journey-housing-owned]")) el.classList.toggle("flow-off", !el.dataset.flowAt!.split(" ").includes(String(stage)));
             layout.visibility(stage);
             if(journeyMode&&root.JSGJourneyNext)layout.class(result.querySelector<HTMLElement>('.study-tariff')?.closest<HTMLElement>('.flow-details')??null,"dates-tariff");
             ui.update({

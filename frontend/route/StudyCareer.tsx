@@ -31,7 +31,7 @@ export function StudyCareer({frame:f}:{frame:StudyCareerFrame}) {
   const change=(event:Event)=>{if(event.target===e.toggle)f.actions.toggle();else if(event.target===e.sector)f.actions.sector();};host.addEventListener('change',change);return()=>host.removeEventListener('change',change);
  },[f,e]);
  const link=(href:string,title:string)=><a href={resultHref(href,false)??undefined} target="_blank" rel="noopener noreferrer">{title}</a>;
- return createPortal(<section ref={f.attach.future} className={v.futureClasses.join(' ')} data-flow-at={f.config.journey?'2 3':'2'} hidden={!v.chosen} data-study-career-owned="" data-summary-root="">
+ return createPortal(<section ref={f.attach.future} className={v.futureClasses.join(' ')} data-flow-at={v.futureAt} hidden={!v.chosen} data-study-career-owned="" data-summary-root="">
   {!f.config.modern&&<><h3 data-study-career-owned="" data-flow-at={f.config.journey?'2':undefined} className={f.config.journey?(v.stage!==2?'flow-off':''):undefined}>{n.title}</h3><p data-study-career-owned="" data-flow-at={f.config.journey?'2':undefined} className={f.config.journey?(v.stage!==2?'flow-off':''):undefined}>{n.hint}</p></>}
   <Tag ref={f.attach.host} className={v.hostClasses.join(' ')} id="study-career" data-flow-at={f.config.modern?'3':'2'} hidden={!v.chosen} data-study-career-owned="" data-summary-root="">
    {f.config.modern?<h3 className="next-panel-heading"><JourneyFlowIcon kind="work"/>{n.career}</h3>:<summary>{n.career}</summary>}

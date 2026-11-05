@@ -22,7 +22,7 @@ export interface StudyCareerConfig {
 export type CareerElement='future'|'host'|'toggle'|'sector'|'choices'|'choiceSummary'|'guideDetails'|'guide'|'regions';
 export interface StudyCareerView {
  state:CareerState;busy:boolean;chosen:boolean;stage:number;hostClasses:string[];futureClasses:string[];
- after:string;languageOnly:boolean;choiceTitle:string;choiceOpen:boolean;guideOpen:boolean;
+ after:string;languageOnly:boolean;choiceTitle:string;choiceOpen:boolean;guideOpen:boolean;futureAt:'2'|'2 3';
  guideData:WorkGuideData|null;guideKey:string;regions:PickerProps|null;
 }
 export interface StudyCareerFrame {parent:HTMLElement;config:StudyCareerConfig;view:StudyCareerView;elements:Record<CareerElement,HTMLElement|null>;attach:Record<CareerElement,(node:HTMLElement|null)=>void>;actions:{toggle:()=>void;sector:()=>void;choose:(id:string)=>void;guide:(patch:WorkGuidePatch)=>void;inspect:(kind:'choice'|'guide',open:boolean)=>void}}
@@ -38,7 +38,7 @@ export function createStudyCareer(scope:HTMLElement,config:StudyCareerConfig,por
  if(config.modern)hostClasses.push('next-static-panel');
  const elements:StudyCareerFrame['elements']={future:null,host:null,toggle:null,sector:null,choices:null,choiceSummary:null,guideDetails:null,guide:null,regions:null};
  const attach=Object.fromEntries(Object.keys(elements).map(key=>[key,(node:HTMLElement|null)=>{elements[key as CareerElement]=node;}])) as StudyCareerFrame['attach'];
- const view:StudyCareerView={state,busy:config.busy(),chosen:config.controller.selected(),stage:initialStage,hostClasses,futureClasses,after:'',languageOnly:false,choiceTitle:c.choice,choiceOpen:!config.modern&&state.enabled&&state.workTarget==='undecided',guideOpen:false,guideData:null,guideKey:'',regions:null};
+ const view:StudyCareerView={state,busy:config.busy(),chosen:config.controller.selected(),stage:initialStage,hostClasses,futureClasses,after:'',languageOnly:false,choiceTitle:c.choice,choiceOpen:!config.modern&&state.enabled&&state.workTarget==='undecided',guideOpen:false,futureAt:config.journey?'2 3':'2',guideData:null,guideKey:'',regions:null};
  const active=()=>!retired&&ports.active();
  const live=(target:HTMLElement|null,folded=true)=>active()&&!!target&&scope.contains(target)&&target.isConnected&&!target.closest('[hidden],[inert],fieldset[disabled]')&&(folded||!target.closest('.flow-off'))&&!config.busy();
  const paint=()=>{if(active())ports.paint();};
@@ -77,7 +77,8 @@ export function createStudyCareer(scope:HTMLElement,config:StudyCareerConfig,por
   snapshot:()=>frame,active,
   prepare(){if(!active()||prepared||!elements.future||!elements.host||!scope.contains(elements.future))return false;nextLayout=config.prepareNext(elements.future);prepared=true;update();return true;},
   update,
-  stage(stage:number){if(!active())return false;view.stage=stage;toggleClass(view.hostClasses,'flow-off',stage!==(config.modern?3:2));toggleClass(view.futureClasses,'flow-off',!(config.journey?[2,3]:[2]).includes(stage));paint();return true;},
+  futureStages(value:'2'|'2 3'){if(!active())return false;view.futureAt=value;paint();return true;},
+  stage(stage:number){if(!active())return false;view.stage=stage;toggleClass(view.hostClasses,'flow-off',stage!==(config.modern?3:2));toggleClass(view.futureClasses,'flow-off',!view.futureAt.split(' ').includes(String(stage)));paint();return true;},
   retire(){retired=true;nextLayout=null;view.regions=null;},
  };
 }

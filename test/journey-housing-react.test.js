@@ -6,6 +6,7 @@ import { JSDOM, VirtualConsole } from 'jsdom';
 
 const read = path => readFile(new URL(`../${path}`, import.meta.url), 'utf8');
 const [html, bundle, adapter] = await Promise.all(['personal-route.html', 'dist/client/assets/route-languages.js', 'assets/js/journey-housing.js'].map(read));
+const housingCopySource=(await read('frontend/route/journey-housing-copy.ts')).replaceAll('export const','const').replaceAll(' as const;',';');
 const excluded = new Set(['theme-init.js', 'account-sync.js', 'site-ui.js', 'visitor-tools.js']);
 const sources = await Promise.all([...html.matchAll(/<script src="([^"?]+)[^"]*"><\/script>/g)].map(match => match[1]).filter(path => !excluded.has(path.split('/').pop())).map(path => read(path.startsWith('/react-assets/') ? path.replace('/react-assets/', 'dist/client/') : path)));
 const tick = async () => { for (let i = 0; i < 4; i++) await new Promise(setImmediate); };
@@ -39,7 +40,7 @@ test('React housing preserves preview/cancel semantics, native focus and the pri
 });
 test('housing bindings enforce current save locks and retire both roots without reviving old actions', t => {
   const ctx = fixture(t, 'en', false), { w, d, change, errors } = ctx;
-  runInContext(`${adapter.slice(adapter.indexOf('    const copy='), adapter.indexOf('    const node='))}${adapter.slice(adapter.indexOf('    const designCopy ='), adapter.indexOf('    function mount('))};globalThis.housingCopy=copy;globalThis.housingDesign=designCopy;`, ctx.dom.getInternalVMContext());
+  runInContext(`${housingCopySource};globalThis.housingCopy=housingCopy;globalThis.housingDesign=housingDesign;`, ctx.dom.getInternalVMContext());
   const stage = { key: 'first', type: 'dorm', city: 'Kyoto', cityLabel: 'Kyoto', fromLabel: '', months: 12, start: '', end: null, rent: 40000, utilities: 0, management: 0, monthly: 40000, setup: 0, upfront: 40000, renewal: 0, total: 480000, source: 'https://school.example', checked: '2026-10-22', basis: 'Planning', note: null, moving: null };
   const packet = { language: 'en', copy: w.housingCopy.en, design: w.housingDesign.en, busy: false, stages: [stage], incomplete: false, approximate: true, overlap: null, total: 480000, gap: null, sources: [] };
   const host = d.getElementById('housing'), report = d.getElementById('report'), calls = []; let busy = false;

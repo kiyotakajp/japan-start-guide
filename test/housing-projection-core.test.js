@@ -19,8 +19,9 @@ test('housing projection facade forwards the unchanged answer identity and live 
 });
 
 test('cross-stage formulas move to the shared typed model without adding a second model, store, catalogue or renderer', async () => {
-  const bridge = facade.slice(facade.indexOf('    function project('), facade.indexOf('    const copy='));
-  assert.match(bridge, /projectJourneyHousing\(answers, root, \{ duration, stage \}\)/);
+  const authored=await read('frontend/route/journey-housing-entry.ts');
+  const bridge = authored.slice(authored.indexOf('const project='), authored.indexOf('for(const language'));
+  assert.match(bridge, /projectJourneyHousing\(answers,root,\{duration,stage\}\)/);
   assert.doesNotMatch(bridge, /Math\.|budgetOptions|transitionScope|64000|\.push\(|const original/);
   assert.doesNotMatch(core, /globalThis|document\.|localStorage|fetch\(|createRoot|:\s*any\b|as any\b|@ts-nocheck|answers\.\w+\s*=(?!=)/);
   assert.doesNotMatch(core, /import .+ from ['"](?:react|zod)|JSGStudyContinuation\.normalize\([^)]*,[^)]*,/);

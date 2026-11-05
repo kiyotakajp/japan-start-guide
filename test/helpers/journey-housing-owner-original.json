@@ -1,0 +1,1603 @@
+{
+  "source": "b6f84843c890ee2f1c8f468bc85dd13da8617466",
+  "sources": {
+    "assets/js/journey-housing.js": "822d124dfbf982ae72a532d8252c51b33d0aa4795cadff99927ba3d3bfb5913e",
+    "test/journey-housing-react.test.js": "e5b5434b2b34f05daf2dc53ba3f7e1ecc1bb0d929cb3dd4968c6500c4ee59e11",
+    "test/journey-plan.test.js": "4143780a70bfe15cf277dfab5400865132600d6a88941343aa2b222005c6ab4c"
+  },
+  "frames": [
+    {
+      "language": "ru",
+      "step": "initial",
+      "host": "cc385fbbb4d7e26c16ba4b4b505d65b44f3eaacce791b619fdb6c2c339466b8b",
+      "report": "621c715b730e3b0feb41d63b8f8ce84a5051a6b6f038a297d6c87a18252059c6",
+      "dialog": null,
+      "fields": [
+        {
+          "id": "journey-housing-type-first",
+          "value": "dorm",
+          "disabled": false,
+          "valid": true
+        },
+        {
+          "id": "journey-housing-type-second",
+          "value": "dorm",
+          "disabled": false,
+          "valid": true
+        },
+        {
+          "id": "journey-housing-type-work",
+          "value": "apartment",
+          "disabled": false,
+          "valid": true
+        },
+        {
+          "id": "journey-housing-buffer",
+          "value": "3",
+          "disabled": false,
+          "valid": true
+        }
+      ],
+      "details": [
+        {
+          "summary": "Как получена оценка",
+          "open": false
+        },
+        {
+          "summary": "Как получена оценка",
+          "open": false
+        },
+        {
+          "summary": "Как получена оценка",
+          "open": false
+        },
+        {
+          "summary": "Изменить запас после учёбы — необязательно",
+          "open": false
+        },
+        {
+          "summary": "Как получена оценка",
+          "open": false
+        }
+      ],
+      "focus": "",
+      "answers": "7f97c100190e6579e04be17e8d92fa55a783adb173df4c617650ee54640a8646",
+      "calculation": "633f63aefe2bc4c543d84f1ced9202b8fafe8d5464a23fd9fe4be84773dc9b08",
+      "page": "housing"
+    },
+    {
+      "language": "ru",
+      "step": "inspected",
+      "host": "04bccbb6cd3703dee482cd7c88dcb11be0b61aa5bf13e55322493e89a4974860",
+      "report": "621c715b730e3b0feb41d63b8f8ce84a5051a6b6f038a297d6c87a18252059c6",
+      "dialog": null,
+      "fields": [
+        {
+          "id": "journey-housing-type-first",
+          "value": "dorm",
+          "disabled": false,
+          "valid": true
+        },
+        {
+          "id": "journey-housing-type-second",
+          "value": "dorm",
+          "disabled": false,
+          "valid": true
+        },
+        {
+          "id": "journey-housing-type-work",
+          "value": "apartment",
+          "disabled": false,
+          "valid": true
+        },
+        {
+          "id": "journey-housing-buffer",
+          "value": "3",
+          "disabled": false,
+          "valid": true
+        }
+      ],
+      "details": [
+        {
+          "summary": "Как получена оценка",
+          "open": true
+        },
+        {
+          "summary": "Как получена оценка",
+          "open": false
+        },
+        {
+          "summary": "Как получена оценка",
+          "open": false
+        },
+        {
+          "summary": "Изменить запас после учёбы — необязательно",
+          "open": false
+        },
+        {
+          "summary": "Как получена оценка",
+          "open": false
+        }
+      ],
+      "focus": "journey-housing-type-first",
+      "answers": "7f97c100190e6579e04be17e8d92fa55a783adb173df4c617650ee54640a8646",
+      "calculation": "633f63aefe2bc4c543d84f1ced9202b8fafe8d5464a23fd9fe4be84773dc9b08",
+      "page": "housing"
+    },
+    {
+      "language": "ru",
+      "step": "type-preview",
+      "host": "04bccbb6cd3703dee482cd7c88dcb11be0b61aa5bf13e55322493e89a4974860",
+      "report": "621c715b730e3b0feb41d63b8f8ce84a5051a6b6f038a297d6c87a18252059c6",
+      "dialog": "08be635aa2471a4b1c4f3b4c39dbd264242e0b80f6f57343476ff1a3188cacd1",
+      "fields": [
+        {
+          "id": "journey-housing-type-first",
+          "value": "dorm",
+          "disabled": false,
+          "valid": true
+        },
+        {
+          "id": "journey-housing-type-second",
+          "value": "dorm",
+          "disabled": false,
+          "valid": true
+        },
+        {
+          "id": "journey-housing-type-work",
+          "value": "apartment",
+          "disabled": false,
+          "valid": true
+        },
+        {
+          "id": "journey-housing-buffer",
+          "value": "3",
+          "disabled": false,
+          "valid": true
+        }
+      ],
+      "details": [
+        {
+          "summary": "Как получена оценка",
+          "open": true
+        },
+        {
+          "summary": "Как получена оценка",
+          "open": false
+        },
+        {
+          "summary": "Как получена оценка",
+          "open": false
+        },
+        {
+          "summary": "Изменить запас после учёбы — необязательно",
+          "open": false
+        },
+        {
+          "summary": "Как получена оценка",
+          "open": false
+        }
+      ],
+      "focus": "",
+      "answers": "7f97c100190e6579e04be17e8d92fa55a783adb173df4c617650ee54640a8646",
+      "calculation": "633f63aefe2bc4c543d84f1ced9202b8fafe8d5464a23fd9fe4be84773dc9b08",
+      "page": "housing"
+    },
+    {
+      "language": "ru",
+      "step": "type-cancel",
+      "host": "cc385fbbb4d7e26c16ba4b4b505d65b44f3eaacce791b619fdb6c2c339466b8b",
+      "report": "621c715b730e3b0feb41d63b8f8ce84a5051a6b6f038a297d6c87a18252059c6",
+      "dialog": null,
+      "fields": [
+        {
+          "id": "journey-housing-type-first",
+          "value": "dorm",
+          "disabled": false,
+          "valid": true
+        },
+        {
+          "id": "journey-housing-type-second",
+          "value": "dorm",
+          "disabled": false,
+          "valid": true
+        },
+        {
+          "id": "journey-housing-type-work",
+          "value": "apartment",
+          "disabled": false,
+          "valid": true
+        },
+        {
+          "id": "journey-housing-buffer",
+          "value": "3",
+          "disabled": false,
+          "valid": true
+        }
+      ],
+      "details": [
+        {
+          "summary": "Как получена оценка",
+          "open": false
+        },
+        {
+          "summary": "Как получена оценка",
+          "open": false
+        },
+        {
+          "summary": "Как получена оценка",
+          "open": false
+        },
+        {
+          "summary": "Изменить запас после учёбы — необязательно",
+          "open": false
+        },
+        {
+          "summary": "Как получена оценка",
+          "open": false
+        }
+      ],
+      "focus": "journey-housing-type-first",
+      "answers": "7f97c100190e6579e04be17e8d92fa55a783adb173df4c617650ee54640a8646",
+      "calculation": "633f63aefe2bc4c543d84f1ced9202b8fafe8d5464a23fd9fe4be84773dc9b08",
+      "page": "housing"
+    },
+    {
+      "language": "ru",
+      "step": "type-applied",
+      "host": "e320d788f8a38ad94d01a5eee8866af038abb560362cd7d41b55893ce1687268",
+      "report": "5e487275a1380ca92d454260d143768d7ec8fc29e42c14776573829f987c76fa",
+      "dialog": null,
+      "fields": [
+        {
+          "id": "journey-housing-type-first",
+          "value": "apartment",
+          "disabled": false,
+          "valid": true
+        },
+        {
+          "id": "journey-housing-type-second",
+          "value": "dorm",
+          "disabled": false,
+          "valid": true
+        },
+        {
+          "id": "journey-housing-type-work",
+          "value": "apartment",
+          "disabled": false,
+          "valid": true
+        },
+        {
+          "id": "journey-housing-buffer",
+          "value": "3",
+          "disabled": false,
+          "valid": true
+        }
+      ],
+      "details": [
+        {
+          "summary": "Как получена оценка",
+          "open": false
+        },
+        {
+          "summary": "Как получена оценка",
+          "open": false
+        },
+        {
+          "summary": "Как получена оценка",
+          "open": false
+        },
+        {
+          "summary": "Изменить запас после учёбы — необязательно",
+          "open": false
+        },
+        {
+          "summary": "Как получена оценка",
+          "open": false
+        }
+      ],
+      "focus": "",
+      "answers": "02fbd9465ded63ef84f5156fed5ee709ac91bc57a3e05d0818ba2738f5643367",
+      "calculation": "3efb90eac0c4087f1cbcb400332d45d28de0eb1d032b3ec1dcc2311125900148",
+      "page": "housing"
+    },
+    {
+      "language": "ru",
+      "step": "buffer-preview",
+      "host": "d3ea4758c97cf1ec0be62796a9dd65e5ea68f4ee8de726c62903b2a5fe54def8",
+      "report": "5e487275a1380ca92d454260d143768d7ec8fc29e42c14776573829f987c76fa",
+      "dialog": "f8e8365ddcd53ada6ae63a781aac4c63dbceaee8d1c52afaf177a892ac45b929",
+      "fields": [
+        {
+          "id": "journey-housing-type-first",
+          "value": "apartment",
+          "disabled": false,
+          "valid": true
+        },
+        {
+          "id": "journey-housing-type-second",
+          "value": "dorm",
+          "disabled": false,
+          "valid": true
+        },
+        {
+          "id": "journey-housing-type-work",
+          "value": "apartment",
+          "disabled": false,
+          "valid": true
+        },
+        {
+          "id": "journey-housing-buffer",
+          "value": "3",
+          "disabled": false,
+          "valid": true
+        }
+      ],
+      "details": [
+        {
+          "summary": "Как получена оценка",
+          "open": false
+        },
+        {
+          "summary": "Как получена оценка",
+          "open": false
+        },
+        {
+          "summary": "Как получена оценка",
+          "open": false
+        },
+        {
+          "summary": "Изменить запас после учёбы — необязательно",
+          "open": true
+        },
+        {
+          "summary": "Как получена оценка",
+          "open": false
+        }
+      ],
+      "focus": "",
+      "answers": "02fbd9465ded63ef84f5156fed5ee709ac91bc57a3e05d0818ba2738f5643367",
+      "calculation": "3efb90eac0c4087f1cbcb400332d45d28de0eb1d032b3ec1dcc2311125900148",
+      "page": "housing"
+    },
+    {
+      "language": "ru",
+      "step": "buffer-applied",
+      "host": "715dba91b2e2b860d3c1559561acc4a64589db66641d57f886216c5a75d0062a",
+      "report": "42bab25035a8e93e0ef47fede97f9ee93fce89629ae87d44d6d75073568cdd16",
+      "dialog": null,
+      "fields": [
+        {
+          "id": "journey-housing-type-first",
+          "value": "apartment",
+          "disabled": false,
+          "valid": true
+        },
+        {
+          "id": "journey-housing-type-second",
+          "value": "dorm",
+          "disabled": false,
+          "valid": true
+        },
+        {
+          "id": "journey-housing-type-work",
+          "value": "apartment",
+          "disabled": false,
+          "valid": true
+        },
+        {
+          "id": "journey-housing-buffer",
+          "value": "12",
+          "disabled": false,
+          "valid": true
+        }
+      ],
+      "details": [
+        {
+          "summary": "Как получена оценка",
+          "open": false
+        },
+        {
+          "summary": "Как получена оценка",
+          "open": false
+        },
+        {
+          "summary": "Как получена оценка",
+          "open": false
+        },
+        {
+          "summary": "Изменить запас после учёбы — необязательно",
+          "open": true
+        },
+        {
+          "summary": "Как получена оценка",
+          "open": false
+        }
+      ],
+      "focus": "",
+      "answers": "d5d48e12a07825c6510942a66614a883752058838e06ae2af7c90396eb15d8a8",
+      "calculation": "20193ef87d2dd4715203a0dd5129bc0eca5a4728edb881c56d4cfcace8ca7b1b",
+      "page": "housing"
+    },
+    {
+      "language": "ru",
+      "step": "plan",
+      "host": "94e644068432bea6d32c3f4eea9efee6678ec2f0d93f449559e112107eb35e75",
+      "report": "42bab25035a8e93e0ef47fede97f9ee93fce89629ae87d44d6d75073568cdd16",
+      "dialog": null,
+      "fields": [
+        {
+          "id": "journey-housing-type-first",
+          "value": "apartment",
+          "disabled": false,
+          "valid": true
+        },
+        {
+          "id": "journey-housing-type-second",
+          "value": "dorm",
+          "disabled": false,
+          "valid": true
+        },
+        {
+          "id": "journey-housing-type-work",
+          "value": "apartment",
+          "disabled": false,
+          "valid": true
+        },
+        {
+          "id": "journey-housing-buffer",
+          "value": "12",
+          "disabled": false,
+          "valid": true
+        }
+      ],
+      "details": [
+        {
+          "summary": "Как получена оценка",
+          "open": false
+        },
+        {
+          "summary": "Как получена оценка",
+          "open": false
+        },
+        {
+          "summary": "Как получена оценка",
+          "open": false
+        },
+        {
+          "summary": "Изменить запас после учёбы — необязательно",
+          "open": true
+        },
+        {
+          "summary": "Как получена оценка",
+          "open": false
+        }
+      ],
+      "focus": "",
+      "answers": "d5d48e12a07825c6510942a66614a883752058838e06ae2af7c90396eb15d8a8",
+      "calculation": "20193ef87d2dd4715203a0dd5129bc0eca5a4728edb881c56d4cfcace8ca7b1b",
+      "page": "plan"
+    },
+    {
+      "language": "ru",
+      "step": "report-open",
+      "host": "94e644068432bea6d32c3f4eea9efee6678ec2f0d93f449559e112107eb35e75",
+      "report": "2c3ac9b02d4d6b613b9c6147652981fee4406535dae6901962431ac4ed411e3a",
+      "dialog": null,
+      "fields": [
+        {
+          "id": "journey-housing-type-first",
+          "value": "apartment",
+          "disabled": false,
+          "valid": true
+        },
+        {
+          "id": "journey-housing-type-second",
+          "value": "dorm",
+          "disabled": false,
+          "valid": true
+        },
+        {
+          "id": "journey-housing-type-work",
+          "value": "apartment",
+          "disabled": false,
+          "valid": true
+        },
+        {
+          "id": "journey-housing-buffer",
+          "value": "12",
+          "disabled": false,
+          "valid": true
+        }
+      ],
+      "details": [
+        {
+          "summary": "Как получена оценка",
+          "open": false
+        },
+        {
+          "summary": "Как получена оценка",
+          "open": false
+        },
+        {
+          "summary": "Как получена оценка",
+          "open": false
+        },
+        {
+          "summary": "Изменить запас после учёбы — необязательно",
+          "open": true
+        },
+        {
+          "summary": "Как получена оценка",
+          "open": false
+        }
+      ],
+      "focus": "",
+      "answers": "d5d48e12a07825c6510942a66614a883752058838e06ae2af7c90396eb15d8a8",
+      "calculation": "20193ef87d2dd4715203a0dd5129bc0eca5a4728edb881c56d4cfcace8ca7b1b",
+      "page": "plan"
+    },
+    {
+      "language": "en",
+      "step": "initial",
+      "host": "78c03afac4cbe8d8634f13196dc1798f20e09a45b5d2b6a8326c2dbb2f36dd34",
+      "report": "d4597475da924bbc133e691d1a3b1690ed52095431ca4aa795a07d0142aad9cf",
+      "dialog": null,
+      "fields": [
+        {
+          "id": "journey-housing-type-first",
+          "value": "dorm",
+          "disabled": false,
+          "valid": true
+        },
+        {
+          "id": "journey-housing-type-second",
+          "value": "dorm",
+          "disabled": false,
+          "valid": true
+        },
+        {
+          "id": "journey-housing-type-work",
+          "value": "apartment",
+          "disabled": false,
+          "valid": true
+        },
+        {
+          "id": "journey-housing-buffer",
+          "value": "3",
+          "disabled": false,
+          "valid": true
+        }
+      ],
+      "details": [
+        {
+          "summary": "Estimate assumptions",
+          "open": false
+        },
+        {
+          "summary": "Estimate assumptions",
+          "open": false
+        },
+        {
+          "summary": "Estimate assumptions",
+          "open": false
+        },
+        {
+          "summary": "Adjust post-study buffer — optional",
+          "open": false
+        },
+        {
+          "summary": "Estimate assumptions",
+          "open": false
+        }
+      ],
+      "focus": "",
+      "answers": "7f97c100190e6579e04be17e8d92fa55a783adb173df4c617650ee54640a8646",
+      "calculation": "633f63aefe2bc4c543d84f1ced9202b8fafe8d5464a23fd9fe4be84773dc9b08",
+      "page": "housing"
+    },
+    {
+      "language": "en",
+      "step": "inspected",
+      "host": "7657f5f3b26a88115128863ff5fe5d6bad4a357078db59c46834b33a1f8595d8",
+      "report": "d4597475da924bbc133e691d1a3b1690ed52095431ca4aa795a07d0142aad9cf",
+      "dialog": null,
+      "fields": [
+        {
+          "id": "journey-housing-type-first",
+          "value": "dorm",
+          "disabled": false,
+          "valid": true
+        },
+        {
+          "id": "journey-housing-type-second",
+          "value": "dorm",
+          "disabled": false,
+          "valid": true
+        },
+        {
+          "id": "journey-housing-type-work",
+          "value": "apartment",
+          "disabled": false,
+          "valid": true
+        },
+        {
+          "id": "journey-housing-buffer",
+          "value": "3",
+          "disabled": false,
+          "valid": true
+        }
+      ],
+      "details": [
+        {
+          "summary": "Estimate assumptions",
+          "open": true
+        },
+        {
+          "summary": "Estimate assumptions",
+          "open": false
+        },
+        {
+          "summary": "Estimate assumptions",
+          "open": false
+        },
+        {
+          "summary": "Adjust post-study buffer — optional",
+          "open": false
+        },
+        {
+          "summary": "Estimate assumptions",
+          "open": false
+        }
+      ],
+      "focus": "journey-housing-type-first",
+      "answers": "7f97c100190e6579e04be17e8d92fa55a783adb173df4c617650ee54640a8646",
+      "calculation": "633f63aefe2bc4c543d84f1ced9202b8fafe8d5464a23fd9fe4be84773dc9b08",
+      "page": "housing"
+    },
+    {
+      "language": "en",
+      "step": "type-preview",
+      "host": "7657f5f3b26a88115128863ff5fe5d6bad4a357078db59c46834b33a1f8595d8",
+      "report": "d4597475da924bbc133e691d1a3b1690ed52095431ca4aa795a07d0142aad9cf",
+      "dialog": "2878d981e984b546e8e32435e602a08ef059ba857a9859a9602f419bc667173c",
+      "fields": [
+        {
+          "id": "journey-housing-type-first",
+          "value": "dorm",
+          "disabled": false,
+          "valid": true
+        },
+        {
+          "id": "journey-housing-type-second",
+          "value": "dorm",
+          "disabled": false,
+          "valid": true
+        },
+        {
+          "id": "journey-housing-type-work",
+          "value": "apartment",
+          "disabled": false,
+          "valid": true
+        },
+        {
+          "id": "journey-housing-buffer",
+          "value": "3",
+          "disabled": false,
+          "valid": true
+        }
+      ],
+      "details": [
+        {
+          "summary": "Estimate assumptions",
+          "open": true
+        },
+        {
+          "summary": "Estimate assumptions",
+          "open": false
+        },
+        {
+          "summary": "Estimate assumptions",
+          "open": false
+        },
+        {
+          "summary": "Adjust post-study buffer — optional",
+          "open": false
+        },
+        {
+          "summary": "Estimate assumptions",
+          "open": false
+        }
+      ],
+      "focus": "",
+      "answers": "7f97c100190e6579e04be17e8d92fa55a783adb173df4c617650ee54640a8646",
+      "calculation": "633f63aefe2bc4c543d84f1ced9202b8fafe8d5464a23fd9fe4be84773dc9b08",
+      "page": "housing"
+    },
+    {
+      "language": "en",
+      "step": "type-cancel",
+      "host": "78c03afac4cbe8d8634f13196dc1798f20e09a45b5d2b6a8326c2dbb2f36dd34",
+      "report": "d4597475da924bbc133e691d1a3b1690ed52095431ca4aa795a07d0142aad9cf",
+      "dialog": null,
+      "fields": [
+        {
+          "id": "journey-housing-type-first",
+          "value": "dorm",
+          "disabled": false,
+          "valid": true
+        },
+        {
+          "id": "journey-housing-type-second",
+          "value": "dorm",
+          "disabled": false,
+          "valid": true
+        },
+        {
+          "id": "journey-housing-type-work",
+          "value": "apartment",
+          "disabled": false,
+          "valid": true
+        },
+        {
+          "id": "journey-housing-buffer",
+          "value": "3",
+          "disabled": false,
+          "valid": true
+        }
+      ],
+      "details": [
+        {
+          "summary": "Estimate assumptions",
+          "open": false
+        },
+        {
+          "summary": "Estimate assumptions",
+          "open": false
+        },
+        {
+          "summary": "Estimate assumptions",
+          "open": false
+        },
+        {
+          "summary": "Adjust post-study buffer — optional",
+          "open": false
+        },
+        {
+          "summary": "Estimate assumptions",
+          "open": false
+        }
+      ],
+      "focus": "journey-housing-type-first",
+      "answers": "7f97c100190e6579e04be17e8d92fa55a783adb173df4c617650ee54640a8646",
+      "calculation": "633f63aefe2bc4c543d84f1ced9202b8fafe8d5464a23fd9fe4be84773dc9b08",
+      "page": "housing"
+    },
+    {
+      "language": "en",
+      "step": "type-applied",
+      "host": "06a7ae3012c9f1a57fcd4f8fc732af0bdc7689a8be3c4d1ba31922976687d204",
+      "report": "8bd24dcf2b003c071dce6d3e1bcfed6c0357d565eed4da4f4a7a9d4773e8057b",
+      "dialog": null,
+      "fields": [
+        {
+          "id": "journey-housing-type-first",
+          "value": "apartment",
+          "disabled": false,
+          "valid": true
+        },
+        {
+          "id": "journey-housing-type-second",
+          "value": "dorm",
+          "disabled": false,
+          "valid": true
+        },
+        {
+          "id": "journey-housing-type-work",
+          "value": "apartment",
+          "disabled": false,
+          "valid": true
+        },
+        {
+          "id": "journey-housing-buffer",
+          "value": "3",
+          "disabled": false,
+          "valid": true
+        }
+      ],
+      "details": [
+        {
+          "summary": "Estimate assumptions",
+          "open": false
+        },
+        {
+          "summary": "Estimate assumptions",
+          "open": false
+        },
+        {
+          "summary": "Estimate assumptions",
+          "open": false
+        },
+        {
+          "summary": "Adjust post-study buffer — optional",
+          "open": false
+        },
+        {
+          "summary": "Estimate assumptions",
+          "open": false
+        }
+      ],
+      "focus": "",
+      "answers": "02fbd9465ded63ef84f5156fed5ee709ac91bc57a3e05d0818ba2738f5643367",
+      "calculation": "3efb90eac0c4087f1cbcb400332d45d28de0eb1d032b3ec1dcc2311125900148",
+      "page": "housing"
+    },
+    {
+      "language": "en",
+      "step": "buffer-preview",
+      "host": "806a442a96555a834a1ce2940ef64bbf3b74a6b89c3308b08a47d1ba9f43b429",
+      "report": "8bd24dcf2b003c071dce6d3e1bcfed6c0357d565eed4da4f4a7a9d4773e8057b",
+      "dialog": "72cac2fcef38974f338055864b992fccd2c1402108bd69d7a009ffabfad71013",
+      "fields": [
+        {
+          "id": "journey-housing-type-first",
+          "value": "apartment",
+          "disabled": false,
+          "valid": true
+        },
+        {
+          "id": "journey-housing-type-second",
+          "value": "dorm",
+          "disabled": false,
+          "valid": true
+        },
+        {
+          "id": "journey-housing-type-work",
+          "value": "apartment",
+          "disabled": false,
+          "valid": true
+        },
+        {
+          "id": "journey-housing-buffer",
+          "value": "3",
+          "disabled": false,
+          "valid": true
+        }
+      ],
+      "details": [
+        {
+          "summary": "Estimate assumptions",
+          "open": false
+        },
+        {
+          "summary": "Estimate assumptions",
+          "open": false
+        },
+        {
+          "summary": "Estimate assumptions",
+          "open": false
+        },
+        {
+          "summary": "Adjust post-study buffer — optional",
+          "open": true
+        },
+        {
+          "summary": "Estimate assumptions",
+          "open": false
+        }
+      ],
+      "focus": "",
+      "answers": "02fbd9465ded63ef84f5156fed5ee709ac91bc57a3e05d0818ba2738f5643367",
+      "calculation": "3efb90eac0c4087f1cbcb400332d45d28de0eb1d032b3ec1dcc2311125900148",
+      "page": "housing"
+    },
+    {
+      "language": "en",
+      "step": "buffer-applied",
+      "host": "69e128f8b544eda0b0bef065b107552c47c9b72942f426ef2c6e8cd8643167ee",
+      "report": "85e160342835467b3fe5309859ac6edef37ae44088fcc908141f85df87dcb14c",
+      "dialog": null,
+      "fields": [
+        {
+          "id": "journey-housing-type-first",
+          "value": "apartment",
+          "disabled": false,
+          "valid": true
+        },
+        {
+          "id": "journey-housing-type-second",
+          "value": "dorm",
+          "disabled": false,
+          "valid": true
+        },
+        {
+          "id": "journey-housing-type-work",
+          "value": "apartment",
+          "disabled": false,
+          "valid": true
+        },
+        {
+          "id": "journey-housing-buffer",
+          "value": "12",
+          "disabled": false,
+          "valid": true
+        }
+      ],
+      "details": [
+        {
+          "summary": "Estimate assumptions",
+          "open": false
+        },
+        {
+          "summary": "Estimate assumptions",
+          "open": false
+        },
+        {
+          "summary": "Estimate assumptions",
+          "open": false
+        },
+        {
+          "summary": "Adjust post-study buffer — optional",
+          "open": true
+        },
+        {
+          "summary": "Estimate assumptions",
+          "open": false
+        }
+      ],
+      "focus": "",
+      "answers": "d5d48e12a07825c6510942a66614a883752058838e06ae2af7c90396eb15d8a8",
+      "calculation": "20193ef87d2dd4715203a0dd5129bc0eca5a4728edb881c56d4cfcace8ca7b1b",
+      "page": "housing"
+    },
+    {
+      "language": "en",
+      "step": "plan",
+      "host": "cc027502221127f7283c30b351e4f609e6af02f78165072e53900c8b0f848b0f",
+      "report": "85e160342835467b3fe5309859ac6edef37ae44088fcc908141f85df87dcb14c",
+      "dialog": null,
+      "fields": [
+        {
+          "id": "journey-housing-type-first",
+          "value": "apartment",
+          "disabled": false,
+          "valid": true
+        },
+        {
+          "id": "journey-housing-type-second",
+          "value": "dorm",
+          "disabled": false,
+          "valid": true
+        },
+        {
+          "id": "journey-housing-type-work",
+          "value": "apartment",
+          "disabled": false,
+          "valid": true
+        },
+        {
+          "id": "journey-housing-buffer",
+          "value": "12",
+          "disabled": false,
+          "valid": true
+        }
+      ],
+      "details": [
+        {
+          "summary": "Estimate assumptions",
+          "open": false
+        },
+        {
+          "summary": "Estimate assumptions",
+          "open": false
+        },
+        {
+          "summary": "Estimate assumptions",
+          "open": false
+        },
+        {
+          "summary": "Adjust post-study buffer — optional",
+          "open": true
+        },
+        {
+          "summary": "Estimate assumptions",
+          "open": false
+        }
+      ],
+      "focus": "",
+      "answers": "d5d48e12a07825c6510942a66614a883752058838e06ae2af7c90396eb15d8a8",
+      "calculation": "20193ef87d2dd4715203a0dd5129bc0eca5a4728edb881c56d4cfcace8ca7b1b",
+      "page": "plan"
+    },
+    {
+      "language": "en",
+      "step": "report-open",
+      "host": "cc027502221127f7283c30b351e4f609e6af02f78165072e53900c8b0f848b0f",
+      "report": "a9d14f8e780871d8411984a35ec695a19e335a4895ff1a506d139bf020afcc31",
+      "dialog": null,
+      "fields": [
+        {
+          "id": "journey-housing-type-first",
+          "value": "apartment",
+          "disabled": false,
+          "valid": true
+        },
+        {
+          "id": "journey-housing-type-second",
+          "value": "dorm",
+          "disabled": false,
+          "valid": true
+        },
+        {
+          "id": "journey-housing-type-work",
+          "value": "apartment",
+          "disabled": false,
+          "valid": true
+        },
+        {
+          "id": "journey-housing-buffer",
+          "value": "12",
+          "disabled": false,
+          "valid": true
+        }
+      ],
+      "details": [
+        {
+          "summary": "Estimate assumptions",
+          "open": false
+        },
+        {
+          "summary": "Estimate assumptions",
+          "open": false
+        },
+        {
+          "summary": "Estimate assumptions",
+          "open": false
+        },
+        {
+          "summary": "Adjust post-study buffer — optional",
+          "open": true
+        },
+        {
+          "summary": "Estimate assumptions",
+          "open": false
+        }
+      ],
+      "focus": "",
+      "answers": "d5d48e12a07825c6510942a66614a883752058838e06ae2af7c90396eb15d8a8",
+      "calculation": "20193ef87d2dd4715203a0dd5129bc0eca5a4728edb881c56d4cfcace8ca7b1b",
+      "page": "plan"
+    },
+    {
+      "language": "jp",
+      "step": "initial",
+      "host": "27163528e7357458f4fac09b3dc6d517f98642db0630902648cfeaaa54d18a7a",
+      "report": "3709c9f17f5242980fa83f9dff92b7198afbb8cc6f10a4452d91dbd1c1d95148",
+      "dialog": null,
+      "fields": [
+        {
+          "id": "journey-housing-type-first",
+          "value": "dorm",
+          "disabled": false,
+          "valid": true
+        },
+        {
+          "id": "journey-housing-type-second",
+          "value": "dorm",
+          "disabled": false,
+          "valid": true
+        },
+        {
+          "id": "journey-housing-type-work",
+          "value": "apartment",
+          "disabled": false,
+          "valid": true
+        },
+        {
+          "id": "journey-housing-buffer",
+          "value": "3",
+          "disabled": false,
+          "valid": true
+        }
+      ],
+      "details": [
+        {
+          "summary": "試算の前提",
+          "open": false
+        },
+        {
+          "summary": "試算の前提",
+          "open": false
+        },
+        {
+          "summary": "試算の前提",
+          "open": false
+        },
+        {
+          "summary": "卒業後の予備期間を調整（任意）",
+          "open": false
+        },
+        {
+          "summary": "試算の前提",
+          "open": false
+        }
+      ],
+      "focus": "",
+      "answers": "7f97c100190e6579e04be17e8d92fa55a783adb173df4c617650ee54640a8646",
+      "calculation": "633f63aefe2bc4c543d84f1ced9202b8fafe8d5464a23fd9fe4be84773dc9b08",
+      "page": "housing"
+    },
+    {
+      "language": "jp",
+      "step": "inspected",
+      "host": "b3c2f2998e799bb10694b55683553edbe14dc7f3742e831607f280e4ddd03a35",
+      "report": "3709c9f17f5242980fa83f9dff92b7198afbb8cc6f10a4452d91dbd1c1d95148",
+      "dialog": null,
+      "fields": [
+        {
+          "id": "journey-housing-type-first",
+          "value": "dorm",
+          "disabled": false,
+          "valid": true
+        },
+        {
+          "id": "journey-housing-type-second",
+          "value": "dorm",
+          "disabled": false,
+          "valid": true
+        },
+        {
+          "id": "journey-housing-type-work",
+          "value": "apartment",
+          "disabled": false,
+          "valid": true
+        },
+        {
+          "id": "journey-housing-buffer",
+          "value": "3",
+          "disabled": false,
+          "valid": true
+        }
+      ],
+      "details": [
+        {
+          "summary": "試算の前提",
+          "open": true
+        },
+        {
+          "summary": "試算の前提",
+          "open": false
+        },
+        {
+          "summary": "試算の前提",
+          "open": false
+        },
+        {
+          "summary": "卒業後の予備期間を調整（任意）",
+          "open": false
+        },
+        {
+          "summary": "試算の前提",
+          "open": false
+        }
+      ],
+      "focus": "journey-housing-type-first",
+      "answers": "7f97c100190e6579e04be17e8d92fa55a783adb173df4c617650ee54640a8646",
+      "calculation": "633f63aefe2bc4c543d84f1ced9202b8fafe8d5464a23fd9fe4be84773dc9b08",
+      "page": "housing"
+    },
+    {
+      "language": "jp",
+      "step": "type-preview",
+      "host": "b3c2f2998e799bb10694b55683553edbe14dc7f3742e831607f280e4ddd03a35",
+      "report": "3709c9f17f5242980fa83f9dff92b7198afbb8cc6f10a4452d91dbd1c1d95148",
+      "dialog": "16f9cc32b790f51f245cd99436dd5f888685c149fff10143bb6d301b4f9b3f7e",
+      "fields": [
+        {
+          "id": "journey-housing-type-first",
+          "value": "dorm",
+          "disabled": false,
+          "valid": true
+        },
+        {
+          "id": "journey-housing-type-second",
+          "value": "dorm",
+          "disabled": false,
+          "valid": true
+        },
+        {
+          "id": "journey-housing-type-work",
+          "value": "apartment",
+          "disabled": false,
+          "valid": true
+        },
+        {
+          "id": "journey-housing-buffer",
+          "value": "3",
+          "disabled": false,
+          "valid": true
+        }
+      ],
+      "details": [
+        {
+          "summary": "試算の前提",
+          "open": true
+        },
+        {
+          "summary": "試算の前提",
+          "open": false
+        },
+        {
+          "summary": "試算の前提",
+          "open": false
+        },
+        {
+          "summary": "卒業後の予備期間を調整（任意）",
+          "open": false
+        },
+        {
+          "summary": "試算の前提",
+          "open": false
+        }
+      ],
+      "focus": "",
+      "answers": "7f97c100190e6579e04be17e8d92fa55a783adb173df4c617650ee54640a8646",
+      "calculation": "633f63aefe2bc4c543d84f1ced9202b8fafe8d5464a23fd9fe4be84773dc9b08",
+      "page": "housing"
+    },
+    {
+      "language": "jp",
+      "step": "type-cancel",
+      "host": "27163528e7357458f4fac09b3dc6d517f98642db0630902648cfeaaa54d18a7a",
+      "report": "3709c9f17f5242980fa83f9dff92b7198afbb8cc6f10a4452d91dbd1c1d95148",
+      "dialog": null,
+      "fields": [
+        {
+          "id": "journey-housing-type-first",
+          "value": "dorm",
+          "disabled": false,
+          "valid": true
+        },
+        {
+          "id": "journey-housing-type-second",
+          "value": "dorm",
+          "disabled": false,
+          "valid": true
+        },
+        {
+          "id": "journey-housing-type-work",
+          "value": "apartment",
+          "disabled": false,
+          "valid": true
+        },
+        {
+          "id": "journey-housing-buffer",
+          "value": "3",
+          "disabled": false,
+          "valid": true
+        }
+      ],
+      "details": [
+        {
+          "summary": "試算の前提",
+          "open": false
+        },
+        {
+          "summary": "試算の前提",
+          "open": false
+        },
+        {
+          "summary": "試算の前提",
+          "open": false
+        },
+        {
+          "summary": "卒業後の予備期間を調整（任意）",
+          "open": false
+        },
+        {
+          "summary": "試算の前提",
+          "open": false
+        }
+      ],
+      "focus": "journey-housing-type-first",
+      "answers": "7f97c100190e6579e04be17e8d92fa55a783adb173df4c617650ee54640a8646",
+      "calculation": "633f63aefe2bc4c543d84f1ced9202b8fafe8d5464a23fd9fe4be84773dc9b08",
+      "page": "housing"
+    },
+    {
+      "language": "jp",
+      "step": "type-applied",
+      "host": "5e6c6843dae5db3db82878d0a25137bac7233809d1f0e5dbb83434092255e491",
+      "report": "eda0e0baff6b316fbe8531d99b9a490f0dfd9622fdf27537b97889eaf0f9a21e",
+      "dialog": null,
+      "fields": [
+        {
+          "id": "journey-housing-type-first",
+          "value": "apartment",
+          "disabled": false,
+          "valid": true
+        },
+        {
+          "id": "journey-housing-type-second",
+          "value": "dorm",
+          "disabled": false,
+          "valid": true
+        },
+        {
+          "id": "journey-housing-type-work",
+          "value": "apartment",
+          "disabled": false,
+          "valid": true
+        },
+        {
+          "id": "journey-housing-buffer",
+          "value": "3",
+          "disabled": false,
+          "valid": true
+        }
+      ],
+      "details": [
+        {
+          "summary": "試算の前提",
+          "open": false
+        },
+        {
+          "summary": "試算の前提",
+          "open": false
+        },
+        {
+          "summary": "試算の前提",
+          "open": false
+        },
+        {
+          "summary": "卒業後の予備期間を調整（任意）",
+          "open": false
+        },
+        {
+          "summary": "試算の前提",
+          "open": false
+        }
+      ],
+      "focus": "",
+      "answers": "02fbd9465ded63ef84f5156fed5ee709ac91bc57a3e05d0818ba2738f5643367",
+      "calculation": "3efb90eac0c4087f1cbcb400332d45d28de0eb1d032b3ec1dcc2311125900148",
+      "page": "housing"
+    },
+    {
+      "language": "jp",
+      "step": "buffer-preview",
+      "host": "77e4f8008e936bced50e31ae0f1cb6fa611f3bb5497e203d89c08945c886b587",
+      "report": "eda0e0baff6b316fbe8531d99b9a490f0dfd9622fdf27537b97889eaf0f9a21e",
+      "dialog": "704f55b2151507c42db1c13e91fdaa8bf06b3f8fadcba1362c360b57ea3c278c",
+      "fields": [
+        {
+          "id": "journey-housing-type-first",
+          "value": "apartment",
+          "disabled": false,
+          "valid": true
+        },
+        {
+          "id": "journey-housing-type-second",
+          "value": "dorm",
+          "disabled": false,
+          "valid": true
+        },
+        {
+          "id": "journey-housing-type-work",
+          "value": "apartment",
+          "disabled": false,
+          "valid": true
+        },
+        {
+          "id": "journey-housing-buffer",
+          "value": "3",
+          "disabled": false,
+          "valid": true
+        }
+      ],
+      "details": [
+        {
+          "summary": "試算の前提",
+          "open": false
+        },
+        {
+          "summary": "試算の前提",
+          "open": false
+        },
+        {
+          "summary": "試算の前提",
+          "open": false
+        },
+        {
+          "summary": "卒業後の予備期間を調整（任意）",
+          "open": true
+        },
+        {
+          "summary": "試算の前提",
+          "open": false
+        }
+      ],
+      "focus": "",
+      "answers": "02fbd9465ded63ef84f5156fed5ee709ac91bc57a3e05d0818ba2738f5643367",
+      "calculation": "3efb90eac0c4087f1cbcb400332d45d28de0eb1d032b3ec1dcc2311125900148",
+      "page": "housing"
+    },
+    {
+      "language": "jp",
+      "step": "buffer-applied",
+      "host": "2da69a7295a1afdcd56e70d02476ba96bb2b17f18deba5c9cbf4002385d3fce4",
+      "report": "d81ae7d7de46e7925a1d9d056f0e639033b3ca2ac65604a030a3106decc1e9a3",
+      "dialog": null,
+      "fields": [
+        {
+          "id": "journey-housing-type-first",
+          "value": "apartment",
+          "disabled": false,
+          "valid": true
+        },
+        {
+          "id": "journey-housing-type-second",
+          "value": "dorm",
+          "disabled": false,
+          "valid": true
+        },
+        {
+          "id": "journey-housing-type-work",
+          "value": "apartment",
+          "disabled": false,
+          "valid": true
+        },
+        {
+          "id": "journey-housing-buffer",
+          "value": "12",
+          "disabled": false,
+          "valid": true
+        }
+      ],
+      "details": [
+        {
+          "summary": "試算の前提",
+          "open": false
+        },
+        {
+          "summary": "試算の前提",
+          "open": false
+        },
+        {
+          "summary": "試算の前提",
+          "open": false
+        },
+        {
+          "summary": "卒業後の予備期間を調整（任意）",
+          "open": true
+        },
+        {
+          "summary": "試算の前提",
+          "open": false
+        }
+      ],
+      "focus": "",
+      "answers": "d5d48e12a07825c6510942a66614a883752058838e06ae2af7c90396eb15d8a8",
+      "calculation": "20193ef87d2dd4715203a0dd5129bc0eca5a4728edb881c56d4cfcace8ca7b1b",
+      "page": "housing"
+    },
+    {
+      "language": "jp",
+      "step": "plan",
+      "host": "0508b3a364287e1f0318b40cbb7dffa2cdd2ccbaf691ee3b1b3b20f8924975ad",
+      "report": "d81ae7d7de46e7925a1d9d056f0e639033b3ca2ac65604a030a3106decc1e9a3",
+      "dialog": null,
+      "fields": [
+        {
+          "id": "journey-housing-type-first",
+          "value": "apartment",
+          "disabled": false,
+          "valid": true
+        },
+        {
+          "id": "journey-housing-type-second",
+          "value": "dorm",
+          "disabled": false,
+          "valid": true
+        },
+        {
+          "id": "journey-housing-type-work",
+          "value": "apartment",
+          "disabled": false,
+          "valid": true
+        },
+        {
+          "id": "journey-housing-buffer",
+          "value": "12",
+          "disabled": false,
+          "valid": true
+        }
+      ],
+      "details": [
+        {
+          "summary": "試算の前提",
+          "open": false
+        },
+        {
+          "summary": "試算の前提",
+          "open": false
+        },
+        {
+          "summary": "試算の前提",
+          "open": false
+        },
+        {
+          "summary": "卒業後の予備期間を調整（任意）",
+          "open": true
+        },
+        {
+          "summary": "試算の前提",
+          "open": false
+        }
+      ],
+      "focus": "",
+      "answers": "d5d48e12a07825c6510942a66614a883752058838e06ae2af7c90396eb15d8a8",
+      "calculation": "20193ef87d2dd4715203a0dd5129bc0eca5a4728edb881c56d4cfcace8ca7b1b",
+      "page": "plan"
+    },
+    {
+      "language": "jp",
+      "step": "report-open",
+      "host": "0508b3a364287e1f0318b40cbb7dffa2cdd2ccbaf691ee3b1b3b20f8924975ad",
+      "report": "75eee12b910fb31c811b2ea448f76f4e08805ec9a70ca07cb2c07c5002dca33c",
+      "dialog": null,
+      "fields": [
+        {
+          "id": "journey-housing-type-first",
+          "value": "apartment",
+          "disabled": false,
+          "valid": true
+        },
+        {
+          "id": "journey-housing-type-second",
+          "value": "dorm",
+          "disabled": false,
+          "valid": true
+        },
+        {
+          "id": "journey-housing-type-work",
+          "value": "apartment",
+          "disabled": false,
+          "valid": true
+        },
+        {
+          "id": "journey-housing-buffer",
+          "value": "12",
+          "disabled": false,
+          "valid": true
+        }
+      ],
+      "details": [
+        {
+          "summary": "試算の前提",
+          "open": false
+        },
+        {
+          "summary": "試算の前提",
+          "open": false
+        },
+        {
+          "summary": "試算の前提",
+          "open": false
+        },
+        {
+          "summary": "卒業後の予備期間を調整（任意）",
+          "open": true
+        },
+        {
+          "summary": "試算の前提",
+          "open": false
+        }
+      ],
+      "focus": "",
+      "answers": "d5d48e12a07825c6510942a66614a883752058838e06ae2af7c90396eb15d8a8",
+      "calculation": "20193ef87d2dd4715203a0dd5129bc0eca5a4728edb881c56d4cfcace8ca7b1b",
+      "page": "plan"
+    }
+  ]
+}

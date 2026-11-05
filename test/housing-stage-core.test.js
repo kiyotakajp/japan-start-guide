@@ -26,11 +26,12 @@ test('the compatibility stage and moving methods forward exact inputs and live p
 });
 test('per-stage/moving arithmetic is removed from the compatibility host while presentation stays separate', async () => {
   const core = await read('frontend/route/housing-stage-model.ts');
-  const bridge = facade.slice(facade.indexOf('    function moving('), facade.indexOf('    function project('));
-  assert.match(bridge, /calculateJourneyMoving\(from, to, start, \{ groups, source \}\)/);
-  assert.match(bridge, /calculateJourneyHousingStage\(value, root, \{ osakaDorm, moving \}\)/);
+  const authored=await read('frontend/route/journey-housing-entry.ts');
+  const bridge = authored.slice(authored.indexOf('const moving='), authored.indexOf('const project='));
+  assert.match(bridge, /calculateJourneyMoving\(from,to,start,\{groups:housingMovingGroups,source:housingMovingSource\}\)/);
+  assert.match(bridge, /calculateJourneyHousingStage\(value,root,\{osakaDorm,moving\}\)/);
   assert.doesNotMatch(bridge, /Math\.ceil|const monthly|const rent|const shipment|const renewal/);
-  assert.match(facade, /function project\(answers\)/); assert.match(facade, /mountJourneyHousing/);
+  assert.match(authored, /const project=\(answers:HousingProjectionAnswers\)/); assert.match(facade, /mountJourneyHousing/);
   assert.doesNotMatch(core, /globalThis|document\.|localStorage|fetch\(|createRoot|:\s*any\b|as any\b|@ts-nocheck|input\.\w+\s*=(?!=)/);
 });
 test('the new model is declared once before the housing facade and is not loaded by the account', async () => {

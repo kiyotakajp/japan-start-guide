@@ -134,9 +134,8 @@ import type { SchoolComparisonActions } from './school-comparison';
 import { TuitionReceipt } from './TuitionReceipt';
 import { tuitionReceiptSchema, receiptDatesSchema, receiptPhoto } from './tuition-receipt';
 import type { TuitionReceiptData, TuitionReceiptView } from './tuition-receipt';
-import { JourneyHousing, JourneyHousingReport } from './JourneyHousing';
-import { journeyHousingSchema } from './journey-housing';
-import type { JourneyHousingData, JourneyHousingActions } from './journey-housing';
+import type { JourneyHousingActions } from './journey-housing';
+import type {HousingOwner,HousingLayoutConfig} from './journey-housing-owner';
 import { WorkRegionPicker } from '../work/WorkRegionPicker';
 import { GuideLinks } from '../guide/GuideLinks';
 import type { PickerProps } from '../work/WorkRegionPicker';
@@ -268,30 +267,24 @@ export function mountSchoolQuestions(form: HTMLFormElement, value: unknown, call
 }
 interface JourneyHousingBinding { update: (value: unknown) => boolean; active: () => boolean }
 const journeyHousingRoots = new WeakMap<HTMLElement, JourneyHousingBinding>(), retiredHousing = new WeakSet<HTMLElement>();
+function registerHousing(binding:HousingOwner){
+ const {host,report}=binding.snapshot().targets;if(!host||!report)throw Error('Housing targets are not mounted');
+ const retire=()=>{retiredHousing.add(host);retiredHousing.add(report);journeyHousingRoots.delete(host);binding.retire();};
+ rootCleanup.set(host,retire);rootCleanup.set(report,retire);journeyHousingRoots.set(host,binding);return binding;
+}
+export const journeyHousingFor=(container:HTMLElement)=>resultShellFor(container)?.housing()??null;
+export function mountJourneyHousingLayout(container:HTMLElement,config:HousingLayoutConfig,actions:JourneyHousingActions){
+ const cohort=resultShellFor(container);if(!cohort)throw Error('Housing needs the existing result shell');const binding=cohort.attachHousing(config,actions);return binding?registerHousing(binding):null;
+}
 export function mountJourneyHousing(host: HTMLElement, report: HTMLElement, actions: JourneyHousingActions): JourneyHousingBinding {
   if (retiredHousing.has(host) || retiredHousing.has(report)) return { update: () => false, active: () => false };
   const existing = journeyHousingRoots.get(host); if (existing) return existing;
-  let data: JourneyHousingData | null = null, retired = false;
-  const active = () => !retired && host.isConnected && report.isConnected;
-  const live = () => active() && data !== null && !data.busy && !actions.busy();
-  const callbacks = {
-    type(stage: Parameters<JourneyHousingActions['type']>[0], type: Parameters<JourneyHousingActions['type']>[1]) {
-      if (live() && data!.stages.some(item => item.key === stage)) actions.type(stage, type);
-    },
-    buffer(months: Parameters<JourneyHousingActions['buffer']>[0]) { if (live() && data!.stages.some(stage => stage.key === 'work')) actions.buffer(months); },
-    convert(amount: number, trigger: HTMLButtonElement) {
-      if (live() && trigger.isConnected && host.contains(trigger) && !trigger.disabled) host.ownerDocument.defaultView?.dispatchEvent(new CustomEvent('jsg:convert-yen', { detail: { text: `${amount} JPY`, trigger } }));
-    },
-  };
+  let parent=host.parentElement;while(parent&&!parent.contains(report))parent=parent.parentElement;if(!parent)throw Error('Housing targets need a common owner');
+  let owner:HTMLElement|null=parent;while(owner&&!resultShellFor(owner))owner=owner.parentElement;
+  const cohort=owner?resultShellFor(owner)!:bindResultShell(parent,null,resultRootPorts);
   for (const element of [host, report]) { element.dataset.summaryRoot = ''; element.dataset.journeyHousingRoot = ''; }
   host.dataset.housingCurrencyRoot = '';
-  const retire = () => { retired = true; data = null; retiredHousing.add(host); retiredHousing.add(report); journeyHousingRoots.delete(host); };
-  rootCleanup.set(host, retire); rootCleanup.set(report, retire);
-  const binding: JourneyHousingBinding = {
-    active,
-    update(value) { if (!active()) return false; data = journeyHousingSchema.parse(value); render(host, <JourneyHousing data={data} actions={callbacks} />); render(report, <JourneyHousingReport data={data} />); return true; },
-  };
-  journeyHousingRoots.set(host, binding); return binding;
+  const binding=cohort.attachHousing(null,actions,{host,report});if(!binding)return {update:()=>false,active:()=>false};return registerHousing(binding);
 }
 interface TuitionReceiptBinding {
   update: (value: unknown) => boolean; fold: (label: string) => boolean; dates: (value: unknown) => boolean;
@@ -750,7 +743,11 @@ export function guideLinks(container: HTMLElement, language: Language, kind: 'st
   render(host, <GuideLinks language={language} kind={kind} />);
 }
 export function unmountSummaries(container: Element) {
-  container.querySelectorAll('[data-study-plan-shell-root], [data-result-shell-root], [data-summary-root], [data-work-regions-root], [data-education-root], [data-work-choices-root], [data-school-picker-root], [data-quiz-choice-root], [data-quiz-trail-root], [data-quiz-optional-root], [data-goal-picker-root], [data-work-sectors-root], [data-language-advice-root], [data-quiz-frame-root], [data-planner-shell-root], [data-questionnaire-fields-root], [data-school-questions-root], [data-questionnaire-content-root]').forEach(unmount);
+  const hosts=[...container.querySelectorAll('[data-study-plan-shell-root], [data-result-shell-root], [data-summary-root], [data-work-regions-root], [data-education-root], [data-work-choices-root], [data-school-picker-root], [data-quiz-choice-root], [data-quiz-trail-root], [data-quiz-optional-root], [data-goal-picker-root], [data-work-sectors-root], [data-language-advice-root], [data-quiz-frame-root], [data-planner-shell-root], [data-questionnaire-fields-root], [data-school-questions-root], [data-questionnaire-content-root]')];
+  // Retire shared owners first. Child portal cleanup must not repaint a still
+  // live result while a locale change/page close is already disposing it.
+  for(const host of hosts)if(host.hasAttribute('data-result-shell-root'))unmount(host);
+  for(const host of hosts)if(!host.hasAttribute('data-result-shell-root'))unmount(host);
 }
 export function languageAdvice(host: HTMLElement, value: unknown, onChoose: (value: PreparationAction) => void) {
   const data = languageAdviceSchema.parse(value);

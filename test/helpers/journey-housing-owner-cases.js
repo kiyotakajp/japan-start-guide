@@ -1,0 +1,21 @@
+import {readStudyFixtureFile as read} from './study-budget-source.js';
+import {browserFixtures,runBrowserScript} from './browser-fixtures.js';
+import {JSDOM,VirtualConsole} from 'jsdom';
+import {createHash} from 'node:crypto';
+const html=await read(new URL('../../personal-route.html',import.meta.url),'utf8'),pages=browserFixtures(),excluded=new Set(['theme-init.js','account-sync.js','site-ui.js','visitor-tools.js']);
+const scripts=await Promise.all([...html.matchAll(/<script src="([^"?]+)[^"]*"><\/script>/g)].map(m=>m[1]).filter(p=>!excluded.has(p.split('/').pop())).map(p=>read(new URL('../../'+(p.startsWith('/react-assets/')?p.replace('/react-assets/','dist/client/'):p),import.meta.url),'utf8')));
+export const housingOwnerTick=async()=>{for(let i=0;i<5;i++)await new Promise(setImmediate);};
+const hash=value=>createHash('sha256').update(value).digest('hex');
+function semantic(node){if(!node)return null;if(node.nodeType===3)return node.textContent.trim()?node.textContent:null;if(node.nodeType!==1)return null;return[node.localName,[...node.attributes].filter(a=>a.name!=='data-journey-housing-owned').map(a=>[a.name,a.value]).sort((a,b)=>a[0].localeCompare(b[0],'en')),...[...node.childNodes].map(semantic).filter(v=>v!==null)];}
+export async function housingOwnerFixture(language){
+ const errors=[],console=new VirtualConsole();console.on('jsdomError',error=>errors.push(error));const dom=pages.track(new JSDOM(html,{url:'https://guide.example/personal-route.html#result',runScripts:'outside-only',pretendToBeVisual:true,virtualConsole:console})),w=dom.window,d=w.document;
+ const NativeDate=w.Date,fixed=Date.parse('2026-11-05T03:00:00Z');w.Date=class extends NativeDate{constructor(...args){super(...(args.length?args:[fixed]));}static now(){return fixed;}};
+ const answers={goal:'study',city:'tokyo',age:'20-29',education:'bachelor',japanese:'n3',experience:'none',companions:'solo',budget:2000000,targetDate:'2028-04',studyTarget:'language',languagePath:'school',studyPlan:{version:2,confirmed:true,school:'language-0',city:'Tokyo',months:12,start:'2028-04',housing:'dorm',tuition:900000,feeMode:'manual',rent:57000,living:64000,flight:100000,setup:200000,funds:2000000,reserve:15,budgetOptions:{extras:0},continuation:{enabled:true,type:'college',school:'college-0',city:'Kyoto',months:24,start:'2029-04',fullTuition:2600000,transition:0,transitionScope:'exams'}},careerPlan:{enabled:true,workTarget:'company',city:'tokyo',regions:{field:'software',specialty:'embedded'}},journeyPlan:{work:{months:3}}};
+ w.localStorage.setItem('siteLanguage',language);w.localStorage.setItem('jsgPersonalRouteResultV1',JSON.stringify(answers));w.matchMedia=()=>({matches:false,addEventListener(){},removeEventListener(){}});w.HTMLElement.prototype.scrollIntoView=function(){};
+ w.HTMLDialogElement.prototype.showModal=function(){this.open=true;};w.HTMLDialogElement.prototype.close=function(){this.open=false;this.dispatchEvent(new w.Event('close'));};w.addEventListener('error',e=>errors.push(e.error));
+ for(const source of scripts)runBrowserScript(source,dom.getInternalVMContext());await housingOwnerTick();
+ return{d,errors,unmount:()=>w.JSGRouteLanguages.unmountSummaries(d),page:name=>w.JSGRouteFlow.goPage(name),change(selector,value){const field=d.querySelector(selector);field.value=value;field.dispatchEvent(new w.Event('change',{bubbles:true}));},click:selector=>d.querySelector(selector).click(),snapshot(step){
+  const host=d.querySelector('.journey-auto-housing'),report=d.querySelector('.journey-housing-report'),dialog=d.querySelector('.route-impact-dialog');return{language,step,host:hash(JSON.stringify(semantic(host))),report:hash(JSON.stringify(semantic(report))),dialog:dialog?.open?hash(JSON.stringify(semantic(dialog))):null,fields:[...host.querySelectorAll('select')].map(el=>({id:el.id,value:el.value,disabled:el.disabled,valid:el.checkValidity()})),details:[...host.querySelectorAll('details')].map(el=>({summary:el.querySelector('summary')?.textContent,open:el.open})),focus:d.activeElement?.id??'',answers:hash(w.localStorage.getItem('jsgPersonalRouteResultV1')??''),calculation:hash(JSON.stringify(w.JSGJourneyPlan.calculate(JSON.parse(w.localStorage.getItem('jsgPersonalRouteResultV1'))))),page:d.querySelector('#routeResult')?.dataset.flowPage};
+ }};
+}
+export const closeHousingOwnerFixtures=()=>pages.closeAll();
