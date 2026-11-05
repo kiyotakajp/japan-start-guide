@@ -13,6 +13,9 @@ export const gzipBudgets = { home: 112_000, services: 108_000, guide: 300_000, m
 // Below the replaced classic boot chain: 478,087 raw / 145,029 gzip bytes, measured before migration.
 export const rawBudgets = { travel: 478_000 };
 export const islandBudgets = {
+  // Independent public maintenance document: its one React renderer contains no
+  // private page modules. All application bundle ceilings below stay unchanged.
+  siteAccess: { file: 'assets/site-access-react.js', bytes: 230_000, gzip: 75_000 },
   // Full replaced native work-guide facade: copy/model only, one borrowed view.
   workGuide: { file: 'assets/work-guide-compat.js', bytes: 39_272, gzip: 14_430 },
   workExplorer: { file: 'assets/work-explorer-compat.js', bytes: 33_916, gzip: 13_266 },

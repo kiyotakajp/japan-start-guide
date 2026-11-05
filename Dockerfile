@@ -21,6 +21,8 @@ COPY scripts/travel-initial.ts ./scripts/travel-initial.ts
 COPY scripts/visitor-compat.ts ./scripts/visitor-compat.ts
 COPY scripts/preferences-compat.ts ./scripts/preferences-compat.ts
 COPY scripts/account-arrival-compat.ts ./scripts/account-arrival-compat.ts
+COPY scripts/site-access-page.ts ./scripts/site-access-page.ts
+COPY server/site-access-page.js ./server/site-access-page.js
 COPY travel.html ./travel.html
 COPY assets/js ./assets/js
 COPY assets/css ./assets/css

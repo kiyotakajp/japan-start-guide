@@ -14,6 +14,7 @@ import {createTravelFrameData,prerenderTravelFrame} from './travel-initial';
 import {verifyVisitorCompatibility} from './visitor-compat';
 import {verifyPreferencesCompatibility} from './preferences-compat';
 import {verifyAccountArrivalCompatibility} from './account-arrival-compat';
+import {verifyAccessPage} from './site-access-page';
 
 await buildMapCatalog();
 await build();
@@ -87,6 +88,7 @@ await writeFile('dist/data/travel-catalogue.json',serializeTravelCatalogue());
 await verifyVisitorCompatibility();
 await verifyPreferencesCompatibility();
 await verifyAccountArrivalCompatibility();
+await verifyAccessPage();
 await build({configFile:false,publicDir:false,build:{
   outDir:'dist/client',emptyOutDir:false,target:'es2022',
   lib:{entry:'frontend/travel/page-entry.ts',name:'JSGTravelPageModule',formats:['iife'],fileName:()=> 'assets/travel-page-controller.js'},
