@@ -1,3 +1,5 @@
+import {createAccountStatus} from './status-controller';
+import type {AccountStatus} from './status-contract';
 import {installPlannerCopy} from './planner-copy';
 import {createAccountLedger} from './ledger-controller';
 import type {AccountNavigation} from './navigation-contract';
@@ -11,10 +13,14 @@ declare const translations:Record<string,Record<string,string>>;declare const cu
 declare function accountT(key:string,values?:Record<string,unknown>):string;declare function accountApi(path:string,options?:{method?:string;body?:unknown}):Promise<unknown>;
 declare function showAccountNotice(text:string,error?:boolean):void;declare function localizedError(error:unknown):string;declare function todayLocal():string;declare function formatDate(value:string):string;declare function formatMoney(value:number,currency?:string):string;
 declare function loadAccountData():Promise<void>;declare function renderAccount():void;declare function renderSavedItems():void;declare function renderChecklist():void;declare function showLoggedIn(value:{user:NonNullable<LedgerState['user']>;csrfToken:string}):Promise<void>;
-type PlannerWindow=Window & typeof globalThis & {JSGAccountNavigation?:AccountNavigation;JSGAccountAuth?:AccountAuthentication;JSGAccountLedger?:AccountLedger;JSGVisitorTools?:VisitorApi;JSGAccountReact?:AccountReactRuntime;JSGPlanner:LedgerPorts['model'];JSGAccountDashboard:AccountDashboard;JSGAccountSaved:{recent:()=>void};JSGAccountGuideTools?:{render:()=>void};JSGAccountRoute?:{render:()=>void};JSGAccountHousing?:{render:()=>void};JSGAccountArrival?:{heading:()=>void;render:()=>void};JSGAccountNeighborhood?:{render:()=>void};JSGAccountAdmissions?:{render:()=>void}};
+type PlannerWindow=Window & typeof globalThis & {JSGAccountStatus:AccountStatus;JSGAccountNavigation?:AccountNavigation;JSGAccountAuth?:AccountAuthentication;JSGAccountLedger?:AccountLedger;JSGVisitorTools?:VisitorApi;JSGAccountReact?:AccountReactRuntime;JSGPlanner:LedgerPorts['model'];JSGAccountDashboard:AccountDashboard;JSGAccountSaved:{recent:()=>void};JSGAccountGuideTools?:{render:()=>void};JSGAccountRoute?:{render:()=>void};JSGAccountHousing?:{render:()=>void};JSGAccountArrival?:{heading:()=>void;render:()=>void};JSGAccountNeighborhood?:{render:()=>void};JSGAccountAdmissions?:{render:()=>void}};
 const host=window as PlannerWindow;if(host.JSGAccountLedger)throw Error('An account ledger owner is already installed');
 installPlannerCopy(translations);
 const plannerUi={view:'overview'},plannerEl=<T extends HTMLElement=HTMLElement>(id:string)=>{const node=document.getElementById(id);if(!node)throw Error('Missing account host: '+id);return node as T;},plannerText=(id:string,text:string)=>{plannerEl(id).textContent=text;};
+host.JSGAccountStatus=createAccountStatus(document,host,{
+ ready:()=>Boolean(host.JSGAccountReact),t:key=>accountT(key),text:value=>host.JSGAccountReact!.readText(value,currentLanguage),
+ retry:async()=>{const current=accountState as LedgerState & {csrfToken:string};if(!current.user){host.location.reload();return;}await showLoggedIn({user:current.user,csrfToken:current.csrfToken});}
+});
 const ledger=createAccountLedger(document,host,{
  state:()=>accountState,language:()=>currentLanguage,ready:()=>Boolean(host.JSGAccountReact),t:(key,values)=>accountT(key,values),money:(value,currency)=>formatMoney(value,currency),date:value=>formatDate(value),today:()=>todayLocal(),model:host.JSGPlanner,
  api:(path,options)=>accountApi(path,options),refresh:()=>loadAccountData(),renderAccount:()=>renderAccount(),notice:(text,error)=>showAccountNotice(text,error),error:error=>localizedError(error),
@@ -39,6 +45,6 @@ function initializePlanner(){
  document.querySelectorAll<HTMLElement>('[data-view], [data-go-view]').forEach(button=>{if(button.closest('[data-account-dashboard-owned],[data-account-ledger-owned],[data-account-navigation-owned]'))return;button.addEventListener('click',()=>{setPlannerView(button.dataset.view||button.dataset.goView,true);if(button.dataset.goView==='saved'){plannerEl<HTMLSelectElement>('savedFilter').value=button.dataset.savedFilter||'all';plannerEl<HTMLInputElement>('savedSearch').value='';renderSavedItems();}if(button.dataset.taskFilter){plannerEl<HTMLSelectElement>('taskFilter').value=button.dataset.taskFilter;renderChecklist();}if(button.dataset.focus){const input=document.getElementById(button.dataset.focus),details=input?.closest('details');if(details)details.open=true;input?.focus();}});});
  document.querySelectorAll<HTMLElement>('[data-edit-plan]').forEach(button=>{if(!button.closest('[data-account-ledger-owned]'))button.addEventListener('click',()=>openPlanDialog());});
  document.querySelectorAll<HTMLElement>('[data-close-dialog]').forEach(button=>{if(!button.closest('[data-account-dashboard-owned],[data-account-ledger-owned]'))button.addEventListener('click',()=>plannerEl<HTMLDialogElement>(button.dataset.closeDialog!).close());});
- host.JSGAccountDashboard.initialize();plannerEl('retryAccountBtn').addEventListener('click',()=>{if(!accountState.user)return host.location.reload();void(async()=>{try{const current=accountState as LedgerState & {csrfToken:string};await showLoggedIn({user:current.user!,csrfToken:current.csrfToken});}catch(error){showAccountNotice(localizedError(error),true);}})();});
+ host.JSGAccountDashboard.initialize();
 }
 Object.assign(host,{plannerUi,plannerEl,plannerText,setPlannerView,switchAuthTab,openPlanDialog,renderSavingsMilestones,renderPlannerOverview,renderRecentSaved,filteredPlannerEntries,renderPlannerBudget,renderPlanner,exportPlannerEntries,initializePlanner});

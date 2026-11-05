@@ -1,0 +1,371 @@
+{
+  "source": "fa6a6f12f3bc873daf8743ebff334bf2b439cf0f",
+  "fixedNow": "2026-11-05T03:00:00Z",
+  "sourceHashes": {
+    "account.html": "e3365a05f287fb2c414097d56e9cbfb820209fcb080ba6a9fc5a9d63eab28f91",
+    "frontend/account/account-entry.ts": "ae367be074579408b7f0f8d8158c8d5edc015a73c89afb9c375d029f5f622cbb",
+    "frontend/account/planner-entry.ts": "7601861796b7a57003814d00ca629a8b03b8c721d300d0c971509344ed08f5d2"
+  },
+  "cases": [
+    {
+      "kind": "guest",
+      "language": "ru",
+      "loadingHash": "9436d0da8f7f05420f9e0da3220a2d1dbb8814eb61fb6a187d8ebe6f0be1adc6",
+      "errorHash": "47dc29cbb50683be9b6e8423f1f12663347e5d3d9de21f1a7ea2d4267e777373",
+      "visibility": {
+        "accountLoading": true,
+        "accountLoadError": true,
+        "accountGuestIntro": false,
+        "accountAuth": false,
+        "accountAuthGrid": false,
+        "accountDashboard": true
+      },
+      "hash": ""
+    },
+    {
+      "kind": "initial-auth-loading",
+      "language": "ru",
+      "loadingHash": "89d2c022cf7b54fafce3b09bd926863a4258df8ef596ab89184a1626402d6bd8",
+      "errorHash": "47dc29cbb50683be9b6e8423f1f12663347e5d3d9de21f1a7ea2d4267e777373",
+      "visibility": {
+        "accountLoading": false,
+        "accountLoadError": true,
+        "accountGuestIntro": true,
+        "accountAuth": true,
+        "accountAuthGrid": false,
+        "accountDashboard": true
+      },
+      "hash": ""
+    },
+    {
+      "kind": "plans-loading",
+      "language": "ru",
+      "loadingHash": "89d2c022cf7b54fafce3b09bd926863a4258df8ef596ab89184a1626402d6bd8",
+      "errorHash": "47dc29cbb50683be9b6e8423f1f12663347e5d3d9de21f1a7ea2d4267e777373",
+      "visibility": {
+        "accountLoading": false,
+        "accountLoadError": true,
+        "accountGuestIntro": true,
+        "accountAuth": true,
+        "accountAuthGrid": false,
+        "accountDashboard": true
+      },
+      "hash": "#overview"
+    },
+    {
+      "kind": "signed-in",
+      "language": "ru",
+      "loadingHash": "9436d0da8f7f05420f9e0da3220a2d1dbb8814eb61fb6a187d8ebe6f0be1adc6",
+      "errorHash": "47dc29cbb50683be9b6e8423f1f12663347e5d3d9de21f1a7ea2d4267e777373",
+      "visibility": {
+        "accountLoading": true,
+        "accountLoadError": true,
+        "accountGuestIntro": true,
+        "accountAuth": true,
+        "accountAuthGrid": false,
+        "accountDashboard": false
+      },
+      "hash": "#overview"
+    },
+    {
+      "kind": "load-failed",
+      "language": "ru",
+      "loadingHash": "9436d0da8f7f05420f9e0da3220a2d1dbb8814eb61fb6a187d8ebe6f0be1adc6",
+      "errorHash": "d65e7c8396f761d0a28d4cea0ee5be7f89bb585f01408cffe29b3ae7c07aa2bb",
+      "visibility": {
+        "accountLoading": true,
+        "accountLoadError": false,
+        "accountGuestIntro": true,
+        "accountAuth": true,
+        "accountAuthGrid": false,
+        "accountDashboard": true
+      },
+      "hash": "#overview"
+    },
+    {
+      "kind": "retry-loading",
+      "language": "ru",
+      "loadingHash": "89d2c022cf7b54fafce3b09bd926863a4258df8ef596ab89184a1626402d6bd8",
+      "errorHash": "47dc29cbb50683be9b6e8423f1f12663347e5d3d9de21f1a7ea2d4267e777373",
+      "visibility": {
+        "accountLoading": false,
+        "accountLoadError": true,
+        "accountGuestIntro": true,
+        "accountAuth": true,
+        "accountAuthGrid": false,
+        "accountDashboard": true
+      },
+      "hash": "#overview"
+    },
+    {
+      "kind": "retry-failed",
+      "language": "ru",
+      "loadingHash": "9436d0da8f7f05420f9e0da3220a2d1dbb8814eb61fb6a187d8ebe6f0be1adc6",
+      "errorHash": "d65e7c8396f761d0a28d4cea0ee5be7f89bb585f01408cffe29b3ae7c07aa2bb",
+      "visibility": {
+        "accountLoading": true,
+        "accountLoadError": false,
+        "accountGuestIntro": true,
+        "accountAuth": true,
+        "accountAuthGrid": false,
+        "accountDashboard": true
+      },
+      "hash": "#overview"
+    },
+    {
+      "kind": "retry-succeeded",
+      "language": "ru",
+      "loadingHash": "9436d0da8f7f05420f9e0da3220a2d1dbb8814eb61fb6a187d8ebe6f0be1adc6",
+      "errorHash": "47dc29cbb50683be9b6e8423f1f12663347e5d3d9de21f1a7ea2d4267e777373",
+      "visibility": {
+        "accountLoading": true,
+        "accountLoadError": true,
+        "accountGuestIntro": true,
+        "accountAuth": true,
+        "accountAuthGrid": false,
+        "accountDashboard": false
+      },
+      "hash": "#overview"
+    },
+    {
+      "kind": "guest",
+      "language": "en",
+      "loadingHash": "b1f17b9477481695293955a04db0ac496fc720de273a21d9297950b40360d58e",
+      "errorHash": "94f74796f316a6d00ae80375403b2efdc921306ae60aedfb831be41b0f891b68",
+      "visibility": {
+        "accountLoading": true,
+        "accountLoadError": true,
+        "accountGuestIntro": false,
+        "accountAuth": false,
+        "accountAuthGrid": false,
+        "accountDashboard": true
+      },
+      "hash": ""
+    },
+    {
+      "kind": "initial-auth-loading",
+      "language": "en",
+      "loadingHash": "5ea8dc4689b206750fc1cc6ee507cda719bd7bddb190a73bd91181f87cb61014",
+      "errorHash": "94f74796f316a6d00ae80375403b2efdc921306ae60aedfb831be41b0f891b68",
+      "visibility": {
+        "accountLoading": false,
+        "accountLoadError": true,
+        "accountGuestIntro": true,
+        "accountAuth": true,
+        "accountAuthGrid": false,
+        "accountDashboard": true
+      },
+      "hash": ""
+    },
+    {
+      "kind": "plans-loading",
+      "language": "en",
+      "loadingHash": "5ea8dc4689b206750fc1cc6ee507cda719bd7bddb190a73bd91181f87cb61014",
+      "errorHash": "94f74796f316a6d00ae80375403b2efdc921306ae60aedfb831be41b0f891b68",
+      "visibility": {
+        "accountLoading": false,
+        "accountLoadError": true,
+        "accountGuestIntro": true,
+        "accountAuth": true,
+        "accountAuthGrid": false,
+        "accountDashboard": true
+      },
+      "hash": "#overview"
+    },
+    {
+      "kind": "signed-in",
+      "language": "en",
+      "loadingHash": "b1f17b9477481695293955a04db0ac496fc720de273a21d9297950b40360d58e",
+      "errorHash": "94f74796f316a6d00ae80375403b2efdc921306ae60aedfb831be41b0f891b68",
+      "visibility": {
+        "accountLoading": true,
+        "accountLoadError": true,
+        "accountGuestIntro": true,
+        "accountAuth": true,
+        "accountAuthGrid": false,
+        "accountDashboard": false
+      },
+      "hash": "#overview"
+    },
+    {
+      "kind": "load-failed",
+      "language": "en",
+      "loadingHash": "b1f17b9477481695293955a04db0ac496fc720de273a21d9297950b40360d58e",
+      "errorHash": "256cc5b080a2561cb826c9a1b4e9075f7b9adee4c7222f0381c94f19e6afad47",
+      "visibility": {
+        "accountLoading": true,
+        "accountLoadError": false,
+        "accountGuestIntro": true,
+        "accountAuth": true,
+        "accountAuthGrid": false,
+        "accountDashboard": true
+      },
+      "hash": "#overview"
+    },
+    {
+      "kind": "retry-loading",
+      "language": "en",
+      "loadingHash": "5ea8dc4689b206750fc1cc6ee507cda719bd7bddb190a73bd91181f87cb61014",
+      "errorHash": "94f74796f316a6d00ae80375403b2efdc921306ae60aedfb831be41b0f891b68",
+      "visibility": {
+        "accountLoading": false,
+        "accountLoadError": true,
+        "accountGuestIntro": true,
+        "accountAuth": true,
+        "accountAuthGrid": false,
+        "accountDashboard": true
+      },
+      "hash": "#overview"
+    },
+    {
+      "kind": "retry-failed",
+      "language": "en",
+      "loadingHash": "b1f17b9477481695293955a04db0ac496fc720de273a21d9297950b40360d58e",
+      "errorHash": "256cc5b080a2561cb826c9a1b4e9075f7b9adee4c7222f0381c94f19e6afad47",
+      "visibility": {
+        "accountLoading": true,
+        "accountLoadError": false,
+        "accountGuestIntro": true,
+        "accountAuth": true,
+        "accountAuthGrid": false,
+        "accountDashboard": true
+      },
+      "hash": "#overview"
+    },
+    {
+      "kind": "retry-succeeded",
+      "language": "en",
+      "loadingHash": "b1f17b9477481695293955a04db0ac496fc720de273a21d9297950b40360d58e",
+      "errorHash": "94f74796f316a6d00ae80375403b2efdc921306ae60aedfb831be41b0f891b68",
+      "visibility": {
+        "accountLoading": true,
+        "accountLoadError": true,
+        "accountGuestIntro": true,
+        "accountAuth": true,
+        "accountAuthGrid": false,
+        "accountDashboard": false
+      },
+      "hash": "#overview"
+    },
+    {
+      "kind": "guest",
+      "language": "jp",
+      "loadingHash": "5f0acd0ce22a92321ad45022d203fedf03471e843c76dca355c6c234ec03cc5c",
+      "errorHash": "99812c494f5fb774e8a27047c82b9e2961a721ba4c22a145564d6b848ca86cdc",
+      "visibility": {
+        "accountLoading": true,
+        "accountLoadError": true,
+        "accountGuestIntro": false,
+        "accountAuth": false,
+        "accountAuthGrid": false,
+        "accountDashboard": true
+      },
+      "hash": ""
+    },
+    {
+      "kind": "initial-auth-loading",
+      "language": "jp",
+      "loadingHash": "b3390912f88e27a1b143c2d0bba8b425063009f30f9c05438ad88dd0c2be7960",
+      "errorHash": "99812c494f5fb774e8a27047c82b9e2961a721ba4c22a145564d6b848ca86cdc",
+      "visibility": {
+        "accountLoading": false,
+        "accountLoadError": true,
+        "accountGuestIntro": true,
+        "accountAuth": true,
+        "accountAuthGrid": false,
+        "accountDashboard": true
+      },
+      "hash": ""
+    },
+    {
+      "kind": "plans-loading",
+      "language": "jp",
+      "loadingHash": "b3390912f88e27a1b143c2d0bba8b425063009f30f9c05438ad88dd0c2be7960",
+      "errorHash": "99812c494f5fb774e8a27047c82b9e2961a721ba4c22a145564d6b848ca86cdc",
+      "visibility": {
+        "accountLoading": false,
+        "accountLoadError": true,
+        "accountGuestIntro": true,
+        "accountAuth": true,
+        "accountAuthGrid": false,
+        "accountDashboard": true
+      },
+      "hash": "#overview"
+    },
+    {
+      "kind": "signed-in",
+      "language": "jp",
+      "loadingHash": "5f0acd0ce22a92321ad45022d203fedf03471e843c76dca355c6c234ec03cc5c",
+      "errorHash": "99812c494f5fb774e8a27047c82b9e2961a721ba4c22a145564d6b848ca86cdc",
+      "visibility": {
+        "accountLoading": true,
+        "accountLoadError": true,
+        "accountGuestIntro": true,
+        "accountAuth": true,
+        "accountAuthGrid": false,
+        "accountDashboard": false
+      },
+      "hash": "#overview"
+    },
+    {
+      "kind": "load-failed",
+      "language": "jp",
+      "loadingHash": "5f0acd0ce22a92321ad45022d203fedf03471e843c76dca355c6c234ec03cc5c",
+      "errorHash": "e060d7f7dcf5e3efe07c2affb91bc491867404182621b2329ae85c0b640efa99",
+      "visibility": {
+        "accountLoading": true,
+        "accountLoadError": false,
+        "accountGuestIntro": true,
+        "accountAuth": true,
+        "accountAuthGrid": false,
+        "accountDashboard": true
+      },
+      "hash": "#overview"
+    },
+    {
+      "kind": "retry-loading",
+      "language": "jp",
+      "loadingHash": "b3390912f88e27a1b143c2d0bba8b425063009f30f9c05438ad88dd0c2be7960",
+      "errorHash": "99812c494f5fb774e8a27047c82b9e2961a721ba4c22a145564d6b848ca86cdc",
+      "visibility": {
+        "accountLoading": false,
+        "accountLoadError": true,
+        "accountGuestIntro": true,
+        "accountAuth": true,
+        "accountAuthGrid": false,
+        "accountDashboard": true
+      },
+      "hash": "#overview"
+    },
+    {
+      "kind": "retry-failed",
+      "language": "jp",
+      "loadingHash": "5f0acd0ce22a92321ad45022d203fedf03471e843c76dca355c6c234ec03cc5c",
+      "errorHash": "e060d7f7dcf5e3efe07c2affb91bc491867404182621b2329ae85c0b640efa99",
+      "visibility": {
+        "accountLoading": true,
+        "accountLoadError": false,
+        "accountGuestIntro": true,
+        "accountAuth": true,
+        "accountAuthGrid": false,
+        "accountDashboard": true
+      },
+      "hash": "#overview"
+    },
+    {
+      "kind": "retry-succeeded",
+      "language": "jp",
+      "loadingHash": "5f0acd0ce22a92321ad45022d203fedf03471e843c76dca355c6c234ec03cc5c",
+      "errorHash": "99812c494f5fb774e8a27047c82b9e2961a721ba4c22a145564d6b848ca86cdc",
+      "visibility": {
+        "accountLoading": true,
+        "accountLoadError": true,
+        "accountGuestIntro": true,
+        "accountAuth": true,
+        "accountAuthGrid": false,
+        "accountDashboard": false
+      },
+      "hash": "#overview"
+    }
+  ]
+}

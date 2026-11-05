@@ -51,7 +51,7 @@ export function createAccountNavigation(doc:Document,win:BrowserWindow,ports:Nav
   node.setAttribute('role',error?'alert':'status');node.classList.toggle('is-error',error);node.hidden=false;paint();
   timer=win.setTimeout(()=>{timer=undefined;if(live())node.hidden=true;},6500);
  }
- function clearPrivate(){if(!active())return;const hadOwner=owner;owner=null;ready=false;override=null;if(hadOwner)hideNotice();else paint();}
+ function clearPrivate(){if(!active())return;const hadOwner=owner??ports.user()?.id;owner=null;ready=false;override=null;if(hadOwner)hideNotice();else paint();}
  function changed(){if(!live())return;paint();}
  /** Retained integrations dispatch non-bubbling change events. React handles
   * normal browser events; this narrow bridge handles only that native command. */

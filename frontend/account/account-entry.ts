@@ -1,6 +1,7 @@
 import {installAccountCopy} from './account-copy';
 import {createAccountAuthentication} from './auth-controller';
 import {createAccountNavigation} from './navigation-controller';
+import type {AccountStatus} from './status-contract';
 import type {AccountNavigation} from './navigation-contract';
 import {authRecord,decodeAccountUser} from './auth-contract';
 import {localImportData as projectBrowserImport} from './browser-import';
@@ -21,7 +22,7 @@ declare function renderPlannerOverview():void;
 declare function setPlannerView(view:string,focus?:boolean):void;
 interface Resettable {reset?:()=>void}
 type AccountWindow=Window & typeof globalThis & {
- JSGAccountNavigation?:AccountNavigation;plannerUi:{view:string};JSGAccountReact:AccountReactRuntime;JSGVisitorTools?:unknown;JSGAccountCore?:{active:()=>boolean;retire:()=>void};JSGAccountAuth?:AccountAuthentication;JSGAccountLedger:AccountLedger;JSGAccountDashboard:AccountDashboard;JSGAccountSaved:AccountSaved;
+ JSGAccountStatus:AccountStatus;JSGAccountNavigation?:AccountNavigation;plannerUi:{view:string};JSGAccountReact:AccountReactRuntime;JSGVisitorTools?:unknown;JSGAccountCore?:{active:()=>boolean;retire:()=>void};JSGAccountAuth?:AccountAuthentication;JSGAccountLedger:AccountLedger;JSGAccountDashboard:AccountDashboard;JSGAccountSaved:AccountSaved;
  JSGAccountHousing?:Resettable;JSGAccountGuideTools?:Resettable & {render:()=>void};JSGAccountRoute?:Resettable;
  JSGAccountAdmissions?:Resettable & {confirmLeave:()=>boolean;render?:()=>void};JSGAccountNeighborhood?:Resettable & {render?:()=>void};JSGAccountArrival?:Resettable & {heading?:()=>void};
  JSGSavedNotes?:Resettable & {confirmLeave:()=>boolean};
@@ -47,9 +48,9 @@ async function accountApi(path:string,options:{method?:string;body?:unknown;head
  const payload:unknown=await response.json().catch(()=>({}));if(!response.ok){const detail=authRecord(payload)&&authRecord(payload.error)?payload.error:{};const error=new AccountApiError(typeof detail.message==='string'?detail.message:'Request failed',response.status,detail.code);if(error.code==='SAVED_ITEM_CONFLICT'&&authRecord(payload))error.savedItem=payload.savedItem;if(response.status===401&&!path.includes('/auth/login')&&authentication.sessionActive(generation))showLoggedOut();throw error;}return payload;
 }
 function showLoggedOut(){
- authentication.reset();navigation.clearPrivate();host.JSGAccountLedger?.reset();host.JSGAccountHousing?.reset?.();host.JSGAccountGuideTools?.reset?.();host.JSGAccountDashboard?.reset();host.JSGAccountRoute?.reset?.();host.JSGAccountAdmissions?.reset?.();host.JSGAccountNeighborhood?.reset?.();host.JSGAccountArrival?.reset?.();host.JSGSavedNotes?.reset?.();
+ authentication.reset();navigation.clearPrivate();host.JSGAccountStatus.reset();host.JSGAccountLedger?.reset();host.JSGAccountHousing?.reset?.();host.JSGAccountGuideTools?.reset?.();host.JSGAccountDashboard?.reset();host.JSGAccountRoute?.reset?.();host.JSGAccountAdmissions?.reset?.();host.JSGAccountNeighborhood?.reset?.();host.JSGAccountArrival?.reset?.();host.JSGSavedNotes?.reset?.();
  accountState.user=null;accountState.csrfToken='';accountState.plans=[];accountState.entries=[];accountState.savedItems=[];accountState.savedCursor=null;accountState.savedLoading=false;accountState.checklistItems=[];accountState.selectedPlanId=null;
- document.querySelectorAll<HTMLDialogElement>('.planner-dialog[open]').forEach(dialog=>dialog.close());plannerEl('accountLoading').hidden=true;plannerEl('accountLoadError').hidden=true;plannerEl('accountGuestIntro').hidden=false;accountElements.auth.hidden=false;accountElements.dashboard.hidden=true;accountElements.authGrid.hidden=false;hideAuthFollowups();host.dispatchEvent(new host.Event('jsg:account-cleared'));
+ document.querySelectorAll<HTMLDialogElement>('.planner-dialog[open]').forEach(dialog=>dialog.close());plannerEl('accountGuestIntro').hidden=false;accountElements.auth.hidden=false;accountElements.dashboard.hidden=true;accountElements.authGrid.hidden=false;hideAuthFollowups();host.dispatchEvent(new host.Event('jsg:account-cleared'));
 }
 function hideAuthFollowups(){authentication.hideFollowups();}
 function showAuthFollowup(form:HTMLElement,options:{hidePrimary?:boolean}={}){accountElements.auth.hidden=false;accountElements.dashboard.hidden=true;authentication.followup(form,options);}
@@ -58,8 +59,8 @@ function requestedAccountContinuation(){const destination=new URLSearchParams(ho
 async function showLoggedIn(value:unknown,noticeKey?:string){
  if(retired)return;
  if(!authRecord(value)||typeof value.csrfToken!=='string'||!value.csrfToken)throw Error('Invalid session response');const user=decodeAccountUser(value.user);
- accountState.user=user;accountState.csrfToken=value.csrfToken;authentication.acceptUser(user);const generation=authentication.generation();accountElements.auth.hidden=true;plannerEl('accountGuestIntro').hidden=true;plannerEl('accountLoading').hidden=false;plannerEl('accountLoadError').hidden=true;accountElements.dashboard.hidden=true;
- try{await loadAccountData();if(!authentication.sessionActive(generation))return;accountElements.dashboard.hidden=false;}catch(error){if(authentication.sessionActive(generation)){plannerEl('accountLoadError').hidden=false;showAccountNotice(localizedError(error),true);}throw error;}finally{if(authentication.sessionActive(generation))plannerEl('accountLoading').hidden=true;}
+ accountState.user=user;accountState.csrfToken=value.csrfToken;authentication.acceptUser(user);const generation=authentication.generation();accountElements.auth.hidden=true;plannerEl('accountGuestIntro').hidden=true;host.JSGAccountStatus.start();accountElements.dashboard.hidden=true;
+ try{await loadAccountData();if(!authentication.sessionActive(generation))return;accountElements.dashboard.hidden=false;}catch(error){if(authentication.sessionActive(generation)){host.JSGAccountStatus.fail();showAccountNotice(localizedError(error),true);}throw error;}finally{if(authentication.sessionActive(generation))host.JSGAccountStatus.finish();}
  if(!authentication.sessionActive(generation))return;if(noticeKey)showAccountNotice(accountT(noticeKey));const continuation=requestedAccountContinuation();if(continuation)host.location.replace(continuation);
 }
 function selectedPlan(){return accountState.plans.find(plan=>plan.id===accountState.selectedPlanId)||null;}
@@ -101,7 +102,7 @@ const authentication=createAccountAuthentication(document,host,{
  text:value=>host.JSGAccountReact.readText(value,currentLanguage),plainText:value=>host.JSGVisitorTools?host.JSGAccountReact.plainText(value,currentLanguage):value
 });host.JSGAccountAuth=authentication;
 async function initializeAccount(){
- navigation.prepare();host.JSGAccountDashboard.prepare();host.JSGAccountSaved.prepare();host.JSGAccountLedger.prepare();authentication.prepare();
+ host.JSGAccountStatus.prepare();navigation.prepare();host.JSGAccountDashboard.prepare();host.JSGAccountSaved.prepare();host.JSGAccountLedger.prepare();authentication.prepare();
  Object.assign(accountElements,{notice:plannerEl('accountNotice'),auth:plannerEl('accountAuth'),authGrid:plannerEl('accountAuthGrid'),dashboard:plannerEl('accountDashboard'),resetRequestForm:plannerEl('passwordResetRequestForm'),resendForm:plannerEl('verificationResendForm'),resetForm:plannerEl('passwordResetForm')});initializePlanner();
  host.addEventListener('languageChanged',changed);changeLanguage(currentLanguage);
  const authParams=new URLSearchParams(host.location.search),resetState=authParams.get('reset');if(resetState){showLoggedOut();if(resetState==='1'){showAuthFollowup(accountElements.resetForm,{hidePrimary:true});(accountElements.resetForm.elements.namedItem('password') as HTMLInputElement).focus();}else{showAccountNotice(accountT('resetInvalidNotice'),true);clearAuthQuery();}return;}
@@ -116,7 +117,7 @@ async function initializeAccount(){
 // bootstrap or a compatibility store. Auth/profile controls are solely JSX-owned.
 Object.assign(host,{accountState,accountElements,accountT,accountLocale,showAccountNotice,localizedError,accountApi,showLoggedOut,hideAuthFollowups,showAuthFollowup,clearAuthQuery,requestedAccountContinuation,showLoggedIn,selectedPlan,formatMoney,formatDate,todayLocal,loadAccountData,loadEntries,renderPlanSelector,renderSummary,fillPlanForm,renderEntries,savedItemDestination,renderSavedItems,renderChecklist,renderAccount,savePlan,deletePlan,saveEntry,deleteEntry,updateChecklistItem,readLocalJson,localImportData,initializeAccount});
 function changed(){if(!retired&&accountState.user)renderAccount();}
-function retire(){if(retired)return;retired=true;navigation.retire();authentication.retire();accountState.user=null;accountState.csrfToken='';accountState.plans=[];accountState.entries=[];accountState.savedItems=[];accountState.savedCursor=null;accountState.savedLoading=false;accountState.checklistItems=[];accountState.selectedPlanId=null;host.removeEventListener('languageChanged',changed);host.removeEventListener('pagehide',hide);}
+function retire(){if(retired)return;retired=true;host.JSGAccountStatus.retire();navigation.retire();authentication.retire();accountState.user=null;accountState.csrfToken='';accountState.plans=[];accountState.entries=[];accountState.savedItems=[];accountState.savedCursor=null;accountState.savedLoading=false;accountState.checklistItems=[];accountState.selectedPlanId=null;host.removeEventListener('languageChanged',changed);host.removeEventListener('pagehide',hide);}
 function hide(event:PageTransitionEvent){if(!event.persisted)retire();}
 host.JSGAccountCore=Object.freeze({active:()=>!retired,retire});host.addEventListener('pagehide',hide);
 void initializeAccount();

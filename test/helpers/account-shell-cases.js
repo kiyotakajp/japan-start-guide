@@ -4,7 +4,7 @@ export const accountShellIds=['accountGuestIntro', 'accountAuth', 'view-profile'
 export function accountShellSemantic(node) {
   if (node.nodeType === 3) return node.textContent.trim() ? node.textContent : null;
   if (node.nodeType !== 1) return null;
-  const attrs = [...node.attributes].filter(a => !['value', 'checked', 'selected'].includes(a.name)&&!((node.hasAttribute('data-account-auth-owned')||node.hasAttribute('data-account-navigation-owned'))&&['data-account-auth-owned','data-account-navigation-owned','data-summary-root'].includes(a.name))).map(a => [a.name, a.value]).sort((a, b) => a[0].localeCompare(b[0], 'en'));
+  const attrs = [...node.attributes].filter(a => !['value', 'checked', 'selected'].includes(a.name)&&!((node.hasAttribute('data-account-auth-owned')||node.hasAttribute('data-account-navigation-owned')||node.hasAttribute('data-account-status-owned'))&&['data-account-auth-owned','data-account-navigation-owned','data-account-status-owned','data-summary-root'].includes(a.name))).map(a => [a.name, a.value]).sort((a, b) => a[0].localeCompare(b[0], 'en'));
   const field = ['INPUT', 'SELECT', 'TEXTAREA'].includes(node.tagName) ? [{ value: node.value, disabled: node.disabled ?? false, required: node.required ?? false, readOnly: node.readOnly ?? false, checked: ['checkbox', 'radio'].includes(node.type) ? node.checked : undefined }] : [];
   return [node.localName, attrs, ...field, ...[...node.childNodes].map(accountShellSemantic).filter(value => value !== null)];
 }
