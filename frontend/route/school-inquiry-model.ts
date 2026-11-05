@@ -1,0 +1,37 @@
+import type {Language} from './languages';
+import type {StudyFieldSchool} from './study-fields-data';
+export interface SchoolInquiryDraft {subject:string;body:string;website:string|null;language:Language}
+export interface SchoolInquiryModels {
+ JSGStudyPlan:{schools:(catalogue:unknown)=>readonly StudyFieldSchool[];cities:(school:StudyFieldSchool)=>readonly string[];calculate:(state:Record<string,unknown>)=>unknown};
+ JSGGuideCatalog:{campusName:(school:StudyFieldSchool,city:string)=>string;campusUrl:(school:StudyFieldSchool,city:string)=>string};
+}
+/** Reuses the canonical catalogue and study validator; no fee/date inference or persistence. */
+export function buildSchoolInquiry(stateValue:unknown, answersValue:unknown, language:unknown, root:SchoolInquiryModels):SchoolInquiryDraft|null {
+    if(!stateValue||typeof stateValue!=='object'||Array.isArray(stateValue))return null;
+    const state=stateValue as Record<string,unknown>, answers=answersValue&&typeof answersValue==='object'?answersValue as Record<string,unknown>:{};
+    const school = root.JSGStudyPlan.schools(root.JSGGuideCatalog).find(item => item.id === state?.school);
+    if (!school || !state.confirmed || typeof state.city!=='string' || typeof state.start!=='string' || (typeof state.months!=='number'&&typeof state.months!=='string') || !root.JSGStudyPlan.cities(school).includes(state.city) || !root.JSGStudyPlan.calculate(state)) return null;
+    const lang = language==="ru"||language==="jp"?language:"en";
+    const name = root.JSGGuideCatalog.campusName(school, state.city);
+    const website = root.JSGGuideCatalog.campusUrl(school, state.city);
+    const date = state.start ? new Intl.DateTimeFormat(lang === "jp" ? "ja-JP" : lang === "ru" ? "ru-RU" : "en-US", { year: "numeric", month: "long", timeZone: "UTC" }).format(new Date(`${state.start}-01T12:00:00Z`)) : ({ ru: "пока не определено — прошу предложить доступные наборы", en: "not decided yet — please suggest available intakes", jp: "未定です。入学可能な時期を教えてください" })[lang];
+    const levels = {
+        ru: { none: "ещё не изучал(а)", n5: "начальный, примерно N5", n4: "базовый, примерно N4", n3: "средний, примерно N3", n2: "продвинутый, примерно N2–N1" },
+        en: { none: "not studied yet", n5: "beginner, approximately N5", n4: "basic, approximately N4", n3: "intermediate, approximately N3", n2: "advanced, approximately N2–N1" },
+        jp: { none: "未学習", n5: "初級（N5程度）", n4: "基礎（N4程度）", n3: "中級（N3程度）", n2: "上級（N2～N1程度）" }
+    };
+    const key=answers.japanese;
+    const level = typeof key==='string' && Object.hasOwn(levels[lang], key) ? levels[lang][key as keyof typeof levels.en] : null;
+    let subject, body;
+    if (lang === "ru") {
+        subject = `Вопрос о поступлении и полной стоимости — ${name}, ${date}`;
+        body = `Здравствуйте, приёмная комиссия ${name}!\n\nРассматриваю обучение в вашем учебном заведении. Мои пожелания:\n— Город / кампус: ${state.city}.\n— Планируемое начало: ${date}.\n— Планируемый срок пребывания: ${state.months} мес.${level ? `\n— Японский: ${level} (самооценка, не подтверждение сертификата JLPT).` : ""}\n\nПожалуйста, подскажите:\n1. Есть ли подходящая программа и набор в этот период? Соответствует ли указанный срок длительности курса? Если нет, какие даты и сроки возможны?\n2. Какова полная стоимость за выбранный период: обучение, регистрация, вступительный взнос, учебники, материалы, оборудование, страхование и другие обязательные сборы? Что оплачивается отдельно? Для многолетней программы прошу указать стоимость каждого года и общую сумму.\n3. Каковы график оплаты, размер первого платежа, правила отмены и возврата средств?\n4. Какие требования к образованию и японскому языку, экзамены и документы нужны иностранному заявителю? Каков крайний срок подачи на этот набор?\n5. Есть ли общежитие или помощь с жильём? Сколько стоят проживание в месяц и первоначальные платежи, входят ли коммунальные услуги?\n6. Какова дата окончания подходящего курса и, если после него я планирую дальнейшую учёбу, как согласовать её с последующим поступлением?\n\nБуду благодарен(на) за актуальную таблицу тарифов, перечень документов и ссылку на форму подачи. Пока это запрос информации, не заявление на поступление.\n\nСпасибо!\n[Ваше имя]`;
+    } else if (lang === "jp") {
+        subject = `入学条件・総費用のお問い合わせ — ${name}・${date}`;
+        body = `${name}\n入学ご担当者様\n\n貴校への留学を検討しております。希望条件は以下の通りです。\n・希望都市／キャンパス：${state.city}\n・希望開始時期：${date}\n・希望滞在期間：${state.months}か月${level ? `\n・日本語レベル：${level}（自己評価であり、JLPT合格資格を示すものではありません）` : ""}\n\n以下についてご教示いただけますでしょうか。\n1. 希望時期に入学可能なコースと募集はありますか。希望滞在期間はコースの修業期間と一致しますか。一致しない場合、可能な開始時期と期間を教えてください。\n2. 希望期間の総費用（授業料、選考料、入学金、教材費、設備費、保険料、その他の必須費用）と、別途必要な費用を教えてください。複数年の課程の場合は、各年度の金額と総額をお願いします。\n3. 支払日程、初回納入額、キャンセル・返金条件を教えてください。\n4. 外国人志願者に必要な学歴・日本語力、試験、提出書類と、この募集期の出願締切を教えてください。\n5. 寮や住居紹介はありますか。月額、初期費用、光熱費が含まれるかについて教えてください。\n6. 適したコースの修了予定日と、修了後に進学を希望する場合の次の入学時期との調整について教えてください。\n\n最新の料金表、必要書類一覧、出願フォームのURLをお送りいただけますと幸いです。現時点では情報のお問い合わせであり、正式な出願ではありません。\n\nどうぞよろしくお願いいたします。\n［お名前］`;
+    } else {
+        subject = `Admission and full fee enquiry — ${name}, ${date}`;
+        body = `Dear ${name} Admissions Team,\n\nI am considering studying at your institution with the following preferences:\n- City / campus: ${state.city}.\n- Planned start: ${date}.\n- Planned length of stay: ${state.months} months.${level ? `\n- Japanese: ${level} (self-assessed, not a claim of JLPT certification).` : ""}\n\nCould you please confirm:\n1. Is a suitable programme and intake available at that time? Does my planned stay match the course length? If not, which start dates and durations are available?\n2. What is the full cost for this period, including tuition, application and admission fees, textbooks, materials, facilities, insurance and other mandatory charges? What is excluded? For a multi-year programme, please provide each year's fees and the overall total.\n3. What are the payment schedule, first payment amount, cancellation and refund conditions?\n4. What education and Japanese proficiency requirements, exams and documents apply to an international applicant? What is the application deadline for this intake?\n5. Do you offer a dormitory or housing support? What are the monthly and initial costs, and are utilities included?\n6. When would the suitable course finish, and how could this align with a subsequent admission if I plan to continue studying?\n\nPlease share the current fee table, document checklist and application form link. This is an information enquiry, not an application.\n\nThank you.\n[Your name]`;
+    }
+    return { subject, body, website: /^https:\/\//.test(website) ? website : null, language: lang };
+}

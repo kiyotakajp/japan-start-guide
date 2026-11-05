@@ -3,6 +3,8 @@ import { StudyPlanShell, studyPlanShellSchema, studyPlanViewSchema, studyPlanLin
 import {datesCardSchema,courseQuoteSchema} from './StudyDatesCard';
 import type {DatesCardData,CourseQuoteData,StudyDatesTargets} from './StudyDatesCard';
 import { resultHref } from './ResultIntroduction';
+import {createSchoolInquiry} from './school-inquiry-controller';
+import type {SchoolInquiryConfig,SchoolInquiryController} from './school-inquiry-controller';
 
 interface ShellPorts { render: (host: HTMLElement, content: ReactNode) => void; cleanup: (host: HTMLElement, retire: () => void) => void }
 const bindings = new WeakMap<HTMLFormElement, ReturnType<typeof bindStudyPlanShell>>();
@@ -39,17 +41,19 @@ export function bindStudyPlanShell(container: HTMLElement, value: unknown, actio
   for (const target of Object.values(slots)) if (target) { target.dataset.summaryRoot = ''; target.dataset.studyPlanSlot = ''; }
   section.append(header, form, budget, timeline, sources, disclaimer, tools, host); anchor.before(section);
   let retired = false, view = { chosen: false, confirmed: false }, basicTitle = data.copy.basic, linkLabel = data.copy.schoolLink;
-  let dates:DatesCardData|null=null,quote:CourseQuoteData|null=null;
+  let dates:DatesCardData|null=null,quote:CourseQuoteData|null=null,inquiry:SchoolInquiryController|null=null;
+  const inquiryTargets={section,budget};
   const datesTargets:StudyDatesTargets={basic,fields:basicFields,course,schoolLink,receipt,calendar,tariff:()=>basic.querySelector<HTMLElement>('.study-tariff')?.closest<HTMLElement>('.flow-details')??null};
   const retirements = new Set<() => void>();
   const active = () => !retired && host.isConnected && section.contains(host) && container.contains(section);
-  const paint = () => { if (active()) ports.render(host, <StudyPlanShell data={data} slots={slots} view={view} basic={basicTitle} linkLabel={linkLabel} datesTargets={datesTargets} dates={dates} quote={quote} onPrint={() => { if (active() && view.chosen && view.confirmed && tools.isConnected && container.contains(tools) && !tools.closest('[inert],fieldset[disabled]')) actions.onPrint(); }} />); };
+  const paint = () => { if (active()) ports.render(host, <StudyPlanShell data={data} slots={slots} view={view} basic={basicTitle} linkLabel={linkLabel} datesTargets={datesTargets} dates={dates} quote={quote} inquiry={inquiry} inquiryTargets={inquiryTargets} onPrint={() => { if (active() && view.chosen && view.confirmed && tools.isConnected && container.contains(tools) && !tools.closest('[inert],fieldset[disabled]')) actions.onPrint(); }} />); };
   const prevent = (event: SubmitEvent) => event.preventDefault(); form.addEventListener('submit', prevent);
   const binding = {
     section, form, receipt, calendar, housingHost, active,
     onRetire(callback: () => void) { if (retired) { callback(); return () => {}; } retirements.add(callback); return () => { retirements.delete(callback); }; },
     dates(value:unknown) {if(!active())return false;dates=datesCardSchema.parse(value);paint();return true;},
     courseQuote(value:unknown) {if(!active())return false;quote=courseQuoteSchema.parse(value);paint();return true;},
+    inquiry(config:SchoolInquiryConfig) {if(!active())return null;if(inquiry)return inquiry;inquiry=createSchoolInquiry(config,{active,paint,scope:container});paint();inquiry.update();return inquiry;},
     placeHousing() { if (!active()) return false; expenses.append(housingHost); return true; },
     update(value: unknown) { if (!active()) return false; view = studyPlanViewSchema.parse(value); paint(); return true; },
     basicTitle(value: string) { if (!active()) return false; if (typeof value !== 'string') throw Error('Invalid study heading'); basicTitle = value; paint(); return true; },
@@ -59,6 +63,6 @@ export function bindStudyPlanShell(container: HTMLElement, value: unknown, actio
       schoolLink.hidden = !next.visible || !href; if (href) schoolLink.href = href; else schoolLink.removeAttribute('href'); paint(); return true;
     },
   };
-  ports.cleanup(host, () => { retired = true; for (const callback of retirements) callback(); retirements.clear(); form.removeEventListener('submit', prevent); if (bindings.get(form) === binding) bindings.delete(form); });
+  ports.cleanup(host, () => { retired = true; inquiry?.retire(); for (const callback of retirements) callback(); retirements.clear(); form.removeEventListener('submit', prevent); if (bindings.get(form) === binding) bindings.delete(form); });
   bindings.set(form, binding); paint(); return binding;
 }

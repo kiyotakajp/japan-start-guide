@@ -28,6 +28,7 @@ export async function buildAccountArrivalCompatibility(){
     {source:'frontend/account/saved-entry.ts',artifact:'account-saved-react.js',mirror:'assets/js/saved-notes.js',header:'/* GENERATED from frontend/account/saved-entry.ts. Edit TypeScript/React sources; see docs/REACT_MIGRATION.md. */\n'}
   ];
   outputs.push({source:'frontend/route/journey-dates-entry.ts',artifact:'journey-dates-compat.js',mirror:'assets/js/journey-dates.js',header:'/* GENERATED from frontend/route/journey-dates-entry.ts. Edit TypeScript/React sources; see docs/REACT_MIGRATION.md. */\n'});
+  outputs.push({source:'frontend/route/school-inquiry-entry.ts',artifact:'school-inquiry-compat.js',mirror:'assets/js/school-inquiry.js',header:'/* GENERATED from frontend/route/school-inquiry-entry.ts. Edit TypeScript/React sources; see docs/REACT_MIGRATION.md. */\n'});
   const result=[];
   for(const output of outputs){
     const externalReact=output.artifact==='account-admissions-react.js';

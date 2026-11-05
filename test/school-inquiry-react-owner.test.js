@@ -1,0 +1,21 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
+import {measureIslands,islandBudgets,gzipBudgets} from '../scripts/frontend-budget.js';
+const read=file=>readFile(new URL('../'+file,import.meta.url),'utf8');
+test('the entire letter disclosure and controls have actual strict JSX in the one study root',async()=>{
+ const[view,controller,entry,model,shell,binding]=await Promise.all(['frontend/route/SchoolInquiry.tsx','frontend/route/school-inquiry-controller.ts','frontend/route/school-inquiry-entry.ts','frontend/route/school-inquiry-model.ts','frontend/route/StudyPlanShell.tsx','frontend/route/study-plan-shell-binding.tsx'].map(read));
+ for(const tag of ['details','summary','select','option','textarea','button','a'])assert.match(view,new RegExp('<'+tag+'[ >]'));
+ assert.match(view,/createPortal/);assert.match(shell,/<SchoolInquiry/);assert.match(binding,/createSchoolInquiry/);assert.match(binding,/inquiry\?\.retire/);assert.match(entry,/shell\.inquiry/);assert.match(entry,/buildSchoolInquiry/);assert.match(controller,/pending!==null/);assert.match(controller,/generation===token/);assert.match(controller,/resultHref\(draft.website,false\)/);
+ assert.doesNotMatch(view+controller+entry+model,/innerHTML|dangerouslySetInnerHTML|replaceChildren|createElement|\.textContent\s*=|@ts-nocheck|@ts-ignore|:\s*any\b|createRoot|localStorage|sessionStorage|fetch\(/);
+});
+test('the former letter script URL is an exact generated projection, with no additional React renderer or higher existing ceilings',async()=>{
+ const[built,mirror,shared]=await Promise.all(['dist/client/assets/school-inquiry-compat.js','assets/js/school-inquiry.js','dist/client/assets/route-languages.js'].map(read));assert.equal(mirror.replaceAll('\r\n','\n'),'/* GENERATED from frontend/route/school-inquiry-entry.ts. Edit TypeScript/React sources; see docs/REACT_MIGRATION.md. */\n'+built.replaceAll('\r\n','\n').trimEnd()+'\n');assert.doesNotMatch(built,/rendererPackageName|react-dom.production/);assert.equal((shared.match(/rendererPackageName/g)||[]).length,1);const sizes=await measureIslands();assert.ok(sizes.schoolInquiry.bytes<=14904);assert.ok(sizes.schoolInquiry.gzip<=6378);assert.equal(islandBudgets.schoolInquiry.bytes,14904);assert.equal(islandBudgets.schoolInquiry.gzip,6378);assert.equal(gzipBudgets.guide,300000);assert.equal(islandBudgets.accountCore.bytes,65000);assert.equal(islandBudgets.journeyDates.bytes,4350);
+});
+test('all 72 native frames, 672 complete letters and the original inquiry test file remain independently frozen',async()=>{
+ const text=await read('test/helpers/school-inquiry-original.json'),proof=JSON.parse(text);assert.equal(createHash('sha256').update(text.replaceAll('\r\n','\n')).digest('hex'),'4e5aa91092fb512e988ef21995ae5341dffba00f12f2e66e385c22ddfdbf885d');assert.equal(proof.cases.length,72);assert.equal(proof.letters.length,672);assert.equal(createHash('sha256').update((await read('test/school-inquiry.test.js')).replaceAll('\r\n','\n')).digest('hex'),proof.sourceHashes['test/school-inquiry.test.js']);assert.equal(createHash('sha256').update((await read('test/journey-plan.test.js')).replaceAll('\r\n','\n')).digest('hex'),'4143780a70bfe15cf277dfab5400865132600d6a88941343aa2b222005c6ab4c');
+});
+test('both school-inquiry script URLs and planner retain owner-only GET/HEAD gating without database access',async()=>{
+ const[{default:request},{createApp}]=await Promise.all([import('supertest'),import('../server/app.js')]);const calls=[],app=createApp({database:{query:async(...args)=>{calls.push(args);throw Error('Private static letters must not query records');}},config:{isProduction:true,trustProxy:0,appOrigin:'http://localhost:3000',sessionDays:30,bcryptRounds:10,verificationHours:24,passwordResetMinutes:30,siteAccess:{mode:'owner-only',ownerEmail:'owner@example.test'}}});for(const path of ['/react-assets/assets/school-inquiry-compat.js','/assets/js/school-inquiry.js','/personal-route.html'])for(const method of ['get','head']){const response=await request(app)[method](path).expect(503);assert.match(response.headers['cache-control'],/private, no-store/);if(method==='get')assert.doesNotMatch(response.text,/JSGSchoolInquiry|school-inquiry-actions|copyLetter/);}assert.deepEqual(calls,[]);
+});
