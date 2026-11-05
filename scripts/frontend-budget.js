@@ -13,6 +13,8 @@ export const gzipBudgets = { home: 112_000, services: 108_000, guide: 300_000, m
 // Below the replaced classic boot chain: 478,087 raw / 145,029 gzip bytes, measured before migration.
 export const rawBudgets = { travel: 478_000 };
 export const islandBudgets = {
+  // Exact replaced classic comparison-controller footprint at b1eb001.
+  schoolCompare: { file: 'assets/school-compare-compat.js', bytes: 27_882, gzip: 9_938 },
   // Exact native footprints from f49bae4; strict facades borrow the one renderer.
   routeOverview: { file: 'assets/route-overview-compat.js', bytes: 37_285, gzip: 12_191 },
   routeAffordability: { file: 'assets/route-affordability-compat.js', bytes: 27_220, gzip: 9_214 },

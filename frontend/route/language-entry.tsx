@@ -129,7 +129,6 @@ import { bindResultCatalogue, resultCatalogueFor, resultCatalogueRetired } from 
 import type { ResultCatalogueBinding, ResultCatalogueActions } from './result-catalogue-binding';
 export { resultCatalogueFor };
 import { SchoolComparison } from './SchoolComparison';
-import { schoolComparisonSchema, comparisonExpenses, comparisonCanChoose } from './school-comparison';
 import type { SchoolComparisonActions } from './school-comparison';
 import { TuitionReceipt } from './TuitionReceipt';
 import { tuitionReceiptSchema, receiptDatesSchema, receiptPhoto } from './tuition-receipt';
@@ -329,54 +328,21 @@ export function mountTuitionReceipt(host: HTMLElement, value: unknown): TuitionR
 }
 interface SchoolComparisonBinding { update: (value: unknown) => boolean; active: () => boolean }
 const schoolComparisons = new WeakMap<HTMLElement, SchoolComparisonBinding>(), retiredComparisons = new WeakSet<HTMLElement>();
+import {bindSchoolComparison} from './school-comparison-panel';
+import type {ComparisonOwner} from './school-comparison-owner';
+const comparisonOwners=new WeakMap<HTMLElement,ComparisonOwner>();
+export function createSchoolComparisonHost(container:HTMLElement){
+  const cohort=resultShellFor(container)??bindResultShell(container,null,resultRootPorts),owner=cohort.attachComparisonHost(),host=owner.snapshot().section;
+  if(!host)throw Error('Comparison section is not mounted');comparisonOwners.set(host,owner);return host;
+}
 export function mountSchoolComparison(host: HTMLElement, actions: SchoolComparisonActions): SchoolComparisonBinding {
   if (retiredComparisons.has(host)) return { update: () => false, active: () => false };
   const existing = schoolComparisons.get(host); if (existing) return existing;
-  let data: ReturnType<typeof schoolComparisonSchema.parse> | null = null, retired = false;
-  const live = () => !retired && host.isConnected && data !== null;
-  const callbacks = {
-    toggle(id: string, checked: boolean) {
-      if (live() && data!.available.some(school => school.id === id) && (!checked || data!.selected.includes(id) || data!.selected.length < 3)) actions.toggle(id, checked);
-    },
-    expand() { if (live() && data!.selected.length >= 2) actions.expand(); },
-    choose(id: string) {
-      const card = data?.cards.find(item => item.id === id);
-      if (live() && card && !data!.busy && !actions.busy() && comparisonCanChoose(card)) actions.choose(id);
-    },
-    terms() { if (live() && !actions.busy()) actions.terms(); },
-  };
-  function changed(event: Event) {
-    if (!live()) return;
-    const target = event.target;
-    if (!(target instanceof HTMLInputElement || target instanceof HTMLSelectElement) || target.disabled) return;
-    const key = target.dataset.compareFocus;
-    if (key === 'add' && target.value) callbacks.toggle(target.value, true);
-    else if (key?.startsWith('expense-')) {
-      const expense = comparisonExpenses.find(item => `expense-${item}` === key);
-      if (expense) actions.expense(expense, target.value);
-    } else if (key?.startsWith('programme-')) {
-      const card = data!.cards.find(item => `programme-${item.id}` === key);
-      if (card && (!target.value || card.options.some(option => option.id === target.value))) actions.programme(card.id, target.value);
-    }
-  }
-  host.dataset.summaryRoot = ''; host.dataset.schoolComparisonRoot = '';
-  host.addEventListener('change', changed);
-  rootCleanup.set(host, () => { retired = true; data = null; retiredComparisons.add(host); schoolComparisons.delete(host); host.removeEventListener('change', changed); });
-  const binding: SchoolComparisonBinding = {
-    active: () => !retired && host.isConnected,
-    update(value: unknown) {
-      if (retired) return false;
-      const focused = host.contains(host.ownerDocument.activeElement) ? host.ownerDocument.activeElement as HTMLElement : null;
-      data = schoolComparisonSchema.parse(value);
-      render(host, <SchoolComparison data={data} actions={callbacks} />);
-      if (focused && !focused.isConnected) {
-        const key = focused.dataset.compareFocus;
-        const fallback = [...host.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLButtonElement>('[data-compare-focus]')].find(field => field.dataset.compareFocus === key && !field.disabled) ?? host.querySelector<HTMLSelectElement>('[data-compare-focus="add"]');
-        fallback?.focus({ preventScroll: true });
-      }
-      return true;
-    },
-  };
+  const owner=comparisonOwners.get(host),panel=bindSchoolComparison(host,actions,{active:()=>owner?owner.active():true,paint:view=>{if(owner)owner.update(view);else render(host,<SchoolComparison {...view}/>);}});
+  if(!owner){host.dataset.summaryRoot='';host.dataset.schoolComparisonRoot='';}
+  const retire=()=>{panel.retire();retiredComparisons.add(host);schoolComparisons.delete(host);comparisonOwners.delete(host);};
+  owner?.register(retire);rootCleanup.set(host,()=>{retire();owner?.retire();});
+  const binding:SchoolComparisonBinding={active:panel.active,update:panel.update};
   schoolComparisons.set(host, binding); return binding;
 }
 export function mountResultCatalogue(host: HTMLElement, value: unknown, actions: ResultCatalogueActions): ResultCatalogueBinding | null {

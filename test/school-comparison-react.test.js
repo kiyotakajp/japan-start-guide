@@ -3,16 +3,18 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { runInContext } from 'node:vm';
 import { JSDOM, VirtualConsole } from 'jsdom';
+import {browserFixtures} from './helpers/browser-fixtures.js';
 
 const read = path => readFile(new URL(`../${path}`, import.meta.url), 'utf8');
 const [html, bundle, adapter] = await Promise.all(['personal-route.html', 'dist/client/assets/route-languages.js', 'assets/js/school-compare.js'].map(read));
+const pages=browserFixtures(),copySource=(await read('frontend/route/school-comparison-copy.ts')).replace('export const copy =','const copy =').replace(' as const;',';');
 const excluded = new Set(['theme-init.js', 'account-sync.js', 'site-ui.js', 'visitor-tools.js']);
 const sources = await Promise.all([...html.matchAll(/<script src="([^"?]+)[^"]*"><\/script>/g)].map(match => match[1]).filter(path => !excluded.has(path.split('/').pop())).map(path => read(path.startsWith('/react-assets/') ? path.replace('/react-assets/', 'dist/client/') : path)));
 const tick = async () => { for (let i = 0; i < 4; i++) await new Promise(setImmediate); };
 const answers = { goal: 'study', city: 'kyoto', age: '20-29', education: 'bachelor', japanese: 'n3', experience: 'none', companions: 'solo', budget: 1500000, targetDate: '2027-04', studyTarget: 'language', languagePath: 'school', careerPlan: { enabled: false }, studyPlan: { version: 2, school: '', confirmed: false, city: 'Kyoto', months: 24, start: '2027-04', tuition: null, rent: 41000, living: 64000, flight: 100000, setup: 150000, funds: 1500000, reserve: 15, housing: 'dorm', continuation: { enabled: false } } };
 function fixture(t, language = 'en', full = true) {
   const errors = [], console = new VirtualConsole(); console.on('jsdomError', error => errors.push(error));
-  const dom = new JSDOM(full ? html : '<main><section></section></main>', { url: 'https://guide.example/personal-route.html#result', runScripts: 'outside-only', pretendToBeVisual: true, virtualConsole: console }); t.after(() => dom.window.close());
+  const dom = pages.track(new JSDOM(full ? html : '<main><section></section></main>', { url: 'https://guide.example/personal-route.html#result', runScripts: 'outside-only', pretendToBeVisual: true, virtualConsole: console })); t.after(() => dom.window.close());
   const w = dom.window, d = w.document; w.localStorage.setItem('siteLanguage', language); if (full) w.localStorage.setItem('jsgPersonalRouteResultV1', JSON.stringify(answers));
   w.matchMedia = () => ({ matches: false, addEventListener() {}, removeEventListener() {} }); w.HTMLElement.prototype.scrollIntoView = function () {};
   w.HTMLDialogElement.prototype.showModal = function () { this.open = true; }; w.HTMLDialogElement.prototype.close = function () { this.open = false; this.dispatchEvent(new w.Event('close')); };
@@ -38,7 +40,7 @@ for (const language of ['ru', 'en', 'jp']) test(`React comparison preserves exac
 });
 test('comparison native fields commit once, live locks are checked and retired hosts cannot revive', t => {
   const ctx = fixture(t, 'en', false), { w, d, change, errors } = ctx;
-  runInContext(`${adapter.slice(adapter.indexOf('    const copy ='), adapter.indexOf('    const expenseKeys ='))};globalThis.comparisonCopy=copy;`, ctx.dom.getInternalVMContext());
+  runInContext(copySource+';globalThis.comparisonCopy=copy;', ctx.dom.getInternalVMContext());
   const packet = { language: 'en', copy: w.comparisonCopy.en, city: 'Kyoto', start: '2027-04', months: 24, status: '', expanded: true, busy: false,
     available: [{ id: 'language-0', name: 'School A' }, { id: 'language-10', name: 'School B' }, { id: 'language-5', name: 'School C' }], selected: ['language-0', 'language-10'],
     expenses: ['rent', 'living', 'flight', 'setup', 'reserve'].map(key => ({ key, value: 0, origin: 'ownValue', invalid: false })),

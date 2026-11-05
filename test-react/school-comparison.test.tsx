@@ -8,11 +8,9 @@ import { JSDOM } from 'jsdom';
 import { SchoolComparison } from '../frontend/route/SchoolComparison';
 import { schoolComparisonSchema, comparisonCanChoose, comparisonReceiptSchema } from '../frontend/route/school-comparison';
 import type { SchoolComparisonData, SchoolComparisonActions } from '../frontend/route/school-comparison';
+import {copy as comparisonCopy} from '../frontend/route/school-comparison-copy';
 
-const source = await readFile(new URL('../assets/js/school-compare.js', import.meta.url), 'utf8');
-const context = createContext();
-runInContext(`${source.slice(source.indexOf('    const copy ='), source.indexOf('    const expenseKeys ='))};globalThis.copies=copy;`, context);
-const copies = context as unknown as { copies: Record<'ru' | 'en' | 'jp', SchoolComparisonData['copy']> };
+const copies = {copies:comparisonCopy};
 function input() {
   const option = { id: 'isi-kyoto', campus: 'Kyoto', program: 'academic', schedules: { 24: [4] }, source: { url: 'https://school.example/fees', checked: '2026-09-06', scope: 'study', from: '2027-04', until: '2029-03' } };
   return schoolComparisonSchema.parse({ language: 'en', copy: copies.copies.en, city: 'Kyoto', start: '2027-04', months: 24, status: '', expanded: true, busy: false,
@@ -73,10 +71,10 @@ test('all known campus receipts and comparison quotes cross the typed boundary w
     JSGStudyPlan: { schools: (catalog: unknown) => School[] };
     JSGTuitionEstimate: { comparisonData: (school: School, city: string, months: number, language: string) => unknown };
     JSGSchoolCompare: { reset: () => void; mount: (result: Element, state: () => object, choose: () => void, language: string) => { update: () => void } };
-    JSGRouteLanguages: { mountSchoolComparison: (_host: Element, actions: SchoolComparisonActions) => { active: () => boolean; update: (value: unknown) => void }; resultCatalogueFor: () => null };
+    JSGRouteLanguages: { createSchoolComparisonHost: (result:Element)=>Element; mountSchoolComparison: (_host: Element, actions: SchoolComparisonActions) => { active: () => boolean; update: (value: unknown) => void }; resultCatalogueFor: () => null };
   };
   let packet: SchoolComparisonData | null = null, actions: SchoolComparisonActions | null = null, receipts = 0, quotes = 0;
-  models.JSGRouteLanguages = { mountSchoolComparison(_host, value) { actions = value; return { active: () => true, update(value) { packet = schoolComparisonSchema.parse(value); } }; }, resultCatalogueFor: () => null };
+  models.JSGRouteLanguages = {createSchoolComparisonHost(result){const host=dom.window.document.createElement('section');host.className='school-compare';result.querySelector('.study-plan')!.before(host);return host;}, mountSchoolComparison(_host, value) { actions = value; return { active: () => true, update(value) { packet = schoolComparisonSchema.parse(value); } }; }, resultCatalogueFor: () => null };
   const all = models.JSGStudyPlan.schools(models.JSGGuideCatalog);
   try {
     for (const language of ['ru', 'en', 'jp']) for (const school of all) for (const city of models.JSGGuideCatalog.schoolCities(school)) for (const months of [12, 18, 24]) {
