@@ -11,7 +11,7 @@ export type LegacyPreferenceWindow=PreferenceWindow & {appI18n?:LegacyI18n};
 export interface LegacyPreferencesBinding {readonly preferences:SitePreferences;readonly dictionary:LegacyDictionary;readonly api:LegacyI18n;active:()=>boolean;retire:()=>void}
 const documents=new WeakMap<Document,LegacyPreferencesBinding>();
 const titleKeys:Readonly<Record<string,string>>={'':'pageTitleHome','index.html':'pageTitleHome','move.html':'pageTitleMove','travel.html':'pageTitleTravel','services.html':'pageTitleServices'};
-const ownedSelector='#react-root,[data-travel-react-root],[data-travel-chrome-owned],'+[
+const ownedSelector='#react-root,[data-travel-react-root],[data-travel-chrome-owned],[data-trip-plan-owned],'+[
   '[data-account-auth-owned]','[data-account-navigation-owned]','[data-account-status-owned]','[data-account-dashboard-owned]','[data-account-ledger-owned]','[data-account-saved-owned]','[data-account-housing-owned]','[data-account-route-owned]','[data-account-guide-tools-owned]','[data-account-admissions-owned]','[data-account-neighborhood-owned]','[data-account-arrival-owned]'
 ].join(',');
 /** A temporary adapter for still-native pages and their unowned startup HTML.

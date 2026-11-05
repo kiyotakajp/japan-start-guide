@@ -1,0 +1,4826 @@
+{
+  "source": "dd3c69047ce4c95b7a60dc34e9541b96a30eb280",
+  "sourceSha256": "6d15fd4bb8c851c380441749180f19ad670748c4adb729ce59892a39153be2f1",
+  "footprint": {
+    "bytes": 34710,
+    "gzip": 11993
+  },
+  "api": {
+    "keys": [
+      "copy",
+      "summary",
+      "mount",
+      "tasks"
+    ],
+    "frozen": true,
+    "arities": {
+      "summary": 3,
+      "mount": 6,
+      "tasks": 1
+    }
+  },
+  "copy": "45b5f415297f4434e5a610d94979ea8fe5bb6c9e2ef3165eb8e1c77dca69da10",
+  "cases": [
+    {
+      "language": "ru",
+      "variant": "confirmed",
+      "input": {
+        "city": "tokyo",
+        "days": 7,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0,
+        "start": "2027-04-05",
+        "end": "2027-04-11"
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "tokyo",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "4a9315614a4b3fa9bac49baa09403fe6391a1fde90003d14a34449efa5462a73",
+      "html": "7037cdb6409cafe9f824c208d39cd44e8c0318df0748cb8cd7281418eab4233a"
+    },
+    {
+      "language": "ru",
+      "variant": "estimated",
+      "input": {
+        "city": "tokyo",
+        "days": 7,
+        "travelers": 2,
+        "flightMode": "estimate",
+        "flight": 123456,
+        "country": "russia",
+        "origin": "moscow",
+        "extra": null
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "tokyo",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "8e4f8e396f0f37deeeec885ffe6bd8ff71edf29f0611c31f640d07eef64449f8",
+      "html": "d878f2a55eadfcfb4adc287f23f87e0a6ebd10de8815045ae6a603cf96a6df5f"
+    },
+    {
+      "language": "ru",
+      "variant": "unknown-duration",
+      "input": {
+        "city": "tokyo",
+        "days": null,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "tokyo",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "2c1950c5eb3ed5ac4966114f99577342cd191af8fed797179476bd373f39731b",
+      "html": "7012306aab147e6e4f0e3e894e7f5c675ce54212b8c6289ffcca8ae49419dbe1"
+    },
+    {
+      "language": "ru",
+      "variant": "invalid-dates",
+      "input": {
+        "city": "tokyo",
+        "days": 7,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0,
+        "start": "2027-04-05",
+        "end": "2027-04-01"
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "tokyo",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "908338e91eb57a0526041d94decbd63ef5d57e22f09cd3b1d38c795f493bcafd",
+      "html": "489dddfb8c438f864567dcf620f3c7827a5bd06827db104b7351ce2267febd09"
+    },
+    {
+      "language": "ru",
+      "variant": "confirmed",
+      "input": {
+        "city": "kyoto",
+        "days": 7,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0,
+        "start": "2027-04-05",
+        "end": "2027-04-11"
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "kyoto",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "8acb8d7177df4378f726232a4b2fbf80482ff4f69d371f0db07418217e736eb7",
+      "html": "fb8ca7f7d359fee4c2976fbb9346e1ba0f3459fc57c53c3e5315b08e7f251955"
+    },
+    {
+      "language": "ru",
+      "variant": "estimated",
+      "input": {
+        "city": "kyoto",
+        "days": 7,
+        "travelers": 2,
+        "flightMode": "estimate",
+        "flight": 123456,
+        "country": "russia",
+        "origin": "moscow",
+        "extra": null
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "kyoto",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "e6cfe72f5de2a226247c90a6f0ba33a3b00d8b3b472568a13491d294d5bb43cb",
+      "html": "e55c9bc01f8e9e1dbfa6509215233e7efb76c3a9945d9c8f66cb66b372a0dec2"
+    },
+    {
+      "language": "ru",
+      "variant": "unknown-duration",
+      "input": {
+        "city": "kyoto",
+        "days": null,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "kyoto",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "c79022ab72a8e64ec53622a70cf7359fec08b12dd2058d3f4e988000201faf3c",
+      "html": "7012306aab147e6e4f0e3e894e7f5c675ce54212b8c6289ffcca8ae49419dbe1"
+    },
+    {
+      "language": "ru",
+      "variant": "invalid-dates",
+      "input": {
+        "city": "kyoto",
+        "days": 7,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0,
+        "start": "2027-04-05",
+        "end": "2027-04-01"
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "kyoto",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "1880a8049bda24e6430f8ae0d00d84dc0c9cbbffe4fcd31818c1ee686045637a",
+      "html": "489dddfb8c438f864567dcf620f3c7827a5bd06827db104b7351ce2267febd09"
+    },
+    {
+      "language": "ru",
+      "variant": "confirmed",
+      "input": {
+        "city": "osaka",
+        "days": 7,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0,
+        "start": "2027-04-05",
+        "end": "2027-04-11"
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "osaka",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "6ebd396727aae083e65a051ae99af4e0e016a718c7db6d5559e345d23f04fb79",
+      "html": "fb8ca7f7d359fee4c2976fbb9346e1ba0f3459fc57c53c3e5315b08e7f251955"
+    },
+    {
+      "language": "ru",
+      "variant": "estimated",
+      "input": {
+        "city": "osaka",
+        "days": 7,
+        "travelers": 2,
+        "flightMode": "estimate",
+        "flight": 123456,
+        "country": "russia",
+        "origin": "moscow",
+        "extra": null
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "osaka",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "5b4dffcfd67aa03ddcc3020f652ec86a33b48fb5f6edec62fdb8f26f1ded514b",
+      "html": "e55c9bc01f8e9e1dbfa6509215233e7efb76c3a9945d9c8f66cb66b372a0dec2"
+    },
+    {
+      "language": "ru",
+      "variant": "unknown-duration",
+      "input": {
+        "city": "osaka",
+        "days": null,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "osaka",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "860ecce7d1a243e16743492309547193da131c54fd3194a2dcb0601207bf9c01",
+      "html": "7012306aab147e6e4f0e3e894e7f5c675ce54212b8c6289ffcca8ae49419dbe1"
+    },
+    {
+      "language": "ru",
+      "variant": "invalid-dates",
+      "input": {
+        "city": "osaka",
+        "days": 7,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0,
+        "start": "2027-04-05",
+        "end": "2027-04-01"
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "osaka",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "2775fb171129f645e818116e179dd713beab2fef501534a9b04b9aba5e48cbc2",
+      "html": "489dddfb8c438f864567dcf620f3c7827a5bd06827db104b7351ce2267febd09"
+    },
+    {
+      "language": "ru",
+      "variant": "confirmed",
+      "input": {
+        "city": "fukuoka",
+        "days": 7,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0,
+        "start": "2027-04-05",
+        "end": "2027-04-11"
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "fukuoka",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "4e25fec335cc84ef4ee6b66ead48701626771194a32186272ff077779815dc88",
+      "html": "4005908e14b7bc4d325dbe5a6d4f11561b24018b95c0a8adb3561d22b54d6527"
+    },
+    {
+      "language": "ru",
+      "variant": "estimated",
+      "input": {
+        "city": "fukuoka",
+        "days": 7,
+        "travelers": 2,
+        "flightMode": "estimate",
+        "flight": 123456,
+        "country": "russia",
+        "origin": "moscow",
+        "extra": null
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "fukuoka",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "9cc901c7d0eca874264e9dd1dcb8053a69df3767179a1b0d7061dcbd3c30a54d",
+      "html": "1de73f4eebedb6eea6601541f3830d813590d56ea669ed59d081d200c765047e"
+    },
+    {
+      "language": "ru",
+      "variant": "unknown-duration",
+      "input": {
+        "city": "fukuoka",
+        "days": null,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "fukuoka",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "33990ab084e462b6615a665bfe8f1f31cd4be5893ebff41217fe9bbce2dc5955",
+      "html": "7012306aab147e6e4f0e3e894e7f5c675ce54212b8c6289ffcca8ae49419dbe1"
+    },
+    {
+      "language": "ru",
+      "variant": "invalid-dates",
+      "input": {
+        "city": "fukuoka",
+        "days": 7,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0,
+        "start": "2027-04-05",
+        "end": "2027-04-01"
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "fukuoka",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "29ed7e6a1c0ad522032e3a82b89c86eb09d4373ddab79eab3d9e978daf47a0e3",
+      "html": "489dddfb8c438f864567dcf620f3c7827a5bd06827db104b7351ce2267febd09"
+    },
+    {
+      "language": "ru",
+      "variant": "confirmed",
+      "input": {
+        "city": "sapporo",
+        "days": 7,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0,
+        "start": "2027-04-05",
+        "end": "2027-04-11"
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "sapporo",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "8add002434560c4eb3347057e1cc8f8da3ad3ca5f0e035fd2f0055a0afa004de",
+      "html": "1100599a2f5d9bc7f601b70c5812bbce7109ce14248fb7477feef482ef630dda"
+    },
+    {
+      "language": "ru",
+      "variant": "estimated",
+      "input": {
+        "city": "sapporo",
+        "days": 7,
+        "travelers": 2,
+        "flightMode": "estimate",
+        "flight": 123456,
+        "country": "russia",
+        "origin": "moscow",
+        "extra": null
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "sapporo",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "746853d5ddf4032e3a39b2ae694f7ff398fef108b15b1e4a369704fbd93339c8",
+      "html": "3bd21793db08c18a6bbdf34f9e96a902c4820e67c0878880dd37a47b86aff1fd"
+    },
+    {
+      "language": "ru",
+      "variant": "unknown-duration",
+      "input": {
+        "city": "sapporo",
+        "days": null,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "sapporo",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "18c39bc29bf4f058734741272a1e124b33edd84881a30e99e870129d8707aa4c",
+      "html": "7012306aab147e6e4f0e3e894e7f5c675ce54212b8c6289ffcca8ae49419dbe1"
+    },
+    {
+      "language": "ru",
+      "variant": "invalid-dates",
+      "input": {
+        "city": "sapporo",
+        "days": 7,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0,
+        "start": "2027-04-05",
+        "end": "2027-04-01"
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "sapporo",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "aa5f6a1fe1b2aa50e387210cba6ed6824d86319165cf58d84ebb55c398da4fb6",
+      "html": "5288061ac3fea39e4744603f58637830ff27874fa5c53b45d378c05150178ee7"
+    },
+    {
+      "language": "ru",
+      "variant": "confirmed",
+      "input": {
+        "city": "okinawa",
+        "days": 7,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0,
+        "start": "2027-04-05",
+        "end": "2027-04-11"
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "okinawa",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "0db9f16244cc99ca7681f74a06272f9971f83343111d2f425242465ff6ca2c86",
+      "html": "022cd41f579138bf2832d74fec1e2fb3681cd49b4c3ee0b45568d99572b59ee1"
+    },
+    {
+      "language": "ru",
+      "variant": "estimated",
+      "input": {
+        "city": "okinawa",
+        "days": 7,
+        "travelers": 2,
+        "flightMode": "estimate",
+        "flight": 123456,
+        "country": "russia",
+        "origin": "moscow",
+        "extra": null
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "okinawa",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "a181af471f82b978b95c60de94def995acc9e644e6d5a6703d5406a5cd21446e",
+      "html": "67a7baff90a609bea397f91915d49a4348678ff522dc275e29d787fc843450cb"
+    },
+    {
+      "language": "ru",
+      "variant": "unknown-duration",
+      "input": {
+        "city": "okinawa",
+        "days": null,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "okinawa",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "7652c758b8e2b0547979390e487cc846178d2a01390414ee8614f3b69ef4a9ee",
+      "html": "7012306aab147e6e4f0e3e894e7f5c675ce54212b8c6289ffcca8ae49419dbe1"
+    },
+    {
+      "language": "ru",
+      "variant": "invalid-dates",
+      "input": {
+        "city": "okinawa",
+        "days": 7,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0,
+        "start": "2027-04-05",
+        "end": "2027-04-01"
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "okinawa",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "17e17c8e66fc4ac19fbe4e7f98aaf04da15ce10992e7f4bcc72b336523dc2253",
+      "html": "5288061ac3fea39e4744603f58637830ff27874fa5c53b45d378c05150178ee7"
+    },
+    {
+      "language": "ru",
+      "variant": "confirmed",
+      "input": {
+        "city": "nara",
+        "days": 7,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0,
+        "start": "2027-04-05",
+        "end": "2027-04-11"
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "nara",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "1d91702dd8b2686ae674ffd08b9f69e685c4eb2ce6ed8181d44df082e071c65a",
+      "html": "fb8ca7f7d359fee4c2976fbb9346e1ba0f3459fc57c53c3e5315b08e7f251955"
+    },
+    {
+      "language": "ru",
+      "variant": "estimated",
+      "input": {
+        "city": "nara",
+        "days": 7,
+        "travelers": 2,
+        "flightMode": "estimate",
+        "flight": 123456,
+        "country": "russia",
+        "origin": "moscow",
+        "extra": null
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "nara",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "4e5039d4d7d030272c7264e9e2e741ad146fb48cc0864ddc0747e17eeba8fe63",
+      "html": "e55c9bc01f8e9e1dbfa6509215233e7efb76c3a9945d9c8f66cb66b372a0dec2"
+    },
+    {
+      "language": "ru",
+      "variant": "unknown-duration",
+      "input": {
+        "city": "nara",
+        "days": null,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "nara",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "ebdec89d9bc66b03db99d4a7faf37973c56cedd8910d9928af4b85a2bfa8f7f0",
+      "html": "7012306aab147e6e4f0e3e894e7f5c675ce54212b8c6289ffcca8ae49419dbe1"
+    },
+    {
+      "language": "ru",
+      "variant": "invalid-dates",
+      "input": {
+        "city": "nara",
+        "days": 7,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0,
+        "start": "2027-04-05",
+        "end": "2027-04-01"
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "nara",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "6fd3b533d18a9d8b93d2dd2788ce5b3f2664e086bec1bbdbe8629b6ebf70fbeb",
+      "html": "489dddfb8c438f864567dcf620f3c7827a5bd06827db104b7351ce2267febd09"
+    },
+    {
+      "language": "ru",
+      "variant": "confirmed",
+      "input": {
+        "city": "kanazawa",
+        "days": 7,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0,
+        "start": "2027-04-05",
+        "end": "2027-04-11"
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "kanazawa",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "2b59808432d8c401cfc68ef9ef113b018244e230ce99f2f82ea29c9370030d5a",
+      "html": "fb8ca7f7d359fee4c2976fbb9346e1ba0f3459fc57c53c3e5315b08e7f251955"
+    },
+    {
+      "language": "ru",
+      "variant": "estimated",
+      "input": {
+        "city": "kanazawa",
+        "days": 7,
+        "travelers": 2,
+        "flightMode": "estimate",
+        "flight": 123456,
+        "country": "russia",
+        "origin": "moscow",
+        "extra": null
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "kanazawa",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "41fb18ff1a0437c96aedba2d0a99fdc57bcccd24dbce49f163507f45b446312c",
+      "html": "7fc5c74c2d80e7cae810c0c84d46f44141ea5c57b309286f3965d58f98ea4084"
+    },
+    {
+      "language": "ru",
+      "variant": "unknown-duration",
+      "input": {
+        "city": "kanazawa",
+        "days": null,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "kanazawa",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "35d083385c4948abcd03259af22a0b8bf1429288d7d8451593189fd01e1f67c7",
+      "html": "7012306aab147e6e4f0e3e894e7f5c675ce54212b8c6289ffcca8ae49419dbe1"
+    },
+    {
+      "language": "ru",
+      "variant": "invalid-dates",
+      "input": {
+        "city": "kanazawa",
+        "days": 7,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0,
+        "start": "2027-04-05",
+        "end": "2027-04-01"
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "kanazawa",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "e256a0b717eef990de1dcff09359cd1426ee629aaec3f6203146f40d1291b21b",
+      "html": "489dddfb8c438f864567dcf620f3c7827a5bd06827db104b7351ce2267febd09"
+    },
+    {
+      "language": "ru",
+      "variant": "confirmed",
+      "input": {
+        "city": "hiroshima",
+        "days": 7,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0,
+        "start": "2027-04-05",
+        "end": "2027-04-11"
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "hiroshima",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "7caab04f7dc21c97b5957ddf636bdc0e498f95382933b4c003de6b5369a4cf66",
+      "html": "07c27df7d0fa777ec30dbaba12062776007be4b0ed59581889e15907c669e782"
+    },
+    {
+      "language": "ru",
+      "variant": "estimated",
+      "input": {
+        "city": "hiroshima",
+        "days": 7,
+        "travelers": 2,
+        "flightMode": "estimate",
+        "flight": 123456,
+        "country": "russia",
+        "origin": "moscow",
+        "extra": null
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "hiroshima",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "fffa0462d080709878bf83453a5b1ac5857baf39205d66bf3bfb99e6a77a4c57",
+      "html": "c1834bb13284ecb2a668f8126cafd770e93dc1243a544e55f6a071a8e45af465"
+    },
+    {
+      "language": "ru",
+      "variant": "unknown-duration",
+      "input": {
+        "city": "hiroshima",
+        "days": null,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "hiroshima",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "0550de3ed5ddfebc6f0527c6900dba353cb75555469ca5727a5c3b88d07a7c0c",
+      "html": "7012306aab147e6e4f0e3e894e7f5c675ce54212b8c6289ffcca8ae49419dbe1"
+    },
+    {
+      "language": "ru",
+      "variant": "invalid-dates",
+      "input": {
+        "city": "hiroshima",
+        "days": 7,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0,
+        "start": "2027-04-05",
+        "end": "2027-04-01"
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "hiroshima",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "5deb45319c273295f64336412df764ae646c694febdca885625ba36da75ef1cf",
+      "html": "489dddfb8c438f864567dcf620f3c7827a5bd06827db104b7351ce2267febd09"
+    },
+    {
+      "language": "ru",
+      "variant": "confirmed",
+      "input": {
+        "city": "hakone",
+        "days": 7,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0,
+        "start": "2027-04-05",
+        "end": "2027-04-11"
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "hakone",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "125ec3d6c75a676b5e31ca37f5ac4bec34805c7d400aafd8248a6a0e992259f1",
+      "html": "7037cdb6409cafe9f824c208d39cd44e8c0318df0748cb8cd7281418eab4233a"
+    },
+    {
+      "language": "ru",
+      "variant": "estimated",
+      "input": {
+        "city": "hakone",
+        "days": 7,
+        "travelers": 2,
+        "flightMode": "estimate",
+        "flight": 123456,
+        "country": "russia",
+        "origin": "moscow",
+        "extra": null
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "hakone",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "0e33139874e357bc88f12b5fcf185230b8e0d0257dc6e85963200691831ee0cb",
+      "html": "d878f2a55eadfcfb4adc287f23f87e0a6ebd10de8815045ae6a603cf96a6df5f"
+    },
+    {
+      "language": "ru",
+      "variant": "unknown-duration",
+      "input": {
+        "city": "hakone",
+        "days": null,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "hakone",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "74b7c522d450a770af88c21b5911cd8bfb07cf1faa2417b0860ee11aaea94353",
+      "html": "7012306aab147e6e4f0e3e894e7f5c675ce54212b8c6289ffcca8ae49419dbe1"
+    },
+    {
+      "language": "ru",
+      "variant": "invalid-dates",
+      "input": {
+        "city": "hakone",
+        "days": 7,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0,
+        "start": "2027-04-05",
+        "end": "2027-04-01"
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "hakone",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "44ce8577686842301d5314859f5e2d90500e1b46c70afa9051fbd8bf63f833a6",
+      "html": "489dddfb8c438f864567dcf620f3c7827a5bd06827db104b7351ce2267febd09"
+    },
+    {
+      "language": "ru",
+      "variant": "confirmed",
+      "input": {
+        "city": "nagoya",
+        "days": 7,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0,
+        "start": "2027-04-05",
+        "end": "2027-04-11"
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "nagoya",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "0ba40d649e5fe98f8ac48b6a2fe5fa57b8a27a862a7341129992d16f1020bb33",
+      "html": "07c27df7d0fa777ec30dbaba12062776007be4b0ed59581889e15907c669e782"
+    },
+    {
+      "language": "ru",
+      "variant": "estimated",
+      "input": {
+        "city": "nagoya",
+        "days": 7,
+        "travelers": 2,
+        "flightMode": "estimate",
+        "flight": 123456,
+        "country": "russia",
+        "origin": "moscow",
+        "extra": null
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "nagoya",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "9173bba5331e3a3d078d6cbe546d629f66fa1c1f031a3fcf2300521186982ed4",
+      "html": "0219740ec051e87bac97ab1b002807733de84c13fd86340ae1dd450214304b97"
+    },
+    {
+      "language": "ru",
+      "variant": "unknown-duration",
+      "input": {
+        "city": "nagoya",
+        "days": null,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "nagoya",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "49737cd29cf983f02eb17890a237acf53704a6ba3c048ac7002ea46f32dff3bd",
+      "html": "7012306aab147e6e4f0e3e894e7f5c675ce54212b8c6289ffcca8ae49419dbe1"
+    },
+    {
+      "language": "ru",
+      "variant": "invalid-dates",
+      "input": {
+        "city": "nagoya",
+        "days": 7,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0,
+        "start": "2027-04-05",
+        "end": "2027-04-01"
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "nagoya",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "69f5b5c153d73fa78ad3be2818c2b8dfb46e07a61f60aeae57f534976497baca",
+      "html": "489dddfb8c438f864567dcf620f3c7827a5bd06827db104b7351ce2267febd09"
+    },
+    {
+      "language": "ru",
+      "variant": "confirmed",
+      "input": {
+        "city": "sendai",
+        "days": 7,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0,
+        "start": "2027-04-05",
+        "end": "2027-04-11"
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "sendai",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "761ed6cf2ff434efdb5947fcd988b4fb908e2825366e87e4ec61bf0e9d0c74dc",
+      "html": "ca6670f78a9a50784ca52739a277b0c2f46208eea1cae818fe59ac2f00a9f5da"
+    },
+    {
+      "language": "ru",
+      "variant": "estimated",
+      "input": {
+        "city": "sendai",
+        "days": 7,
+        "travelers": 2,
+        "flightMode": "estimate",
+        "flight": 123456,
+        "country": "russia",
+        "origin": "moscow",
+        "extra": null
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "sendai",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "46e55f67f629bf89fca22d06e0c65bb33ed4d608281964bca22c60716ba83c15",
+      "html": "120a5c3cf537ddce651e69268f4749d5b83c7e50bfc7fc6a6cbf1f542e2cbe46"
+    },
+    {
+      "language": "ru",
+      "variant": "unknown-duration",
+      "input": {
+        "city": "sendai",
+        "days": null,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "sendai",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "91d828e34de562dcc4ab1f827cd2f9f5345ba895b1ffed5260ae5d0b9eac8a0c",
+      "html": "7012306aab147e6e4f0e3e894e7f5c675ce54212b8c6289ffcca8ae49419dbe1"
+    },
+    {
+      "language": "ru",
+      "variant": "invalid-dates",
+      "input": {
+        "city": "sendai",
+        "days": 7,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0,
+        "start": "2027-04-05",
+        "end": "2027-04-01"
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "sendai",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "72bd46910784988605e24e5cddcd4b6996370e4e18dfc72121f330d3be3c3289",
+      "html": "489dddfb8c438f864567dcf620f3c7827a5bd06827db104b7351ce2267febd09"
+    },
+    {
+      "language": "ru",
+      "variant": "confirmed",
+      "input": {
+        "city": "kagoshima",
+        "days": 7,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0,
+        "start": "2027-04-05",
+        "end": "2027-04-11"
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "kagoshima",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "896b3de2aeb9f26130bcc0de756b56c9304c12bfe81f95f4c612b68eaca8d51d",
+      "html": "d9d651c80b36f69a385d0dd069ebf3dbeaf178861427ee92bee47993407ac37d"
+    },
+    {
+      "language": "ru",
+      "variant": "estimated",
+      "input": {
+        "city": "kagoshima",
+        "days": 7,
+        "travelers": 2,
+        "flightMode": "estimate",
+        "flight": 123456,
+        "country": "russia",
+        "origin": "moscow",
+        "extra": null
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "kagoshima",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "732e638e9d274cae5cd0008882012d69ed16693554a152180b9891400a0dcaa5",
+      "html": "d07dca590aee6ce84b9d3e43b2453b16275ecbaf74c51573f3fee25cc5981902"
+    },
+    {
+      "language": "ru",
+      "variant": "unknown-duration",
+      "input": {
+        "city": "kagoshima",
+        "days": null,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "kagoshima",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "7d2a1002d6cba471e83c1f931b6803070feb11ccbc89abb4057e6b9827454e90",
+      "html": "7012306aab147e6e4f0e3e894e7f5c675ce54212b8c6289ffcca8ae49419dbe1"
+    },
+    {
+      "language": "ru",
+      "variant": "invalid-dates",
+      "input": {
+        "city": "kagoshima",
+        "days": 7,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0,
+        "start": "2027-04-05",
+        "end": "2027-04-01"
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "kagoshima",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "9804d1b43c7037b71bdb83f5b5d19684e6daf3ae546477f57b9f3a9ed4666c91",
+      "html": "489dddfb8c438f864567dcf620f3c7827a5bd06827db104b7351ce2267febd09"
+    },
+    {
+      "language": "ru",
+      "variant": "confirmed",
+      "input": {
+        "city": "kumamoto",
+        "days": 7,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0,
+        "start": "2027-04-05",
+        "end": "2027-04-11"
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "kumamoto",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "08180c7c7c6d8a9558bf6e4462b18b050884c69422155a55fc2a2662d1e387b7",
+      "html": "4005908e14b7bc4d325dbe5a6d4f11561b24018b95c0a8adb3561d22b54d6527"
+    },
+    {
+      "language": "ru",
+      "variant": "estimated",
+      "input": {
+        "city": "kumamoto",
+        "days": 7,
+        "travelers": 2,
+        "flightMode": "estimate",
+        "flight": 123456,
+        "country": "russia",
+        "origin": "moscow",
+        "extra": null
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "kumamoto",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "2bb66d4976b57762014ac629aa6b3d0b884d6f7736e2416bc6c8068ff3ee06d9",
+      "html": "3a3934488e5b65060dfc41617331f78ff9c1535ad4928d11ebd809dd8f1587f5"
+    },
+    {
+      "language": "ru",
+      "variant": "unknown-duration",
+      "input": {
+        "city": "kumamoto",
+        "days": null,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "kumamoto",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "7df04e347b6c61687fad9d000b15318580b3648b84bf675e109cdbbe655613f6",
+      "html": "7012306aab147e6e4f0e3e894e7f5c675ce54212b8c6289ffcca8ae49419dbe1"
+    },
+    {
+      "language": "ru",
+      "variant": "invalid-dates",
+      "input": {
+        "city": "kumamoto",
+        "days": 7,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0,
+        "start": "2027-04-05",
+        "end": "2027-04-01"
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "kumamoto",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "29ba2e3c693381e9a584c5d749859b3f223262189c225f03f201834899a07fea",
+      "html": "489dddfb8c438f864567dcf620f3c7827a5bd06827db104b7351ce2267febd09"
+    },
+    {
+      "language": "ru",
+      "variant": "confirmed",
+      "input": {
+        "city": "matsuyama",
+        "days": 7,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0,
+        "start": "2027-04-05",
+        "end": "2027-04-11"
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "matsuyama",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "a3b739189216fe4feb465be9c55097bebc0c71508c240e195478ab4f67b08e3a",
+      "html": "4005908e14b7bc4d325dbe5a6d4f11561b24018b95c0a8adb3561d22b54d6527"
+    },
+    {
+      "language": "ru",
+      "variant": "estimated",
+      "input": {
+        "city": "matsuyama",
+        "days": 7,
+        "travelers": 2,
+        "flightMode": "estimate",
+        "flight": 123456,
+        "country": "russia",
+        "origin": "moscow",
+        "extra": null
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "matsuyama",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "d8be3aa411d8641057fb67da35ac24b59e3b74baa1a440941f98ebaab5be0b34",
+      "html": "b876d1d8de2193ba981d326a20a008f58686eaca86fc6e4f79526d89ba8f8064"
+    },
+    {
+      "language": "ru",
+      "variant": "unknown-duration",
+      "input": {
+        "city": "matsuyama",
+        "days": null,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "matsuyama",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "57fe52f74fa7388341554467ef4194a2dca4dd881fb72e351972ca6be2354f4e",
+      "html": "7012306aab147e6e4f0e3e894e7f5c675ce54212b8c6289ffcca8ae49419dbe1"
+    },
+    {
+      "language": "ru",
+      "variant": "invalid-dates",
+      "input": {
+        "city": "matsuyama",
+        "days": 7,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0,
+        "start": "2027-04-05",
+        "end": "2027-04-01"
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "matsuyama",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "61bab5437673ac8a826275b1dd602a3d3c20c49b3391f0da2dcb43c9042620cc",
+      "html": "489dddfb8c438f864567dcf620f3c7827a5bd06827db104b7351ce2267febd09"
+    },
+    {
+      "language": "ru",
+      "variant": "confirmed",
+      "input": {
+        "city": "ishigaki",
+        "days": 7,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0,
+        "start": "2027-04-05",
+        "end": "2027-04-11"
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "ishigaki",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "9e4739ebf9926223f835cd204bf6d04a96b88027c025ca0c7ce6c78a82fab7d7",
+      "html": "403bb90e823acf80c4fbea478b36d67f81f19e5ddcff9db7cfb35802eba83cb1"
+    },
+    {
+      "language": "ru",
+      "variant": "estimated",
+      "input": {
+        "city": "ishigaki",
+        "days": 7,
+        "travelers": 2,
+        "flightMode": "estimate",
+        "flight": 123456,
+        "country": "russia",
+        "origin": "moscow",
+        "extra": null
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "ishigaki",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "8b79693ac47a646f93cb86d29df847d1a4d986cf211910ac62e50b6c14e77508",
+      "html": "c2890f7339d6903f54c574fccc47923999e58a0882fbacc48595b1c6af8839a5"
+    },
+    {
+      "language": "ru",
+      "variant": "unknown-duration",
+      "input": {
+        "city": "ishigaki",
+        "days": null,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "ishigaki",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "625492a65b5610fa501b8fe3d6159165776b9d0041d5d59c45f9acc9e9005cfa",
+      "html": "7012306aab147e6e4f0e3e894e7f5c675ce54212b8c6289ffcca8ae49419dbe1"
+    },
+    {
+      "language": "ru",
+      "variant": "invalid-dates",
+      "input": {
+        "city": "ishigaki",
+        "days": 7,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0,
+        "start": "2027-04-05",
+        "end": "2027-04-01"
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "ishigaki",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "669cfd9b8863db99d6ce3b9952971dbe4a9faa761f5232e204792a026e6e01f6",
+      "html": "489dddfb8c438f864567dcf620f3c7827a5bd06827db104b7351ce2267febd09"
+    },
+    {
+      "language": "en",
+      "variant": "confirmed",
+      "input": {
+        "city": "tokyo",
+        "days": 7,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0,
+        "start": "2027-04-05",
+        "end": "2027-04-11"
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "tokyo",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "4a9315614a4b3fa9bac49baa09403fe6391a1fde90003d14a34449efa5462a73",
+      "html": "446c2eecd804912b7a31aa0e14ad510f28833ebd55e9d804546b2320217ee1c5"
+    },
+    {
+      "language": "en",
+      "variant": "estimated",
+      "input": {
+        "city": "tokyo",
+        "days": 7,
+        "travelers": 2,
+        "flightMode": "estimate",
+        "flight": 123456,
+        "country": "russia",
+        "origin": "moscow",
+        "extra": null
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "tokyo",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "8e4f8e396f0f37deeeec885ffe6bd8ff71edf29f0611c31f640d07eef64449f8",
+      "html": "01a9db87c672179acf85dcfb91eda20c32732b1c508691883d95052831cfc678"
+    },
+    {
+      "language": "en",
+      "variant": "unknown-duration",
+      "input": {
+        "city": "tokyo",
+        "days": null,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "tokyo",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "2c1950c5eb3ed5ac4966114f99577342cd191af8fed797179476bd373f39731b",
+      "html": "3921fa1efbef743f92d3f4260d879aae931df8ddfdb98afbe91f8fc91a2f29ce"
+    },
+    {
+      "language": "en",
+      "variant": "invalid-dates",
+      "input": {
+        "city": "tokyo",
+        "days": 7,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0,
+        "start": "2027-04-05",
+        "end": "2027-04-01"
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "tokyo",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "908338e91eb57a0526041d94decbd63ef5d57e22f09cd3b1d38c795f493bcafd",
+      "html": "62d8b98245f7095213c56726afe3f6450e9d97065acb5a7307e69209dd221de3"
+    },
+    {
+      "language": "en",
+      "variant": "confirmed",
+      "input": {
+        "city": "kyoto",
+        "days": 7,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0,
+        "start": "2027-04-05",
+        "end": "2027-04-11"
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "kyoto",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "8acb8d7177df4378f726232a4b2fbf80482ff4f69d371f0db07418217e736eb7",
+      "html": "0ab8b9cbc3f1ade94a5ce178a6dfa65569cbed5a241a67a2751968ec205b6586"
+    },
+    {
+      "language": "en",
+      "variant": "estimated",
+      "input": {
+        "city": "kyoto",
+        "days": 7,
+        "travelers": 2,
+        "flightMode": "estimate",
+        "flight": 123456,
+        "country": "russia",
+        "origin": "moscow",
+        "extra": null
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "kyoto",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "e6cfe72f5de2a226247c90a6f0ba33a3b00d8b3b472568a13491d294d5bb43cb",
+      "html": "a49621c9527a7877efddf4543451722250f01a0234779bf10afe397057e1cfc6"
+    },
+    {
+      "language": "en",
+      "variant": "unknown-duration",
+      "input": {
+        "city": "kyoto",
+        "days": null,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "kyoto",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "c79022ab72a8e64ec53622a70cf7359fec08b12dd2058d3f4e988000201faf3c",
+      "html": "3921fa1efbef743f92d3f4260d879aae931df8ddfdb98afbe91f8fc91a2f29ce"
+    },
+    {
+      "language": "en",
+      "variant": "invalid-dates",
+      "input": {
+        "city": "kyoto",
+        "days": 7,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0,
+        "start": "2027-04-05",
+        "end": "2027-04-01"
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "kyoto",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "1880a8049bda24e6430f8ae0d00d84dc0c9cbbffe4fcd31818c1ee686045637a",
+      "html": "62d8b98245f7095213c56726afe3f6450e9d97065acb5a7307e69209dd221de3"
+    },
+    {
+      "language": "en",
+      "variant": "confirmed",
+      "input": {
+        "city": "osaka",
+        "days": 7,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0,
+        "start": "2027-04-05",
+        "end": "2027-04-11"
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "osaka",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "6ebd396727aae083e65a051ae99af4e0e016a718c7db6d5559e345d23f04fb79",
+      "html": "0ab8b9cbc3f1ade94a5ce178a6dfa65569cbed5a241a67a2751968ec205b6586"
+    },
+    {
+      "language": "en",
+      "variant": "estimated",
+      "input": {
+        "city": "osaka",
+        "days": 7,
+        "travelers": 2,
+        "flightMode": "estimate",
+        "flight": 123456,
+        "country": "russia",
+        "origin": "moscow",
+        "extra": null
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "osaka",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "5b4dffcfd67aa03ddcc3020f652ec86a33b48fb5f6edec62fdb8f26f1ded514b",
+      "html": "a49621c9527a7877efddf4543451722250f01a0234779bf10afe397057e1cfc6"
+    },
+    {
+      "language": "en",
+      "variant": "unknown-duration",
+      "input": {
+        "city": "osaka",
+        "days": null,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "osaka",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "860ecce7d1a243e16743492309547193da131c54fd3194a2dcb0601207bf9c01",
+      "html": "3921fa1efbef743f92d3f4260d879aae931df8ddfdb98afbe91f8fc91a2f29ce"
+    },
+    {
+      "language": "en",
+      "variant": "invalid-dates",
+      "input": {
+        "city": "osaka",
+        "days": 7,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0,
+        "start": "2027-04-05",
+        "end": "2027-04-01"
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "osaka",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "2775fb171129f645e818116e179dd713beab2fef501534a9b04b9aba5e48cbc2",
+      "html": "62d8b98245f7095213c56726afe3f6450e9d97065acb5a7307e69209dd221de3"
+    },
+    {
+      "language": "en",
+      "variant": "confirmed",
+      "input": {
+        "city": "fukuoka",
+        "days": 7,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0,
+        "start": "2027-04-05",
+        "end": "2027-04-11"
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "fukuoka",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "4e25fec335cc84ef4ee6b66ead48701626771194a32186272ff077779815dc88",
+      "html": "3356107a49bffdb5b3ff4a4e45e412e3f38ff072b112b47f09ad35047b19e5a0"
+    },
+    {
+      "language": "en",
+      "variant": "estimated",
+      "input": {
+        "city": "fukuoka",
+        "days": 7,
+        "travelers": 2,
+        "flightMode": "estimate",
+        "flight": 123456,
+        "country": "russia",
+        "origin": "moscow",
+        "extra": null
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "fukuoka",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "9cc901c7d0eca874264e9dd1dcb8053a69df3767179a1b0d7061dcbd3c30a54d",
+      "html": "f51e5b775a010f60a6f28d8c23ad4d05f83847e4c2413c2f6ab8c62a5dea1112"
+    },
+    {
+      "language": "en",
+      "variant": "unknown-duration",
+      "input": {
+        "city": "fukuoka",
+        "days": null,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "fukuoka",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "33990ab084e462b6615a665bfe8f1f31cd4be5893ebff41217fe9bbce2dc5955",
+      "html": "3921fa1efbef743f92d3f4260d879aae931df8ddfdb98afbe91f8fc91a2f29ce"
+    },
+    {
+      "language": "en",
+      "variant": "invalid-dates",
+      "input": {
+        "city": "fukuoka",
+        "days": 7,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0,
+        "start": "2027-04-05",
+        "end": "2027-04-01"
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "fukuoka",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "29ed7e6a1c0ad522032e3a82b89c86eb09d4373ddab79eab3d9e978daf47a0e3",
+      "html": "62d8b98245f7095213c56726afe3f6450e9d97065acb5a7307e69209dd221de3"
+    },
+    {
+      "language": "en",
+      "variant": "confirmed",
+      "input": {
+        "city": "sapporo",
+        "days": 7,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0,
+        "start": "2027-04-05",
+        "end": "2027-04-11"
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "sapporo",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "8add002434560c4eb3347057e1cc8f8da3ad3ca5f0e035fd2f0055a0afa004de",
+      "html": "64c3556371ee2ee40a3db2f2faf21ce26d2bda7fe691ec5f46a523bf06b0621d"
+    },
+    {
+      "language": "en",
+      "variant": "estimated",
+      "input": {
+        "city": "sapporo",
+        "days": 7,
+        "travelers": 2,
+        "flightMode": "estimate",
+        "flight": 123456,
+        "country": "russia",
+        "origin": "moscow",
+        "extra": null
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "sapporo",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "746853d5ddf4032e3a39b2ae694f7ff398fef108b15b1e4a369704fbd93339c8",
+      "html": "ce7329324c9583d051a8bdfebfced8bbf97f0cafa10127d747bf352a34c7b290"
+    },
+    {
+      "language": "en",
+      "variant": "unknown-duration",
+      "input": {
+        "city": "sapporo",
+        "days": null,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "sapporo",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "18c39bc29bf4f058734741272a1e124b33edd84881a30e99e870129d8707aa4c",
+      "html": "3921fa1efbef743f92d3f4260d879aae931df8ddfdb98afbe91f8fc91a2f29ce"
+    },
+    {
+      "language": "en",
+      "variant": "invalid-dates",
+      "input": {
+        "city": "sapporo",
+        "days": 7,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0,
+        "start": "2027-04-05",
+        "end": "2027-04-01"
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "sapporo",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "aa5f6a1fe1b2aa50e387210cba6ed6824d86319165cf58d84ebb55c398da4fb6",
+      "html": "66c18c697ad967e5825561a7a0f310848ca5d4c5a8efe27481fed80d875add77"
+    },
+    {
+      "language": "en",
+      "variant": "confirmed",
+      "input": {
+        "city": "okinawa",
+        "days": 7,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0,
+        "start": "2027-04-05",
+        "end": "2027-04-11"
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "okinawa",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "0db9f16244cc99ca7681f74a06272f9971f83343111d2f425242465ff6ca2c86",
+      "html": "24b489ecda6eea9e274db0eee9e4b5a6c7587b0624816a17ab26323691e7b257"
+    },
+    {
+      "language": "en",
+      "variant": "estimated",
+      "input": {
+        "city": "okinawa",
+        "days": 7,
+        "travelers": 2,
+        "flightMode": "estimate",
+        "flight": 123456,
+        "country": "russia",
+        "origin": "moscow",
+        "extra": null
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "okinawa",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "a181af471f82b978b95c60de94def995acc9e644e6d5a6703d5406a5cd21446e",
+      "html": "121b305becade11af39d1ebf1e3b00fc5bf3c87c17f22b727441fd9d25423ee2"
+    },
+    {
+      "language": "en",
+      "variant": "unknown-duration",
+      "input": {
+        "city": "okinawa",
+        "days": null,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "okinawa",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "7652c758b8e2b0547979390e487cc846178d2a01390414ee8614f3b69ef4a9ee",
+      "html": "3921fa1efbef743f92d3f4260d879aae931df8ddfdb98afbe91f8fc91a2f29ce"
+    },
+    {
+      "language": "en",
+      "variant": "invalid-dates",
+      "input": {
+        "city": "okinawa",
+        "days": 7,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0,
+        "start": "2027-04-05",
+        "end": "2027-04-01"
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "okinawa",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "17e17c8e66fc4ac19fbe4e7f98aaf04da15ce10992e7f4bcc72b336523dc2253",
+      "html": "66c18c697ad967e5825561a7a0f310848ca5d4c5a8efe27481fed80d875add77"
+    },
+    {
+      "language": "en",
+      "variant": "confirmed",
+      "input": {
+        "city": "nara",
+        "days": 7,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0,
+        "start": "2027-04-05",
+        "end": "2027-04-11"
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "nara",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "1d91702dd8b2686ae674ffd08b9f69e685c4eb2ce6ed8181d44df082e071c65a",
+      "html": "0ab8b9cbc3f1ade94a5ce178a6dfa65569cbed5a241a67a2751968ec205b6586"
+    },
+    {
+      "language": "en",
+      "variant": "estimated",
+      "input": {
+        "city": "nara",
+        "days": 7,
+        "travelers": 2,
+        "flightMode": "estimate",
+        "flight": 123456,
+        "country": "russia",
+        "origin": "moscow",
+        "extra": null
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "nara",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "4e5039d4d7d030272c7264e9e2e741ad146fb48cc0864ddc0747e17eeba8fe63",
+      "html": "a49621c9527a7877efddf4543451722250f01a0234779bf10afe397057e1cfc6"
+    },
+    {
+      "language": "en",
+      "variant": "unknown-duration",
+      "input": {
+        "city": "nara",
+        "days": null,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "nara",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "ebdec89d9bc66b03db99d4a7faf37973c56cedd8910d9928af4b85a2bfa8f7f0",
+      "html": "3921fa1efbef743f92d3f4260d879aae931df8ddfdb98afbe91f8fc91a2f29ce"
+    },
+    {
+      "language": "en",
+      "variant": "invalid-dates",
+      "input": {
+        "city": "nara",
+        "days": 7,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0,
+        "start": "2027-04-05",
+        "end": "2027-04-01"
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "nara",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "6fd3b533d18a9d8b93d2dd2788ce5b3f2664e086bec1bbdbe8629b6ebf70fbeb",
+      "html": "62d8b98245f7095213c56726afe3f6450e9d97065acb5a7307e69209dd221de3"
+    },
+    {
+      "language": "en",
+      "variant": "confirmed",
+      "input": {
+        "city": "kanazawa",
+        "days": 7,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0,
+        "start": "2027-04-05",
+        "end": "2027-04-11"
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "kanazawa",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "2b59808432d8c401cfc68ef9ef113b018244e230ce99f2f82ea29c9370030d5a",
+      "html": "0ab8b9cbc3f1ade94a5ce178a6dfa65569cbed5a241a67a2751968ec205b6586"
+    },
+    {
+      "language": "en",
+      "variant": "estimated",
+      "input": {
+        "city": "kanazawa",
+        "days": 7,
+        "travelers": 2,
+        "flightMode": "estimate",
+        "flight": 123456,
+        "country": "russia",
+        "origin": "moscow",
+        "extra": null
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "kanazawa",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "41fb18ff1a0437c96aedba2d0a99fdc57bcccd24dbce49f163507f45b446312c",
+      "html": "1dcb4b070caef19e4f9ba40536e03841a06fb2901a145b78cc14d2598f42fdb3"
+    },
+    {
+      "language": "en",
+      "variant": "unknown-duration",
+      "input": {
+        "city": "kanazawa",
+        "days": null,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "kanazawa",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "35d083385c4948abcd03259af22a0b8bf1429288d7d8451593189fd01e1f67c7",
+      "html": "3921fa1efbef743f92d3f4260d879aae931df8ddfdb98afbe91f8fc91a2f29ce"
+    },
+    {
+      "language": "en",
+      "variant": "invalid-dates",
+      "input": {
+        "city": "kanazawa",
+        "days": 7,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0,
+        "start": "2027-04-05",
+        "end": "2027-04-01"
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "kanazawa",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "e256a0b717eef990de1dcff09359cd1426ee629aaec3f6203146f40d1291b21b",
+      "html": "62d8b98245f7095213c56726afe3f6450e9d97065acb5a7307e69209dd221de3"
+    },
+    {
+      "language": "en",
+      "variant": "confirmed",
+      "input": {
+        "city": "hiroshima",
+        "days": 7,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0,
+        "start": "2027-04-05",
+        "end": "2027-04-11"
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "hiroshima",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "7caab04f7dc21c97b5957ddf636bdc0e498f95382933b4c003de6b5369a4cf66",
+      "html": "75c26d8407d1d2b989fbc9df7f9a4a3eb0567de68d805d7ab34997731f864d72"
+    },
+    {
+      "language": "en",
+      "variant": "estimated",
+      "input": {
+        "city": "hiroshima",
+        "days": 7,
+        "travelers": 2,
+        "flightMode": "estimate",
+        "flight": 123456,
+        "country": "russia",
+        "origin": "moscow",
+        "extra": null
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "hiroshima",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "fffa0462d080709878bf83453a5b1ac5857baf39205d66bf3bfb99e6a77a4c57",
+      "html": "0d416786dec554d95e62393bfb9163e983110ad24ecc16bbf907d4a4b6b048cb"
+    },
+    {
+      "language": "en",
+      "variant": "unknown-duration",
+      "input": {
+        "city": "hiroshima",
+        "days": null,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "hiroshima",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "0550de3ed5ddfebc6f0527c6900dba353cb75555469ca5727a5c3b88d07a7c0c",
+      "html": "3921fa1efbef743f92d3f4260d879aae931df8ddfdb98afbe91f8fc91a2f29ce"
+    },
+    {
+      "language": "en",
+      "variant": "invalid-dates",
+      "input": {
+        "city": "hiroshima",
+        "days": 7,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0,
+        "start": "2027-04-05",
+        "end": "2027-04-01"
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "hiroshima",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "5deb45319c273295f64336412df764ae646c694febdca885625ba36da75ef1cf",
+      "html": "62d8b98245f7095213c56726afe3f6450e9d97065acb5a7307e69209dd221de3"
+    },
+    {
+      "language": "en",
+      "variant": "confirmed",
+      "input": {
+        "city": "hakone",
+        "days": 7,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0,
+        "start": "2027-04-05",
+        "end": "2027-04-11"
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "hakone",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "125ec3d6c75a676b5e31ca37f5ac4bec34805c7d400aafd8248a6a0e992259f1",
+      "html": "446c2eecd804912b7a31aa0e14ad510f28833ebd55e9d804546b2320217ee1c5"
+    },
+    {
+      "language": "en",
+      "variant": "estimated",
+      "input": {
+        "city": "hakone",
+        "days": 7,
+        "travelers": 2,
+        "flightMode": "estimate",
+        "flight": 123456,
+        "country": "russia",
+        "origin": "moscow",
+        "extra": null
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "hakone",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "0e33139874e357bc88f12b5fcf185230b8e0d0257dc6e85963200691831ee0cb",
+      "html": "01a9db87c672179acf85dcfb91eda20c32732b1c508691883d95052831cfc678"
+    },
+    {
+      "language": "en",
+      "variant": "unknown-duration",
+      "input": {
+        "city": "hakone",
+        "days": null,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "hakone",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "74b7c522d450a770af88c21b5911cd8bfb07cf1faa2417b0860ee11aaea94353",
+      "html": "3921fa1efbef743f92d3f4260d879aae931df8ddfdb98afbe91f8fc91a2f29ce"
+    },
+    {
+      "language": "en",
+      "variant": "invalid-dates",
+      "input": {
+        "city": "hakone",
+        "days": 7,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0,
+        "start": "2027-04-05",
+        "end": "2027-04-01"
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "hakone",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "44ce8577686842301d5314859f5e2d90500e1b46c70afa9051fbd8bf63f833a6",
+      "html": "62d8b98245f7095213c56726afe3f6450e9d97065acb5a7307e69209dd221de3"
+    },
+    {
+      "language": "en",
+      "variant": "confirmed",
+      "input": {
+        "city": "nagoya",
+        "days": 7,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0,
+        "start": "2027-04-05",
+        "end": "2027-04-11"
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "nagoya",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "0ba40d649e5fe98f8ac48b6a2fe5fa57b8a27a862a7341129992d16f1020bb33",
+      "html": "75c26d8407d1d2b989fbc9df7f9a4a3eb0567de68d805d7ab34997731f864d72"
+    },
+    {
+      "language": "en",
+      "variant": "estimated",
+      "input": {
+        "city": "nagoya",
+        "days": 7,
+        "travelers": 2,
+        "flightMode": "estimate",
+        "flight": 123456,
+        "country": "russia",
+        "origin": "moscow",
+        "extra": null
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "nagoya",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "9173bba5331e3a3d078d6cbe546d629f66fa1c1f031a3fcf2300521186982ed4",
+      "html": "972a142903270da4b462bf8367d862374c570ec3a79df267abff4fe525fd481c"
+    },
+    {
+      "language": "en",
+      "variant": "unknown-duration",
+      "input": {
+        "city": "nagoya",
+        "days": null,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "nagoya",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "49737cd29cf983f02eb17890a237acf53704a6ba3c048ac7002ea46f32dff3bd",
+      "html": "3921fa1efbef743f92d3f4260d879aae931df8ddfdb98afbe91f8fc91a2f29ce"
+    },
+    {
+      "language": "en",
+      "variant": "invalid-dates",
+      "input": {
+        "city": "nagoya",
+        "days": 7,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0,
+        "start": "2027-04-05",
+        "end": "2027-04-01"
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "nagoya",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "69f5b5c153d73fa78ad3be2818c2b8dfb46e07a61f60aeae57f534976497baca",
+      "html": "62d8b98245f7095213c56726afe3f6450e9d97065acb5a7307e69209dd221de3"
+    },
+    {
+      "language": "en",
+      "variant": "confirmed",
+      "input": {
+        "city": "sendai",
+        "days": 7,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0,
+        "start": "2027-04-05",
+        "end": "2027-04-11"
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "sendai",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "761ed6cf2ff434efdb5947fcd988b4fb908e2825366e87e4ec61bf0e9d0c74dc",
+      "html": "70f443aa72b120f25d3b555470d98b1f5e4534b2412a18e566dd1f5fcc128397"
+    },
+    {
+      "language": "en",
+      "variant": "estimated",
+      "input": {
+        "city": "sendai",
+        "days": 7,
+        "travelers": 2,
+        "flightMode": "estimate",
+        "flight": 123456,
+        "country": "russia",
+        "origin": "moscow",
+        "extra": null
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "sendai",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "46e55f67f629bf89fca22d06e0c65bb33ed4d608281964bca22c60716ba83c15",
+      "html": "ece1e407352cddbfc00bda2944c64bb772367d95665b2a031b466330765d5312"
+    },
+    {
+      "language": "en",
+      "variant": "unknown-duration",
+      "input": {
+        "city": "sendai",
+        "days": null,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "sendai",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "91d828e34de562dcc4ab1f827cd2f9f5345ba895b1ffed5260ae5d0b9eac8a0c",
+      "html": "3921fa1efbef743f92d3f4260d879aae931df8ddfdb98afbe91f8fc91a2f29ce"
+    },
+    {
+      "language": "en",
+      "variant": "invalid-dates",
+      "input": {
+        "city": "sendai",
+        "days": 7,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0,
+        "start": "2027-04-05",
+        "end": "2027-04-01"
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "sendai",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "72bd46910784988605e24e5cddcd4b6996370e4e18dfc72121f330d3be3c3289",
+      "html": "62d8b98245f7095213c56726afe3f6450e9d97065acb5a7307e69209dd221de3"
+    },
+    {
+      "language": "en",
+      "variant": "confirmed",
+      "input": {
+        "city": "kagoshima",
+        "days": 7,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0,
+        "start": "2027-04-05",
+        "end": "2027-04-11"
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "kagoshima",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "896b3de2aeb9f26130bcc0de756b56c9304c12bfe81f95f4c612b68eaca8d51d",
+      "html": "5ce9f36eec88cb1c4ddc53d80c8ea8ff1c8dae854c1008a1dcd59bf4d2d6f0e0"
+    },
+    {
+      "language": "en",
+      "variant": "estimated",
+      "input": {
+        "city": "kagoshima",
+        "days": 7,
+        "travelers": 2,
+        "flightMode": "estimate",
+        "flight": 123456,
+        "country": "russia",
+        "origin": "moscow",
+        "extra": null
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "kagoshima",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "732e638e9d274cae5cd0008882012d69ed16693554a152180b9891400a0dcaa5",
+      "html": "fabe2284ca5c76593f1327e6c350770c2bd295e6715ef2934a2ef31e51436a42"
+    },
+    {
+      "language": "en",
+      "variant": "unknown-duration",
+      "input": {
+        "city": "kagoshima",
+        "days": null,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "kagoshima",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "7d2a1002d6cba471e83c1f931b6803070feb11ccbc89abb4057e6b9827454e90",
+      "html": "3921fa1efbef743f92d3f4260d879aae931df8ddfdb98afbe91f8fc91a2f29ce"
+    },
+    {
+      "language": "en",
+      "variant": "invalid-dates",
+      "input": {
+        "city": "kagoshima",
+        "days": 7,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0,
+        "start": "2027-04-05",
+        "end": "2027-04-01"
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "kagoshima",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "9804d1b43c7037b71bdb83f5b5d19684e6daf3ae546477f57b9f3a9ed4666c91",
+      "html": "62d8b98245f7095213c56726afe3f6450e9d97065acb5a7307e69209dd221de3"
+    },
+    {
+      "language": "en",
+      "variant": "confirmed",
+      "input": {
+        "city": "kumamoto",
+        "days": 7,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0,
+        "start": "2027-04-05",
+        "end": "2027-04-11"
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "kumamoto",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "08180c7c7c6d8a9558bf6e4462b18b050884c69422155a55fc2a2662d1e387b7",
+      "html": "3356107a49bffdb5b3ff4a4e45e412e3f38ff072b112b47f09ad35047b19e5a0"
+    },
+    {
+      "language": "en",
+      "variant": "estimated",
+      "input": {
+        "city": "kumamoto",
+        "days": 7,
+        "travelers": 2,
+        "flightMode": "estimate",
+        "flight": 123456,
+        "country": "russia",
+        "origin": "moscow",
+        "extra": null
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "kumamoto",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "2bb66d4976b57762014ac629aa6b3d0b884d6f7736e2416bc6c8068ff3ee06d9",
+      "html": "0c4572ca4c74d577d1ea5ba8b946070f03914bb4fd37ddb0b8985048ab49a06d"
+    },
+    {
+      "language": "en",
+      "variant": "unknown-duration",
+      "input": {
+        "city": "kumamoto",
+        "days": null,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "kumamoto",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "7df04e347b6c61687fad9d000b15318580b3648b84bf675e109cdbbe655613f6",
+      "html": "3921fa1efbef743f92d3f4260d879aae931df8ddfdb98afbe91f8fc91a2f29ce"
+    },
+    {
+      "language": "en",
+      "variant": "invalid-dates",
+      "input": {
+        "city": "kumamoto",
+        "days": 7,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0,
+        "start": "2027-04-05",
+        "end": "2027-04-01"
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "kumamoto",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "29ba2e3c693381e9a584c5d749859b3f223262189c225f03f201834899a07fea",
+      "html": "62d8b98245f7095213c56726afe3f6450e9d97065acb5a7307e69209dd221de3"
+    },
+    {
+      "language": "en",
+      "variant": "confirmed",
+      "input": {
+        "city": "matsuyama",
+        "days": 7,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0,
+        "start": "2027-04-05",
+        "end": "2027-04-11"
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "matsuyama",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "a3b739189216fe4feb465be9c55097bebc0c71508c240e195478ab4f67b08e3a",
+      "html": "3356107a49bffdb5b3ff4a4e45e412e3f38ff072b112b47f09ad35047b19e5a0"
+    },
+    {
+      "language": "en",
+      "variant": "estimated",
+      "input": {
+        "city": "matsuyama",
+        "days": 7,
+        "travelers": 2,
+        "flightMode": "estimate",
+        "flight": 123456,
+        "country": "russia",
+        "origin": "moscow",
+        "extra": null
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "matsuyama",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "d8be3aa411d8641057fb67da35ac24b59e3b74baa1a440941f98ebaab5be0b34",
+      "html": "e5b049a6ddc5431481b38a93f4b18f27b0fd01c19109d7578243d3eeaa985187"
+    },
+    {
+      "language": "en",
+      "variant": "unknown-duration",
+      "input": {
+        "city": "matsuyama",
+        "days": null,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "matsuyama",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "57fe52f74fa7388341554467ef4194a2dca4dd881fb72e351972ca6be2354f4e",
+      "html": "3921fa1efbef743f92d3f4260d879aae931df8ddfdb98afbe91f8fc91a2f29ce"
+    },
+    {
+      "language": "en",
+      "variant": "invalid-dates",
+      "input": {
+        "city": "matsuyama",
+        "days": 7,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0,
+        "start": "2027-04-05",
+        "end": "2027-04-01"
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "matsuyama",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "61bab5437673ac8a826275b1dd602a3d3c20c49b3391f0da2dcb43c9042620cc",
+      "html": "62d8b98245f7095213c56726afe3f6450e9d97065acb5a7307e69209dd221de3"
+    },
+    {
+      "language": "en",
+      "variant": "confirmed",
+      "input": {
+        "city": "ishigaki",
+        "days": 7,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0,
+        "start": "2027-04-05",
+        "end": "2027-04-11"
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "ishigaki",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "9e4739ebf9926223f835cd204bf6d04a96b88027c025ca0c7ce6c78a82fab7d7",
+      "html": "4c2aacad64f9480a22c6fef92a207cfe8444b8790daf0ae75a87d1cae12b418e"
+    },
+    {
+      "language": "en",
+      "variant": "estimated",
+      "input": {
+        "city": "ishigaki",
+        "days": 7,
+        "travelers": 2,
+        "flightMode": "estimate",
+        "flight": 123456,
+        "country": "russia",
+        "origin": "moscow",
+        "extra": null
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "ishigaki",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "8b79693ac47a646f93cb86d29df847d1a4d986cf211910ac62e50b6c14e77508",
+      "html": "1d976dfcc4174c538bc0454b2ffd9a235549bc83e6224150eb1aaaf74458e4b3"
+    },
+    {
+      "language": "en",
+      "variant": "unknown-duration",
+      "input": {
+        "city": "ishigaki",
+        "days": null,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "ishigaki",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "625492a65b5610fa501b8fe3d6159165776b9d0041d5d59c45f9acc9e9005cfa",
+      "html": "3921fa1efbef743f92d3f4260d879aae931df8ddfdb98afbe91f8fc91a2f29ce"
+    },
+    {
+      "language": "en",
+      "variant": "invalid-dates",
+      "input": {
+        "city": "ishigaki",
+        "days": 7,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0,
+        "start": "2027-04-05",
+        "end": "2027-04-01"
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "ishigaki",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "669cfd9b8863db99d6ce3b9952971dbe4a9faa761f5232e204792a026e6e01f6",
+      "html": "62d8b98245f7095213c56726afe3f6450e9d97065acb5a7307e69209dd221de3"
+    },
+    {
+      "language": "jp",
+      "variant": "confirmed",
+      "input": {
+        "city": "tokyo",
+        "days": 7,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0,
+        "start": "2027-04-05",
+        "end": "2027-04-11"
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "tokyo",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "4a9315614a4b3fa9bac49baa09403fe6391a1fde90003d14a34449efa5462a73",
+      "html": "937668102afd786b065184399674075b7e6806232a26f544597e46eb4d3fa539"
+    },
+    {
+      "language": "jp",
+      "variant": "estimated",
+      "input": {
+        "city": "tokyo",
+        "days": 7,
+        "travelers": 2,
+        "flightMode": "estimate",
+        "flight": 123456,
+        "country": "russia",
+        "origin": "moscow",
+        "extra": null
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "tokyo",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "8e4f8e396f0f37deeeec885ffe6bd8ff71edf29f0611c31f640d07eef64449f8",
+      "html": "5d1612e364566497586cd6ae9e9c9c71db704c954c1d3bae0d0e98d7e2d57320"
+    },
+    {
+      "language": "jp",
+      "variant": "unknown-duration",
+      "input": {
+        "city": "tokyo",
+        "days": null,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "tokyo",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "2c1950c5eb3ed5ac4966114f99577342cd191af8fed797179476bd373f39731b",
+      "html": "b6802622bfad70cd4dcf5a2ea8b446aa9ef5a3861bc6ec6443853029b71d9c41"
+    },
+    {
+      "language": "jp",
+      "variant": "invalid-dates",
+      "input": {
+        "city": "tokyo",
+        "days": 7,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0,
+        "start": "2027-04-05",
+        "end": "2027-04-01"
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "tokyo",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "908338e91eb57a0526041d94decbd63ef5d57e22f09cd3b1d38c795f493bcafd",
+      "html": "9742181d509a0e3d28355294c9fad3656c026414144e2f082593126bd1510ca3"
+    },
+    {
+      "language": "jp",
+      "variant": "confirmed",
+      "input": {
+        "city": "kyoto",
+        "days": 7,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0,
+        "start": "2027-04-05",
+        "end": "2027-04-11"
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "kyoto",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "8acb8d7177df4378f726232a4b2fbf80482ff4f69d371f0db07418217e736eb7",
+      "html": "eab1b853b84c0db1e8a83821e8f90b1dc80147935d25a7559ac24b1d8d08fa09"
+    },
+    {
+      "language": "jp",
+      "variant": "estimated",
+      "input": {
+        "city": "kyoto",
+        "days": 7,
+        "travelers": 2,
+        "flightMode": "estimate",
+        "flight": 123456,
+        "country": "russia",
+        "origin": "moscow",
+        "extra": null
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "kyoto",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "e6cfe72f5de2a226247c90a6f0ba33a3b00d8b3b472568a13491d294d5bb43cb",
+      "html": "e7775fa5ecc0d28c3b7a05433bc174275d4a2c0fc130274b71f428333f0417eb"
+    },
+    {
+      "language": "jp",
+      "variant": "unknown-duration",
+      "input": {
+        "city": "kyoto",
+        "days": null,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "kyoto",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "c79022ab72a8e64ec53622a70cf7359fec08b12dd2058d3f4e988000201faf3c",
+      "html": "b6802622bfad70cd4dcf5a2ea8b446aa9ef5a3861bc6ec6443853029b71d9c41"
+    },
+    {
+      "language": "jp",
+      "variant": "invalid-dates",
+      "input": {
+        "city": "kyoto",
+        "days": 7,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0,
+        "start": "2027-04-05",
+        "end": "2027-04-01"
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "kyoto",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "1880a8049bda24e6430f8ae0d00d84dc0c9cbbffe4fcd31818c1ee686045637a",
+      "html": "9742181d509a0e3d28355294c9fad3656c026414144e2f082593126bd1510ca3"
+    },
+    {
+      "language": "jp",
+      "variant": "confirmed",
+      "input": {
+        "city": "osaka",
+        "days": 7,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0,
+        "start": "2027-04-05",
+        "end": "2027-04-11"
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "osaka",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "6ebd396727aae083e65a051ae99af4e0e016a718c7db6d5559e345d23f04fb79",
+      "html": "eab1b853b84c0db1e8a83821e8f90b1dc80147935d25a7559ac24b1d8d08fa09"
+    },
+    {
+      "language": "jp",
+      "variant": "estimated",
+      "input": {
+        "city": "osaka",
+        "days": 7,
+        "travelers": 2,
+        "flightMode": "estimate",
+        "flight": 123456,
+        "country": "russia",
+        "origin": "moscow",
+        "extra": null
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "osaka",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "5b4dffcfd67aa03ddcc3020f652ec86a33b48fb5f6edec62fdb8f26f1ded514b",
+      "html": "e7775fa5ecc0d28c3b7a05433bc174275d4a2c0fc130274b71f428333f0417eb"
+    },
+    {
+      "language": "jp",
+      "variant": "unknown-duration",
+      "input": {
+        "city": "osaka",
+        "days": null,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "osaka",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "860ecce7d1a243e16743492309547193da131c54fd3194a2dcb0601207bf9c01",
+      "html": "b6802622bfad70cd4dcf5a2ea8b446aa9ef5a3861bc6ec6443853029b71d9c41"
+    },
+    {
+      "language": "jp",
+      "variant": "invalid-dates",
+      "input": {
+        "city": "osaka",
+        "days": 7,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0,
+        "start": "2027-04-05",
+        "end": "2027-04-01"
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "osaka",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "2775fb171129f645e818116e179dd713beab2fef501534a9b04b9aba5e48cbc2",
+      "html": "9742181d509a0e3d28355294c9fad3656c026414144e2f082593126bd1510ca3"
+    },
+    {
+      "language": "jp",
+      "variant": "confirmed",
+      "input": {
+        "city": "fukuoka",
+        "days": 7,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0,
+        "start": "2027-04-05",
+        "end": "2027-04-11"
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "fukuoka",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "4e25fec335cc84ef4ee6b66ead48701626771194a32186272ff077779815dc88",
+      "html": "d658663e8c5dda7940489e6b8828d60551b70eea8e9bf7f79e7a6ca493289de9"
+    },
+    {
+      "language": "jp",
+      "variant": "estimated",
+      "input": {
+        "city": "fukuoka",
+        "days": 7,
+        "travelers": 2,
+        "flightMode": "estimate",
+        "flight": 123456,
+        "country": "russia",
+        "origin": "moscow",
+        "extra": null
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "fukuoka",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "9cc901c7d0eca874264e9dd1dcb8053a69df3767179a1b0d7061dcbd3c30a54d",
+      "html": "2f5ed1e47c20e382ab290ac997fadb6f21cad26c01fbe9074379ad297930aef6"
+    },
+    {
+      "language": "jp",
+      "variant": "unknown-duration",
+      "input": {
+        "city": "fukuoka",
+        "days": null,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "fukuoka",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "33990ab084e462b6615a665bfe8f1f31cd4be5893ebff41217fe9bbce2dc5955",
+      "html": "b6802622bfad70cd4dcf5a2ea8b446aa9ef5a3861bc6ec6443853029b71d9c41"
+    },
+    {
+      "language": "jp",
+      "variant": "invalid-dates",
+      "input": {
+        "city": "fukuoka",
+        "days": 7,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0,
+        "start": "2027-04-05",
+        "end": "2027-04-01"
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "fukuoka",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "29ed7e6a1c0ad522032e3a82b89c86eb09d4373ddab79eab3d9e978daf47a0e3",
+      "html": "9742181d509a0e3d28355294c9fad3656c026414144e2f082593126bd1510ca3"
+    },
+    {
+      "language": "jp",
+      "variant": "confirmed",
+      "input": {
+        "city": "sapporo",
+        "days": 7,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0,
+        "start": "2027-04-05",
+        "end": "2027-04-11"
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "sapporo",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "8add002434560c4eb3347057e1cc8f8da3ad3ca5f0e035fd2f0055a0afa004de",
+      "html": "fcab0fbeec478d28bc3f2f5eaa54cb0780be86db565e5200997e61cb535e8a9a"
+    },
+    {
+      "language": "jp",
+      "variant": "estimated",
+      "input": {
+        "city": "sapporo",
+        "days": 7,
+        "travelers": 2,
+        "flightMode": "estimate",
+        "flight": 123456,
+        "country": "russia",
+        "origin": "moscow",
+        "extra": null
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "sapporo",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "746853d5ddf4032e3a39b2ae694f7ff398fef108b15b1e4a369704fbd93339c8",
+      "html": "385781a4cc787cba106674293bea7ed01fcf1abe9facace2cb9df3f92f1ed1ee"
+    },
+    {
+      "language": "jp",
+      "variant": "unknown-duration",
+      "input": {
+        "city": "sapporo",
+        "days": null,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "sapporo",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "18c39bc29bf4f058734741272a1e124b33edd84881a30e99e870129d8707aa4c",
+      "html": "b6802622bfad70cd4dcf5a2ea8b446aa9ef5a3861bc6ec6443853029b71d9c41"
+    },
+    {
+      "language": "jp",
+      "variant": "invalid-dates",
+      "input": {
+        "city": "sapporo",
+        "days": 7,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0,
+        "start": "2027-04-05",
+        "end": "2027-04-01"
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "sapporo",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "aa5f6a1fe1b2aa50e387210cba6ed6824d86319165cf58d84ebb55c398da4fb6",
+      "html": "29df11bc4359ca84848e1c0b40be42a5a8b35ce3b57b0e9681982f9e995a9181"
+    },
+    {
+      "language": "jp",
+      "variant": "confirmed",
+      "input": {
+        "city": "okinawa",
+        "days": 7,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0,
+        "start": "2027-04-05",
+        "end": "2027-04-11"
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "okinawa",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "0db9f16244cc99ca7681f74a06272f9971f83343111d2f425242465ff6ca2c86",
+      "html": "ff80514b04f186e5e5cba58f8d4373b54f7371a2892cf9117e07f58a659d1f50"
+    },
+    {
+      "language": "jp",
+      "variant": "estimated",
+      "input": {
+        "city": "okinawa",
+        "days": 7,
+        "travelers": 2,
+        "flightMode": "estimate",
+        "flight": 123456,
+        "country": "russia",
+        "origin": "moscow",
+        "extra": null
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "okinawa",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "a181af471f82b978b95c60de94def995acc9e644e6d5a6703d5406a5cd21446e",
+      "html": "c57039297d00a668ff34daf43a9e3fd7ccd7c5d4c5cf56a2d07d0c635083fdfa"
+    },
+    {
+      "language": "jp",
+      "variant": "unknown-duration",
+      "input": {
+        "city": "okinawa",
+        "days": null,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "okinawa",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "7652c758b8e2b0547979390e487cc846178d2a01390414ee8614f3b69ef4a9ee",
+      "html": "b6802622bfad70cd4dcf5a2ea8b446aa9ef5a3861bc6ec6443853029b71d9c41"
+    },
+    {
+      "language": "jp",
+      "variant": "invalid-dates",
+      "input": {
+        "city": "okinawa",
+        "days": 7,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0,
+        "start": "2027-04-05",
+        "end": "2027-04-01"
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "okinawa",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "17e17c8e66fc4ac19fbe4e7f98aaf04da15ce10992e7f4bcc72b336523dc2253",
+      "html": "29df11bc4359ca84848e1c0b40be42a5a8b35ce3b57b0e9681982f9e995a9181"
+    },
+    {
+      "language": "jp",
+      "variant": "confirmed",
+      "input": {
+        "city": "nara",
+        "days": 7,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0,
+        "start": "2027-04-05",
+        "end": "2027-04-11"
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "nara",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "1d91702dd8b2686ae674ffd08b9f69e685c4eb2ce6ed8181d44df082e071c65a",
+      "html": "eab1b853b84c0db1e8a83821e8f90b1dc80147935d25a7559ac24b1d8d08fa09"
+    },
+    {
+      "language": "jp",
+      "variant": "estimated",
+      "input": {
+        "city": "nara",
+        "days": 7,
+        "travelers": 2,
+        "flightMode": "estimate",
+        "flight": 123456,
+        "country": "russia",
+        "origin": "moscow",
+        "extra": null
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "nara",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "4e5039d4d7d030272c7264e9e2e741ad146fb48cc0864ddc0747e17eeba8fe63",
+      "html": "e7775fa5ecc0d28c3b7a05433bc174275d4a2c0fc130274b71f428333f0417eb"
+    },
+    {
+      "language": "jp",
+      "variant": "unknown-duration",
+      "input": {
+        "city": "nara",
+        "days": null,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "nara",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "ebdec89d9bc66b03db99d4a7faf37973c56cedd8910d9928af4b85a2bfa8f7f0",
+      "html": "b6802622bfad70cd4dcf5a2ea8b446aa9ef5a3861bc6ec6443853029b71d9c41"
+    },
+    {
+      "language": "jp",
+      "variant": "invalid-dates",
+      "input": {
+        "city": "nara",
+        "days": 7,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0,
+        "start": "2027-04-05",
+        "end": "2027-04-01"
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "nara",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "6fd3b533d18a9d8b93d2dd2788ce5b3f2664e086bec1bbdbe8629b6ebf70fbeb",
+      "html": "9742181d509a0e3d28355294c9fad3656c026414144e2f082593126bd1510ca3"
+    },
+    {
+      "language": "jp",
+      "variant": "confirmed",
+      "input": {
+        "city": "kanazawa",
+        "days": 7,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0,
+        "start": "2027-04-05",
+        "end": "2027-04-11"
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "kanazawa",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "2b59808432d8c401cfc68ef9ef113b018244e230ce99f2f82ea29c9370030d5a",
+      "html": "eab1b853b84c0db1e8a83821e8f90b1dc80147935d25a7559ac24b1d8d08fa09"
+    },
+    {
+      "language": "jp",
+      "variant": "estimated",
+      "input": {
+        "city": "kanazawa",
+        "days": 7,
+        "travelers": 2,
+        "flightMode": "estimate",
+        "flight": 123456,
+        "country": "russia",
+        "origin": "moscow",
+        "extra": null
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "kanazawa",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "41fb18ff1a0437c96aedba2d0a99fdc57bcccd24dbce49f163507f45b446312c",
+      "html": "39be8bc827972c8d7b29b9a1744acb8ae5fe949f41522df44b063b6a26dce33b"
+    },
+    {
+      "language": "jp",
+      "variant": "unknown-duration",
+      "input": {
+        "city": "kanazawa",
+        "days": null,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "kanazawa",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "35d083385c4948abcd03259af22a0b8bf1429288d7d8451593189fd01e1f67c7",
+      "html": "b6802622bfad70cd4dcf5a2ea8b446aa9ef5a3861bc6ec6443853029b71d9c41"
+    },
+    {
+      "language": "jp",
+      "variant": "invalid-dates",
+      "input": {
+        "city": "kanazawa",
+        "days": 7,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0,
+        "start": "2027-04-05",
+        "end": "2027-04-01"
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "kanazawa",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "e256a0b717eef990de1dcff09359cd1426ee629aaec3f6203146f40d1291b21b",
+      "html": "9742181d509a0e3d28355294c9fad3656c026414144e2f082593126bd1510ca3"
+    },
+    {
+      "language": "jp",
+      "variant": "confirmed",
+      "input": {
+        "city": "hiroshima",
+        "days": 7,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0,
+        "start": "2027-04-05",
+        "end": "2027-04-11"
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "hiroshima",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "7caab04f7dc21c97b5957ddf636bdc0e498f95382933b4c003de6b5369a4cf66",
+      "html": "f88bbf11aaf852763a66838aaa4eacd4aca7115098bc47fc5dce886a6dca1028"
+    },
+    {
+      "language": "jp",
+      "variant": "estimated",
+      "input": {
+        "city": "hiroshima",
+        "days": 7,
+        "travelers": 2,
+        "flightMode": "estimate",
+        "flight": 123456,
+        "country": "russia",
+        "origin": "moscow",
+        "extra": null
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "hiroshima",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "fffa0462d080709878bf83453a5b1ac5857baf39205d66bf3bfb99e6a77a4c57",
+      "html": "a04d86b23c6a8ff29fee9d6e994cc36cbcd9b2396e43dca5153680e0eb9998c5"
+    },
+    {
+      "language": "jp",
+      "variant": "unknown-duration",
+      "input": {
+        "city": "hiroshima",
+        "days": null,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "hiroshima",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "0550de3ed5ddfebc6f0527c6900dba353cb75555469ca5727a5c3b88d07a7c0c",
+      "html": "b6802622bfad70cd4dcf5a2ea8b446aa9ef5a3861bc6ec6443853029b71d9c41"
+    },
+    {
+      "language": "jp",
+      "variant": "invalid-dates",
+      "input": {
+        "city": "hiroshima",
+        "days": 7,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0,
+        "start": "2027-04-05",
+        "end": "2027-04-01"
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "hiroshima",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "5deb45319c273295f64336412df764ae646c694febdca885625ba36da75ef1cf",
+      "html": "9742181d509a0e3d28355294c9fad3656c026414144e2f082593126bd1510ca3"
+    },
+    {
+      "language": "jp",
+      "variant": "confirmed",
+      "input": {
+        "city": "hakone",
+        "days": 7,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0,
+        "start": "2027-04-05",
+        "end": "2027-04-11"
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "hakone",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "125ec3d6c75a676b5e31ca37f5ac4bec34805c7d400aafd8248a6a0e992259f1",
+      "html": "937668102afd786b065184399674075b7e6806232a26f544597e46eb4d3fa539"
+    },
+    {
+      "language": "jp",
+      "variant": "estimated",
+      "input": {
+        "city": "hakone",
+        "days": 7,
+        "travelers": 2,
+        "flightMode": "estimate",
+        "flight": 123456,
+        "country": "russia",
+        "origin": "moscow",
+        "extra": null
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "hakone",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "0e33139874e357bc88f12b5fcf185230b8e0d0257dc6e85963200691831ee0cb",
+      "html": "5d1612e364566497586cd6ae9e9c9c71db704c954c1d3bae0d0e98d7e2d57320"
+    },
+    {
+      "language": "jp",
+      "variant": "unknown-duration",
+      "input": {
+        "city": "hakone",
+        "days": null,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "hakone",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "74b7c522d450a770af88c21b5911cd8bfb07cf1faa2417b0860ee11aaea94353",
+      "html": "b6802622bfad70cd4dcf5a2ea8b446aa9ef5a3861bc6ec6443853029b71d9c41"
+    },
+    {
+      "language": "jp",
+      "variant": "invalid-dates",
+      "input": {
+        "city": "hakone",
+        "days": 7,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0,
+        "start": "2027-04-05",
+        "end": "2027-04-01"
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "hakone",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "44ce8577686842301d5314859f5e2d90500e1b46c70afa9051fbd8bf63f833a6",
+      "html": "9742181d509a0e3d28355294c9fad3656c026414144e2f082593126bd1510ca3"
+    },
+    {
+      "language": "jp",
+      "variant": "confirmed",
+      "input": {
+        "city": "nagoya",
+        "days": 7,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0,
+        "start": "2027-04-05",
+        "end": "2027-04-11"
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "nagoya",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "0ba40d649e5fe98f8ac48b6a2fe5fa57b8a27a862a7341129992d16f1020bb33",
+      "html": "f88bbf11aaf852763a66838aaa4eacd4aca7115098bc47fc5dce886a6dca1028"
+    },
+    {
+      "language": "jp",
+      "variant": "estimated",
+      "input": {
+        "city": "nagoya",
+        "days": 7,
+        "travelers": 2,
+        "flightMode": "estimate",
+        "flight": 123456,
+        "country": "russia",
+        "origin": "moscow",
+        "extra": null
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "nagoya",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "9173bba5331e3a3d078d6cbe546d629f66fa1c1f031a3fcf2300521186982ed4",
+      "html": "c50144053f4e90667a2b6b791ad0042f59240b83c032189745e65f3c8b826eac"
+    },
+    {
+      "language": "jp",
+      "variant": "unknown-duration",
+      "input": {
+        "city": "nagoya",
+        "days": null,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "nagoya",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "49737cd29cf983f02eb17890a237acf53704a6ba3c048ac7002ea46f32dff3bd",
+      "html": "b6802622bfad70cd4dcf5a2ea8b446aa9ef5a3861bc6ec6443853029b71d9c41"
+    },
+    {
+      "language": "jp",
+      "variant": "invalid-dates",
+      "input": {
+        "city": "nagoya",
+        "days": 7,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0,
+        "start": "2027-04-05",
+        "end": "2027-04-01"
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "nagoya",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "69f5b5c153d73fa78ad3be2818c2b8dfb46e07a61f60aeae57f534976497baca",
+      "html": "9742181d509a0e3d28355294c9fad3656c026414144e2f082593126bd1510ca3"
+    },
+    {
+      "language": "jp",
+      "variant": "confirmed",
+      "input": {
+        "city": "sendai",
+        "days": 7,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0,
+        "start": "2027-04-05",
+        "end": "2027-04-11"
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "sendai",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "761ed6cf2ff434efdb5947fcd988b4fb908e2825366e87e4ec61bf0e9d0c74dc",
+      "html": "00110710401b73b3ef923501042349da9931090082d4c0ea3902d801367d3a80"
+    },
+    {
+      "language": "jp",
+      "variant": "estimated",
+      "input": {
+        "city": "sendai",
+        "days": 7,
+        "travelers": 2,
+        "flightMode": "estimate",
+        "flight": 123456,
+        "country": "russia",
+        "origin": "moscow",
+        "extra": null
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "sendai",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "46e55f67f629bf89fca22d06e0c65bb33ed4d608281964bca22c60716ba83c15",
+      "html": "dae6ff6d7afd8c5e2338043a727ab17801c60fda33d86256c5331bbc72eb72c3"
+    },
+    {
+      "language": "jp",
+      "variant": "unknown-duration",
+      "input": {
+        "city": "sendai",
+        "days": null,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "sendai",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "91d828e34de562dcc4ab1f827cd2f9f5345ba895b1ffed5260ae5d0b9eac8a0c",
+      "html": "b6802622bfad70cd4dcf5a2ea8b446aa9ef5a3861bc6ec6443853029b71d9c41"
+    },
+    {
+      "language": "jp",
+      "variant": "invalid-dates",
+      "input": {
+        "city": "sendai",
+        "days": 7,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0,
+        "start": "2027-04-05",
+        "end": "2027-04-01"
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "sendai",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "72bd46910784988605e24e5cddcd4b6996370e4e18dfc72121f330d3be3c3289",
+      "html": "9742181d509a0e3d28355294c9fad3656c026414144e2f082593126bd1510ca3"
+    },
+    {
+      "language": "jp",
+      "variant": "confirmed",
+      "input": {
+        "city": "kagoshima",
+        "days": 7,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0,
+        "start": "2027-04-05",
+        "end": "2027-04-11"
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "kagoshima",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "896b3de2aeb9f26130bcc0de756b56c9304c12bfe81f95f4c612b68eaca8d51d",
+      "html": "8582907b8e403138bbb3e0398ea7edb6602bdd616db820df90a6abd14bfc9667"
+    },
+    {
+      "language": "jp",
+      "variant": "estimated",
+      "input": {
+        "city": "kagoshima",
+        "days": 7,
+        "travelers": 2,
+        "flightMode": "estimate",
+        "flight": 123456,
+        "country": "russia",
+        "origin": "moscow",
+        "extra": null
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "kagoshima",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "732e638e9d274cae5cd0008882012d69ed16693554a152180b9891400a0dcaa5",
+      "html": "ef617395b2cbae53e2379cd8650bfb609bda483dbbfacfa007728a8a954b0aaa"
+    },
+    {
+      "language": "jp",
+      "variant": "unknown-duration",
+      "input": {
+        "city": "kagoshima",
+        "days": null,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "kagoshima",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "7d2a1002d6cba471e83c1f931b6803070feb11ccbc89abb4057e6b9827454e90",
+      "html": "b6802622bfad70cd4dcf5a2ea8b446aa9ef5a3861bc6ec6443853029b71d9c41"
+    },
+    {
+      "language": "jp",
+      "variant": "invalid-dates",
+      "input": {
+        "city": "kagoshima",
+        "days": 7,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0,
+        "start": "2027-04-05",
+        "end": "2027-04-01"
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "kagoshima",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "9804d1b43c7037b71bdb83f5b5d19684e6daf3ae546477f57b9f3a9ed4666c91",
+      "html": "9742181d509a0e3d28355294c9fad3656c026414144e2f082593126bd1510ca3"
+    },
+    {
+      "language": "jp",
+      "variant": "confirmed",
+      "input": {
+        "city": "kumamoto",
+        "days": 7,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0,
+        "start": "2027-04-05",
+        "end": "2027-04-11"
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "kumamoto",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "08180c7c7c6d8a9558bf6e4462b18b050884c69422155a55fc2a2662d1e387b7",
+      "html": "d658663e8c5dda7940489e6b8828d60551b70eea8e9bf7f79e7a6ca493289de9"
+    },
+    {
+      "language": "jp",
+      "variant": "estimated",
+      "input": {
+        "city": "kumamoto",
+        "days": 7,
+        "travelers": 2,
+        "flightMode": "estimate",
+        "flight": 123456,
+        "country": "russia",
+        "origin": "moscow",
+        "extra": null
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "kumamoto",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "2bb66d4976b57762014ac629aa6b3d0b884d6f7736e2416bc6c8068ff3ee06d9",
+      "html": "00a81f7638c957028f49a46ad5719f67db45857a1022b921e3ea84e47d31bde9"
+    },
+    {
+      "language": "jp",
+      "variant": "unknown-duration",
+      "input": {
+        "city": "kumamoto",
+        "days": null,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "kumamoto",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "7df04e347b6c61687fad9d000b15318580b3648b84bf675e109cdbbe655613f6",
+      "html": "b6802622bfad70cd4dcf5a2ea8b446aa9ef5a3861bc6ec6443853029b71d9c41"
+    },
+    {
+      "language": "jp",
+      "variant": "invalid-dates",
+      "input": {
+        "city": "kumamoto",
+        "days": 7,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0,
+        "start": "2027-04-05",
+        "end": "2027-04-01"
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "kumamoto",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "29ba2e3c693381e9a584c5d749859b3f223262189c225f03f201834899a07fea",
+      "html": "9742181d509a0e3d28355294c9fad3656c026414144e2f082593126bd1510ca3"
+    },
+    {
+      "language": "jp",
+      "variant": "confirmed",
+      "input": {
+        "city": "matsuyama",
+        "days": 7,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0,
+        "start": "2027-04-05",
+        "end": "2027-04-11"
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "matsuyama",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "a3b739189216fe4feb465be9c55097bebc0c71508c240e195478ab4f67b08e3a",
+      "html": "d658663e8c5dda7940489e6b8828d60551b70eea8e9bf7f79e7a6ca493289de9"
+    },
+    {
+      "language": "jp",
+      "variant": "estimated",
+      "input": {
+        "city": "matsuyama",
+        "days": 7,
+        "travelers": 2,
+        "flightMode": "estimate",
+        "flight": 123456,
+        "country": "russia",
+        "origin": "moscow",
+        "extra": null
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "matsuyama",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "d8be3aa411d8641057fb67da35ac24b59e3b74baa1a440941f98ebaab5be0b34",
+      "html": "3ae1c9ac15ece618cc1e9f55b8934d0c7a9eb965f6f67cd3fa0b372cba68483d"
+    },
+    {
+      "language": "jp",
+      "variant": "unknown-duration",
+      "input": {
+        "city": "matsuyama",
+        "days": null,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "matsuyama",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "57fe52f74fa7388341554467ef4194a2dca4dd881fb72e351972ca6be2354f4e",
+      "html": "b6802622bfad70cd4dcf5a2ea8b446aa9ef5a3861bc6ec6443853029b71d9c41"
+    },
+    {
+      "language": "jp",
+      "variant": "invalid-dates",
+      "input": {
+        "city": "matsuyama",
+        "days": 7,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0,
+        "start": "2027-04-05",
+        "end": "2027-04-01"
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "matsuyama",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "61bab5437673ac8a826275b1dd602a3d3c20c49b3391f0da2dcb43c9042620cc",
+      "html": "9742181d509a0e3d28355294c9fad3656c026414144e2f082593126bd1510ca3"
+    },
+    {
+      "language": "jp",
+      "variant": "confirmed",
+      "input": {
+        "city": "ishigaki",
+        "days": 7,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0,
+        "start": "2027-04-05",
+        "end": "2027-04-11"
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "ishigaki",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "9e4739ebf9926223f835cd204bf6d04a96b88027c025ca0c7ce6c78a82fab7d7",
+      "html": "56d2e3eb404d0b95960c68e8829606e2ac4e76f3a87e15e285ae33b1f3bd8443"
+    },
+    {
+      "language": "jp",
+      "variant": "estimated",
+      "input": {
+        "city": "ishigaki",
+        "days": 7,
+        "travelers": 2,
+        "flightMode": "estimate",
+        "flight": 123456,
+        "country": "russia",
+        "origin": "moscow",
+        "extra": null
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "ishigaki",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "8b79693ac47a646f93cb86d29df847d1a4d986cf211910ac62e50b6c14e77508",
+      "html": "10dd02ab5710b094fe54de57e48c3dfb642dac500ddd2a71335238f792a00329"
+    },
+    {
+      "language": "jp",
+      "variant": "unknown-duration",
+      "input": {
+        "city": "ishigaki",
+        "days": null,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "ishigaki",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "625492a65b5610fa501b8fe3d6159165776b9d0041d5d59c45f9acc9e9005cfa",
+      "html": "b6802622bfad70cd4dcf5a2ea8b446aa9ef5a3861bc6ec6443853029b71d9c41"
+    },
+    {
+      "language": "jp",
+      "variant": "invalid-dates",
+      "input": {
+        "city": "ishigaki",
+        "days": 7,
+        "travelers": 1,
+        "flightMode": "manual",
+        "flight": 123456,
+        "country": "",
+        "origin": "",
+        "extra": 0,
+        "start": "2027-04-05",
+        "end": "2027-04-01"
+      },
+      "answers": {
+        "goal": "travel",
+        "city": "ishigaki",
+        "targetDate": "2027-04",
+        "tripDays": 7,
+        "companions": "solo",
+        "budget": 500000
+      },
+      "model": "669cfd9b8863db99d6ce3b9952971dbe4a9faa761f5232e204792a026e6e01f6",
+      "html": "9742181d509a0e3d28355294c9fad3656c026414144e2f082593126bd1510ca3"
+    }
+  ],
+  "productionChanges": false
+}

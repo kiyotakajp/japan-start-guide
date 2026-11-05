@@ -137,6 +137,10 @@ import type {ReadinessTarget} from '../work/readiness-model';
 import type {WorkPlanConfig,PlanBudget} from '../work/plan-owner';
 import type {workPlanCopy} from '../work/plan-copy';
 import {WorkPlanStandaloneSummary} from '../work/WorkPlanStandaloneSummary';
+import type {TripPlanConfig} from '../travel/trip-plan-owner';
+import type {TripSummaryBudget} from '../travel/trip-plan-model';
+import type {tripPlanCopy} from '../travel/trip-plan-copy';
+import {TripPlanStandaloneSummary} from '../travel/TripPlanStandaloneSummary';
 import { TuitionReceipt } from './TuitionReceipt';
 import { tuitionReceiptSchema, receiptDatesSchema, receiptPhoto } from './tuition-receipt';
 import type { TuitionReceiptData, TuitionReceiptView } from './tuition-receipt';
@@ -353,6 +357,13 @@ export function updateWorkReadiness(host:HTMLElement){return workReadiness.get(h
 export function mountWorkPlan(container:HTMLElement,config:WorkPlanConfig){if(!container.isConnected)throw Error('Work plan needs a connected result');const owner=resultShellFor(container)??bindResultShell(container,null,resultRootPorts);return owner.attachWorkPlan(config);}
 export function mountWorkPlanSummary(host:HTMLElement,data:PlanBudget,language:Language,copy:typeof workPlanCopy[Language]){
   host.dataset.summaryRoot='';render(host,<WorkPlanStandaloneSummary host={host} data={data} language={language} copy={copy}/>);
+}
+export function mountTripPlan(container:HTMLElement,config:TripPlanConfig){
+  if(!container.isConnected||config.answers.goal!=='travel'||!['ru','en','jp'].includes(config.language))throw Error('Trip plan needs a connected result and language');
+  const owner=resultShellFor(container)??bindResultShell(container,null,resultRootPorts);return owner.attachTripPlan(config);
+}
+export function mountTripPlanSummary(host:HTMLElement,data:TripSummaryBudget,language:Language,copy:typeof tripPlanCopy[Language]){
+  host.classList.add('trip-estimate');host.dataset.summaryRoot='';render(host,<TripPlanStandaloneSummary host={host} data={data} language={language} copy={copy}/>);
 }
 const schoolComparisons = new WeakMap<HTMLElement, SchoolComparisonBinding>(), retiredComparisons = new WeakSet<HTMLElement>();
 import {bindSchoolComparison} from './school-comparison-panel';
