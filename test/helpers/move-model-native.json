@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "source": "2d06219b0eeff5bd9193eb8bf88f8adbdccd478c280ac600607883cbd65406a8",
+  "base": "31d462a22d628454ccdacab393918248f495c675",
+  "description": "Complete independent native packets; undefined and non-finite numbers are preserved explicitly.",
+  "frames": [
+    {
+      "language": "ru",
+      "sha256": "6d1e5b6afe896ed77a5cdc4a3c0cd44feb6140a806c63440792acdb61bd57dbb",
+      "bytes": 13172418,
+      "languages": 3,
+      "schools": 68
+    },
+    {
+      "language": "en",
+      "sha256": "6d1e5b6afe896ed77a5cdc4a3c0cd44feb6140a806c63440792acdb61bd57dbb",
+      "bytes": 13172418,
+      "languages": 3,
+      "schools": 68
+    },
+    {
+      "language": "jp",
+      "sha256": "6d1e5b6afe896ed77a5cdc4a3c0cd44feb6140a806c63440792acdb61bd57dbb",
+      "bytes": 13172418,
+      "languages": 3,
+      "schools": 68
+    }
+  ]
+}

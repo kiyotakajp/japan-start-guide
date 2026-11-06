@@ -1,0 +1,10 @@
+import type {MoveModel} from '../../frontend/move/model';
+import type {InstitutionFilters,InstitutionType} from '../../frontend/move/types';
+import type {Language} from '../../frontend/route/languages';
+import type {StudyContext} from '../../frontend/route/study-context';
+export const moveTypes:readonly InstitutionType[];
+export const moveLanguages:readonly Language[];
+export function emptyMoveFilters():InstitutionFilters;
+export function moveFilterCases(model:MoveModel,type:InstitutionType):InstitutionFilters[];
+export function moveModelPacket(model:Omit<MoveModel,'editorial'>,ports:{setLanguage:(language:Language)=>void;setState:(state:InstitutionFilters)=>void;setContext:(context:Partial<StudyContext>)=>void}):{languages:unknown[]};
+export function movePacketJSON(value:unknown):string;

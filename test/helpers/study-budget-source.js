@@ -2,6 +2,10 @@ import { readFile as readSource } from 'node:fs/promises';
 
 const model = await readSource(new URL('../../dist/client/assets/study-budget-model.js', import.meta.url), 'utf8');
 const routeRenderer = await readSource(new URL('../../dist/client/assets/route-languages.js', import.meta.url), 'utf8');
+const movePage = await readSource(new URL('../../dist/client/assets/move-page-react.js', import.meta.url), 'utf8');
+const moveInspection = await readSource(new URL('../../dist/test/move-inspection.js', import.meta.url), 'utf8');
+const moveInspectionFunctions=['getRequirementInfo','getLocalizedRequirements','getLocalizedInstitution','getAnnualStudyCost','institutionMatchesKeywords','institutionMatchesCity','institutionLanguageText','institutionTextMatchesKeywords'];
+const moveFixture = movePage+'\n'+moveInspection+'\nconst moveData=JSGGuideCatalog.study;\n'+moveInspectionFunctions.map(name=>`function ${name}(...args){return JSGMoveInspectionModule.model.${name}(...args);}`).join('\n')+'\nfunction renderInstitutionDetails(...args){return JSGMoveInspectionModule.renderInstitutionDetails(...args);}\n(function(){const close=window.close.bind(window);window.close=function(){window.dispatchEvent(new PageTransitionEvent("pagehide",{persisted:false}));close();};})();';
 const housing = await readSource(new URL('../../dist/client/assets/journey-housing-model.js', import.meta.url), 'utf8');
 const journey = await readSource(new URL('../../dist/client/assets/journey-plan-model.js', import.meta.url), 'utf8');
 const planning = await readSource(new URL('../../dist/client/assets/planning-models.js', import.meta.url), 'utf8');
@@ -41,6 +45,10 @@ export async function readStudyFixtureFile(path, options) {
     if(source.split(marker).length!==2)throw Error('Missing travel fixture catalogue marker');
     return source.replace(marker,()=>marker.replace('></script>',()=>`>${travelCatalogueJson}</script>`));
   }
+  // Execute the actual compiled page, not the protected native source. The
+  // aliases below exist only in historical outside-only VM fixtures; assertions
+  // and the complete original integration file remain unchanged.
+  if(typeof source==='string' && name.endsWith('/assets/js/move.js'))return moveFixture;
   if (typeof source === 'string' && name.endsWith('/assets/js/travel-map.js')) return travelEngine + '\n' + source;
   // Outside-only VM fixtures cannot fetch a lazily appended browser script.
   // Supply the complete real renderer dependency, never a substitute presenter;

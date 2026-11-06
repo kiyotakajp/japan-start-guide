@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "source": "2d06219b0eeff5bd9193eb8bf88f8adbdccd478c280ac600607883cbd65406a8",
+  "frames": 141,
+  "sha256": "0b446d02ef6c8db987a661dd7998e479d60cd3a9083035cfcf77f6888a0b751f",
+  "description": "Independent settled native DOM, controls, focus, URL, storage and account packets with the real shared visitor service. Wait for its native observer/timer turn; do not snapshot intermediate undecorated content."
+}

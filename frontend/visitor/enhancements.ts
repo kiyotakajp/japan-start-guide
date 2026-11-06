@@ -10,7 +10,7 @@ export function enhanceVisitorContent(main:HTMLElement,ports:VisitorEnhancementP
   const el=<K extends keyof HTMLElementTagNameMap>(tag:K,text='',cls='')=>{const node=document.createElement(tag);if(text)node.textContent=text;if(cls)node.className=cls;return node;};
   const button=(text:string,cls:string)=>{const node=el('button',text,cls);node.type='button';return node;};
   let disposed=false,timer:number|null=null;
-  const live=()=>!disposed&&ports.active()&&main.isConnected&&!main.closest('[data-travel-react-root]');
+  const live=()=>!disposed&&ports.active()&&main.isConnected&&!main.closest('[data-travel-react-root],[data-move-page-owned]');
     const prices = new Map<HTMLElement,HTMLButtonElement>();
     function priceShortcuts() {
         for (const [node, action] of prices) if (!node.isConnected || !node.contains(action)) { action.remove(); prices.delete(node); }

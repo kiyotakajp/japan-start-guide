@@ -1,7 +1,7 @@
 import {useEffect,useState} from 'react';
 import {readVisitorText} from '../visitor/ReadVisitorText';
 import type {Language} from './languages';
-export interface RouteVisitorApi {parseYen:(text:string)=>number[]|null;priceLabel:()=>string}
+export interface RouteVisitorApi {parseYen:(text:string)=>number[]|null;priceLabel:()=>string;readonly readingLanguage?:Language}
 /** Borrow the existing visitor service when it starts after the planner. This
  * stores readiness only, never exchange rates, preferences or account data. */
 export function useRouteVisitor(document:Document,get:(()=>RouteVisitorApi|undefined)|undefined){

@@ -22,8 +22,10 @@ COPY scripts/visitor-compat.ts ./scripts/visitor-compat.ts
 COPY scripts/preferences-compat.ts ./scripts/preferences-compat.ts
 COPY scripts/account-arrival-compat.ts ./scripts/account-arrival-compat.ts
 COPY scripts/site-access-page.ts ./scripts/site-access-page.ts
+COPY scripts/move-page.ts ./scripts/move-page.ts
 COPY server/site-access-page.js ./server/site-access-page.js
 COPY travel.html ./travel.html
+COPY move.html ./move.html
 COPY assets/js ./assets/js
 COPY assets/css ./assets/css
 COPY server/owner-map/assets ./server/owner-map/assets

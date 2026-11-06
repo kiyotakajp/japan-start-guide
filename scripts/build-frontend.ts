@@ -15,6 +15,7 @@ import {verifyVisitorCompatibility} from './visitor-compat';
 import {verifyPreferencesCompatibility} from './preferences-compat';
 import {verifyAccountArrivalCompatibility} from './account-arrival-compat';
 import {verifyAccessPage} from './site-access-page';
+import {buildMovePage} from './move-page';
 
 await buildMapCatalog();
 await build();
@@ -89,6 +90,9 @@ await verifyVisitorCompatibility();
 await verifyPreferencesCompatibility();
 await verifyAccountArrivalCompatibility();
 await verifyAccessPage();
+// The production move document keeps its stable classic URL while consuming
+// the full typed owner. Its retained source HTML/script remain untouched.
+await buildMovePage();
 await build({configFile:false,publicDir:false,build:{
   outDir:'dist/client',emptyOutDir:false,target:'es2022',
   lib:{entry:'frontend/travel/page-entry.ts',name:'JSGTravelPageModule',formats:['iife'],fileName:()=> 'assets/travel-page-controller.js'},

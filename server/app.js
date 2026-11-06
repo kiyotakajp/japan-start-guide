@@ -1,5 +1,5 @@
 import { randomBytes, createHash, timingSafeEqual, randomUUID } from "node:crypto";
-import { basename, dirname, join } from "node:path";
+import { basename, dirname, join, posix } from "node:path";
 import { fileURLToPath } from "node:url";
 import { existsSync } from "node:fs";
 import { isDeepStrictEqual } from "node:util";
@@ -1143,12 +1143,24 @@ export function createApp({ database, config, mailer = null, exchangeRates = cre
         setHeaders: (res, file) => {
             if (privateMode) res.setHeader("Cache-Control", "private, no-store");
             // These legacy React islands have stable filenames, unlike Vite's hashed chunks.
-            else if (["route-languages.js", "travel-view.js", "study-context.js", "study-budget-model.js", "journey-housing-model.js", "journey-plan-model.js", "planning-models.js"].includes(basename(file))) res.setHeader("Cache-Control", "no-cache");
+            else if (["move-page-react.js", "route-languages.js", "travel-view.js", "study-context.js", "study-budget-model.js", "journey-housing-model.js", "journey-plan-model.js", "planning-models.js"].includes(basename(file))) res.setHeader("Cache-Control", "no-cache");
         },
         index: false,
         dotfiles: "deny"
     }));
-    app.use("/assets", express.static(join(projectRoot, "assets"), {
+    // Stable move URL, deliberately behind the same owner/session gate as every
+    // other private asset. Never rewrite the user's retained native source.
+    app.use("/assets", (req, res, next) => {
+        if (req.method !== "GET" && req.method !== "HEAD") return next();
+        let path;
+        try { path = posix.normalize(decodeURIComponent(req.path).replaceAll("\\", "/")).toLowerCase(); }
+        catch { return next(); }
+        // Cover URI-equivalent paths accepted by the static layer too, so an
+        // encoded or repeated slash cannot accidentally serve the retained JS.
+        if (path !== "/js/move.js") return next();
+        res.setHeader("Cache-Control", privateMode ? "private, no-store" : "no-cache");
+        return res.type("application/javascript").sendFile(join(projectRoot, "dist", "client", "assets", "move-page-react.js"));
+    }, express.static(join(projectRoot, "assets"), {
         fallthrough: false,
         immutable: config.isProduction && !privateMode,
         maxAge: config.isProduction && !privateMode ? "7d" : 0,
@@ -1170,8 +1182,7 @@ export function createApp({ database, config, mailer = null, exchangeRates = cre
         ["/videos.html", "videos.html"],
         ["/personal-route.html", "personal-route.html"]
     ]);
-    // Travel is a hybrid module entry, not yet a fully React-owned page.
-    const reactPages = new Set(["index.html", "services.html", "guide.html", "videos.html", "travel.html"]);
+    const reactPages = new Set(["index.html", "services.html", "guide.html", "videos.html", "travel.html", "move.html"]);
     // Local source-only tooling may use the old documents until the first build.
     // Production must never silently deploy an unbuilt migration.
     if (config.isProduction && [...reactPages].some(page => !existsSync(join(projectRoot, "dist", "pages", page)))) {

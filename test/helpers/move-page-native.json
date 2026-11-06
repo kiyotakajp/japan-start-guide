@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "source": "2d06219b0eeff5bd9193eb8bf88f8adbdccd478c280ac600607883cbd65406a8",
+  "frames": 141,
+  "sha256": "fe0f695a866770617ed36f7228f8b6f6a178a5e983e753974fc129a01ec2fe32",
+  "description": "Complete whole-page DOM fingerprints plus original controls, focus, URL, storage and account packets. Synthetic clock 2026-11-06T12:00:00Z. No browser layout claim."
+}

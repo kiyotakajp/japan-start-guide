@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "source": "2d06219b0eeff5bd9193eb8bf88f8adbdccd478c280ac600607883cbd65406a8",
+  "base": "31d462a22d628454ccdacab393918248f495c675",
+  "profiles": [
+    {
+      "initialLanguage": "ru",
+      "frames": 363,
+      "sha256": "5cbcc37be5a72789423fe5f3f743f48280310cf686276cbfaad4d22f8edfa55f"
+    },
+    {
+      "initialLanguage": "en",
+      "frames": 363,
+      "sha256": "2da3860fcdd958504deaa829616b6a33c7f6e30e5a71ff1ccea70d4d412ca559"
+    },
+    {
+      "initialLanguage": "jp",
+      "frames": 363,
+      "sha256": "366a7fde12bc5db369ce4e307313832d54a95fa2de950b6584e6b880ea17ad50"
+    }
+  ]
+}

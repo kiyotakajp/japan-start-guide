@@ -63,7 +63,7 @@ export function bindVisitorTools(doc:Document,win:VisitorWindow,factory:VisitorV
     const value:unknown=event.detail;if(!value||typeof value!=='object')return;
     const detail=value as {text?:unknown;trigger?:unknown},source=detail.trigger;
     if(typeof detail.text!=='string'||detail.text.length>1000||!(source instanceof win.HTMLButtonElement)||!quoteEnabled(source)||
-      !source.closest('[data-summary-root],[data-work-regions-root],[data-housing-currency-root]'))return;
+      !source.closest('[data-summary-root],[data-work-regions-root],[data-housing-currency-root],[data-move-page-owned]'))return;
     const values=parseVisitorYen(detail.text);if(values)open(source,values.at(-1)!,values[0]!);
   }
   function localized(){if(active()){paint();enhancer?.refresh();}}

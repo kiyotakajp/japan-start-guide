@@ -2,7 +2,7 @@
 (function () {
     "use strict";
     const root = document.querySelector(".move-page main");
-    if (!root) return;
+    if (!root || root.hasAttribute('data-move-page-owned')) return;
     const copy = {
         eyebrow: ["Твоя новая глава начинается здесь", "Your next chapter starts here", "新しい一歩は、ここから"],
         titleLead: ["Переезд", "Move", "日本で"],

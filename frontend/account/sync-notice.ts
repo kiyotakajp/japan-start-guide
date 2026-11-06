@@ -5,6 +5,7 @@ export interface AccountSyncNoticeWindow {
   appI18n?: { getLanguage: () => unknown };
   JSGRouteLanguages?: { mountAccountLimitNotice?: MountAccountLimitNotice };
   JSGTravelView?: { mountAccountLimitNotice?: MountAccountLimitNotice };
+  JSGMoveView?: { mountAccountLimitNotice?: MountAccountLimitNotice };
   addEventListener: Window['addEventListener']; removeEventListener: Window['removeEventListener'];
 }
 /** Only host placement and lifetime live here. No native message/link/button
@@ -32,11 +33,11 @@ export function createAccountSyncNotice(win: AccountSyncNoticeWindow) {
     }
     const lang = win.appI18n?.getLanguage(), copy = accountLimitCopy[lang === 'en' || lang === 'jp' ? lang : 'ru'];
     if (view) { view.update(copy); return; }
-    const mount = win.JSGRouteLanguages?.mountAccountLimitNotice || win.JSGTravelView?.mountAccountLimitNotice;
+    const mount = win.JSGMoveView?.mountAccountLimitNotice || win.JSGRouteLanguages?.mountAccountLimitNotice || win.JSGTravelView?.mountAccountLimitNotice;
     if (mount) { view = mount(notice, copy, dismiss); return; }
-    // The still-native move page has no renderer until one is needed. Reuse the
-    // existing route chunk once; travel waits for its own pending ESM owner.
-    const pending = doc.querySelector<HTMLScriptElement>('script[src*="/assets/route-languages.js"],script#travelReactEntry,script[src*="/assets/travel-view.js"]');
+    // A page with its own pending renderer waits for that owner. Other retained
+    // native documents may still borrow the existing route chunk once.
+    const pending = doc.querySelector<HTMLScriptElement>('script[src*="/assets/route-languages.js"],script#travelReactEntry,script[src*="/assets/travel-view.js"],script#moveReactEntry');
     if (pending && waiting !== pending) { waiting?.removeEventListener('load', refresh); waiting = pending; pending.addEventListener('load', refresh, { once: true }); }
     if (!loader && !pending && !/travel\.html$/i.test(win.location.pathname)) {
       loader = doc.createElement('script'); loader.src = '/react-assets/assets/route-languages.js';
