@@ -1,0 +1,7 @@
+{
+  "sourceBase": "830ff9dd0f2b2711871a95800a1d4480c6ae4038",
+  "sourceSha256": "f1980b2fc84be95f7343f0f16de48a789bda330b8a0f89ae9ffe5c884fa77dc4",
+  "frames": 240,
+  "sha256": "fb7a24a4354f044868574b6a9e6e7ea4fbc4e7745ad7dde09bcf5c9f3f8e6b35",
+  "description": "Immutable original final-ready source replay: all three document languages, absent/RU/EN/JP/invalid saved preferences, with/without the existing API, allowed/denied storage, initial and repeated cached/ordinary events, complete callback/event/URL/storage packets."
+}

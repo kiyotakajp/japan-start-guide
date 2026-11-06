@@ -17,6 +17,7 @@ import {verifyAccountArrivalCompatibility} from './account-arrival-compat';
 import {verifyAccessPage} from './site-access-page';
 import {buildMovePage} from './move-page';
 import {verifyDocumentChromeCompatibility} from './document-chrome-compat';
+import {verifyLanguageBootstrap,composeLanguagePages} from './language-bootstrap';
 
 await buildMapCatalog();
 await build();
@@ -90,6 +91,7 @@ await writeFile('dist/data/travel-catalogue.json',serializeTravelCatalogue());
 await verifyVisitorCompatibility();
 await verifyPreferencesCompatibility();
 await verifyDocumentChromeCompatibility();
+const languageStartupMarkup=await verifyLanguageBootstrap();
 await verifyAccountArrivalCompatibility();
 await verifyAccessPage();
 // The production move document keeps its stable classic URL while consuming
@@ -166,5 +168,7 @@ ${preloadsFor('frontend/map-main.tsx').map(file => `<link rel="modulepreload" hr
 <link rel="stylesheet" href="/map-assets/map.css">
 </head><body class="site-refresh opportunity-page"><div id="react-root" data-page="map">${renderToString(createElement(MapApp))}</div>
 <script type="module" src="/react-assets/${escape(mapEntry.file)}"></script></body></html>`);
+await composeLanguagePages(languageStartupMarkup);
 console.log(`Prerendered ${Object.keys(pageConfig).length + 1} React pages; no legacy UI scripts included.`);
 console.log('Generated the hybrid travel page with one shared React module entry.');
+console.log('Composed React-SSR language recovery in all nine application documents.');

@@ -7,6 +7,17 @@ html[data-language-pending] body > :not(.language-startup) * { visibility: hidde
 .language-startup button { margin-top: 14px; padding: 10px 16px; border: 1px solid currentColor; border-radius: 10px; background: transparent; color: inherit; font: inherit; cursor: pointer; }
 .language-startup button:focus-visible { outline: 3px solid var(--ui-accent, #edb1df); outline-offset: 3px; }
 .language-startup [hidden] { display: none !important; }
+/* React-SSR status: all copy exists before client JavaScript; only one locale
+   and one state are rendered. No runtime text/element builder is required. */
+.language-startup[data-language-startup] { display: none; }
+html[data-language-pending="ru"] .language-startup[data-language-startup="ru"],
+html[data-language-pending="en"] .language-startup[data-language-startup="en"],
+html[data-language-pending="jp"] .language-startup[data-language-startup="jp"] { display: block; }
+.language-startup[data-language-startup] [data-startup-copy="failed"],
+.language-startup[data-language-startup] button { display: none; }
+html[data-language-failed="true"] .language-startup[data-language-startup] [data-startup-copy="waiting"] { display: none; }
+html[data-language-failed="true"] .language-startup[data-language-startup] [data-startup-copy="failed"] { display: inline; }
+html[data-language-failed="true"] .language-startup[data-language-startup] button { display: inline-block; }
 @media print {
   html[data-language-pending] body > :not(.language-startup),
   html[data-language-pending] body > :not(.language-startup) * { visibility: visible !important; }

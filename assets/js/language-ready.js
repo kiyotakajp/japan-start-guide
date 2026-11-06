@@ -1,15 +1,2 @@
-/* Legacy pages signal readiness only after their final translation/render script. */
-(function () {
-    function ready() {
-        const language = window.appI18n?.getLanguage?.() || (document.documentElement.lang === "ja" ? "jp" : document.documentElement.lang);
-        window.dispatchEvent(new CustomEvent("jsg:language-ready", { detail: { language } }));
-    }
-    window.addEventListener("pageshow", event => {
-        if (!event.persisted) return;
-        let language;
-        try { language = localStorage.getItem("siteLanguage"); } catch { /* Retain in-memory language. */ }
-        if (["ru", "en", "jp"].includes(language) && window.appI18n?.getLanguage?.() !== language) window.appI18n?.changeLanguage?.(language);
-        ready();
-    });
-    ready();
-})();
+/* GENERATED from frontend/bootstrap/ready-entry.ts. Edit TypeScript/React sources; see docs/REACT_MIGRATION.md. */
+var JSGLanguageReadyModule=(function(e){Object.defineProperty(e,Symbol.toStringTag,{value:`Module`});var t=e=>e===`ru`||e===`en`||e===`jp`;Object.freeze({language:`ru`,theme:`light`});function n(e,n){if(n.document!==e)return null;let r=n.JSGLanguageReady;if(r)return r.version===1&&r.document===e&&[r.active,r.retire].every(e=>typeof e==`function`)?r:null;let i=!1,a=()=>!i&&n.document===e;function o(){if(!a())return;let t=n.appI18n?.getLanguage?.()||(e.documentElement.lang===`ja`?`jp`:e.documentElement.lang);n.dispatchEvent(new n.CustomEvent(`jsg:language-ready`,{detail:{language:t}}))}function s(e){if(!a()||!e.persisted)return;let r;try{r=n.localStorage.getItem(`siteLanguage`)}catch{}t(r)&&n.appI18n?.getLanguage?.()!==r&&n.appI18n?.changeLanguage?.(r),o()}function c(e){e.persisted||l()}function l(){i||(i=!0,n.removeEventListener(`pageshow`,s),n.removeEventListener(`pagehide`,c))}let u=Object.freeze({version:1,document:e,active:a,retire:l});return Object.defineProperty(n,"JSGLanguageReady",{value:u,configurable:!0}),n.addEventListener(`pageshow`,s),n.addEventListener(`pagehide`,c),o(),u}return n(document,window),e.mountLanguageReady=n,e})({});

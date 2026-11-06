@@ -6,9 +6,11 @@ import { JSDOM } from 'jsdom';
 const boot = await readFile(new URL('../assets/js/theme-init.js', import.meta.url), 'utf8');
 const ready = await readFile(new URL('../assets/js/language-ready.js', import.meta.url), 'utf8');
 const css = await readFile(new URL('../assets/css/language-init.css', import.meta.url), 'utf8');
+const startup = await readFile(new URL('../dist/data/language-startup.html', import.meta.url), 'utf8');
+const visibleStartup = w => [...w.document.querySelectorAll('.language-startup')].filter(node => w.getComputedStyle(node).display !== 'none');
 const contexts = new WeakMap();
 function fixture(t, language) {
-    const dom = new JSDOM('<!doctype html><html lang="ru"><head></head><body><main>Русский исходный текст</main></body></html>', { url: 'https://guide.example/index.html', runScripts: 'outside-only' });
+    const dom = new JSDOM('<!doctype html><html lang="ru"><head></head><body>'+startup+'<main>Русский исходный текст</main></body></html>', { url: 'https://guide.example/index.html', runScripts: 'outside-only' });
     contexts.set(dom.window, dom.getInternalVMContext());
     t.after(() => dom.window.close());
     if (language) dom.window.localStorage.setItem('siteLanguage', language);
@@ -21,26 +23,30 @@ test('saved Japanese is gated before page content is exposed, not after a Russia
     const w = fixture(t, 'jp');
     assert.equal(w.document.documentElement.dataset.languagePending, 'jp');
     assert.equal(w.document.documentElement.lang, 'ru', 'bootstrap must not pretend untranslated markup is Japanese');
-    assert.ok(w.document.querySelector('.language-startup'));
+    assert.equal(visibleStartup(w).length, 1);
+    assert.equal(visibleStartup(w)[0].lang, 'ja');
     assert.equal(w.getComputedStyle(w.document.querySelector('main')).visibility, 'hidden');
     w.dispatchEvent(new w.CustomEvent('jsg:language-ready', { detail: { language: 'ru' } }));
     assert.equal(w.document.documentElement.dataset.languagePending, 'jp');
     w.document.documentElement.lang = 'ja';
     w.dispatchEvent(new w.CustomEvent('jsg:language-ready', { detail: { language: 'jp' } }));
     assert.equal(w.document.documentElement.hasAttribute('data-language-pending'), false);
-    assert.equal(w.document.querySelector('.language-startup'), null);
+    // SSR copy remains available for an immediate bfcache/prepaint recovery,
+    // but no status is rendered or focusable after the ready signal.
+    assert.equal(visibleStartup(w).length, 0);
     assert.equal(w.getComputedStyle(w.document.querySelector('main')).visibility, 'visible');
     assert.equal(w.localStorage.getItem('siteLanguage'), 'jp');
 });
 
 test('a delayed renderer gets a localized fallback instead of an indefinitely blank page', t => {
-    const dom = new JSDOM('<html lang="ru"><body><main>Original content</main></body></html>', { url: 'https://guide.example', runScripts: 'outside-only' });
+    const dom = new JSDOM('<html lang="ru"><head><style>'+css+'</style></head><body>'+startup+'<main>Original content</main></body></html>', { url: 'https://guide.example', runScripts: 'outside-only' });
     t.after(() => dom.window.close());
     const w = dom.window; w.localStorage.setItem('siteLanguage', 'jp');
     let timeout;
     w.setTimeout = callback => { timeout = callback; return 123; };
     runInContext(boot, dom.getInternalVMContext()); assert.equal(typeof timeout, 'function'); timeout();
-    const button = w.document.querySelector('.language-startup button'); assert.equal(button.hidden, false); assert.match(button.textContent, /元のページ/);
+    assert.equal(visibleStartup(w).length, 1);
+    const button = visibleStartup(w)[0].querySelector('button'); assert.equal(button.hidden, false); assert.notEqual(w.getComputedStyle(button).display, 'none'); assert.match(button.textContent, /元のページ/);
     button.click();
     assert.equal(w.document.documentElement.hasAttribute('data-language-pending'), false);
     assert.equal(w.localStorage.getItem('siteLanguage'), 'jp');

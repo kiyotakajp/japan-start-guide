@@ -12,6 +12,14 @@ export const pageEntries = {
 export const gzipBudgets = { home: 112_000, services: 108_000, guide: 300_000, map: 165_000, videos: 140_000, travel: 145_000 };
 // Below the replaced classic boot chain: 478,087 raw / 145,029 gzip bytes, measured before migration.
 export const rawBudgets = { travel: 478_000 };
+// Exact combined native head + final-ready footprint before migration. Measure
+// the actually served stable mirrors, including their generated headers.
+export const languageBootstrapBudget = { bytes: 4_501, gzip: 2_016 };
+export async function measureLanguageBootstrap(directory = 'assets/js') {
+  const files=['theme-init.js','language-ready.js'];
+  const buffers=await Promise.all(files.map(file=>readFile(resolve(directory,file))));
+  return {files,bytes:buffers.reduce((sum,value)=>sum+value.length,0),gzip:buffers.reduce((sum,value)=>sum+gzipSync(value).length,0)};
+}
 export const islandBudgets = {
   // Shared complete header/footer facade, without a bundled React runtime.
   documentChrome: { file: 'assets/site-ui-compat.js', bytes: 11_000, gzip: 4_500 },
@@ -138,5 +146,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
     console.log(`${pass ? 'PASS' : 'FAIL'} ${name}: ${(result.bytes / 1000).toFixed(1)} kB JS / ${budget.bytes / 1000} kB; ${(result.gzip / 1000).toFixed(1)} kB gzip / ${budget.gzip / 1000} kB budget`);
     exceeded ||= !pass;
   }
+  const startup=await measureLanguageBootstrap(),startupPass=startup.bytes<=languageBootstrapBudget.bytes&&startup.gzip<=languageBootstrapBudget.gzip;
+  console.log(`${startupPass?'PASS':'FAIL'} languageBootstrap: ${startup.bytes} raw / ${languageBootstrapBudget.bytes}; ${startup.gzip} gzip / ${languageBootstrapBudget.gzip} bytes`);
+  exceeded ||= !startupPass;
   if (exceeded) process.exitCode = 1;
 }

@@ -1143,7 +1143,7 @@ export function createApp({ database, config, mailer = null, exchangeRates = cre
         setHeaders: (res, file) => {
             if (privateMode) res.setHeader("Cache-Control", "private, no-store");
             // These legacy React islands have stable filenames, unlike Vite's hashed chunks.
-            else if (["site-ui-compat.js", "move-page-react.js", "route-languages.js", "travel-view.js", "study-context.js", "study-budget-model.js", "journey-housing-model.js", "journey-plan-model.js", "planning-models.js"].includes(basename(file))) res.setHeader("Cache-Control", "no-cache");
+            else if (["language-head-compat.js", "language-ready-compat.js", "site-ui-compat.js", "move-page-react.js", "route-languages.js", "travel-view.js", "study-context.js", "study-budget-model.js", "journey-housing-model.js", "journey-plan-model.js", "planning-models.js"].includes(basename(file))) res.setHeader("Cache-Control", "no-cache");
         },
         index: false,
         dotfiles: "deny"
@@ -1167,7 +1167,7 @@ export function createApp({ database, config, mailer = null, exchangeRates = cre
         setHeaders: (res, file) => {
             if (privateMode) res.setHeader("Cache-Control", "private, no-store");
             // This preserved classic URL is generated, not content-addressed.
-            else if (basename(file) === "site-ui.js") res.setHeader("Cache-Control", "no-cache");
+            else if (["site-ui.js", "theme-init.js", "language-ready.js"].includes(basename(file))) res.setHeader("Cache-Control", "no-cache");
         },
         index: false,
         dotfiles: "deny"
@@ -1186,7 +1186,7 @@ export function createApp({ database, config, mailer = null, exchangeRates = cre
         ["/videos.html", "videos.html"],
         ["/personal-route.html", "personal-route.html"]
     ]);
-    const reactPages = new Set(["index.html", "services.html", "guide.html", "videos.html", "travel.html", "move.html"]);
+    const reactPages = new Set(["index.html", "services.html", "guide.html", "videos.html", "travel.html", "move.html", "account.html", "personal-route.html"]);
     // Local source-only tooling may use the old documents until the first build.
     // Production must never silently deploy an unbuilt migration.
     if (config.isProduction && [...reactPages].some(page => !existsSync(join(projectRoot, "dist", "pages", page)))) {

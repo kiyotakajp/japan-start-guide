@@ -1,0 +1,8 @@
+{
+  "base": "6a33298cc270f54f295cd98649aa2fa49ffd0010",
+  "sourceSha256": "15d31b1d100d56695c0216753847b86713079b9772551d4cbc9ad27726086bbf",
+  "frames": 480,
+  "packetSha256": "96aeb0f882a75c38aa1fda55f6decb373f12e1fecc0996190739cb59e7da81eb",
+  "description": "Independent original head-bootstrap trace before any port: allowed/denied storage; absent/RU/EN/JP/invalid language; three themes; body present/later; invalid readiness, timeout, explicit fallback, changed bfcache preference, matching readiness and pagehide. The real original script runs in an isolated DOM, with controlled browser timer callbacks only.",
+  "implementationMigrated": false
+}
