@@ -32,7 +32,10 @@ test('full navigation retires page, converter and stale controls without late re
 });
 test('detached hosts retire their owned presentation and ignore late locale callbacks',async t=>{
  const f=await fixture(t),d=f.document,w=f.window;d.querySelector('main')!.remove();await settleMove();
- w.dispatchEvent(new w.Event('languageChanged'));await settleMove();assert.equal(d.querySelectorAll('[data-travel-react-root]').length,0);assert.equal(d.querySelector('#currencyConverter'),null);
+ w.dispatchEvent(new w.Event('languageChanged'));await settleMove();
+ assert.equal(d.querySelector('[data-move-page-owned]'),null);assert.equal(d.querySelector('#currencyConverter'),null);
+ // Main-page retirement must not retire its independent shared chrome sibling.
+ assert.equal(d.querySelectorAll('[data-travel-react-root]').length,1);assert.ok(d.querySelector('.header[data-travel-chrome-owned]'));
 });
 for(const language of languages)test(`invalid school links preserve recovery and never substitute a different school: ${language}`,async t=>{
  for(const requested of ['language-999','college-999','university-999','<img src=x onerror=alert(1)>','']){

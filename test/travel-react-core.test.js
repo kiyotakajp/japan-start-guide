@@ -252,7 +252,7 @@ test('record persistence stays in the existing engine extension without a duplic
 });
 
 test('travel document chrome uses shared typed React header/footer views and retires legacy chrome writers',async()=>{
-  const [host,chrome,view,header,footer,legacy,preferences]=await Promise.all(['frontend/travel/page.ts','frontend/travel/chrome.ts','frontend/travel/TravelChrome.tsx','frontend/components/SiteHeader.tsx','frontend/components/SiteFooter.tsx','assets/js/site-ui.js','frontend/preferences/legacy.ts'].map(file=>readFile(file,'utf8')));
+  const [host,chrome,view,header,footer,legacy,preferences]=await Promise.all(['frontend/travel/page.ts','frontend/travel/chrome.ts','frontend/travel/TravelChrome.tsx','frontend/components/SiteHeader.tsx','frontend/components/SiteFooter.tsx','frontend/components/document-chrome-entry.ts','frontend/preferences/legacy.ts'].map(file=>readFile(file,'utf8')));
   assert.match(host,/JSGTravelDocument\.mountChrome/);assert.match(chrome,/runtime\.joinTravelTree/);assert.match(chrome,/controller\.stop\(\)/);assert.match(chrome,/observer\.disconnect/);
   assert.match(view,/renderSiteHeader/);assert.match(view,/renderSiteFooter/);assert.match(header,/renderSiteHeader/);assert.match(footer,/renderSiteFooter/);
   assert.match(legacy,/header\?\.hasAttribute\("data-travel-chrome-owned"\)/);assert.match(preferences,/#react-root,\[data-travel-react-root\],\[data-travel-chrome-owned\]/);assert.equal((preferences.match(/if\(!unowned\(button\)\)continue/g)||[]).length,2);

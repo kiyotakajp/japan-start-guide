@@ -16,6 +16,7 @@ import {verifyPreferencesCompatibility} from './preferences-compat';
 import {verifyAccountArrivalCompatibility} from './account-arrival-compat';
 import {verifyAccessPage} from './site-access-page';
 import {buildMovePage} from './move-page';
+import {verifyDocumentChromeCompatibility} from './document-chrome-compat';
 
 await buildMapCatalog();
 await build();
@@ -88,6 +89,7 @@ await build({configFile:false,publicDir:false,build:{
 await writeFile('dist/data/travel-catalogue.json',serializeTravelCatalogue());
 await verifyVisitorCompatibility();
 await verifyPreferencesCompatibility();
+await verifyDocumentChromeCompatibility();
 await verifyAccountArrivalCompatibility();
 await verifyAccessPage();
 // The production move document keeps its stable classic URL while consuming

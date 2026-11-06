@@ -7,9 +7,14 @@ const css = await read("assets/css/site-ui.css"), script = await read("assets/js
 
 test("legacy header strengthens only its halo on scroll without changing geometry or navigation", async t => {
     const dom = new JSDOM(await read("move.html"), { url: "https://example.test/move.html", runScripts: "outside-only" });
-    t.after(() => dom.window.close());
+    t.after(() => { dom.window.dispatchEvent(new dom.window.PageTransitionEvent('pagehide', { persisted: false })); dom.window.close(); });
     const w = dom.window, d = w.document, media = new w.EventTarget();
     w.matchMedia = query => { assert.equal(query, "(max-width: 1240px)"); return media; };
+    w.eval(await read('assets/js/script.js'));
+    // Measure only the header: the canonical preference bootstrap writes its
+    // established defaults before the presentation-only scroll test begins.
+    w.localStorage.clear();
+    w.eval(await read('dist/test/document-chrome-runtime.js'));
     w.eval(script);
     const header = d.querySelector(".header"), links = [...header.querySelectorAll(".nav a")].map(a => a.href);
     assert.equal(header.classList.contains("is-scrolled"), false);

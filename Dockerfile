@@ -20,6 +20,7 @@ COPY scripts/travel-page.ts ./scripts/travel-page.ts
 COPY scripts/travel-initial.ts ./scripts/travel-initial.ts
 COPY scripts/visitor-compat.ts ./scripts/visitor-compat.ts
 COPY scripts/preferences-compat.ts ./scripts/preferences-compat.ts
+COPY scripts/document-chrome-compat.ts ./scripts/document-chrome-compat.ts
 COPY scripts/account-arrival-compat.ts ./scripts/account-arrival-compat.ts
 COPY scripts/site-access-page.ts ./scripts/site-access-page.ts
 COPY scripts/move-page.ts ./scripts/move-page.ts

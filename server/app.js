@@ -1143,7 +1143,7 @@ export function createApp({ database, config, mailer = null, exchangeRates = cre
         setHeaders: (res, file) => {
             if (privateMode) res.setHeader("Cache-Control", "private, no-store");
             // These legacy React islands have stable filenames, unlike Vite's hashed chunks.
-            else if (["move-page-react.js", "route-languages.js", "travel-view.js", "study-context.js", "study-budget-model.js", "journey-housing-model.js", "journey-plan-model.js", "planning-models.js"].includes(basename(file))) res.setHeader("Cache-Control", "no-cache");
+            else if (["site-ui-compat.js", "move-page-react.js", "route-languages.js", "travel-view.js", "study-context.js", "study-budget-model.js", "journey-housing-model.js", "journey-plan-model.js", "planning-models.js"].includes(basename(file))) res.setHeader("Cache-Control", "no-cache");
         },
         index: false,
         dotfiles: "deny"
@@ -1164,7 +1164,11 @@ export function createApp({ database, config, mailer = null, exchangeRates = cre
         fallthrough: false,
         immutable: config.isProduction && !privateMode,
         maxAge: config.isProduction && !privateMode ? "7d" : 0,
-        setHeaders: privateMode ? (res) => { res.setHeader("Cache-Control", "private, no-store"); } : undefined,
+        setHeaders: (res, file) => {
+            if (privateMode) res.setHeader("Cache-Control", "private, no-store");
+            // This preserved classic URL is generated, not content-addressed.
+            else if (basename(file) === "site-ui.js") res.setHeader("Cache-Control", "no-cache");
+        },
         index: false,
         dotfiles: "deny"
     }));

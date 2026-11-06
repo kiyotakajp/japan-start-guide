@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "base": "6a33298cc270f54f295cd98649aa2fa49ffd0010",
+  "source": "269ebdbf0f6da6054c08703e965cd94ac16d47e17585f3a66f122be2410b2eed",
+  "frames": 72,
+  "sha256": "59e976ee4225210705ac95fc0c9f9fae2e50e5cb8e1ddb1d0c71facc2f6a0df0",
+  "description": "Complete native header/footer attributes, text, menu, pointer/keyboard/scroll/locale/theme/anchor, focus, URL and preference storage states from the immutable pre-migration export. Only formatting whitespace is folded."
+}

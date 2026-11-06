@@ -13,6 +13,8 @@ export const gzipBudgets = { home: 112_000, services: 108_000, guide: 300_000, m
 // Below the replaced classic boot chain: 478,087 raw / 145,029 gzip bytes, measured before migration.
 export const rawBudgets = { travel: 478_000 };
 export const islandBudgets = {
+  // Shared complete header/footer facade, without a bundled React runtime.
+  documentChrome: { file: 'assets/site-ui-compat.js', bytes: 11_000, gzip: 4_500 },
   // Whole move page: one renderer replaces 477 kB native move/work boot plus
   // the formerly lazy 807 kB route renderer. No existing ceiling is raised.
   movePage: { file: 'assets/move-page-react.js', bytes: 650_000, gzip: 190_000 },
