@@ -1,4 +1,7 @@
 import type { ReactNode } from 'react';
+import {createPortal,flushSync} from 'react-dom';
+import {ResultScaffold,resultTargetTags} from './ResultScaffold';
+import type {ResultTargetKind} from './ResultScaffold';
 import { ResultShell } from './ResultShell';
 import type { ResultIntroductionSlots } from './ResultShell';
 import { factKeys, resultFactPatchSchema } from './ResultIntroduction';
@@ -72,15 +75,25 @@ export function bindResultShell(container: HTMLElement, introduction: ResultIntr
   let workPlan:WorkPlanOwner|null=null;
   let tripPlan:TripPlanOwner|null=null;
   const doc = container.ownerDocument;
-  const slot = <K extends keyof HTMLElementTagNameMap,>(tag: K, className: string) => {
-    const node = doc.createElement(tag); node.className = className;
-    // Compatibility markers protect the entire movable target from decorators.
-    node.dataset.summaryRoot = ''; node.dataset.resultIntroductionRoot = ''; return node;
-  };
-  const slots: ResultIntroductionSlots | null = introduction ? { heading: slot('div', 'route-result-head'), facts: slot('div', 'route-facts'), reasons: slot('div', 'route-result-grid'), source: slot('p', 'route-source-note') } : null;
   const host = doc.createElement('span'); host.hidden = true; host.dataset.resultShellRoot = '';
-  if (slots) container.replaceChildren(slots.heading, slots.facts, slots.reasons, slots.source, host);
+  if (introduction) container.replaceChildren(host);
   else container.append(host);
+  interface Layout { view:ReactNode; target:HTMLElement|null; child:HTMLDivElement|null; parent:Node; own:{parent:Node;children:Node[]}[] }
+  let serial=0,content:ReactNode=null;
+  const layouts=new Map<number,Layout>();
+  const renderTree=()=>flushSync(()=>roots.render(host,<>{[...layouts.values()].map(frame=>frame.view)}{content}</>));
+  const mount=<K extends ResultTargetKind,>(kind:K)=>{
+    const key=++serial,frame:Layout={view:null,target:null,child:null,parent:container,own:[]};
+    frame.view=createPortal(<ResultScaffold kind={kind} target={node=>{if(node)frame.target=node;}} child={node=>{if(node)frame.child=node;}}/>,container,'result-layout-'+key);
+    layouts.set(key,frame);renderTree();
+    const target=frame.target;if(!target||target.localName!==resultTargetTags[kind])throw Error('Missing committed result target: '+kind);
+    frame.own=[target,...target.querySelectorAll('*')].map(parent=>({parent,children:[...parent.childNodes]}));
+    return {target:target as HTMLElementTagNameMap[typeof resultTargetTags[K]],child:frame.child};
+  };
+  const restore=(frame:Layout)=>{for(const{parent,children}of frame.own)for(const child of children)parent.appendChild(child);if(frame.target&&frame.target.parentNode!==frame.parent)frame.parent.appendChild(frame.target);};
+  const remove=(target:HTMLElement)=>{for(const[key,frame]of layouts)if(frame.target===target){restore(frame);layouts.delete(key);renderTree();return;}};
+  const slots:ResultIntroductionSlots|null=introduction?{heading:mount('heading').target,facts:mount('facts').target,reasons:mount('reasons').target,source:mount('source').target}:null;
+  if(slots)container.append(host);
   const active = () => !retired && container.isConnected && host.isConnected && container.contains(host);
   const saveActive = () => active() && !!save && container.contains(save.host) && save.host.isConnected;
   const commitSave = () => { if (saveActive() && save && !['saving', 'saved'].includes(save.feedback.snapshot().phase)) save.callbacks.onSave(); };
@@ -108,12 +121,12 @@ export function bindResultShell(container: HTMLElement, introduction: ResultIntr
   const paint = () => {
     if (!active()) return;
     const currentJourney=journey;
-    roots.render(host, <ResultShell introduction={introduction} slots={slots} save={save ? { host: save.host, state: save.feedback.snapshot(), data: save.data, onSave, onRestart } : null} options={options ? { host: options.host, data: options.data, disabled: !optionsEditable(), onChoose, onJapanese } : null}
+    content=<ResultShell introduction={introduction} slots={slots} save={save ? { host: save.host, state: save.feedback.snapshot(), data: save.data, onSave, onRestart } : null} options={options ? { host: options.host, data: options.data, disabled: !optionsEditable(), onChoose, onJapanese } : null}
       advice={advice ? { host: advice.host, data: advice.data, disabled: advice.data.advice.disabled || !editable(advice), onChoose: onPreparation } : null}
       work={work ? { host: work.host, data: work.data, disabled: work.data.disabled || !editable(work), onChange: onRegions, onPick: onRegion } : null}
       catalogue={catalogue ? { host: catalogue.host, props: catalogue.controller.snapshot() } : null}
       guides={[...guides.values()].map(guide => guide.snapshot())} flow={flow?.snapshot()??null} career={career?.snapshot()??null} housing={housing?.snapshot()??null} integration={integration?.snapshot()??null} overview={overview?.snapshot()??null} comparison={comparison?.snapshot()??null} readiness={[...readiness.values()].map(owner=>owner.snapshot())} workPlan={workPlan?.snapshot()??null} tripPlan={tripPlan?.snapshot()??null}
-      journey={currentJourney&&save?{slots:currentJourney.slots,data:currentJourney.data,disabled:!currentJourney.actions.editable()||save.feedback.snapshot().phase==='saving',save:{host:save.host,state:save.feedback.snapshot(),data:save.data,onSave,onRestart},onChoose:(choice:JourneyChoice)=>{const target=choice==='study'?currentJourney.slots.choices:currentJourney.slots.workChoice;if(journeyLive(currentJourney,target)&&(choice!=='study'||currentJourney.data.eligible))currentJourney.actions.onChoose(choice);},onAdvance:()=>{if(journeyLive(currentJourney,currentJourney.slots.panel))currentJourney.actions.onAdvance();},onSave:()=>{if(journeyLive(currentJourney,currentJourney.slots.panel))commitSave();}}:null} />);
+      journey={currentJourney&&save?{slots:currentJourney.slots,data:currentJourney.data,disabled:!currentJourney.actions.editable()||save.feedback.snapshot().phase==='saving',save:{host:save.host,state:save.feedback.snapshot(),data:save.data,onSave,onRestart},onChoose:(choice:JourneyChoice)=>{const target=choice==='study'?currentJourney.slots.choices:currentJourney.slots.workChoice;if(journeyLive(currentJourney,target)&&(choice!=='study'||currentJourney.data.eligible))currentJourney.actions.onChoose(choice);},onAdvance:()=>{if(journeyLive(currentJourney,currentJourney.slots.panel))currentJourney.actions.onAdvance();},onSave:()=>{if(journeyLive(currentJourney,currentJourney.slots.panel))commitSave();}}:null} />;renderTree();
   };
   const binding = {
     active,
@@ -178,6 +191,17 @@ export function bindResultShell(container: HTMLElement, introduction: ResultIntr
       if(config.layout!==flow||save&&save.data.language!==config.language||introduction&&introduction.language!==config.language)throw Error('Career needs the current result language and layout');
       career=createStudyCareer(container,config,{active,paint});paint();career.prepare();return career;
     },
+    createWorkGuide(scope:HTMLElement,parent?:HTMLElement){
+      if(!active())return null;
+      if(scope!==container&&!container.contains(scope)||parent&&!scope.contains(parent))throw Error('Work guide parent is outside its container');
+      const target=mount('guide').target;target.remove();
+      if(scope.classList.contains('route-guided')){target.dataset.flowAt='2';target.classList.toggle('flow-off',scope.dataset.flowStage!=='2');}
+      if(parent)parent.append(target);
+      else if(scope.classList.contains('route-guided'))scope.querySelector('.route-result-actions')?.before(target);
+      else(scope.querySelector('.route-overview')??scope.querySelector('.route-result-head'))?.after(target);
+      if(!scope.contains(target)){remove(target);return null;}
+      return {target,release:()=>{const guide=guides.get(target);if(guide){guide.retire();guides.delete(target);paint();}remove(target);}};
+    },
     attachWorkGuide(target: HTMLElement, value: unknown, actions: WorkGuideActions) {
       if (!active()) return null;
       const data = workGuideSchema.parse(value);
@@ -187,14 +211,15 @@ export function bindResultShell(container: HTMLElement, introduction: ResultIntr
       if (!container.contains(target) || target.childNodes.length) throw Error('Work guide target must be empty and belong to this result');
       // A legacy stage refresh may remove the entire old target, never its React
       // children. Retire that detached portal before registering its replacement.
-      for (const [previous, guide] of guides) if (!container.contains(previous)) { guide.retire(); guides.delete(previous); }
+      const previousTargets:HTMLElement[]=[];
+      for (const [previous, guide] of guides) if (!container.contains(previous)) { guide.retire(); guides.delete(previous); previousTargets.push(previous); }
       const controller = bindWorkGuide(target, container, data, actions, {
         paint, live: () => active() && guides.get(target) === controller,
         busy: () => save?.feedback.snapshot().phase === 'saving',
       });
       guides.set(target, controller); target.dataset.summaryRoot = ''; target.dataset.workGuideRoot = '';
       roots.cleanup(target, () => { controller.retire(); if (guides.get(target) === controller) { guides.delete(target); paint(); } });
-      paint(); controller.prepare(); return controller;
+      paint(); for(const previous of previousTargets)remove(previous); controller.prepare(); return controller;
     },
     attachJourneyNavigation(targets:JourneyNavigationSlots,value:unknown,actions:JourneyNavigationActions){
       if(!active())return null;
@@ -219,19 +244,19 @@ export function bindResultShell(container: HTMLElement, introduction: ResultIntr
       if (previous) roots.cleanup(previous.host, () => {});
       catalogue = null;
       if (data && slots && actions) {
-        const target = doc.createElement('section'); target.className = 'route-catalog'; target.dataset.summaryRoot = ''; target.dataset.resultCatalogRoot = '';
+        const target = mount('catalogue').target;
         (container.querySelector('.study-plan') || slots.reasons).before(target);
         const controller = bindResultCatalogue(target, data, actions, { paint, live: () => active() && container.contains(target), busy: () => save?.feedback.snapshot().phase === 'saving' });
         catalogue = { host: target, controller };
         roots.cleanup(target, () => { controller.retire(); if (catalogue?.controller === controller) { catalogue = null; paint(); } });
       }
-      paint(); previous?.host.remove(); return true;
+      paint(); if(previous)remove(previous.host); return true;
     },
     preparationAdvice(value: unknown, actions: ResultAdviceActions): boolean {
       if (!active()) return false;
       const data = resultAdviceSchema.parse(value);
       if (!slots || !container.contains(slots.facts) || introduction?.language !== data.language) throw new Error('Advice needs a matching result shell');
-      const target = advice?.host ?? doc.createElement('section');
+      const target = advice?.host ?? mount('advice').target;
       target.className = `route-path-advice${data.advice.kind === 'required' ? ' route-language-required' : ''}`;
       target.dataset.summaryRoot = ''; target.dataset.resultLanguageAdvice = ''; target.hidden = data.advice.kind === 'hidden';
       if (!advice) slots.facts.after(target);
@@ -240,9 +265,9 @@ export function bindResultShell(container: HTMLElement, introduction: ResultIntr
     workPreparation(value: unknown, actions: ResultWorkPreparationActions): boolean {
       if (!active()) return false;
       const data = resultWorkPreparationSchema.parse(value);
-      if (data.kind === 'none') { const previous = work; work = null; paint(); previous?.host.remove(); return true; }
+      if (data.kind === 'none') { const previous = work; work = null; paint(); if(previous)remove(previous.host); return true; }
       if (!save || !container.contains(save.actions) || introduction?.language !== data.language) throw new Error('Work preparation needs a matching result shell');
-      const target = work?.host ?? doc.createElement('details');
+      const target = work?.host ?? mount('work').target;
       if (!work) {
         target.className = 'flow-details'; target.dataset.flowAt = '2'; target.classList.toggle('flow-off', container.dataset.flowStage !== '2');
         target.dataset.summaryRoot = ''; target.dataset.resultWorkPreparation = ''; save.actions.after(target);
@@ -252,9 +277,9 @@ export function bindResultShell(container: HTMLElement, introduction: ResultIntr
     studyOptions(value: unknown, actions: ResultStudyActions): boolean {
       if (!active()) return false;
       const next = presentStudyOptions(value);
-      if (next.kind === 'none') { const previous = options; options = null; paint(); previous?.host.remove(); return true; }
+      if (next.kind === 'none') { const previous = options; options = null; paint(); if(previous)remove(previous.host); return true; }
       if (!slots || !container.contains(slots.reasons) || introduction?.language !== next.language) throw new Error('Study options need a matching result shell');
-      const target = options?.host ?? doc.createElement('div'); target.dataset.summaryRoot = ''; target.dataset.resultStudyOptions = '';
+      const target = options?.host ?? mount('options').target; target.dataset.summaryRoot = ''; target.dataset.resultStudyOptions = '';
       delete target.dataset.studyChoice; delete target.dataset.languageProgrammes;
       if (next.kind === 'choice') target.dataset.studyChoice = ''; else target.dataset.languageProgrammes = '';
       if (!options) slots.reasons.before(target);
@@ -272,16 +297,16 @@ export function bindResultShell(container: HTMLElement, introduction: ResultIntr
       if ([...guides.values()].some(guide => guide.snapshot().data.language !== data.language)) throw Error('Save controls cannot change the work guide cohort language');
       if([...readiness.values()].some(owner=>owner.snapshot().data.language!==data.language))throw Error('Save controls cannot change the readiness cohort language');
       if (!save) {
-        const actions = doc.createElement('div'); actions.className = 'route-result-actions';
-        const target = doc.createElement('div'); target.dataset.summaryRoot = ''; target.dataset.saveControlsRoot = ''; target.style.display = 'contents';
-        actions.append(target); container.append(actions); save = { feedback, data, callbacks, actions, host: target };
+        const frame = mount('save'), actions = frame.target, target = frame.child;
+        if(!target)throw Error('Missing committed save target');
+        save = { feedback, data, callbacks, actions, host: target };
       } else save = { ...save, feedback, data, callbacks };
       unsubscribe(); unsubscribe = feedback.subscribe(paint); paint(); return save.actions;
     },
     // A visible sidebar may save while the main toolbar is on another flow page.
     saving() { return saveActive() && save ? { feedback: save.feedback, data: save.data, onSave: commitSave } : null; },
   };
-  roots.cleanup(host, () => { retired = true;tripPlan?.retire();tripPlan=null;workPlan?.retire();workPlan=null;for(const owner of readiness.values())owner.retire();readiness.clear(); comparison?.retire();comparison=null;overview?.retire();overview=null;integration?.retire();integration=null;housing?.retire();housing=null;career?.retire();career=null;flow?.retire(); unsubscribe(); unsubscribe = () => {}; for (const guide of guides.values()) guide.retire(); guides.clear(); catalogue?.controller.retire(); if (catalogue) roots.cleanup(catalogue.host, () => {}); catalogue = null; journey=null; save = null; options = null; advice = null; work = null; introduction = null; if (bindings.get(container) === binding) bindings.delete(container); });
+  roots.cleanup(host, () => { retired = true;tripPlan?.retire();tripPlan=null;workPlan?.retire();workPlan=null;for(const owner of readiness.values())owner.retire();readiness.clear(); comparison?.retire();comparison=null;overview?.retire();overview=null;integration?.retire();integration=null;housing?.retire();housing=null;career?.retire();career=null;flow?.retire(); unsubscribe(); unsubscribe = () => {}; for (const guide of guides.values()) guide.retire(); guides.clear(); catalogue?.controller.retire(); if (catalogue) roots.cleanup(catalogue.host, () => {}); catalogue = null; journey=null; save = null; options = null; advice = null; work = null; introduction = null; if (bindings.get(container) === binding) bindings.delete(container); content=null;renderTree();for(const frame of layouts.values())restore(frame); });
   flow=createFlowLayout(container,{active,paint});
   bindings.set(container, binding); paint(); return binding;
 }
