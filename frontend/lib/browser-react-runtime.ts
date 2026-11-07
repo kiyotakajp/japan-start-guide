@@ -6,6 +6,7 @@ import {readVisitorText} from '../visitor/ReadVisitorText';
 import {visitorReadingText} from '../visitor/readings';
 import {createPortal} from 'react-dom';
 import {joinTravelTree} from '../travel/view-tree';
+import {createVisitorEnhancements} from '../visitor/enhancement-runtime';
 
 /** A page exposes its existing module instances to retained early script URLs.
  * Consumers borrow this object; they never install another renderer. */
@@ -14,5 +15,5 @@ export const browserReactRuntime=Object.freeze({
  jsx:Object.freeze({jsx,jsxs,Fragment}),
  client:Object.freeze({createRoot}),dom:Object.freeze({flushSync}),
  readText:readVisitorText,plainText:visitorReadingText,
- documentChromeRuntime:Object.freeze({createElement,createPortal,joinTravelTree})
+ documentChromeRuntime:Object.freeze({createElement,createPortal,joinTravelTree,createVisitorEnhancements})
 });

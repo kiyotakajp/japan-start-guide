@@ -9,4 +9,5 @@ export { joinTravelTree } from './travel/view-tree';
 export { createElement } from 'react';
 export { createPortal } from 'react-dom';
 export { mountAccountLimitNotice } from './account/limit-travel-binding';
+export {createVisitorEnhancements} from './visitor/enhancement-runtime';
 export { budgetText } from './travel/budget-currency';

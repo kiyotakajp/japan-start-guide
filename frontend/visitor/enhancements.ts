@@ -1,38 +1,42 @@
 import {visitorReadingParts} from './readings';
 import {parseVisitorYen as parseYen} from './model';
 import type {Language} from '../lib/i18n';
+import type {VisitorEnhancementRuntime,VisitorEnhancementView,VisitorPriceHandle,VisitorTermHandle} from './enhancement-view';
 export interface VisitorEnhancementPorts {language:()=>Language;price:()=>string;open:(source:HTMLButtonElement,amount:number,low:number)=>void;active:()=>boolean}
 /** Unowned legacy content only. Never traverse or rewrite a React page tree. */
 export function enhanceVisitorContent(main:HTMLElement,ports:VisitorEnhancementPorts){
   const document=main.ownerDocument,nativeWindow=document.defaultView;if(!nativeWindow)return{refresh(){},dispose(){}};
   const window=nativeWindow;
   const lang=ports.language,c=()=>({price:ports.price()}),open=ports.open;
-  const el=<K extends keyof HTMLElementTagNameMap>(tag:K,text='',cls='')=>{const node=document.createElement(tag);if(text)node.textContent=text;if(cls)node.className=cls;return node;};
-  const button=(text:string,cls:string)=>{const node=el('button',text,cls);node.type='button';return node;};
+  type Host=Window & {JSGMoveView?:VisitorEnhancementRuntime;JSGTravelView?:VisitorEnhancementRuntime;JSGAccountReact?:{documentChromeRuntime?:VisitorEnhancementRuntime};JSGRouteLanguages?:{housingReactRuntime?:{documentChromeRuntime?:VisitorEnhancementRuntime}}};
+  let view:VisitorEnhancementView|null=null;
+  const renderer=()=>{if(view)return view;const win=window as Host,runtime=win.JSGMoveView??win.JSGTravelView??win.JSGAccountReact?.documentChromeRuntime??win.JSGRouteLanguages?.housingReactRuntime?.documentChromeRuntime;return view=runtime?.createVisitorEnhancements?.(main)??null;};
   let disposed=false,timer:number|null=null;
   const live=()=>!disposed&&ports.active()&&main.isConnected&&!main.closest('[data-travel-react-root],[data-move-page-owned]');
-    const prices = new Map<HTMLElement,HTMLButtonElement>();
+    const prices = new Map<HTMLElement,VisitorPriceHandle>();
     function priceShortcuts() {
-        for (const [node, action] of prices) if (!node.isConnected || !node.contains(action)) { action.remove(); prices.delete(node); }
+        for (const [node, action] of prices) if (!node.isConnected || !node.contains(action.node)) { action.retire(); prices.delete(node); }
         for (const node of main.querySelectorAll<HTMLElement>("strong, b, dd, output, .yen-range, .yen-amount, .route-cost, .price-value, .summary-value, .tuition-amount")) {
 if (node.closest("button,a,label,select,textarea,[contenteditable],.account-sync-notice,[data-trip-plan-owned],[data-summary-root],[data-quiz-frame-root],[data-planner-shell-root],[data-questionnaire-field],[data-school-question],[data-questionnaire-content],[data-work-regions-root],[data-housing-currency-root],.journey-housing-report,[data-inline-currency],.visitor-tools,.visitor-reading,.planner-saved-note,.saved-note,.saved-item-note")) continue;
             if (node.matches('.yen-amount') && node.closest('.yen-range')) continue;
             if ([...node.children].some(child => !child.matches(".visitor-price,.yen-amount,.yen-separator"))) continue;
             const raw = [...node.childNodes].filter(child => child.nodeType === 3 || child instanceof window.Element && child.matches('.yen-amount,.yen-separator')).map(child => child.textContent).join("");
             const values = parseYen(raw); const previous = prices.get(node);
-            if (!values) { if (previous) { previous.remove(); prices.delete(node); } continue; }
-            if (previous) { previous.textContent = c().price; previous.dataset.amount = String(values.at(-1)!); previous.dataset.low = String(values[0]!); previous.title = values.length === 2 ? `${raw.trim()} · ${values.at(-1)} JPY` : raw.trim(); continue; }
-            const action = button(c().price, "visitor-price"); action.dataset.amount = String(values.at(-1)!); action.dataset.low = String(values[0]!);
-            action.addEventListener("click", () => open(action, Number(action.dataset.amount), Number(action.dataset.low)));
-            action.title = values.length === 2 ? `${raw.trim()} · ${values.at(-1)} JPY` : raw.trim(); node.append(action); prices.set(node, action);
+            if (!values) { if (previous) { previous.retire(); prices.delete(node); } continue; }
+            const data={label:c().price,amount:values.at(-1)!,low:values[0]!,title:values.length===2?`${raw.trim()} · ${values.at(-1)} JPY`:raw.trim()};
+            if(previous)previous.update(data);else{const action=renderer()?.price(node,data);if(action){
+              // Keep the existing direct target/non-bubbling click protocol.
+              const click=()=>{if(action.active())open(action.node,Number(action.node.dataset.amount),Number(action.node.dataset.low));};action.node.addEventListener('click',click);
+              prices.set(node,{...action,retire(){action.node.removeEventListener('click',click);action.retire();}});
+            }}
         }
     }
-    const annotated = new Map<HTMLElement|Text,{original:string;result:string;rich?:boolean}>();
+    const annotated = new Map<HTMLElement|Text,{original:string;result:string;view?:VisitorTermHandle}>();
     function readings() {
         for (const [node, record] of annotated) {
-            if (!node.isConnected || node.textContent !== record.result) { annotated.delete(node); continue; }
+            if (!node.isConnected || node.textContent !== record.result) { record.view?.retire(true); annotated.delete(node); continue; }
             if (lang() === "jp") {
-                if (record.rich) node.replaceWith(document.createTextNode(record.original));
+                if (record.view) {node.replaceWith(document.createTextNode(record.original));record.view.retire();}
                 else node.textContent = record.original;
                 annotated.delete(node);
             }
@@ -56,12 +60,10 @@ if (node.closest("button,a,label,select,textarea,[contenteditable],.account-sync
             const fragment = document.createDocumentFragment();
             for (const part of parts) {
                 if(!part.reading){fragment.append(document.createTextNode(part.text));continue;}
-                const term=part.text;
-                const wrapper = el("span", "", "visitor-term"), japanese = el("span", term, "visitor-term-original"), roman = el("span", `(${part.reading})`, "visitor-term-reading");
-                japanese.lang = "ja";
-                wrapper.append(japanese, document.createTextNode(" "), roman);
-                fragment.append(wrapper);
-                annotated.set(wrapper, { original: term, result: `${term} (${part.reading})`, rich: true });
+                const term=part.text,frame=renderer()?.term(term,part.reading);
+                if(!frame){fragment.append(document.createTextNode(term));continue;}
+                fragment.append(frame.node);
+                annotated.set(frame.node, { original: term, result: `${term} (${part.reading})`, view:frame });
             }
             node.replaceWith(fragment);
         }
@@ -71,7 +73,7 @@ if (node.closest("button,a,label,select,textarea,[contenteditable],.account-sync
   function refresh(){if(!live())return;observer.disconnect();priceShortcuts();readings();if(live())observer.observe(main,{childList:true,subtree:true,characterData:true});}
   refresh();
   return{refresh,dispose(){if(disposed)return;disposed=true;observer.disconnect();if(timer!==null)window.clearTimeout(timer);timer=null;
-    for(const [node,action]of prices)if(node.contains(action))action.remove();prices.clear();
-    for(const[node,record]of annotated)if(node.isConnected&&node.textContent===record.result){if(record.rich)node.replaceWith(document.createTextNode(record.original));else node.textContent=record.original;}annotated.clear();
+    for(const action of prices.values())action.retire();prices.clear();
+    for(const[node,record]of annotated)if(node.isConnected&&node.textContent===record.result){if(record.view){node.replaceWith(document.createTextNode(record.original));record.view.retire();}else node.textContent=record.original;}else record.view?.retire(true);annotated.clear();view?.retire();view=null;
   }};
 }

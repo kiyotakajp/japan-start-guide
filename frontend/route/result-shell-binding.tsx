@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import {createPortal,flushSync} from 'react-dom';
-import {ResultScaffold,resultTargetTags} from './ResultScaffold';
+import {ResultScaffold,ResultLayoutLifetime,resultTargetTags} from './ResultScaffold';
 import type {ResultTargetKind} from './ResultScaffold';
 import { ResultShell } from './ResultShell';
 import type { ResultIntroductionSlots } from './ResultShell';
@@ -81,7 +81,8 @@ export function bindResultShell(container: HTMLElement, introduction: ResultIntr
   interface Layout { view:ReactNode; target:HTMLElement|null; child:HTMLDivElement|null; parent:Node; own:{parent:Node;children:Node[]}[] }
   let serial=0,content:ReactNode=null;
   const layouts=new Map<number,Layout>();
-  const renderTree=()=>flushSync(()=>roots.render(host,<>{[...layouts.values()].map(frame=>frame.view)}{content}</>));
+  const release=()=>{if(retired)for(const frame of layouts.values())if(frame.target)frame.parent.appendChild(frame.target);};
+  const renderTree=()=>flushSync(()=>roots.render(host,<ResultLayoutLifetime release={release}>{[...layouts.values()].map(frame=>frame.view)}{content}</ResultLayoutLifetime>));
   const mount=<K extends ResultTargetKind,>(kind:K)=>{
     const key=++serial,frame:Layout={view:null,target:null,child:null,parent:container,own:[]};
     frame.view=createPortal(<ResultScaffold kind={kind} target={node=>{if(node)frame.target=node;}} child={node=>{if(node)frame.child=node;}}/>,container,'result-layout-'+key);

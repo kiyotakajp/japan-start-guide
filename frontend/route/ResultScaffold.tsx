@@ -1,4 +1,14 @@
 import type { Ref } from 'react';
+import {useEffect} from 'react';
+import type {ReactNode} from 'react';
+
+/** Retained native controllers reuse an empty toolbar/layout skeleton after
+ * the React owner retires. Restore only recorded complete targets after React
+ * has removed its portal nodes; interactive children have already retired. */
+export function ResultLayoutLifetime({children,release}:{children:ReactNode;release:()=>void}){
+  useEffect(()=>release,[release]);
+  return children;
+}
 
 export const resultTargetTags = { heading:'div',facts:'div',reasons:'div',source:'p',catalogue:'section',advice:'section',work:'details',options:'div',save:'div',guide:'section' } as const;
 export type ResultTargetKind = keyof typeof resultTargetTags;

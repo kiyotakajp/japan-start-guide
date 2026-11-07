@@ -1,5 +1,12 @@
 import { createPortal } from 'react-dom';
-import type { Ref } from 'react';
+import {useEffect} from 'react';
+import type {ReactNode,Ref} from 'react';
+
+/** React deletes only its layout frame; the adapter returns the recorded empty
+ * skeleton and independently owned receipt/field targets after that deletion. */
+export function StudyLayoutLifetime({release,children}:{release:()=>void;children:ReactNode}){
+  useEffect(()=>release,[release]);return children;
+}
 
 export const studyLayoutTags = {
   section: 'section', header: 'header', form: 'form', basic: 'fieldset', basicLegend: 'legend', basicFields: 'div',

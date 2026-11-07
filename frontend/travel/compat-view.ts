@@ -13,6 +13,7 @@ export {mountTravelCities,unmountTravelCities} from './cities-binding';
 export {mountCustomPlaces,unmountCustomPlaces,mountMapFeedback,composeMapPanels} from './custom-places-binding';
 export {joinTravelTree,createElement,createPortal,budgetText};
 export {mountAccountLimitNotice} from '../account/limit-travel-binding';
+export {createVisitorEnhancements} from '../visitor/enhancement-runtime';
 const runtime={createElement,createPortal,joinTravelTree,budgetText};
 export function mountBudgetCurrency(root:HTMLElement,api:TravelCurrencyApi,language:()=>unknown){
   const view=root.ownerDocument.defaultView&&Reflect.get(root.ownerDocument.defaultView,'JSGTripCalculatorView') as {prepareCurrency?:PrepareCurrency}|undefined;
