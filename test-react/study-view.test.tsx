@@ -3,6 +3,7 @@ import type { TestContext } from 'node:test';
 import assert from 'node:assert/strict';
 import { JSDOM } from 'jsdom';
 import { act } from 'react';
+import { flushSync } from 'react-dom';
 import { createStudyView, legacyStudyView } from '../frontend/route/study-view';
 import type { LegacyStudyViewBudget, StudyViewBudget, StudyViewConfig, StudyViewCopy, StudyViewEffects, StudyViewState } from '../frontend/route/study-view';
 import { bindStudyView } from '../frontend/route/study-view-binding';
@@ -74,7 +75,7 @@ async function nativeFixture(t: TestContext) {
   Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
   const { createRoot } = await import('react-dom/client'), roots = new Map<HTMLElement, ReturnType<typeof createRoot>>(), cleanup = new Map<HTMLElement, () => void>(), container = w.document.querySelector('main')!;
   let shell!: ReturnType<typeof bindStudyPlanShell>;
-  act(() => { shell = bindStudyPlanShell(container, { language: 'en', housing: 'dorm', residence: null, copy: { title: 'Plan', intro: '', selected: 'Selected', school: 'School', basic: 'Study', expenses: 'Costs', housing: 'Housing', housingOptions: ['Dorm','Share','Apartment','Other'], courseNote: '', schoolLink: '', estimate: '', setupNote: '', source: '', feesSource: '', disclaimer: '', print: 'Print', saveNote: '' } }, { onPrint() {} }, { render(host, content) { let root = roots.get(host); if (!root) { root = createRoot(host); roots.set(host, root); } root.render(content); }, cleanup(host, fn) { cleanup.set(host, fn); } }); });
+  act(() => { shell = bindStudyPlanShell(container, { language: 'en', housing: 'dorm', residence: null, copy: { title: 'Plan', intro: '', selected: 'Selected', school: 'School', basic: 'Study', expenses: 'Costs', housing: 'Housing', housingOptions: ['Dorm','Share','Apartment','Other'], courseNote: '', schoolLink: '', estimate: '', setupNote: '', source: '', feesSource: '', disclaimer: '', print: 'Print', saveNote: '' } }, { onPrint() {} }, { render(host, content) { let root = roots.get(host); if (!root) { root = createRoot(host); roots.set(host, root); } flushSync(() => root.render(content)); }, unmount(host) { cleanup.get(host)?.(); cleanup.delete(host); roots.get(host)?.unmount(); roots.delete(host); }, cleanup(host, fn) { cleanup.set(host, fn); } }); });
   const state = base(), f = fixture(state, { kind: 'legacy', value: legacy() });
   const fields: Record<string, HTMLInputElement> = {};
   for (const name of ['tuition', 'rent', 'flight']) { const input = w.document.createElement('input'); input.name = name; input.type = 'number'; input.min = '0'; input.value = state[name] === null ? '' : String(state[name]); shell.form.append(input); fields[name] = input; }

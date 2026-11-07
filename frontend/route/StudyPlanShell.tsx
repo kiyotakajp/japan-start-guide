@@ -32,7 +32,8 @@ function Residence({ data }: { data: NonNullable<StudyPlanShellData['residence']
   const first = useRef(data.value);
   return <>{data.label}<select id="study-residenceCity" name="residenceCity" defaultValue={first.current}><option value="">{data.follow}</option>{data.options.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}</select></>;
 }
-/** React owns only these portal contents. Native form/layout hosts remain movable. */
+/** Dynamic portal contents share the document renderer with the complete JSX
+ * scaffold. Integration effects may still adopt whole committed targets. */
 export function StudyPlanShell({ data, slots, view, basic, linkLabel, onPrint, datesTargets, dates, quote, inquiry, inquiryTargets }: { data: StudyPlanShellData; slots: StudyPlanSlots; view: StudyPlanView; basic: string; linkLabel: string; onPrint: () => void; datesTargets:StudyDatesTargets;dates:DatesCardData|null;quote:CourseQuoteData|null;inquiry:SchoolInquiryController|null;inquiryTargets:SchoolInquiryTargets }) {
   const c = data.copy;
   return <>

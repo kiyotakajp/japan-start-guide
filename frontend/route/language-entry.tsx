@@ -29,7 +29,7 @@ export function mountStudyView(form: HTMLFormElement, state: StudyViewState, con
 }
 import { bindStudyPlanShell } from './study-plan-shell-binding';
 export { studyPlanShellFor } from './study-plan-shell-binding';
-export function mountStudyPlanShell(container: HTMLElement, value: unknown) { return bindStudyPlanShell(container, value, { onPrint: () => window.print() }, { render, cleanup: (host, retire) => { rootCleanup.set(host, retire); } }); }
+export function mountStudyPlanShell(container: HTMLElement, value: unknown) { return bindStudyPlanShell(container, value, { onPrint: () => window.print() }, { render, unmount, cleanup: (host, retire) => { rootCleanup.set(host, retire); } }); }
 import { createResultCoordinator as resultCoordinator } from './result-coordinator';
 import type { ResultCoordinatorModels, ResultCoordinatorPorts } from './result-coordinator';
 export function createResultCoordinator(ports: ResultCoordinatorPorts) { return resultCoordinator(ports, globalThis as unknown as ResultCoordinatorModels); }
@@ -49,7 +49,8 @@ export { educationCopy, educationState } from './education';
 import * as studyContext from './study-context';
 export { studyContext };
 import type { Root } from 'react-dom/client';
-import { flushSync } from 'react-dom';
+import { createPortal, flushSync } from 'react-dom';
+import { createStudyPortalLifetime } from './study-portal-lifetime';
 import { z } from 'zod';
 import { WorkPathPicker, workChoiceSchema } from './WorkPathPicker';
 import { WorkSectorPicker, sectorChoiceSchema } from './WorkSectorPicker';
@@ -582,17 +583,19 @@ export function mountStudyMoneyFields(form: HTMLFormElement, value: unknown): St
   const data = studyMoneySchema.parse(value), doc = form.ownerDocument;
   const slots = studyMoneyNames.map(name => ({ name, slot: form.querySelector(`[data-study-money-slot="${name}"]`) }));
   if (slots.some(item => !item.slot)) throw new Error('Study money slots are missing');
-  const fields = slots.map(({ name, slot }) => {
-    const host = doc.createElement('label'); host.htmlFor = `study-${name}`; host.dataset.summaryRoot = ''; host.dataset.studyMoneyRoot = '';
-    slot!.replaceWith(host); return { name, host, readOnly: false };
-  });
+  const fields = slots.map(({ name, slot }) => ({ name, slot: slot!, parent: slot!.parentElement!, host: null as HTMLLabelElement | null, readOnly: false, view: null as React.ReactNode }));
   let retired = false;
-  const paint = (field: typeof fields[number]) => render(field.host, <StudyMoneyField name={field.name} data={data} readOnly={field.readOnly} />);
+  const layout = fields.map(field => createPortal(<label htmlFor={`study-${field.name}`} data-summary-root="" data-study-money-root="" ref={node => { if (node) field.host = node; }} />, field.parent, field.name));
+  const paint = (field?: typeof fields[number]) => {
+    for (const item of field ? [field] : fields) item.view = retired ? null : createPortal(<StudyMoneyField name={item.name} data={data} readOnly={item.readOnly} />, item.host!, item.name);
+    render(lifetime.owner, <>{layout}{fields.map(item => item.view)}</>);
+  };
+  const lifetime = createStudyPortalLifetime(doc, { render, unmount, cleanup: (host, retire) => rootCleanup.set(host, retire) }, paint, () => { retired = true; if (moneyBindings.get(form) === binding) moneyBindings.delete(form); });
   const binding: StudyMoneyBinding = {
     refresh() {
       if (retired) return false;
       for (const field of fields) {
-        const input = field.host.querySelector('input');
+        const input = field.host!.querySelector('input');
         if (input && input.getAttribute('aria-invalid') !== String(moneyFieldInvalid(input))) paint(field);
       }
       return true;
@@ -608,20 +611,24 @@ export function mountStudyMoneyFields(form: HTMLFormElement, value: unknown): St
       if (field.readOnly !== active) { field.readOnly = active; paint(field); } return true;
     },
   };
-  const retire = () => { retired = true; if (moneyBindings.get(form) === binding) moneyBindings.delete(form); };
-  for (const field of fields) { rootCleanup.set(field.host, retire); paint(field); }
+  render(lifetime.owner, <>{layout}{null}</>); paint(); for (const field of fields) field.slot.replaceWith(field.host!);
+  lifetime.bind(fields.map(field => field.host!));
   moneyBindings.set(form, binding); return binding;
 }
 export function mountBudgetControls(form: HTMLFormElement, state: BudgetControlsState, copy: unknown, source: string) {
-  const doc = form.ownerDocument, extra = doc.createElement('div'), details = doc.createElement('details');
+  const doc = form.ownerDocument;
   const living = form.querySelector<HTMLInputElement>('[name="living"]'), expenses = form.querySelectorAll('fieldset')[1];
   if (!living || !expenses) throw new Error('Study living-cost controls are missing');
-  extra.className = 'study-fields route-budget-controls'; details.className = 'route-budget-living';
-  for (const host of [extra, details]) { host.dataset.summaryRoot = ''; host.dataset.budgetControlsRoot = ''; }
-  expenses.append(extra); living.closest('label')!.after(details);
+  const detailsParent = living.closest('label')!.parentElement!;
+  let extra!: HTMLDivElement, details!: HTMLDetailsElement, retired = false, current: Parameters<typeof BudgetExtraControls>[0]['data'] | null = null;
+  const layout = <>{createPortal(<div className="study-fields route-budget-controls" data-summary-root="" data-budget-controls-root="" ref={node => { if (node) extra = node; }} />, expenses, 'extra')}
+    {createPortal(<details className="route-budget-living" data-summary-root="" data-budget-controls-root="" ref={node => { if (node) details = node; }} />, detailsParent, 'living')}</>;
+  const paint = () => render(lifetime.owner, <>{layout}{!retired && current && <>{createPortal(<BudgetExtraControls data={current} />, extra, 'extra-content')}{createPortal(<BudgetLivingControls data={current} />, details, 'living-content')}</>}</>);
+  const lifetime = createStudyPortalLifetime(doc, { render, unmount, cleanup: (host, retire) => rootCleanup.set(host, retire) }, paint, () => { retired = true; controller.destroy(); });
+  render(lifetime.owner, <>{layout}{null}</>);
   const model = (globalThis as unknown as { JSGRouteBudget: BudgetControlsModel }).JSGRouteBudget;
   const controller = createBudgetControls(state, copy, source, model, {
-    paint(data) { render(extra, <BudgetExtraControls data={data} />); render(details, <BudgetLivingControls data={data} />); },
+    paint(data) { current = data; paint(); },
     readPart: key => form.querySelector<HTMLInputElement>(`[name="budget-${key}"]`)!.value,
     aggregate(active, amount) {
       if (active) living.value = amount === null ? '' : String(amount);
@@ -629,65 +636,74 @@ export function mountBudgetControls(form: HTMLFormElement, state: BudgetControls
     },
     clearExtras() { form.querySelector<HTMLInputElement>('[name="budgetExtras"]')!.value = ''; },
   });
-  rootCleanup.set(extra, controller.destroy); return controller;
+  living.closest('label')!.after(details); lifetime.bind([extra, details]); return controller;
 }
 const schoolFeesModel = () => (globalThis as unknown as { JSGSchoolFees: StudyFeesModel }).JSGSchoolFees;
 export const schoolFeeLabel = (name: string, language: string) => feeLabel(name, language, schoolFeesModel());
 export function mountStudyFees(form: HTMLFormElement, state: StudyFeeState, schoolName: () => string, language: string, notify: () => void) {
-  const doc = form.ownerDocument, field = doc.createElement('label'), panel = doc.createElement('div');
+  const doc = form.ownerDocument;
   const tuition = form.querySelector<HTMLInputElement>('[name="tuition"]'), hint = form.querySelector<HTMLElement>('#study-tuition-hint');
   const money = studyMoneyFieldsFor(form);
   if (!tuition || !hint && !money) throw new Error('Study tuition controls are missing');
-  field.htmlFor = 'study-feeOption'; field.className = 'study-wide'; panel.className = 'study-tariff'; panel.setAttribute('aria-live', 'polite');
-  for (const host of [field, panel, ...(!money && hint ? [hint] : [])]) { host.dataset.summaryRoot = ''; host.dataset.studyFeesRoot = ''; }
-  form.querySelector('.study-fields')!.append(field); tuition.closest('.study-wide')!.after(panel);
+  const fieldParent = form.querySelector('.study-fields')!, panelParent = tuition.closest('.study-wide')!.parentElement!;
+  let field!: HTMLLabelElement, panel!: HTMLDivElement, retired = false, current: Parameters<typeof StudyProgrammeField>[0]['data'] | null = null;
   let controller: ReturnType<typeof createStudyFees> | undefined;
+  const layout = <>{createPortal(<label htmlFor="study-feeOption" className="study-wide" data-summary-root="" data-study-fees-root="" ref={node => { if (node) field = node; }} />, fieldParent, 'programme')}
+    {createPortal(<div className="study-tariff" aria-live="polite" data-summary-root="" data-study-fees-root="" ref={node => { if (node) panel = node; }} />, panelParent, 'tariff')}</>;
+  const paint = () => render(lifetime.owner, <>{layout}{!retired && current && <>{createPortal(<StudyProgrammeField data={current} />, field, 'programme-content')}{createPortal(<StudyFeeDetails data={current} onApply={() => controller?.useOfficial()} />, panel, 'tariff-content')}</>}</>);
+  const lifetime = createStudyPortalLifetime(doc, { render, unmount, cleanup: (host, retire) => rootCleanup.set(host, retire) }, paint, () => { retired = true; controller?.destroy(); });
+  render(lifetime.owner, <>{layout}{null}</>);
+  if (!money && hint) { hint.dataset.summaryRoot = ''; hint.dataset.studyFeesRoot = ''; }
   controller = createStudyFees(state, schoolName, language, schoolFeesModel(), {
     paint(data) {
-      field.hidden = !data.options.length;
-      render(field, <StudyProgrammeField data={data} />); render(panel, <StudyFeeDetails data={data} onApply={() => controller?.useOfficial()} />);
+      current = data; field.hidden = !data.options.length; paint();
       if (money) money.hint('tuition', studyFeesCopy[data.language].note);
       else if (hint) render(hint, <StudyFeeHint language={data.language} />);
     },
     tuition(amount) { tuition.value = amount === null ? '' : String(amount); }, notify,
     locked: () => Boolean(field.closest('fieldset')?.disabled || tuition.disabled || tuition.closest('fieldset')?.disabled),
   });
-  rootCleanup.set(field, controller.destroy); return controller;
+  tuition.closest('.study-wide')!.after(panel); lifetime.bind([field, panel]); return controller;
 }
 export function mountStudySchool(form: HTMLFormElement, value: unknown, callbacks: { onConfirm: () => void }) {
   const slot = form.querySelector('[data-study-school-slot]'); if (!slot) throw new Error('Study school slot is missing');
-  const city = form.ownerDocument.createElement('label'), school = form.ownerDocument.createElement('label');
-  const wide = form.ownerDocument.createElement('div'), selection = form.ownerDocument.createElement('div');
-  city.htmlFor = 'study-city'; school.htmlFor = 'study-school'; wide.className = 'study-wide'; wide.append(school);
-  selection.dataset.studySelectionActions = ''; selection.style.display = 'contents';
-  for (const host of [city, school, selection]) { host.dataset.summaryRoot = ''; host.dataset.studySchoolRoot = ''; }
-  slot.replaceWith(city, wide); form.querySelector('fieldset')!.append(selection);
+  const parent = slot.parentElement!, selectionParent = form.querySelector('fieldset')!;
+  let city!: HTMLLabelElement, school!: HTMLLabelElement, wide!: HTMLDivElement, selection!: HTMLDivElement;
   let retired = false, data = studySchoolSchema.parse(value);
+  let status: string | null = null;
   const confirm = () => { if (!retired) callbacks.onConfirm(); };
+  const layout = <>{createPortal(<><label htmlFor="study-city" data-summary-root="" data-study-school-root="" ref={node => { if (node) city = node; }} /><div className="study-wide" ref={node => { if (node) wide = node; }}><label htmlFor="study-school" data-summary-root="" data-study-school-root="" ref={node => { if (node) school = node; }} /></div></>, parent, 'fields')}
+    {createPortal(<div data-study-selection-actions="" style={{ display: 'contents' }} data-summary-root="" data-study-school-root="" ref={node => { if (node) selection = node; }} />, selectionParent, 'selection')}</>;
+  let fieldsView: React.ReactNode = null;
+  const paint = (fields = true) => {
+    if (fields) fieldsView = retired ? null : <>{createPortal(<StudySchoolField data={data} kind="city" />, city, 'city-content')}{createPortal(<StudySchoolField data={data} kind="school" />, school, 'school-content')}</>;
+    render(lifetime.owner, <>{layout}{!retired && <>{fieldsView}{createPortal(<StudySchoolSelection data={status === null ? data : { ...data, status }} onConfirm={confirm} />, selection, 'selection-content')}</>}</>);
+  };
+  const lifetime = createStudyPortalLifetime(form.ownerDocument, { render, unmount, cleanup: (host, retire) => rootCleanup.set(host, retire) }, paint, () => { retired = true; school.parentNode === wide || wide.appendChild(school); });
+  render(lifetime.owner, <>{layout}{null}</>);
   const update = (value: unknown): boolean => {
     if (retired) return false;
-    data = studySchoolSchema.parse(value);
-    render(city, <StudySchoolField data={data} kind="city" />); render(school, <StudySchoolField data={data} kind="school" />);
-    render(selection, <StudySchoolSelection data={data} onConfirm={confirm} />); return true;
+    data = studySchoolSchema.parse(value); status = null; paint(); return true;
   };
-  rootCleanup.set(city, () => { retired = true; }); update(data);
-  return { update, notice(text: string) { if (!retired) render(selection, <StudySchoolSelection data={{ ...data, status: text }} onConfirm={confirm} />); } };
+  update(data); slot.replaceWith(city, wide); lifetime.bind([city, wide, selection]);
+  rootCleanup.set(school, () => { unmount(city); });
+  return { update, notice(text: string) { if (!retired) { status = text; paint(false); } } };
 }
 export function mountStudyTiming(form: HTMLFormElement, value: unknown, callbacks: { onLater: () => void }) {
   const slot = form.querySelector('[data-study-timing-slot]'); if (!slot) throw new Error('Study timing slot is missing');
-  const months = form.ownerDocument.createElement('label'), start = form.ownerDocument.createElement('label'), hint = form.ownerDocument.createElement('aside');
-  months.htmlFor = 'study-months'; start.htmlFor = 'study-start';
-  hint.className = 'study-duration-hint study-wide'; hint.id = 'study-duration-hint'; hint.dataset.studyDuration = '';
-  for (const host of [months, start, hint]) { host.dataset.summaryRoot = ''; host.dataset.studyTimingRoot = ''; }
-  slot.replaceWith(months, start); form.querySelector('.study-fields')!.append(hint);
+  const parent = slot.parentElement!, hintParent = form.querySelector('.study-fields')!;
+  let months!: HTMLLabelElement, start!: HTMLLabelElement, hint!: HTMLElement, data = studyTimingSchema.parse(value);
   let retired = false;
+  const layout = <>{createPortal(<><label htmlFor="study-months" data-summary-root="" data-study-timing-root="" ref={node => { if (node) months = node; }} /><label htmlFor="study-start" data-summary-root="" data-study-timing-root="" ref={node => { if (node) start = node; }} /></>, parent, 'fields')}
+    {createPortal(<aside className="study-duration-hint study-wide" id="study-duration-hint" data-study-duration="" data-summary-root="" data-study-timing-root="" ref={node => { if (node) hint = node; }} />, hintParent, 'hint')}</>;
+  const paint = () => render(lifetime.owner, <>{layout}{!retired && <>{createPortal(<StudyDurationField data={data} />, months, 'duration-content')}{createPortal(<StudyArrivalField data={data} onLater={callbacks.onLater} />, start, 'arrival-content')}{createPortal(<StudyDurationNotice data={data} />, hint, 'hint-content')}</>}</>);
+  const lifetime = createStudyPortalLifetime(form.ownerDocument, { render, unmount, cleanup: (host, retire) => rootCleanup.set(host, retire) }, paint, () => { retired = true; });
+  render(lifetime.owner, <>{layout}{null}</>);
   const update = (value: unknown): boolean => {
     if (retired) return false;
-    const data = studyTimingSchema.parse(value);
-    render(months, <StudyDurationField data={data} />); render(start, <StudyArrivalField data={data} onLater={callbacks.onLater} />); render(hint, <StudyDurationNotice data={data} />);
-    hint.classList.toggle('is-invalid', studyTimingState(data).invalid); return true;
+    data = studyTimingSchema.parse(value); paint(); hint.classList.toggle('is-invalid', studyTimingState(data).invalid); return true;
   };
-  rootCleanup.set(months, () => { retired = true; }); update(value); return { update };
+  update(value); slot.replaceWith(months, start); lifetime.bind([months, start, hint]); return { update };
 }
 export {type FlowNavigationBinding as FlowBinding} from './flow-layout';
 import type {FlowNavigationBinding} from './flow-layout';

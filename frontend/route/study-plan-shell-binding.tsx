@@ -5,48 +5,42 @@ import type {DatesCardData,CourseQuoteData,StudyDatesTargets} from './StudyDates
 import { resultHref } from './ResultIntroduction';
 import {createSchoolInquiry} from './school-inquiry-controller';
 import type {SchoolInquiryConfig,SchoolInquiryController} from './school-inquiry-controller';
+import { StudyPlanScaffold, studyLayoutTags } from './StudyPlanScaffold';
+import type { StudyLayoutKey, StudyLayoutRefs } from './StudyPlanScaffold';
 
-interface ShellPorts { render: (host: HTMLElement, content: ReactNode) => void; cleanup: (host: HTMLElement, retire: () => void) => void }
+interface ShellPorts { render: (host: HTMLElement, content: ReactNode) => void; unmount: (host: HTMLElement) => void; cleanup: (host: HTMLElement, retire: () => void) => void }
 const bindings = new WeakMap<HTMLFormElement, ReturnType<typeof bindStudyPlanShell>>();
 export const studyPlanShellFor = (form: HTMLFormElement) => { const binding = bindings.get(form); return binding?.active() ? binding : null; };
 
-/** A native adapter scaffold, not a React wrapper around imperative children.
- * Each existing field/output controller receives its own untouched native target. */
+/** One JSX layout plus the existing dynamic portals, using the document renderer.
+ * Native effects place/adopt whole committed targets, never build visible UI. */
 export function bindStudyPlanShell(container: HTMLElement, value: unknown, actions: { onPrint: () => void }, ports: ShellPorts) {
   const data = studyPlanShellSchema.parse(value), doc = container.ownerDocument, anchor = container.querySelector('.route-result-grid');
   if (!anchor) throw Error('Study plan needs a result layout');
   if (container.querySelector('.study-plan')) throw Error('Study plan is already mounted');
-  const node = <K extends keyof HTMLElementTagNameMap,>(tag: K, cls = '') => { const el = doc.createElement(tag); if (cls) el.className = cls; return el; };
-  const section = node('section', 'study-plan'); section.id = 'study-plan';
-  const header = node('header'), form = node('form', 'study-config'); form.noValidate = true;
-  const basic = node('fieldset'), basicLegend = node('legend'), basicFields = node('div', 'study-fields');
-  const school = node('span'), timing = node('span'); school.dataset.studySchoolSlot = ''; timing.dataset.studyTimingSlot = '';
-  const housing = node('label'); housing.htmlFor = 'study-housing'; basicFields.append(school, timing, housing);
-  const course = node('p'), schoolLink = node('a', 'study-school-link'); schoolLink.target = '_blank'; schoolLink.rel = 'noopener noreferrer'; schoolLink.hidden = true;
-  const receipt = node('div', 'study-quick-receipt'), calendar = node('section', 'route-academic-calendar'); calendar.setAttribute('aria-live', 'polite');
-  basic.append(basicLegend, basicFields, course, schoolLink, receipt, calendar);
-  const expenses = node('fieldset'), expensesLegend = node('legend'), first = node('div', 'study-fields'), second = node('div', 'study-fields'), third = node('div', 'study-fields');
-  const residence = data.residence ? node('label') : null; if (residence) { residence.htmlFor = 'study-residenceCity'; first.append(residence); }
-  for (const name of ['tuition', 'rent', 'living', 'flight', 'setup', 'funds', 'reserve']) {
-    const slot = node('span'); slot.dataset.studyMoneySlot = name;
-    if (name === 'tuition') { const wide = node('div', 'study-wide'); wide.append(slot); first.append(wide); }
-    else (['rent', 'living'].includes(name) ? first : ['flight', 'setup'].includes(name) ? second : third).append(slot);
-  }
-  const estimate = node('p', 'study-hint'), setup = node('p', 'study-hint'), housingHost = node('div');
-  expenses.append(expensesLegend, first, estimate, second, setup, third, housingHost); form.append(basic, expenses);
-  const budget = node('div', 'study-budget'); budget.setAttribute('aria-live', 'polite'); budget.setAttribute('aria-atomic', 'true');
-  const timeline = node('section', 'study-timeline'), sources = node('div', 'study-sources'), disclaimer = node('p'), tools = node('div', 'study-tools'), host = node('span');
-  host.hidden = true; host.dataset.studyPlanShellRoot = '';
+  const owner = doc.createElement('span'), targets = new Map<StudyLayoutKey, HTMLElement>();
+  const refs = Object.fromEntries(Object.keys(studyLayoutTags).map(key => [key, (node: HTMLElement | null) => { if (node) targets.set(key as StudyLayoutKey, node); }])) as StudyLayoutRefs;
+  const get = <K extends StudyLayoutKey,>(key: K): HTMLElementTagNameMap[typeof studyLayoutTags[K]] => {
+    const target = targets.get(key);
+    if (!target || target.localName !== studyLayoutTags[key]) throw Error('Missing committed study layout target: ' + key);
+    return target as HTMLElementTagNameMap[typeof studyLayoutTags[K]];
+  };
+  const layout = <StudyPlanScaffold container={container} residence={!!data.residence} refs={refs} />;
+  ports.render(owner, <>{layout}{null}</>);
+  const section = get('section'), header = get('header'), form = get('form'), basic = get('basic'), basicLegend = get('basicLegend'), basicFields = get('basicFields');
+  const housing = get('housing'), residence = data.residence ? get('residence') : null, course = get('course'), schoolLink = get('schoolLink'), receipt = get('receipt'), calendar = get('calendar');
+  const expenses = get('expenses'), expensesLegend = get('expensesLegend'), estimate = get('estimate'), setup = get('setup'), housingHost = get('housingHost');
+  const budget = get('budget'), sources = get('sources'), disclaimer = get('disclaimer'), tools = get('tools'), host = get('host');
+  anchor.before(section);
+  const ownNodes = [section, ...section.querySelectorAll('*')].map(parent => ({ parent, children: [...parent.childNodes] }));
   const slots = { header, basic: basicLegend, expenses: expensesLegend, housing, residence, course, schoolLink, estimate, setup, sources, disclaimer, tools };
-  for (const target of Object.values(slots)) if (target) { target.dataset.summaryRoot = ''; target.dataset.studyPlanSlot = ''; }
-  section.append(header, form, budget, timeline, sources, disclaimer, tools, host); anchor.before(section);
   let retired = false, view = { chosen: false, confirmed: false }, basicTitle = data.copy.basic, linkLabel = data.copy.schoolLink;
   let dates:DatesCardData|null=null,quote:CourseQuoteData|null=null,inquiry:SchoolInquiryController|null=null;
   const inquiryTargets={section,budget};
   const datesTargets:StudyDatesTargets={basic,fields:basicFields,course,schoolLink,receipt,calendar,tariff:()=>basic.querySelector<HTMLElement>('.study-tariff')?.closest<HTMLElement>('.flow-details')??null};
   const retirements = new Set<() => void>();
   const active = () => !retired && host.isConnected && section.contains(host) && container.contains(section);
-  const paint = () => { if (active()) ports.render(host, <StudyPlanShell data={data} slots={slots} view={view} basic={basicTitle} linkLabel={linkLabel} datesTargets={datesTargets} dates={dates} quote={quote} inquiry={inquiry} inquiryTargets={inquiryTargets} onPrint={() => { if (active() && view.chosen && view.confirmed && tools.isConnected && container.contains(tools) && !tools.closest('[inert],fieldset[disabled]')) actions.onPrint(); }} />); };
+  const paint = () => { if (active()) ports.render(owner, <>{layout}<StudyPlanShell data={data} slots={slots} view={view} basic={basicTitle} linkLabel={linkLabel} datesTargets={datesTargets} dates={dates} quote={quote} inquiry={inquiry} inquiryTargets={inquiryTargets} onPrint={() => { if (active() && view.chosen && view.confirmed && tools.isConnected && container.contains(tools) && !tools.closest('[inert],fieldset[disabled]')) actions.onPrint(); }} /></>); };
   const prevent = (event: SubmitEvent) => event.preventDefault(); form.addEventListener('submit', prevent);
   const binding = {
     section, form, receipt, calendar, housingHost, active,
@@ -63,6 +57,17 @@ export function bindStudyPlanShell(container: HTMLElement, value: unknown, actio
       schoolLink.hidden = !next.visible || !href; if (href) schoolLink.href = href; else schoolLink.removeAttribute('href'); paint(); return true;
     },
   };
-  ports.cleanup(host, () => { retired = true; inquiry?.retire(); for (const callback of retirements) callback(); retirements.clear(); form.removeEventListener('submit', prevent); if (bindings.get(form) === binding) bindings.delete(form); });
+  const retire = () => {
+    if (retired) return;
+    retired = true; inquiry?.retire(); for (const callback of retirements) callback(); retirements.clear(); form.removeEventListener('submit', prevent);
+    if (bindings.get(form) === binding) bindings.delete(form);
+    // Retire dynamic portals/effects before restoring only our own recorded
+    // layout nodes. Field drafts and foreign descendants are never rewritten.
+    ports.render(owner, <>{layout}{null}</>);
+    for (const {parent, children} of ownNodes) for (const child of children) parent.appendChild(child);
+    container.appendChild(section);
+  };
+  ports.cleanup(owner, retire);
+  ports.cleanup(host, () => { retire(); ports.unmount(owner); });
   bindings.set(form, binding); paint(); return binding;
 }

@@ -3,6 +3,7 @@ import type { TestContext } from 'node:test';
 import assert from 'node:assert/strict';
 import { JSDOM } from 'jsdom';
 import { act } from 'react';
+import { flushSync } from 'react-dom';
 import { bindStudyPlanShell, studyPlanShellFor } from '../frontend/route/study-plan-shell-binding';
 import { studyPlanShellSchema } from '../frontend/route/StudyPlanShell';
 import { bindStudyEdits } from '../frontend/route/study-edits-binding';
@@ -17,7 +18,7 @@ async function fixture(t: TestContext) {
   Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
   const { createRoot } = await import('react-dom/client'), container = w.document.querySelector('main')!, roots = new Map<HTMLElement, ReturnType<typeof createRoot>>(), cleanup = new Map<HTMLElement, () => void>();
   let prints = 0, shell!: ReturnType<typeof bindStudyPlanShell>;
-  const ports = { render(host: HTMLElement, content: React.ReactNode) { let root = roots.get(host); if (!root) { root = createRoot(host); roots.set(host, root); } root.render(content); }, cleanup(host: HTMLElement, retire: () => void) { cleanup.set(host, retire); } };
+  const ports = { render(host: HTMLElement, content: React.ReactNode) { let root = roots.get(host); if (!root) { root = createRoot(host); roots.set(host, root); } flushSync(() => root.render(content)); }, unmount(host: HTMLElement) { cleanup.get(host)?.(); cleanup.delete(host); roots.get(host)?.unmount(); roots.delete(host); }, cleanup(host: HTMLElement, retire: () => void) { cleanup.set(host, retire); } };
   act(() => { shell = bindStudyPlanShell(container, packet(), { onPrint: () => { prints++; } }, ports); });
   const retire = () => act(() => { for (const [host, root] of roots) { cleanup.get(host)?.(); root.unmount(); } roots.clear(); });
   t.after(() => { retire(); w.close(); }); return { w, container, shell, ports, roots, retire, prints: () => prints };

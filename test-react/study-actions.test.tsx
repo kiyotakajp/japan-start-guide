@@ -3,6 +3,7 @@ import type { TestContext } from 'node:test';
 import assert from 'node:assert/strict';
 import { JSDOM } from 'jsdom';
 import { act } from 'react';
+import { flushSync } from 'react-dom';
 import { createStudyActions } from '../frontend/route/study-actions';
 import type { StudyActionEffects, StudyActionState } from '../frontend/route/study-actions';
 import { bindStudyActions } from '../frontend/route/study-actions-binding';
@@ -71,7 +72,7 @@ async function nativeFixture(t: TestContext) {
   Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
   const { createRoot } = await import('react-dom/client'), roots = new Map<HTMLElement, ReturnType<typeof createRoot>>(), cleanups = new Map<HTMLElement, () => void>(), container = w.document.querySelector('main')!;
   const state = base(), e = effects(state); let shell!: ReturnType<typeof bindStudyPlanShell>;
-  act(() => { shell = bindStudyPlanShell(container, { language: 'en', housing: 'dorm', residence: null, copy: { title: 'Plan', intro: '', selected: 'Selected', school: 'School', basic: 'Study', expenses: 'Costs', housing: 'Housing', housingOptions: ['Dorm', 'Share', 'Apartment', 'Other'], courseNote: '', schoolLink: '', estimate: '', setupNote: '', source: '', feesSource: '', disclaimer: '', print: 'Print', saveNote: '' } }, { onPrint() {} }, { render(host, content) { let root = roots.get(host); if (!root) { root = createRoot(host); roots.set(host, root); } root.render(content); }, cleanup(host, fn) { cleanups.set(host, fn); } }); });
+  act(() => { shell = bindStudyPlanShell(container, { language: 'en', housing: 'dorm', residence: null, copy: { title: 'Plan', intro: '', selected: 'Selected', school: 'School', basic: 'Study', expenses: 'Costs', housing: 'Housing', housingOptions: ['Dorm', 'Share', 'Apartment', 'Other'], courseNote: '', schoolLink: '', estimate: '', setupNote: '', source: '', feesSource: '', disclaimer: '', print: 'Print', saveNote: '' } }, { onPrint() {} }, { render(host, content) { let root = roots.get(host); if (!root) { root = createRoot(host); roots.set(host, root); } flushSync(() => root.render(content)); }, unmount(host) { cleanups.get(host)?.(); cleanups.delete(host); roots.get(host)?.unmount(); roots.delete(host); }, cleanup(host, fn) { cleanups.set(host, fn); } }); });
   const form = shell.form, fieldset = form.querySelector('fieldset')!;
   for (const name of ['city', 'school', 'months', 'start', 'rent']) {
     const field = name === 'months' ? w.document.createElement('select') : w.document.createElement('input');
