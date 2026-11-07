@@ -21,6 +21,9 @@ export async function measureLanguageBootstrap(directory = 'assets/js') {
   return {files,bytes:buffers.reduce((sum,value)=>sum+value.length,0),gzip:buffers.reduce((sum,value)=>sum+gzipSync(value).length,0)};
 }
 export const islandBudgets = {
+  // Frozen original complete matcher/path footprints, including served headers.
+  routeMatcher: { file: 'assets/route-matcher-compat.js', bytes: 5_682, gzip: 2_109 },
+  routePath: { file: 'assets/route-path-compat.js', bytes: 27_035, gzip: 9_286 },
   // Frozen complete native route-budget bridge, including the served header.
   routeBudget: { file: 'assets/route-budget-compat.js', bytes: 9_318, gzip: 4_056 },
   // Shared complete header/footer facade, without a bundled React runtime.

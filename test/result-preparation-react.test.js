@@ -31,7 +31,7 @@ test('saving locks both preparation views, preserves inspected region comparison
   settle(false); await tick(); assert.equal(button.disabled, false); assert.equal(pick.disabled, false); assert.equal(work.open, true); assert.equal(work.querySelectorAll('.wr-comparison .wr-card').length, 2); assert.deepEqual(ctx.errors, []);
 });
 test('main result host only projects preparation data; old independent roots and native disclosure builders are retired', async () => {
-  const [host, path, html] = await Promise.all(['frontend/route/planner-runtime.ts', 'assets/js/route-path.js', 'personal-route.html'].map(name => readFile(new URL('../' + name, import.meta.url), 'utf8')));
+  const [host, path, html] = await Promise.all(['frontend/route/planner-runtime.ts', 'frontend/route/path-model.ts', 'personal-route.html'].map(name => readFile(new URL('../' + name, import.meta.url), 'utf8')));
   const body = host.slice(host.indexOf('    function renderResult('), host.indexOf('    async function saveToAccount()'));
   assert.match(body, /introduction\.preparationAdvice/); assert.match(body, /introduction\.workPreparation/); assert.doesNotMatch(body, /JSGRoutePath\.panel|JSGRouteLanguages\.workRegions|document\.createElement/);
   assert.match(path, /Object\.freeze\(\{ copy, adviceData, panel/);

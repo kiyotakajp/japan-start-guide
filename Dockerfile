@@ -20,6 +20,7 @@ COPY scripts/travel-page.ts ./scripts/travel-page.ts
 COPY scripts/travel-initial.ts ./scripts/travel-initial.ts
 COPY scripts/visitor-compat.ts ./scripts/visitor-compat.ts
 COPY scripts/route-budget-compat.ts ./scripts/route-budget-compat.ts
+COPY scripts/route-models-compat.ts ./scripts/route-models-compat.ts
 COPY scripts/preferences-compat.ts ./scripts/preferences-compat.ts
 COPY scripts/document-chrome-compat.ts ./scripts/document-chrome-compat.ts
 COPY scripts/language-bootstrap.ts ./scripts/language-bootstrap.ts

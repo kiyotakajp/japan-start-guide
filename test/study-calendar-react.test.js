@@ -74,7 +74,8 @@ test('account save locks calendar duration actions and printing restores calenda
 
 test('calendar/timeline DOM builders are removed while the original calendar model and task titles remain', async () => {
   const composition = studyPlan + '\n' + await read('frontend/route/study-runtime.ts');
-  assert.doesNotMatch(routePath, /createElement|replaceChildren|host\.append/); assert.match(routePath, /function calendar\(/); assert.match(routePath, /JSGRouteLanguages\.renderStudyCalendar/);
+  const typedPath = await read('frontend/route/path-model.ts');
+  assert.doesNotMatch(typedPath, /createElement|replaceChildren|host\.append/); assert.match(typedPath, /function calendar\(/); assert.match(typedPath, /JSGRouteLanguages\.renderStudyCalendar/);
   assert.doesNotMatch(composition, /<section class="study-timeline"><h3>/); assert.match(composition, /JSGRouteLanguages\.renderStudyTimeline/);
   assert.match(composition, /tasks: presentation\.tasks/); assert.match(studyPresentation, /tasks: \(\) => copy\.stages\.map/);
 });

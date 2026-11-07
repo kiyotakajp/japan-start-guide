@@ -4,6 +4,16 @@ import { InstitutionFacts, ReceiptAmount, ReceiptSource } from './TuitionReceipt
 import type { TuitionReceiptData } from './tuition-receipt';
 import type { Language } from './languages';
 import type { ContinuationState, calculateStudyContinuation } from './continuation-model';
+import {useEffect} from 'react';
+import type {Ref} from 'react';
+import {createPortal} from 'react-dom';
+
+/** Complete semantic target, with contents portalled into its committed node
+ * so native whole-target adoption retains real React events and field refs. */
+export function StudyContinuationFrame({section,target,release}:{section:HTMLElement;target:Ref<HTMLElement>;release:()=>void}){
+  useEffect(()=>release,[release]);
+  return createPortal(<section className="study-continuation" id="study-continuation" data-continuation-root="" data-summary-root="" ref={target}/>,section,'continuation-layout');
+}
 export const continuationCopyKeys = ['title','enable','intro','type','college','university','city','school','choose','months','unit','start','suggest','calendarNote','empty','costs','feeNote','sampleNote','unknown','fullTuition','laterAnnual','rent','living','transition','requirements','collegeAdvice','universityAdvice','official','invalid','overlap','incomplete','firstMissing','gapMissing','first','pause','second','total','partial','missing','monthBoundary','gapNote','fees','firstYear','scenario','source','checked','planNote','saved','storage','later'] as const;
 export type ContinuationCopy = Record<typeof continuationCopyKeys[number], string> & { actions: string[] };
 export interface ContinuationView {

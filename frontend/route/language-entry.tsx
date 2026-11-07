@@ -4,7 +4,7 @@ import { bindStudyContinuation, continuationFor } from './study-continuation-bin
 import type { ContinuationControllerConfig, ContinuationViewModels } from './study-continuation-binding';
 import type { ContinuationFirst } from './continuation-model';
 export function mountStudyContinuation(section: HTMLElement, first: ContinuationFirst, language: Language, notify: (first: ContinuationFirst, saved: string, storage: string) => void, profile: ContinuationFirst & EducationAnswers, config: ContinuationControllerConfig) {
-  return bindStudyContinuation(section,first,language,notify,profile,config,globalThis as unknown as ContinuationViewModels,{render,cleanup:(host,retire)=>rootCleanup.set(host,retire)});
+  return bindStudyContinuation(section,first,language,notify,profile,config,globalThis as unknown as ContinuationViewModels,{render,unmount,cleanup:(host,retire)=>rootCleanup.set(host,retire)});
 }
 export function configureStudyContinuation(section: HTMLElement, busy: () => boolean) { continuationFor(section)?.housing(busy); }
 import { bindStudyRuntime } from './study-runtime';
