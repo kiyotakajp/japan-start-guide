@@ -49,6 +49,9 @@ export async function readStudyFixtureFile(path, options) {
   // aliases below exist only in historical outside-only VM fixtures; assertions
   // and the complete original integration file remain unchanged.
   if(typeof source==='string' && name.endsWith('/assets/js/move.js'))return moveFixture;
+  // jsdom.close removes the body without the real browser's pagehide event.
+  // Let the actual framework owners retire before their portal DOM disappears.
+  if(typeof source==='string' && name.endsWith('/assets/js/visitor-tools.js'))return source+'\n(function(){const close=window.close.bind(window);let closed=false;window.close=function(){if(closed)return;closed=true;window.dispatchEvent(new PageTransitionEvent("pagehide",{persisted:false}));close();};})();';
   if (typeof source === 'string' && name.endsWith('/assets/js/travel-map.js')) return travelEngine + '\n' + source;
   // Outside-only VM fixtures cannot fetch a lazily appended browser script.
   // Supply the complete real renderer dependency, never a substitute presenter;

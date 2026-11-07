@@ -7,6 +7,7 @@ import { createApp } from "../server/app.js";
 import request from "supertest";
 import { measureFrontend } from "../scripts/frontend-budget.js";
 const source = await readFile(new URL("../assets/js/visitor-tools.js", import.meta.url), "utf8");
+const converterRuntime = await readFile(new URL('../dist/client/assets/route-languages.js', import.meta.url), 'utf8');
 const time = Date.parse("2026-09-24T12:00:00Z");
 const rows = [{ base: "JPY", quote: "RUB", rate: 0.5, date: "2026-09-23" }, { base: "JPY", quote: "USD", rate: 0.006, date: "2026-09-23" }];
 const tick = () => new Promise(resolve => setTimeout(resolve, 20));
@@ -15,7 +16,7 @@ function fixture(t, fetcher) {
     const w = dom.window; w.fetch = fetcher || (async () => ({ ok: true, json: async () => ({ base: "JPY", rates: { RUB: rows[0], USD: rows[1] }, stale: false }) }));
     w.HTMLDialogElement.prototype.showModal = function () { this.open = true; };
     w.HTMLDialogElement.prototype.close = function () { this.open = false; this.dispatchEvent(new w.Event("close")); };
-    w.eval(source); t.after(() => w.close()); return { w, d: w.document };
+    w.eval(converterRuntime); w.eval(source); t.after(() => { w.dispatchEvent(new w.PageTransitionEvent('pagehide', {persisted:false})); w.close(); }); return { w, d: w.document };
 }
 test("reference rates validate pair, date and finite positive values", () => {
     assert.equal(validateExchangeRows(rows, time).RUB.rate, 0.5);

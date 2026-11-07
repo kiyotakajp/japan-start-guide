@@ -291,7 +291,7 @@ test("currency converter uses the owner session through maintenance without expo
     }
     assert.equal(providerCalls, 0);
     const dom = new JSDOM('<html lang="ru"><body><main><strong>2538441 JPY</strong></main></body></html>', {url:`${f.config.appOrigin}/personal-route.html`, runScripts:'outside-only'});
-    t.after(() => dom.window.close());
+    t.after(() => { dom.window.dispatchEvent(new dom.window.PageTransitionEvent('pagehide', {persisted:false})); dom.window.close(); });
     const w = dom.window, d = w.document;
     w.localStorage.setItem('jsg-currency-v1', 'USD');
     w.HTMLDialogElement.prototype.showModal = function () { this.open = true; };
@@ -308,6 +308,7 @@ test("currency converter uses the owner session through maintenance without expo
         const response = await req;
         return {ok:response.status === 200, status:response.status, json:async () => response.body};
     })();
+    w.eval(await readFile(new URL('../dist/client/assets/route-languages.js', import.meta.url), 'utf8'));
     w.eval(await readFile(new URL('../assets/js/visitor-tools.js', import.meta.url), 'utf8'));
     d.querySelector('.visitor-price').click();
     await pending; await new Promise(setImmediate);

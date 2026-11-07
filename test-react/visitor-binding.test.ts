@@ -6,7 +6,7 @@ import {JSDOM} from 'jsdom';
 import {bindVisitorTools} from '../frontend/visitor/binding';
 import type {VisitorWindow} from '../frontend/visitor/binding';
 import {reactVisitorView} from '../frontend/visitor/VisitorCurrency';
-import {legacyVisitorView} from '../frontend/visitor/legacy-view';
+import {legacyVisitorView} from '../test/helpers/visitor-native-view';
 import type {VisitorRuntime} from '../frontend/visitor/view';
 import type {Language} from '../frontend/lib/i18n';
 import {visitorCopy} from '../frontend/visitor/data';

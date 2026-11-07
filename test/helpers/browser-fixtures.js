@@ -21,6 +21,11 @@ export function browserFixtures() {
                 if (closed) return;
                 closed = true; open.delete(window);
                 try {
+                    // Real navigation gives framework owners pagehide before
+                    // destroying portal targets. jsdom.close does not emit it.
+                    if (typeof window.PageTransitionEvent === 'function' && typeof window.dispatchEvent === 'function') {
+                        window.dispatchEvent(new window.PageTransitionEvent('pagehide', { persisted: false }));
+                    }
                     const bridge = window.JSGRouteLanguages;
                     bridge?.unmountSummaries(window.document);
                     window.document.querySelectorAll('[data-reset-dialog-root], [data-route-impact-root]').forEach(host => bridge?.unmount(host));

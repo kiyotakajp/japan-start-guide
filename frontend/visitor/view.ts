@@ -16,4 +16,4 @@ export interface VisitorPresentation extends ReturnType<typeof visitorPresentati
 }
 export interface VisitorView {active:()=>boolean;draw:(state:VisitorPresentation)=>boolean;retire:()=>void}
 export type VisitorViewFactory=(main:HTMLElement,refs:VisitorRefs,actions:VisitorActions,dispose:()=>void)=>VisitorView|null;
-export type VisitorRuntime=TripCalculatorRuntime;
+export type VisitorRuntime=Pick<TripCalculatorRuntime,'createElement'|'createPortal'|'joinTravelTree'>;

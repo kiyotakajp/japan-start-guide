@@ -1,5 +1,5 @@
-import {visitorCurrencies} from './data';
-import type {VisitorViewFactory} from './view';
+import {visitorCurrencies} from '../../frontend/visitor/data';
+import type {VisitorViewFactory} from '../../frontend/visitor/view';
 
 /** Compatibility presentation for not-yet-React legacy pages only. Travel never
  * imports this adapter; its dialog is genuine JSX in the existing page tree. */
