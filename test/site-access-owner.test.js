@@ -7,7 +7,7 @@ import request from 'supertest';
 import {JSDOM} from 'jsdom';
 import {privateAccessPage} from '../server/site-access-page.js';
 import {measureIslands,islandBudgets} from '../scripts/frontend-budget.js';
-const read=path=>readFile(new URL('../'+path,import.meta.url),'utf8'),hash=value=>createHash('sha256').update(value.replaceAll('\r\n','\n')).digest('hex');
+const read=path=>readFile(new URL('../'+path,import.meta.url),'utf8').then(source=>source.replaceAll('\r\n','\n')),hash=value=>createHash('sha256').update(value.replaceAll('\r\n','\n')).digest('hex');
 test('before JavaScript or hydration, every credential form uses a fixed same-origin POST rather than putting secrets into a GET URL',()=>{
  const dom=new JSDOM(privateAccessPage,{url:'https://guide.example/account.html?reset=1'});try{const forms=[...dom.window.document.querySelectorAll('form')];assert.equal(forms.length,3);assert.deepEqual(forms.map(form=>[form.id,form.method,form.getAttribute('action')]),[['accessLogin','post','/api/auth/login'],['accessRecovery','post','/api/auth/password-reset/request'],['accessReset','post','/api/auth/password-reset/complete']]);assert.ok(forms.every(form=>new URL(form.action).origin==='https://guide.example'));}finally{dom.window.close();}
 });

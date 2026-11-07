@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {measureIslands,islandBudgets} from '../scripts/frontend-budget.js';
-const read=file=>readFile(new URL('../'+file,import.meta.url),'utf8'),hash=value=>createHash('sha256').update(value.replaceAll('\r\n','\n')).digest('hex');
+const read=file=>readFile(new URL('../'+file,import.meta.url),'utf8').then(source=>source.replaceAll('\r\n','\n')),hash=value=>createHash('sha256').update(value.replaceAll('\r\n','\n')).digest('hex');
 test('account sync owns one typed session and the notice contents are real JSX using the existing page renderer',async()=>{
  const[model,notice,view,entry,route,travel]=await Promise.all(['frontend/account/sync-model.ts','frontend/account/sync-notice.ts','frontend/account/AccountLimitNotice.tsx','frontend/account/sync-entry.ts','frontend/route/language-entry.tsx','frontend/account/limit-travel-binding.ts'].map(read));
  assert.match(model,/createAccountSync/);assert.match(model,/Object.freeze/);assert.match(model,/X-CSRF-Token/);assert.match(notice,/createElement\('aside'\)/);assert.match(notice,/dialog\[open\]/);assert.match(view,/<p key=/);assert.match(view,/<a key=/);assert.match(view,/<button key=/);assert.match(route,/renderAccountLimitNotice/);assert.match(travel,/joinTravelTree\(host/);

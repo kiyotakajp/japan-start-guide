@@ -113,9 +113,11 @@ import { presentBudgetReport, legacyBudgetReportSchema } from './budget-report';
 import type { BudgetReportData, LegacyBudgetReportData } from './budget-report';
 import { StudyCalendar, StudyTimeline, studyCalendarSchema, studyTimelineSchema } from './StudyCalendar';
 import type { StudyCalendarData } from './StudyCalendar';
-import { QuizProgress, QuizHeading, QuizActions, quizFrameSchema } from './QuizFrame';
+import { QuizProgress, QuizHeading, quizFrameSchema } from './QuizFrame';
+import { QuizFrameScaffold } from './QuizFrameScaffold';
 import type { QuizFrameData } from './QuizFrame';
-import { PlannerIntroduction, PlannerStartup, PlannerError, plannerShellSchema, plannerShellCopy } from './PlannerShell';
+import { PlannerIntroduction, PlannerStartup, PlannerError, plannerShellSchema } from './PlannerShell';
+import { PlannerStorageNotice } from './PlannerStorageNotice';
 import type { PlannerShellData, PlannerNotice } from './PlannerShell';
 import { QuestionnaireFields, questionnaireFieldsSchema, questionnaireFieldNames } from './QuestionnaireFields';
 import type { QuestionnaireFieldSlot } from './QuestionnaireFields';
@@ -421,13 +423,21 @@ export function mountPlannerShell(form: HTMLFormElement, result: HTMLElement, va
   if (!app || !intro || !startup || !error || !progress || result.ownerDocument !== doc) throw new Error('Planner shell hosts are missing');
   const view = { app, intro, startup, error, progress };
   let data: PlannerShellData = plannerShellSchema.parse(value), phase: 'loading' | 'saved' | 'ready' = 'loading', notice: PlannerNotice | null = null, warning: HTMLElement | null = null, retired = false, disposed = false;
+  let warningOwner: HTMLElement | null = null;
   const hosts = [intro, startup, error];
   const retire = () => { if (retired) return; retired = true; retiredPlannerShells.add(form); plannerShells.delete(form); callbacks.onRetire?.(); };
   const register = (host: HTMLElement) => { host.dataset.plannerShellRoot = ''; rootCleanup.set(host, retire); };
   hosts.forEach(register);
   const paintError = () => { render(view.error, <PlannerError data={data} notice={notice} />); view.error.hidden = notice === null; };
   const paintStartup = () => render(view.startup, <PlannerStartup language={data.language} pending={phase === 'saved'} onContinue={() => { if (!retired && phase === 'saved' && form.isConnected) callbacks.onContinue(); }} />);
-  const paintWarning = () => { if (warning) render(warning, plannerShellCopy[data.language].storage); };
+  const warningRef = (node: HTMLParagraphElement | null) => { if (node && node !== warning) { warning = node; view.app.prepend(node); } };
+  const releaseWarning = () => {
+    if (!warningOwner) return;
+    const host = warningOwner; warningOwner = null;
+    if (warning && warning.parentElement !== view.app) view.app.prepend(warning);
+    unmount(host);
+  };
+  const paintWarning = () => { if (warningOwner) render(warningOwner, <PlannerStorageNotice app={view.app} language={data.language} target={warningRef} />); };
   function paint() { render(view.intro, <PlannerIntroduction data={data} />); paintStartup(); paintError(); paintWarning(); }
   const binding: PlannerShellBinding = {
     localize(value) { if (retired) return false; const next = plannerShellSchema.parse(value); if (next.language !== data.language && notice?.kind === 'text') notice = null; data = next; paint(); return true; },
@@ -442,8 +452,13 @@ export function mountPlannerShell(form: HTMLFormElement, result: HTMLElement, va
     clearError() { if (retired) return; notice = null; paintError(); },
     storageWarning() {
       if (retired) return;
-      if (!warning) { warning = doc.createElement('p'); warning.id = 'routeStorageWarning'; warning.className = 'route-privacy'; warning.setAttribute('role', 'status'); register(warning); hosts.push(warning); view.app.prepend(warning); }
-      paintWarning();
+      if (!warningOwner) {
+        // Detached neutral lifetime host only. JSX owns the complete paragraph.
+        warningOwner = doc.createElement('span'); paintWarning();
+        const target = warning;
+        if (!target) { releaseWarning(); throw Error('Storage notice did not commit'); }
+        hosts.push(target); rootCleanup.set(target, () => { retire(); releaseWarning(); });
+      } else paintWarning();
     },
     destroy() { if (disposed) return; disposed = true; retire(); for (const host of hosts) unmount(host); warning?.remove(); },
   };
@@ -457,12 +472,34 @@ export function mountQuizFrame(form: HTMLFormElement, callbacks: { onNext: () =>
   const progress = form.closest('.route-app')?.querySelector<HTMLElement>('.route-progress-wrap'), footer = form.querySelector<HTMLElement>('.route-form-actions');
   if (!progress || !footer) throw new Error('Questionnaire frame hosts are missing');
   const headers = [...form.querySelectorAll<HTMLElement>('.route-step-heading')], doc = form.ownerDocument;
-  const controls = doc.createElement('span'), note = doc.createElement('p'); controls.className = 'quiz-frame-controls'; note.className = 'quiz-resume';
-  footer.replaceChildren(controls); form.after(note);
-  const hosts = [progress, controls, note, ...headers]; let retired = false, disposed = false, current: QuizFrameData | null = null, visibleHeader: HTMLElement | null = null;
+  // Replace the former two visible root-host builders with one detached neutral
+  // owner. Portals render both complete wrappers without adding document nodes.
+  const owner = doc.createElement('span'), parent = form.parentElement!;
+  const targets: { controls: HTMLSpanElement | null; note: HTMLParagraphElement | null } = { controls: null, note: null };
+  const controlsRef = (node: HTMLSpanElement | null) => { targets.controls = node; };
+  const noteRef = (node: HTMLParagraphElement | null) => { if (node && node !== targets.note) form.after(node); targets.note = node; };
+  let retired = false, disposed = false, ownerReleased = false, current: QuizFrameData | null = null, visibleHeader: HTMLElement | null = null;
+  const paint = () => render(owner, <QuizFrameScaffold footer={footer} parent={parent} data={current} controls={controlsRef} note={noteRef}
+    onNext={() => { if (active()) callbacks.onNext(); }} onBack={() => { if (active() && current && current.position > 1) callbacks.onBack(); }} />);
+  footer.replaceChildren(); paint();
+  const controls = targets.controls, note = targets.note;
+  if (!controls || !note) { unmount(owner); throw Error('Questionnaire frame did not commit'); }
+  const hosts = [progress, controls, note, ...headers];
   const retire = () => { retired = true; retiredQuizForms.add(form); quizFrames.delete(form); };
-  for (const host of hosts) { host.dataset.quizFrameRoot = ''; rootCleanup.set(host, retire); render(host, null); }
-  const active = () => !retired && !!current && !current.disabled && form.isConnected && controls.isConnected && !form.hidden && !form.hasAttribute('inert');
+  const release = () => {
+    if (ownerReleased) return; ownerReleased = true;
+    // The retained work-question layout adopts the whole JSX paragraph.
+    // Return only our targets before React removes them from their portal parent.
+    if (note.parentElement !== parent) parent.append(note);
+    if (controls.parentElement !== footer) footer.append(controls);
+    unmount(owner);
+  };
+  for (const host of hosts) {
+    host.dataset.quizFrameRoot = '';
+    rootCleanup.set(host, host === controls || host === note ? () => { retire(); release(); } : retire);
+    if (host !== controls && host !== note) render(host, null);
+  }
+  function active() { return !retired && !!current && !current.disabled && form.isConnected && !!controls?.isConnected && !form.hidden && !form.hasAttribute('inert'); }
   const binding: QuizFrameBinding = {
     update(header, value) {
       if (retired) return false;
@@ -470,11 +507,13 @@ export function mountQuizFrame(form: HTMLFormElement, callbacks: { onNext: () =>
       const data = quizFrameSchema.parse(value); current = data;
       if (visibleHeader && visibleHeader !== header) render(visibleHeader, null); visibleHeader = header;
       render(header, <QuizHeading data={data} />); render(progress, <QuizProgress data={data} />);
-      render(controls, <QuizActions data={data} onNext={() => { if (active()) callbacks.onNext(); }} onBack={() => { if (active() && current && current.position > 1) callbacks.onBack(); }} />);
-      render(note, data.copy.resume); note.hidden = form.hidden; return true;
+      paint();
+      // Preserve the native visibility property, including hidden="until-found"
+      // which React's boolean hidden prop cannot represent without coercion.
+      note.hidden = form.hidden; return true;
     },
     hideResume() { note.hidden = true; },
-    destroy() { if (disposed) return; disposed = true; retire(); for (const host of hosts) unmount(host); controls.remove(); note.remove(); },
+    destroy() { if (disposed) return; disposed = true; retire(); for (const host of hosts) unmount(host); release(); },
   };
   quizFrames.set(form, binding); return binding;
 }
