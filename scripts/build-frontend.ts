@@ -12,6 +12,7 @@ import { buildMapCatalog } from './map-catalog';
 import { composeTravelPage,serializeTravelCatalogue } from './travel-page';
 import {createTravelFrameData,prerenderTravelFrame} from './travel-initial';
 import {verifyVisitorCompatibility,composeVisitorDocuments} from './visitor-compat';
+import {verifyRouteBudgetCompatibility,composeRouteBudgetDocuments} from './route-budget-compat';
 import {verifyPreferencesCompatibility} from './preferences-compat';
 import {verifyAccountArrivalCompatibility} from './account-arrival-compat';
 import {verifyAccessPage} from './site-access-page';
@@ -170,6 +171,8 @@ ${preloadsFor('frontend/map-main.tsx').map(file => `<link rel="modulepreload" hr
 <script type="module" src="/react-assets/${escape(mapEntry.file)}"></script></body></html>`);
 await composeLanguagePages(languageStartupMarkup);
 await composeVisitorDocuments();
+await verifyRouteBudgetCompatibility();
+await composeRouteBudgetDocuments();
 console.log(`Prerendered ${Object.keys(pageConfig).length + 1} React pages; no legacy UI scripts included.`);
 console.log('Generated the hybrid travel page with one shared React module entry.');
 console.log('Composed React-SSR language recovery in all nine application documents.');

@@ -78,7 +78,8 @@ test('course edits clear only extra fees and category inputs inherit the account
   release(true); await tick(); assert.equal(form.elements['budget-food'].matches(':disabled'), false); assert.deepEqual(errors, []);
 });
 
-test('the legacy calculator no longer builds control markup; its price and total calculations remain separate', () => {
+test('the legacy calculator no longer builds control markup; its price and total calculations remain separate', async () => {
+  const budgetSource = await readFile(new URL('../frontend/route/route-budget-bridge.ts', import.meta.url), 'utf8');
   const controls = budgetSource.slice(budgetSource.indexOf('function controls('), budgetSource.indexOf('root.JSGRouteBudget ='));
   assert.doesNotMatch(controls, /innerHTML|createElement|syncLiving|addEventListener/); assert.match(controls, /JSGRouteLanguages\.mountBudgetControls/);
   assert.match(budgetSource, /function calculate\(/); assert.match(budgetSource, /function render\(/);

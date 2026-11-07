@@ -1,0 +1,2327 @@
+{
+  "sourceSha256": "8a8bbabe18ec6702301456203ef96e20cda82f8ea9bbb3b33dabfb6780dec518",
+  "packetSha256": "42681640cd2ea97e48d02f3e73684fa971ca78cb1020f6b99d7dd81a84b14c94",
+  "dispatchOnly": true,
+  "calculatorVerification": "Existing independent real-model and integration tests remain required",
+  "frames": [
+    {
+      "label": "installed",
+      "value": {
+        "keys": [
+          "normalize",
+          "calculate",
+          "controls",
+          "render",
+          "defaults",
+          "amount"
+        ],
+        "frozen": true,
+        "arity": {
+          "normalize": 1,
+          "calculate": 3,
+          "controls": 3,
+          "render": 3,
+          "amount": 1
+        },
+        "descriptors": {
+          "normalize": {
+            "enumerable": true,
+            "configurable": false,
+            "writable": false
+          },
+          "calculate": {
+            "enumerable": true,
+            "configurable": false,
+            "writable": false
+          },
+          "controls": {
+            "enumerable": true,
+            "configurable": false,
+            "writable": false
+          },
+          "render": {
+            "enumerable": true,
+            "configurable": false,
+            "writable": false
+          },
+          "defaults": {
+            "enumerable": true,
+            "configurable": false,
+            "writable": false
+          },
+          "amount": {
+            "enumerable": true,
+            "configurable": false,
+            "writable": false
+          }
+        },
+        "defaultsBorrowed": true,
+        "amountBorrowed": true
+      },
+      "calls": []
+    },
+    {
+      "label": "normalize-1",
+      "value": {
+        "result": {
+          "operation": "normalize",
+          "version": 1,
+          "value": {
+            "kind": "undefined"
+          }
+        },
+        "inputIdentity": true
+      },
+      "calls": [
+        {
+          "operation": "normalize",
+          "version": 1,
+          "receiver": true,
+          "value": {
+            "kind": "undefined"
+          }
+        },
+        {
+          "operation": "normalize",
+          "version": 1,
+          "receiver": true,
+          "value": {
+            "kind": "undefined"
+          }
+        }
+      ]
+    },
+    {
+      "label": "normalize-2",
+      "value": {
+        "result": {
+          "operation": "normalize",
+          "version": 1,
+          "value": null
+        },
+        "inputIdentity": true
+      },
+      "calls": [
+        {
+          "operation": "normalize",
+          "version": 1,
+          "receiver": true,
+          "value": null
+        },
+        {
+          "operation": "normalize",
+          "version": 1,
+          "receiver": true,
+          "value": null
+        }
+      ]
+    },
+    {
+      "label": "normalize-3",
+      "value": {
+        "result": {
+          "operation": "normalize",
+          "version": 1,
+          "value": 0
+        },
+        "inputIdentity": true
+      },
+      "calls": [
+        {
+          "operation": "normalize",
+          "version": 1,
+          "receiver": true,
+          "value": 0
+        },
+        {
+          "operation": "normalize",
+          "version": 1,
+          "receiver": true,
+          "value": 0
+        }
+      ]
+    },
+    {
+      "label": "normalize-4",
+      "value": {
+        "result": {
+          "operation": "normalize",
+          "version": 1,
+          "value": "0"
+        },
+        "inputIdentity": true
+      },
+      "calls": [
+        {
+          "operation": "normalize",
+          "version": 1,
+          "receiver": true,
+          "value": "0"
+        },
+        {
+          "operation": "normalize",
+          "version": 1,
+          "receiver": true,
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "label": "normalize-5",
+      "value": {
+        "result": {
+          "operation": "normalize",
+          "version": 1,
+          "value": -1
+        },
+        "inputIdentity": true
+      },
+      "calls": [
+        {
+          "operation": "normalize",
+          "version": 1,
+          "receiver": true,
+          "value": -1
+        },
+        {
+          "operation": "normalize",
+          "version": 1,
+          "receiver": true,
+          "value": -1
+        }
+      ]
+    },
+    {
+      "label": "normalize-6",
+      "value": {
+        "result": {
+          "operation": "normalize",
+          "version": 1,
+          "value": null
+        },
+        "inputIdentity": false
+      },
+      "calls": [
+        {
+          "operation": "normalize",
+          "version": 1,
+          "receiver": true,
+          "value": null
+        },
+        {
+          "operation": "normalize",
+          "version": 1,
+          "receiver": true,
+          "value": null
+        }
+      ]
+    },
+    {
+      "label": "normalize-7",
+      "value": {
+        "result": {
+          "operation": "normalize",
+          "version": 1,
+          "value": null
+        },
+        "inputIdentity": true
+      },
+      "calls": [
+        {
+          "operation": "normalize",
+          "version": 1,
+          "receiver": true,
+          "value": null
+        },
+        {
+          "operation": "normalize",
+          "version": 1,
+          "receiver": true,
+          "value": null
+        }
+      ]
+    },
+    {
+      "label": "normalize-8",
+      "value": {
+        "result": {
+          "operation": "normalize",
+          "version": 1,
+          "value": {}
+        },
+        "inputIdentity": true
+      },
+      "calls": [
+        {
+          "operation": "normalize",
+          "version": 1,
+          "receiver": true,
+          "value": {}
+        },
+        {
+          "operation": "normalize",
+          "version": 1,
+          "receiver": true,
+          "value": {}
+        }
+      ]
+    },
+    {
+      "label": "normalize-9",
+      "value": {
+        "result": {
+          "operation": "normalize",
+          "version": 1,
+          "value": {
+            "id": "state",
+            "budgetOptions": {
+              "extras": null,
+              "startupMonths": 3
+            }
+          }
+        },
+        "inputIdentity": true
+      },
+      "calls": [
+        {
+          "operation": "normalize",
+          "version": 1,
+          "receiver": true,
+          "value": {
+            "id": "state",
+            "budgetOptions": {
+              "extras": null,
+              "startupMonths": 3
+            }
+          }
+        },
+        {
+          "operation": "normalize",
+          "version": 1,
+          "receiver": true,
+          "value": {
+            "id": "state",
+            "budgetOptions": {
+              "extras": null,
+              "startupMonths": 3
+            }
+          }
+        }
+      ]
+    },
+    {
+      "label": "calculate",
+      "value": {
+        "result": {
+          "operation": "calculate",
+          "version": 1,
+          "state": {
+            "id": "state",
+            "budgetOptions": {
+              "extras": null,
+              "startupMonths": 3
+            }
+          },
+          "school": {
+            "id": "school"
+          },
+          "now": "2026-11-07"
+        },
+        "stateIdentity": true
+      },
+      "calls": [
+        {
+          "operation": "calculate",
+          "version": 1,
+          "receiver": true,
+          "root": true,
+          "state": {
+            "id": "state",
+            "budgetOptions": {
+              "extras": null,
+              "startupMonths": 3
+            }
+          },
+          "school": {
+            "id": "school"
+          },
+          "now": "2026-11-07"
+        },
+        {
+          "operation": "calculate",
+          "version": 1,
+          "receiver": true,
+          "root": true,
+          "state": {
+            "id": "state",
+            "budgetOptions": {
+              "extras": null,
+              "startupMonths": 3
+            }
+          },
+          "school": {
+            "id": "school"
+          },
+          "now": {
+            "kind": "undefined"
+          }
+        }
+      ]
+    },
+    {
+      "label": "render-ru",
+      "value": {
+        "result": {
+          "operation": "render",
+          "version": 1,
+          "host": {
+            "id": "host"
+          },
+          "budget": {
+            "id": "state",
+            "budgetOptions": {
+              "extras": null,
+              "startupMonths": 3
+            }
+          }
+        },
+        "budgetIdentity": true
+      },
+      "calls": [
+        {
+          "operation": "render",
+          "version": 1,
+          "host": {
+            "id": "host"
+          },
+          "budget": {
+            "id": "state",
+            "budgetOptions": {
+              "extras": null,
+              "startupMonths": 3
+            }
+          },
+          "language": "ru",
+          "copy": {
+            "start": "Подготовить к приезду",
+            "total": "На весь срок",
+            "partial": "Пока учтена только часть расходов",
+            "estimate": "Ориентировочный бюджет",
+            "startNote": "На старте резервируем всю указанную стоимость учёбы, перелёт, обустройство и первые {n} мес. жизни, с запасом. Это часть общего бюджета, не дополнительная сумма и не график оплаты школы.",
+            "startupMonths": "Запас на жизнь к приезду",
+            "months": "мес.",
+            "missing": "Ещё не учтено: ",
+            "tuition": "Обучение и учебные сборы",
+            "rent": "Жильё",
+            "living": "Жизнь без аренды",
+            "food": "Еда",
+            "utilities": "Коммунальные расходы",
+            "transport": "Транспорт",
+            "health": "Страхование и медицина",
+            "personal": "Личные расходы и досуг",
+            "flight": "Перелёт",
+            "setup": "Документы и обустройство",
+            "extras": "Дополнительные сборы школы",
+            "reserve": "Непредвиденные расходы",
+            "unknown": "Уточнить",
+            "official": "Таблица школы для выбранных условий",
+            "reference": "Справочная цена — актуальность уточни",
+            "manual": "Твоя сумма",
+            "scenario": "Плановый ориентир / твои настройки",
+            "source": "Тарифы и состав сборов ↗",
+            "caution": "Цены и условия могут меняться. Проверь полный счёт, набор и дополнительные сборы на сайте школы. Годовая цена не умножается автоматически на длительность программы.",
+            "insurance": "Госмедстраховка из таблицы Minsai исключена из учебных сборов: она учитывается в расходах на жизнь.",
+            "monthly": "На жизнь в месяц",
+            "gap": "Осталось накопить на весь срок",
+            "fundsMissing": "Укажи свои средства, чтобы увидеть, сколько ещё накопить.",
+            "edit": "Настроить расходы",
+            "details": "Разбить расходы на жизнь",
+            "bundle": "Одной суммой",
+            "categories": "По категориям",
+            "categoriesNote": "Вместо общей суммы, не дополнительно к ней. Начальные значения — JASSO 2023: еда 32 000, коммунальные 8 000, транспорт 4 000, страхование и медицина 3 000, личные расходы и досуг 17 000 ¥/мес. Это не текущие тарифы; замени своими.",
+            "extraNote": "Только сборы сверх учтённой учебной суммы. Если всё включено, введи 0. Для справочной цены состав нужно уточнить. При смене школы или курса это поле очищается.",
+            "perMonth": "¥ / месяц",
+            "extrasInput": "Сборы сверх учебной суммы, ¥",
+            "sourceLiving": "Источник ориентиров: JASSO, исследование 2023 ↗",
+            "range": "Диапазон зависит от программы и состава сборов; это не подтверждение наличия курса или мест."
+          },
+          "context": "",
+          "copyIdentity": 1
+        }
+      ]
+    },
+    {
+      "label": "controls-ru",
+      "value": {
+        "result": {
+          "operation": "controls",
+          "version": 1,
+          "form": {
+            "id": "form"
+          },
+          "state": {
+            "id": "state",
+            "budgetOptions": {
+              "extras": null,
+              "startupMonths": 3
+            }
+          }
+        },
+        "stateIdentity": true
+      },
+      "calls": [
+        {
+          "operation": "controls",
+          "version": 1,
+          "form": {
+            "id": "form"
+          },
+          "state": {
+            "id": "state",
+            "budgetOptions": {
+              "extras": null,
+              "startupMonths": 3
+            }
+          },
+          "copy": {
+            "start": "Подготовить к приезду",
+            "total": "На весь срок",
+            "partial": "Пока учтена только часть расходов",
+            "estimate": "Ориентировочный бюджет",
+            "startNote": "На старте резервируем всю указанную стоимость учёбы, перелёт, обустройство и первые {n} мес. жизни, с запасом. Это часть общего бюджета, не дополнительная сумма и не график оплаты школы.",
+            "startupMonths": "Запас на жизнь к приезду",
+            "months": "мес.",
+            "missing": "Ещё не учтено: ",
+            "tuition": "Обучение и учебные сборы",
+            "rent": "Жильё",
+            "living": "Жизнь без аренды",
+            "food": "Еда",
+            "utilities": "Коммунальные расходы",
+            "transport": "Транспорт",
+            "health": "Страхование и медицина",
+            "personal": "Личные расходы и досуг",
+            "flight": "Перелёт",
+            "setup": "Документы и обустройство",
+            "extras": "Дополнительные сборы школы",
+            "reserve": "Непредвиденные расходы",
+            "unknown": "Уточнить",
+            "official": "Таблица школы для выбранных условий",
+            "reference": "Справочная цена — актуальность уточни",
+            "manual": "Твоя сумма",
+            "scenario": "Плановый ориентир / твои настройки",
+            "source": "Тарифы и состав сборов ↗",
+            "caution": "Цены и условия могут меняться. Проверь полный счёт, набор и дополнительные сборы на сайте школы. Годовая цена не умножается автоматически на длительность программы.",
+            "insurance": "Госмедстраховка из таблицы Minsai исключена из учебных сборов: она учитывается в расходах на жизнь.",
+            "monthly": "На жизнь в месяц",
+            "gap": "Осталось накопить на весь срок",
+            "fundsMissing": "Укажи свои средства, чтобы увидеть, сколько ещё накопить.",
+            "edit": "Настроить расходы",
+            "details": "Разбить расходы на жизнь",
+            "bundle": "Одной суммой",
+            "categories": "По категориям",
+            "categoriesNote": "Вместо общей суммы, не дополнительно к ней. Начальные значения — JASSO 2023: еда 32 000, коммунальные 8 000, транспорт 4 000, страхование и медицина 3 000, личные расходы и досуг 17 000 ¥/мес. Это не текущие тарифы; замени своими.",
+            "extraNote": "Только сборы сверх учтённой учебной суммы. Если всё включено, введи 0. Для справочной цены состав нужно уточнить. При смене школы или курса это поле очищается.",
+            "perMonth": "¥ / месяц",
+            "extrasInput": "Сборы сверх учебной суммы, ¥",
+            "sourceLiving": "Источник ориентиров: JASSO, исследование 2023 ↗",
+            "range": "Диапазон зависит от программы и состава сборов; это не подтверждение наличия курса или мест."
+          },
+          "source": "source-1",
+          "copyIdentity": 1
+        }
+      ]
+    },
+    {
+      "label": "render-en",
+      "value": {
+        "result": {
+          "operation": "render",
+          "version": 1,
+          "host": {
+            "id": "host"
+          },
+          "budget": {
+            "id": "state",
+            "budgetOptions": {
+              "extras": null,
+              "startupMonths": 3
+            }
+          }
+        },
+        "budgetIdentity": true
+      },
+      "calls": [
+        {
+          "operation": "render",
+          "version": 1,
+          "host": {
+            "id": "host"
+          },
+          "budget": {
+            "id": "state",
+            "budgetOptions": {
+              "extras": null,
+              "startupMonths": 3
+            }
+          },
+          "language": "en",
+          "copy": {
+            "start": "Prepare before arrival",
+            "total": "For the entire stay",
+            "partial": "Only part of the costs is included",
+            "estimate": "Estimated budget",
+            "startNote": "Reserve all listed study fees, flights, setup and the first {n} months of living costs, with contingency. This is part of the full budget, not an additional amount or the school's payment schedule.",
+            "startupMonths": "Living-cost buffer on arrival",
+            "months": "months",
+            "missing": "Not yet included: ",
+            "tuition": "Tuition and school fees",
+            "rent": "Housing",
+            "living": "Living costs excluding rent",
+            "food": "Food",
+            "utilities": "Utilities",
+            "transport": "Transport",
+            "health": "Insurance and medical care",
+            "personal": "Personal costs and leisure",
+            "flight": "Flights",
+            "setup": "Documents and setup",
+            "extras": "Additional school charges",
+            "reserve": "Contingency",
+            "unknown": "Confirm amount",
+            "official": "School fee table for selected conditions",
+            "reference": "Reference fees — confirm current rates",
+            "manual": "Your amount",
+            "scenario": "Planning estimate / your settings",
+            "source": "Fees and included charges ↗",
+            "caution": "Fees and conditions may change. Check the full invoice, intake and extra charges with the school. Annual fees are not automatically multiplied by programme length.",
+            "insurance": "National health insurance in Minsai's table is excluded from study fees here: it belongs in living costs.",
+            "monthly": "Monthly living costs",
+            "gap": "Still to save for the full stay",
+            "fundsMissing": "Enter your available funds to see how much is still needed.",
+            "edit": "Adjust costs",
+            "details": "Break down living costs",
+            "bundle": "One total",
+            "categories": "By category",
+            "categoriesNote": "Replaces the single total; it is not added on top. JASSO 2023 starting figures: food 32,000, utilities 8,000, transport 4,000, insurance and medical care 3,000, personal costs and leisure 17,000 yen/month. Not current quotes; replace with your own figures.",
+            "extraNote": "Only charges beyond the included study amount. Enter 0 if everything is included. Confirm coverage of reference prices. Changing school or course clears this field.",
+            "perMonth": "¥ / month",
+            "extrasInput": "Charges beyond study amount, ¥",
+            "sourceLiving": "Starting estimates: JASSO 2023 survey ↗",
+            "range": "The range depends on programme and included fees; it does not confirm course availability or places."
+          },
+          "context": "",
+          "copyIdentity": 2
+        }
+      ]
+    },
+    {
+      "label": "controls-en",
+      "value": {
+        "result": {
+          "operation": "controls",
+          "version": 1,
+          "form": {
+            "id": "form"
+          },
+          "state": {
+            "id": "state",
+            "budgetOptions": {
+              "extras": null,
+              "startupMonths": 3
+            }
+          }
+        },
+        "stateIdentity": true
+      },
+      "calls": [
+        {
+          "operation": "controls",
+          "version": 1,
+          "form": {
+            "id": "form"
+          },
+          "state": {
+            "id": "state",
+            "budgetOptions": {
+              "extras": null,
+              "startupMonths": 3
+            }
+          },
+          "copy": {
+            "start": "Prepare before arrival",
+            "total": "For the entire stay",
+            "partial": "Only part of the costs is included",
+            "estimate": "Estimated budget",
+            "startNote": "Reserve all listed study fees, flights, setup and the first {n} months of living costs, with contingency. This is part of the full budget, not an additional amount or the school's payment schedule.",
+            "startupMonths": "Living-cost buffer on arrival",
+            "months": "months",
+            "missing": "Not yet included: ",
+            "tuition": "Tuition and school fees",
+            "rent": "Housing",
+            "living": "Living costs excluding rent",
+            "food": "Food",
+            "utilities": "Utilities",
+            "transport": "Transport",
+            "health": "Insurance and medical care",
+            "personal": "Personal costs and leisure",
+            "flight": "Flights",
+            "setup": "Documents and setup",
+            "extras": "Additional school charges",
+            "reserve": "Contingency",
+            "unknown": "Confirm amount",
+            "official": "School fee table for selected conditions",
+            "reference": "Reference fees — confirm current rates",
+            "manual": "Your amount",
+            "scenario": "Planning estimate / your settings",
+            "source": "Fees and included charges ↗",
+            "caution": "Fees and conditions may change. Check the full invoice, intake and extra charges with the school. Annual fees are not automatically multiplied by programme length.",
+            "insurance": "National health insurance in Minsai's table is excluded from study fees here: it belongs in living costs.",
+            "monthly": "Monthly living costs",
+            "gap": "Still to save for the full stay",
+            "fundsMissing": "Enter your available funds to see how much is still needed.",
+            "edit": "Adjust costs",
+            "details": "Break down living costs",
+            "bundle": "One total",
+            "categories": "By category",
+            "categoriesNote": "Replaces the single total; it is not added on top. JASSO 2023 starting figures: food 32,000, utilities 8,000, transport 4,000, insurance and medical care 3,000, personal costs and leisure 17,000 yen/month. Not current quotes; replace with your own figures.",
+            "extraNote": "Only charges beyond the included study amount. Enter 0 if everything is included. Confirm coverage of reference prices. Changing school or course clears this field.",
+            "perMonth": "¥ / month",
+            "extrasInput": "Charges beyond study amount, ¥",
+            "sourceLiving": "Starting estimates: JASSO 2023 survey ↗",
+            "range": "The range depends on programme and included fees; it does not confirm course availability or places."
+          },
+          "source": "source-1",
+          "copyIdentity": 2
+        }
+      ]
+    },
+    {
+      "label": "render-jp",
+      "value": {
+        "result": {
+          "operation": "render",
+          "version": 1,
+          "host": {
+            "id": "host"
+          },
+          "budget": {
+            "id": "state",
+            "budgetOptions": {
+              "extras": null,
+              "startupMonths": 3
+            }
+          }
+        },
+        "budgetIdentity": true
+      },
+      "calls": [
+        {
+          "operation": "render",
+          "version": 1,
+          "host": {
+            "id": "host"
+          },
+          "budget": {
+            "id": "state",
+            "budgetOptions": {
+              "extras": null,
+              "startupMonths": 3
+            }
+          },
+          "language": "jp",
+          "copy": {
+            "start": "来日前に準備する資金",
+            "total": "滞在全期間の予算",
+            "partial": "まだ一部の費用のみ計上",
+            "estimate": "概算予算",
+            "startNote": "表示学費全額・航空券・初期費用・最初の{n}か月の生活費と予備費を確保する想定です。総予算の一部であり、追加費用や学校の支払日程ではありません。",
+            "startupMonths": "来日時の生活費の準備期間",
+            "months": "か月",
+            "missing": "未計上：",
+            "tuition": "学費・学校諸費用",
+            "rent": "住居費",
+            "living": "家賃以外の生活費",
+            "food": "食費",
+            "utilities": "光熱費",
+            "transport": "交通費",
+            "health": "保険・医療費",
+            "personal": "個人支出・娯楽",
+            "flight": "航空券",
+            "setup": "書類・生活準備",
+            "extras": "学校の追加費用",
+            "reserve": "予備費",
+            "unknown": "要確認",
+            "official": "選択条件に対応する学校料金表",
+            "reference": "参考料金・最新料金は要確認",
+            "manual": "入力した金額",
+            "scenario": "計画用の目安・設定値",
+            "source": "学費・諸費用の詳細 ↗",
+            "caution": "費用・条件は変わる場合があります。学校に総請求額・入学時期・追加費用を確認してください。年額をコース年数で自動的に掛け合わせません。",
+            "insurance": "民際の表の国民健康保険料は学費から除外し、生活費として計上します。",
+            "monthly": "毎月の生活費",
+            "gap": "全期間の追加貯蓄額",
+            "fundsMissing": "手元資金を入力すると不足額を表示します。",
+            "edit": "費用を調整",
+            "details": "生活費を項目別に設定",
+            "bundle": "合計金額で入力",
+            "categories": "項目別に入力",
+            "categoriesNote": "合計額を置き換えます。二重加算しません。初期値はJASSO 2023調査：食費32,000円、光熱費8,000円、交通費4,000円、保険・医療費3,000円、個人支出・娯楽17,000円／月。最新の見積ではありません。自分の金額に変更してください。",
+            "extraNote": "計上済みの学費以外の追加費用のみ入力。すべて含まれる場合は0。参考料金の対象範囲は要確認。学校・コース変更時にリセットします。",
+            "perMonth": "円／月",
+            "extrasInput": "学費以外の追加費用（円）",
+            "sourceLiving": "初期値の出典：JASSO 2023調査 ↗",
+            "range": "コース・諸費用の範囲による概算幅です。コース開講や空き状況を保証しません。"
+          },
+          "context": "",
+          "copyIdentity": 3
+        }
+      ]
+    },
+    {
+      "label": "controls-jp",
+      "value": {
+        "result": {
+          "operation": "controls",
+          "version": 1,
+          "form": {
+            "id": "form"
+          },
+          "state": {
+            "id": "state",
+            "budgetOptions": {
+              "extras": null,
+              "startupMonths": 3
+            }
+          }
+        },
+        "stateIdentity": true
+      },
+      "calls": [
+        {
+          "operation": "controls",
+          "version": 1,
+          "form": {
+            "id": "form"
+          },
+          "state": {
+            "id": "state",
+            "budgetOptions": {
+              "extras": null,
+              "startupMonths": 3
+            }
+          },
+          "copy": {
+            "start": "来日前に準備する資金",
+            "total": "滞在全期間の予算",
+            "partial": "まだ一部の費用のみ計上",
+            "estimate": "概算予算",
+            "startNote": "表示学費全額・航空券・初期費用・最初の{n}か月の生活費と予備費を確保する想定です。総予算の一部であり、追加費用や学校の支払日程ではありません。",
+            "startupMonths": "来日時の生活費の準備期間",
+            "months": "か月",
+            "missing": "未計上：",
+            "tuition": "学費・学校諸費用",
+            "rent": "住居費",
+            "living": "家賃以外の生活費",
+            "food": "食費",
+            "utilities": "光熱費",
+            "transport": "交通費",
+            "health": "保険・医療費",
+            "personal": "個人支出・娯楽",
+            "flight": "航空券",
+            "setup": "書類・生活準備",
+            "extras": "学校の追加費用",
+            "reserve": "予備費",
+            "unknown": "要確認",
+            "official": "選択条件に対応する学校料金表",
+            "reference": "参考料金・最新料金は要確認",
+            "manual": "入力した金額",
+            "scenario": "計画用の目安・設定値",
+            "source": "学費・諸費用の詳細 ↗",
+            "caution": "費用・条件は変わる場合があります。学校に総請求額・入学時期・追加費用を確認してください。年額をコース年数で自動的に掛け合わせません。",
+            "insurance": "民際の表の国民健康保険料は学費から除外し、生活費として計上します。",
+            "monthly": "毎月の生活費",
+            "gap": "全期間の追加貯蓄額",
+            "fundsMissing": "手元資金を入力すると不足額を表示します。",
+            "edit": "費用を調整",
+            "details": "生活費を項目別に設定",
+            "bundle": "合計金額で入力",
+            "categories": "項目別に入力",
+            "categoriesNote": "合計額を置き換えます。二重加算しません。初期値はJASSO 2023調査：食費32,000円、光熱費8,000円、交通費4,000円、保険・医療費3,000円、個人支出・娯楽17,000円／月。最新の見積ではありません。自分の金額に変更してください。",
+            "extraNote": "計上済みの学費以外の追加費用のみ入力。すべて含まれる場合は0。参考料金の対象範囲は要確認。学校・コース変更時にリセットします。",
+            "perMonth": "円／月",
+            "extrasInput": "学費以外の追加費用（円）",
+            "sourceLiving": "初期値の出典：JASSO 2023調査 ↗",
+            "range": "コース・諸費用の範囲による概算幅です。コース開講や空き状況を保証しません。"
+          },
+          "source": "source-1",
+          "copyIdentity": 3
+        }
+      ]
+    },
+    {
+      "label": "render-unsupported",
+      "value": {
+        "result": {
+          "operation": "render",
+          "version": 1,
+          "host": {
+            "id": "host"
+          },
+          "budget": {
+            "id": "state",
+            "budgetOptions": {
+              "extras": null,
+              "startupMonths": 3
+            }
+          }
+        },
+        "budgetIdentity": true
+      },
+      "calls": [
+        {
+          "operation": "render",
+          "version": 1,
+          "host": {
+            "id": "host"
+          },
+          "budget": {
+            "id": "state",
+            "budgetOptions": {
+              "extras": null,
+              "startupMonths": 3
+            }
+          },
+          "language": "unsupported",
+          "copy": {
+            "start": "Подготовить к приезду",
+            "total": "На весь срок",
+            "partial": "Пока учтена только часть расходов",
+            "estimate": "Ориентировочный бюджет",
+            "startNote": "На старте резервируем всю указанную стоимость учёбы, перелёт, обустройство и первые {n} мес. жизни, с запасом. Это часть общего бюджета, не дополнительная сумма и не график оплаты школы.",
+            "startupMonths": "Запас на жизнь к приезду",
+            "months": "мес.",
+            "missing": "Ещё не учтено: ",
+            "tuition": "Обучение и учебные сборы",
+            "rent": "Жильё",
+            "living": "Жизнь без аренды",
+            "food": "Еда",
+            "utilities": "Коммунальные расходы",
+            "transport": "Транспорт",
+            "health": "Страхование и медицина",
+            "personal": "Личные расходы и досуг",
+            "flight": "Перелёт",
+            "setup": "Документы и обустройство",
+            "extras": "Дополнительные сборы школы",
+            "reserve": "Непредвиденные расходы",
+            "unknown": "Уточнить",
+            "official": "Таблица школы для выбранных условий",
+            "reference": "Справочная цена — актуальность уточни",
+            "manual": "Твоя сумма",
+            "scenario": "Плановый ориентир / твои настройки",
+            "source": "Тарифы и состав сборов ↗",
+            "caution": "Цены и условия могут меняться. Проверь полный счёт, набор и дополнительные сборы на сайте школы. Годовая цена не умножается автоматически на длительность программы.",
+            "insurance": "Госмедстраховка из таблицы Minsai исключена из учебных сборов: она учитывается в расходах на жизнь.",
+            "monthly": "На жизнь в месяц",
+            "gap": "Осталось накопить на весь срок",
+            "fundsMissing": "Укажи свои средства, чтобы увидеть, сколько ещё накопить.",
+            "edit": "Настроить расходы",
+            "details": "Разбить расходы на жизнь",
+            "bundle": "Одной суммой",
+            "categories": "По категориям",
+            "categoriesNote": "Вместо общей суммы, не дополнительно к ней. Начальные значения — JASSO 2023: еда 32 000, коммунальные 8 000, транспорт 4 000, страхование и медицина 3 000, личные расходы и досуг 17 000 ¥/мес. Это не текущие тарифы; замени своими.",
+            "extraNote": "Только сборы сверх учтённой учебной суммы. Если всё включено, введи 0. Для справочной цены состав нужно уточнить. При смене школы или курса это поле очищается.",
+            "perMonth": "¥ / месяц",
+            "extrasInput": "Сборы сверх учебной суммы, ¥",
+            "sourceLiving": "Источник ориентиров: JASSO, исследование 2023 ↗",
+            "range": "Диапазон зависит от программы и состава сборов; это не подтверждение наличия курса или мест."
+          },
+          "context": "",
+          "copyIdentity": 1
+        }
+      ]
+    },
+    {
+      "label": "controls-unsupported",
+      "value": {
+        "result": {
+          "operation": "controls",
+          "version": 1,
+          "form": {
+            "id": "form"
+          },
+          "state": {
+            "id": "state",
+            "budgetOptions": {
+              "extras": null,
+              "startupMonths": 3
+            }
+          }
+        },
+        "stateIdentity": true
+      },
+      "calls": [
+        {
+          "operation": "controls",
+          "version": 1,
+          "form": {
+            "id": "form"
+          },
+          "state": {
+            "id": "state",
+            "budgetOptions": {
+              "extras": null,
+              "startupMonths": 3
+            }
+          },
+          "copy": {
+            "start": "Подготовить к приезду",
+            "total": "На весь срок",
+            "partial": "Пока учтена только часть расходов",
+            "estimate": "Ориентировочный бюджет",
+            "startNote": "На старте резервируем всю указанную стоимость учёбы, перелёт, обустройство и первые {n} мес. жизни, с запасом. Это часть общего бюджета, не дополнительная сумма и не график оплаты школы.",
+            "startupMonths": "Запас на жизнь к приезду",
+            "months": "мес.",
+            "missing": "Ещё не учтено: ",
+            "tuition": "Обучение и учебные сборы",
+            "rent": "Жильё",
+            "living": "Жизнь без аренды",
+            "food": "Еда",
+            "utilities": "Коммунальные расходы",
+            "transport": "Транспорт",
+            "health": "Страхование и медицина",
+            "personal": "Личные расходы и досуг",
+            "flight": "Перелёт",
+            "setup": "Документы и обустройство",
+            "extras": "Дополнительные сборы школы",
+            "reserve": "Непредвиденные расходы",
+            "unknown": "Уточнить",
+            "official": "Таблица школы для выбранных условий",
+            "reference": "Справочная цена — актуальность уточни",
+            "manual": "Твоя сумма",
+            "scenario": "Плановый ориентир / твои настройки",
+            "source": "Тарифы и состав сборов ↗",
+            "caution": "Цены и условия могут меняться. Проверь полный счёт, набор и дополнительные сборы на сайте школы. Годовая цена не умножается автоматически на длительность программы.",
+            "insurance": "Госмедстраховка из таблицы Minsai исключена из учебных сборов: она учитывается в расходах на жизнь.",
+            "monthly": "На жизнь в месяц",
+            "gap": "Осталось накопить на весь срок",
+            "fundsMissing": "Укажи свои средства, чтобы увидеть, сколько ещё накопить.",
+            "edit": "Настроить расходы",
+            "details": "Разбить расходы на жизнь",
+            "bundle": "Одной суммой",
+            "categories": "По категориям",
+            "categoriesNote": "Вместо общей суммы, не дополнительно к ней. Начальные значения — JASSO 2023: еда 32 000, коммунальные 8 000, транспорт 4 000, страхование и медицина 3 000, личные расходы и досуг 17 000 ¥/мес. Это не текущие тарифы; замени своими.",
+            "extraNote": "Только сборы сверх учтённой учебной суммы. Если всё включено, введи 0. Для справочной цены состав нужно уточнить. При смене школы или курса это поле очищается.",
+            "perMonth": "¥ / месяц",
+            "extrasInput": "Сборы сверх учебной суммы, ¥",
+            "sourceLiving": "Источник ориентиров: JASSO, исследование 2023 ↗",
+            "range": "Диапазон зависит от программы и состава сборов; это не подтверждение наличия курса или мест."
+          },
+          "source": "source-1",
+          "copyIdentity": 1
+        }
+      ]
+    },
+    {
+      "label": "render-undefined",
+      "value": {
+        "result": {
+          "operation": "render",
+          "version": 1,
+          "host": {
+            "id": "host"
+          },
+          "budget": {
+            "id": "state",
+            "budgetOptions": {
+              "extras": null,
+              "startupMonths": 3
+            }
+          }
+        },
+        "budgetIdentity": true
+      },
+      "calls": [
+        {
+          "operation": "render",
+          "version": 1,
+          "host": {
+            "id": "host"
+          },
+          "budget": {
+            "id": "state",
+            "budgetOptions": {
+              "extras": null,
+              "startupMonths": 3
+            }
+          },
+          "language": {
+            "kind": "undefined"
+          },
+          "copy": {
+            "start": "Подготовить к приезду",
+            "total": "На весь срок",
+            "partial": "Пока учтена только часть расходов",
+            "estimate": "Ориентировочный бюджет",
+            "startNote": "На старте резервируем всю указанную стоимость учёбы, перелёт, обустройство и первые {n} мес. жизни, с запасом. Это часть общего бюджета, не дополнительная сумма и не график оплаты школы.",
+            "startupMonths": "Запас на жизнь к приезду",
+            "months": "мес.",
+            "missing": "Ещё не учтено: ",
+            "tuition": "Обучение и учебные сборы",
+            "rent": "Жильё",
+            "living": "Жизнь без аренды",
+            "food": "Еда",
+            "utilities": "Коммунальные расходы",
+            "transport": "Транспорт",
+            "health": "Страхование и медицина",
+            "personal": "Личные расходы и досуг",
+            "flight": "Перелёт",
+            "setup": "Документы и обустройство",
+            "extras": "Дополнительные сборы школы",
+            "reserve": "Непредвиденные расходы",
+            "unknown": "Уточнить",
+            "official": "Таблица школы для выбранных условий",
+            "reference": "Справочная цена — актуальность уточни",
+            "manual": "Твоя сумма",
+            "scenario": "Плановый ориентир / твои настройки",
+            "source": "Тарифы и состав сборов ↗",
+            "caution": "Цены и условия могут меняться. Проверь полный счёт, набор и дополнительные сборы на сайте школы. Годовая цена не умножается автоматически на длительность программы.",
+            "insurance": "Госмедстраховка из таблицы Minsai исключена из учебных сборов: она учитывается в расходах на жизнь.",
+            "monthly": "На жизнь в месяц",
+            "gap": "Осталось накопить на весь срок",
+            "fundsMissing": "Укажи свои средства, чтобы увидеть, сколько ещё накопить.",
+            "edit": "Настроить расходы",
+            "details": "Разбить расходы на жизнь",
+            "bundle": "Одной суммой",
+            "categories": "По категориям",
+            "categoriesNote": "Вместо общей суммы, не дополнительно к ней. Начальные значения — JASSO 2023: еда 32 000, коммунальные 8 000, транспорт 4 000, страхование и медицина 3 000, личные расходы и досуг 17 000 ¥/мес. Это не текущие тарифы; замени своими.",
+            "extraNote": "Только сборы сверх учтённой учебной суммы. Если всё включено, введи 0. Для справочной цены состав нужно уточнить. При смене школы или курса это поле очищается.",
+            "perMonth": "¥ / месяц",
+            "extrasInput": "Сборы сверх учебной суммы, ¥",
+            "sourceLiving": "Источник ориентиров: JASSO, исследование 2023 ↗",
+            "range": "Диапазон зависит от программы и состава сборов; это не подтверждение наличия курса или мест."
+          },
+          "context": "",
+          "copyIdentity": 1
+        }
+      ]
+    },
+    {
+      "label": "controls-undefined",
+      "value": {
+        "result": {
+          "operation": "controls",
+          "version": 1,
+          "form": {
+            "id": "form"
+          },
+          "state": {
+            "id": "state",
+            "budgetOptions": {
+              "extras": null,
+              "startupMonths": 3
+            }
+          }
+        },
+        "stateIdentity": true
+      },
+      "calls": [
+        {
+          "operation": "controls",
+          "version": 1,
+          "form": {
+            "id": "form"
+          },
+          "state": {
+            "id": "state",
+            "budgetOptions": {
+              "extras": null,
+              "startupMonths": 3
+            }
+          },
+          "copy": {
+            "start": "Подготовить к приезду",
+            "total": "На весь срок",
+            "partial": "Пока учтена только часть расходов",
+            "estimate": "Ориентировочный бюджет",
+            "startNote": "На старте резервируем всю указанную стоимость учёбы, перелёт, обустройство и первые {n} мес. жизни, с запасом. Это часть общего бюджета, не дополнительная сумма и не график оплаты школы.",
+            "startupMonths": "Запас на жизнь к приезду",
+            "months": "мес.",
+            "missing": "Ещё не учтено: ",
+            "tuition": "Обучение и учебные сборы",
+            "rent": "Жильё",
+            "living": "Жизнь без аренды",
+            "food": "Еда",
+            "utilities": "Коммунальные расходы",
+            "transport": "Транспорт",
+            "health": "Страхование и медицина",
+            "personal": "Личные расходы и досуг",
+            "flight": "Перелёт",
+            "setup": "Документы и обустройство",
+            "extras": "Дополнительные сборы школы",
+            "reserve": "Непредвиденные расходы",
+            "unknown": "Уточнить",
+            "official": "Таблица школы для выбранных условий",
+            "reference": "Справочная цена — актуальность уточни",
+            "manual": "Твоя сумма",
+            "scenario": "Плановый ориентир / твои настройки",
+            "source": "Тарифы и состав сборов ↗",
+            "caution": "Цены и условия могут меняться. Проверь полный счёт, набор и дополнительные сборы на сайте школы. Годовая цена не умножается автоматически на длительность программы.",
+            "insurance": "Госмедстраховка из таблицы Minsai исключена из учебных сборов: она учитывается в расходах на жизнь.",
+            "monthly": "На жизнь в месяц",
+            "gap": "Осталось накопить на весь срок",
+            "fundsMissing": "Укажи свои средства, чтобы увидеть, сколько ещё накопить.",
+            "edit": "Настроить расходы",
+            "details": "Разбить расходы на жизнь",
+            "bundle": "Одной суммой",
+            "categories": "По категориям",
+            "categoriesNote": "Вместо общей суммы, не дополнительно к ней. Начальные значения — JASSO 2023: еда 32 000, коммунальные 8 000, транспорт 4 000, страхование и медицина 3 000, личные расходы и досуг 17 000 ¥/мес. Это не текущие тарифы; замени своими.",
+            "extraNote": "Только сборы сверх учтённой учебной суммы. Если всё включено, введи 0. Для справочной цены состав нужно уточнить. При смене школы или курса это поле очищается.",
+            "perMonth": "¥ / месяц",
+            "extrasInput": "Сборы сверх учебной суммы, ¥",
+            "sourceLiving": "Источник ориентиров: JASSO, исследование 2023 ↗",
+            "range": "Диапазон зависит от программы и состава сборов; это не подтверждение наличия курса или мест."
+          },
+          "source": "source-1",
+          "copyIdentity": 1
+        }
+      ]
+    },
+    {
+      "label": "render-null",
+      "value": {
+        "result": {
+          "operation": "render",
+          "version": 1,
+          "host": {
+            "id": "host"
+          },
+          "budget": {
+            "id": "state",
+            "budgetOptions": {
+              "extras": null,
+              "startupMonths": 3
+            }
+          }
+        },
+        "budgetIdentity": true
+      },
+      "calls": [
+        {
+          "operation": "render",
+          "version": 1,
+          "host": {
+            "id": "host"
+          },
+          "budget": {
+            "id": "state",
+            "budgetOptions": {
+              "extras": null,
+              "startupMonths": 3
+            }
+          },
+          "language": null,
+          "copy": {
+            "start": "Подготовить к приезду",
+            "total": "На весь срок",
+            "partial": "Пока учтена только часть расходов",
+            "estimate": "Ориентировочный бюджет",
+            "startNote": "На старте резервируем всю указанную стоимость учёбы, перелёт, обустройство и первые {n} мес. жизни, с запасом. Это часть общего бюджета, не дополнительная сумма и не график оплаты школы.",
+            "startupMonths": "Запас на жизнь к приезду",
+            "months": "мес.",
+            "missing": "Ещё не учтено: ",
+            "tuition": "Обучение и учебные сборы",
+            "rent": "Жильё",
+            "living": "Жизнь без аренды",
+            "food": "Еда",
+            "utilities": "Коммунальные расходы",
+            "transport": "Транспорт",
+            "health": "Страхование и медицина",
+            "personal": "Личные расходы и досуг",
+            "flight": "Перелёт",
+            "setup": "Документы и обустройство",
+            "extras": "Дополнительные сборы школы",
+            "reserve": "Непредвиденные расходы",
+            "unknown": "Уточнить",
+            "official": "Таблица школы для выбранных условий",
+            "reference": "Справочная цена — актуальность уточни",
+            "manual": "Твоя сумма",
+            "scenario": "Плановый ориентир / твои настройки",
+            "source": "Тарифы и состав сборов ↗",
+            "caution": "Цены и условия могут меняться. Проверь полный счёт, набор и дополнительные сборы на сайте школы. Годовая цена не умножается автоматически на длительность программы.",
+            "insurance": "Госмедстраховка из таблицы Minsai исключена из учебных сборов: она учитывается в расходах на жизнь.",
+            "monthly": "На жизнь в месяц",
+            "gap": "Осталось накопить на весь срок",
+            "fundsMissing": "Укажи свои средства, чтобы увидеть, сколько ещё накопить.",
+            "edit": "Настроить расходы",
+            "details": "Разбить расходы на жизнь",
+            "bundle": "Одной суммой",
+            "categories": "По категориям",
+            "categoriesNote": "Вместо общей суммы, не дополнительно к ней. Начальные значения — JASSO 2023: еда 32 000, коммунальные 8 000, транспорт 4 000, страхование и медицина 3 000, личные расходы и досуг 17 000 ¥/мес. Это не текущие тарифы; замени своими.",
+            "extraNote": "Только сборы сверх учтённой учебной суммы. Если всё включено, введи 0. Для справочной цены состав нужно уточнить. При смене школы или курса это поле очищается.",
+            "perMonth": "¥ / месяц",
+            "extrasInput": "Сборы сверх учебной суммы, ¥",
+            "sourceLiving": "Источник ориентиров: JASSO, исследование 2023 ↗",
+            "range": "Диапазон зависит от программы и состава сборов; это не подтверждение наличия курса или мест."
+          },
+          "context": "",
+          "copyIdentity": 1
+        }
+      ]
+    },
+    {
+      "label": "controls-null",
+      "value": {
+        "result": {
+          "operation": "controls",
+          "version": 1,
+          "form": {
+            "id": "form"
+          },
+          "state": {
+            "id": "state",
+            "budgetOptions": {
+              "extras": null,
+              "startupMonths": 3
+            }
+          }
+        },
+        "stateIdentity": true
+      },
+      "calls": [
+        {
+          "operation": "controls",
+          "version": 1,
+          "form": {
+            "id": "form"
+          },
+          "state": {
+            "id": "state",
+            "budgetOptions": {
+              "extras": null,
+              "startupMonths": 3
+            }
+          },
+          "copy": {
+            "start": "Подготовить к приезду",
+            "total": "На весь срок",
+            "partial": "Пока учтена только часть расходов",
+            "estimate": "Ориентировочный бюджет",
+            "startNote": "На старте резервируем всю указанную стоимость учёбы, перелёт, обустройство и первые {n} мес. жизни, с запасом. Это часть общего бюджета, не дополнительная сумма и не график оплаты школы.",
+            "startupMonths": "Запас на жизнь к приезду",
+            "months": "мес.",
+            "missing": "Ещё не учтено: ",
+            "tuition": "Обучение и учебные сборы",
+            "rent": "Жильё",
+            "living": "Жизнь без аренды",
+            "food": "Еда",
+            "utilities": "Коммунальные расходы",
+            "transport": "Транспорт",
+            "health": "Страхование и медицина",
+            "personal": "Личные расходы и досуг",
+            "flight": "Перелёт",
+            "setup": "Документы и обустройство",
+            "extras": "Дополнительные сборы школы",
+            "reserve": "Непредвиденные расходы",
+            "unknown": "Уточнить",
+            "official": "Таблица школы для выбранных условий",
+            "reference": "Справочная цена — актуальность уточни",
+            "manual": "Твоя сумма",
+            "scenario": "Плановый ориентир / твои настройки",
+            "source": "Тарифы и состав сборов ↗",
+            "caution": "Цены и условия могут меняться. Проверь полный счёт, набор и дополнительные сборы на сайте школы. Годовая цена не умножается автоматически на длительность программы.",
+            "insurance": "Госмедстраховка из таблицы Minsai исключена из учебных сборов: она учитывается в расходах на жизнь.",
+            "monthly": "На жизнь в месяц",
+            "gap": "Осталось накопить на весь срок",
+            "fundsMissing": "Укажи свои средства, чтобы увидеть, сколько ещё накопить.",
+            "edit": "Настроить расходы",
+            "details": "Разбить расходы на жизнь",
+            "bundle": "Одной суммой",
+            "categories": "По категориям",
+            "categoriesNote": "Вместо общей суммы, не дополнительно к ней. Начальные значения — JASSO 2023: еда 32 000, коммунальные 8 000, транспорт 4 000, страхование и медицина 3 000, личные расходы и досуг 17 000 ¥/мес. Это не текущие тарифы; замени своими.",
+            "extraNote": "Только сборы сверх учтённой учебной суммы. Если всё включено, введи 0. Для справочной цены состав нужно уточнить. При смене школы или курса это поле очищается.",
+            "perMonth": "¥ / месяц",
+            "extrasInput": "Сборы сверх учебной суммы, ¥",
+            "sourceLiving": "Источник ориентиров: JASSO, исследование 2023 ↗",
+            "range": "Диапазон зависит от программы и состава сборов; это не подтверждение наличия курса или мест."
+          },
+          "source": "source-1",
+          "copyIdentity": 1
+        }
+      ]
+    },
+    {
+      "label": "render-0",
+      "value": {
+        "result": {
+          "operation": "render",
+          "version": 1,
+          "host": {
+            "id": "host"
+          },
+          "budget": {
+            "id": "state",
+            "budgetOptions": {
+              "extras": null,
+              "startupMonths": 3
+            }
+          }
+        },
+        "budgetIdentity": true
+      },
+      "calls": [
+        {
+          "operation": "render",
+          "version": 1,
+          "host": {
+            "id": "host"
+          },
+          "budget": {
+            "id": "state",
+            "budgetOptions": {
+              "extras": null,
+              "startupMonths": 3
+            }
+          },
+          "language": 0,
+          "copy": {
+            "start": "Подготовить к приезду",
+            "total": "На весь срок",
+            "partial": "Пока учтена только часть расходов",
+            "estimate": "Ориентировочный бюджет",
+            "startNote": "На старте резервируем всю указанную стоимость учёбы, перелёт, обустройство и первые {n} мес. жизни, с запасом. Это часть общего бюджета, не дополнительная сумма и не график оплаты школы.",
+            "startupMonths": "Запас на жизнь к приезду",
+            "months": "мес.",
+            "missing": "Ещё не учтено: ",
+            "tuition": "Обучение и учебные сборы",
+            "rent": "Жильё",
+            "living": "Жизнь без аренды",
+            "food": "Еда",
+            "utilities": "Коммунальные расходы",
+            "transport": "Транспорт",
+            "health": "Страхование и медицина",
+            "personal": "Личные расходы и досуг",
+            "flight": "Перелёт",
+            "setup": "Документы и обустройство",
+            "extras": "Дополнительные сборы школы",
+            "reserve": "Непредвиденные расходы",
+            "unknown": "Уточнить",
+            "official": "Таблица школы для выбранных условий",
+            "reference": "Справочная цена — актуальность уточни",
+            "manual": "Твоя сумма",
+            "scenario": "Плановый ориентир / твои настройки",
+            "source": "Тарифы и состав сборов ↗",
+            "caution": "Цены и условия могут меняться. Проверь полный счёт, набор и дополнительные сборы на сайте школы. Годовая цена не умножается автоматически на длительность программы.",
+            "insurance": "Госмедстраховка из таблицы Minsai исключена из учебных сборов: она учитывается в расходах на жизнь.",
+            "monthly": "На жизнь в месяц",
+            "gap": "Осталось накопить на весь срок",
+            "fundsMissing": "Укажи свои средства, чтобы увидеть, сколько ещё накопить.",
+            "edit": "Настроить расходы",
+            "details": "Разбить расходы на жизнь",
+            "bundle": "Одной суммой",
+            "categories": "По категориям",
+            "categoriesNote": "Вместо общей суммы, не дополнительно к ней. Начальные значения — JASSO 2023: еда 32 000, коммунальные 8 000, транспорт 4 000, страхование и медицина 3 000, личные расходы и досуг 17 000 ¥/мес. Это не текущие тарифы; замени своими.",
+            "extraNote": "Только сборы сверх учтённой учебной суммы. Если всё включено, введи 0. Для справочной цены состав нужно уточнить. При смене школы или курса это поле очищается.",
+            "perMonth": "¥ / месяц",
+            "extrasInput": "Сборы сверх учебной суммы, ¥",
+            "sourceLiving": "Источник ориентиров: JASSO, исследование 2023 ↗",
+            "range": "Диапазон зависит от программы и состава сборов; это не подтверждение наличия курса или мест."
+          },
+          "context": "",
+          "copyIdentity": 1
+        }
+      ]
+    },
+    {
+      "label": "controls-0",
+      "value": {
+        "result": {
+          "operation": "controls",
+          "version": 1,
+          "form": {
+            "id": "form"
+          },
+          "state": {
+            "id": "state",
+            "budgetOptions": {
+              "extras": null,
+              "startupMonths": 3
+            }
+          }
+        },
+        "stateIdentity": true
+      },
+      "calls": [
+        {
+          "operation": "controls",
+          "version": 1,
+          "form": {
+            "id": "form"
+          },
+          "state": {
+            "id": "state",
+            "budgetOptions": {
+              "extras": null,
+              "startupMonths": 3
+            }
+          },
+          "copy": {
+            "start": "Подготовить к приезду",
+            "total": "На весь срок",
+            "partial": "Пока учтена только часть расходов",
+            "estimate": "Ориентировочный бюджет",
+            "startNote": "На старте резервируем всю указанную стоимость учёбы, перелёт, обустройство и первые {n} мес. жизни, с запасом. Это часть общего бюджета, не дополнительная сумма и не график оплаты школы.",
+            "startupMonths": "Запас на жизнь к приезду",
+            "months": "мес.",
+            "missing": "Ещё не учтено: ",
+            "tuition": "Обучение и учебные сборы",
+            "rent": "Жильё",
+            "living": "Жизнь без аренды",
+            "food": "Еда",
+            "utilities": "Коммунальные расходы",
+            "transport": "Транспорт",
+            "health": "Страхование и медицина",
+            "personal": "Личные расходы и досуг",
+            "flight": "Перелёт",
+            "setup": "Документы и обустройство",
+            "extras": "Дополнительные сборы школы",
+            "reserve": "Непредвиденные расходы",
+            "unknown": "Уточнить",
+            "official": "Таблица школы для выбранных условий",
+            "reference": "Справочная цена — актуальность уточни",
+            "manual": "Твоя сумма",
+            "scenario": "Плановый ориентир / твои настройки",
+            "source": "Тарифы и состав сборов ↗",
+            "caution": "Цены и условия могут меняться. Проверь полный счёт, набор и дополнительные сборы на сайте школы. Годовая цена не умножается автоматически на длительность программы.",
+            "insurance": "Госмедстраховка из таблицы Minsai исключена из учебных сборов: она учитывается в расходах на жизнь.",
+            "monthly": "На жизнь в месяц",
+            "gap": "Осталось накопить на весь срок",
+            "fundsMissing": "Укажи свои средства, чтобы увидеть, сколько ещё накопить.",
+            "edit": "Настроить расходы",
+            "details": "Разбить расходы на жизнь",
+            "bundle": "Одной суммой",
+            "categories": "По категориям",
+            "categoriesNote": "Вместо общей суммы, не дополнительно к ней. Начальные значения — JASSO 2023: еда 32 000, коммунальные 8 000, транспорт 4 000, страхование и медицина 3 000, личные расходы и досуг 17 000 ¥/мес. Это не текущие тарифы; замени своими.",
+            "extraNote": "Только сборы сверх учтённой учебной суммы. Если всё включено, введи 0. Для справочной цены состав нужно уточнить. При смене школы или курса это поле очищается.",
+            "perMonth": "¥ / месяц",
+            "extrasInput": "Сборы сверх учебной суммы, ¥",
+            "sourceLiving": "Источник ориентиров: JASSO, исследование 2023 ↗",
+            "range": "Диапазон зависит от программы и состава сборов; это не подтверждение наличия курса или мест."
+          },
+          "source": "source-1",
+          "copyIdentity": 1
+        }
+      ]
+    },
+    {
+      "label": "render-constructor",
+      "value": {
+        "result": {
+          "operation": "render",
+          "version": 1,
+          "host": {
+            "id": "host"
+          },
+          "budget": {
+            "id": "state",
+            "budgetOptions": {
+              "extras": null,
+              "startupMonths": 3
+            }
+          }
+        },
+        "budgetIdentity": true
+      },
+      "calls": [
+        {
+          "operation": "render",
+          "version": 1,
+          "host": {
+            "id": "host"
+          },
+          "budget": {
+            "id": "state",
+            "budgetOptions": {
+              "extras": null,
+              "startupMonths": 3
+            }
+          },
+          "language": "constructor",
+          "copy": {
+            "kind": "function",
+            "arity": 1
+          },
+          "context": "",
+          "copyIdentity": 4
+        }
+      ]
+    },
+    {
+      "label": "controls-constructor",
+      "value": {
+        "result": {
+          "operation": "controls",
+          "version": 1,
+          "form": {
+            "id": "form"
+          },
+          "state": {
+            "id": "state",
+            "budgetOptions": {
+              "extras": null,
+              "startupMonths": 3
+            }
+          }
+        },
+        "stateIdentity": true
+      },
+      "calls": [
+        {
+          "operation": "controls",
+          "version": 1,
+          "form": {
+            "id": "form"
+          },
+          "state": {
+            "id": "state",
+            "budgetOptions": {
+              "extras": null,
+              "startupMonths": 3
+            }
+          },
+          "copy": {
+            "kind": "function",
+            "arity": 1
+          },
+          "source": "source-1",
+          "copyIdentity": 4
+        }
+      ]
+    },
+    {
+      "label": "render-__proto__",
+      "value": {
+        "result": {
+          "operation": "render",
+          "version": 1,
+          "host": {
+            "id": "host"
+          },
+          "budget": {
+            "id": "state",
+            "budgetOptions": {
+              "extras": null,
+              "startupMonths": 3
+            }
+          }
+        },
+        "budgetIdentity": true
+      },
+      "calls": [
+        {
+          "operation": "render",
+          "version": 1,
+          "host": {
+            "id": "host"
+          },
+          "budget": {
+            "id": "state",
+            "budgetOptions": {
+              "extras": null,
+              "startupMonths": 3
+            }
+          },
+          "language": "__proto__",
+          "copy": {},
+          "context": "",
+          "copyIdentity": 5
+        }
+      ]
+    },
+    {
+      "label": "controls-__proto__",
+      "value": {
+        "result": {
+          "operation": "controls",
+          "version": 1,
+          "form": {
+            "id": "form"
+          },
+          "state": {
+            "id": "state",
+            "budgetOptions": {
+              "extras": null,
+              "startupMonths": 3
+            }
+          }
+        },
+        "stateIdentity": true
+      },
+      "calls": [
+        {
+          "operation": "controls",
+          "version": 1,
+          "form": {
+            "id": "form"
+          },
+          "state": {
+            "id": "state",
+            "budgetOptions": {
+              "extras": null,
+              "startupMonths": 3
+            }
+          },
+          "copy": {},
+          "source": "source-1",
+          "copyIdentity": 5
+        }
+      ]
+    },
+    {
+      "label": "render-toString",
+      "value": {
+        "result": {
+          "operation": "render",
+          "version": 1,
+          "host": {
+            "id": "host"
+          },
+          "budget": {
+            "id": "state",
+            "budgetOptions": {
+              "extras": null,
+              "startupMonths": 3
+            }
+          }
+        },
+        "budgetIdentity": true
+      },
+      "calls": [
+        {
+          "operation": "render",
+          "version": 1,
+          "host": {
+            "id": "host"
+          },
+          "budget": {
+            "id": "state",
+            "budgetOptions": {
+              "extras": null,
+              "startupMonths": 3
+            }
+          },
+          "language": "toString",
+          "copy": {
+            "kind": "function",
+            "arity": 0
+          },
+          "context": "",
+          "copyIdentity": 6
+        }
+      ]
+    },
+    {
+      "label": "controls-toString",
+      "value": {
+        "result": {
+          "operation": "controls",
+          "version": 1,
+          "form": {
+            "id": "form"
+          },
+          "state": {
+            "id": "state",
+            "budgetOptions": {
+              "extras": null,
+              "startupMonths": 3
+            }
+          }
+        },
+        "stateIdentity": true
+      },
+      "calls": [
+        {
+          "operation": "controls",
+          "version": 1,
+          "form": {
+            "id": "form"
+          },
+          "state": {
+            "id": "state",
+            "budgetOptions": {
+              "extras": null,
+              "startupMonths": 3
+            }
+          },
+          "copy": {
+            "kind": "function",
+            "arity": 0
+          },
+          "source": "source-1",
+          "copyIdentity": 6
+        }
+      ]
+    },
+    {
+      "label": "render-Symbol(probe)",
+      "value": {
+        "result": {
+          "operation": "render",
+          "version": 1,
+          "host": {
+            "id": "host"
+          },
+          "budget": {
+            "id": "state",
+            "budgetOptions": {
+              "extras": null,
+              "startupMonths": 3
+            }
+          }
+        },
+        "budgetIdentity": true
+      },
+      "calls": [
+        {
+          "operation": "render",
+          "version": 1,
+          "host": {
+            "id": "host"
+          },
+          "budget": {
+            "id": "state",
+            "budgetOptions": {
+              "extras": null,
+              "startupMonths": 3
+            }
+          },
+          "language": {
+            "kind": "symbol",
+            "value": "Symbol(probe)"
+          },
+          "copy": {
+            "start": "Подготовить к приезду",
+            "total": "На весь срок",
+            "partial": "Пока учтена только часть расходов",
+            "estimate": "Ориентировочный бюджет",
+            "startNote": "На старте резервируем всю указанную стоимость учёбы, перелёт, обустройство и первые {n} мес. жизни, с запасом. Это часть общего бюджета, не дополнительная сумма и не график оплаты школы.",
+            "startupMonths": "Запас на жизнь к приезду",
+            "months": "мес.",
+            "missing": "Ещё не учтено: ",
+            "tuition": "Обучение и учебные сборы",
+            "rent": "Жильё",
+            "living": "Жизнь без аренды",
+            "food": "Еда",
+            "utilities": "Коммунальные расходы",
+            "transport": "Транспорт",
+            "health": "Страхование и медицина",
+            "personal": "Личные расходы и досуг",
+            "flight": "Перелёт",
+            "setup": "Документы и обустройство",
+            "extras": "Дополнительные сборы школы",
+            "reserve": "Непредвиденные расходы",
+            "unknown": "Уточнить",
+            "official": "Таблица школы для выбранных условий",
+            "reference": "Справочная цена — актуальность уточни",
+            "manual": "Твоя сумма",
+            "scenario": "Плановый ориентир / твои настройки",
+            "source": "Тарифы и состав сборов ↗",
+            "caution": "Цены и условия могут меняться. Проверь полный счёт, набор и дополнительные сборы на сайте школы. Годовая цена не умножается автоматически на длительность программы.",
+            "insurance": "Госмедстраховка из таблицы Minsai исключена из учебных сборов: она учитывается в расходах на жизнь.",
+            "monthly": "На жизнь в месяц",
+            "gap": "Осталось накопить на весь срок",
+            "fundsMissing": "Укажи свои средства, чтобы увидеть, сколько ещё накопить.",
+            "edit": "Настроить расходы",
+            "details": "Разбить расходы на жизнь",
+            "bundle": "Одной суммой",
+            "categories": "По категориям",
+            "categoriesNote": "Вместо общей суммы, не дополнительно к ней. Начальные значения — JASSO 2023: еда 32 000, коммунальные 8 000, транспорт 4 000, страхование и медицина 3 000, личные расходы и досуг 17 000 ¥/мес. Это не текущие тарифы; замени своими.",
+            "extraNote": "Только сборы сверх учтённой учебной суммы. Если всё включено, введи 0. Для справочной цены состав нужно уточнить. При смене школы или курса это поле очищается.",
+            "perMonth": "¥ / месяц",
+            "extrasInput": "Сборы сверх учебной суммы, ¥",
+            "sourceLiving": "Источник ориентиров: JASSO, исследование 2023 ↗",
+            "range": "Диапазон зависит от программы и состава сборов; это не подтверждение наличия курса или мест."
+          },
+          "context": "",
+          "copyIdentity": 1
+        }
+      ]
+    },
+    {
+      "label": "controls-Symbol(probe)",
+      "value": {
+        "result": {
+          "operation": "controls",
+          "version": 1,
+          "form": {
+            "id": "form"
+          },
+          "state": {
+            "id": "state",
+            "budgetOptions": {
+              "extras": null,
+              "startupMonths": 3
+            }
+          }
+        },
+        "stateIdentity": true
+      },
+      "calls": [
+        {
+          "operation": "controls",
+          "version": 1,
+          "form": {
+            "id": "form"
+          },
+          "state": {
+            "id": "state",
+            "budgetOptions": {
+              "extras": null,
+              "startupMonths": 3
+            }
+          },
+          "copy": {
+            "start": "Подготовить к приезду",
+            "total": "На весь срок",
+            "partial": "Пока учтена только часть расходов",
+            "estimate": "Ориентировочный бюджет",
+            "startNote": "На старте резервируем всю указанную стоимость учёбы, перелёт, обустройство и первые {n} мес. жизни, с запасом. Это часть общего бюджета, не дополнительная сумма и не график оплаты школы.",
+            "startupMonths": "Запас на жизнь к приезду",
+            "months": "мес.",
+            "missing": "Ещё не учтено: ",
+            "tuition": "Обучение и учебные сборы",
+            "rent": "Жильё",
+            "living": "Жизнь без аренды",
+            "food": "Еда",
+            "utilities": "Коммунальные расходы",
+            "transport": "Транспорт",
+            "health": "Страхование и медицина",
+            "personal": "Личные расходы и досуг",
+            "flight": "Перелёт",
+            "setup": "Документы и обустройство",
+            "extras": "Дополнительные сборы школы",
+            "reserve": "Непредвиденные расходы",
+            "unknown": "Уточнить",
+            "official": "Таблица школы для выбранных условий",
+            "reference": "Справочная цена — актуальность уточни",
+            "manual": "Твоя сумма",
+            "scenario": "Плановый ориентир / твои настройки",
+            "source": "Тарифы и состав сборов ↗",
+            "caution": "Цены и условия могут меняться. Проверь полный счёт, набор и дополнительные сборы на сайте школы. Годовая цена не умножается автоматически на длительность программы.",
+            "insurance": "Госмедстраховка из таблицы Minsai исключена из учебных сборов: она учитывается в расходах на жизнь.",
+            "monthly": "На жизнь в месяц",
+            "gap": "Осталось накопить на весь срок",
+            "fundsMissing": "Укажи свои средства, чтобы увидеть, сколько ещё накопить.",
+            "edit": "Настроить расходы",
+            "details": "Разбить расходы на жизнь",
+            "bundle": "Одной суммой",
+            "categories": "По категориям",
+            "categoriesNote": "Вместо общей суммы, не дополнительно к ней. Начальные значения — JASSO 2023: еда 32 000, коммунальные 8 000, транспорт 4 000, страхование и медицина 3 000, личные расходы и досуг 17 000 ¥/мес. Это не текущие тарифы; замени своими.",
+            "extraNote": "Только сборы сверх учтённой учебной суммы. Если всё включено, введи 0. Для справочной цены состав нужно уточнить. При смене школы или курса это поле очищается.",
+            "perMonth": "¥ / месяц",
+            "extrasInput": "Сборы сверх учебной суммы, ¥",
+            "sourceLiving": "Источник ориентиров: JASSO, исследование 2023 ↗",
+            "range": "Диапазон зависит от программы и состава сборов; это не подтверждение наличия курса или мест."
+          },
+          "source": "source-1",
+          "copyIdentity": 1
+        }
+      ]
+    },
+    {
+      "label": "context",
+      "value": {
+        "result": {
+          "operation": "render",
+          "version": 1,
+          "host": {
+            "id": "host"
+          },
+          "budget": {
+            "id": "state",
+            "budgetOptions": {
+              "extras": null,
+              "startupMonths": 3
+            }
+          }
+        }
+      },
+      "calls": [
+        {
+          "operation": "render",
+          "version": 1,
+          "host": {
+            "id": "host"
+          },
+          "budget": {
+            "id": "state",
+            "budgetOptions": {
+              "extras": null,
+              "startupMonths": 3
+            }
+          },
+          "language": "en",
+          "copy": {
+            "start": "Prepare before arrival",
+            "total": "For the entire stay",
+            "partial": "Only part of the costs is included",
+            "estimate": "Estimated budget",
+            "startNote": "Reserve all listed study fees, flights, setup and the first {n} months of living costs, with contingency. This is part of the full budget, not an additional amount or the school's payment schedule.",
+            "startupMonths": "Living-cost buffer on arrival",
+            "months": "months",
+            "missing": "Not yet included: ",
+            "tuition": "Tuition and school fees",
+            "rent": "Housing",
+            "living": "Living costs excluding rent",
+            "food": "Food",
+            "utilities": "Utilities",
+            "transport": "Transport",
+            "health": "Insurance and medical care",
+            "personal": "Personal costs and leisure",
+            "flight": "Flights",
+            "setup": "Documents and setup",
+            "extras": "Additional school charges",
+            "reserve": "Contingency",
+            "unknown": "Confirm amount",
+            "official": "School fee table for selected conditions",
+            "reference": "Reference fees — confirm current rates",
+            "manual": "Your amount",
+            "scenario": "Planning estimate / your settings",
+            "source": "Fees and included charges ↗",
+            "caution": "Fees and conditions may change. Check the full invoice, intake and extra charges with the school. Annual fees are not automatically multiplied by programme length.",
+            "insurance": "National health insurance in Minsai's table is excluded from study fees here: it belongs in living costs.",
+            "monthly": "Monthly living costs",
+            "gap": "Still to save for the full stay",
+            "fundsMissing": "Enter your available funds to see how much is still needed.",
+            "edit": "Adjust costs",
+            "details": "Break down living costs",
+            "bundle": "One total",
+            "categories": "By category",
+            "categoriesNote": "Replaces the single total; it is not added on top. JASSO 2023 starting figures: food 32,000, utilities 8,000, transport 4,000, insurance and medical care 3,000, personal costs and leisure 17,000 yen/month. Not current quotes; replace with your own figures.",
+            "extraNote": "Only charges beyond the included study amount. Enter 0 if everything is included. Confirm coverage of reference prices. Changing school or course clears this field.",
+            "perMonth": "¥ / month",
+            "extrasInput": "Charges beyond study amount, ¥",
+            "sourceLiving": "Starting estimates: JASSO 2023 survey ↗",
+            "range": "The range depends on programme and included fees; it does not confirm course availability or places."
+          },
+          "context": "context <script>literal</script>",
+          "copyIdentity": 2
+        }
+      ]
+    },
+    {
+      "label": "amount",
+      "value": {
+        "result": {
+          "operation": "amount",
+          "version": 1,
+          "value": "123"
+        }
+      },
+      "calls": []
+    },
+    {
+      "label": "live-model-ports",
+      "value": {
+        "normalize": {
+          "operation": "normalize",
+          "version": 2,
+          "value": {
+            "id": "state",
+            "budgetOptions": {
+              "extras": null,
+              "startupMonths": 3
+            }
+          }
+        },
+        "calculate": {
+          "operation": "calculate",
+          "version": 2,
+          "state": {
+            "id": "state",
+            "budgetOptions": {
+              "extras": null,
+              "startupMonths": 3
+            }
+          },
+          "school": {
+            "id": "school"
+          },
+          "now": null
+        },
+        "defaultsStillFirst": true,
+        "amountStillFirst": true
+      },
+      "calls": [
+        {
+          "operation": "normalize",
+          "version": 2,
+          "receiver": true,
+          "value": {
+            "id": "state",
+            "budgetOptions": {
+              "extras": null,
+              "startupMonths": 3
+            }
+          }
+        },
+        {
+          "operation": "calculate",
+          "version": 2,
+          "receiver": true,
+          "root": true,
+          "state": {
+            "id": "state",
+            "budgetOptions": {
+              "extras": null,
+              "startupMonths": 3
+            }
+          },
+          "school": {
+            "id": "school"
+          },
+          "now": null
+        }
+      ]
+    },
+    {
+      "label": "live-view-ports",
+      "value": {
+        "render": {
+          "operation": "render",
+          "version": 2,
+          "host": {
+            "id": "host"
+          },
+          "budget": {
+            "id": "state",
+            "budgetOptions": {
+              "extras": null,
+              "startupMonths": 3
+            }
+          }
+        },
+        "controls": {
+          "operation": "controls",
+          "version": 2,
+          "form": {
+            "id": "form"
+          },
+          "state": {
+            "id": "state",
+            "budgetOptions": {
+              "extras": null,
+              "startupMonths": 3
+            }
+          }
+        }
+      },
+      "calls": [
+        {
+          "operation": "render",
+          "version": 2,
+          "host": {
+            "id": "host"
+          },
+          "budget": {
+            "id": "state",
+            "budgetOptions": {
+              "extras": null,
+              "startupMonths": 3
+            }
+          },
+          "language": "en",
+          "copy": {
+            "start": "Prepare before arrival",
+            "total": "For the entire stay",
+            "partial": "Only part of the costs is included",
+            "estimate": "Estimated budget",
+            "startNote": "Reserve all listed study fees, flights, setup and the first {n} months of living costs, with contingency. This is part of the full budget, not an additional amount or the school's payment schedule.",
+            "startupMonths": "Living-cost buffer on arrival",
+            "months": "months",
+            "missing": "Not yet included: ",
+            "tuition": "Tuition and school fees",
+            "rent": "Housing",
+            "living": "Living costs excluding rent",
+            "food": "Food",
+            "utilities": "Utilities",
+            "transport": "Transport",
+            "health": "Insurance and medical care",
+            "personal": "Personal costs and leisure",
+            "flight": "Flights",
+            "setup": "Documents and setup",
+            "extras": "Additional school charges",
+            "reserve": "Contingency",
+            "unknown": "Confirm amount",
+            "official": "School fee table for selected conditions",
+            "reference": "Reference fees — confirm current rates",
+            "manual": "Your amount",
+            "scenario": "Planning estimate / your settings",
+            "source": "Fees and included charges ↗",
+            "caution": "Fees and conditions may change. Check the full invoice, intake and extra charges with the school. Annual fees are not automatically multiplied by programme length.",
+            "insurance": "National health insurance in Minsai's table is excluded from study fees here: it belongs in living costs.",
+            "monthly": "Monthly living costs",
+            "gap": "Still to save for the full stay",
+            "fundsMissing": "Enter your available funds to see how much is still needed.",
+            "edit": "Adjust costs",
+            "details": "Break down living costs",
+            "bundle": "One total",
+            "categories": "By category",
+            "categoriesNote": "Replaces the single total; it is not added on top. JASSO 2023 starting figures: food 32,000, utilities 8,000, transport 4,000, insurance and medical care 3,000, personal costs and leisure 17,000 yen/month. Not current quotes; replace with your own figures.",
+            "extraNote": "Only charges beyond the included study amount. Enter 0 if everything is included. Confirm coverage of reference prices. Changing school or course clears this field.",
+            "perMonth": "¥ / month",
+            "extrasInput": "Charges beyond study amount, ¥",
+            "sourceLiving": "Starting estimates: JASSO 2023 survey ↗",
+            "range": "The range depends on programme and included fees; it does not confirm course availability or places."
+          },
+          "context": "",
+          "copyIdentity": 2
+        },
+        {
+          "operation": "controls",
+          "version": 2,
+          "form": {
+            "id": "form"
+          },
+          "state": {
+            "id": "state",
+            "budgetOptions": {
+              "extras": null,
+              "startupMonths": 3
+            }
+          },
+          "copy": {
+            "start": "来日前に準備する資金",
+            "total": "滞在全期間の予算",
+            "partial": "まだ一部の費用のみ計上",
+            "estimate": "概算予算",
+            "startNote": "表示学費全額・航空券・初期費用・最初の{n}か月の生活費と予備費を確保する想定です。総予算の一部であり、追加費用や学校の支払日程ではありません。",
+            "startupMonths": "来日時の生活費の準備期間",
+            "months": "か月",
+            "missing": "未計上：",
+            "tuition": "学費・学校諸費用",
+            "rent": "住居費",
+            "living": "家賃以外の生活費",
+            "food": "食費",
+            "utilities": "光熱費",
+            "transport": "交通費",
+            "health": "保険・医療費",
+            "personal": "個人支出・娯楽",
+            "flight": "航空券",
+            "setup": "書類・生活準備",
+            "extras": "学校の追加費用",
+            "reserve": "予備費",
+            "unknown": "要確認",
+            "official": "選択条件に対応する学校料金表",
+            "reference": "参考料金・最新料金は要確認",
+            "manual": "入力した金額",
+            "scenario": "計画用の目安・設定値",
+            "source": "学費・諸費用の詳細 ↗",
+            "caution": "費用・条件は変わる場合があります。学校に総請求額・入学時期・追加費用を確認してください。年額をコース年数で自動的に掛け合わせません。",
+            "insurance": "民際の表の国民健康保険料は学費から除外し、生活費として計上します。",
+            "monthly": "毎月の生活費",
+            "gap": "全期間の追加貯蓄額",
+            "fundsMissing": "手元資金を入力すると不足額を表示します。",
+            "edit": "費用を調整",
+            "details": "生活費を項目別に設定",
+            "bundle": "合計金額で入力",
+            "categories": "項目別に入力",
+            "categoriesNote": "合計額を置き換えます。二重加算しません。初期値はJASSO 2023調査：食費32,000円、光熱費8,000円、交通費4,000円、保険・医療費3,000円、個人支出・娯楽17,000円／月。最新の見積ではありません。自分の金額に変更してください。",
+            "extraNote": "計上済みの学費以外の追加費用のみ入力。すべて含まれる場合は0。参考料金の対象範囲は要確認。学校・コース変更時にリセットします。",
+            "perMonth": "円／月",
+            "extrasInput": "学費以外の追加費用（円）",
+            "sourceLiving": "初期値の出典：JASSO 2023調査 ↗",
+            "range": "コース・諸費用の範囲による概算幅です。コース開講や空き状況を保証しません。"
+          },
+          "source": "source-1",
+          "copyIdentity": 3
+        }
+      ]
+    },
+    {
+      "label": "reevaluated",
+      "value": {
+        "keys": [
+          "normalize",
+          "calculate",
+          "controls",
+          "render",
+          "defaults",
+          "amount"
+        ],
+        "frozen": true,
+        "arity": {
+          "normalize": 1,
+          "calculate": 3,
+          "controls": 3,
+          "render": 3,
+          "amount": 1
+        },
+        "descriptors": {
+          "normalize": {
+            "enumerable": true,
+            "configurable": false,
+            "writable": false
+          },
+          "calculate": {
+            "enumerable": true,
+            "configurable": false,
+            "writable": false
+          },
+          "controls": {
+            "enumerable": true,
+            "configurable": false,
+            "writable": false
+          },
+          "render": {
+            "enumerable": true,
+            "configurable": false,
+            "writable": false
+          },
+          "defaults": {
+            "enumerable": true,
+            "configurable": false,
+            "writable": false
+          },
+          "amount": {
+            "enumerable": true,
+            "configurable": false,
+            "writable": false
+          }
+        },
+        "defaultsBorrowed": true,
+        "amountBorrowed": true
+      },
+      "calls": []
+    },
+    {
+      "label": "new-api",
+      "value": {
+        "different": true,
+        "normalize": {
+          "operation": "normalize",
+          "version": 2,
+          "value": {
+            "id": "state",
+            "budgetOptions": {
+              "extras": null,
+              "startupMonths": 3
+            }
+          }
+        }
+      },
+      "calls": [
+        {
+          "operation": "normalize",
+          "version": 2,
+          "receiver": true,
+          "value": {
+            "id": "state",
+            "budgetOptions": {
+              "extras": null,
+              "startupMonths": 3
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

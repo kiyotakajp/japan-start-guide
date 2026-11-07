@@ -33,6 +33,7 @@ test('render and controls still delegate to the existing React bindings with unc
   assert.equal(calls[1][3], context.JSGStudyBudgetModel.routeBudgetSource);
 });
 test('the compatibility facade has no duplicate price/range/startup formulas or numeric/default data', async () => {
+  const facade = await read('frontend/route/route-budget-bridge.ts');
   const core = await read('frontend/route/route-budget-model.ts');
   assert.match(facade, /JSGStudyBudgetModel\.calculateRouteBudget\(state, school, now, root\)/);
   assert.match(facade, /JSGStudyBudgetModel\.normalizeRouteBudget\(value\)/);

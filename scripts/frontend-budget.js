@@ -21,6 +21,8 @@ export async function measureLanguageBootstrap(directory = 'assets/js') {
   return {files,bytes:buffers.reduce((sum,value)=>sum+value.length,0),gzip:buffers.reduce((sum,value)=>sum+gzipSync(value).length,0)};
 }
 export const islandBudgets = {
+  // Frozen complete native route-budget bridge, including the served header.
+  routeBudget: { file: 'assets/route-budget-compat.js', bytes: 9_318, gzip: 4_056 },
   // Shared complete header/footer facade, without a bundled React runtime.
   documentChrome: { file: 'assets/site-ui-compat.js', bytes: 11_000, gzip: 4_500 },
   // Whole move page: one renderer replaces 477 kB native move/work boot plus
