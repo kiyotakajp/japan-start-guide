@@ -8,9 +8,10 @@ import type {AccountRouteCopy} from './route-copy';
 import type {accountCityPhoto,accountStepStates} from './visuals-model';
 import type {WorkPlanSummaryCopy} from '../work/plan-model';
 import type {TripSummaryCopy as CanonicalTripSummaryCopy} from '../travel/trip-plan-model';
+import type {SavedJourneyBudget} from '../route/saved-journey-budget';
 
 export type RouteGoal='study'|'work'|'move'|'travel';
-export interface RouteStudyState extends Record<string,unknown>{school?:unknown;city?:unknown;start?:unknown;months?:unknown;rent?:unknown;living?:unknown;funds?:unknown;continuation?:ContinuationInput|null}
+export interface RouteStudyState extends Record<string,unknown>{school?:unknown;city?:unknown;start?:unknown;months?:unknown;rent?:unknown;living?:unknown;funds?:unknown;continuation?:ContinuationInput|null|undefined}
 export interface RouteAnswers extends Record<string,unknown>{studyPlan?:RouteStudyState;careerPlan?:{enabled?:unknown;city?:unknown}}
 export interface RouteSavedItem {id:string;itemType:string;itemKey:string;title:string;metadata?:{goal?:unknown;planKey?:unknown;answers?:RouteAnswers;[key:string]:unknown}}
 export interface PersonalRoute extends RouteSavedItem {metadata:{goal:RouteGoal;planKey?:unknown;answers?:RouteAnswers;[key:string]:unknown}}
@@ -23,6 +24,7 @@ export type RouteTripBudget=ReturnType<typeof calculateTripBudget>;
 export interface RouteCatalogue {cityLabel:(city:unknown,lang:Language)=>string;campusName:(school:NeighborhoodSchool,city:unknown)=>string}
 export interface RouteModels {
   catalogue:RouteCatalogue;
+  journey?:{calculate:(answers:RouteAnswers)=>SavedJourneyBudget|null};
   study:{schools:(catalogue:RouteCatalogue)=>readonly NeighborhoodSchool[];calculate:(state:RouteStudyState)=>RouteBudget|null};
   routeBudget?:{calculate:(state:RouteStudyState,school:NeighborhoodSchool|undefined)=>RouteBudget|null};
   continuation?:{calculate:(state:RouteStudyState)=>RoutePath|null;normalize:(value:ContinuationInput|null|undefined,state:RouteStudyState)=>ContinuationState;copy:Record<Language,Record<string,string>>};

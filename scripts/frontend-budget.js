@@ -21,6 +21,8 @@ export async function measureLanguageBootstrap(directory = 'assets/js') {
   return {files,bytes:buffers.reduce((sum,value)=>sum+value.length,0),gzip:buffers.reduce((sum,value)=>sum+gzipSync(value).length,0)};
 }
 export const islandBudgets = {
+  // New pure saved-route calculator is loaded only by the account page.
+  savedJourneyBudget: { file: 'assets/saved-journey-budget.js', bytes: 30_000, gzip: 12_000 },
   // Frozen original complete matcher/path footprints, including served headers.
   routeMatcher: { file: 'assets/route-matcher-compat.js', bytes: 5_682, gzip: 2_109 },
   routePath: { file: 'assets/route-path-compat.js', bytes: 27_035, gzip: 9_286 },

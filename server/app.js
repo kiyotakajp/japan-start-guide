@@ -1143,7 +1143,7 @@ export function createApp({ database, config, mailer = null, exchangeRates = cre
         setHeaders: (res, file) => {
             if (privateMode) res.setHeader("Cache-Control", "private, no-store");
             // These legacy React islands have stable filenames, unlike Vite's hashed chunks.
-            else if (["route-matcher-compat.js", "route-path-compat.js", "route-budget-compat.js", "visitor-tools-compat.js", "language-head-compat.js", "language-ready-compat.js", "site-ui-compat.js", "move-page-react.js", "route-languages.js", "travel-view.js", "study-context.js", "study-budget-model.js", "journey-housing-model.js", "journey-plan-model.js", "planning-models.js"].includes(basename(file))) res.setHeader("Cache-Control", "no-cache");
+            else if (["route-matcher-compat.js", "route-path-compat.js", "route-budget-compat.js", "visitor-tools-compat.js", "language-head-compat.js", "language-ready-compat.js", "site-ui-compat.js", "move-page-react.js", "route-languages.js", "travel-view.js", "study-context.js", "study-budget-model.js", "journey-housing-model.js", "journey-plan-model.js", "planning-models.js", "saved-journey-budget.js"].includes(basename(file))) res.setHeader("Cache-Control", "no-cache");
         },
         index: false,
         dotfiles: "deny"

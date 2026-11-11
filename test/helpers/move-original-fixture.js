@@ -13,7 +13,8 @@ const scripts=await Promise.all([
 const html=await read('move.html');
 const source=await read('test/helpers/move-native-source.txt');
 const guideScripts=await Promise.all(['dist/client/assets/route-languages.js','assets/js/work-explorer.js','assets/js/work-guide.js'].map(read));
-export const moveOriginalSourceHash=createHash('sha256').update(source).digest('hex');
+// Match the pinned LF source fingerprint on Windows and Unix checkouts alike.
+export const moveOriginalSourceHash=createHash('sha256').update(source.replaceAll('\r\n','\n')).digest('hex');
 export const moveModelFunctions=[
  'getFallbackStudyCost','getAnnualStudyCost','getPrimaryInstitutionCity',
  'getMoveResultTitleKey','getMoveResultTextKey','getInstitutionTypeLabel',

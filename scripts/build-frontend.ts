@@ -20,6 +20,7 @@ import {verifyAccessPage} from './site-access-page';
 import {buildMovePage} from './move-page';
 import {verifyDocumentChromeCompatibility} from './document-chrome-compat';
 import {verifyLanguageBootstrap,composeLanguagePages} from './language-bootstrap';
+import {composeSavedJourneyPage} from './saved-journey-document';
 
 await buildMapCatalog();
 await build();
@@ -38,6 +39,10 @@ await build({ configFile: false, publicDir: false, build: {
 await build({ configFile: false, publicDir: false, build: {
   outDir: 'dist/client', emptyOutDir: false, target: 'es2022',
   lib: { entry: 'frontend/route/planning-models-entry.ts', name: 'JSGPlanningModels', formats: ['iife'], fileName: () => 'assets/planning-models.js' },
+} });
+await build({ configFile: false, publicDir: false, build: {
+  outDir: 'dist/client', emptyOutDir: false, target: 'es2022',
+  lib: { entry: 'frontend/route/saved-journey-budget-entry.ts', name: 'JSGSavedJourneyBudget', formats: ['iife'], fileName: () => 'assets/saved-journey-budget.js' },
 } });
 await build({ configFile: false, publicDir: false, build: {
   outDir: 'dist/client', emptyOutDir: false, target: 'es2022',
@@ -176,6 +181,7 @@ await verifyRouteBudgetCompatibility();
 await composeRouteBudgetDocuments();
 await verifyRouteModelCompatibility();
 await composeRouteModelDocuments();
+await composeSavedJourneyPage();
 console.log(`Prerendered ${Object.keys(pageConfig).length + 1} React pages; no legacy UI scripts included.`);
 console.log('Generated the hybrid travel page with one shared React module entry.');
 console.log('Composed React-SSR language recovery in all nine application documents.');

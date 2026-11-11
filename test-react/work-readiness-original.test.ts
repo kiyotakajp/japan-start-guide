@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
+import {assertSourceFingerprint} from '../test/helpers/source-fingerprint.js';
 import {JSDOM} from 'jsdom';
 import {browserFixtures,runBrowserScript} from '../test/helpers/browser-fixtures.js';
 import {createReadinessAssessment} from '../frontend/work/readiness-model';
@@ -10,7 +11,7 @@ import type {Language} from '../frontend/route/languages';
 
 const raw=await readFile(new URL('../test/helpers/work-readiness-original.json',import.meta.url),'utf8');
 const digest=(value:unknown)=>createHash('sha256').update(JSON.stringify(value)).digest('hex');
-assert.equal(createHash('sha256').update(raw).digest('hex'),'c6f4df1b6faa78f3334ac60bda9a22a6a2642b69c577d48bb6c283b060227197');
+assertSourceFingerprint(raw,'c6f4df1b6faa78f3334ac60bda9a22a6a2642b69c577d48bb6c283b060227197');
 const original=JSON.parse(raw) as {models:{language:Language;input:ReadinessAnswers;result:string;firstIndex:number}[];frames:{language:Language;index:number;input:ReadinessAnswers;html:string;model:string;firstIndex:number;opens:string[]}[]};
 const native=await Promise.all(['work-explorer','work-guide'].map(name=>readFile(new URL('../assets/js/'+name+'.js',import.meta.url),'utf8')));
 const renderer=await readFile(new URL('../dist/client/assets/route-languages.js',import.meta.url),'utf8'),entry=await readFile(new URL('../assets/js/work-readiness.js',import.meta.url),'utf8');

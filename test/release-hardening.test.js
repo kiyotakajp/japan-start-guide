@@ -61,7 +61,7 @@ test('encoded request bodies are rejected before decoding or database access',as
 
 test('stable-name React islands revalidate while fingerprinted bundles stay immutable',async()=>{
   const {app,calls}=fixture();
-  for(const name of ['route-languages','study-context','study-budget-model','journey-housing-model','journey-plan-model','planning-models']){
+  for(const name of ['route-languages','study-context','study-budget-model','journey-housing-model','journey-plan-model','planning-models','saved-journey-budget']){
     const response=await request(app).get(`/react-assets/assets/${name}.js?v=current`).expect(200);
     assert.equal(response.headers['cache-control'],'no-cache');
   }
@@ -70,6 +70,14 @@ test('stable-name React islands revalidate while fingerprinted bundles stay immu
   assert.match(response.headers['cache-control'],/max-age=31536000/);
   assert.match(response.headers['cache-control'],/immutable/);
   assert.deepEqual(calls,[]);
+});
+
+test('Docker builder includes every local build composer before running the build',async()=>{
+  const [docker,build]=await Promise.all(['Dockerfile','scripts/build-frontend.ts'].map(file=>readFile(new URL('../'+file,import.meta.url),'utf8')));
+  const builder=docker.split('FROM node:22-alpine AS builder')[1]?.split('FROM node:22-alpine AS runtime')[0];
+  assert.ok(builder);
+  const copies=builder.slice(0,builder.indexOf('RUN pnpm build'));
+  for(const match of build.matchAll(/from ['"]\.\/([^'"]+)['"]/g))assert.ok(copies.includes(`scripts/${match[1]}.ts`),`Missing Docker build helper: ${match[1]}`);
 });
 
 test('built and legacy pages serve all declared local assets and CSS images',async t=>{

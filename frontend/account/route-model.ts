@@ -27,10 +27,11 @@ export function createAccountRouteModel(models:()=>RouteModels,language:()=>unkn
     const trip=m.goal==='travel'&&a.tripPlan&&p.tripBudget?p.tripBudget.calculate(a.tripPlan,a):null;
     const study=(m.goal==='study'||['work','move'].includes(m.goal)&&a.languagePath==='school')&&state;
     const work=m.goal==='work'&&!study&&a.workPlan&&p.workBudget?p.workBudget.calculate(a.workPlan,a):null;
-    const firstBudget=study?state.budgetOptions&&p.routeBudget?p.routeBudget.calculate(state,p.study.schools(p.catalogue).find(school=>school.id===state.school)):p.study.calculate(state):null;
-    const path=study&&p.continuation?p.continuation.calculate(state):null;
-    const budget=work||trip||(path&&firstBudget?{...firstBudget,total:path.total,totalLow:path.totalLow??path.total,complete:path.complete,gap:path.gap??null}:firstBudget);
-    return{route,m,a,state,trip,study,work,path,budget};
+    const journey=study?p.journey?.calculate({...a,goal:m.goal}):null;
+    const firstBudget=journey?.budget??(study?state.budgetOptions&&p.routeBudget?p.routeBudget.calculate(state,p.study.schools(p.catalogue).find(school=>school.id===state.school)):p.study.calculate(state):null);
+    const path=study&&p.continuation?p.continuation.calculate(journey?.first??state):null;
+    const budget=work||trip||(journey&&firstBudget?{...firstBudget,total:journey.total,totalLow:journey.totalLow,complete:journey.complete,gap:journey.fundingGap}:path&&firstBudget?{...firstBudget,total:path.total,totalLow:path.totalLow??path.total,complete:path.complete,gap:path.gap??null}:firstBudget);
+    return{route,m,a,state:journey?.first??state,trip,study,work,path,budget};
   }
   function displayTitle(route:RouteSavedItem,lang:Language){
     const p=models(),answers=route.metadata?.answers;

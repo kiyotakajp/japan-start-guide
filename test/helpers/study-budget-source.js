@@ -9,6 +9,7 @@ const moveFixture = movePage+'\n'+moveInspection+'\nconst moveData=JSGGuideCatal
 const housing = await readSource(new URL('../../dist/client/assets/journey-housing-model.js', import.meta.url), 'utf8');
 const journey = await readSource(new URL('../../dist/client/assets/journey-plan-model.js', import.meta.url), 'utf8');
 const planning = await readSource(new URL('../../dist/client/assets/planning-models.js', import.meta.url), 'utf8');
+const savedJourney = await readSource(new URL('../../dist/client/assets/saved-journey-budget.js', import.meta.url), 'utf8');
 const travelPanels = await readSource(new URL('../../dist/client/assets/travel-panels.js', import.meta.url), 'utf8');
 const tripCalculator = await readSource(new URL('../../dist/client/assets/trip-calculator-view.js', import.meta.url), 'utf8');
 const travelAccount = await readSource(new URL('../../dist/client/assets/travel-account-view.js', import.meta.url), 'utf8');
@@ -49,6 +50,9 @@ export async function readStudyFixtureFile(path, options) {
   // aliases below exist only in historical outside-only VM fixtures; assertions
   // and the complete original integration file remain unchanged.
   if(typeof source==='string' && name.endsWith('/assets/js/move.js'))return moveFixture;
+  // The production account shadow loads this pure calculator immediately
+  // before its consumer. Outside-only fixtures need the same dependency.
+  if(typeof source==='string' && name.endsWith('/assets/js/account-route.js'))return savedJourney+'\n'+source;
   // jsdom.close removes the body without the real browser's pagehide event.
   // Let the actual framework owners retire before their portal DOM disappears.
   if(typeof source==='string' && name.endsWith('/assets/js/visitor-tools.js'))return source+'\n(function(){const close=window.close.bind(window);let closed=false;window.close=function(){if(closed)return;closed=true;window.dispatchEvent(new PageTransitionEvent("pagehide",{persisted:false}));close();};})();';

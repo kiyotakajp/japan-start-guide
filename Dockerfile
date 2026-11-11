@@ -24,6 +24,7 @@ COPY scripts/route-models-compat.ts ./scripts/route-models-compat.ts
 COPY scripts/preferences-compat.ts ./scripts/preferences-compat.ts
 COPY scripts/document-chrome-compat.ts ./scripts/document-chrome-compat.ts
 COPY scripts/language-bootstrap.ts ./scripts/language-bootstrap.ts
+COPY scripts/saved-journey-document.ts ./scripts/saved-journey-document.ts
 COPY scripts/frontend-budget.js scripts/frontend-budget.d.ts ./scripts/
 COPY scripts/account-arrival-compat.ts ./scripts/account-arrival-compat.ts
 COPY scripts/site-access-page.ts ./scripts/site-access-page.ts
