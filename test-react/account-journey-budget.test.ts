@@ -72,10 +72,28 @@ test('saved-account adapter matches independent planner across housing, school-o
 
 test('saved-account adapter is opt-in for complete v2 inputs and never changes legacy routes or globals',async t=>{
   const ctx=await fixture(t,{empty:true}),answers=base(),globals=Object.keys(ctx.w).sort();
-  for(const input of [null,{}, {...answers,goal:'work'}, {...answers,journeyPlan:{}}, {...answers,studyPlan:{...answers.studyPlan,confirmed:false}}, {...answers,studyPlan:{...answers.studyPlan,months:NaN}}])assert.equal(calculateSavedJourneyBudget(input,ctx.w),null);
+  for(const input of [null,{}, {...answers,goal:'work'}, {...answers,journeyPlan:{}}, {...answers,journeyPlan:{version:3}}, {...answers,journeyPlan:null,studyPlan:{...answers.studyPlan,version:undefined}}, {...answers,studyPlan:{...answers.studyPlan,confirmed:false}}, {...answers,studyPlan:{...answers.studyPlan,months:NaN}}])assert.equal(calculateSavedJourneyBudget(input,ctx.w),null);
   assert.equal(calculateSavedJourneyBudget(answers,{}),null);
   assert.equal(calculateSavedJourneyBudget({...answers,studyPlan:{...answers.studyPlan,school:'not-in-catalogue'}},ctx.w),null);
   assert.deepEqual(Object.keys(ctx.w).sort(),globals);
+});
+
+test('v2 study settings saved before the journey envelope include housing setup without resaving or mutating the account',async t=>{
+  const {journeyPlan:_envelope,...answers}=base();
+  Object.assign(answers.studyPlan,{city:'Osaka',months:12,start:'2028-10',tuition:null,feeOption:'isi-osaka',feeVersion:'',flight:null,funds:null,continuation:{...answers.studyPlan.continuation,enabled:false,type:'university',city:'Osaka',school:'',months:48,start:''}});
+  const planner=expected(answers);assert.equal(planner.total,2737000);
+  const route={id:'pre-journey-study',itemType:'route',itemKey:'personal:study',title:'Versioned study settings',metadata:{goal:'study',planKey:'studyLanguage',answers,studyBudget:{total:2616250}}};
+  const ctx=await fixture(t,{savedItems:[route]}),before=JSON.stringify(ctx.w.testAccount.state),calls=ctx.calls.length;
+  for(const language of ['ru','en','jp'] as const){
+    ctx.w.testAccount.changeLanguage(language);ctx.w.JSGAccountRoute.render();
+    const current=ctx.w.JSGAccountRoute.currentBudget()!;assert.ok(current.budget);assert.ok(current.state);
+    assert.equal(current.budget.total,planner.total);assert.equal(current.budget.complete,false);
+    assert.equal(current.state.setup,105000);assert.equal(current.state.flight,null);
+    assert.equal(ctx.document.querySelector('#accountRoute [data-fact="total"]')!.textContent!.replace(/\D/g,''),'2737000');
+    assert.equal(JSON.stringify(ctx.w.testAccount.state),before);
+  }
+  assert.equal(calculateSavedJourneyBudget({...answers,journeyPlan:null},ctx.w)!.total,planner.total);
+  assert.equal(ctx.calls.length,calls);assert.deepEqual(ctx.errors,[]);
 });
 
 test('account-only calculator loads exactly once before its revised consumer, with no async first-paint race',()=>{

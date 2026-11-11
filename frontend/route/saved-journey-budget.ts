@@ -25,12 +25,15 @@ export type SavedJourneyBudget=JourneyResult & {first:HousingProjectionStudy};
 const record=(value:unknown):Record<string,unknown>=>value!==null&&typeof value==='object'&&!Array.isArray(value)?value as Record<string,unknown>:{};
 const functions=(value:unknown,names:readonly string[])=>names.every(name=>typeof record(value)[name]==='function');
 
-/** Recalculate a saved v2 journey with the planner's canonical models. No
- * serialized total, browser renderer, mutable global installation or write is
- * used. Older records keep their existing account calculation until resaved. */
+/** Recalculate saved v2 study settings with the planner's canonical models.
+ * Early v2 records predate the journey envelope; project its defaults on copies
+ * exactly as the editor does. Never rewrite saved answers or trust old totals.
+ * Unversioned legacy study inputs and unknown journey versions remain intact. */
 export function calculateSavedJourneyBudget(input:unknown,runtime:unknown):SavedJourneyBudget|null {
   const answers=record(input),first=record(answers.studyPlan),host=record(runtime);
-  if(answers.goal!=='study'||record(answers.journeyPlan).version!==2||first.confirmed!==true)return null;
+  const modern=record(answers.journeyPlan).version===2;
+  const beforeJourneyEnvelope=answers.journeyPlan==null&&first.version===2;
+  if(answers.goal!=='study'||(!modern&&!beforeJourneyEnvelope)||first.confirmed!==true)return null;
   if(typeof first.school!=='string'||typeof first.city!=='string'||typeof first.start!=='string'||!Number.isInteger(first.months)||Number(first.months)<1||Number(first.months)>72)return null;
   if(!functions(host.JSGHousingData,['get','planning','money','cityKey'])||!Array.isArray(record(host.JSGHousingData).cities)
     ||!functions(host.JSGStudyPlan,['schools','cities','calculate'])||!functions(host.JSGRouteBudget,['calculate'])
