@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { usePreferences } from '../lib/i18n';
 import { guideCopy } from '../guide/copy';
 import { homeCopy } from './home-copy';
+import {AudienceGateway} from '../life/AudienceGateway';
 
 const icons = {
   study: <><path d="m2 9 10-5 10 5-10 5L2 9Zm4 2v6c4 3 8 3 12 0v-6M22 9v7" /></>,
@@ -50,6 +51,7 @@ export function HomePage() {
         <ul className="home-trust">{(['study', 'shield', 'people'] as const).map((icon, i) => <li key={icon}><Icon name={icon}/><span>{c.trust[i]}</span></li>)}</ul>
       </div>
     </section>
+    <AudienceGateway/>
     <section className="container home-plan home-panel" aria-labelledby="homePlanTitle">
       <div className="home-plan-copy"><p className="home-eyebrow">{t('homeRouteTitle')}</p><h2 id="homePlanTitle">{c.planTitle}</h2><p id="homeRouteHint">{t('homeRouteHint')}</p></div>
       <ol className="home-plan-steps">{c.steps.map(([heading, text], i) => <li key={heading}>

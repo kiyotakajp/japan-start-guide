@@ -1178,6 +1178,7 @@ export function createApp({ database, config, mailer = null, exchangeRates = cre
     const pages = new Map([
         ["/", "index.html"],
         ["/index.html", "index.html"],
+        ["/life.html", "life.html"],
         ["/move.html", "move.html"],
         ["/travel.html", "travel.html"],
         ["/services.html", "services.html"],
@@ -1186,7 +1187,7 @@ export function createApp({ database, config, mailer = null, exchangeRates = cre
         ["/videos.html", "videos.html"],
         ["/personal-route.html", "personal-route.html"]
     ]);
-    const reactPages = new Set(["index.html", "services.html", "guide.html", "videos.html", "travel.html", "move.html", "account.html", "personal-route.html"]);
+    const reactPages = new Set(["index.html", "services.html", "guide.html", "videos.html", "travel.html", "move.html", "account.html", "personal-route.html", "life.html"]);
     // Local source-only tooling may use the old documents until the first build.
     // Production must never silently deploy an unbuilt migration.
     if (config.isProduction && [...reactPages].some(page => !existsSync(join(projectRoot, "dist", "pages", page)))) {

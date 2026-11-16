@@ -9,15 +9,16 @@ import type { Page } from './pages';
 
 function Metadata({ page }: { page: Page }) {
   const { t, language } = usePreferences();
+  const config=pageConfig[page],metadata='metadata' in config?config.metadata[language]:{title:t(config.title),description:t(config.description)};
   useLayoutEffect(() => {
-    document.title = t(pageConfig[page].title);
+    document.title = metadata.title;
     for (const selector of ['meta[name="description"]', 'meta[property="og:description"]', 'meta[name="twitter:description"]']) {
-      document.querySelector(selector)?.setAttribute('content', t(pageConfig[page].description));
+      document.querySelector(selector)?.setAttribute('content',metadata.description);
     }
     for (const selector of ['meta[property="og:title"]', 'meta[name="twitter:title"]']) {
-      document.querySelector(selector)?.setAttribute('content', t(pageConfig[page].title));
+      document.querySelector(selector)?.setAttribute('content',metadata.title);
     }
-  }, [page, language, t]);
+  }, [page,language,metadata.title,metadata.description]);
   return null;
 }
 

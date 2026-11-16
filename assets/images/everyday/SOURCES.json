@@ -1,0 +1,41 @@
+{
+  "createdDate": "2026-11-16",
+  "mode": "built-in",
+  "tool": "image_gen.imagegen",
+  "note": "AI-generated illustrative images of homemade dishes. Not photographs of actual commercial products, brands or packages.",
+  "conversion": "Original PNG converted to WebP with sharp 0.35.4, quality 82, effort 5; no cropping, resizing or content edits. PNG originals retained locally.",
+  "assets": [
+    {
+      "file": "oyakodon-v1.webp",
+      "width": 1536,
+      "height": 1024,
+      "originalPng": "oyakodon-v1.png",
+      "originalGeneratedPath": "C:/Users/musson/.codex/generated_images/01a1e2fa-f85a-7dd0-af70-a67649a82d46/exec-5a7c3e00-1648-4e2f-9973-1f2d0f6dbf5b.png",
+      "prompt": "Use case: photorealistic-natural. Asset type: landscape 3:2 editorial food photograph for a Japanese student cooking website. Subject: one real-looking homemade oyakodon bowl, tender thoroughly cooked chicken pieces, translucent sliced onion, fully set golden egg folded around the chicken, a little chopped green onion, served over visible fluffy Japanese short-grain white rice. Authentic donburi portion, appetizing but practical inexpensive home meal. Bowl is handmade dark indigo blue ceramic with subtle glaze variations. Scene: dark wood tabletop in a simple Japanese student kitchen, only a pair of plain wood chopsticks softly out of focus alongside. Composition: close three-quarter overhead view, complete bowl comfortably within the frame, food is the clear subject, no collage. Warm natural window light from left, soft shadows, shallow depth of field, genuine rice-grain and egg textures, editorial photography, muted indigo and warm neutral surroundings. No raw egg, no runny raw chicken, no extra dishes, no people, no hands, no brands, packaging, labels, lettering, watermark, or UI. This is an illustrative original dish photograph, not an identifiable commercial product."
+    },
+    {
+      "file": "teriyaki-v1.webp",
+      "width": 1536,
+      "height": 1024,
+      "originalPng": "teriyaki-v1.png",
+      "originalGeneratedPath": "C:/Users/musson/.codex/generated_images/01a1e2fa-f85a-7dd0-af70-a67649a82d46/exec-408c94f5-e6d3-416d-9cb4-bf74a4ada1c4.png",
+      "prompt": "Use case: photorealistic-natural. Asset type: landscape 3:2 editorial food photograph for a Japanese student cooking website. Subject: one simple homemade chicken teriyaki meal, sliced thoroughly cooked boneless chicken thigh with a lightly glossy brown soy-sauce glaze over the meat, fluffy Japanese short-grain white rice beside it, a modest portion of broccoli and sliced cooked carrots. No sesame topping, no raw egg, no sauce soup. Authentic practical everyday Japanese student meal, not restaurant luxury. Plate is handmade dark indigo blue ceramic with subtle glaze variations. Scene: dark wood tabletop in a simple Japanese student kitchen, plain wood chopsticks alongside and a softly blurred window behind. Composition: close three-quarter overhead view, entire plate comfortably inside frame, appetizing food textures, not a collage. Warm natural window light from left, soft shadows, shallow depth of field, muted indigo and warm neutral surroundings. Photorealistic natural editorial photography, not illustration or 3D. No people, hands, brands, packaging, labels, lettering, watermark, or UI. An original illustrative dish photograph, not an identifiable commercial product."
+    },
+    {
+      "file": "curry-v1.webp",
+      "width": 1536,
+      "height": 1024,
+      "originalPng": "curry-v1.png",
+      "originalGeneratedPath": "C:/Users/musson/.codex/generated_images/01a1e2fa-f85a-7dd0-af70-a67649a82d46/exec-c4bbffb6-3f65-4675-9391-86b186b517c3.png",
+      "prompt": "Use case: photorealistic-natural. Asset type: landscape 3:2 editorial food photograph for a Japanese student cooking website. Subject: one Japanese homemade chicken curry rice meal on a handmade dark indigo blue ceramic plate. Thick smooth glossy brown Japanese curry with recognizably tender chicken pieces, chunky potato and carrot, and softened onion, beside a mound of fluffy Japanese short-grain white rice. Small practical student portion, not restaurant luxury. Food is thoroughly cooked. Scene: dark wood tabletop beside a softly blurred window in a simple Japanese student kitchen, plain wooden spoon resting alongside, nothing branded. Composition: close three-quarter overhead view, entire plate comfortably within frame, clear separation between rice and curry, a single dish and not a collage. Warm natural window light from left, soft shadows, shallow depth of field, genuine individual rice-grain textures, editorial natural food photography. Muted indigo and warm neutral surroundings. No eggs, no raw ingredients, no garnish clutter, no people, hands, brands, packaging, labels, lettering, watermark, or UI. An original illustrative dish photograph, not an identifiable commercial product."
+    },
+    {
+      "file": "yakisoba-v1.webp",
+      "width": 1536,
+      "height": 1024,
+      "originalPng": "yakisoba-v1.png",
+      "originalGeneratedPath": "C:/Users/musson/.codex/generated_images/01a1e2fa-f85a-7dd0-af70-a67649a82d46/exec-eb2f4144-26d3-4fd9-b9bb-62e5a99d67c7.png",
+      "prompt": "Use case: photorealistic-natural. Asset type: landscape 3:2 editorial food photograph for a Japanese student cooking website. Subject: one serving of homemade vegetable yakisoba, recognizably thin wavy Japanese stir-fried noodles lightly coated in a dark brown yakisoba sauce, tender-crisp cabbage strips, thin carrot matchsticks and sliced onion, with a few green onion pieces. NO meat of any kind, NO pork, chicken, beef, fish, seafood, egg or sesame topping. Practical affordable student meal. Served on a handmade dark indigo blue ceramic plate with subtle glaze variations. Scene: dark wood tabletop beside a softly blurred window in a simple Japanese student kitchen, plain wooden chopsticks alongside. Composition: close three-quarter overhead view, whole plate comfortably within the frame, real noodle and vegetable textures, not a collage. Warm natural window light from left, soft shadows, shallow depth of field, muted indigo and warm neutral surroundings. Photorealistic natural editorial food photography, not a drawing or 3D. No people, hands, brands, packaging, labels, lettering, watermark, or UI. An original illustrative dish photograph, not an identifiable commercial product."
+    }
+  ]
+}

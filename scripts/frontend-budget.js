@@ -8,8 +8,9 @@ export const pageEntries = {
   services: 'frontend/services-main.tsx', map: 'frontend/map-main.tsx',
   videos: 'frontend/videos-main.tsx',
   travel: 'frontend/travel-main.ts',
+  life:'frontend/life-main.tsx',
 };
-export const gzipBudgets = { home: 112_000, services: 108_000, guide: 300_000, map: 165_000, videos: 140_000, travel: 145_000 };
+export const gzipBudgets = { home: 112_000, services: 108_000, guide: 300_000, map: 165_000, videos: 140_000, travel: 145_000,life:125_000 };
 // Below the replaced classic boot chain: 478,087 raw / 145,029 gzip bytes, measured before migration.
 export const rawBudgets = { travel: 478_000 };
 // Exact combined native head + final-ready footprint before migration. Measure

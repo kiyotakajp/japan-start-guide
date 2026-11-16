@@ -1,5 +1,5 @@
 import type {Manifest} from 'vite';
-export type FrontendPage='home'|'guide'|'services'|'map'|'videos'|'travel';
+export type FrontendPage='home'|'guide'|'services'|'map'|'videos'|'travel'|'life';
 export interface ScriptSize {bytes:number;gzip:number}
 export interface ScriptGraph extends ScriptSize {files:string[]}
 export interface IslandBudget extends ScriptSize {file:string}

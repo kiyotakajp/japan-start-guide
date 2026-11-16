@@ -108,7 +108,7 @@ await build({configFile:false,publicDir:false,build:{
   outDir:'dist/client',emptyOutDir:false,target:'es2022',
   lib:{entry:'frontend/travel/page-entry.ts',name:'JSGTravelPageModule',formats:['iife'],fileName:()=> 'assets/travel-page-controller.js'},
 }});
-const pageEntries = { home: 'frontend/main.tsx', guide: 'frontend/guide-main.tsx', services: 'frontend/services-main.tsx', videos: 'frontend/videos-main.tsx' };
+const pageEntries = { home: 'frontend/main.tsx', life:'frontend/life-main.tsx',guide: 'frontend/guide-main.tsx', services: 'frontend/services-main.tsx', videos: 'frontend/videos-main.tsx' };
 function stylesFor(key: string, visited = new Set<string>()): string[] {
   if (visited.has(key)) return [];
   visited.add(key);
@@ -137,8 +137,8 @@ for (const name of Object.keys(pageConfig)) {
   const config = pageConfig[name];
   const entryKey = pageEntries[name], entry = manifest[entryKey];
   if (!entry?.isEntry) throw new Error(`React build entrypoint is missing: ${entryKey}`);
-  const title = escape(messages.ru[config.title]);
-  const description = escape(messages.ru[config.description]);
+  const title = escape('metadata' in config?config.metadata.ru.title:messages.ru[config.title]);
+  const description = escape('metadata' in config?config.metadata.ru.description:messages.ru[config.description]);
   const html = `<!doctype html>
 <html lang="ru"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -184,4 +184,4 @@ await composeRouteModelDocuments();
 await composeSavedJourneyPage();
 console.log(`Prerendered ${Object.keys(pageConfig).length + 1} React pages; no legacy UI scripts included.`);
 console.log('Generated the hybrid travel page with one shared React module entry.');
-console.log('Composed React-SSR language recovery in all nine application documents.');
+console.log('Composed React-SSR language recovery in all ten application documents.');

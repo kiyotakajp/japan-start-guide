@@ -13,6 +13,7 @@ export default defineConfig({
     rolldownOptions: {
       input: {
         main: 'frontend/main.tsx',
+        life: 'frontend/life-main.tsx',
         guide: 'frontend/guide-main.tsx',
         services: 'frontend/services-main.tsx',
         videos: 'frontend/videos-main.tsx',

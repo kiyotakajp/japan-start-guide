@@ -34,7 +34,7 @@ export function composeLanguageStartup(source:string,markup:string){
  return source.replace(/<body\b[^>]*>/,tag=>tag+'\n'+markup).replace(/(<script\b[^>]*\bsrc=")([^"]*assets\/js\/(?:theme-init|language-ready)\.js)([^"]*)(")/g,(_tag:string,start:string,path:string,query:string,end:string)=>start+path+query+(query?'&amp;':'?')+'bootstrap=react-ssr-v1'+end);
 }
 export async function composeLanguagePages(markup:string){
- for(const file of ['index.html','guide.html','services.html','videos.html','map.html','travel.html','move.html','account.html','personal-route.html']){
+ for(const file of ['index.html','guide.html','services.html','videos.html','map.html','travel.html','move.html','account.html','personal-route.html','life.html']){
   const native=file==='account.html'||file==='personal-route.html';
   const source=await readFile(native?file:'dist/pages/'+file,'utf8');
   await writeFile('dist/pages/'+file,composeLanguageStartup(source,markup));

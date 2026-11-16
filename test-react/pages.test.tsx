@@ -106,7 +106,8 @@ test('React pages preserve visible copy, navigation, local links and unique IDs'
     assert.deepEqual(Array.from(doc.querySelectorAll('#siteNavigation a'), link => link.getAttribute('href')), Array.from(legacy.window.document.querySelectorAll('#siteNavigation a'), link => link.getAttribute('href')));
     for (const link of doc.querySelectorAll('[src^="assets/"],a[href$=".html"]')) {
       const path = link.getAttribute('src') || link.getAttribute('href') || '';
-      await readFile(path === 'map.html' ? 'server/owner-map/map.html' : path);
+      // The new life page is React-only and has no pre-migration HTML mirror.
+      await readFile(path === 'map.html' ? 'server/owner-map/map.html' : path === 'life.html' ? 'dist/pages/life.html' : path);
     }
     current.window.close(); legacy.window.close();
   }
