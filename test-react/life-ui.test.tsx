@@ -6,6 +6,7 @@ import {lifeStorageKey,stageStorageKey} from '../frontend/life/types';
 import {lifeCopy} from '../frontend/life/copy';
 import {emptyLifeState} from '../frontend/life/model';
 import {pageConfig} from '../frontend/pages';
+import {recipes} from '../frontend/life/recipes';
 const dom=new JSDOM('<!doctype html><html><body></body></html>',{url:'https://guide.example/life.html',pretendToBeVisual:true,virtualConsole:new VirtualConsole()});
 const w=dom.window;
 for(const key of ['window','document','Node','HTMLElement','HTMLInputElement','Event','MouseEvent','FormData','StorageEvent','navigator'] as const)Object.defineProperty(globalThis,key,{value:key==='window'?w:w[key],configurable:true,writable:true});
@@ -16,6 +17,24 @@ const {render,cleanup,fireEvent,act}=await import('@testing-library/react');
 afterEach(()=>{cleanup();w.localStorage.clear();w.history.replaceState(null,'','/life.html');});
 function open(hash=''){w.history.replaceState(null,'','/life.html'+hash);return render(<App page="life"/>);}
 function go(hash:string){act(()=>{w.history.replaceState(null,'',hash);w.dispatchEvent(new w.HashChangeEvent('hashchange'));});}
+
+test('all twelve recipe cards and detail pages have their own matching illustration without changing saved shopping',()=>{
+ const state=emptyLifeState();state.meals=[{recipe:'udon',servings:2}];const raw=JSON.stringify(state);w.localStorage.setItem(lifeStorageKey,raw);
+ const v=open('#recipes');const cards=v.container.querySelectorAll('.life-recipe-card');
+ assert.equal(cards.length,12);assert.equal(v.container.querySelectorAll('.life-recipe-compact').length,0);
+ for(const [index,recipe] of recipes.entries()){
+  assert.equal(recipe.image,recipe.id+'-v1.webp');
+  const img=cards[index]!.querySelector('img')!;
+  assert.equal(img.getAttribute('src'),'/assets/images/everyday/'+recipe.image);
+  assert.equal(img.getAttribute('loading'),'lazy');assert.equal(img.getAttribute('width'),'768');assert.equal(img.getAttribute('height'),'512');
+ }
+ for(const recipe of recipes){
+  go('#recipe/'+recipe.id);const img=v.container.querySelector('.life-detail figure img')!;
+  assert.equal(img.getAttribute('src'),'/assets/images/everyday/'+recipe.image);assert.equal(img.getAttribute('alt'),recipe.name.ru);
+  assert.match(v.container.querySelector('figcaption')!.textContent!,/создана с ИИ/);
+ }
+ assert.equal(w.localStorage.getItem(lifeStorageKey),raw);
+});
 test('deep recipe links scale portions, add shopping and preserve every unrelated storage key',()=>{
  w.localStorage.setItem('jsg-personal-route-v1','untouched route draft');w.localStorage.setItem('other-project','untouched');
  const v=open('#recipe/oyakodon');fireEvent.change(v.getByLabelText('Порций'),{target:{value:'2'}});
