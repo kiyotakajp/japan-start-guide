@@ -18,10 +18,10 @@ afterEach(()=>{cleanup();w.localStorage.clear();w.history.replaceState(null,'','
 function open(hash=''){w.history.replaceState(null,'','/life.html'+hash);return render(<App page="life"/>);}
 function go(hash:string){act(()=>{w.history.replaceState(null,'',hash);w.dispatchEvent(new w.HashChangeEvent('hashchange'));});}
 
-test('all twelve recipe cards and detail pages have their own matching illustration without changing saved shopping',()=>{
+test('all eighteen recipe cards and detail pages have their own matching illustration without changing saved shopping',()=>{
  const state=emptyLifeState();state.meals=[{recipe:'udon',servings:2}];const raw=JSON.stringify(state);w.localStorage.setItem(lifeStorageKey,raw);
  const v=open('#recipes');const cards=v.container.querySelectorAll('.life-recipe-card');
- assert.equal(cards.length,12);assert.equal(v.container.querySelectorAll('.life-recipe-compact').length,0);
+ assert.equal(cards.length,18);assert.equal(v.container.querySelectorAll('.life-recipe-compact').length,0);
  for(const [index,recipe] of recipes.entries()){
   assert.equal(recipe.image,recipe.id+'-v1.webp');
   const img=cards[index]!.querySelector('img')!;
@@ -34,6 +34,20 @@ test('all twelve recipe cards and detail pages have their own matching illustrat
   assert.match(v.container.querySelector('figcaption')!.textContent!,/создана с ИИ/);
  }
  assert.equal(w.localStorage.getItem(lifeStorageKey),raw);
+});
+test('new recipe scales dry pasta, appends to an older basket and survives reload in every language',()=>{
+ const state=emptyLifeState();state.meals=[{recipe:'curry',servings:1}];state.prices.rice=999;state.owned=['rice'];
+ w.localStorage.setItem(lifeStorageKey,JSON.stringify(state));w.localStorage.setItem('jsg-personal-route-v1','keep route');
+ const v=open('#recipe/tuna-pasta');fireEvent.change(v.getByLabelText('Порций'),{target:{value:'3'}});assert.ok(v.getByText('300 г'));assert.ok(v.getByText('600 г'));
+ assert.ok(v.getByText(/На одну порцию учтено 100 г сухих спагетти/));assert.equal(v.queryByText(lifeCopy.ru.riceNote),null);
+ fireEvent.click(v.getByRole('button',{name:'日本語'}));assert.equal(v.container.querySelector('.life-detail-price small')!.textContent,'/ 3人分');
+ fireEvent.click(v.getByRole('button',{name:'Русский'}));
+ fireEvent.click(v.getByRole('button',{name:/В список покупок/}));const saved=JSON.parse(w.localStorage.getItem(lifeStorageKey)!);
+ assert.deepEqual(saved.meals,[{recipe:'curry',servings:1},{recipe:'tuna-pasta',servings:3}]);assert.equal(saved.prices.rice,999);assert.deepEqual(saved.owned,['rice']);
+ go('#menu');for(const select of v.container.querySelectorAll('.life-week-day select'))assert.equal(select.querySelectorAll('option').length,19);
+ cleanup();const next=open('#shopping');assert.ok(next.getByRole('button',{name:'Убрать блюдо: Паста с тунцом и помидорами'}));
+ for(const lang of ['jp','en','ru'] as const){fireEvent.click(next.getByRole('button',{name:lang==='ru'?'Русский':lang==='en'?'English':'日本語'}));assert.ok(next.getByRole('heading',{name:lifeCopy[lang].shopping}));}
+ assert.equal(w.localStorage.getItem('jsg-personal-route-v1'),'keep route');assert.deepEqual(JSON.parse(w.localStorage.getItem(lifeStorageKey)!).meals,saved.meals);
 });
 test('deep recipe links scale portions, add shopping and preserve every unrelated storage key',()=>{
  w.localStorage.setItem('jsg-personal-route-v1','untouched route draft');w.localStorage.setItem('other-project','untouched');

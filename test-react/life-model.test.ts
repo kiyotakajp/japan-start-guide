@@ -3,17 +3,56 @@ import assert from 'node:assert/strict';
 import {products,productById} from '../frontend/life/catalogue';
 import {recipes,recipeById,defaultMenu} from '../frontend/life/recipes';
 import {addMeal,basketFor,basketTotals,emptyLifeState,matchingRecipes,menuMeals,normalizeLifeState,parseLifeStorage,recipeCost,scaledStep} from '../frontend/life/model';
-import {lifeCopy} from '../frontend/life/copy';
+import {allergens,lifeCopy} from '../frontend/life/copy';
+import {additionalRecipes} from '../frontend/life/recipes-expansion';
 import {sources,shops} from '../frontend/life/guides';
 
 test('food catalogue is complete, stable and localized; prices are explicitly assumptions',()=>{
- assert.equal(products.length,20);assert.equal(recipes.length,12);
- assert.equal(new Set(products.map(row=>row.id)).size,20);assert.equal(new Set(recipes.map(row=>row.id)).size,12);
+ assert.equal(products.length,25);assert.equal(recipes.length,18);
+ assert.equal(new Set(products.map(row=>row.id)).size,25);assert.equal(new Set(recipes.map(row=>row.id)).size,18);
  for(const product of products){assert.ok(product.pack>0);assert.ok(product.planningPrice>0);assert.ok(product.japanese&&product.reading);for(const lang of ['ru','en','jp'] as const)assert.ok(product.name[lang]&&product.tip[lang]);}
  for(const recipe of recipes){assert.ok(recipe.ingredients.length>=3);assert.ok(recipe.steps.length>=3);for(const row of recipe.ingredients){assert.ok(productById.has(row.product));assert.ok(row.amount>0);}for(const lang of ['ru','en','jp'] as const){assert.ok(recipe.name[lang]);assert.ok(recipe.steps.every(step=>step[lang].length>10));assert.ok(recipe.tip[lang]);}}
  for(const lang of ['ru','en','jp'] as const)assert.deepEqual(Object.keys(lifeCopy[lang]).sort(),Object.keys(lifeCopy.ru).sort());
  assert.match(lifeCopy.ru.assumptions,/не ценники/);assert.match(lifeCopy.en.weekNote,/not a complete diet/);
  for(const source of [...sources,...shops])assert.equal(new URL(source.url).protocol,'https:');
+});
+test('six appended recipes preserve existing IDs, menu, catalogue assumptions and old saved state',()=>{
+ assert.deepEqual(recipes.slice(0,12).map(row=>row.id),['oyakodon','teriyaki','curry','yakisoba','udon','chahan','tofu-bowl','miso-rice','tuna-rice','egg-toast','vegetable-rice','cabbage-egg']);
+ assert.deepEqual(defaultMenu,['oyakodon','tofu-bowl','yakisoba','curry','chahan','udon','teriyaki']);
+ const saved={version:1,meals:[{recipe:'curry',servings:2}],prices:{rice:999},packSizes:{tofu:150},owned:['rice'],checked:['tofu'],menu:[...defaultMenu],people:2};
+ const raw=JSON.stringify(saved);assert.deepEqual(parseLifeStorage(raw).state,saved);assert.equal(JSON.stringify(saved),raw);
+ assert.equal(additionalRecipes.length,6);
+ for(const recipe of additionalRecipes){
+  assert.equal(recipe.image,recipe.id+'-v1.webp');assert.equal(new Set(recipe.ingredients.map(row=>row.product)).size,recipe.ingredients.length);
+  for(const allergen of recipe.allergens)for(const lang of ['ru','en','jp'] as const)assert.ok(allergens[allergen]?.[lang]);
+  for(const lang of ['ru','en','jp'] as const)assert.ok(matchingRecipes(recipe.name[lang],120,false,emptyLifeState(),Infinity).some(row=>row.id===recipe.id));
+ }
+ assert.equal(productById.get('pasta')!.unit,'g');assert.match(productById.get('pasta')!.tip.ru,/сухой вес/);
+});
+test('new dishes aggregate dry pasta, fresh vegetables and pork before package rounding',()=>{
+ const state=emptyLifeState();
+ const meals=[{recipe:'tuna-pasta',servings:3},{recipe:'tomato-egg',servings:2},{recipe:'shogayaki',servings:3},{recipe:'mushroom-udon',servings:2}];
+ const rows=basketFor(meals,state),row=(id:string)=>rows.find(item=>item.product.id===id)!;
+ assert.equal(row('tomato').amount,960);assert.equal(row('tomato').packs,3);assert.equal(row('tomato').purchaseCost,900);
+ assert.equal(row('pasta').amount,300);assert.equal(row('pasta').packs,1);assert.equal(row('pasta').portionCost,120);
+ assert.equal(row('pork').amount,360);assert.equal(row('pork').packs,2);assert.equal(row('pork').purchaseCost,1000);
+ assert.equal(row('mushrooms').amount,160);assert.equal(row('mushrooms').packs,2);
+ state.prices.tomato=200;state.packSizes.tomato=300;state.owned=['pork'];state.checked=['pasta'];
+ const changed=basketFor(meals,state),totals=basketTotals(changed);
+ assert.equal(changed.find(item=>item.product.id==='tomato')!.purchaseCost,800);
+ assert.equal(changed.find(item=>item.product.id==='pork')!.purchaseCost,0);
+ assert.equal(totals.remaining,totals.checkout-200);
+ assert.deepEqual(normalizeLifeState({...state,meals}),{...state,meals});
+});
+test('new recipes scale liquid amounts but not food safety targets',()=>{
+ for(const lang of ['ru','en','jp'] as const){
+  const broth=recipeById.get('mushroom-udon')!.steps[1]![lang];assert.match(scaledStep(broth,6),/1800\s*(?:ml|мл)/);
+  for(const id of ['shogayaki','chicken-miso']){
+   const tip=recipeById.get(id)!.tip[lang],scaled=scaledStep(tip,6);assert.equal(scaled,tip);assert.match(scaled,/75/);assert.match(scaled,/1|one minute/);
+  }
+ }
+ for(const query of ['しょうが','свинина','mushroom','すぱげってぃ','помидор'])assert.ok(matchingRecipes(query,120,false,emptyLifeState(),Infinity).length>0);
+ assert.ok(!matchingRecipes('',120,true,emptyLifeState(),Infinity).some(row=>['mushroom-udon','tuna-pasta'].includes(row.id)));
 });
 test('basket aggregates ingredients before rounding whole packs, without mutating state',()=>{
  const state=emptyLifeState(),before=JSON.stringify(state);

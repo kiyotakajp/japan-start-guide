@@ -18,4 +18,4 @@ const jp:Copy={
 };
 export const lifeCopy:Record<Language,Copy>={ru,en,jp};
 export const days:Record<Language,readonly string[]>={ru:['Понедельник','Вторник','Среда','Четверг','Пятница','Суббота','Воскресенье'],en:['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'],jp:['月曜日','火曜日','水曜日','木曜日','金曜日','土曜日','日曜日']};
-export const allergens:Record<string,Record<Language,string>>={egg:{ru:'яйцо',en:'egg',jp:'卵'},soy:{ru:'соя',en:'soy',jp:'大豆'},wheat:{ru:'пшеница',en:'wheat',jp:'小麦'},fish:{ru:'рыба / даси',en:'fish / dashi',jp:'魚・だし'},milk:{ru:'молоко',en:'milk',jp:'乳'}};
+export const allergens:Record<string,Record<Language,string>>={egg:{ru:'яйцо',en:'egg',jp:'卵'},soy:{ru:'соя',en:'soy',jp:'大豆'},wheat:{ru:'пшеница',en:'wheat',jp:'小麦'},fish:{ru:'рыба / даси',en:'fish / dashi',jp:'魚・だし'},milk:{ru:'молоко',en:'milk',jp:'乳'},pork:{ru:'свинина',en:'pork',jp:'豚肉'},chicken:{ru:'курица',en:'chicken',jp:'鶏肉'}};

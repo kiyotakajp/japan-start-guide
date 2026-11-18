@@ -124,6 +124,58 @@
       "originalGeneratedPath": ".codex/generated_images/01a1e747-b08a-7cd3-84ca-9fde1deacb45/exec-dca78638-9ff4-4597-8b29-1f9bfd723763.png",
       "conversion": "Original PNG converted to WebP with sharp 0.35.5, quality 82, effort 5; no cropping, resizing or content edits. PNG originals retained locally.",
       "prompt": "Use case: photorealistic-natural. Asset type: landscape 3:2 editorial food photograph for a Japanese student cooking website, 1536x1024. Subject: one thin round homemade golden cabbage omelette, fully set egg binding fine pale shredded cabbage, gently browned surface. A single wedge is cut and moved slightly to reveal the cooked cabbage-and-egg interior texture. A modest separate mound of fluffy white Japanese short-grain rice sits beside the omelette on the same handmade dark indigo blue glazed ceramic plate. Simple affordable practical Japanese student meal. No flour batter, no okonomiyaki sauces, no mayonnaise or sauce stripes, no bonito flakes, no meat, fish, cheese or other vegetables, no raw or runny egg, no garnish. Scene: dark wooden tabletop next to a softly blurred simple kitchen window, plain wooden chopsticks alongside. Close three-quarter overhead view, entire plate comfortably within frame, real rice grains and gently browned cabbage-egg textures. Warm natural daylight from left, soft shadows, shallow depth of field, muted indigo and warm neutral surroundings. Photorealistic natural editorial food photography, not drawing or 3D. One plate, not collage; opaque realistic background. No people, hands, brands, packaging, labels, lettering, watermark or UI."
+    },
+    {
+      "file": "shogayaki-v1.webp",
+      "width": 1536,
+      "height": 1024,
+      "created": "2026-11-18",
+      "originalGeneratedPath": ".codex/generated_images/01a1edee-fa67-7992-8717-d00c4f517a58/exec-3dbb23a6-94e0-40fd-a36e-3f5158927f1b.png",
+      "prompt": "Use case: photorealistic-natural\nAsset type: recipe card photograph for an everyday Japanese student cooking website.\nPrimary request: a practical single serving of simplified pork shogayaki, photographed like a real warm home meal, not a restaurant advertisement.\nScene/backdrop: dark wooden table, indigo handmade Japanese ceramic plate with subtle imperfect glaze and a separate small indigo bowl of plain white rice.\nSubject: fully cooked thin pork slices and softened sliced onion coated lightly in a glossy soy-ginger sauce. Alongside the pork on the plate is a modest portion of cooked shredded cabbage. Rice is in the separate bowl. Natural cooked textures, gentle steam.\nComposition/framing: landscape 1536x1024, three-quarter overhead angle, main meal centered with comfortable edges for a recipe-card crop. Warm natural window light from the left, restrained shadows, dark indigo and brown palette.\nConstraints: pork is fully cooked, no raw or pink meat; no tomatoes, scallions, sesame, pickles, soup, additional side dishes or garnish. No people, hands, lettering, logos, brands, watermarks or borders. Photorealistic food, affordable home portion."
+    },
+    {
+      "file": "chicken-miso-v1.webp",
+      "width": 1536,
+      "height": 1024,
+      "created": "2026-11-18",
+      "originalGeneratedPath": ".codex/generated_images/01a1edee-fa67-7992-8717-d00c4f517a58/exec-f63601ce-0b0b-4d2b-9d4b-ab05f909236e.png",
+      "prompt": "Use case: photorealistic-natural\nAsset type: recipe card photograph for an everyday Japanese student cooking website.\nPrimary request: a practical single serving of simplified chicken and cabbage miso stir-fry over rice, looking like a real affordable home-cooked meal.\nScene/backdrop: dark wooden table with one handmade indigo ceramic shallow rice bowl, subtle imperfect blue glaze.\nSubject: fully cooked bite-size boneless chicken thigh pieces, softened cabbage and thin carrot slices coated in a restrained medium-brown miso glaze, arranged over visible plain white rice. Natural cooked textures, light steam, modest portion.\nComposition/framing: landscape 1536x1024, three-quarter overhead angle, bowl centered with comfortable surrounding margin for recipe-card use. Warm natural window light from the left, restrained shadows, dark indigo and brown palette.\nConstraints: chicken fully cooked with no raw or pink flesh; no egg, scallions, sesame, broccoli, mushrooms, tomatoes, pickles, additional side dishes or garnish. No people, hands, lettering, logos, brands, watermark or borders. Photorealistic food, not luxury restaurant plating."
+    },
+    {
+      "file": "tomato-egg-v1.webp",
+      "width": 1536,
+      "height": 1024,
+      "bytes": 164634,
+      "created": "2026-11-18",
+      "originalGeneratedPath": ".codex/generated_images/01a1edef-22db-7ae3-a08f-3aa5a486a0b0/exec-07ee5d53-5c5f-487e-8f89-de9e1e1ea598.png",
+      "prompt": "Use case: photorealistic-natural. Asset type: recipe website food illustration, landscape 1536x1024. Primary request: an honest everyday Japanese student home meal, a dark indigo handmade ceramic rice bowl topped with cooked fresh red tomato wedges and fully set yellow scrambled eggs lightly seasoned with soy sauce. Scene/backdrop: dark wooden tabletop, understated domestic setting. Style/medium: photorealistic editorial food photography, real grain of rice, gently wrinkled cooked tomato skins, natural imperfect egg curds. Composition/framing: three-quarter overhead view, the entire bowl and its rim in frame, dish filling the central area. Lighting/mood: warm natural windowlight from the left, soft shadows. Constraints: fully cooked opaque eggs, not runny; no meat, green garnish, herbs, spring onion, sesame seeds, extra ingredients, cutlery, people, text, logos, brands or watermark. Dark indigo ceramics and warm wood should match a coherent practical recipe collection. No illustration borders."
+    },
+    {
+      "file": "tuna-pasta-v1.webp",
+      "width": 1536,
+      "height": 1024,
+      "bytes": 217840,
+      "created": "2026-11-18",
+      "originalGeneratedPath": ".codex/generated_images/01a1edef-22db-7ae3-a08f-3aa5a486a0b0/exec-33659187-123f-4ac9-9b2b-a3fec9baedcc.png",
+      "prompt": "Use case: photorealistic-natural. Asset type: recipe website food illustration, landscape 1536x1024. Primary request: a simple Japanese student home adaptation, spaghetti coated with a light chunky cooked fresh-tomato-and-onion sauce and visible cooked canned tuna flakes, lightly seasoned with soy sauce. Scene/backdrop: dark wooden tabletop. Style/medium: photorealistic editorial food photography with natural pasta strands, soft cooked tomato pieces, small translucent onion pieces, irregular tuna flakes. Composition/framing: three-quarter overhead view of an indigo handmade ceramic shallow plate, entire plate rim visible, practical single serving centered. Lighting/mood: warm natural windowlight from the left and gentle shadows. Constraints: no cheese, herbs, green garnish, sesame, cream, meat other than canned tuna, or any extra ingredients. No people, text, cutlery, logos, packaging, brands or watermark. Restrained dark indigo pottery and warm wood consistent with an everyday home recipe collection, no luxury restaurant styling, no borders."
+    },
+    {
+      "file": "mushroom-udon-v1.webp",
+      "width": 1536,
+      "height": 1024,
+      "bytes": 140142,
+      "created": "2026-11-18",
+      "originalGeneratedPath": ".codex/generated_images/01a1edef-50e4-73e0-b789-28e8dd6d8679/exec-e3d22bc1-2ff3-4c22-867c-2b403cea68e6.png",
+      "prompt": "Use case: photorealistic-natural. Asset type: Japanese student recipe card food illustration, landscape 1536x1024. Primary request: a simple bowl of mushroom and tofu udon soup on dark wooden tabletop near a window. Thick white udon noodles in clear amber soy-dashi broth, clusters of thoroughly cooked shimeji mushrooms with small brown caps, visible firm tofu cubes and tender pale-green cabbage. Dark indigo handmade ceramic soup bowl, everyday realistic portions, imperfect natural food textures. Three-quarter overhead view, whole main bowl comfortably inside frame. Soft warm window light from left, calm intimate Japanese home-food photography, natural rich colors. Only the listed ingredients; no meat, egg, scallions, nori, herbs or extra garnish. No people, text, labels, brands, logos, watermark. Not a collage."
+    },
+    {
+      "file": "potato-egg-v1.webp",
+      "width": 1536,
+      "height": 1024,
+      "bytes": 212528,
+      "created": "2026-11-18",
+      "originalGeneratedPath": ".codex/generated_images/01a1edef-50e4-73e0-b789-28e8dd6d8679/exec-08dd86c4-9795-469c-b5bb-5b175a063f01.png",
+      "prompt": "Use case: photorealistic-natural. Asset type: Japanese student recipe card food illustration, landscape 1536x1024. Primary request: simple home-cooked thin potato slices with onion and fully set scrambled egg, accompanied by a small separate bowl of plain white rice. Main food on a dark indigo handmade ceramic plate on dark wooden tabletop beside a window. Potatoes are small thin slices, softened and lightly browned, mixed with translucent cooked onion and fully cooked yellow egg pieces. Practical ordinary student portion, realistic imperfect food textures, no luxury plating. Three-quarter overhead view, complete main plate inside frame with rice bowl visible beside it. Soft warm window light from left, calm Japanese home-food photography, natural warm colors. Only potato, onion, cooked egg, oil and subtle soy seasoning on the plate. No bacon, meat, cheese, herbs, green garnish or extra food. No people, text, labels, brands, logos or watermark. Not a collage."
     }
   ],
   "updatedDate": "2026-11-17"
