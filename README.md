@@ -1,38 +1,36 @@
 # Japan Start Guide
 
-**English** · [日本語](README.ja.md) · [Русский · технические заметки](README.ru.md)
+**日本語** · [English](README.en.md) · [Русский](README.ru.md)
 
-Japan Start Guide helps people plan a move to Japan and settle in after they arrive. A prospective student can compare schools and work out how much to save. Someone already living in Japan can plan a week of dinners and see what to buy. Both sides of the app are available in English, Japanese and Russian.
+Japan Start Guide は、渡日前の準備から来日後の暮らしまでを支える Web アプリです。留学を考えている人は、学校を比較し、渡日までにいくら貯めればよいかを試算できます。すでに日本で暮らしている人は、1週間の献立を決めて、買い足す食材を確認できます。英語・日本語・ロシア語に対応しています。
 
-留学先を比較して渡日前に必要な費用を見積もり、来日後は毎日の献立や買い物を計画できます。[日本語でプロジェクトを読む](README.ja.md)
+![富士山を背景に、自分に合うルートとガイドを選べる日本語のホーム画面](docs/portfolio/home-ja.jpg)
 
-![English home page with the personal planner and guide above a view of Mount Fuji](docs/portfolio/home-en.jpg)
+## 学校選びから留学費用の見積もりまで
 
-## From choosing a school to setting a budget
+たとえば1年間の留学を考えているなら、希望の都市や学校の種類から候補を絞れます。キャンパスを比較して通学期間を選ぶと、学費に加えて、家賃・生活費・引っ越しの初期費用も一緒に検討できます。金額が分からない項目は未確定のまま残るので、学校に何を問い合わせればよいかが分かります。
 
-A student considering a year in Japan can start with a city or a type of school. The planner lets them compare campuses, choose a course length, then put tuition alongside rent, living expenses and moving costs. If a fee is still unknown, the estimate stays incomplete. The student can see which figure they need to ask the school for.
+計画がまとまったら、自分で保存してマイページから開けます。出願先ごとに次にやることを整理したり、締切を出典と一緒に記録したり、準備する書類をチェックリストで管理したりできます。[留学プランの仕様](docs/ROUTE_FLOW.md) · [出願管理の仕様](docs/ADMISSIONS.md)
 
-Choosing **Save** adds the plan to the student's account. From there, they can track the next step for each application, record a deadline with its source and keep a checklist of documents to prepare. [Study planner](docs/ROUTE_FLOW.md) · [Application tracker](docs/ADMISSIONS.md)
+![日本語学校・大学・専門学校の特徴を比較できる留学ルートの選択画面](docs/portfolio/schools-ja.jpg)
 
-![English study screen comparing language schools, universities and vocational colleges](docs/portfolio/schools-en.jpg)
+## 来日後の食事と買い物
 
-## After arrival
+親子丼に使う卵は1個でも、買うときはパック単位です。献立機能では、1人分の材料費と、店で実際に買う分量の見積もりを分けて表示します。18品のレシピから献立を選び、人数と家にある食材を指定すると、買い足すものが分かります。献立と買い物リストは使用中のブラウザーに保存されます。食材の価格は目安で、自分で変更できます。[献立と買い物の仕様](docs/EVERYDAY_LIFE.md)
 
-A recipe might call for one egg even when the shop sells a whole pack. The meal planner keeps the cost per serving separate from the cost of the packages on the shopping list. Choose from 18 recipes, set the number of people and mark ingredients already in the kitchen. The weekly menu and shopping list stay in the current browser. Prices are editable planning estimates. [Meal planning and shopping](docs/EVERYDAY_LIFE.md)
+![親子丼・鶏の照り焼き・カレーライスが並ぶ日本語のレシピ一覧](docs/portfolio/recipes-ja.jpg)
 
-![English recipe catalogue with oyakodon, chicken teriyaki and Japanese curry](docs/portfolio/recipes-en.jpg)
+## 技術構成
 
-## Inside the project
-
-| Area | Implementation |
+| 領域 | 実装 |
 | --- | --- |
-| Interface | React and TypeScript power the questionnaire, school catalogue and account screens. The multi-page layout gives each guide its own URL. [Frontend](frontend/) |
-| Accounts | A Node.js and Express API manages sign-in and saved plans. PostgreSQL stores account data. [Server](server/) · [Database migrations](db/migrations/) |
-| Maps | Leaflet displays travel routes and their stops using geography bundled with the app. [Travel map](docs/TRAVEL_MAP.md) |
+| 画面 | アンケート、学校検索、マイページは React と TypeScript で実装しています。ガイドごとに固有の URL があるマルチページ構成です。[フロントエンド](frontend/) |
+| アカウント | Node.js と Express の API がログインや計画の保存を受け付け、アカウントのデータは PostgreSQL に保存します。[サーバー](server/) · [データベースのマイグレーション](db/migrations/) |
+| 地図 | Leaflet とアプリに同梱した地理データを使い、旅行ルートと立ち寄り先を表示します。[旅行マップの仕様](docs/TRAVEL_MAP.md) |
 
-## Try it locally
+## 手元で試す
 
-Use Node.js 22.x (22.12 or later) and pnpm 11.19.0. These commands start a local preview with an in-memory demo account.
+Node.js 22 系（22.12 以降）と pnpm 11.19.0 を使います。次のコマンドで、デモ用のアカウントを使えるローカルプレビューが起動します。データはメモリ上に保存されます。
 
 ```sh
 pnpm install --frozen-lockfile
@@ -40,4 +38,4 @@ pnpm build
 node scripts/browser-preview.js --private-access --account-fixture
 ```
 
-Open [the local preview](http://127.0.0.1:4173/) and sign in with the demo credentials defined in the [preview script](scripts/browser-preview.js#L8). Choose **EN** in the header. The hosted site is currently restricted to its owner.
+[ローカルプレビュー](http://127.0.0.1:4173/)を開き、[プレビュー用スクリプト](scripts/browser-preview.js#L8)に記載のデモ用メールアドレスとパスワードでログインしてください。画面上部の **JP** で日本語に切り替えられます。現在、ホスティング環境でのアクセスは所有者に限定しています。
