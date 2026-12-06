@@ -4,6 +4,8 @@
 
 Japan Start Guide helps people plan a move to Japan and settle in after they arrive. A prospective student can compare schools and work out how much to save. Someone already living in Japan can plan a week of dinners and see what to buy. Both sides of the app are available in English, Japanese and Russian.
 
+留学先を比較して渡日前に必要な費用を見積もり、来日後は毎日の献立や買い物を計画できます。[日本語でプロジェクトを読む](README.ja.md)
+
 ![English home page with the personal planner and guide above a view of Mount Fuji](docs/portfolio/home-en.jpg)
 
 ## From choosing a school to setting a budget
