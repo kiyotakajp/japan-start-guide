@@ -38,4 +38,4 @@ export interface DashboardActions {
  convert:(source:HTMLButtonElement,text:string)=>void;
 }
 export interface DashboardPresentation {state:DashboardState;language:Language;ports:DashboardPorts;ui:DashboardUi;scope:TaskContext;actions:DashboardActions}
-export interface AccountDashboard {prepare:()=>void;initialize:()=>void;render:()=>void;renderMetrics:()=>void;renderBudget:()=>void;renderTasks:()=>void;reset:()=>void;retire:()=>void;active:()=>boolean;taskContext:()=>TaskContext;documentModel:(route:PersonalRoute|null|undefined)=>DocumentModel;updateTask:(id:string,changes:TaskChanges)=>Promise<boolean>;importTasks:(items:TaskImport[])=>Promise<boolean>}
+export interface AccountDashboard {taskTitle?:(task:Pick<AccountTask,'title'|'itemKey'|'category'>,lang:Language)=>string;prepare:()=>void;initialize:()=>void;render:()=>void;renderMetrics:()=>void;renderBudget:()=>void;renderTasks:()=>void;reset:()=>void;retire:()=>void;active:()=>boolean;taskContext:()=>TaskContext;documentModel:(route:PersonalRoute|null|undefined)=>DocumentModel;updateTask:(id:string,changes:TaskChanges)=>Promise<boolean>;importTasks:(items:TaskImport[])=>Promise<boolean>}

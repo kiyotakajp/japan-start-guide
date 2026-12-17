@@ -25,13 +25,18 @@ export function createAccountArrival(doc:Document,win:BrowserWindow,ports:Arriva
   const live=(user:string|null,generation:number)=>active()&&generation===epoch&&Boolean(user)&&account()?.user?.id===user;
   const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit',day:'2-digit'}).format(ports.now());
   const words=()=>ports.model.copy(ports.language());
+  function displayRoute(route:ArrivalRoute){
+    const lang=ports.language();
+    const title=ports.routeTitle?.(route,lang==='jp'||lang==='en'?lang:'ru')??route.title;
+    return title===route.title?route:{...route,title};
+  }
   function currentModel():ArrivalModel|null {
     const store=account();if(!active()||!store?.user)return null;
     const context=ports.context();if(!context||!store.savedItems.some(item=>item.id===context.route.id))return null;
     const {route,study,state,work,trip,a}=context,city=work?work.state.city:trip?trip.state.city:study?state?.city:a.city;
     const school=study?ports.schools().find(item=>item.id===state?.school):undefined;
     const label=ports.cityLabel(city,ports.language()),name=school?ports.campusName(school,city):'';
-    return{route,lang:ports.language(),city:typeof label==='string'&&label?label:words().unknown,schoolName:typeof name==='string'?name:'',
+    return{route:displayRoute(route),lang:ports.language(),city:typeof label==='string'&&label?label:words().unknown,schoolName:typeof name==='string'?name:'',
       schoolUrl:school?ports.model.https(ports.campusUrl(school,city)):null,steps:ports.model.tasks(route,ports.language(),store.checklistItems)};
   }
   function paint(view:ReturnType<typeof createElement>|null){
@@ -141,7 +146,7 @@ export function createAccountArrival(doc:Document,win:BrowserWindow,ports:Arriva
     ports.arrived(state.enabled);if(ports.view()==='overview')ports.heading(state.enabled,copy);
     const route=model?.route,viewActions=model?actions(model,state):inactiveActions,language=ports.language();
     paint(createElement(ArrivalPanel,{key:`${epoch}:${owner}:${route?.id??''}`,copy,language:language==='en'||language==='jp'?language:'ru',model,state,values:route?(drafts.get(route.id)?.value??state):state,
-      routes:store.savedItems.filter(item=>item.itemType==='route'&&['study','work','move','travel'].includes(String(item.metadata?.goal))&&item.itemKey===`personal:${item.metadata?.goal}`),
+      routes:store.savedItems.filter(item=>item.itemType==='route'&&['study','work','move','travel'].includes(String(item.metadata?.goal))&&item.itemKey===`personal:${item.metadata?.goal}`).map(displayRoute),
       notice:route?messages.get(route.id):undefined,pending:Boolean(route&&pending.has(route.id)),formKey:`${route?.id}:${route?.arrivalVersion??0}:${formResets.get(route?.id??'')??0}`,offlineKey,today:today(),
       contacts:ports.model.contacts(ports.language()),guides:ports.model.guides(ports.language()),sources:ports.model.sources,neighborhood:ports.neighborhood()?.label??null,formatDate:ports.formatDate,actions:viewActions}));
     if(focus&&doc.activeElement!==focused)Array.from(scope?.querySelectorAll<HTMLElement>('[data-arrival-focus]')??[]).find(node=>node.dataset.arrivalFocus===focus)?.focus({preventScroll:true});

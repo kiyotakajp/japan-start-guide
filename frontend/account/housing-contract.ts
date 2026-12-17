@@ -9,6 +9,7 @@ export type AccountHousingState=Pick<DashboardState,'user'|'savedItems'|'checkli
 export interface AccountHousingStep {key:string;title:string;body:string;task:AccountTask|undefined}
 export interface AccountHousingModel {steps:AccountHousingStep[];state:RouteStudyState|null|undefined;work:WorkBudgetState|null;city:unknown;start:unknown;done:number}
 export interface AccountHousingPorts {
+ title?:(route:PersonalRoute,lang:Language)=>string;
  state:()=>AccountHousingState;language:()=>Language;ready:()=>boolean;
  work:(value:unknown,answers:RouteAnswers)=>WorkBudgetState|null;
  money:(value:number,currency:'JPY')=>string;month:(value:unknown)=>string|null;
@@ -20,4 +21,4 @@ export interface AccountHousingPorts {
 }
 export interface AccountHousingUi {selected:string;busy:boolean;expanded:boolean}
 export interface AccountHousingPresentation {language:Language;ports:AccountHousingPorts;ui:AccountHousingUi;routes:PersonalRoute[];route:PersonalRoute|undefined;model:AccountHousingModel;guideContext:HousingContext;guideActive:()=>boolean;actions:{select:(source:HTMLSelectElement)=>void;add:(source:HTMLButtonElement)=>void;toggle:(step:AccountHousingStep,main:boolean,source:HTMLInputElement)=>void;expanded:(source:HTMLDetailsElement)=>void}}
-export interface AccountHousing {render:()=>void;reset:()=>void;retire:()=>void;active:()=>boolean;model:(route:PersonalRoute|null|undefined,language:Language,tasks:AccountTask[])=>AccountHousingModel}
+export interface AccountHousing {taskTitle?:(key:string,title:string,lang:Language)=>string;render:()=>void;reset:()=>void;retire:()=>void;active:()=>boolean;model:(route:PersonalRoute|null|undefined,language:Language,tasks:AccountTask[])=>AccountHousingModel}

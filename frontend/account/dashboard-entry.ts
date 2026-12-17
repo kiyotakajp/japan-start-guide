@@ -1,7 +1,7 @@
 import {createAccountDashboard} from './dashboard-controller';
 import {dashboardCopy,dashboardExtraCopy} from './dashboard-copy';
 import type {DashboardState,DashboardPorts,AccountDashboard,AccountTask} from './dashboard-contract';
-import type {AccountRoute,PersonalRoute} from './route-contract';
+import type {AccountRoute} from './route-contract';
 import type {AccountReactRuntime} from './runtime';
 import type {Language} from '../lib/preferences';
 import type {AccountLedger} from './ledger-contract';
@@ -13,7 +13,7 @@ declare function accountApi(path:string,options?:{method?:string;body?:unknown})
 declare function showAccountNotice(message:string,error?:boolean):void;declare function localizedError(error:unknown):string;
 declare function todayLocal():string;declare function formatDate(value:string):string;declare function formatMoney(value:number,currency?:string):string;
 declare function renderChecklist():void;declare function setPlannerView(view:string,focus?:boolean):void;declare function renderSavedItems():void;declare function openPlanDialog(isNew:boolean):void;
-type DashboardWindow=Window & typeof globalThis & {JSGAccountDashboard?:AccountDashboard;JSGAccountLedger:AccountLedger;JSGAccountReact?:AccountReactRuntime;JSGAccountRoute:AccountRoute;JSGAccountHousing?:{model:(route:PersonalRoute,language:Language,tasks:AccountTask[])=>{steps:{task?:AccountTask}[]}};JSGPlanner:Pick<DashboardPorts,'tasks'|'day'|'goal'>;JSGVisitorTools?:VisitorApi};
+type DashboardWindow=Window & typeof globalThis & {JSGAccountDashboard?:AccountDashboard;JSGAccountLedger:AccountLedger;JSGAccountReact?:AccountReactRuntime;JSGAccountRoute:AccountRoute;JSGAccountHousing?:import('./housing-contract').AccountHousing;JSGPlanner:Pick<DashboardPorts,'tasks'|'day'|'goal'>;JSGVisitorTools?:VisitorApi};
 const host=window as DashboardWindow;if(host.JSGAccountDashboard)throw Error('A dashboard controller is already installed');
 for(const lang of ['ru','en','jp'] as const)Object.assign(translations[lang],dashboardCopy[lang],dashboardExtraCopy[lang]);
 host.JSGAccountDashboard=createAccountDashboard(document,host,{

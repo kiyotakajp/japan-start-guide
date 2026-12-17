@@ -6,6 +6,7 @@ export interface ArrivalAccountState {user:{id:string}|null;savedItems:ArrivalRo
 export interface ArrivalBudgetContext {route:ArrivalRoute;study?:unknown;state?:{city?:unknown;school?:unknown};work?:{state:{city?:unknown}}|null;trip?:{state:{city?:unknown}}|null;a:{city?:unknown}}
 export interface ArrivalSchool {id:string;name?:string;url?:string;[key:string]:unknown}
 export interface ArrivalPorts {
+  routeTitle?:(route:ArrivalRoute,lang:Language)=>string;
   state:()=>ArrivalAccountState;language:()=>unknown;view:()=>unknown;
   context:()=>ArrivalBudgetContext|null|undefined;schools:()=>readonly ArrivalSchool[];
   cityLabel:(city:unknown,language:unknown)=>unknown;campusName:(school:ArrivalSchool,city:unknown)=>unknown;campusUrl:(school:ArrivalSchool,city:unknown)=>unknown;

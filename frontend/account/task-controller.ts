@@ -10,12 +10,13 @@ const object=(value:unknown):Record<string,unknown>=>value&&typeof value==='obje
 export function createTaskCommands(ctx:TaskOwnerContext){
  const{ports,ui,doc,win}=ctx;
  let revision=0,readSerial=0,activeReads=0;
+ let projectedTitle:string|undefined;
  // Only acknowledgements overlapping a GET are retained. They are not a second
  // task cache: one account array remains authoritative, and these maps clear
  // when the last read settles or the account generation retires.
  const patches=new Map<string,{revision:number;changes:TaskChanges}>(),removed=new Map<string,number>();
  const report=(error:unknown,token:AccountGeneration)=>{if(ctx.live(token))ports.notice(ports.error(error),true);};
- function reset(){revision++;readSerial++;activeReads=0;patches.clear();removed.clear();}
+ function reset(){projectedTitle=undefined;revision++;readSerial++;activeReads=0;patches.clear();removed.clear();}
  async function reload(token:AccountGeneration){
   const serial=++readSerial,start=revision;activeReads++;
   try{const payload=object(await ports.api('/api/checklist-items'));if(!ctx.live(token)||serial!==readSerial)return;
@@ -55,9 +56,9 @@ export function createTaskCommands(ctx:TaskOwnerContext){
    addTask:form=>{if(!enabled(form)||ui.creating)return;const values=formDraft(form);if(!values)return;ui.composer={...values};ui.creating=true;ctx.paint();
     void(async()=>{try{await ports.api('/api/checklist-items',{method:'POST',body:{title:values.title,dueDate:values.dueDate||null,category:'personal',completed:false}});if(!ctx.live(token))return;revision++;ui.composer={title:'',dueDate:''};ui.filter='open';ctx.paint();await reload(token);}catch(error){report(error,token);}finally{if(ctx.live(token)){ui.creating=false;ctx.paint();}}})();
    },
-   editTask:(task,node)=>{const fresh=current(task,node);if(!fresh||ui.pending.has(task.id)||ui.deleting.has(task.id))return;ui.editor={id:fresh.id,title:fresh.title,dueDate:ports.day(fresh.dueDate),open:true};ui.editing=false;ctx.paint();const dialog=ctx.dialog();if(dialog&&!dialog.open)dialog.showModal();},
+   editTask:(task,node)=>{const fresh=current(task,node);if(!fresh||ui.pending.has(task.id)||ui.deleting.has(task.id))return;projectedTitle=task.title===fresh.title?undefined:task.title;ui.editor={id:fresh.id,title:task.title,dueDate:ports.day(fresh.dueDate),open:true};ui.editing=false;ctx.paint();const dialog=ctx.dialog();if(dialog&&!dialog.open)dialog.showModal();},
    saveTask:form=>{if(!enabled(form)||!ui.editor.open||ui.editing)return;const values=formDraft(form),editor=ui.editor;if(!values)return;Object.assign(editor,values);ui.editing=true;ctx.paint();
-    void(async()=>{const success=await updateTask(editor.id,{title:values.title,dueDate:values.dueDate||null});if(!ctx.live(token)||ui.editor!==editor)return;ui.editing=false;if(success){closeEditor();ports.notice(ports.t('taskSaved'));}else ctx.paint();})();
+    void(async()=>{const success=await updateTask(editor.id,{...(values.title===projectedTitle?{}:{title:values.title}),dueDate:values.dueDate||null});if(!ctx.live(token)||ui.editor!==editor)return;ui.editing=false;if(success){closeEditor();ports.notice(ports.t('taskSaved'));}else ctx.paint();})();
    },
    closeEditor:node=>{if(enabled(node))closeEditor();},
    toggle:(task,node)=>{if(current(task,node))void updateTask(task.id,{completed:node.checked});},

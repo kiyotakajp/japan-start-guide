@@ -4,6 +4,7 @@ import type {Root} from 'react-dom/client';
 import {flushSync} from 'react-dom';
 import {HousingPanel} from './HousingPanel';
 import {accountHousingRoutes,accountHousingModel} from './housing-model';
+import type {Language} from '../lib/preferences';
 import {accountHousingCopy} from './housing-copy';
 import type {AccountHousing,AccountHousingPorts,AccountHousingPresentation,AccountHousingUi} from './housing-contract';
 type BrowserWindow=Window & typeof globalThis;
@@ -16,6 +17,19 @@ export function createAccountHousing(doc:Document,win:BrowserWindow,ports:Accoun
  const live=(user:string|null,generation:number)=>active()&&Boolean(user)&&owner===user&&state()?.user?.id===user&&epoch===generation&&Boolean(host?.isConnected);
  function reset(){epoch++;owner=null;ui.selected='';ui.busy=false;ui.expanded=false;if(root)flushSync(()=>root!.render(null));}
  function focus(key:string){const node=Array.from(host?.querySelectorAll<HTMLElement>('[data-housing-focus]')??[]).find(node=>node.dataset.housingFocus===key);(node??host?.querySelector<HTMLElement>('summary'))?.focus();}
+ function taskTitle(key:string,title:string,lang:Language){
+  const match=/^(general|personal:(?:study|work|move|travel)):housing-v1:([1-9])$/.exec(key);
+  if(!match)return title;
+  const current=state(),route=current&&accountHousingRoutes(current).find(row=>row.itemKey===match[1]);
+  if(!route&&match[1]!=='general')return title;
+  const index=Number(match[2])-1;
+  const label=(language:Language,stored=false)=>{
+   const c=accountHousingCopy[language],step=c.steps[index];
+   const name=route?(stored?route.title:ports.title?.(route,language)??route.title):c.general;
+   return step&&`${name}: ${step[0]}`.slice(0,200);
+  };
+  return (['ru','en','jp'] as const).some(l=>label(l,true)===title)?label(lang)??title:title;
+ }
  function presentation():AccountHousingPresentation{
   const current=state()!,language=ports.language(),routes=accountHousingRoutes(current);
   if(!ui.selected)ui.selected=routes[0]?.itemKey??'general';const route=routes.find(row=>row.itemKey===ui.selected);if(!route)ui.selected='general';
@@ -26,7 +40,7 @@ export function createAccountHousing(doc:Document,win:BrowserWindow,ports:Accoun
   };
   const same=()=>live(user,generation)&&ui.selected===selected;
   const copy=()=>accountHousingCopy[ports.language()];
-  return{language,ports,ui,routes,route,model,guideContext:{city:model.city,months:model.work?.months??model.state?.months,housing:model.work?.housing??model.state?.housing,rent:model.work?.housingMode==='manual'?model.work.rent:model.state?.rent,...(school?{school:{name:school.name,url:school.url}}:{}),language,travel:route?.metadata.goal==='travel',routeUrl:route?`personal-route.html?saved=${route.metadata.goal}${model.state?'&edit=study':''}#result`:'personal-route.html'},guideActive:()=>live(user,generation),actions:{
+  return{language,ports,ui,routes:routes.map(row=>({...row,title:ports.title?.(row,language)??row.title})),route,model,guideContext:{city:model.city,months:model.work?.months??model.state?.months,housing:model.work?.housing??model.state?.housing,rent:model.work?.housingMode==='manual'?model.work.rent:model.state?.rent,...(school?{school:{name:school.name,url:school.url}}:{}),language,travel:route?.metadata.goal==='travel',routeUrl:route?`personal-route.html?saved=${route.metadata.goal}${model.state?'&edit=study':''}#result`:'personal-route.html'},guideActive:()=>live(user,generation),actions:{
    select:node=>{if(enabled(node)&&!ui.busy&&(node.value==='general'||routes.some(row=>row.itemKey===node.value))){ui.selected=node.value;paint();}},
    expanded:node=>{if(active()&&host?.contains(node))ui.expanded=node.open;},
    add:node=>{if(!enabled(node)||ui.busy)return;const fresh=accountHousingModel(route,ports.language(),state()!.checklistItems,ports.work),missing=fresh.steps.filter(step=>!step.task);if(!missing.length)return;
@@ -47,5 +61,5 @@ export function createAccountHousing(doc:Document,win:BrowserWindow,ports:Accoun
  function retire(){if(retired)return;reset();retired=true;observer.disconnect();win.removeEventListener('languageChanged',changed);win.removeEventListener('jsg:exchange-rates-updated',changed);win.removeEventListener('pagehide',hide);if(root)flushSync(()=>root!.unmount());host?.removeAttribute('data-account-housing-owned');host?.removeAttribute('data-summary-root');root=null;}
  const changed=()=>{if(state()?.user)render();},hide=(event:PageTransitionEvent)=>{if(!event.persisted)retire();},observer=new win.MutationObserver(()=>{if(host&&!host.isConnected)retire();});
  win.addEventListener('languageChanged',changed);win.addEventListener('jsg:exchange-rates-updated',changed);win.addEventListener('pagehide',hide);
- const api=Object.freeze({render,reset,retire,active,model:(route:Parameters<AccountHousing['model']>[0],language:Parameters<AccountHousing['model']>[1],tasks:Parameters<AccountHousing['model']>[2])=>accountHousingModel(route,language,tasks,ports.work)});owners.set(doc,api);return api;
+ const api=Object.freeze({taskTitle,render,reset,retire,active,model:(route:Parameters<AccountHousing['model']>[0],language:Parameters<AccountHousing['model']>[1],tasks:Parameters<AccountHousing['model']>[2])=>accountHousingModel(route,language,tasks,ports.work)});owners.set(doc,api);return api;
 }

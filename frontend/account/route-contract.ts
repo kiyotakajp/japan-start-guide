@@ -43,6 +43,7 @@ export interface AccountRoutePorts {
   state:()=>AccountRouteState;language:()=>unknown;view:()=>unknown;models:()=>RouteModels;
   ready:()=>boolean;overview:()=>void;neighborhood:()=>string|null;
   money:(value:number,currency:'JPY')=>string;date:(value:string)=>string;today:()=>string;
+  taskTitle?:(task:RouteTask,language:Language)=>string;
   taskWord:(key:'overdue'|'duePrefix')=>string;updateTask:(id:string,changes:{completed:boolean})=>Promise<unknown>;
   goal:(value:{owner:string;name:string;planType:'move'|'travel'|'study';total:number;date:string})=>void;
   text:(value:string,lang:Language)=>ReactNode;plainText:(value:string,lang:Language)=>string;

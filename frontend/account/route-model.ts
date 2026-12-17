@@ -35,6 +35,16 @@ export function createAccountRouteModel(models:()=>RouteModels,language:()=>unkn
   }
   function displayTitle(route:RouteSavedItem,lang:Language){
     const p=models(),answers=route.metadata?.answers;
+    const study=answers?.studyPlan;
+    if(route.itemType==='route'&&route.itemKey===`personal:${route.metadata?.goal}`&&
+      (route.metadata?.goal==='study'||answers?.languagePath==='school')&&study?.school&&Number.isInteger(study.months)){
+      const school=p.study.schools(p.catalogue).find(s=>s.id===study.school);
+      if(school){
+        const prefix=`${p.catalogue.campusName(school,study.city)} · ${study.months}`;
+        if(Object.values(routeCopy).some(c=>route.title===prefix+' '+c.month))
+          return prefix+(lang==='jp'?'':' ')+routeCopy[lang].month;
+      }
+    }
     if(route.itemType!=='route'||route.itemKey!=='personal:work'||route.metadata?.goal!=='work'||!answers?.workPlan||answers.languagePath==='school'||!p.workExplorer||!p.workBudget||!p.workGuide)return route.title;
     const{workTarget}=p.workGuide.normalize(answers),city=p.workBudget.normalize(answers.workPlan,answers).city;
     return`${p.workExplorer.pathLabel(workTarget,lang)} · ${p.catalogue.cityLabel(city,lang)||routeCopy[lang].unknown}`;

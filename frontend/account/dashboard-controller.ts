@@ -8,7 +8,9 @@ import {budgetProjection,createDocumentModel,createTaskContext,documentRoutes} f
 import {createTaskCommands} from './task-controller';
 import type {AccountGeneration} from './task-controller';
 import type {AccountDashboard,DashboardPorts,DashboardState,DashboardPresentation,DashboardActions,MutableDashboardUi,DocumentView} from './dashboard-contract';
-type BrowserWindow=Window & typeof globalThis;
+import {createTaskTitle} from './task-labels';
+import type {TaskSources} from './task-labels';
+type BrowserWindow=Window & typeof globalThis & TaskSources;
 const owners=new WeakMap<Document,AccountDashboard>();
 const emptyState=():DashboardState=>({user:null,checklistItems:[],savedItems:[],savedCursor:null,savedLoading:false,plans:[],selectedPlanId:null});
 const freshUi=():MutableDashboardUi=>({ringPercent:0,ringTotal:0,taskScope:'route',documentView:'route',filter:'open',starter:'study',budgetChoice:'',composer:{title:'',dueDate:''},editor:{id:'',title:'',dueDate:'',open:false},importing:false,linking:false,creating:false,editing:false,starterBusy:false,pending:new Map(),deleting:new Set()});
@@ -26,6 +28,8 @@ export function createAccountDashboard(doc:Document,win:BrowserWindow,ports:Dash
   for(let parent:HTMLElement|null=node;parent;parent=parent.parentElement)if(parent.hidden&&parent.id!=='overviewQuickTask'&&!['view-tasks','view-documents','view-overview'].includes(parent.id))return false;
   return true;
  }
+ const copy=doc.getElementById('account-plan-labels')?.textContent;
+ const taskTitle=createTaskTitle(copy?JSON.parse(copy):undefined,win);
  const commands=createTaskCommands({doc,win,ports,ui,state,capture,live,enabled,paint:()=>paint(),refresh:()=>ports.refresh(),dialog});
  function reset(){epoch++;owner=null;commands.reset();Object.assign(ui,freshUi());const modal=dialog();if(modal?.open)modal.close();if(active()&&prepared)paint(true);}
  function sync(){const id=state()?.user?.id??null;if(owner===id)return;reset();owner=id;if(id&&requested){ui.documentView=requested;requested=null;}}
@@ -46,7 +50,16 @@ export function createAccountDashboard(doc:Document,win:BrowserWindow,ports:Dash
    convert:(node,text)=>{if(valid(node)&&ports.price(text))ports.convert(node,text);}
   };
  }
- function projection(clear=false):DashboardPresentation{const current=clear?emptyState():state()??emptyState(),context=clear||!current.user?null:ports.context();return{state:current,language:ports.language(),ports,ui,scope:createTaskContext(current,context,ui.taskScope,ports),actions:actions(capture())};}
+ function projection(clear=false):DashboardPresentation{
+  const data=clear?emptyState():state()??emptyState(),language=ports.language();
+  const context=clear||!data.user?null:ports.context();
+  // Localize only the render snapshot. PATCH, imports and sorting keep the original rows.
+  const current={...data,checklistItems:data.checklistItems.map(task=>{
+   const title=taskTitle(task,language);
+   return title===task.title?task:{...task,title};
+  })};
+  return{state:current,language,ports,ui,scope:createTaskContext(current,context,ui.taskScope,ports),actions:actions(capture())};
+ }
  function paint(clear=false,only?:readonly string[]){if(!prepared)return;const p=projection(clear);for(const[key,{root}]of roots){if(only&&!only.includes(key))continue;const element=key==='progress'?createElement(ProgressPanel,{p}):key==='next'?createElement(NextPanel,{p}):key==='budget'?createElement(DashboardBudget,{p}):key==='rail'?createElement(DocumentRail,{p}):key==='documents'?createElement(DocumentsPanel,{p}):key==='tasks'?createElement(TaskPanel,{p}):key==='editor'?createElement(TaskEditor,{p}):null;flushSync(()=>root.render(element));}}
  function prepare(){if(!active()||prepared||!ports.ready())return;const selectors={progress:'.dashboard-progress',next:'.planner-next-card',budget:'.dashboard-budget',rail:'.dashboard-documents',documents:'#view-documents',tasks:'#view-tasks',editor:'#taskDialog'};const targets=Object.entries(selectors).map(([key,selector])=>({key,host:doc.querySelector<HTMLElement>(selector)}));if(targets.some(row=>!row.host?.isConnected||row.host.hasAttribute('data-account-dashboard-owned')))return;
   for(const{key,host}of targets){host!.dataset.accountDashboardOwned='';host!.dataset.summaryRoot='';roots.set(key,{host:host!,root:createRoot(host!)});}prepared=true;paint(true);
@@ -61,5 +74,5 @@ export function createAccountDashboard(doc:Document,win:BrowserWindow,ports:Dash
  function retire(){if(retired)return;reset();retired=true;observer.disconnect();win.removeEventListener('languageChanged',changed);win.removeEventListener('jsg:exchange-rates-updated',changed);win.removeEventListener('pagehide',hide);dialog()?.removeEventListener('close',closed);dialog()?.removeEventListener('cancel',cancelled);for(const{host,root}of roots.values()){flushSync(()=>root.unmount());host.removeAttribute('data-account-dashboard-owned');host.removeAttribute('data-summary-root');}roots.clear();prepared=false;}
  const changed=()=>{if(prepared)render();},hide=(event:PageTransitionEvent)=>{if(!event.persisted)retire();},observer=new win.MutationObserver(()=>{if([...roots.values()].some(row=>!row.host.isConnected))retire();});
  win.addEventListener('languageChanged',changed);win.addEventListener('jsg:exchange-rates-updated',changed);win.addEventListener('pagehide',hide);
- const api=Object.freeze({prepare,initialize:prepare,render,renderTasks,renderMetrics,renderBudget,reset,retire,active,taskContext:()=>createTaskContext(state()??emptyState(),ports.context(),ui.taskScope,ports),documentModel:(route:Parameters<AccountDashboard['documentModel']>[0])=>createDocumentModel(route,state()??emptyState(),ports.language(),ports.t),updateTask:commands.updateTask,importTasks:commands.importTasks});owners.set(doc,api);return api;
+ const api=Object.freeze({taskTitle,prepare,initialize:prepare,render,renderTasks,renderMetrics,renderBudget,reset,retire,active,taskContext:()=>createTaskContext(state()??emptyState(),ports.context(),ui.taskScope,ports),documentModel:(route:Parameters<AccountDashboard['documentModel']>[0])=>createDocumentModel(route,state()??emptyState(),ports.language(),ports.t),updateTask:commands.updateTask,importTasks:commands.importTasks});owners.set(doc,api);return api;
 }
