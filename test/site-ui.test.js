@@ -664,7 +664,12 @@ test("school cards share stretch sizing and bottom actions without legacy flip f
             assert.equal(w.getComputedStyle(card.querySelector("[data-institution-toggle]")).whiteSpace, "normal");
         }
     }
-    assert.equal(w.getComputedStyle(d.querySelector(".institution-actions")).display, "grid");
+    const actions = d.querySelector(".institution-dialog .institution-actions");
+    const actionStyle = w.getComputedStyle(actions);
+    assert.equal(actionStyle.display, "grid");
+    assert.equal(actionStyle.gridTemplateColumns.match(/fr\b/g)?.length, 2, "cost and selection each need a flexible column");
+    assert.equal(w.getComputedStyle(actions.querySelector(".institution-favorite-btn")).gridColumn, "-2 / -1");
+    assert.equal(w.getComputedStyle(actions.querySelector(".institution-select-study-btn")).overflowWrap, "normal");
     assert.equal(w.getComputedStyle(d.querySelector(".institution-select-study-btn")).whiteSpace, "normal");
     assert.equal(w.getComputedStyle(d.querySelector(".institution-dialog")).position, "fixed");
     assert.equal(w.getComputedStyle(d.querySelector(".institution-dialog")).overflow, "auto");
